@@ -51,7 +51,7 @@
     // SEO Skill's Stripe profile (profile_...), which agents grant shared
     // payment tokens to for top-ups (src/billing.ts). Empty keeps agent
     // token payments unadvertised.
-    "STRIPE_PROFILE_ID": "",
+    "STRIPE_PROFILE_ID": "profile_61VZTdB5LCiQyTgikA6VZTdA97E9G66DHOOLtjUZMMIC",
     // SEO Skill's confidential OAuth client at Index My Site, for Connect
     // Index My Site on the account page. Its secret is
     // INDEXMYSITE_CLIENT_SECRET; without it the connection stays off.

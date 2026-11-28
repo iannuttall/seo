@@ -1,9 +1,10 @@
 ---
-import { ChartIncreaseIcon, ComputerTerminal01Icon, GoogleIcon, SourceCodeIcon } from '@hugeicons/core-free-icons'
+import { ChartIncreaseIcon, Robot01Icon, ComputerTerminal01Icon, GoogleIcon, SourceCodeIcon } from '@hugeicons/core-free-icons'
 import { getCollection } from 'astro:content'
 import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
+import { agentGuides } from '@/content/agent-guides'
 import { statusGuides } from '@/content/status-guides'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
@@ -61,6 +62,20 @@ const guides = (await getCollection('guides')).sort((a, b) => a.id.localeCompare
             href="/features/seo-for-developers"
             link="SEO for developers"
           />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="guides-autonomous">
+        <SectionHeading id="guides-autonomous" title="Autonomous SEO with your agent" text="Run SEO Skill on a schedule in the agent you already use. It finds the work, your agent opens a pull request for each fix, and SEO Skill checks it worked." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard
+            title="Autonomous SEO with any agent"
+            text="Every agent that can run SEO Skill on a schedule, side by side, with a builder for the schedule."
+            icon={Robot01Icon}
+            href="/guides/seo-automation"
+            link="Read the guide"
+          />
+          {agentGuides.map((guide) => <HomeCard title={guide.h1} text={guide.card} icon={Robot01Icon} href={guide.path} link="Read the guide" />)}
         </div>
       </section>
 

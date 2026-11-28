@@ -1,0 +1,24 @@
+---
+// A numbered muted panel of titled steps, each with optional copyable code.
+import CodeBlock from './CodeBlock.astro'
+import type { GuideStep } from '@/content/agent-guides'
+
+type Props = { steps: GuideStep[] }
+
+const { steps } = Astro.props
+---
+
+<ol class="min-w-0 divide-y divide-border rounded-lg bg-muted px-6">
+  {
+    steps.map((step, index) => (
+      <li class="flex gap-4 py-4">
+        <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-background text-sm font-medium text-foreground">{index + 1}</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-base leading-7 font-medium text-foreground">{step.title}</p>
+          <p class="text-base leading-7 text-foreground-muted">{step.text}</p>
+          {step.code ? <CodeBlock value={step.code} class="!mt-3 [&_pre]:bg-background [--muted:var(--background)]" /> : null}
+        </div>
+      </li>
+    ))
+  }
+</ol>

@@ -1,0 +1,199 @@
+---
+import {
+  Analytics01Icon,
+  Calendar03Icon,
+  CheckListIcon,
+  GitPullRequestIcon,
+  McpServerIcon,
+  Robot01Icon,
+} from '@hugeicons/core-free-icons'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import AutopilotBuilder from '@/components/AutopilotBuilder.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SplitList from '@/components/SplitList.astro'
+import { agentGuides, usageFaq } from '@/content/agent-guides'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Autonomous SEO' },
+]
+
+const prompts = agentGuides.map((guide) => guide.prompt)
+
+const split = [
+  {
+    title: 'SEO Skill finds and ranks the work',
+    text: 'It reads your Search Console, Google Analytics and Bing data, checks Google’s index and your pages, and returns the one step that is due with up to five jobs.',
+  },
+  {
+    title: 'Your agent makes the change',
+    text: 'It edits your site’s repository and opens one pull request per change, with the job ids in the description. SEO Skill never holds write access to your code or CMS.',
+  },
+  {
+    title: 'SEO Skill checks it worked',
+    text: 'Once a fix is live, the issues list shows that page’s Search Console clicks 28 and 56 days later against the 28 days before.',
+  },
+]
+
+const loop = [
+  { title: 'Write the business context', body: 'What you sell, who buys it, the pages that convert and the searches that matter. Your agent drafts it and you correct it once.' },
+  { title: 'Unblock pages', body: 'Pages Google dropped, broken links and crawl problems on the pages that bring customers.' },
+  { title: 'Improve the pages that rank', body: 'Titles that lose clicks, queries just off page one, and pages that compete with each other.' },
+  { title: 'Build the missing pages', body: 'Buying searches with no page yet. These always wait for you to approve before a draft is written.' },
+  { title: 'Earn links and AI citations', body: 'Sites that link to or get cited for your competitors, with drafts for you to approve before anything is sent.' },
+]
+
+const rules = [
+  { title: 'Every change waits for review by default', text: 'Each change arrives as a pull request. You choose whether titles, descriptions, internal links or fixes to broken pages may merge on their own.' },
+  { title: 'Some changes always wait', text: 'New pages, template changes, redirects and deletions never merge on their own, because they move many pages at once or are hard to undo.' },
+  { title: 'Questions go where you review', text: 'Before a change that needs you, the run leaves an issue with its evidence and moves on, so the next run does not ask again.' },
+  { title: 'At most five jobs a run', text: 'Each run uses your agent’s own model usage, and research uses your SEO Skill plan’s usage, so SEO Skill caps how much one run does.' },
+]
+
+const faq = [
+  {
+    question: 'What is autonomous SEO?',
+    answer:
+      'An agent that does the SEO work on a schedule without being asked each time: it checks the data, picks what to fix, makes the change and checks the result. With SEO Skill, the agent is the one you already use, and every change still reaches you as a pull request.',
+  },
+  {
+    question: 'Can AI do SEO automatically?',
+    answer:
+      'It can do most of the routine work: finding pages Google dropped, rewriting titles that lose clicks, fixing broken links and drafting pages. It still needs a person to decide which customers and pages matter, which is why SEO Skill asks you to approve the plan and new pages.',
+  },
+  {
+    question: 'Will an SEO agent publish changes without asking?',
+    answer:
+      'Not by default. Every change is a pull request for you to review. You can let small changes such as titles and descriptions merge on their own; new pages, template changes, redirects and deletions always wait.',
+  },
+  {
+    question: 'Which agent should I use for autonomous SEO?',
+    answer:
+      'The one you already use every day. A coding agent with cloud runs, such as Claude Code, Cursor or Amp, is the most direct, because it opens pull requests itself. A personal agent such as OpenClaw, Hermes, Grok Bot, a ChatGPT dot or Claude Duet suits you if that is where you work, and some hand the code change to a coding agent.',
+  },
+  {
+    question: 'Does SEO Skill need access to my code or CMS?',
+    answer:
+      'No. SEO Skill reads your Search Console, analytics and keyword data and tells your agent what to do. Your agent makes the change with the access you gave it.',
+  },
+  {
+    question: 'Can an alert start a run straight away?',
+    answer:
+      'The weekly site audit comes with every plan. When your site is in it, SEO Skill can send each alert, such as a page that drops out of Google’s index, as a signed webhook with the prompt to run. A small automation of yours can verify it and start a run. Most agents in these guides need their own token on a trigger URL, so for them the schedule is the simpler start.',
+  },
+  usageFaq,
+]
+---
+
+<BaseLayout
+  title="SEO automation: autonomous SEO with your own agent"
+  description="Run your site’s SEO on a schedule in the agent you already use. SEO Skill finds the work, and your agent opens a pull request for each fix."
+  canonicalPath="/guides/seo-automation"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Autonomous SEO with your own agent"
+      lead="Give your agent the setup prompt and it runs your site’s SEO on a schedule. SEO Skill finds and ranks the work from your own data, your agent makes the change as a pull request, and SEO Skill checks it worked."
+      setupId="seo-automation-setup"
+      setupClients={prompts}
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="split-heading">
+        <SectionHeading
+          id="split-heading"
+          title="How does SEO automation work with SEO Skill?"
+          text="We do the SEO. Your agent makes the change. We check it worked."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {split.map((item, index) => <HomeCard title={item.title} text={item.text} icon={[Analytics01Icon, GitPullRequestIcon, CheckListIcon][index]} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="agents-heading">
+        <SectionHeading
+          id="agents-heading"
+          title="Which agents can run SEO on a schedule?"
+          text="Every agent here connects to the SEO Skill MCP server and has its own scheduler. Pick the one you already talk to; each guide has its own setup prompt."
+        />
+        <div class="docs-prose mb-10 max-w-5xl overflow-x-auto">
+          <table>
+            <thead><tr><th>Agent</th><th>Where it runs</th><th>Schedule</th><th>How changes ship</th></tr></thead>
+            <tbody>
+              {agentGuides.map((guide) => (
+                <tr>
+                  <td><a href={guide.path}>{guide.name}</a></td>
+                  <td>{guide.glance.runs}</td>
+                  <td>{guide.glance.schedules}</td>
+                  <td>{guide.glance.changes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {agentGuides.map((guide) => <HomeCard title={guide.name} text={guide.card} icon={Robot01Icon} href={guide.path} link={`${guide.name} guide`} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="loop-heading">
+        <SectionHeading
+          id="loop-heading"
+          title="What does an autonomous SEO run do?"
+          text="Each run calls seo_next, which returns the step that is due. A step is due only when the one before it has nothing left, so the agent fixes what blocks pages before it writes new ones."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps steps={loop} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="builder-heading">
+        <SectionHeading
+          id="builder-heading"
+          title="Write your SEO schedule"
+          text="Choose your agent, your site and how often it runs, and you get the command or message that creates the schedule, with the prompt every run starts with, and the rules your agent saves."
+        />
+        <div class="max-w-4xl">
+          <AutopilotBuilder agents={agentGuides} id="seo-automation-builder" />
+        </div>
+      </section>
+
+      <SplitList
+        id="rules-heading"
+        title="What can an SEO agent change without asking?"
+        text="Only what you allow. The rules live in your site’s business context under Autopilot, so every run, in any agent, reads the same ones."
+        items={rules}
+      />
+
+      <section class="site-frame" aria-labelledby="more-heading">
+        <SectionHeading id="more-heading" title="More on SEO with agents" text="The product page, the step-by-step loop, and how to run on machines that are rebuilt each time." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="AI SEO agent" text="What SEO Skill gives your agent, and what it leaves to you." href="/features/seo-agent" icon={Robot01Icon} link="SEO agent" />
+          <HomeCard title="seo next" text="How the loop picks the one step that is due, and the autopilot setup it returns." href="/docs/next" icon={Calendar03Icon} link="seo next docs" />
+          <HomeCard title="Cloud agents" text="The CLI with an account token on machines with no browser." href="/docs/cloud-agents" icon={McpServerIcon} link="Cloud agents docs" />
+          <HomeCard title="SEO plan template" text="The business context your agent writes first, as a template you can copy." href="/guides/seo-plan-template" icon={CheckListIcon} link="Read the guide" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Questions about autonomous SEO
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="seo-automation-faq" />
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>

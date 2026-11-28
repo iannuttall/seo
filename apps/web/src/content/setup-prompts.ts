@@ -211,12 +211,190 @@ export const allSetupPrompts: SetupPrompt[] = [
   },
 ]
 
+// The autopilot guides (/guides/seo-automation and one page per agent).
+// Each prompt connects SEO Skill, then ends by putting the site on
+// autopilot with that agent's own scheduler, as seo_next autopilot asks.
+const sitesMcp =
+  'Call seo_sites and ask me which site to start with. If it lists none, tell me the Google account I used needs access to a Search Console property. Its last line shows my plan and how much usage is left: tell me that in a sentence.'
+
+const autopilotEnd = (scheduler: string, before = '') =>
+  `${before}Use the seoskill MCP tools for my data. Call seo_next for the site I picked and do the step it returns: the first step writes the business context with me. Once that is saved, I want the site on autopilot. Call seo_next with autopilot true for the site, agree the cadence and what may merge on its own with me, and set up the scheduled run with ${scheduler}. Start one run straight away and show me what it opened. ${usage} A scheduled run never picks or changes my plan, buys a top-up or adds a site to the weekly site audit: it puts the question in its summary for me to answer here.`
+
+export const autopilotSetupPrompts: SetupPrompt[] = [
+  {
+    id: 'openclaw',
+    label: 'OpenClaw',
+    agent: 'OpenClaw',
+    setupIn: 'OpenClaw',
+    steps: [
+      `${install} Install it on the machine where the OpenClaw Gateway runs.`,
+      `Add the hosted MCP server with \`openclaw mcp add seoskill --url ${mcpUrl} --transport streamable-http\`. Skip this if \`openclaw mcp status\` already lists seoskill with that URL.`,
+      'Run `openclaw mcp login seoskill` while the Gateway is running. Show me the sign-in link and ask me to sign in with Google there, which creates my free seoskill.dev account. Wait until I say it is done.',
+      link,
+      'Run `openclaw mcp doctor seoskill --probe` and check that seoskill answers with its tools. If it does not, read the error and fix it.',
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      "an OpenClaw automation (`openclaw cron create`) in an isolated session that works in my site's repository and announces each run's summary in this chat",
+    ),
+    summary:
+      'OpenClaw installs the CLI on the Gateway host, adds the hosted MCP server, waits while you sign in with Google and puts your site on a schedule.',
+    guide: { label: 'OpenClaw SEO guide', href: '/guides/openclaw-seo' },
+    featured: false,
+  },
+  {
+    id: 'hermes',
+    label: 'Hermes',
+    agent: 'Hermes Agent',
+    setupIn: 'Hermes Agent',
+    steps: [
+      `${install} Install it on the machine Hermes runs on.`,
+      `Add the hosted MCP server to ~/.hermes/config.yaml: under mcp_servers, a server named seoskill with url "${mcpUrl}" and auth set to oauth. Keep every other server.`,
+      'Reload MCP with /reload-mcp, or restart Hermes, so it connects to seoskill. When it gives a sign-in link, show it to me and ask me to sign in with Google, which creates my free seoskill.dev account. Wait until I say it is done.',
+      link,
+      'Run `hermes mcp test seoskill` and check that it lists the seoskill tools. If it fails, read the error and fix it.',
+      'Check in `hermes tools` that the cron platform has the terminal, file and MCP tools, so scheduled jobs can use seoskill and work in my repository. Ask me before you change it.',
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      "a Hermes cron job (`hermes cron create`) with --workdir set to my site's repository, delivered to the chat where I talk to you",
+    ),
+    summary:
+      'Hermes installs the CLI, adds the hosted MCP server to its config, waits while you sign in with Google and puts your site on a cron job.',
+    guide: {
+      label: 'Hermes Agent SEO guide',
+      href: '/guides/hermes-agent-seo',
+    },
+    featured: false,
+  },
+  {
+    id: 'grok-bot',
+    label: 'Grok Bot',
+    agent: 'your Grok Bot',
+    setupIn: 'Grok Bot',
+    steps: [
+      `Add ${mcpUrl} as a custom MCP connector named seoskill, by URL. If you cannot add it yourself, ask me to open Connect apps in the desktop app, choose Add a custom connector, name it seoskill, pick Remote HTTPS, enter the URL and choose Add plugin.`,
+      'When the Connect card appears, ask me to sign in with Google, which creates my free seoskill.dev account. Wait until I say it is done.',
+      sitesMcp,
+      "Check that you can hand code changes to a Cursor Cloud Agent for my site's repository. If the Cursor connection or repository is missing, tell me what to connect.",
+    ],
+    end: autopilotEnd(
+      'a routine you own, in my time zone, that hands each code change to a Cursor Cloud Agent and posts the summary in this conversation',
+    ),
+    summary:
+      'Your Bot adds the hosted MCP server as a custom connector, waits while you sign in with Google and turns the weekly run into a routine.',
+    guide: { label: 'Grok Bot SEO guide', href: '/guides/grok-bot-seo' },
+    featured: false,
+  },
+  {
+    id: 'chatgpt-dots',
+    label: 'Dots',
+    agent: 'your dot',
+    setupIn: 'ChatGPT',
+    steps: [
+      `Check whether a seoskill plugin is installed and enabled for my account. If it is not, ask me to open Plugins in ChatGPT, choose +, then Add custom MCP server, name it seoskill, enter ${mcpUrl}, choose OAuth, confirm and choose Create as a plugin, then sign in with Google, which creates my free seoskill.dev account. Wait until I say it is done.`,
+      'Check that you can call the seoskill tools. If you cannot, tell me, and we use the CLI in a Codex cloud environment instead (the next step), with `seo` commands in place of the seoskill tools.',
+      `Check that I have a Codex cloud environment for my site's repository. If I do not, walk me through creating one, with \`npm i -g seo\` in its setup script, an SEO_TOKEN environment variable made under Linked machines on https://seoskill.dev/account (never in this chat), and agent internet access that allows seoskill.dev and googleapis.com.`,
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      'a scheduled task you own, in my time zone, that creates a cloud coding task in that Codex environment for each code change and messages me in ChatGPT when a pull request is ready',
+    ),
+    summary:
+      'Your dot connects the hosted MCP server, or the CLI in a Codex cloud environment, and saves the weekly run as a scheduled task.',
+    guide: {
+      label: 'ChatGPT dots SEO guide',
+      href: '/guides/chatgpt-dots-seo',
+    },
+    featured: false,
+  },
+  {
+    id: 'claude-duet',
+    label: 'Claude Duet',
+    agent: 'Claude Duet',
+    setupIn: 'my Claude account',
+    steps: [
+      `Check whether my Claude account has a seoskill connector. If it does not, ask me to open claude.ai, go to Customize, then Connectors, choose Add, then Add custom connector, name it seoskill, enter ${mcpUrl}, choose Register automatically if asked, and sign in with Google, which creates my free seoskill.dev account. Wait until I say it is done.`,
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      'a scheduled task of yours that leaves each code change as a brief for me or for a Claude Code scheduled task, and messages me only when something needs my decision',
+    ),
+    summary:
+      'Claude Duet uses the seoskill connector on your Claude account, walks you through adding it if it is missing, and schedules the weekly run.',
+    guide: { label: 'Claude Duet SEO guide', href: '/guides/claude-duet-seo' },
+    featured: false,
+  },
+  {
+    id: 'claude-code-routines',
+    label: 'Claude Code',
+    agent: 'Claude Code',
+    setupIn: 'Claude Code scheduled tasks',
+    steps: [
+      `Cloud scheduled tasks use the connectors on my claude.ai account, not servers added with claude mcp add. Ask me to open claude.ai/customize/connectors, choose Add custom connector, name it seoskill, enter ${mcpUrl} and sign in with Google, which creates my free seoskill.dev account. Wait until I say it is done.`,
+      'Check that this session can call the seoskill tools. If it cannot, tell me to restart Claude Code with `claude --continue` so the connector loads.',
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      "a cloud scheduled task created with /schedule (or at claude.ai/code/routines), on my site's repository, with only the seoskill and GitHub connectors it needs and a start time a few minutes past the hour",
+    ),
+    summary:
+      'Claude Code adds SEO Skill as a claude.ai connector, waits while you sign in with Google and saves the weekly run as a cloud scheduled task.',
+    guide: {
+      label: 'Claude Code routines guide',
+      href: '/guides/claude-code-routines',
+    },
+    featured: false,
+  },
+  {
+    id: 'cursor-automations',
+    label: 'Cursor',
+    agent: 'Cursor',
+    setupIn: 'Cursor Automations',
+    steps: [
+      `If seoskill is not in ~/.cursor/mcp.json, add \`"seoskill": { "url": "${mcpUrl}" }\` under "mcpServers", keeping every other server, and ask me to sign in from the MCP section of Cursor's settings with Google, which creates my free seoskill.dev account. Wait until I say it is done.`,
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      "a Cursor Automation (use /automate) with a scheduled trigger, my site's repository and branch, the seoskill MCP server as a tool and pull request creation left on. Run it as me",
+      'Tell me to start a new chat so the seoskill tools load, and give me a message to send there that asks you to carry on from this step. Then: ',
+    ),
+    summary:
+      'Cursor adds the hosted MCP server, waits while you sign in with Google and creates a scheduled Automation that opens pull requests.',
+    guide: {
+      label: 'Cursor Automations SEO guide',
+      href: '/guides/cursor-automations-seo',
+    },
+    featured: false,
+  },
+  {
+    id: 'amp',
+    label: 'Amp',
+    agent: 'Amp',
+    setupIn: 'Amp',
+    steps: [
+      `Add the hosted MCP server for my account with \`amp mcp remote --personal add seoskill ${mcpUrl} --auth oauth\`. Skip this if it is already in my MCP server settings on ampcode.com. If the command needs me, ask me to add it at ampcode.com/settings/mcp-servers instead.`,
+      'When Amp starts the OAuth sign-in, ask me to sign in with Google, which creates my free seoskill.dev account. Wait until I say it is done.',
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      "a schedule on an orb thread in my site's project, which opens a pull request for each change and snoozes until a run needs me",
+    ),
+    summary:
+      'Amp adds the hosted MCP server to your account, waits while you sign in with Google and puts the weekly run on a thread schedule.',
+    guide: { label: 'Amp SEO guide', href: '/guides/ampcode-seo' },
+    featured: false,
+  },
+]
+
 /** The four prompts every setup box shows as tabs. */
 export const setupPrompts = allSetupPrompts.filter((client) => client.featured)
 
 /** The prompt for one AI client, when it can run setup itself. */
 export const setupPromptFor = (id: string) =>
-  allSetupPrompts.find((client) => client.id === id)
+  [...allSetupPrompts, ...autopilotSetupPrompts].find(
+    (client) => client.id === id,
+  )
 
 const account = 'https://seoskill.dev/account'
 

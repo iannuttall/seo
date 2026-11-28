@@ -1,4 +1,4 @@
-import type { ChoosePlan, StartAudit } from '@seo/core/commands'
+import type { ChoosePlan, StartAudit, TopUp } from '@seo/core/commands'
 import { readJsonOrUndefined } from '@seo/core/hosted'
 import { addAuditSite, siteLimit } from './audit/schedule.ts'
 import { betaFlags } from './beta.ts'
@@ -127,6 +127,8 @@ export async function stripe<T>(
   params: Record<string, string> = {},
   // Stripe returns the first answer again for a request with the same key.
   idempotencyKey?: string,
+  // A Stripe API version, for preview APIs such as shared payment tokens.
+  version?: string,
 ): Promise<T> {
   const body = new URLSearchParams(params)
   const response = await fetch(
@@ -137,6 +139,7 @@ export async function stripe<T>(
         authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
         'content-type': 'application/x-www-form-urlencoded',
         ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {}),
+        ...(version ? { 'stripe-version': version } : {}),
       },
       body: method === 'GET' ? undefined : body,
       signal: AbortSignal.timeout(15_000),
@@ -426,6 +429,47 @@ export async function choosePlan(
     : changed
 }
 
+// The Stripe API version that accepts shared payment tokens (a preview).
+const SPT_VERSION = '2026-09-30.preview'
+
+// Buys one top-up for seo_sites with a shared payment token from the
+// agent's wallet (such as Link's agent wallet), granted to STRIPE_PROFILE_ID
+// for the top-up's amount in US dollars. Stripe enforces the token's
+// limits; a token is only ever charged once.
+async function buyTopUpWithToken(
+  env: Env,
+  userId: string,
+  usd: number,
+  token: string,
+): Promise<TopUp> {
+  const intent = await stripe<{ id: string; status: string }>(
+    env,
+    'POST',
+    'payment_intents',
+    {
+      amount: String(usd * 100),
+      currency: 'usd',
+      'payment_method_data[shared_payment_granted_token]': token,
+      confirm: 'true',
+      description: 'SEO Skill usage top-up (agent payment)',
+      'metadata[user_id]': userId,
+      'metadata[purpose]': 'topup',
+      'metadata[usd]': String(usd),
+      'metadata[agent_token]': '1',
+    },
+    `topup-spt-${token}`,
+    SPT_VERSION,
+  ).catch((error: unknown) => {
+    console.error('billing: agent top-up failed', error)
+    return { id: '', status: String(error).slice(0, 200) }
+  })
+  if (intent.status !== 'succeeded') {
+    return { status: 'token_failed', reason: intent.status }
+  }
+  await addTopUpOnce(env, userId, usd, intent.id)
+  return { status: 'added' }
+}
+
 // Buys one top-up for seo_sites: charged to the plan's saved card at once,
 // or a Checkout link when no card is saved or the charge needs the person
 // (such as 3D Secure). The webhook ignores payment intents, so the top-up
@@ -435,7 +479,8 @@ export async function buyTopUp(
   env: Env,
   userId: string,
   usd: number,
-): Promise<{ status: 'added' } | { status: 'checkout'; url: string }> {
+  token?: string,
+): Promise<TopUp> {
   if (!(TOP_UPS as readonly number[]).includes(usd)) {
     throw new Error('No such top-up.')
   }
@@ -452,9 +497,14 @@ export async function buyTopUp(
   if (!row || !isActive(row.status) || !isPlan(row.plan)) {
     throw new Error('Top-ups need a plan.')
   }
-  const checkout = async () => ({
-    status: 'checkout' as const,
+  if (token) return buyTopUpWithToken(env, userId, usd, token)
+  // With a Stripe profile set, an agent can pay instead with a token.
+  const checkout = async (): Promise<TopUp> => ({
+    status: 'checkout',
     url: await topUpCheckoutUrl(env, userId, usd),
+    ...(env.STRIPE_PROFILE_ID
+      ? { agentPay: { profile: env.STRIPE_PROFILE_ID, amount: usd * 100 } }
+      : {}),
   })
   if (!row.customer || !row.payment_method) return checkout()
   const intent = await stripe<{ id: string; status: string }>(

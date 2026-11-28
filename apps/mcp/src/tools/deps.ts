@@ -118,7 +118,7 @@ export function deps({
     ...(plansOn(env)
       ? {
           choosePlan: (plan) => choosePlan(env, userId, plan),
-          topUp: (usd) => buyTopUp(env, userId, usd),
+          topUp: (usd, token) => buyTopUp(env, userId, usd, token),
           // Auto-reload only buys top-ups on an active plan, so it's only
           // saved on one, as on the account page.
           autoReload: async (amount, cap) => {

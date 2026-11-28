@@ -8,6 +8,7 @@ import {
   type CommandDeps,
   CommandError,
   type CommandResult,
+  type TopUp,
 } from './types.js'
 
 export const ACCOUNT_INPUTS = {
@@ -22,6 +23,13 @@ export const ACCOUNT_INPUTS = {
     .optional()
     .describe(
       "Optional. Buys a top-up of this many US dollars of usage, which never expires and is used after the plan's. Needs a plan. Only after the person has said yes: it charges their card.",
+    ),
+  payment_token: z
+    .string()
+    .regex(/^spt_\w+$/)
+    .optional()
+    .describe(
+      "Optional, with top_up. A Stripe shared payment token (spt_...) from your wallet, such as Link's agent wallet, granted to the Stripe profile and amount a top-up result gave you. Pays the top-up with it instead of the saved card.",
     ),
   auto_reload: z
     .object({
@@ -67,14 +75,26 @@ export async function runAccount(
     )
   if (input.top_up) {
     if (!topUp) throw hostedOnly()
-    const result = await topUp(input.top_up)
-    return {
-      text:
-        result.status === 'added'
-          ? `Added a $${input.top_up} top-up, charged to the saved card. It never expires and is used after the plan's usage.`
-          : `Stripe needs the person to confirm this one. Give them this link to pay for the $${input.top_up} top-up: ${result.url}`,
-      data: result,
+    const result = await topUp(input.top_up, input.payment_token)
+    const paidWith = input.payment_token
+      ? 'your payment token'
+      : 'the saved card'
+    const texts: Record<TopUp['status'], string> = {
+      added: `Added a $${input.top_up} top-up, paid with ${paidWith}. It never expires and is used after the plan's usage.`,
+      checkout:
+        result.status === 'checkout'
+          ? `Stripe needs the person to pay for this one. Give them this link for the $${input.top_up} top-up: ${result.url}${
+              result.agentPay
+                ? `\nOr, if you have a Stripe wallet such as Link's agent wallet, ask it for a shared payment token for ${result.agentPay.amount} cents in USD, granted to Stripe profile ${result.agentPay.profile}, then call seo_sites with top_up ${input.top_up} and payment_token. The person approves it in their wallet.`
+                : ''
+            }`
+          : '',
+      token_failed:
+        result.status === 'token_failed'
+          ? `Stripe refused the payment token, so no top-up was added (${result.reason}). Check it was granted for ${input.top_up * 100} cents in USD and hasn't expired or been used, or give the person the top-up link instead.`
+          : '',
     }
+    return { text: texts[result.status], data: result }
   }
   if (input.auto_reload) {
     if (!autoReload) throw hostedOnly()

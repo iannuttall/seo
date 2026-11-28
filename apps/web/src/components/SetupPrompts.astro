@@ -10,13 +10,20 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from './ui/button'
 import { cn } from '@/lib/cn'
 import { freeCreditLine, promptText, setupPromptFor, setupPrompts } from '@/content/setup-prompts'
 
-type Props = { class?: string; id?: string; client?: string; extraSteps?: string[] }
+// `clients` replaces the tabs with those prompts only, such as the autopilot
+// guides' own agents.
+type Props = { class?: string; id?: string; client?: string; clients?: string[]; extraSteps?: string[] }
 
-const { class: className, id = 'setup', client: clientId, extraSteps = [] } = Astro.props
+const { class: className, id = 'setup', client: clientId, clients, extraSteps = [] } = Astro.props
 
 const own = clientId ? setupPromptFor(clientId) : undefined
-const tabs = own && !own.featured ? [own, ...setupPrompts] : setupPrompts
-const selected = own ? tabs.indexOf(own) : 0
+const listed = clients?.map((item) => {
+  const prompt = setupPromptFor(item)
+  if (!prompt) throw new Error(`No setup prompt ${item}`)
+  return prompt
+})
+const tabs = listed ?? (own && !own.featured ? [own, ...setupPrompts] : setupPrompts)
+const selected = own ? Math.max(tabs.indexOf(own), 0) : 0
 const prompts = tabs.map((client) => ({ ...client, prompt: promptText(client, extraSteps) }))
 // The guide link is left out on the guide's own page.
 const here = Astro.url.pathname.replace(/\/$/, '')

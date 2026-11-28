@@ -9,9 +9,9 @@
 import FounderBadge from './FounderBadge.astro'
 import SetupPrompts from './SetupPrompts.astro'
 
-type Props = { title: string; lead: string; setupId: string; setupClient?: string; setupSteps?: string[]; author?: boolean }
+type Props = { title: string; lead: string; setupId: string; setupClient?: string; setupSteps?: string[]; setupClients?: string[]; author?: boolean }
 
-const { title, lead, setupId, setupClient, setupSteps, author = false } = Astro.props
+const { title, lead, setupId, setupClient, setupSteps, setupClients, author = false } = Astro.props
 const hasSetup = Astro.slots.has('default')
 ---
 
@@ -28,6 +28,6 @@ const hasSetup = Astro.slots.has('default')
   </div>
 
   <div class="site-frame mt-10 sm:mt-12">
-    {hasSetup ? <slot /> : <SetupPrompts id={setupId} client={setupClient} extraSteps={setupSteps} />}
+    {hasSetup ? <slot /> : <SetupPrompts id={setupId} client={setupClient} clients={setupClients} extraSteps={setupSteps} />}
   </div>
 </section>

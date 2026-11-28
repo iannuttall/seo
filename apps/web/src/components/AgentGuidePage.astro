@@ -1,0 +1,162 @@
+---
+// One autopilot guide: how to run SEO Skill on a schedule in one agent.
+// The landing layout with the author badge, that agent's setup prompt as
+// the only call to action, a glance table, how a run works, connect and
+// schedule steps, the schedule builder, how changes ship, what to watch,
+// the vendor's docs, related pages, an FAQ and the closing setup box.
+import {
+  ArrowUpRight01Icon,
+  Calendar03Icon,
+  GitPullRequestIcon,
+  McpServerIcon,
+  Robot01Icon,
+} from '@hugeicons/core-free-icons'
+import AgentStepsPanel from './AgentStepsPanel.astro'
+import AutopilotBuilder from './AutopilotBuilder.astro'
+import FaqAccordion from './FaqAccordion.astro'
+import HomeCard from './HomeCard.astro'
+import HugeIcon from './HugeIcon.astro'
+import LandingHero from './LandingHero.astro'
+import SectionHeading from './SectionHeading.astro'
+import SetupPrompts from './SetupPrompts.astro'
+import SplitList from './SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { type AgentGuide, usageFaq } from '@/content/agent-guides'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+type Props = { guide: AgentGuide }
+
+const { guide } = Astro.props
+const slug = guide.path.split('/').pop() ?? guide.id
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Autonomous SEO', href: '/guides/seo-automation' },
+  { label: guide.h1 },
+]
+const glance = [
+  ['Where it runs', guide.glance.runs],
+  ['How it connects to SEO Skill', guide.glance.connects],
+  ['What holds the schedule', guide.glance.schedules],
+  ['How changes ship', guide.glance.changes],
+  ['Needs your machine on', guide.glance.machine],
+]
+const runIcons = [Calendar03Icon, McpServerIcon, GitPullRequestIcon, Robot01Icon]
+const related = [
+  ...guide.related,
+  {
+    title: 'Autonomous SEO with any agent',
+    text: 'Every agent that can run SEO Skill on a schedule, side by side, with the same schedule builder.',
+    href: '/guides/seo-automation',
+    link: 'All agents',
+  },
+]
+---
+
+<BaseLayout title={guide.metaTitle} description={guide.description} canonicalPath={guide.path} {breadcrumbs} framed={false}>
+  <main data-agent-content>
+    <LandingHero title={guide.h1} lead={guide.lead} setupId={`${slug}-setup`} setupClients={[guide.prompt]} author />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="glance-heading">
+        <SectionHeading
+          id="glance-heading"
+          title={`What does ${guide.name} need to run SEO Skill on a schedule?`}
+          text={`${guide.name}, from ${guide.maker}, needs the SEO Skill MCP server, its own scheduler and access to your site's repository. ${guide.card}`}
+        />
+        <div class="docs-prose max-w-4xl">
+          <table>
+            <tbody>
+              {glance.map(([label, value]) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="run-heading">
+        <SectionHeading id="run-heading" title={`How does a scheduled ${guide.name} SEO run work?`} text={guide.runText} />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {guide.run.map((item, index) => <HomeCard title={item.title} text={item.text} icon={runIcons[index % runIcons.length]} />)}
+        </div>
+      </section>
+
+      <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="connect-heading">
+        <div class="min-w-0 sm:sticky sm:top-24">
+          <h2 id="connect-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            How do I connect {guide.name} to SEO Skill?
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">{guide.connectText}</p>
+        </div>
+        <AgentStepsPanel steps={guide.connect} />
+      </section>
+
+      <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="schedule-heading">
+        <div class="min-w-0 sm:sticky sm:top-24">
+          <h2 id="schedule-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            How do I put the SEO work on a {guide.name} schedule?
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">{guide.scheduleText}</p>
+        </div>
+        <AgentStepsPanel steps={guide.schedule} />
+      </section>
+
+      <section class="site-frame" aria-labelledby="builder-heading">
+        <SectionHeading
+          id="builder-heading"
+          title={`Write your ${guide.name} SEO schedule`}
+          text="Fill in your site and when it should run. The setup prompt does this for you; the builder shows exactly what it saves, with the prompt every run starts with."
+        />
+        <div class="max-w-4xl">
+          <AutopilotBuilder agents={[guide]} id={`${slug}-builder`} />
+        </div>
+      </section>
+
+      <SplitList id="changes-heading" title={`How does ${guide.name} ship the SEO changes?`} text={guide.changesText} items={guide.changes} />
+
+      <SplitList id="watch-heading" title={`What to watch when ${guide.name} runs unattended`} text={guide.watchText} items={guide.watch} />
+
+      <section class="site-frame" aria-labelledby="related-heading">
+        <SectionHeading
+          id="related-heading"
+          title={`More on ${guide.name} and SEO Skill`}
+          text={`The ${guide.name} docs cover each setting in full, and these pages cover SEO Skill in the same agent.`}
+        />
+        <ul class="mb-8 flex flex-wrap gap-x-6 gap-y-2">
+          {
+            guide.docs.map((doc) => (
+              <li>
+                <a class="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4" href={doc.href} target="_blank" rel="noreferrer">
+                  {doc.label}
+                  <HugeIcon icon={ArrowUpRight01Icon} class="size-4" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {related.map((item) => <HomeCard {...item} icon={Robot01Icon} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Questions about {guide.name} and SEO
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={[...guide.faq, usageFaq]} id={`${slug}-faq`} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title={`Put your site on autopilot in ${guide.name}`}
+          text={`Give ${guide.name} this prompt. It connects SEO Skill, writes your business context with you and sets up the first scheduled run.`}
+        />
+        <SetupPrompts id={`${slug}-setup-end`} clients={[guide.prompt]} />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

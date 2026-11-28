@@ -1,0 +1,201 @@
+---
+// Writes the scheduled run for one agent from the person's site, cadence,
+// time and merge rules: the command or message that creates the schedule,
+// and the "## Autopilot" lines seo_next saves in the business context. The
+// run prompt is SEO Skill's own (autopilotRunPrompt), so the page always
+// shows what a real run starts with. With more than one agent it adds an
+// agent picker, for the hub. Everything runs in the browser.
+import { autopilotRunPrompt, mcpCall } from '@seo/core/commands'
+import CodeBlock from './CodeBlock.astro'
+import Checkbox from './ui/checkbox.astro'
+import Input from './ui/input.astro'
+import Select from './ui/select.astro'
+import type { AgentGuide } from '@/content/agent-guides'
+
+type Props = { agents: AgentGuide[]; id: string }
+
+const { agents, id } = Astro.props
+const first = agents[0]
+const sample = 'example.com'
+const runPrompt = autopilotRunPrompt(sample, mcpCall)
+const config = agents.map((agent) => ({
+  id: agent.id,
+  name: agent.name,
+  ...agent.builder,
+}))
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const hours = Array.from({ length: 16 }, (_, index) => index + 6)
+const merges = [
+  { id: 'titles', label: 'Titles and descriptions' },
+  { id: 'links', label: 'Internal links' },
+  { id: 'broken', label: 'Fixes to broken pages' },
+]
+const field = 'flex flex-col gap-1.5 text-sm text-foreground-muted'
+
+// What the blocks show before the script runs: weekly, Monday 08:00 UTC.
+const minute = first.builder.minute ?? 0
+const when = `every Monday at 08:${String(minute).padStart(2, '0')}`
+const initialSchedule = first.builder.template
+  .replaceAll('{prompt}', runPrompt)
+  .replaceAll('{site}', sample)
+  .replaceAll('{repo}', first.builder.repoExample)
+  .replaceAll('{cron}', `${minute} 8 * * 1`)
+  .replaceAll('{when}', when)
+  .replaceAll('{tz}', 'UTC')
+const initialContext = ['## Autopilot', `Weekly, ${when} UTC.`, `Runs in ${first.name}.`, 'Alerts do not start runs.', 'Every change waits for review.'].join('\n')
+---
+
+<div
+  class="rounded-lg bg-muted p-4 sm:p-6"
+  data-autopilot-builder
+  data-agents={JSON.stringify(config)}
+  data-prompt={runPrompt}
+  data-sample={sample}
+>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {
+      agents.length > 1 ? (
+        <label class={field}>
+          Agent
+          <Select fullWidth data-field="agent" id={`${id}-agent`}>
+            {agents.map((agent) => <option value={agent.id}>{agent.name}</option>)}
+          </Select>
+        </label>
+      ) : null
+    }
+    <label class={field}>
+      Site
+      <Input data-field="site" id={`${id}-site`} value={sample} autocomplete="off" spellcheck="false" />
+    </label>
+    <label class={field}>
+      <span data-repo-label>{first.builder.repoLabel}</span>
+      <Input data-field="repo" id={`${id}-repo`} value={first.builder.repoExample} autocomplete="off" spellcheck="false" />
+    </label>
+    <label class={field}>
+      How often
+      <Select fullWidth data-field="cadence" id={`${id}-cadence`}>
+        <option value="weekly">Weekly, the whole loop</option>
+        <option value="daily">Daily, also catches index drops</option>
+      </Select>
+    </label>
+    <label class={field} data-day-field>
+      Day
+      <Select fullWidth data-field="day" id={`${id}-day`}>
+        {days.map((day) => <option value={day}>{day}</option>)}
+      </Select>
+    </label>
+    <label class={field}>
+      Time
+      <Select fullWidth data-field="hour" id={`${id}-hour`}>
+        {hours.map((hour) => <option value={hour} selected={hour === 8}>{String(hour).padStart(2, '0')}:00</option>)}
+      </Select>
+    </label>
+    <label class={field}>
+      Time zone
+      <Input data-field="tz" id={`${id}-tz`} value="UTC" autocomplete="off" spellcheck="false" />
+    </label>
+  </div>
+
+  <fieldset class="mt-6">
+    <legend class="text-sm text-foreground-muted">May merge on its own</legend>
+    <div class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+      {
+        merges.map((merge) => (
+          <label class="inline-flex items-center gap-2 text-sm text-foreground">
+            <Checkbox data-merge={merge.id} value={merge.label} />
+            {merge.label}
+          </label>
+        ))
+      }
+    </div>
+    <p class="mt-2 text-sm/6 text-foreground-muted">
+      New pages, template changes, redirects and deletions always wait for you.
+    </p>
+  </fieldset>
+
+  <div class="mt-2" aria-live="polite">
+    <CodeBlock label={first.builder.label} value={initialSchedule} wrap class="[&_pre]:bg-background [--muted:var(--background)]" />
+    <CodeBlock label="Saved in your business context" value={initialContext} wrap class="[&_pre]:bg-background [--muted:var(--background)]" />
+  </div>
+</div>
+
+<script>
+  type Agent = {
+    id: string
+    name: string
+    kind: 'command' | 'message'
+    label: string
+    repoLabel: string
+    repoExample: string
+    template: string
+    minute?: number
+  }
+
+  // Keep what a person types safe to paste into a shell command.
+  const clean = (value: string, fallback: string) => value.replace(/[^\w.\-/:~@]/g, '').slice(0, 200) || fallback
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-autopilot-builder]')) {
+    const agents: Agent[] = JSON.parse(root.dataset.agents ?? '[]')
+    const runPrompt = root.dataset.prompt ?? ''
+    const sample = root.dataset.sample ?? 'example.com'
+    const get = (name: string) => root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${name}"]`)
+    const [scheduleBlock, contextBlock] = root.querySelectorAll('.code-frame')
+    const labels = root.querySelectorAll('[aria-live] > div > p')
+    const repoLabel = root.querySelector('[data-repo-label]')
+    const dayField = root.querySelector<HTMLElement>('[data-day-field]')
+    const zone = get('tz')
+    if (zone instanceof HTMLInputElement) zone.value = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+
+    let current = agents[0]
+    const render = () => {
+      const site = clean(get('site')?.value ?? '', sample)
+      const repo = clean(get('repo')?.value ?? '', current.repoExample)
+      const tz = clean(get('tz')?.value ?? '', 'UTC')
+      const weekly = get('cadence')?.value !== 'daily'
+      const day = get('day')?.value ?? 'Monday'
+      const hour = Number(get('hour')?.value ?? 8)
+      const minute = current.minute ?? 0
+      const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+      const dayNumber = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(day)
+      const cron = `${minute} ${hour} * * ${weekly ? dayNumber : '*'}`
+      const when = weekly ? `every ${day} at ${time}` : `every day at ${time}`
+      const prompt = runPrompt.split(sample).join(site)
+      const schedule = current.template
+        .replaceAll('{prompt}', prompt)
+        .replaceAll('{site}', site)
+        .replaceAll('{repo}', repo)
+        .replaceAll('{cron}', cron)
+        .replaceAll('{when}', when)
+        .replaceAll('{tz}', tz)
+      const allowed = Array.from(root.querySelectorAll<HTMLInputElement>('[data-merge]:checked')).map((box) => box.value.toLowerCase())
+      const context = [
+        '## Autopilot',
+        weekly ? `Weekly, ${when} ${tz}.` : `Daily at ${time} ${tz}.`,
+        `Runs in ${current.name}.`,
+        'Alerts do not start runs.',
+        allowed.length ? `May merge on its own: ${allowed.join(', ')}. Everything else waits for review.` : 'Every change waits for review.',
+      ].join('\n')
+      const write = (block: Element | undefined, text: string) => {
+        const code = block?.querySelector('pre code')
+        if (code) code.textContent = text
+      }
+      write(scheduleBlock, schedule)
+      write(contextBlock, context)
+      if (labels[0]) labels[0].textContent = current.label
+      if (dayField) dayField.hidden = !weekly
+    }
+
+    get('agent')?.addEventListener('change', () => {
+      const next = agents.find((agent) => agent.id === get('agent')?.value)
+      if (!next) return
+      const repo = get('repo')
+      if (repo && repo.value === current.repoExample) repo.value = next.repoExample
+      current = next
+      if (repoLabel) repoLabel.textContent = next.repoLabel
+      render()
+    })
+    root.addEventListener('input', render)
+    root.addEventListener('change', render)
+    render()
+  }
+</script>

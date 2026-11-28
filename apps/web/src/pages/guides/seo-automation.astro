@@ -13,7 +13,6 @@ import FaqAccordion from '@/components/FaqAccordion.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
-import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
 import { agentGuides, usageFaq } from '@/content/agent-guides'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -194,15 +193,6 @@ const faq = [
         <div class="mt-10">
           <FaqAccordion items={faq} id="seo-automation-faq" />
         </div>
-      </section>
-
-      <section class="site-frame" aria-labelledby="start-heading">
-        <SectionHeading
-          id="start-heading"
-          title="Put your site’s SEO on autopilot"
-          text="Pick your agent and give it the prompt. It connects SEO Skill, writes the business context with you and starts the first run."
-        />
-        <SetupPrompts id="seo-automation-setup-end" clients={prompts} />
       </section>
     </div>
   </main>

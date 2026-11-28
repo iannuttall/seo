@@ -256,13 +256,25 @@ export type CommandDeps = {
   // The rest of what the account page's Plan tab does, on the hosted
   // server only: buy a top-up (on the saved card, else a Checkout link),
   // set auto-reload, and cancel the plan at the period end or undo that.
-  topUp?: (
-    usd: number,
-  ) => Promise<{ status: 'added' } | { status: 'checkout'; url: string }>
+  // With token, a shared payment token from the agent's wallet pays.
+  topUp?: (usd: number, token?: string) => Promise<TopUp>
   autoReload?: (amount: number | null, cap: number) => Promise<void>
   cancelPlan?: (cancel: boolean) => Promise<string | null>
   now?: () => Date
 }
+
+// What buying a top-up did: added, a Checkout link for the person (with
+// what an agent's wallet needs to pay instead, when the server takes
+// shared payment tokens), or a token Stripe refused.
+export type TopUp =
+  | { status: 'added' }
+  | {
+      status: 'checkout'
+      url: string
+      // The Stripe profile to grant a token to, and the amount in cents.
+      agentPay?: { profile: string; amount: number }
+    }
+  | { status: 'token_failed'; reason: string }
 
 // What choosing a usage plan did.
 export type ChoosePlan =

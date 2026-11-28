@@ -132,7 +132,10 @@ Agents do everything the Plan tab does through `seo_sites`: `plan` picks
 or changes a plan (`choosePlan` in `src/billing.ts`: the first plan is a
 Checkout link for the person, later changes charge the saved card at
 once), `top_up` charges the saved card off-session (a Checkout link when
-there's no card or Stripe needs the person), `auto_reload` sets the
+there's no card or Stripe needs the person; with `payment_token`, a
+Stripe shared payment token from the agent's wallet pays it instead, on the
+preview API, granted to the `STRIPE_PROFILE_ID` that the top-up's
+Checkout reply names), `auto_reload` sets the
 reload amount and cap, and `cancel` sets or clears cancel at period end.
 The usage notices and `USAGE_LIMIT` name the next plan up for the agent to
 offer. Every on-demand tool stays free without a plan. The plans stay off, and

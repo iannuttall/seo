@@ -48,6 +48,10 @@
     // the free credit's checks use (src/credit.ts). Its secret is
     // TURNSTILE_SECRET; without both, no sign-in counts as checked.
     "TURNSTILE_SITE_KEY": "0x4AAAAAAELILTANEKSe0zaB",
+    // SEO Skill's Stripe profile (profile_...), which agents grant shared
+    // payment tokens to for top-ups (src/billing.ts). Empty keeps agent
+    // token payments unadvertised.
+    "STRIPE_PROFILE_ID": "",
     // SEO Skill's confidential OAuth client at Index My Site, for Connect
     // Index My Site on the account page. Its secret is
     // INDEXMYSITE_CLIENT_SECRET; without it the connection stays off.

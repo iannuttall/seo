@@ -2,8 +2,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { getSeoCliPaths } from '@seo/core'
 
-// A one-time notice for people who used 0.2 and now run 0.3, in a terminal
-// only. It is shown once, then a marker file in the config folder stops it.
+// One-time notices, each recorded by id in notices.json in the config
+// folder so it is never shown twice on this machine.
 
 const NOTICE = '0.4'
 
@@ -13,21 +13,28 @@ To stay on the old version: npm i -g seo@0.2.41
 What changed: https://github.com/iannuttall/seo/blob/main/CHANGELOG.md
 `
 
-export function showUpgradeNotice(argv: string[]): void {
-  if (!process.stderr.isTTY || process.env.CI) return
-  if (argv.includes('--json') || argv[0] === 'mcp') return
+// True the first time it is called for an id on this machine, and records
+// it before the notice shows. False once seen, or when the folder can't be
+// read or written: a notice is never worth failing a command.
+export function firstNotice(id: string): boolean {
   try {
-    const { configDir, configFile } = getSeoCliPaths()
-    // Only people who used an older version have a config file already.
-    if (!existsSync(configFile)) return
-    const marker = join(configDir, 'notices.json')
+    const marker = join(getSeoCliPaths().configDir, 'notices.json')
     const seen = existsSync(marker)
       ? (JSON.parse(readFileSync(marker, 'utf8')) as string[])
       : []
-    if (seen.includes(NOTICE)) return
-    process.stderr.write(`\n${TEXT}\n`)
-    writeFileSync(marker, JSON.stringify([...seen, NOTICE]), { mode: 0o600 })
+    if (seen.includes(id)) return false
+    writeFileSync(marker, JSON.stringify([...seen, id]), { mode: 0o600 })
+    return true
   } catch {
-    // A notice is never worth failing a command.
+    return false
   }
+}
+
+// For people who used 0.2 and now run a later version, in a terminal only.
+export function showUpgradeNotice(argv: string[]): void {
+  if (!process.stderr.isTTY || process.env.CI) return
+  if (argv.includes('--json') || argv[0] === 'mcp') return
+  // Only people who used an older version have a config file already.
+  if (!existsSync(getSeoCliPaths().configFile)) return
+  if (firstNotice(NOTICE)) process.stderr.write(`\n${TEXT}\n`)
 }

@@ -42,6 +42,19 @@ export async function userExists(env: Env, userId: string): Promise<boolean> {
   )
 }
 
+// True once per account: the first caller records the GitHub star ask and
+// shows it; every later caller, on any surface, gets false. A failed write
+// skips the ask rather than the page or tool.
+export async function claimStarAsk(env: Env, userId: string): Promise<boolean> {
+  const claimed = await env.DB.prepare(
+    'UPDATE users SET star_asked_at = ? WHERE id = ? AND star_asked_at IS NULL',
+  )
+    .bind(Date.now(), userId)
+    .run()
+    .catch(() => null)
+  return Boolean(claimed?.meta.changes)
+}
+
 // The person who owns a Google or Bing account, if any.
 export async function ownerOf(
   env: Env,

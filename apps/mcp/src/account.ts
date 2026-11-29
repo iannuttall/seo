@@ -76,6 +76,7 @@ import { firstTouch, userAgentOf } from './signup.ts'
 import {
   accountsOf,
   approveLogin,
+  claimStarAsk,
   cliLinksOf,
   deleteUser,
   keysOf,
@@ -206,6 +207,10 @@ async function accountPage(
   const shownBeta = [...beta]
     .filter((id) => !(id === 'weekly-audit' && paid?.active))
     .sort()
+  // The GitHub star card, once per account, on a plain visit: not beside a
+  // message, a CLI link or a new token that needs the person's attention.
+  const plain = !(message || extra.link || extra.token || extra.site)
+  const star = plain && (await claimStarAsk(env, userId))
   const held = alerts.types.length
     ? await env.DB.prepare(
         "SELECT count(*) AS n FROM alerts WHERE user_id = ? AND email = 'held'",
@@ -335,6 +340,7 @@ async function accountPage(
         : {}),
       // The usage plans' tab, once they are on.
       ...(plans ? { plans } : {}),
+      ...(star ? { star: true } : {}),
       ...(extra.token ? { token: extra.token } : {}),
       ...(extra.tab ? { tab: extra.tab } : {}),
       ...(site ? { site } : {}),

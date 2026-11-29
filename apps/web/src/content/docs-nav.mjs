@@ -31,7 +31,7 @@ export const docsSections = [
         path: '/docs/analytics',
         label: 'Analytics',
         description:
-          'Google Analytics and Clicky on the hosted MCP and the CLI, and other tools on your machine.',
+          'Your analytics on the hosted MCP and the CLI (Google Analytics, Clicky and Simple Analytics), and other tools on your machine.',
       },
       {
         path: '/docs/bing',

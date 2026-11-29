@@ -2828,6 +2828,56 @@
       "id": "tell-317",
       "text": "Four jobs, in order. A post Google cannot index gains nothing from a better title.",
       "expect": ["pithy-fragment"]
+    },
+    {
+      "id": "tell-318",
+      "text": "A brief covers six things, in this order.",
+      "expect": ["count-announcement"]
+    },
+    {
+      "id": "tell-319",
+      "text": "There are three reasons.",
+      "expect": ["count-announcement"]
+    },
+    {
+      "id": "tell-320",
+      "text": "These five matter most.",
+      "expect": ["count-announcement"]
+    },
+    {
+      "id": "tell-321",
+      "text": "A good content brief comes down to four things.",
+      "expect": ["count-announcement"]
+    },
+    {
+      "id": "tell-322",
+      "text": "There are five things to check before you publish:",
+      "expect": ["count-announcement"]
+    },
+    {
+      "id": "control-525",
+      "text": "These five searches drove 40% of the site's clicks last month.",
+      "expect": null
+    },
+    {
+      "id": "control-526",
+      "text": "There are 12 pages on the site that Google has not indexed.",
+      "expect": null
+    },
+    {
+      "id": "control-527",
+      "text": "The page has three sections, and the second one ranks.",
+      "expect": null
+    },
+    {
+      "id": "control-528",
+      "text": "Run the three commands in this order:",
+      "expect": null
+    },
+    {
+      "id": "control-529",
+      "text": "The study covers 4,000 searches in the US.",
+      "expect": null
     }
   ]
 }

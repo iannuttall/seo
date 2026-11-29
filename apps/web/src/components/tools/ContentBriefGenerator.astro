@@ -1,0 +1,321 @@
+---
+// The free content brief generator: one search in, the evidence a brief is
+// built from out (top results, the headings and length of the top 5 pages,
+// People Also Ask, AI Overview sources and the searches around it), plus a
+// brief draft with those numbers filled in and the judgement left blank.
+import Button from '@/components/Button.astro'
+import Card from '@/components/Card.astro'
+import AgentKeyCard from './AgentKeyCard.astro'
+import FormInput from '@/components/FormInput.astro'
+import FormSelect from '@/components/FormSelect.astro'
+import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
+
+const markets = [
+  ['us', 'United States'],
+  ['gb', 'United Kingdom'],
+  ['ca', 'Canada'],
+  ['au', 'Australia'],
+  ['in', 'India'],
+  ['de', 'Germany'],
+  ['fr', 'France'],
+  ['es', 'Spain'],
+  ['it', 'Italy'],
+  ['nl', 'Netherlands'],
+]
+---
+
+<section data-content-brief data-endpoint="/api/tools/content-brief" class="space-y-6">
+  <Card>
+    <form data-form class="space-y-5 p-5 sm:p-6" novalidate>
+      <div class="space-y-1">
+        <h2 class="text-lg font-medium">Generate a content brief</h2>
+        <p class="text-sm leading-6 text-foreground-muted">
+          Enter the search the page should rank for and pick a country.
+        </p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
+        <label class="block space-y-2 text-sm font-medium">
+          <span>Search</span>
+          <FormInput data-keyword type="text" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="invoice software for freelancers" required />
+        </label>
+        <label class="block space-y-2 text-sm font-medium">
+          <span>Country</span>
+          <FormSelect data-country>
+            {markets.map(([code, name]) => <option value={code}>{name}</option>)}
+          </FormSelect>
+        </label>
+      </div>
+      <TurnstileWidget action="content-brief" />
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-xs leading-5 text-foreground-muted">
+          3 free briefs a day, no signup. A brief takes up to two minutes.
+          <button type="button" data-example="seo content brief" class="ml-1 underline underline-offset-4 hover:text-foreground">Try an example</button>
+        </p>
+        <Button data-submit type="submit" class="min-h-10 shrink-0 px-5 text-xs">Generate brief</Button>
+      </div>
+      <p data-error hidden class="text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+    </form>
+  </Card>
+
+  <div data-results hidden class="space-y-6">
+    <Card inverted>
+      <div class="space-y-6 p-5 sm:p-6">
+        <div class="space-y-1">
+          <h3 data-title class="text-xl font-medium text-foreground"></h3>
+          <p data-summary class="text-sm leading-6 text-foreground-muted"></p>
+        </div>
+        <div data-sections class="space-y-6"></div>
+        <div class="space-y-3 border-t border-border pt-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-base font-medium text-foreground">Brief draft</h3>
+            <Button data-copy type="button" class="min-h-10 shrink-0 px-4 text-xs">Copy brief</Button>
+          </div>
+          <p class="text-sm leading-6 text-foreground-muted">The numbers are filled in. The headings in angle brackets are yours to decide.</p>
+          <pre data-brief tabindex="0" class="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg bg-card p-4 font-mono text-xs leading-5 text-foreground"></pre>
+        </div>
+        <p data-notes class="border-t border-border pt-3 text-xs leading-5 text-foreground-muted"></p>
+      </div>
+    </Card>
+
+    <AgentKeyCard text="This page gives you 3 briefs a day. With a free account and your own DataForSEO key, your agent builds a brief for every page you plan, checks your Search Console for a page that already ranks, and writes the page from the brief." task='Write an SEO content brief for "invoice software for freelancers" on example.com from my Search Console and the live Google results, leave "What we add" for me, then wait.' needs="dataforseo" />
+  </div>
+</section>
+
+<script>
+  type Heading = { level: 1 | 2 | 3; text: string }
+  type Page = { url: string; title: string | null; headings: Heading[]; wordCount: number | null; capped: boolean; error: string | null }
+  type Shared = { text: string; pages: number }
+  type Result = {
+    keyword: string
+    country: string
+    results: { position: number | null; title: string | null; url: string | null; domain: string | null }[]
+    unknownPages: number
+    pages: Page[]
+    medianWords: number | null
+    pagesRead: number
+    sharedWords: Shared[]
+    questions: string[]
+    aiOverview: { domain: string | null; url: string | null; title: string | null }[] | null
+    variants: { keyword: string; volume: number | null; difficulty: number | null }[] | null
+    partial: boolean
+    checkedAt: string
+  }
+
+  declare global {
+    interface Window {
+      turnstile?: { reset(container?: HTMLElement): void }
+    }
+  }
+
+  const MARKETS: Record<string, string> = {
+    us: 'the United States', gb: 'the United Kingdom', ca: 'Canada', au: 'Australia', in: 'India',
+    de: 'Germany', fr: 'France', es: 'Spain', it: 'Italy', nl: 'the Netherlands',
+  }
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string) => {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text !== undefined) node.textContent = text
+    return node
+  }
+  const n = (value: number) => value.toLocaleString('en-GB')
+  const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/u, '').replace(/\/$/u, '')
+
+  const section = (title: string, ...children: Node[]) => {
+    const block = el('div', 'space-y-3 border-t border-border pt-5')
+    block.append(el('h3', 'text-base font-medium text-foreground', title), ...children)
+    return block
+  }
+  const note = (text: string) => el('p', 'text-sm leading-6 text-foreground-muted', text)
+  const list = (items: string[]) => {
+    const ul = el('ul', 'list-disc space-y-1 pl-5 text-sm leading-6 text-foreground')
+    for (const item of items) ul.append(el('li', '', item))
+    return ul
+  }
+
+  function brief(result: Result): string {
+    const top = (result.variants ?? []).find((v) => v.keyword.toLowerCase() === result.keyword.toLowerCase())
+    const others = (result.variants ?? []).filter((v) => v !== top).slice(0, 5)
+    const vol = (v?: { volume: number | null }) => (v && v.volume !== null ? `${n(v.volume)} a month` : 'volume unknown')
+    const read = result.pages.filter((page) => !page.error)
+    return [
+      `# Brief: <working title>`,
+      '',
+      '## Search',
+      `Main search: ${result.keyword} (${vol(top)}, ${result.country.toUpperCase()}, DataForSEO)`,
+      `Variants to check for the same page: ${others.length ? others.map((v) => `${v.keyword} (${vol(v)})`).join(', ') : '<none found>'}`,
+      'Searches that need their own page: <check with SERP overlap>',
+      '',
+      '## Who searches it and what they want',
+      '<one or two sentences on the reader and the job they are doing>',
+      `Format the first page shows: <read the titles: ${result.results.slice(0, 3).map((r) => r.title ?? r.domain ?? 'unknown').join(' | ')}>`,
+      '',
+      '## What the ranking pages cover',
+      `Pages read: ${read.length} of ${result.pages.length}${result.medianWords !== null ? `, median about ${n(result.medianWords)} words` : ''}`,
+      `Words their subheadings share (pages of ${result.pagesRead}): ${result.sharedWords.length ? result.sharedWords.slice(0, 8).map((w) => `${w.text} (${w.pages})`).join(', ') : '<none repeated>'}`,
+      `Questions Google shows beside them: ${result.questions.length ? result.questions.join(' | ') : '<none shown>'}`,
+      `Sources the AI Overview cites: ${result.aiOverview?.length ? [...new Set(result.aiOverview.map((s) => s.domain).filter(Boolean))].join(', ') : result.aiOverview ? '<none listed>' : '<no AI Overview shown>'}`,
+      '',
+      '## What they leave out, and what we add',
+      '<the gap>',
+      '<our own data, examples, prices, screenshots or opinion>',
+      '',
+      '## Page',
+      'Title tag (under about 60 characters): <title>',
+      'H1: <h1>',
+      'URL: /<path>',
+      'Sections, in order: <heading>, <heading>, <heading>',
+      'Link to it from: <page>, <page>',
+      'Call to action: <the one thing the reader should do next>',
+      '',
+      '## Measure',
+      `Tracked search: ${result.keyword}`,
+      'For a new page, check clicks and position 28 days after it goes live. For a rewrite, compare with the 28 days before.',
+    ].join('\n')
+  }
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.initialised === 'true') return
+    root.dataset.initialised = 'true'
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)
+    const form = $<HTMLFormElement>('[data-form]')
+    const keyword = $<HTMLInputElement>('[data-keyword]')
+    const market = $<HTMLSelectElement>('[data-country]')
+    const submit = $<HTMLButtonElement>('[data-submit]')
+    const error = $<HTMLElement>('[data-error]')
+    const results = $<HTMLElement>('[data-results]')
+    const title = $<HTMLElement>('[data-title]')
+    const summary = $<HTMLElement>('[data-summary]')
+    const sections = $<HTMLElement>('[data-sections]')
+    const draft = $<HTMLElement>('[data-brief]')
+    const notes = $<HTMLElement>('[data-notes]')
+    const copy = $<HTMLButtonElement>('[data-copy]')
+    if (!form || !keyword || !market || !submit || !error || !results || !title || !summary || !sections || !draft || !notes || !copy) return
+    const label = submit.textContent ?? ''
+
+    $<HTMLButtonElement>('[data-example]')?.addEventListener('click', (event) => {
+      keyword.value = (event.currentTarget as HTMLButtonElement).dataset.example ?? ''
+      keyword.focus()
+    })
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(draft.textContent ?? '')
+      copy.textContent = 'Copied'
+      setTimeout(() => (copy.textContent = 'Copy brief'), 1500)
+    })
+
+    const render = (result: Result) => {
+      const where = MARKETS[result.country] ?? result.country
+      const when = new Date(result.checkedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+      const read = result.pages.filter((page) => !page.error)
+      title.textContent = `Content brief for “${result.keyword}”`
+      summary.textContent = `From ${result.results.length} organic results in ${where}, with ${read.length} of ${result.pages.length} pages read for headings. Checked ${when}.`
+      const parts: Node[] = []
+
+      if (result.variants === null) parts.push(section('Searches around it', note('The keyword data did not load this time, so the variants are unknown. Try again later.')))
+      else if (!result.variants.length) parts.push(section('Searches around it', note('DataForSEO has no searches that contain this one. A longer or rarer wording often has none.')))
+      else {
+        const table = el('table', 'w-full text-left text-sm')
+        const head = el('tr', 'text-xs text-foreground-muted')
+        for (const c of ['Search', 'Monthly searches', 'Difficulty']) head.append(el('th', 'py-2 pr-3 font-normal', c))
+        table.append(el('thead'), el('tbody'))
+        table.tHead?.append(head)
+        for (const v of result.variants) {
+          const tr = el('tr', 'border-t border-border')
+          tr.append(
+            el('td', 'py-2 pr-3 text-foreground', v.keyword),
+            el('td', 'py-2 pr-3 text-foreground-muted', v.volume === null ? 'Unknown' : n(v.volume)),
+            el('td', 'py-2 pr-3 text-foreground-muted', v.difficulty === null ? 'Unknown' : String(v.difficulty)),
+          )
+          table.tBodies[0]?.append(tr)
+        }
+        const scroll = el('div', 'overflow-x-auto')
+        scroll.append(table)
+        parts.push(section('Searches around it', scroll, note('DataForSEO monthly searches and difficulty (0 to 100). Check which of these share results before you put them on one page.')))
+      }
+
+      const pageBlocks = result.pages.map((page) => {
+        const block = el('details', 'rounded-lg bg-card p-4')
+        const name = el('summary', 'cursor-pointer text-sm text-foreground')
+        const length = page.error ? 'not read' : page.wordCount === null ? 'length unknown' : `about ${n(page.wordCount)} words${page.capped ? ' (page cut off at its size limit)' : ''}`
+        name.textContent = `${page.title ?? host(page.url)}, ${length}`
+        block.append(name, el('p', 'mt-1 truncate font-mono text-xs text-foreground-muted', host(page.url)))
+        if (page.error) block.append(note(`This page could not be read: ${page.error}`))
+        else if (!page.headings.length) block.append(note('The page has no H1 to H3 headings in its HTML.'))
+        else {
+          const ul = el('ul', 'mt-3 space-y-1 text-sm leading-6')
+          for (const h of page.headings) ul.append(el('li', h.level === 1 ? 'font-medium text-foreground' : h.level === 2 ? 'pl-3 text-foreground' : 'pl-6 text-foreground-muted', h.text))
+          block.append(ul)
+        }
+        return block
+      })
+      const shared = result.sharedWords
+      parts.push(
+        section(
+          'What the top pages cover',
+          ...(result.pages.length ? pageBlocks : [note('None of the top results had a page address that could be read, so their headings are unknown.')]),
+          ...(result.medianWords !== null ? [note(`The pages read have a median of about ${n(result.medianWords)} words. A word count is a rough guide to depth, not a target.`)] : []),
+          ...(shared.length ? [note(`Words in the subheadings of more than one page, with how many of the ${result.pagesRead} pages read use each: ${shared.slice(0, 10).map((w) => `${w.text} (${w.pages})`).join(', ')}.`)] : []),
+        ),
+      )
+      parts.push(section('Questions Google shows', result.questions.length ? list(result.questions) : note('Google showed no People Also Ask box for this search.')))
+      parts.push(
+        section(
+          'Sources the AI Overview cites',
+          result.aiOverview === null
+            ? note('Google showed no AI Overview for this search in this check. It does not show one every time.')
+            : result.aiOverview.length
+              ? list(result.aiOverview.map((s) => s.title ? `${s.title} (${s.domain ?? 'site unknown'})` : (s.domain ?? 'Unknown source')))
+              : note('Google showed an AI Overview but listed no sources.'),
+        ),
+      )
+      sections.replaceChildren(...parts)
+      draft.textContent = brief(result)
+      const bits = ['Results are one live check and change during the day. Word counts skip menus, headers and footers, and are an estimate. ']
+      if (result.unknownPages) bits.push(result.unknownPages === 1 ? 'One result was linked through a Google redirect that could not be followed, so its page was not read. ' : `${result.unknownPages} results were linked through a Google redirect that could not be followed, so their pages were not read. `)
+      if (result.partial) bits.push('The results page came back incomplete.')
+      notes.textContent = bits.join('')
+      results.hidden = false
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      error.hidden = true
+      const fail = (message: string, field?: HTMLElement) => {
+        error.textContent = message
+        error.hidden = false
+        field?.focus()
+      }
+      const value = keyword.value.trim().replace(/\s+/gu, ' ')
+      if (!value) return fail('Enter a search.', keyword)
+      if (value.length > 200) return fail('Keep the search under 200 characters.', keyword)
+      const token = new FormData(form).get('turnstileToken')
+      if (typeof token !== 'string' || !token) return fail('Complete the security check first.')
+      submit.disabled = true
+      submit.textContent = 'Generating...'
+      try {
+        const response = await fetch(root.dataset.endpoint ?? '', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ target: value, country: market.value, turnstileToken: token }),
+        })
+        if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('The brief could not be generated.')
+        const data = (await response.json()) as { result?: Result; error?: string }
+        if (!response.ok || !data.result) throw new Error(data.error || 'The brief could not be generated.')
+        render(data.result)
+      } catch (caught) {
+        fail(caught instanceof Error ? caught.message : 'The brief could not be generated.')
+      } finally {
+        submit.disabled = false
+        submit.textContent = label
+        const widget = $<HTMLElement>('[data-turnstile-container]')
+        if (widget) window.turnstile?.reset(widget)
+      }
+    })
+  }
+
+  const initialiseAll = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-content-brief]')) initialise(root)
+  }
+  initialiseAll()
+  document.addEventListener('astro:page-load', initialiseAll)
+</script>

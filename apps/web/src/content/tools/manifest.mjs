@@ -99,6 +99,15 @@ export const tools = [
     kind: 'protected',
   },
   {
+    id: 'content-brief-generator',
+    path: '/tools/content-brief-generator',
+    title: 'Content brief generator',
+    action: 'Open the content brief generator',
+    description:
+      'Build an SEO content brief for one search from the live Google results: the headings the top pages share, their length, the questions Google shows and the sources its AI Overview cites.',
+    kind: 'protected',
+  },
+  {
     id: 'title-tag-word-frequency',
     path: '/tools/title-tag-word-frequency',
     title: 'Title tag word frequency',

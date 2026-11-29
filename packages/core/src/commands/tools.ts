@@ -35,12 +35,11 @@ import {
 import {
   type InstalledSerp,
   RESEARCH_ACTIONS,
-  RESEARCH_DEVICES,
   RESEARCH_HELP,
   RESEARCH_PROVIDERS,
   RESEARCH_SCOPES,
   runResearch,
-  SERP_DEPTH,
+  SERP_INPUTS,
 } from './research.js'
 import type { ResearchStore } from './research-cache.js'
 import { LINK_INPUTS } from './research-link-targets.js'
@@ -671,21 +670,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         .regex(/^[a-z]{2}$/)
         .default('us')
         .describe('Two-letter country code.'),
-      depth: z
-        .number()
-        .int()
-        .min(1)
-        .max(100)
-        .optional()
-        .describe(
-          `serp only: results per keyword, default ${SERP_DEPTH}. Deeper costs more.`,
-        ),
-      device: z
-        .enum(RESEARCH_DEVICES)
-        .optional()
-        .describe(
-          'serp only: desktop (default) or mobile. Google ranks pages differently on each. DataForSEO only.',
-        ),
+      ...SERP_INPUTS,
       ...detail,
     }),
     run: async (surface, input) => {

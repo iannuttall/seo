@@ -74,6 +74,7 @@ export const toolIcons = {
   'seo-migration-checklist': Route01Icon,
   'canonical-checker': LinkSquare01Icon,
   'people-also-ask-tool': HelpCircleIcon,
+  'content-brief-generator': FileEditIcon,
   'ai-visibility-checker': AiSearchIcon,
   'ai-overview-checker': SparklesIcon,
   'query-fan-out-tool': GitForkIcon,

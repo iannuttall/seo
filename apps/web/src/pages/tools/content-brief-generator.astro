@@ -1,0 +1,162 @@
+---
+import { AiSearchIcon, BrowserIcon, QuillWrite01Icon, SearchList01Icon } from '@hugeicons/core-free-icons'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import ContentBriefGenerator from '@/components/tools/ContentBriefGenerator.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'Content brief generator' },
+]
+
+const parts = [
+  { title: 'Searches around it', text: 'It lists searches that contain yours, with monthly volume and difficulty, so the brief uses the words readers search with.' },
+  { title: 'What the top pages cover', text: 'It reads the first 5 pages in the top 10 that it can open and lists their H1 to H3 headings, their length and the words their subheadings share.' },
+  { title: 'Questions Google shows', text: 'It lists the People Also Ask questions on the results page, which are often what a reader wants to know next.' },
+  { title: 'Sources the AI Overview cites', text: 'When Google shows an AI Overview, it lists the pages that answer cites.' },
+  { title: 'A brief draft to copy', text: 'It fills those numbers into the template from the content brief guide. What the page adds, its title and its sections are left for you to decide.', href: '/guides/seo-content-brief' },
+]
+
+const reading = [
+  { title: 'Read the headings, not the word count', text: 'Five pages that all cover the same three sections tell you what a reader expects. Their length only tells you how deep they went.' },
+  { title: 'A variant may need its own page', text: 'If a search in the list ranks different pages from yours, it is a different page. The keyword clustering tool checks that.', href: '/tools/keyword-clustering-tool' },
+  { title: 'Fill in what only you know', text: 'The draft leaves “What we add” blank on purpose. A brief made only from the ranking pages produces the same page again.' },
+  { title: 'Some pages cannot be read', text: 'A page that blocks the request or times out is marked as not read. A page drawn by JavaScript can show few or no headings, which means unknown, and results behind a Google redirect are counted in the notes.' },
+]
+
+const tools = [
+  { title: 'SEO content brief template', text: 'The six parts of a brief, a template to copy and a filled-in example.', href: '/guides/seo-content-brief', icon: QuillWrite01Icon, link: 'Read the guide' },
+  { title: 'Keyword clustering tool', text: 'Group up to 50 searches by the pages Google ranks for each, to see which ones one page can target.', href: '/tools/keyword-clustering-tool', icon: SearchList01Icon, link: 'Cluster keywords' },
+  { title: 'SERP checker', text: 'The live Google results for any search, with each site’s Domain Rating.', href: '/tools/serp-checker', icon: BrowserIcon, link: 'Check a SERP' },
+  { title: 'AI Overview checker', text: 'Whether Google shows an AI Overview for up to five searches, and what it cites.', href: '/tools/ai-overview-checker', icon: AiSearchIcon, link: 'Check AI Overviews' },
+]
+
+const faq = [
+  {
+    question: 'What does the content brief generator do?',
+    answer:
+      'It searches Google live for the search you enter, reads the first 5 readable pages in the top 10 for their headings and length, and lists the People Also Ask questions, the AI Overview sources and the searches around it. Then it fills those into a brief template you can copy.',
+  },
+  {
+    question: 'Does it write the article?',
+    answer:
+      'No. It gathers the evidence a brief needs and leaves the decisions to you: what the page adds, its title and its sections. Your own agent or writer writes the page from the brief.',
+  },
+  {
+    question: 'Is the content brief generator free?',
+    answer:
+      'Yes. You get 3 free briefs a day without an account. Your agent can build a brief for every page you plan with your own DataForSEO key, next to your Search Console data.',
+  },
+  {
+    question: 'How is the word count worked out?',
+    answer:
+      'It counts the words in the page’s HTML from its first H1, outside menus, headers, footers, sidebars, forms and scripts. It is an estimate, and a page that loads its text with JavaScript can show far fewer words than a reader sees.',
+  },
+  {
+    question: 'Why was a page not read?',
+    answer:
+      'The page blocked the request, took too long or was not HTML, and the reason shows under it. Results Google linked through its own redirect have no address to read, so they are counted in the notes under the brief instead.',
+  },
+  {
+    question: 'Does it use AI to write the brief?',
+    answer:
+      'No. It gathers the live data and fills in the template, and the writing is left to you, your writer or your own agent. A model asked for a brief with no data makes up volumes and guesses what ranks, so the data comes first.',
+  },
+]
+---
+
+<BaseLayout
+  title="Free content brief generator from live Google results"
+  description="Generate an SEO content brief for any search free: the top pages' headings and length, People Also Ask, AI Overview sources and related searches."
+  canonicalPath="/tools/content-brief-generator"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          Content brief generator
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
+          Build an SEO content brief for one search from what ranks in Google
+          right now, then fill in the part only you know.
+        </p>
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ContentBriefGenerator />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="parts-heading"
+        title="What the generator gives you"
+        text="The generator runs one live Google search and reads DataForSEO’s keyword data, then fills what it finds into a brief you can copy."
+        items={parts}
+      />
+
+      <SplitList
+        id="reading-heading"
+        title="How to read the brief before you write"
+        text="Check these four things before you hand the brief to a writer or your agent. The generator shows what ranks, and these are the decisions it leaves to you."
+        items={reading}
+      />
+
+      <SplitList
+        id="agent-heading"
+        title="How to build briefs from your own Search Console"
+        text="Your agent runs the same research through SEO Skill for every page you plan, and checks first whether a page of yours already ranks."
+        items={[
+          { title: 'It checks for a page you already have', text: 'If one of your pages already shows for the search, the brief becomes a rewrite of that page.' },
+          { title: 'It decides one page or several', text: 'SERP overlap counts the results each pair of searches shares before anything is written.' },
+          { title: 'It writes the page and checks it', text: 'The agent writes from the brief in your CMS or codebase, and seo lint checks the copy before you read it.', href: '/docs/lint' },
+        ]}
+      >
+        <div class="mt-6">
+          <CodeBlock label="Ask your agent" prompt value={`Write an SEO content brief for "invoice software for freelancers" on example.com from my Search Console and the live Google results, leave "What we add" for me, then wait.`} wrap />
+        </div>
+      </SplitList>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading
+          id="tools-heading"
+          title="Related tools and the full guide"
+          text="The guide the template comes from, and the tools that check each part of the brief in more depth."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {tools.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Common questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="content-brief-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Let your agent brief every page you plan"
+          text="Add SEO Skill to your agent and sign in with the Google account that can read your Search Console. Then ask for a brief for your next page."
+        />
+        <SetupPrompts id="content-brief-setup" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

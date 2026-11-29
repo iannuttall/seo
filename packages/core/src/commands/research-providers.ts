@@ -288,6 +288,7 @@ export function dataForSeoKeys(headers: Headers): string[] {
 export async function dataForSeoList(
   [login, password]: string[],
   path: string,
+  maxBytes?: number,
 ): Promise<Record<string, unknown>[]> {
   const response = await call(
     'dataforseo',
@@ -295,7 +296,7 @@ export async function dataForSeoList(
       headers: { authorization: `Basic ${btoa(`${login}:${password}`)}` },
     }),
   )
-  const data = (await readJson(response, 'DataForSEO')) as {
+  const data = (await readJson(response, 'DataForSEO', { maxBytes })) as {
     tasks?: { status_code: number; result?: Record<string, unknown>[] | null }[]
   }
   const task = data.tasks?.[0]

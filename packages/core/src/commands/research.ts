@@ -37,7 +37,9 @@ import {
 } from './research-location.js'
 import { runMapsGrid } from './research-maps-grid.js'
 import { runMentions } from './research-mentions.js'
+import { resolvePlace } from './research-place.js'
 import {
+  dataForSeoKeys,
   dataForSeoLanguage,
   dataForSeoMarket,
   GAP_COMPETITORS,
@@ -451,7 +453,14 @@ export async function runResearch(
       {
         target,
         competitors: input.competitors ?? [],
-        location: input.location ? parseLocation(input.location) : null,
+        location: input.location
+          ? await resolvePlace(
+              dataForSeoKeys(keys),
+              parseLocation(input.location),
+              country,
+              options.store ?? workersResearchStore(),
+            )
+          : null,
         countryName: market.location_name,
         language: market.language_code,
       },
@@ -498,8 +507,8 @@ export async function runResearch(
       "Ahrefs' SERP overview has no device choice, so it cannot show mobile results. Use provider dataforseo for device mobile.",
     )
   }
-  const location = input.location ? parseLocation(input.location) : null
-  if (location) {
+  const parsed = input.location ? parseLocation(input.location) : null
+  if (parsed) {
     if (!(LOCATION_ACTIONS as readonly string[]).includes(input.action)) {
       throw new CommandError(
         'INVALID_INPUT',
@@ -513,6 +522,14 @@ export async function runResearch(
       )
     }
   }
+  const location = parsed
+    ? await resolvePlace(
+        dataForSeoKeys(keys),
+        parsed,
+        country,
+        options.store ?? workersResearchStore(),
+      )
+    : null
   const device = input.action === 'serp' ? (input.device ?? 'desktop') : null
   const language =
     provider === 'dataforseo' ? dataForSeoLanguage(country) : null

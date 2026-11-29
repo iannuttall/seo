@@ -54,10 +54,9 @@ export function dataForSeoMarket(country: string, language: string | null) {
 }
 
 // A place inside a country for serp and keyword_metrics, for local search:
-// Google's own name for it, such as "Leeds,England,United Kingdom", or a
-// "latitude,longitude" coordinate. DataForSEO's location lists are too
-// large to read on every call, so the name goes to DataForSEO as given and
-// a name it does not know comes back as an error that says how to fix it.
+// Google's own name for it, such as "Leeds,West Yorkshire,England,United
+// Kingdom", checked against Google's list first (research-place.ts), or a
+// "latitude,longitude" coordinate.
 
 export type ResearchLocation =
   | { kind: 'name'; name: string }
@@ -71,7 +70,7 @@ export const LOCATION_ACTIONS = [
 ] as const
 
 export const LOCATION_HELP =
-  'serp and keyword_metrics, DataForSEO only: a place instead of the whole country, for local search. Google\'s name for it, City,Region,Country, such as "Leeds,England,United Kingdom" or "Austin,Texas,United States", or a "latitude,longitude" coordinate (serp, and maps_grid, where it is the grid centre). keyword_metrics by place uses Google Ads search volume, about $0.10 a call for up to 700 keywords, and has no keyword difficulty.'
+  'serp and keyword_metrics, DataForSEO only: a place instead of the whole country, for local search. Google\'s name for it, City,Region,Country, checked against Google\'s list at no cost, such as "Leeds,West Yorkshire,England,United Kingdom" or "Austin,Texas,United States", or a "latitude,longitude" coordinate (serp, and maps_grid, where it is the grid centre). keyword_metrics by place uses Google Ads search volume, about $0.10 a call for up to 700 keywords, and has no keyword difficulty.'
 
 export const LOCATION_INPUT = {
   location: z.string().min(2).max(200).optional().describe(LOCATION_HELP),
@@ -125,7 +124,7 @@ export function locationError(error: unknown, location: ResearchLocation) {
   return Object.assign(
     new CommandError(
       'INVALID_INPUT',
-      `DataForSEO does not know the location "${locationText(location)}" (${message}). Use Google's name for the place, City,Region,Country as in Google Ads location targeting, such as "Leeds,England,United Kingdom", or a latitude,longitude coordinate for serp.`,
+      `DataForSEO does not know the location "${locationText(location)}" (${message}). Use Google's name for the place, City,Region,Country as in Google Ads location targeting, such as "Leeds,West Yorkshire,England,United Kingdom", or a latitude,longitude coordinate for serp.`,
     ),
     { cost: (error as { cost?: number }).cost },
   )
@@ -145,7 +144,7 @@ export async function locationVolume(
   if (location.kind !== 'name') {
     throw new CommandError(
       'INVALID_INPUT',
-      'keyword_metrics by place needs Google\'s name for it, such as "Leeds,England,United Kingdom": Google Ads gives a coordinate the whole country\'s volume.',
+      'keyword_metrics by place needs Google\'s name for it, such as "Leeds,West Yorkshire,England,United Kingdom": Google Ads gives a coordinate the whole country\'s volume.',
     )
   }
   const results = await task('v3/keywords_data/google_ads/search_volume/live', {

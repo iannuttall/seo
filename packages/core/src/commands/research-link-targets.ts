@@ -41,7 +41,9 @@ export const LINK_INPUTS = {
     .array(z.string().min(1))
     .max(5)
     .default([])
-    .describe('link_gap: 2 to 5 competitor domains. ai_answers: up to 3.'),
+    .describe(
+      'link_gap: 2 to 5 competitor domains. ai_answers: up to 3. business_profile: up to 3 businesses, each "cid:<id>" or a name.',
+    ),
   pages: z.boolean().default(false).describe(PAGES_HELP),
 }
 const ANSWERS = 100

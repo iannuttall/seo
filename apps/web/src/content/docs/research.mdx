@@ -22,6 +22,7 @@ seo providers ahrefs connect
 | `top_pages` | A site or subfolder | The pages with the most estimated search traffic |
 | `serp` | Up to 5 keywords | The pages that rank for each one, with each domain's authority |
 | `maps_grid` | One keyword, a business and the coordinate it serves from (DataForSEO only) | Where the business ranks on Google Maps at each point of a grid around it, and who ranks most across the area |
+| `business_profile` | A business and up to 3 competitors (DataForSEO only) | Each one's Google Business Profile, and what the business's profile lacks next to theirs |
 | `index_check` | One page URL | Whether Google returns the page, on desktop and mobile (DataForSEO only) |
 | `serp_overlap` | 2 to 10 keywords | For each pair, how many top 10 pages and sites they share |
 | `competitors` | A domain | Domains that rank for the same keywords |
@@ -140,6 +141,18 @@ seo research maps_grid --keywords "emergency plumber" --location "53.7997,-1.549
 Give the business as its website's domain, or as `cid:` and Google's business ID when its listing has no website. The grid is 3 by 3 points 2 km apart unless you set `--grid 5` or `--spacing-km`. Use about 1 km in a city centre and 3 to 5 km for a business that drives out to its customers. The result also lists the businesses that rank most across the grid, with their category, rating and number of reviews, which shows who to compare the business with.
 
 The searches run on DataForSEO's queue at about $0.0006 each, so about $0.005 for a 3 by 3 grid and $0.015 for 5 by 5. They take one to five minutes. Through MCP your agent calls again to read the rest at no cost, and asking about another business on the same grid is free too. Maps rankings move with the time of day and the searcher, so compare grids run the same way a few weeks apart.
+
+### Compare Google Business Profiles
+
+The listing behind a business's Maps and local pack results is its Google Business Profile. `business_profile` reads the business's profile and up to 3 competitors' profiles, then lists what the business's profile lacks next to theirs:
+
+```sh
+seo research business_profile --target cid:2946633002421908862 --competitors "cid:14778670019958698524,cid:7802674309936689888"
+```
+
+Give each business as `cid:` and its ID, which `serp` and `maps_grid` show, or by its name as Google shows it with `--location` set to its town. The list starts with what to fix first. An unclaimed profile comes first, because nobody can edit it until the owner claims it. Next come the primary category and the categories competitors use, then reviews and photos against the competitors' median, then missing hours, website or description. Google doesn't publish how much each field counts, so treat that order as a guide. The owner makes these changes in Google Business Profile, not on the website.
+
+Each profile costs about $0.0054, and the same lookup within a day is free.
 
 `keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.10. If DataForSEO doesn't know the name, the error says how to write it.
 

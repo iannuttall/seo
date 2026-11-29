@@ -67,6 +67,7 @@ export const LOCATION_ACTIONS = [
   'serp',
   'keyword_metrics',
   'maps_grid',
+  'business_profile',
 ] as const
 
 export const LOCATION_HELP =

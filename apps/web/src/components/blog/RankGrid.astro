@@ -1,0 +1,38 @@
+---
+// A Google Maps rank grid: the business's rank at each point, north at the
+// top. 0 means not in the top 20. Darker cells rank higher.
+type Props = { grid: number[][] }
+
+const { grid } = Astro.props
+const points = grid.reduce((total, row) => total + row.length, 0)
+
+const cell = (rank: number) =>
+  rank === 0
+    ? 'bg-background text-foreground-muted'
+    : rank <= 3
+      ? 'bg-primary text-primary-foreground'
+      : rank <= 10
+        ? 'bg-primary/25 text-foreground'
+        : 'bg-primary/10 text-foreground-muted'
+---
+
+<figure class="rounded-lg bg-muted p-6">
+  <table class="mx-auto border-separate border-spacing-1.5 sm:mx-0" aria-label={`Google Maps rank at each of ${points} points, north at the top`}>
+    <tbody>
+      {
+        grid.map((row) => (
+          <tr>
+            {row.map((rank) => (
+              <td class:list={['size-12 rounded-md text-center text-base font-medium tabular-nums', cell(rank)]}>
+                {rank === 0 ? '20+' : rank}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption class="mt-4 max-w-64 text-sm leading-6 text-foreground-muted">
+    Rank at each point, north at the top. 20+ means not in the top 20. Darker is better.
+  </figcaption>
+</figure>

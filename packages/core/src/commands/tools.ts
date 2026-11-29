@@ -604,7 +604,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     name: 'seo_research',
     command: 'research',
     title: 'Keyword, competitor, backlink and AI answer data',
-    description: `Data from the person’s own DataForSEO or Ahrefs account, which costs them credits. It uses the key the person saved on their seoskill.dev account (or on this machine for the CLI). serp or ai_answers with a site as target and no keywords checks the tracked searches or AI questions in the site's business context and keeps the result in its progress. Actions: ${RESEARCH_HELP}`,
+    description: `Data from DataForSEO or Ahrefs. On the hosted server it runs on the account’s plan usage, or on the person’s own DataForSEO or Ahrefs key when they saved one on their seoskill.dev account; the CLI and the local MCP server use a key saved on this machine. Each call uses plan usage or the provider’s credits. serp or ai_answers with a site as target and no keywords checks the tracked searches or AI questions in the site's business context and keeps the result in its progress. Actions: ${RESEARCH_HELP}`,
     input: z.object({
       provider: z
         .string()

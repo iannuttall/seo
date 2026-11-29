@@ -59,7 +59,7 @@ export const features = [
   {
     path: '/features/keyword-research',
     title: 'AI keyword research tool',
-    text: 'Keyword ideas, search volume, SERPs and competitor keywords in your agent, from your own DataForSEO or Ahrefs key.',
+    text: 'Keyword ideas, search volume, SERPs and competitor keywords in your agent, on your plan’s usage or your own DataForSEO or Ahrefs key.',
     icon: SearchList01Icon,
   },
   {
@@ -83,7 +83,7 @@ export const features = [
   {
     path: '/features/backlink-gap',
     title: 'Backlink gap analysis',
-    text: 'The sites that link to two or more of your competitors and not to you, highest Domain Rating first, from your own DataForSEO or Ahrefs key.',
+    text: 'The sites that link to two or more of your competitors and not to you, highest Domain Rating first, from DataForSEO or Ahrefs link data.',
     icon: Link01Icon,
   },
   {

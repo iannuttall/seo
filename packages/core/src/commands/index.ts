@@ -43,6 +43,11 @@ export * from './report.js'
 export * from './research.js'
 export type { ResearchStore } from './research-cache.js'
 export {
+  type CeilingInput,
+  fitResearch,
+  researchCeilingUsd,
+} from './research-ceiling.js'
+export {
   dataForSeoLanguage,
   dataForSeoList,
   dataForSeoMarket,

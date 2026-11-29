@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
   AUDIT_TOOLS,
+  type CeilingInput,
   CLI_LINK,
   commandErrorFrom,
   MCP_INSTRUCTIONS,
@@ -36,7 +37,7 @@ function sharedTool(shared: SharedTool): Tool {
     description: shared.description,
     input: shared.input,
     async run(context, input) {
-      const runWith = (keys: Headers) =>
+      const runWith = (keys: Headers, args: unknown = input) =>
         runSharedTool(
           shared,
           {
@@ -59,13 +60,13 @@ function sharedTool(shared: SharedTool): Tool {
             signIn: signInHint(context.env),
             connect: `${accountUrl(context.env)}. Crawls, internal links and Bing run in the CLI. ${CLI_LINK}`,
           },
-          input,
+          args,
         )
       // seo_research is the one shared tool that spends DataForSEO money on
       // the keys it is given, so it alone can run on included usage.
       const { result, included } =
         shared.name === 'seo_research'
-          ? await runResearch(context, input, runWith)
+          ? await runResearch(context, input as CeilingInput, runWith)
           : { result: await runWith(context.headers), included: false }
       // Research on the person's own key; this counts logical calls that
       // returned, by provider: one per seo_research call, or one per serp

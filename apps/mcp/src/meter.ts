@@ -95,16 +95,75 @@ export async function usageOf(
   return toUsage(env, await read(env, userId), ownKey)
 }
 
-// The micro-USD an account may still spend, or 0.
+// The micro-USD an account may still spend, less what running calls hold,
+// or 0.
 export async function spendable(env: Env, userId: string): Promise<number> {
   const row = await read(env, userId)
   if (!row) return 0
   const included = row.plan ? PLANS[row.plan] * MICRO : 0
-  return (
-    Math.max(0, included - planUsed(row)) +
-    Math.max(0, row.topup ?? 0) +
-    (row.credit_state === 'granted' ? Math.max(0, row.credit ?? 0) : 0)
+  const held = await env.DB.prepare(
+    'SELECT COALESCE(SUM(amount), 0) AS held FROM holds WHERE user_id = ? AND expires_at > ?',
   )
+    .bind(userId, Date.now())
+    .first<{ held: number }>()
+  return Math.max(
+    0,
+    Math.max(0, included - planUsed(row)) +
+      Math.max(0, row.topup ?? 0) +
+      (row.credit_state === 'granted' ? Math.max(0, row.credit ?? 0) : 0) -
+      (held?.held ?? 0),
+  )
+}
+
+// A hold stops counting after this long, in case its call never finished.
+const HOLD_MS = 10 * 60_000
+
+// Holds a call's worst-case DataForSEO cost, at cost plus MARKUP, before it
+// runs. In one statement, so two calls at once can't both take the last of
+// the balance: the hold is added only when what is left, less the other
+// holds, still covers it. Returns the hold's id, or null when it doesn't fit.
+export async function reserve(
+  env: Env,
+  userId: string,
+  costUsd: number,
+): Promise<string | null> {
+  const amount = Math.max(0, Math.round(costUsd * MARKUP * MICRO))
+  const row = await read(env, userId)
+  if (!row) return null
+  const now = Date.now()
+  const included = row.plan ? PLANS[row.plan] * MICRO : 0
+  const id = crypto.randomUUID()
+  await env.DB.prepare(
+    'DELETE FROM holds WHERE user_id = ? AND expires_at <= ?',
+  )
+    .bind(userId, now)
+    .run()
+  const added = await env.DB.prepare(
+    `INSERT INTO holds (id, user_id, amount, expires_at)
+     SELECT ?1, ?2, ?3, ?4
+     WHERE MAX(0, ?5 - COALESCE((SELECT CASE WHEN period_end IS ?6 THEN plan_used ELSE 0 END FROM balances WHERE user_id = ?2), 0))
+       + MAX(0, COALESCE((SELECT topup FROM balances WHERE user_id = ?2), 0))
+       + CASE WHEN (SELECT state FROM credits WHERE user_id = ?2) = 'granted'
+           THEN MAX(0, COALESCE((SELECT credit FROM balances WHERE user_id = ?2), 0)) ELSE 0 END
+       - COALESCE((SELECT SUM(amount) FROM holds WHERE user_id = ?2 AND expires_at > ?7), 0)
+       >= ?3`,
+  )
+    .bind(
+      id,
+      userId,
+      amount,
+      now + HOLD_MS,
+      included,
+      row.plan ? row.period_end : null,
+      now,
+    )
+    .run()
+  return added.meta.changes ? id : null
+}
+
+// Releases a hold once its call's real cost was charged.
+export async function release(env: Env, id: string): Promise<void> {
+  await env.DB.prepare('DELETE FROM holds WHERE id = ?').bind(id).run()
 }
 
 export type Charge = {
@@ -119,9 +178,9 @@ export type Charge = {
 const RELOAD_BELOW = 2 * MICRO
 
 // Charges a DataForSEO cost in US dollars, at cost plus MARKUP: the free
-// credit first, then the plan, then top-ups. A call may finish past what
-// was left (its cost is only known after it ran); the overrun comes off
-// top-ups as a negative balance, so the next call stops.
+// credit first, then the plan, then top-ups. Research holds its worst case
+// first (reserve), so it never charges past what was left; anything else
+// that does comes off top-ups as a negative balance, so the next call stops.
 export async function charge(
   env: Env,
   userId: string,

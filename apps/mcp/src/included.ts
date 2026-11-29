@@ -1,12 +1,23 @@
 import {
+  type CeilingInput,
   CommandError,
   type CommandResult,
+  fitResearch,
   INCLUDED_HEADER,
+  researchCeilingUsd,
   usageLimitMessage,
+  usageNextSteps,
 } from '@seo/core/commands'
 import { autoReload } from './billing.ts'
 import { settleCredit } from './credit.ts'
-import { charge, spendable, usageOf } from './meter.ts'
+import {
+  charge,
+  MARKUP,
+  release,
+  reserve,
+  spendable,
+  usageOf,
+} from './meter.ts'
 import type { ToolContext } from './tools/registry.ts'
 import { addUsage } from './usage.ts'
 
@@ -67,8 +78,13 @@ const costOf = (value: unknown): number => {
 }
 
 // Charges what a call spent, and records SEO Skill's cost.
-async function spend(context: ToolContext, costUsd: number) {
+async function spend(context: ToolContext, costUsd: number, ceiling: number) {
   const { env, userId } = context
+  // The ceiling is DataForSEO's published prices; a cost past it means the
+  // price table in research-ceiling.ts needs updating.
+  if (costUsd > ceiling + 1e-9) {
+    console.error('research cost past its ceiling', { costUsd, ceiling })
+  }
   const result = await charge(env, userId, costUsd)
   context.waitUntil(
     addUsage(env, userId, {
@@ -82,54 +98,83 @@ async function spend(context: ToolContext, costUsd: number) {
 }
 
 // Runs a research call on SEO Skill's DataForSEO account when this is
-// included usage, or as it is otherwise. Included usage stops with
-// USAGE_LIMIT when nothing paid is left, charges what DataForSEO says the
-// call cost (on a thrown error too, when it carries a cost) and adds the
-// usage notice the first time usage passes 50, 80 or 100%.
+// included usage, or as it is otherwise. Included usage prices the call at
+// its worst case before it runs (research-ceiling.ts) and holds that much:
+// a call that doesn't fit runs on the keywords that do, first first, or
+// stops with USAGE_LIMIT, so nothing ever spends more than is left. After
+// it, the account is charged what DataForSEO says the call cost (on a
+// thrown error too, when it carries a cost), the hold is released, and the
+// usage notice is added the first time usage passes 50, 80 or 100%.
 export async function runResearch(
   context: ToolContext,
-  input: unknown,
-  run: (keys: Headers) => Promise<CommandResult>,
+  input: CeilingInput,
+  run: (keys: Headers, input: CeilingInput) => Promise<CommandResult>,
 ): Promise<{ result: CommandResult; included: boolean }> {
   const { env, headers } = context
   if (!includedOn(env) || ownKey(headers) || !usesDataForSeo(input, headers)) {
-    return { result: await run(headers), included: false }
+    return { result: await run(headers, input), included: false }
   }
   await settle(context)
-  if ((await spendable(env, context.userId)) <= 0) {
+  const limit = async (message?: string) => {
     const usage = await usageOf(env, context.userId, false)
-    throw new CommandError('USAGE_LIMIT', usageLimitMessage(usage))
+    return new CommandError(
+      'USAGE_LIMIT',
+      message
+        ? `${message} ${usageNextSteps(usage)}`
+        : usageLimitMessage(usage),
+    )
   }
+  const left = await spendable(env, context.userId)
+  if (left <= 0) throw await limit()
+  const fit = fitResearch(input, left / 1_000_000 / MARKUP)
+  const tooBig =
+    'This research call could use more than the usage left, so it did not run. Search Console, Google Analytics, index checks and the other free tools still work.'
+  if (!fit) throw await limit(tooBig)
+  const ceiling = researchCeilingUsd(fit.input)
+  const hold = await reserve(env, context.userId, ceiling)
+  if (!hold) throw await limit(tooBig)
   const keys = new Headers(headers)
   keys.set('x-dataforseo-login', env.DATAFORSEO_LOGIN)
   keys.set('x-dataforseo-password', env.DATAFORSEO_PASSWORD)
   keys.set(INCLUDED_HEADER, '1')
   let result: CommandResult
   try {
-    result = await run(keys)
-  } catch (error) {
-    const lost = costOf(error)
-    if (lost) {
-      await spend(context, lost).catch((failed: unknown) =>
-        console.error('included research charge', failed),
-      )
+    try {
+      result = await run(keys, fit.input)
+    } catch (error) {
+      const lost = costOf(error)
+      if (lost) {
+        await spend(context, lost, ceiling).catch((failed: unknown) =>
+          console.error('included research charge', failed),
+        )
+      }
+      throw error
     }
-    throw error
-  }
-  const costUsd = costOf(result.data)
-  if (!costUsd) return { result, included: true }
-  // The data is fetched and paid for, so a failed charge still returns it.
-  const notice = await spend(context, costUsd).then(
-    (charged) => charged.notice,
-    (error: unknown) => {
-      console.error('included research charge', error)
-      return null
-    },
-  )
-  return {
-    result: notice
-      ? { ...result, text: `${result.text}\n\n${notice}` }
-      : result,
-    included: true,
+    const costUsd = costOf(result.data)
+    // The data is fetched and paid for, so a failed charge still returns it.
+    const notice = costUsd
+      ? await spend(context, costUsd, ceiling).then(
+          (charged) => charged.notice,
+          (error: unknown) => {
+            console.error('included research charge', error)
+            return null
+          },
+        )
+      : null
+    const cut =
+      fit.kept < fit.asked
+        ? `The usage left covered the first ${fit.kept} of the ${fit.asked} keywords, in the order given, so only those ran. ${usageNextSteps(await usageOf(env, context.userId, false))}`
+        : null
+    const extra = [cut, notice].filter(Boolean).join('\n\n')
+    return {
+      result: extra
+        ? { ...result, text: `${result.text}\n\n${extra}` }
+        : result,
+      included: true,
+    }
+  } finally {
+    await release(env, hold).catch((error: unknown) =>
+      console.error('included research hold', error),
+    )
   }
 }

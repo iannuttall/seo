@@ -84,7 +84,7 @@ const research =
 test('research on included usage runs on the shared key and charges cost plus 30%', async () => {
   const { db, context, pending, used, planUsed } = account()
   const seen: Headers[] = []
-  const input = { action: 'serp', keywords: ['crm'] }
+  const input = { action: 'serp' as const, keywords: ['crm'] }
   // $3.90 of DataForSEO cost is $5.07 of the $10 plan's usage: past half.
   let { result, included } = await runResearch(
     context,
@@ -145,9 +145,96 @@ test("a person's own DataForSEO key, or an Ahrefs call, is never charged", async
   const ahrefs = account({ 'x-ahrefs-key': 'own-ahrefs' })
   const viaAhrefs = await runResearch(
     ahrefs.context,
-    { action: 'ranked_keywords', target: 'example.com' },
+    { action: 'ranked_keywords', keywords: [], target: 'example.com' },
     research(0, seen),
   )
   assert.equal(viaAhrefs.included, false)
   assert.equal(seen[1]?.has('x-dataforseo-login'), false)
+})
+
+// Usage left in the $10 plan, in micro-USD of usage.
+const leave = (db: DatabaseSync, micro: number) =>
+  db
+    .prepare(
+      'INSERT INTO balances (user_id, period_end, plan_used, updated_at) VALUES (?, ?, ?, 0)',
+    )
+    .run('u1', Date.UTC(2026, 11, 27), 10_000_000 - micro)
+
+test('a call that could cost more than is left runs on the keywords that fit, or not at all', async () => {
+  const { db, context, planUsed } = account()
+  // 5 cents of usage: 10 overlap keywords could cost $0.08 at DataForSEO,
+  // $0.104 of usage; 4 of them ($0.032, $0.0416 of usage) fit, 5 do not.
+  leave(db, 50_000)
+  const keywords = Array.from({ length: 10 }, (_, i) => `crm ${i}`)
+  const ran: string[][] = []
+  const { result } = await runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    async (_keys, input) => {
+      ran.push(input.keywords)
+      return { text: 'Rows.', data: { costUsd: 0.008 } }
+    },
+  )
+  assert.deepEqual(ran, [keywords.slice(0, 4)])
+  assert.match(result.text, /covered the first 4 of the 10 keywords/)
+  assert.equal(planUsed(), 10_000_000 - 50_000 + 10_400)
+  // A call with no keywords to drop stops before it runs.
+  await assert.rejects(
+    runResearch(
+      context,
+      { action: 'competitors', keywords: [], target: 'example.com' },
+      async () => {
+        ran.push([])
+        return { text: 'Rows.', data: { costUsd: 0 } }
+      },
+    ),
+    (error: unknown) =>
+      error instanceof CommandError &&
+      error.code === 'USAGE_LIMIT' &&
+      /could use more than the usage left/.test(error.message),
+  )
+  assert.equal(ran.length, 1)
+})
+
+test('calls running at once never hold more than is left', async () => {
+  const { db, context } = account()
+  // Room for one 5-keyword overlap at its worst case ($0.052 of usage),
+  // not two.
+  leave(db, 60_000)
+  const keywords = Array.from({ length: 5 }, (_, i) => `crm ${i}`)
+  let finish = () => {}
+  const first = runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    () =>
+      new Promise((done) => {
+        finish = () => done({ text: 'First.', data: { costUsd: 0.01 } })
+      }),
+  )
+  // Let the first call take its hold.
+  await new Promise((done) => setImmediate(done))
+  let second = 0
+  const run = runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    async (_keys, input) => {
+      second = input.keywords.length
+      return { text: 'Second.', data: { costUsd: 0 } }
+    },
+  )
+  // The second runs only on what the first's hold leaves: 1 keyword is
+  // below the 2 an overlap needs, so it stops.
+  await assert.rejects(
+    run,
+    (error: unknown) =>
+      error instanceof CommandError && error.code === 'USAGE_LIMIT',
+  )
+  assert.equal(second, 0)
+  finish()
+  await first
+  // The first's hold is released once it is charged.
+  const held = db.prepare('SELECT COUNT(*) AS n FROM holds').get() as {
+    n: number
+  }
+  assert.equal(held.n, 0)
 })

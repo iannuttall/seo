@@ -8,6 +8,7 @@
 # Autonomous SEO And AI Search To Get Customers
 
 [![npm](https://img.shields.io/npm/v/seo?style=flat-square)](https://www.npmjs.com/package/seo)
+[![GitHub stars](https://img.shields.io/github/stars/iannuttall/seo?style=flat-square)](https://github.com/iannuttall/seo/stargazers)
 
 An SEO and AEO skill and Google Search Console MCP server for Claude Code,
 Codex, ChatGPT and Cursor, for SaaS and B2B teams. Your agent finds where

@@ -1,6 +1,7 @@
 import { intro, note, outro } from '@clack/prompts'
 import { ensureSeoCliDirs } from '@seo/core'
 import { jsonFlag } from '../../args.js'
+import { firstNotice } from '../../upgrade-notice.js'
 import {
   canPrompt,
   printCallout,
@@ -58,7 +59,9 @@ function mcpLabel(installs: SetupMcpInstall[]): string {
     .join(', ')
 }
 
+// Once per machine, after the first setup that finishes.
 function printStarAsk(): void {
+  if (!firstNotice('github-star')) return
   process.stdout.write('\n')
   printCallout({
     title: 'Help other people find SEO Skill',

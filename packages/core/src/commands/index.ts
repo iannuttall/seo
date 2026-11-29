@@ -22,6 +22,7 @@ export * from './bing.js'
 export * from './brand-split.js'
 export * from './clicky.js'
 export * from './context.js'
+export * from './dataforseo-queue.js'
 export * from './domain-rating.js'
 export * from './feedback.js'
 export { runIndexCheck } from './index-check.js'
@@ -48,11 +49,13 @@ export {
   researchCeilingUsd,
 } from './research-ceiling.js'
 export {
+  type DataForSeoQueued,
   dataForSeoLanguage,
   dataForSeoList,
   dataForSeoMarket,
   dataForSeoTask,
   type PeopleAlsoAsk,
+  queued,
   research,
 } from './research-providers.js'
 export {

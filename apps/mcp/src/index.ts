@@ -39,6 +39,7 @@ import {
   userOf,
 } from './oauth.ts'
 import { cliProgress } from './progress.ts'
+import { deleteOldQueueTasks, POSTBACK_PATH, postback } from './queue-inbox.ts'
 import { deleteExpiredResearch } from './research-store.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
@@ -167,6 +168,10 @@ async function route(
     })
   }
   // seo feedback from the CLI and the local MCP. See feedback.ts.
+  // DataForSEO posts finished queued tasks here (queue-inbox.ts).
+  if (pathname === POSTBACK_PATH && method === 'POST') {
+    return postback(request, env)
+  }
   if (pathname === '/mcp/feedback' && method === 'POST') {
     return cliFeedback(request, env)
   }
@@ -248,6 +253,7 @@ export default {
       ctx.waitUntil(sendGoogleUpdateAlerts(env, controller.scheduledTime))
       ctx.waitUntil(checkCosts(env, controller.scheduledTime))
       ctx.waitUntil(deleteExpiredResearch(env, controller.scheduledTime))
+      ctx.waitUntil(deleteOldQueueTasks(env, controller.scheduledTime))
       ctx.waitUntil(forgetCreditIps(env, controller.scheduledTime))
       return
     }

@@ -30,6 +30,9 @@ export type Sealed =
       human?: boolean
       exp: number
     }
+  // The tag on a DataForSEO task queued for an account (queue-inbox.ts):
+  // its postback is kept for that account only.
+  | { k: 'postback'; userId: string; exp: number }
   // The write scope for one click of "Create these in Search Console".
   | { k: 'gsc-write'; userId: string; property: string; exp: number }
   // The "turn these emails off" link in an alert email. It does not expire,

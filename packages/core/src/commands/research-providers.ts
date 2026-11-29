@@ -449,7 +449,7 @@ export type DataForSeoQueued = {
   result: Record<string, unknown> | null
 }
 
-const queued = (task: Record<string, unknown>): DataForSeoQueued => ({
+export const queued = (task: Record<string, unknown>): DataForSeoQueued => ({
   id: String(task.id ?? ''),
   status_code: Number(task.status_code ?? 0),
   status_message: String(task.status_message ?? ''),

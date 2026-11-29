@@ -73,7 +73,6 @@ export {
   dataForSeoMarket,
   dataForSeoTask,
   OVERLAP_KEYWORDS,
-  type PeopleAlsoAsk,
   queued,
   research,
 } from './research-providers.js'
@@ -82,7 +81,9 @@ export {
   CHECKED_SERP,
   dataForSeoSerp,
   GOTO,
+  type LocalPack,
   overlapKey,
+  type PeopleAlsoAsk,
 } from './research-serp.js'
 export * from './rows.js'
 export * from './shared.js'

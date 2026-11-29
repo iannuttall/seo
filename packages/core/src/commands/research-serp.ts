@@ -31,6 +31,25 @@ export type PeopleAlsoAsk = {
   }[]
 }
 
+// The map pack on a results page: the businesses Google lists beside its
+// map for a local search, in page order, with their Google rating. Each
+// business is one local_pack item. cid is Google's own business ID, which
+// Google Maps and Business Profile results carry too.
+export type LocalPack = {
+  keyword: string
+  places: {
+    position: number | null
+    title: string | null
+    domain: string | null
+    url: string | null
+    phone: string | null
+    rating: number | null
+    reviews: number | null
+    paid: boolean
+    cid: string | null
+  }[]
+}
+
 // The AI Overview block's Markdown, or its parts' Markdown joined.
 function overviewText(block: Record<string, unknown>): string | null {
   const parts = Array.isArray(block.items)
@@ -135,6 +154,7 @@ export function dataForSeoSerp(
   rows: Row[]
   overview: AiOverview | null
   questions: PeopleAlsoAsk | null
+  localPack: LocalPack | null
 } {
   const asked = new Map<string, PeopleAlsoAsk['questions'][number]>()
   for (const block of items) {
@@ -211,5 +231,25 @@ export function dataForSeoSerp(
       }
       return row
     })
-  return { rows, overview, questions }
+  const places = items
+    .filter((item) => item.type === 'local_pack')
+    .slice(0, 20)
+    .map((item) => {
+      const rating = item.rating as Record<string, unknown> | null | undefined
+      const number = (value: unknown) =>
+        typeof value === 'number' && Number.isFinite(value) ? value : null
+      return {
+        position: number(item.rank_group),
+        title: text(item.title),
+        domain: text(item.domain),
+        url: text(item.url),
+        phone: text(item.phone),
+        rating: number(rating?.value),
+        reviews: number(rating?.votes_count),
+        paid: item.is_paid === true,
+        cid: text(item.cid),
+      }
+    })
+  const localPack = places.length ? { keyword, places } : null
+  return { rows, overview, questions, localPack }
 }

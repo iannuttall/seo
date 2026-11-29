@@ -30,7 +30,7 @@ export const DATAFORSEO_PRICES = {
   mentionsTask: 0.1,
   mentionsRow: 0.001,
   // Google Organic SERP, per page of 10 results: live, and the standard
-  // queue that clustering uses.
+  // queue that clustering and tracked searches use.
   serpLivePage: 0.002,
   serpStandardPage: 0.0006,
   // One AI answer question on high priority across the four engines:
@@ -99,7 +99,12 @@ export function researchCeilingUsd(input: CeilingInput): number {
       )
     case 'serp': {
       if (!n) {
-        return TRACKED_SEARCHES * serpKeyword(TRACKED_DEPTH)
+        // On the standard queue: its pages plus the Web-tab check's page.
+        return (
+          TRACKED_SEARCHES *
+          (Math.ceil(TRACKED_DEPTH / 10) + 1) *
+          P.serpStandardPage
+        )
       }
       const depth = input.depth ?? SERP_DEPTH
       const kept = Math.min(n, SERP_KEYWORDS)

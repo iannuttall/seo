@@ -277,3 +277,30 @@ test('reading back a queued clustering run costs nothing, even with no usage lef
       error instanceof CommandError && error.code === 'USAGE_LIMIT',
   )
 })
+
+test('a tracked-search check with too little usage only reads back what an earlier check paid for', async () => {
+  const { db, context, planUsed } = account()
+  leave(db, 1_000)
+  const seen: Headers[] = []
+  const input = { action: 'serp' as const, keywords: [], target: 'example.com' }
+  // The check reads queued searches back: marked read-back-only, no charge.
+  const { included } = await runResearch(context, input, research(0, seen))
+  assert.equal(included, true)
+  assert.equal(seen[0]?.get('x-seo-readback'), '1')
+  assert.equal(planUsed(), 10_000_000 - 1_000)
+  // Nothing queued: the check refuses a new run with the usage message.
+  await assert.rejects(
+    runResearch(context, input, async () => {
+      throw new CommandError('USAGE_LIMIT', 'nothing to read back')
+    }),
+    (error: unknown) =>
+      error instanceof CommandError &&
+      error.code === 'USAGE_LIMIT' &&
+      !/nothing to read back/.test(error.message),
+  )
+  // With enough usage for a new check, it runs as usual.
+  db.prepare('UPDATE balances SET plan_used = 0').run()
+  await runResearch(context, input, research(0.07, seen))
+  assert.equal(seen[1]?.has('x-seo-readback'), false)
+  assert.equal(planUsed(), 91_000)
+})

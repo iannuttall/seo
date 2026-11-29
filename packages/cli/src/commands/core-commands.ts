@@ -642,6 +642,8 @@ export const researchCommand = defineCommand({
             deps,
             resolveSite: async (value) => value,
             keys: async () => keys,
+            // No MCP client to time out, so wait for the standard queue.
+            queueWaitMs: 10 * 60_000,
           })) as CommandResult,
       )
     }

@@ -130,6 +130,10 @@ export function usageLimitMessage(usage: Usage): string {
 // usage left, never what the data costs SEO Skill.
 export const INCLUDED_HEADER = 'x-seo-included'
 
+// Sent with a call that has no usage for new research: it may only read
+// back what an earlier call paid for, such as queued tracked searches.
+export const READBACK_HEADER = 'x-seo-readback'
+
 export const onIncludedUsage = (keys: Headers): boolean =>
   keys.get(INCLUDED_HEADER) === '1'
 

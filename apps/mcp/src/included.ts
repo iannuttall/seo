@@ -6,6 +6,7 @@ import {
   fitResearch,
   INCLUDED_HEADER,
   OVERLAP_KEYWORDS,
+  READBACK_HEADER,
   researchCeilingUsd,
   saveClusterAlias,
   usageLimitMessage,
@@ -160,6 +161,21 @@ export async function runResearch(
     )
   }
   const left = await spendable(env, context.userId)
+  // A check of the tracked searches that the usage left can't pay for still
+  // reads back the searches an earlier check queued and paid for.
+  const tracking =
+    asked.action === 'serp' && !asked.keywords.length && Boolean(raw.target)
+  if (tracking && researchCeilingUsd(asked) > left / 1_000_000 / MARKUP) {
+    keys.set(READBACK_HEADER, '1')
+    try {
+      return { result: await run(keys, asked), included: true }
+    } catch (error) {
+      if (error instanceof CommandError && error.code === 'USAGE_LIMIT') {
+        throw await limit()
+      }
+      throw error
+    }
+  }
   if (left <= 0) throw await limit()
   const fit = fitResearch(asked, left / 1_000_000 / MARKUP)
   const tooBig =

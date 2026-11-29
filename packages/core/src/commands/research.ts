@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import type { DecisionModel } from '../decision-model.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
 import { AI_ANSWER_QUESTIONS } from './ai-answers.js'
+import type { QueueInbox } from './dataforseo-queue.js'
 import {
   bareDomain,
   DR_ATTRIBUTION,
@@ -22,6 +24,7 @@ import {
   saveResearch,
   workersResearchStore,
 } from './research-cache.js'
+import { runClusters } from './research-clusters.js'
 import {
   type InstalledSerp,
   installedSerpResearch,
@@ -35,6 +38,7 @@ import {
   type AiOverview,
   dataForSeoLanguage,
   GAP_COMPETITORS,
+  OVERLAP_KEYWORDS,
   type PeopleAlsoAsk,
   RESEARCH_DEVICES,
   type ResearchAction,
@@ -89,7 +93,7 @@ export const RESEARCH_PROVIDERS = [
   'ahrefs',
 ] as const satisfies readonly ResearchProvider[]
 
-export const RESEARCH_HELP = `provider is optional: without it the call uses the saved key, DataForSEO when both are saved. In the CLI and the local MCP server, serp can also use a provider package installed on this machine that supplies live search results: pass its id as provider. The target is a domain (the whole site), a path ending in / such as example.com/blog/ (every URL under it), or one page; scope overrides that. keyword_metrics (keywords: volume, difficulty, CPC; or target a Search Console site with no keywords: its top queries by impressions that the provider rates at zero or does not know, zero-volume keywords, in one call of up to 700 queries, about $0.10 on DataForSEO or 100 on Ahrefs), keyword_ideas (up to 5 seed keywords: searches that contain each seed, by volume), ranked_keywords (target: keywords a site, subfolder or page ranks for, with the provider's traffic total for the whole target), top_pages (target: the pages with the most estimated organic traffic), serp (keywords, up to 5: the ranking pages with their organic position beside DataForSEO's rank_absolute, which also counts AI Overviews and other blocks, plus the AI Overview's sources and the People Also Ask questions; device desktop or mobile, DataForSEO only; each with its domain's authority: DataForSEO domain_rank 0 to 100, Ahrefs domain_rating; depth sets results per keyword, default ${SERP_DEPTH}; rows run position by position across the keywords; outlines true also reads each keyword's top ${OUTLINE_TOP} organic pages live and returns their H1 to H3 headings and word count, for a content brief, at no extra cost but a minute or two slower, as DataForSEO follows Google's redirect links to find each page), index_check (DataForSEO only; target: one page URL; keywords: up to ${INDEX_CHECK_PHRASES} exact phrases from the page, default its H1 or title. Searches Google for site:<url> and each "<phrase>" on desktop and mobile, retries failed searches, treats Google's fallback to unrelated sites as no match, and says indexed, not found or unknown with each search's evidence; about $0.01 a page), serp_overlap (2 to 10 keywords: for each pair, how many of their top 10 pages and sites are the same, to decide one page or several; results behind a Google redirect link are compared by their breadcrumb's site and path, and counted, not compared, when it is shortened), mentions (DataForSEO only; target: a domain; brand: up to 3 brand names. Pages on other sites that name the domain or brand, one per site, from DataForSEO's content index, and whether each site already links to the target in DataForSEO's backlink index; sites with no link come first, to ask for the link. About $0.03 a term plus one backlinks call, under $0.10 a run), competitors (target: domains that share keywords; when the target is one of the person's sites, the competitors in its business context come first, with in_context true), backlinks (target: referring domains), pages_by_backlinks (target: the pages with the most referring domains), link_gap (target and 2 to 5 competitors, or none to use the first 5 in the target's business context: referring domains that link to two or more competitors and not the target, highest authority first, from each site's top 1,000 referring domains; costs one backlinks call per site). With pages true, backlinks and link_gap (DataForSEO only) return linking pages instead of domains: each page's title, the words around the link, how many competitors it links and a guessed context (listicle, review, directory, forum and so on), with spam left out, from one call of up to 1,000 pages, about $0.03 to $0.06; use them to find link and listicle targets. ai_answers (DataForSEO only; target: the site. Without keywords it takes the site’s top ${AI_ANSWER_QUESTIONS} chat-style and long questions from Search Console’s AI-shaped queries itself. With up to ${AI_ANSWER_QUESTIONS} questions in keywords it asks those instead, and the target can be any domain, such as a competitor's. Each answer row also lists the other sites it cites, and the notes rank them. Answers come from DataForSEO's queue: answers not ready after about 40 seconds are returned as tasks, already paid for; call again with the same target and those tasks to read them at no cost. Asking the same questions again the same day (UTC) reads that run back at no cost too; refresh true asks again and pays. samples (1 to 5) asks each question that many times and reports how often the answers cite or name the site, a rate instead of one sample; each sample costs a full run. It asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews each one and says whether the answer cites or mentions the site. When the target is one of the person's sites, the competitors in its business context are judged on the same answers at no extra cost: each row lists the ones it cites or names, and the notes give share of voice. Each ChatGPT row lists the web searches ChatGPT ran (fan-out), and the notes rank the most common; to see them for any questions, pass the questions in keywords with any target. Web search is not forced: forcing costs the same but makes ChatGPT search questions it answers from memory, so "none returned" means it answered without searching. Gemini, AI Mode and AI Overviews do not report their searches. DataForSEO’s queue prices are about $0.0096 a question across the four engines, so about $0.10 a run: tell the person before running it. With up to 3 competitors and the site as target, it instead reads DataForSEO's LLM mentions database for ChatGPT and AI Overviews and ranks the pages cited by buyer answers that name a competitor, the pages to get the site onto; about $0.35 a site, tell the person first). Rows with a domain, and the target, get a free Ahrefs domain_rating column. Numbers are provider estimates, not Search Console data.`
+export const RESEARCH_HELP = `provider is optional: without it the call uses the saved key, DataForSEO when both are saved. In the CLI and the local MCP server, serp can also use a provider package installed on this machine that supplies live search results: pass its id as provider. The target is a domain (the whole site), a path ending in / such as example.com/blog/ (every URL under it), or one page; scope overrides that. keyword_metrics (keywords: volume, difficulty, CPC; or target a Search Console site with no keywords: its top queries by impressions that the provider rates at zero or does not know, zero-volume keywords, in one call of up to 700 queries, about $0.10 on DataForSEO or 100 on Ahrefs), keyword_ideas (up to 5 seed keywords: searches that contain each seed, by volume), ranked_keywords (target: keywords a site, subfolder or page ranks for, with the provider's traffic total for the whole target), top_pages (target: the pages with the most estimated organic traffic), serp (keywords, up to 5: the ranking pages with their organic position beside DataForSEO's rank_absolute, which also counts AI Overviews and other blocks, plus the AI Overview's sources and the People Also Ask questions; device desktop or mobile, DataForSEO only; each with its domain's authority: DataForSEO domain_rank 0 to 100, Ahrefs domain_rating; depth sets results per keyword, default ${SERP_DEPTH}; rows run position by position across the keywords; outlines true also reads each keyword's top ${OUTLINE_TOP} organic pages live and returns their H1 to H3 headings and word count, for a content brief, at no extra cost but a minute or two slower, as DataForSEO follows Google's redirect links to find each page), index_check (DataForSEO only; target: one page URL; keywords: up to ${INDEX_CHECK_PHRASES} exact phrases from the page, default its H1 or title. Searches Google for site:<url> and each "<phrase>" on desktop and mobile, retries failed searches, treats Google's fallback to unrelated sites as no match, and says indexed, not found or unknown with each search's evidence; about $0.01 a page), serp_overlap (2 to 10 keywords: for each pair, how many of their top 10 pages and sites are the same, to decide one page or several; results behind a Google redirect link are compared by their breadcrumb's site and path, and counted, not compared, when it is shortened. 11 to 1,000 keywords, DataForSEO only: groups them into clusters, each one page to build, from the real pages in each keyword's top 10 Google results; pass them by search volume, highest first, and add a site as target to judge each cluster against its business context. The searches run on DataForSEO's queue, about $0.0012 a keyword, and take a few minutes: call again with the same keywords to read the clusters at no cost. Each cluster gets Jev's intent and page type labels where TypeSafe is set up), mentions (DataForSEO only; target: a domain; brand: up to 3 brand names. Pages on other sites that name the domain or brand, one per site, from DataForSEO's content index, and whether each site already links to the target in DataForSEO's backlink index; sites with no link come first, to ask for the link. About $0.03 a term plus one backlinks call, under $0.10 a run), competitors (target: domains that share keywords; when the target is one of the person's sites, the competitors in its business context come first, with in_context true), backlinks (target: referring domains), pages_by_backlinks (target: the pages with the most referring domains), link_gap (target and 2 to 5 competitors, or none to use the first 5 in the target's business context: referring domains that link to two or more competitors and not the target, highest authority first, from each site's top 1,000 referring domains; costs one backlinks call per site). With pages true, backlinks and link_gap (DataForSEO only) return linking pages instead of domains: each page's title, the words around the link, how many competitors it links and a guessed context (listicle, review, directory, forum and so on), with spam left out, from one call of up to 1,000 pages, about $0.03 to $0.06; use them to find link and listicle targets. ai_answers (DataForSEO only; target: the site. Without keywords it takes the site’s top ${AI_ANSWER_QUESTIONS} chat-style and long questions from Search Console’s AI-shaped queries itself. With up to ${AI_ANSWER_QUESTIONS} questions in keywords it asks those instead, and the target can be any domain, such as a competitor's. Each answer row also lists the other sites it cites, and the notes rank them. Answers come from DataForSEO's queue: answers not ready after about 40 seconds are returned as tasks, already paid for; call again with the same target and those tasks to read them at no cost. Asking the same questions again the same day (UTC) reads that run back at no cost too; refresh true asks again and pays. samples (1 to 5) asks each question that many times and reports how often the answers cite or name the site, a rate instead of one sample; each sample costs a full run. It asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews each one and says whether the answer cites or mentions the site. When the target is one of the person's sites, the competitors in its business context are judged on the same answers at no extra cost: each row lists the ones it cites or names, and the notes give share of voice. Each ChatGPT row lists the web searches ChatGPT ran (fan-out), and the notes rank the most common; to see them for any questions, pass the questions in keywords with any target. Web search is not forced: forcing costs the same but makes ChatGPT search questions it answers from memory, so "none returned" means it answered without searching. Gemini, AI Mode and AI Overviews do not report their searches. DataForSEO’s queue prices are about $0.0096 a question across the four engines, so about $0.10 a run: tell the person before running it. With up to 3 competitors and the site as target, it instead reads DataForSEO's LLM mentions database for ChatGPT and AI Overviews and ranks the pages cited by buyer answers that name a competitor, the pages to get the site onto; about $0.35 a site, tell the person first). Rows with a domain, and the target, get a free Ahrefs domain_rating column. Numbers are provider estimates, not Search Console data.`
 
 // Platforms that share keywords with almost every site. Competitor lists
 // leave them out, with the target itself, and say how many rows went.
@@ -269,6 +273,13 @@ export async function runResearch(
     // The competitors in the target's business context, for competitors
     // and link_gap.
     saved?: string[]
+    // serp_overlap clustering: where queued results arrive, the model that
+    // labels clusters, how long to wait for the queue, and the target's
+    // business context.
+    queueInbox?: QueueInbox | null
+    decisionModel?: DecisionModel | null
+    queueWaitMs?: number
+    business?: string | null
   },
 ): Promise<CommandResult> {
   const country = input.country ?? 'us'
@@ -326,6 +337,34 @@ export async function runResearch(
     )
   }
   const provider = chooseProvider(input.provider, keys)
+  if (
+    input.action === 'serp_overlap' &&
+    (input.keywords?.length ?? 0) > OVERLAP_KEYWORDS
+  ) {
+    if (provider !== 'dataforseo') {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `serp_overlap with more than ${OVERLAP_KEYWORDS} keywords clusters them on DataForSEO's search queue, so it needs provider dataforseo.`,
+      )
+    }
+    return runClusters(
+      {
+        keywords: input.keywords ?? [],
+        country,
+        offset,
+        detail: input.detail ?? 'summary',
+        business: options.business,
+      },
+      keys,
+      {
+        store: options.store ?? workersResearchStore(),
+        inbox: options.queueInbox,
+        model: options.decisionModel,
+        waitMs: options.queueWaitMs,
+        call: options.call,
+      },
+    )
+  }
   if (
     input.action === 'keyword_metrics' &&
     !input.keywords?.length &&

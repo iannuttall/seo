@@ -59,6 +59,9 @@ export function parseRef(ref: string): { queue: QueueName; id: string } | null {
 
 // Where a surface receives queued results.
 export interface QueueInbox {
+  // Whose tasks these are, such as an account id: a run kept for reading
+  // back is kept per scope.
+  scope: string
   // The postback_url and tag to send with each task: DataForSEO posts the
   // finished task there, with the tag, and the surface keeps it.
   postback(queue: QueueName): Promise<{ url: string; tag: string }>

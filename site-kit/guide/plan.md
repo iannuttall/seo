@@ -11,7 +11,10 @@ the domain to put it on.
    pattern. Without one, check that the search results show pages of that
    type.
 3. Group searches that share the same top results into one page, so pages
-   never compete with each other.
+   never compete with each other. With a keyword data key, pass up to
+   1,000 searches, highest search volume first, to
+   `seo research serp_overlap --keywords "<searches>"`. Each cluster it
+   returns is one page, and its other searches are sections of that page.
 4. When the data allows two sizes, propose both (for example about 700
    pages or about 9,000) and let the person choose by risk.
 5. Add a route list to `plan.md`: page type, URL pattern, target search

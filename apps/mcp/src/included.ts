@@ -2,9 +2,12 @@ import {
   type CeilingInput,
   CommandError,
   type CommandResult,
+  clusterRunCovers,
   fitResearch,
   INCLUDED_HEADER,
+  OVERLAP_KEYWORDS,
   researchCeilingUsd,
+  saveClusterAlias,
   usageLimitMessage,
   usageNextSteps,
 } from '@seo/core/commands'
@@ -18,6 +21,7 @@ import {
   spendable,
   usageOf,
 } from './meter.ts'
+import { researchStore } from './research-store.ts'
 import type { ToolContext } from './tools/registry.ts'
 import { addUsage } from './usage.ts'
 
@@ -114,7 +118,38 @@ export async function runResearch(
   if (!includedOn(env) || ownKey(headers) || !usesDataForSeo(input, headers)) {
     return { result: await run(headers, input), included: false }
   }
+  // The tool checks the input itself; this only reads the keywords right.
+  const raw = input as CeilingInput & { country?: unknown }
+  const asked: CeilingInput = {
+    ...raw,
+    keywords: Array.isArray(raw.keywords)
+      ? raw.keywords.filter((k): k is string => typeof k === 'string')
+      : [],
+  }
+  const country = typeof raw.country === 'string' ? raw.country : 'us'
+  const keys = new Headers(headers)
+  keys.set('x-dataforseo-login', env.DATAFORSEO_LOGIN)
+  keys.set('x-dataforseo-password', env.DATAFORSEO_PASSWORD)
+  keys.set(INCLUDED_HEADER, '1')
   await settle(context)
+  // Clustering a list an earlier call already queued reads it back at no
+  // cost, even with no usage left.
+  const clustering =
+    asked.action === 'serp_overlap' && asked.keywords.length > OVERLAP_KEYWORDS
+  const store = researchStore(env)
+  const covered = clustering
+    ? await clusterRunCovers(
+        store,
+        env.DATAFORSEO_LOGIN,
+        context.userId,
+        country,
+        asked.keywords,
+      )
+    : 0
+  if (covered) {
+    const readBack = { ...asked, keywords: asked.keywords.slice(0, covered) }
+    return { result: await run(keys, readBack), included: true }
+  }
   const limit = async (message?: string) => {
     const usage = await usageOf(env, context.userId, false)
     return new CommandError(
@@ -126,17 +161,13 @@ export async function runResearch(
   }
   const left = await spendable(env, context.userId)
   if (left <= 0) throw await limit()
-  const fit = fitResearch(input, left / 1_000_000 / MARKUP)
+  const fit = fitResearch(asked, left / 1_000_000 / MARKUP)
   const tooBig =
     'This research call could use more than the usage left, so it did not run. Search Console, Google Analytics, index checks and the other free tools still work.'
   if (!fit) throw await limit(tooBig)
   const ceiling = researchCeilingUsd(fit.input)
   const hold = await reserve(env, context.userId, ceiling)
   if (!hold) throw await limit(tooBig)
-  const keys = new Headers(headers)
-  keys.set('x-dataforseo-login', env.DATAFORSEO_LOGIN)
-  keys.set('x-dataforseo-password', env.DATAFORSEO_PASSWORD)
-  keys.set(INCLUDED_HEADER, '1')
   let result: CommandResult
   try {
     try {
@@ -161,6 +192,17 @@ export async function runResearch(
           },
         )
       : null
+    // A later call with the whole list reads this run back.
+    if (clustering && fit.kept < fit.asked) {
+      await saveClusterAlias(
+        store,
+        env.DATAFORSEO_LOGIN,
+        context.userId,
+        country,
+        asked.keywords,
+        fit.kept,
+      ).catch(() => undefined)
+    }
     const cut =
       fit.kept < fit.asked
         ? `The usage left covered the first ${fit.kept} of the ${fit.asked} keywords, in the order given, so only those ran. ${usageNextSteps(await usageOf(env, context.userId, false))}`

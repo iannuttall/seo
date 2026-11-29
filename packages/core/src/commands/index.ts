@@ -49,11 +49,19 @@ export {
   researchCeilingUsd,
 } from './research-ceiling.js'
 export {
+  CLUSTER_KEYWORDS,
+  clusterKeywords,
+  clusterRunCovers,
+  runClusters,
+  saveClusterAlias,
+} from './research-clusters.js'
+export {
   type DataForSeoQueued,
   dataForSeoLanguage,
   dataForSeoList,
   dataForSeoMarket,
   dataForSeoTask,
+  OVERLAP_KEYWORDS,
   type PeopleAlsoAsk,
   queued,
   research,

@@ -42,6 +42,7 @@ import {
   SERP_INPUTS,
 } from './research.js'
 import type { ResearchStore } from './research-cache.js'
+import { type ClusterSurface, clusterOptions } from './research-clusters.js'
 import { LINK_INPUTS } from './research-link-targets.js'
 import { DIMENSIONS, rowsInput, rowTextFilters, runRows } from './rows.js'
 import {
@@ -72,7 +73,7 @@ import { runAllSites } from './week.js'
 // The MCP tools for the shared commands, defined once for the hosted MCP and
 // the local MCP. Each surface supplies how it reaches Google and the keys.
 
-export type ToolSurface = {
+export type ToolSurface = ClusterSurface & {
   // Includes Bing calls when Bing is connected.
   deps: CommandDeps
   // The Search Console property that covers a site or URL.
@@ -615,7 +616,7 @@ export const SHARED_TOOLS: SharedTool[] = [
           `${RESEARCH_PROVIDERS.join(' or ')}. Optional: without it, the saved key; DataForSEO when both are saved. For serp in the CLI and the local MCP server it can also be the id of an installed provider package with live search results.`,
         ),
       action: z.enum(RESEARCH_ACTIONS),
-      keywords: z.array(z.string().min(1)).max(100).default([]),
+      keywords: z.array(z.string().min(1)).max(1000).default([]),
       target: z
         .string()
         .default('')
@@ -725,6 +726,7 @@ export const SHARED_TOOLS: SharedTool[] = [
           store: surface.researchStore,
           installedSerp: surface.installedSerp,
           call: more,
+          ...(await clusterOptions(input, surface)),
         },
       )
     },

@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
-import { CommandError } from '@seo/core/commands'
+import { CommandError, saveClusterAlias } from '@seo/core/commands'
 import { runResearch } from './included.ts'
+import { researchStore } from './research-store.ts'
 import type { ToolContext } from './tools/registry.ts'
 
 // D1 on SQLite with every migration applied.
@@ -237,4 +238,42 @@ test('calls running at once never hold more than is left', async () => {
     n: number
   }
   assert.equal(held.n, 0)
+})
+
+test('reading back a queued clustering run costs nothing, even with no usage left, and the whole list reads the trimmed run', async () => {
+  const { db, context, planUsed } = account()
+  leave(db, 0)
+  const keywords = Array.from({ length: 30 }, (_, i) => `crm ${i}`)
+  // An earlier call had usage for the first 20 only.
+  await saveClusterAlias(
+    researchStore(context.env),
+    'shared-login',
+    'u1',
+    'us',
+    keywords,
+    20,
+  )
+  const ran: string[][] = []
+  const { included } = await runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    async (keys, input) => {
+      assert.equal(keys.get('x-dataforseo-login'), 'shared-login')
+      ran.push(input.keywords)
+      return { text: 'Clusters.', data: { costUsd: 0 } }
+    },
+  )
+  assert.equal(included, true)
+  assert.deepEqual(ran, [keywords.slice(0, 20)])
+  assert.equal(planUsed(), 10_000_000)
+  // Another list was never queued, so with nothing left it stops.
+  await assert.rejects(
+    runResearch(
+      context,
+      { action: 'serp_overlap', keywords: keywords.map((k) => `${k} x`) },
+      async () => ({ text: 'Clusters.', data: { costUsd: 0 } }),
+    ),
+    (error: unknown) =>
+      error instanceof CommandError && error.code === 'USAGE_LIMIT',
+  )
 })

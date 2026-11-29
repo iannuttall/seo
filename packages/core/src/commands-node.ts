@@ -31,7 +31,7 @@ import {
   SIMPLE_ANALYTICS_KEY,
 } from './commands/index.js'
 import type { ResearchStore } from './commands/research-cache.js'
-import { typesafeDecisionModel } from './decision-model.js'
+import { type DecisionModel, typesafeDecisionModel } from './decision-model.js'
 import { SeoError, type SeoErrorCode } from './errors.js'
 import { extractMainMarkdown } from './extract/main-content.js'
 import { fetchPage } from './fetch/page-fetcher.js'
@@ -302,3 +302,13 @@ export async function localGoogleFetch(account?: string): Promise<GoogleFetch> {
 }
 
 export { LOCAL_SIGN_IN }
+
+// Jev on this machine, from TYPESAFE_API_KEY or the key saved on the
+// account, or null when neither is set.
+export async function localDecisionModel(): Promise<DecisionModel | null> {
+  const local = process.env[TYPESAFE_API_KEY_ENV]?.trim()
+  const key =
+    local ||
+    (await localResearchKeys().catch(() => new Headers())).get('x-typesafe-key')
+  return key ? typesafeDecisionModel({ apiKey: key }) : null
+}

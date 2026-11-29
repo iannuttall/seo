@@ -27,6 +27,7 @@ const MAX_BODY = 2 * 1024 * 1024
 
 export function queueInbox(env: Env, userId: string): QueueInbox {
   return {
+    scope: userId,
     async postback(queue: QueueName) {
       const tag = await seal(env.SEAL_KEY, {
         k: 'postback',

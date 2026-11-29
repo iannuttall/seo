@@ -162,7 +162,7 @@ const KEYWORD_ACTIONS: ResearchAction[] = [
 // up to 5 at any depth, serp_overlap up to 10 at depth 10.
 export const SERP_DEPTH = 20
 const SERP_KEYWORDS = 5
-const OVERLAP_KEYWORDS = 10
+export const OVERLAP_KEYWORDS = 10
 const OVERLAP_DEPTH = 10
 // keyword_ideas reads ideas for up to this many seed keywords.
 export const IDEA_SEEDS = 5

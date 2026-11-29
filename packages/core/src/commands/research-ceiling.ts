@@ -1,9 +1,11 @@
 import { AI_ANSWER_QUESTIONS, AI_ANSWER_SAMPLES } from './ai-answers.js'
 import { INDEX_CHECK_PHRASES } from './index-check.js'
+import { CLUSTER_KEYWORDS } from './research-clusters.js'
 import { MENTION_TERMS } from './research-mentions.js'
 import {
   GAP_COMPETITORS,
   IDEA_SEEDS,
+  OVERLAP_KEYWORDS,
   type ResearchAction,
   SERP_DEPTH,
 } from './research-providers.js'
@@ -27,8 +29,10 @@ export const DATAFORSEO_PRICES = {
   // LLM Mentions: per task plus per row.
   mentionsTask: 0.1,
   mentionsRow: 0.001,
-  // Google Organic SERP, live, per page of 10 results.
+  // Google Organic SERP, per page of 10 results: live, and the standard
+  // queue that clustering uses.
   serpLivePage: 0.002,
+  serpStandardPage: 0.0006,
   // One AI answer question on high priority across the four engines:
   // ChatGPT and Gemini scrapers and AI Mode at $0.0024, and the organic
   // results page for its AI Overview plus the Web-tab check at $0.0012 each.
@@ -52,7 +56,6 @@ const TRACKED_DEPTH = 30
 const CITED_DOMAINS = 4
 const CITED_PLATFORMS = 2
 const CITED_ANSWERS = 100
-const OVERLAP_KEYWORDS = 10
 const OVERLAP_DEPTH = 10
 const SERP_KEYWORDS = 5
 
@@ -106,7 +109,12 @@ export function researchCeilingUsd(input: CeilingInput): number {
       return kept * serpKeyword(depth) + rank
     }
     case 'serp_overlap':
-      return Math.min(n, OVERLAP_KEYWORDS) * serpKeyword(OVERLAP_DEPTH)
+      // More than 10 keywords cluster on the standard queue: one page each
+      // plus the Web-tab check's page, with no retry.
+      if (n > OVERLAP_KEYWORDS) {
+        return Math.min(n, CLUSTER_KEYWORDS) * 2 * P.serpStandardPage
+      }
+      return n * serpKeyword(OVERLAP_DEPTH)
     case 'index_check':
       // site: plus each phrase, on desktop and mobile.
       return (1 + INDEX_CHECK_PHRASES) * 2 * serpKeyword(10)
@@ -132,6 +140,9 @@ export function researchCeilingUsd(input: CeilingInput): number {
       const samples = Math.min(input.samples ?? 1, AI_ANSWER_SAMPLES)
       return questions * samples * P.aiAnswerQuestion
     }
+    default:
+      // Not an action: the tool's own checks reject it.
+      return 0
   }
 }
 
@@ -156,7 +167,10 @@ export function fitResearch<T extends CeilingInput>(
   if (researchCeilingUsd(input) <= budgetUsd) {
     return { input, kept: asked, asked }
   }
-  const fewest = LIST_ACTIONS[input.action]
+  // Clustering stays clustering: fewer than 11 keywords would compare pairs
+  // on live searches instead.
+  const clustering = input.action === 'serp_overlap' && asked > OVERLAP_KEYWORDS
+  const fewest = clustering ? OVERLAP_KEYWORDS + 1 : LIST_ACTIONS[input.action]
   if (!fewest || !asked || input.competitors?.length) return null
   for (let kept = asked - 1; kept >= fewest; kept--) {
     const fewer = { ...input, keywords: input.keywords.slice(0, kept) }

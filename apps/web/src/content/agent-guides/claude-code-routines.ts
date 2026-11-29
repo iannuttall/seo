@@ -136,12 +136,6 @@ export const claudeCodeRoutines: AgentGuide = {
       href: '/integrations/claude-code',
       link: 'Claude Code setup',
     },
-    {
-      title: 'SEO with Claude Code',
-      text: 'What a working session with Claude Code and SEO Skill looks like.',
-      href: '/blog/seo-with-claude-code',
-      link: 'Read the post',
-    },
   ],
   faq: [
     {

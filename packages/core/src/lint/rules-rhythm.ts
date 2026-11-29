@@ -173,6 +173,10 @@ const GREETING =
   /^(?:hi|hello|hey|thanks|thank you|cheers|dear|yes|no|ok|okay|sure|well|oh|example|note|tip|warning|update|step \d)\b/i
 const LEADING_CLAUSE =
   /^(?:without|with|for|in|on|at|after|before|if|when|once|since|until|unless|by|from|to|then|also|first|next|finally|instead|otherwise|please)\b/i
+// One-word answers that stand in for a sentence: adverbs ("Closely.",
+// "Partly.") and verdicts ("Sometimes.", "Simple.").
+const ONE_WORD_ANSWER =
+  /^(?:\w+ly|sometimes|often|never|always|maybe|perhaps|mostly|simple|easy|done|exactly|true|wrong|right|correct|period|nothing|everything)\.$/i
 const MONTH =
   /\b(?:january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i
 
@@ -226,10 +230,31 @@ export function pithyFragment(ctx: Context) {
   if (ctx.level(rule) === 'off') return
   fragmentRuns(ctx, rule)
   for (const block of ctx.blocks(RHYTHM_KINDS)) {
-    for (const sentence of ctx.sentences(block)) {
+    const sentences = ctx.sentences(block)
+    for (const sentence of sentences) {
       const text = sentence.text
       if (!/[.!]$/.test(text)) continue
       const list = words(text)
+      // A one-word answer beside other sentences is a beat, not an answer:
+      // "Closely. Both start at $10 a month." Labels such as "**CLI.**",
+      // "Optional." or "None." stay, as do "Yes." and "No.", and
+      // "Certainly!" is chatbot residue's to flag.
+      if (
+        list.length === 1 &&
+        text.endsWith('.') &&
+        sentences.length > 1 &&
+        ONE_WORD_ANSWER.test(text)
+      ) {
+        ctx.hit(
+          rule,
+          block,
+          sentence.start,
+          sentence.end,
+          'A one-word sentence reads as a slogan beat, not a sentence.',
+          'Cut it and let the next sentence carry the point, or join the word to it. For example, "Closely. Both start at $10 a month." becomes "Both start at $10 a month."',
+        )
+        continue
+      }
       if (list.length < 2 || list.length > 6) continue
       if (GREETING.test(text) || MONTH.test(text)) continue
       if (list.every((word) => /^[A-Z0-9]/.test(word))) continue

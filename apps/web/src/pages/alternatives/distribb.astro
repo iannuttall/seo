@@ -1,0 +1,316 @@
+---
+import {
+  AiChat02Icon,
+  Calendar03Icon,
+  News01Icon,
+  PlugSocketIcon,
+  QuillWrite01Icon,
+  Robot01Icon,
+  SearchList01Icon,
+  StarIcon,
+  TextCheckIcon,
+} from '@hugeicons/core-free-icons'
+import BeforeAfter from '@/components/blog/BeforeAfter.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import { seoSkillBrief } from '@/content/alternatives'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Every Distribb fact below comes from distribb.io's own homepage, features
+// page, backlink exchange page, help center and terms. Re-read them before
+// changing a price or a plan. The page names other SEO tools but does not
+// link to them.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Alternatives', href: '/alternatives' },
+  { label: 'Distribb alternatives' },
+]
+
+const distribbDoes = [
+  { title: 'Thirty articles a month, published', text: 'It researches keywords, plans a calendar and publishes up to 30 articles a month on Pro, about 1,800 words each or 2,800 for premium ones, with images and internal links, to WordPress, Webflow, Shopify and more.', icon: Calendar03Icon },
+  { title: 'Drafts and rules you set', text: 'Articles can wait as drafts in Distribb or in your CMS, and feedback you leave on one article becomes a rule for every later one.', icon: TextCheckIcon },
+  { title: 'Work beyond the blog', text: 'It answers your Google reviews, posts to your Business Profile, tracks AI answers, and finds “best of” lists to pitch, with the emails drafted.', icon: StarIcon },
+  { title: 'Runs from your own AI too', text: 'An MCP server, a Claude connector, a ChatGPT app, an API and an agent skill, plus support calls with the two founders on every plan.', icon: PlugSocketIcon },
+]
+
+const options = [
+  { title: 'SEO Skill', text: 'Pick it if you want the model in your own agent to write each page from your Search Console data, checked with seo lint and approved by you before it ships.', icon: TextCheckIcon, href: '/docs/lint', link: 'See seo lint' },
+  { title: 'Outrank', text: 'Pick it if you want 30 autopilot articles a month without the review replies and social posts, at $99 a month.', icon: News01Icon, href: '/alternatives/outrank', link: 'Outrank alternatives' },
+  { title: 'SEObot', text: 'Pick it if you want fewer autopilot articles for less: $49 a month buys 9.', icon: Robot01Icon, href: '/alternatives/seobot', link: 'SEObot alternatives' },
+  { title: 'BlogSEO', text: 'Pick it if you want 15 articles a month for $59, published to a CMS few other tools reach.', icon: QuillWrite01Icon, href: '/alternatives/blogseo', link: 'BlogSEO alternatives' },
+  { title: 'Koala AI', text: 'Pick it if you want to steer each article yourself in an AI writer, from $25 a month, with 5,000 free words to try it.', icon: QuillWrite01Icon },
+  { title: 'Distribb', text: 'Stay with it if you want articles, review replies and social posts done for you in one plan, and you will read each article before it goes live.', icon: AiChat02Icon },
+]
+
+const month = {
+  before: {
+    label: 'A month on Distribb Pro',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>Up to 30 articles on topics from its own keyword research, each published on its date. New projects start on publish immediately.</li><li>With the exchange on, Distribb says 3 to 5 links to your site arrive a month, though a new account may see none for the first weeks. Up to 5 of your own articles link out to other members, placed for you.</li><li>You read the articles if you switch to drafts, and leave feedback that turns into rules.</li></ul>',
+  },
+  after: {
+    label: 'A month with your own agent',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>Your agent starts from a ranked list: the pages Search Console shows just off page one, and searches with impressions but no page that answers them.</li><li>It groups the new searches into one page each, and reads what the top results cover before it writes.</li><li><code>seo lint</code> reads every draft and you approve it. No links go on your site that you did not add.</li><li>Each fixed page’s clicks 28 and 56 days later sit next to the days before.</li></ul>',
+  },
+}
+
+// One real brief from seoskill.dev's issues list, against what an article
+// tool starts from.
+const brief = {
+  before: {
+    label: 'What an article tool starts from',
+    html: '<p><strong>Your URL and a short brief.</strong> The tool researches buyer keywords, fills its content calendar and writes a new article for each date.</p><p>It also refreshes pages that slip, but the plan is built around new articles.</p>',
+  },
+  after: seoSkillBrief,
+}
+
+const steps = [
+  { title: 'Pick the page from your own data', body: 'Your agent reads your Search Console for pages just off page one and searches that bring impressions but no page that answers them.' },
+  { title: 'Group the searches into pages', body: 'With your DataForSEO key or a plan, it groups the new searches by the pages Google ranks for each, so every page answers one group and no two compete.' },
+  { title: 'Read what already ranks', body: 'It pulls the headings and length of the top pages for each search, for a brief that says what to cover and what only you can add.' },
+  { title: 'Write it, lint it, read it', body: 'The model you already use writes in your codebase or CMS. seo lint flags the lines that read as AI-written with a fix for each, then you approve it.' },
+  { title: 'See what the change did', body: 'Mark the page fixed, and its Search Console clicks 28 and 56 days later sit next to the days before.' },
+]
+
+const rows = [
+  { label: 'How many pages', distribb: 'Up to 30 a month on Pro, 90 on Accelerator', ours: 'As many as your data supports, one brief each' },
+  { label: 'Who writes', distribb: 'Distribb’s AI, on a content calendar', ours: 'The model in your own agent, such as Claude Code, Codex or Cursor' },
+  { label: 'What it decides from', distribb: 'Its keyword research and the brief you give it', ours: 'Your Search Console and Google Analytics, plus keyword research and AI answer checks' },
+  { label: 'Who reads it first', distribb: 'You, if you switch to drafts. New projects publish immediately', ours: '`seo lint`, then you, before anything ships' },
+  { label: 'Links on your site', distribb: 'With the exchange on, up to 5 links a month to other members, placed for you', ours: 'Only the links you or your agent add' },
+  { label: 'Price', distribb: '$97 a month, or $495 for Accelerator', ours: 'Free for every on-demand tool. Plans from $10 a month add research usage and the weekly audit' },
+]
+
+const before = [
+  'New projects start on publish immediately. Distribb’s help center suggests switching to drafts on day one if you want to read the first articles before they go live.',
+  'The backlink exchange is off until you switch it on. Once it is on, other members link to you, and each of your own articles carries links to partners, which is what earns links back.',
+  'You can block sites you never want a link from, such as a competitor, but the links are placed for you inside the articles.',
+  'The 3-day trial needs a card, and the first payment is taken when it ends. A full refund is available within 14 days of the first payment. Renewals are not refunded.',
+  'On Accelerator, the videos, Medium articles, carousels and Quora answers go out on accounts Distribb runs, not on yours.',
+]
+
+const faq = [
+  {
+    question: 'What is Distribb?',
+    answer:
+      'Distribb (distribb.io) is an AI SEO agent that researches keywords, writes and publishes 30 articles a month to your site on its Pro plan, and builds backlinks through an exchange with other customers. It also answers Google reviews, tracks AI answers and drafts outreach to “best of” lists.',
+  },
+  {
+    question: 'What is the best Distribb alternative?',
+    answer:
+      'It depends who you want deciding and writing. For the same 30 autopilot articles a month, look at Outrank. For fewer articles at a lower price, look at SEObot or BlogSEO. To have your own agent write pages on topics your Search Console data picks, check each one with seo lint and wait for your approval, use SEO Skill.',
+  },
+  {
+    question: 'Is there a free Distribb alternative?',
+    answer:
+      'SEO Skill is free for every on-demand tool, and its CLI and seo lint are open source. It does not write articles itself: the agent you already pay for writes them, and SEO Skill gives it the data and checks the copy. Research such as search volumes runs on a plan from $10 a month, or on your own DataForSEO or Ahrefs key.',
+  },
+  {
+    question: 'How much does Distribb cost?',
+    answer:
+      'Distribb’s help center lists Pro at $97 a month, or $79 a month billed $948 a year, and Accelerator at $495 a month, or $399 a month billed $4,788 a year. Both start with a 3-day trial that needs a card. There is no free plan.',
+  },
+  {
+    question: 'Is the Distribb backlink exchange safe?',
+    answer:
+      'I don’t think so, and I would never use it, or any link exchange. Distribb’s page says links go through a third site so no two sites trade links directly. Google’s spam policies list excessive link exchanges and links made by automated services as link spam, whatever the pattern looks like.',
+  },
+  {
+    question: 'Can I review Distribb articles before they go live?',
+    answer:
+      'Distribb can hold each article for you to read first. In Article Settings, choose to save articles as drafts in Distribb or send them as drafts to your site. New projects start on publish immediately, so switch before the first publishing day.',
+  },
+]
+---
+
+<BaseLayout
+  title="Distribb alternatives: AI SEO with a person deciding"
+  description="Distribb alternatives compared on who writes, who picks the topics, who reads each article first and which links land on your site, from Distribb's own pages."
+  canonicalPath="/alternatives/distribb"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Distribb alternatives"
+      lead="Distribb writes and publishes AI articles, exchanges backlinks with other customers and answers your Google reviews. Here is what it does well, the alternatives for each job, and how to write each page from your own search data with the agent you already use."
+      setupId="distribb-alternatives-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="distribb-heading">
+        <SectionHeading
+          id="distribb-heading"
+          title="What does Distribb do well?"
+          text="It does more than the blog in one plan, and the founders answer support themselves. These four points come from Distribb’s own pages and help center."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {distribbDoes.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="options-heading">
+        <SectionHeading
+          id="options-heading"
+          title="Which Distribb alternative fits your job?"
+          text="Each one suits a different answer to who picks the topics, who writes, and who reads each article before it goes live."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {options.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="month-heading">
+        <SectionHeading
+          id="month-heading"
+          title="What changes when a person decides each page?"
+          text="Your own search data picks the topics and you read every page before it ships. Thirty pages a month can still be fine when someone picks and checks each one."
+        />
+        <div class="max-w-3xl">
+          <BeforeAfter
+            before={month.before}
+            after={month.after}
+            title="The same month, two ways to work"
+            caption="Distribb’s side comes from its own pricing, backlink exchange and help center pages."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Google’s guidance on <a href="https://developers.google.com/search/docs/fundamentals/using-gen-ai-content" target="_blank" rel="noreferrer">using generative AI content</a> says it is
+            “critical to manually factcheck and review all AI-generated content”
+            before publishing. Its <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noreferrer">helpful content guidance</a> asks
+            whether you are publishing on many topics “in hopes that some of it
+            might perform well”. A calendar set to 30 articles a month can
+            drift there, because each date needs a topic whether or not your
+            customers search for it.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="brief-heading">
+        <SectionHeading
+          id="brief-heading"
+          title="What should your agent know before it writes?"
+          text="Which page to change, which searches it already shows for, and what to change, all from your own Search Console."
+        />
+        <div class="max-w-3xl">
+          <BeforeAfter
+            before={brief.before}
+            after={brief.after}
+            title="The same site, two starting points"
+            caption="A real brief from seoskill.dev’s own Search Console, built from its quick wins and striking distance searches."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            SEO Skill finds these as <a href="/features/striking-distance-keywords">striking distance keywords and quick wins</a>, and
+            keeps a list for each site, so the next session starts where the
+            last one stopped. The <a href="/guides/seo-content-brief">content brief guide</a> shows
+            what your agent reads from the top results before it writes a new
+            page.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="own-agent-heading">
+        <SectionHeading
+          id="own-agent-heading"
+          title="How do you publish with your own agent instead?"
+          text="Give the agent you already use a brief from your search data, let it write, and check every draft before you approve it. SEO Skill supplies the data and the checks."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill with the prompt at the top of this page, then ask:</p>
+          <CodeBlock prompt value="Find the pages on example.com that rank just off page one in Search Console, pick the one with the most impressions, read what the top results cover, rewrite it to answer those searches better, then check the new copy with seo lint, fix every error and show me the result before you change anything." wrap />
+          <p>
+            No agent to hand? Paste a draft into the free <a href="/tools/seo-content-checker">SEO content checker</a> for
+            its headings, title, description, link text and copy, with a fix
+            for each line.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="compare-heading">
+        <SectionHeading
+          id="compare-heading"
+          title="How does Distribb compare with SEO Skill?"
+          text="Distribb picks, writes, publishes and links for you on a calendar. SEO Skill gives your own agent the data and the checks, and you approve what ships."
+        />
+        <div class="docs-prose max-w-4xl">
+          <table>
+            <thead>
+              <tr><th></th><th>Distribb</th><th>SEO Skill</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr><th scope="row">{row.label}</th><td>{row.distribb}</td><td set:html={row.ours.replace(/`([^`]+)`/g, '<code>$1</code>')} /></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="before-heading">
+        <SectionHeading
+          id="before-heading"
+          title="What should you check before you buy Distribb?"
+          text="How publishing, backlinks, the trial and the done-for-you posts work. Each point comes from Distribb’s own help center or backlink exchange page."
+        />
+        <div class="docs-prose max-w-3xl">
+          <ul>
+            {before.map((item) => <li>{item}</li>)}
+          </ul>
+          <p>
+            I would never turn Distribb’s exchange on, or use any link exchange.
+            Its page promises “never a link swap Google can spot”, because each
+            link goes through a third site. Google’s <a href="https://developers.google.com/search/docs/essentials/spam-policies" target="_blank" rel="noreferrer">spam policies</a> list “excessive link exchanges” and “using
+            automated programs or services to create links to your site” as
+            link spam, however the pattern is drawn. In my experience, links
+            swapped across one network lead back to every site in it, and at
+            best they are ignored. I <a href="https://x.com/iannuttall/status/2095420271754702994" target="_blank" rel="noreferrer">explained the risk on X</a> when
+            Outrank launched its exchange, and the same applies here.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="distribb-faq">
+        <SectionHeading
+          id="distribb-faq"
+          title="Questions about Distribb alternatives"
+          text="These cover Distribb’s price, its backlink exchange, reviewing articles before they go live, and free options."
+        />
+        <FaqAccordion id="distribb-faq-list" items={faq} />
+      </section>
+
+      <section class="site-frame" aria-labelledby="more-heading">
+        <SectionHeading
+          id="more-heading"
+          title="Where can you read more on writing with your agent?"
+          text="The Outrank page compares the closest article tool, and the content checker reads any draft."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="Outrank alternatives" text="Outrank compared with writing in your own agent, with what seo lint catches in one unreviewed paragraph." icon={AiChat02Icon} href="/alternatives/outrank" link="Outrank alternatives" />
+          <HomeCard title="SEO content checker" text="Check a draft or a page for heading, title, description, link text and copy problems, free in your browser." icon={SearchList01Icon} href="/tools/seo-content-checker" link="Check a draft" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Write your next page with your own agent"
+          text="Add SEO Skill to your agent and sign in with Google. Then ask which pages are closest to page one, and have the agent rewrite and lint the first one for you to approve."
+        />
+        <SetupPrompts id="distribb-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

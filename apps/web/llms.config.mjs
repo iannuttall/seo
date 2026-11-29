@@ -18,7 +18,15 @@ export const llmsTxt = {
       items: [
         { path: '/', label: 'SEO Skill' },
         { path: '/features' },
+        { path: '/features/mcp' },
         { path: '/pricing' },
+        {
+          label: 'Account page',
+          url: '/account',
+          description:
+            'Sign in with Google to link Search Console, save research keys and start the weekly site audit.',
+        },
+        { path: '/alternatives' },
         { path: '/about' },
         ...docsSection('Start'),
       ],
@@ -69,9 +77,9 @@ export const llmsTxt = {
       items: [
         {
           label: 'Hosted MCP server',
-          url: 'https://seoskill.dev/mcp',
+          url: '/docs/mcp.md',
           description:
-            'Connect any remote MCP client. Sign in with Google. Your search data is never stored.',
+            'Add seoskill.dev/mcp to any remote MCP client. Sign in with Google. Your search data is never stored.',
         },
         {
           label: 'Agent Skills index',

@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
   AUDIT_TOOLS,
+  type CeilingInput,
   CLI_LINK,
   commandErrorFrom,
   MCP_INSTRUCTIONS,
@@ -13,7 +14,7 @@ import {
   SKILL_RESOURCE,
   toolAnnotations,
 } from '@seo/core/commands'
-import { SEO_VERSION } from '@seo/core/hosted'
+import { SEO_VERSION, typesafeDecisionModel } from '@seo/core/hosted'
 import { z } from 'zod'
 // The same skills/seo/SKILL.md that `npx skills add` installs, bundled as
 // text by the Text rule in wrangler.jsonc.
@@ -21,6 +22,7 @@ import skill from '../../../skills/seo/SKILL.md'
 import { refreshClicky } from './clicky.ts'
 import { accountUrl, openForPerson, signInHint } from './google.ts'
 import { includedOn, ownKey, runResearch } from './included.ts'
+import { queueInbox } from './queue-inbox.ts'
 import { researchStore } from './research-store.ts'
 import { events, send } from './telemetry.ts'
 import { deps } from './tools/deps.ts'
@@ -36,7 +38,7 @@ function sharedTool(shared: SharedTool): Tool {
     description: shared.description,
     input: shared.input,
     async run(context, input) {
-      const runWith = (keys: Headers) =>
+      const runWith = (keys: Headers, args: unknown = input) =>
         runSharedTool(
           shared,
           {
@@ -55,18 +57,37 @@ function sharedTool(shared: SharedTool): Tool {
             },
             drKey: context.env.AHREFS_DR_KEY,
             researchStore: researchStore(context.env),
+            queueInbox: queueInbox(context.env, context.userId),
+            decisionModel: async () =>
+              context.env.TYPESAFE_API_KEY
+                ? typesafeDecisionModel({
+                    apiKey: context.env.TYPESAFE_API_KEY,
+                  })
+                : null,
             accounts: async () => context.directory.accounts(),
             signIn: signInHint(context.env),
             connect: `${accountUrl(context.env)}. Crawls, internal links and Bing run in the CLI. ${CLI_LINK}`,
           },
-          input,
+          args,
         )
       // seo_research is the one shared tool that spends DataForSEO money on
       // the keys it is given, so it alone can run on included usage.
       const { result, included } =
         shared.name === 'seo_research'
-          ? await runResearch(context, input, runWith)
+          ? await runResearch(context, input as CeilingInput, runWith)
           : { result: await runWith(context.headers), included: false }
+      // Jev's labels on keyword clusters run on SEO Skill's TypeSafe key and
+      // are not charged to the account; their cost is recorded.
+      const jev = (
+        result.data as { decisionUsage?: { costUsd?: number } } | null
+      )?.decisionUsage?.costUsd
+      if (shared.name === 'seo_research' && jev && jev > 0) {
+        context.waitUntil(
+          addUsage(context.env, context.userId, {
+            included_typesafe_microusd: jev * 1_000_000,
+          }).catch(() => undefined),
+        )
+      }
       // Research on the person's own key; this counts logical calls that
       // returned, by provider: one per seo_research call, or one per serp
       // keyword. Never per fetch, so a retry is not counted twice. Included

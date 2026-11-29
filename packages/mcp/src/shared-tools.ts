@@ -5,6 +5,7 @@ import {
   internalLinksReport,
   LOCAL_SIGN_IN,
   localAccounts,
+  localDecisionModel,
   localError,
   localInternalLinksDependencies,
   localRefreshClicky,
@@ -116,6 +117,7 @@ export function registerSharedTools(
     connect:
       'run `seo login` to use your seoskill.dev account (Google, Bing, Index My Site and keys in one place), or `seo auth login`, `seo providers bing connect`, `seo providers indexmysite connect` and `seo providers dataforseo connect` or `seo providers ahrefs connect` on this machine only.',
     readFiles: (paths: string[]) => readLintFiles(paths),
+    decisionModel: localDecisionModel,
   }
   for (const shared of SHARED_TOOLS) {
     server.registerTool(

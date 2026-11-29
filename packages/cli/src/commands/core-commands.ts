@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import {
   cloudLinked,
   installedProviderSerp,
+  localDecisionModel,
   localError,
   localResearchKeys,
   localResearchStore,
@@ -641,6 +642,8 @@ export const researchCommand = defineCommand({
             deps,
             resolveSite: async (value) => value,
             keys: async () => keys,
+            // No MCP client to time out, so wait for the standard queue.
+            queueWaitMs: 10 * 60_000,
           })) as CommandResult,
       )
     }
@@ -717,6 +720,9 @@ export const researchCommand = defineCommand({
           ),
           store: localResearchStore(booleanArg(args.refresh)),
           installedSerp: installedProviderSerp,
+          // Clustering: no MCP client to time out, so wait for the queue.
+          queueWaitMs: 10 * 60_000,
+          decisionModel: await localDecisionModel(),
           call: (offset) =>
             cliCall('research', {
               action,

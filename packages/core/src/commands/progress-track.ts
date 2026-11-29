@@ -1,11 +1,18 @@
 import { registrableDomain } from '../brand.js'
 import { runAiAnswers } from './ai-answers.js'
+import { type QueueInbox, readTasks, sendTasks } from './dataforseo-queue.js'
 import { contextDefinition } from './progress.js'
 import type { ProgressDefinition } from './progress-data.js'
-import { type ResearchDevice, research } from './research-providers.js'
+import {
+  dataForSeoKeys,
+  dataForSeoLanguage,
+  dataForSeoMarket,
+  type ResearchDevice,
+} from './research-providers.js'
+import { CHECKED_SERP, dataForSeoSerp } from './research-serp.js'
 import type { ToolSurface } from './tools.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
-import { INCLUDED_NOTE, onIncludedUsage } from './usage.js'
+import { INCLUDED_NOTE, onIncludedUsage, READBACK_HEADER } from './usage.js'
 
 // A site's tracking runs: the live Google positions of its tracked searches
 // and the AI answers to its questions, for the site and its competitors,
@@ -45,6 +52,9 @@ export type KeywordRun = {
   // Keywords the provider failed on or had no results for: unknown, not
   // "not ranking".
   missed: string[]
+  // Searches still on DataForSEO's standard queue, by keyword, read back at
+  // no cost by the next check. Runs from before the queue lack the field.
+  tasks?: Record<string, string>
 }
 
 export type AnswerRun = {
@@ -97,6 +107,7 @@ export async function trackProgress(
   },
   deps: CommandDeps,
   headers: Headers,
+  queue: { inbox?: QueueInbox | null; waitMs?: number } = {},
 ): Promise<CommandResult> {
   const { site, kind, definition, country } = input
   const store = deps.siteProgress
@@ -143,6 +154,23 @@ export async function trackProgress(
       [run],
     )
   }
+  if (last?.kind === 'keywords' && Object.keys(last.tasks ?? {}).length) {
+    const run: ProgressRun = {
+      ...last,
+      ...(await readKeywords(last, site, definition, headers, queue)),
+    }
+    await store.saveRun(site, run)
+    const left = Object.keys(
+      (run.kind === 'keywords' && run.tasks) || {},
+    ).length
+    return show(
+      [
+        `Read back the tracked searches the check of ${last.ran_at.slice(0, 10)} queued, at no cost.${left ? ` ${left} still on DataForSEO's queue; ask again in a few minutes.` : ''}`,
+      ],
+      [...runs.filter((r) => r.id !== run.id), run],
+      [run],
+    )
+  }
   if (last?.ran_at.slice(0, 10) === today) {
     return show(
       [
@@ -150,6 +178,13 @@ export async function trackProgress(
       ],
       runs,
       [],
+    )
+  }
+  // A call with no usage for a new check only reads back what was paid for.
+  if (headers.get(READBACK_HEADER) === '1') {
+    throw new CommandError(
+      'USAGE_LIMIT',
+      'No usage left for a new check of the tracked searches or AI questions; nothing is waiting to be read back.',
     )
   }
   if (mine.length >= TRACK_RUNS) {
@@ -165,6 +200,7 @@ export async function trackProgress(
           country,
           input.device ?? 'desktop',
           headers,
+          queue,
         )
       : await askAnswers(site, definition, country, headers, deps, {
           questions: definition.questions,
@@ -172,9 +208,12 @@ export async function trackProgress(
   const run = { id: `${kind}-${ranAt}`, ran_at: ranAt, ...body } as ProgressRun
   await store.saveRun(site, run)
   const costUsd = Math.round((run.cost_usd ?? 0) * 10_000) / 10_000
+  const queued = Object.keys(
+    (run.kind === 'keywords' && run.tasks) || {},
+  ).length
   return show(
     [
-      `Kept this check for ${site} on ${today}, beside its progress. ${onIncludedUsage(headers) ? INCLUDED_NOTE : `DataForSEO cost: $${costUsd}.`}`,
+      `Kept this check for ${site} on ${today}, beside its progress. ${onIncludedUsage(headers) ? INCLUDED_NOTE : `DataForSEO cost: $${costUsd}.`}${queued ? ` ${queued} of the searches are still on DataForSEO's standard queue, about 5 minutes on average and up to 45: run the same check again later to read them, at no cost.` : ''}`,
     ],
     [...runs, run],
     [run],
@@ -188,69 +227,109 @@ async function trackKeywords(
   country: string,
   device: ResearchDevice,
   headers: Headers,
+  queue: { inbox?: QueueInbox | null; waitMs?: number },
 ): Promise<KeywordRun> {
   const keywords = definition.searches ?? []
-  const domain = ownDomain(site)
-  const competitors = (definition.competitors ?? []).map((c) => c.domain)
-  // serp reads five keywords a call.
-  const chunks: string[][] = []
-  for (let i = 0; i < keywords.length; i += 5) {
-    chunks.push(keywords.slice(i, i + 5))
-  }
-  const reads = await Promise.all(
-    chunks.map((chunk) =>
-      research('dataforseo', headers, {
-        action: 'serp',
-        keywords: chunk,
-        target: '',
-        country,
-        device,
-        depth: TRACK_DEPTH,
-        noRank: true,
-        resolveGoto: true,
-        limit: TRACK_DEPTH,
-      }),
-    ),
+  const market = dataForSeoMarket(country, dataForSeoLanguage(country))
+  const sent = await sendTasks(
+    dataForSeoKeys(headers),
+    'organic',
+    keywords.map((keyword) => ({
+      keyword,
+      depth: TRACK_DEPTH,
+      device,
+      ...market,
+      ...CHECKED_SERP,
+      resolve_goto_urls: true,
+    })),
+    { mode: 'standard', inbox: queue.inbox, waitMs: 0 },
   )
-  const rows = reads.flatMap((read) => read.rows)
-  const missed = new Set(
-    reads.flatMap((read) => [...read.missed, ...read.noData]),
-  )
-  const best = (keyword: string, target: string) =>
-    rows
-      .filter(
-        (row) =>
-          row.keyword === keyword &&
-          typeof row.position === 'number' &&
-          onDomain(String(row.domain ?? ''), target),
-      )
-      .sort((a, b) => Number(a.position) - Number(b.position))[0]
-  return {
+  const tasks: Record<string, string> = {}
+  const missed: string[] = []
+  keywords.forEach((keyword, index) => {
+    const ref = sent.refs[index]
+    if (ref) tasks[keyword] = ref
+    else missed.push(keyword)
+  })
+  const run: KeywordRun = {
     kind: 'keywords',
     country,
     device,
     depth: TRACK_DEPTH,
     checked: true,
-    cost_usd: reads.some((read) => read.costUsd === null)
-      ? null
-      : reads.reduce((sum, read) => sum + (read.costUsd ?? 0), 0),
-    missed: keywords.filter((k) => missed.has(k)),
-    results: keywords
-      .filter((k) => !missed.has(k))
-      .map((keyword) => {
-        const own = best(keyword, domain)
-        return {
-          keyword,
-          position: own ? Number(own.position) : null,
-          url: own ? (own.url as string | null) : null,
-          competitors: Object.fromEntries(
-            competitors.map((c) => {
-              const row = best(keyword, c)
-              return [c, row ? Number(row.position) : null]
-            }),
-          ),
-        }
-      }),
+    cost_usd: sent.cost,
+    missed,
+    results: [],
+    tasks,
+  }
+  return {
+    ...run,
+    ...(await readKeywords(run, site, definition, headers, {
+      ...queue,
+      postedAt: Date.now(),
+    })),
+  }
+}
+
+// Reads a run's queued searches and adds the ones that are back to its
+// results, in the tracked searches' order.
+async function readKeywords(
+  run: KeywordRun,
+  site: string,
+  definition: ProgressDefinition,
+  headers: Headers,
+  queue: { inbox?: QueueInbox | null; waitMs?: number; postedAt?: number },
+): Promise<Pick<KeywordRun, 'results' | 'missed' | 'tasks'>> {
+  const tasks = { ...(run.tasks ?? {}) }
+  const read = await readTasks(dataForSeoKeys(headers), Object.values(tasks), {
+    inbox: queue.inbox,
+    waitMs: queue.waitMs ?? 20_000,
+    ...(queue.postedAt ? { postedAt: queue.postedAt } : {}),
+  })
+  const domain = ownDomain(site)
+  const competitors = (definition.competitors ?? []).map((c) => c.domain)
+  const missed = [...run.missed]
+  const found = new Map(run.results.map((result) => [result.keyword, result]))
+  for (const [keyword, ref] of Object.entries(tasks)) {
+    const task = read.ready.get(ref)
+    if (!task) continue
+    delete tasks[keyword]
+    if (task.status_code >= 40000) {
+      missed.push(keyword)
+      continue
+    }
+    const items =
+      (task.result?.items as Record<string, unknown>[] | undefined) ?? []
+    const rows = dataForSeoSerp(keyword, items).rows
+    const best = (target: string) =>
+      rows
+        .filter(
+          (row) =>
+            typeof row.position === 'number' &&
+            Number(row.position) <= TRACK_DEPTH &&
+            onDomain(String(row.domain ?? ''), target),
+        )
+        .sort((a, b) => Number(a.position) - Number(b.position))[0]
+    const own = best(domain)
+    found.set(keyword, {
+      keyword,
+      position: own ? Number(own.position) : null,
+      url: own ? (own.url as string | null) : null,
+      competitors: Object.fromEntries(
+        competitors.map((c) => {
+          const row = best(c)
+          return [c, row ? Number(row.position) : null]
+        }),
+      ),
+    })
+  }
+  const order = definition.searches ?? []
+  return {
+    results: order
+      .filter((keyword) => found.has(keyword))
+      .map((keyword) => found.get(keyword) as KeywordRun['results'][number]),
+    missed: order.filter((keyword) => missed.includes(keyword)),
+    tasks,
   }
 }
 
@@ -581,7 +660,10 @@ export async function researchProgress(
     country: string
     device?: ResearchDevice
   },
-  surface: Pick<ToolSurface, 'deps' | 'resolveSite' | 'keys'>,
+  surface: Pick<
+    ToolSurface,
+    'deps' | 'resolveSite' | 'keys' | 'queueInbox' | 'queueWaitMs'
+  >,
 ): Promise<CommandResult | null> {
   const asked = [input.keywords, input.tasks, input.competitors]
   if (!input.target || asked.some((list) => list?.length)) {
@@ -602,5 +684,6 @@ export async function researchProgress(
     },
     deps,
     headers,
+    { inbox: surface.queueInbox, waitMs: surface.queueWaitMs },
   )
 }

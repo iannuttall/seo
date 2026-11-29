@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
-import { CommandError } from '@seo/core/commands'
+import { CommandError, saveClusterAlias } from '@seo/core/commands'
 import { runResearch } from './included.ts'
+import { researchStore } from './research-store.ts'
 import type { ToolContext } from './tools/registry.ts'
 
 // D1 on SQLite with every migration applied.
@@ -84,7 +85,7 @@ const research =
 test('research on included usage runs on the shared key and charges cost plus 30%', async () => {
   const { db, context, pending, used, planUsed } = account()
   const seen: Headers[] = []
-  const input = { action: 'serp', keywords: ['crm'] }
+  const input = { action: 'serp' as const, keywords: ['crm'] }
   // $3.90 of DataForSEO cost is $5.07 of the $10 plan's usage: past half.
   let { result, included } = await runResearch(
     context,
@@ -145,9 +146,161 @@ test("a person's own DataForSEO key, or an Ahrefs call, is never charged", async
   const ahrefs = account({ 'x-ahrefs-key': 'own-ahrefs' })
   const viaAhrefs = await runResearch(
     ahrefs.context,
-    { action: 'ranked_keywords', target: 'example.com' },
+    { action: 'ranked_keywords', keywords: [], target: 'example.com' },
     research(0, seen),
   )
   assert.equal(viaAhrefs.included, false)
   assert.equal(seen[1]?.has('x-dataforseo-login'), false)
+})
+
+// Usage left in the $10 plan, in micro-USD of usage.
+const leave = (db: DatabaseSync, micro: number) =>
+  db
+    .prepare(
+      'INSERT INTO balances (user_id, period_end, plan_used, updated_at) VALUES (?, ?, ?, 0)',
+    )
+    .run('u1', Date.UTC(2026, 11, 27), 10_000_000 - micro)
+
+test('a call that could cost more than is left runs on the keywords that fit, or not at all', async () => {
+  const { db, context, planUsed } = account()
+  // 5 cents of usage: 10 overlap keywords could cost $0.08 at DataForSEO,
+  // $0.104 of usage; 4 of them ($0.032, $0.0416 of usage) fit, 5 do not.
+  leave(db, 50_000)
+  const keywords = Array.from({ length: 10 }, (_, i) => `crm ${i}`)
+  const ran: string[][] = []
+  const { result } = await runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    async (_keys, input) => {
+      ran.push(input.keywords)
+      return { text: 'Rows.', data: { costUsd: 0.008 } }
+    },
+  )
+  assert.deepEqual(ran, [keywords.slice(0, 4)])
+  assert.match(result.text, /covered the first 4 of the 10 keywords/)
+  assert.equal(planUsed(), 10_000_000 - 50_000 + 10_400)
+  // A call with no keywords to drop stops before it runs.
+  await assert.rejects(
+    runResearch(
+      context,
+      { action: 'competitors', keywords: [], target: 'example.com' },
+      async () => {
+        ran.push([])
+        return { text: 'Rows.', data: { costUsd: 0 } }
+      },
+    ),
+    (error: unknown) =>
+      error instanceof CommandError &&
+      error.code === 'USAGE_LIMIT' &&
+      /could use more than the usage left/.test(error.message),
+  )
+  assert.equal(ran.length, 1)
+})
+
+test('calls running at once never hold more than is left', async () => {
+  const { db, context } = account()
+  // Room for one 5-keyword overlap at its worst case ($0.052 of usage),
+  // not two.
+  leave(db, 60_000)
+  const keywords = Array.from({ length: 5 }, (_, i) => `crm ${i}`)
+  let finish = () => {}
+  const first = runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    () =>
+      new Promise((done) => {
+        finish = () => done({ text: 'First.', data: { costUsd: 0.01 } })
+      }),
+  )
+  // Let the first call take its hold.
+  await new Promise((done) => setImmediate(done))
+  let second = 0
+  const run = runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    async (_keys, input) => {
+      second = input.keywords.length
+      return { text: 'Second.', data: { costUsd: 0 } }
+    },
+  )
+  // The second runs only on what the first's hold leaves: 1 keyword is
+  // below the 2 an overlap needs, so it stops.
+  await assert.rejects(
+    run,
+    (error: unknown) =>
+      error instanceof CommandError && error.code === 'USAGE_LIMIT',
+  )
+  assert.equal(second, 0)
+  finish()
+  await first
+  // The first's hold is released once it is charged.
+  const held = db.prepare('SELECT COUNT(*) AS n FROM holds').get() as {
+    n: number
+  }
+  assert.equal(held.n, 0)
+})
+
+test('reading back a queued clustering run costs nothing, even with no usage left, and the whole list reads the trimmed run', async () => {
+  const { db, context, planUsed } = account()
+  leave(db, 0)
+  const keywords = Array.from({ length: 30 }, (_, i) => `crm ${i}`)
+  // An earlier call had usage for the first 20 only.
+  await saveClusterAlias(
+    researchStore(context.env),
+    'shared-login',
+    'u1',
+    'us',
+    keywords,
+    20,
+  )
+  const ran: string[][] = []
+  const { included } = await runResearch(
+    context,
+    { action: 'serp_overlap', keywords },
+    async (keys, input) => {
+      assert.equal(keys.get('x-dataforseo-login'), 'shared-login')
+      ran.push(input.keywords)
+      return { text: 'Clusters.', data: { costUsd: 0 } }
+    },
+  )
+  assert.equal(included, true)
+  assert.deepEqual(ran, [keywords.slice(0, 20)])
+  assert.equal(planUsed(), 10_000_000)
+  // Another list was never queued, so with nothing left it stops.
+  await assert.rejects(
+    runResearch(
+      context,
+      { action: 'serp_overlap', keywords: keywords.map((k) => `${k} x`) },
+      async () => ({ text: 'Clusters.', data: { costUsd: 0 } }),
+    ),
+    (error: unknown) =>
+      error instanceof CommandError && error.code === 'USAGE_LIMIT',
+  )
+})
+
+test('a tracked-search check with too little usage only reads back what an earlier check paid for', async () => {
+  const { db, context, planUsed } = account()
+  leave(db, 1_000)
+  const seen: Headers[] = []
+  const input = { action: 'serp' as const, keywords: [], target: 'example.com' }
+  // The check reads queued searches back: marked read-back-only, no charge.
+  const { included } = await runResearch(context, input, research(0, seen))
+  assert.equal(included, true)
+  assert.equal(seen[0]?.get('x-seo-readback'), '1')
+  assert.equal(planUsed(), 10_000_000 - 1_000)
+  // Nothing queued: the check refuses a new run with the usage message.
+  await assert.rejects(
+    runResearch(context, input, async () => {
+      throw new CommandError('USAGE_LIMIT', 'nothing to read back')
+    }),
+    (error: unknown) =>
+      error instanceof CommandError &&
+      error.code === 'USAGE_LIMIT' &&
+      !/nothing to read back/.test(error.message),
+  )
+  // With enough usage for a new check, it runs as usual.
+  db.prepare('UPDATE balances SET plan_used = 0').run()
+  await runResearch(context, input, research(0.07, seen))
+  assert.equal(seen[1]?.has('x-seo-readback'), false)
+  assert.equal(planUsed(), 91_000)
 })

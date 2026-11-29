@@ -22,6 +22,7 @@ export * from './bing.js'
 export * from './brand-split.js'
 export * from './clicky.js'
 export * from './context.js'
+export * from './dataforseo-queue.js'
 export * from './domain-rating.js'
 export * from './feedback.js'
 export { runIndexCheck } from './index-check.js'
@@ -43,11 +44,26 @@ export * from './report.js'
 export * from './research.js'
 export type { ResearchStore } from './research-cache.js'
 export {
+  type CeilingInput,
+  fitResearch,
+  researchCeilingUsd,
+} from './research-ceiling.js'
+export {
+  CLUSTER_KEYWORDS,
+  clusterKeywords,
+  clusterRunCovers,
+  runClusters,
+  saveClusterAlias,
+} from './research-clusters.js'
+export {
+  type DataForSeoQueued,
   dataForSeoLanguage,
   dataForSeoList,
   dataForSeoMarket,
   dataForSeoTask,
+  OVERLAP_KEYWORDS,
   type PeopleAlsoAsk,
+  queued,
   research,
 } from './research-providers.js'
 export {

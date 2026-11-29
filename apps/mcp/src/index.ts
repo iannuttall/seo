@@ -44,6 +44,7 @@ import { deleteExpiredResearch } from './research-store.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
 import { accountsOf, keysOf } from './store.ts'
+import { sendWelcomeEmails } from './welcome.ts'
 
 export { SiteAudit } from './audit/site-audit.ts'
 export { InternalLinks } from './internal-links/run.ts'
@@ -255,6 +256,7 @@ export default {
       ctx.waitUntil(deleteExpiredResearch(env, controller.scheduledTime))
       ctx.waitUntil(deleteOldQueueTasks(env, controller.scheduledTime))
       ctx.waitUntil(forgetCreditIps(env, controller.scheduledTime))
+      ctx.waitUntil(sendWelcomeEmails(env, controller.scheduledTime))
       return
     }
     const now = new Date(controller.scheduledTime)

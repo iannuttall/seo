@@ -163,17 +163,28 @@ const ADDRESS =
   '2\u200B0-\u200B2\u200B2 W\u200Benlock R\u200Boad, L\u200Bond\u200Bon, N\u200B1 7\u200BG\u200BU'
 const ADDRESS_TEXT = '20-22 Wenlock Road, London, N1 7GU'
 
-export type Footer = { why: string; prefs: string; unsubscribe: string }
+// links is left out of an email sent once, such as the welcome email,
+// which has no alert to change or turn off.
+export type Footer = {
+  why: string
+  links?: { prefs: string; unsubscribe: string }
+}
 
 function footerHtml(footer: Footer): string {
   const plainLink = 'color:#777!important;text-decoration:none!important'
   const actionLink =
     'color:#777!important;text-decoration:underline!important;-webkit-text-fill-color:#777!important'
-  return `<p style="margin-top:32px;color:#777;font-size:13px;line-height:1.5;font-family:Arial,Helvetica,sans-serif">${esc(footer.why)}<br><a class="footer-link" href="${esc(footer.prefs)}" style="${actionLink}">Change alerts</a> or <a class="footer-link" href="${esc(footer.unsubscribe)}" style="${actionLink}">unsubscribe</a><br><span class="footer-address" x-apple-data-detectors="false" style="${plainLink};pointer-events:none;cursor:text">${ADDRESS}</span></p>`
+  const links = footer.links
+    ? `<a class="footer-link" href="${esc(footer.links.prefs)}" style="${actionLink}">Change alerts</a> or <a class="footer-link" href="${esc(footer.links.unsubscribe)}" style="${actionLink}">unsubscribe</a><br>`
+    : ''
+  return `<p style="margin-top:32px;color:#777;font-size:13px;line-height:1.5;font-family:Arial,Helvetica,sans-serif">${esc(footer.why)}<br>${links}<span class="footer-address" x-apple-data-detectors="false" style="${plainLink};pointer-events:none;cursor:text">${ADDRESS}</span></p>`
 }
 
 function footerText(footer: Footer): string {
-  return `${footer.why}\nChange alerts: ${footer.prefs}\nUnsubscribe: ${footer.unsubscribe}\n${ADDRESS_TEXT}`
+  const links = footer.links
+    ? `Change alerts: ${footer.links.prefs}\nUnsubscribe: ${footer.links.unsubscribe}\n`
+    : ''
+  return `${footer.why}\n${links}${ADDRESS_TEXT}`
 }
 
 export function layout(input: {

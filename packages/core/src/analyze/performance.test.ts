@@ -83,6 +83,7 @@ test('performanceAudit falls back when Lighthouse is unavailable', async () => {
     const report = await performanceAudit({
       url: `http://127.0.0.1:${port}/`,
       lighthouseBin: 'definitely-not-lighthouse',
+      cruxApiKey: '',
       refresh: true,
     })
 

@@ -28,6 +28,14 @@ Show the Google Analytics search landing pages for example.com
 
 The agent runs `seo_data` with Google Analytics as the source and the numeric property ID, which `seo_sites` lists. It returns landing pages for sessions in the Organic Search channel, for the last 28 days unless you ask for other dates, with sessions, users, engaged sessions and key events. The result says when Google Analytics hid small rows or grouped some into "(other)".
 
+Ask for site search terms to see what visitors search for on your own site:
+
+```prompt
+What do people search for on example.com's own search?
+```
+
+The agent runs `seo_data` with `google_analytics_site_search` as the source. It returns each term with its searches and users from every channel. Google Analytics only records them when enhanced measurement's site search is on, so an empty list means unknown, not that nobody searched.
+
 **CLI.** `seo start` signs you in with Google. List your properties to find the numeric property ID, then pass it to a report:
 
 ```sh

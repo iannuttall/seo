@@ -257,6 +257,12 @@ summary also has an email switch per audited site (`sitesOff` in the type's
 prefs; the webhook is not affected). Every email has a link that turns that
 type's email off; in a weekly summary it turns off that site's email only.
 
+Every new account also gets one welcome email an hour after sign-up
+(`src/welcome.ts`), in the same layout and daily limit. It names a Search
+Console site the account can see and the seo_next message to send the
+agent, or, when it sees none, how to fix the Google account. Replies go to
+`ALERT_REPLY_TO`. Accounts from before it was added never get it.
+
 ### Alert webhooks
 
 A webhook URL must be `https://` on a public host name. Each alert is one
@@ -524,7 +530,8 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   text drawn from the same Markdown, with no tracking. The Monday weekly
   summary (`src/audit/week.ts`) records each account's week for 90 days
   (`weekly_summaries`) so it is sent once, and keeps a `first` row for the
-  account's first report.
+  account's first report. `users.welcomed_at` records when the welcome
+  email went, so it goes once.
 - for the Sites tab: after each run of a site's index checks, its object
   pushes counts to D1 (`audit_sites.monitor`): checks used today, pages
   known, covered, indexed and waiting, the newest and oldest check, and

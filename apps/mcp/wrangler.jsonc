@@ -95,7 +95,8 @@
   "observability": { "enabled": false },
   // Mondays 08:00 UTC: the week's sign-up, failure and cost reports to
   // Telegram. Hourly at :17: start the weekly audits that are due, retry
-  // alerts, and check the DataForSEO balance and Cloudflare cost estimate.
+  // alerts, send welcome emails, and check the DataForSEO balance and
+  // Cloudflare cost estimate.
   "triggers": { "crons": ["0 8 * * 1", "17 * * * *"] }
   // Secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SEAL_KEY, AHREFS_DR_KEY,
   // BING_CLIENT_ID, BING_CLIENT_SECRET, and optionally TELEGRAM_BOT_TOKEN and

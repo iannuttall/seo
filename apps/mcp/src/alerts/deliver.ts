@@ -54,7 +54,10 @@ const backoff = (attempts: number) =>
   Math.min(6 * 60 * MINUTE, 5 * MINUTE * 2 ** attempts)
 
 // The account holder: the first Google account linked.
-async function recipient(env: Env, userId: string): Promise<string | null> {
+export async function recipient(
+  env: Env,
+  userId: string,
+): Promise<string | null> {
   const first = (await accountsOf(env, userId)).find(
     (account) => account.provider === 'google',
   )
@@ -171,14 +174,7 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
   if (!to) return { state: 'off', error: 'The account has no email address.' }
   const day = utcDay(now)
   // A place in today's allowance, or held for tomorrow.
-  const place = await env.DB.prepare(
-    `INSERT INTO alert_email_days (day, sent) VALUES (?, 1)
-     ON CONFLICT (day) DO UPDATE SET sent = sent + 1 WHERE sent < ?
-     RETURNING sent`,
-  )
-    .bind(day, EMAIL_PER_DAY)
-    .first<{ sent: number }>()
-  if (!place) {
+  if (!(await takeEmailPlace(env, now))) {
     if (row.held_on !== day) {
       await env.DB.prepare(
         'UPDATE alert_email_days SET held = held + 1 WHERE day = ?',
@@ -217,11 +213,60 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
     ].join('\n'),
     footer: {
       why: `You got this email because “${ALERTS[type].title}” is on${ALERTS[type].perSite && row.site ? ` for ${siteName(row.site)}` : ''} in your SEO Skill alerts.`,
-      prefs: `${env.PUBLIC_URL}/account#alerts`,
-      unsubscribe: off,
+      links: { prefs: `${env.PUBLIC_URL}/account#alerts`, unsubscribe: off },
     },
   })
+  const sent = await postEmail(env, {
+    key: row.id,
+    to,
+    subject: message.subject,
+    text,
+    html,
+    headers: {
+      'List-Unsubscribe': `<${off}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+    args: { category: 'alert', type },
+  })
   const tried = { tried: true }
+  if (sent.state === 'sent') return { state: 'sent', ...tried }
+  if (sent.state === 'retry') {
+    return retryOrFail(row.email_attempts, EMAIL_ATTEMPTS, now, {
+      ...tried,
+      error: sent.error ?? 'PostShiba failed.',
+    })
+  }
+  return { state: 'failed', ...tried, error: sent.error }
+}
+
+// A place in today's email allowance (UTC), or false when it is used up.
+// Every SEO Skill email shares it.
+export async function takeEmailPlace(env: Env, now: number): Promise<boolean> {
+  const place = await env.DB.prepare(
+    `INSERT INTO alert_email_days (day, sent) VALUES (?, 1)
+     ON CONFLICT (day) DO UPDATE SET sent = sent + 1 WHERE sent < ?
+     RETURNING sent`,
+  )
+    .bind(utcDay(now), EMAIL_PER_DAY)
+    .first<{ sent: number }>()
+  return Boolean(place)
+}
+
+// One email through PostShiba, from ALERT_FROM with ALERT_REPLY_TO as its
+// Reply-To. key is the Idempotency-Key, so a retry with it is safe.
+// 'retry' after a timeout, 429, 5xx or a send still in progress.
+export async function postEmail(
+  env: Env,
+  input: {
+    key: string
+    to: string
+    subject: string
+    text: string
+    html: string
+    headers?: Record<string, string>
+    args: Record<string, string>
+  },
+): Promise<{ state: 'sent' | 'retry' | 'failed'; error?: string }> {
   let response: Response
   try {
     response = await fetch(
@@ -231,34 +276,28 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
         headers: {
           authorization: `Bearer ${env.POSTSHIBA_API_KEY}`,
           'content-type': 'application/json',
-          'idempotency-key': row.id,
+          'idempotency-key': input.key,
         },
         body: JSON.stringify({
           from: env.ALERT_FROM,
-          to: [to],
+          to: [input.to],
           ...(env.ALERT_REPLY_TO ? { reply_to: env.ALERT_REPLY_TO } : {}),
-          subject: message.subject,
-          text,
-          html,
-          headers: {
-            'List-Unsubscribe': `<${off}>`,
-            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-          },
-          unique_args: { category: 'alert', type },
+          subject: input.subject,
+          text: input.text,
+          html: input.html,
+          ...(input.headers ? { headers: input.headers } : {}),
+          unique_args: input.args,
           ...(env.POSTSHIBA_SANDBOX === 'true' ? { sandbox: true } : {}),
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       },
     )
   } catch {
-    return retryOrFail(row.email_attempts, EMAIL_ATTEMPTS, now, {
-      ...tried,
-      error: 'PostShiba did not answer in time.',
-    })
+    return { state: 'retry', error: 'PostShiba did not answer in time.' }
   }
   if (response.ok) {
     await response.body?.cancel()
-    return { state: 'sent', ...tried }
+    return { state: 'sent' }
   }
   const body = await readJsonOrUndefined<{ error?: string; message?: string }>(
     response,
@@ -267,17 +306,11 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
   const error = `PostShiba ${response.status} ${body?.error ?? ''}`.trim()
   // A retry with the same key is safe, except after an unknown outcome:
   // PostShiba then sends nothing again, and neither do we.
-  if (
+  const retry =
     response.status === 429 ||
     response.status >= 500 ||
     body?.error === 'idempotency_in_progress'
-  ) {
-    return retryOrFail(row.email_attempts, EMAIL_ATTEMPTS, now, {
-      ...tried,
-      error,
-    })
-  }
-  return { state: 'failed', ...tried, error }
+  return { state: retry ? 'retry' : 'failed', error }
 }
 
 function retryOrFail(

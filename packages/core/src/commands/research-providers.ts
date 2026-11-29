@@ -1,6 +1,15 @@
 import { readJson } from '../http/read-json.js'
+import { isLinkList } from './link-lists.js'
 import { eachKeyword, LIVE_PARALLEL } from './parallel.js'
 import { ahrefs } from './research-ahrefs.js'
+import {
+  dataForSeoLanguage,
+  dataForSeoMarket,
+  locationError,
+  locationVolume,
+  type ResearchLocation,
+  serpLocation,
+} from './research-location.js'
 import {
   type AiOverview,
   CHECKED_SERP,
@@ -17,6 +26,10 @@ import { CommandError } from './types.js'
 // used for this one call only. Each function returns plain rows with the provider's own metric
 // names, so numbers from different providers are never mixed.
 
+export {
+  dataForSeoLanguage,
+  dataForSeoMarket,
+} from './research-location.js'
 export type { AiOverview, PeopleAlsoAsk } from './research-serp.js'
 
 export type ResearchProvider = 'dataforseo' | 'ahrefs'
@@ -66,6 +79,8 @@ export type ResearchInput = {
   // link_gap only: the sites to compare the target with.
   competitors?: string[]
   country: string
+  // serp and keyword_metrics on DataForSEO: a place inside the country.
+  location?: ResearchLocation
   limit: number
 }
 
@@ -262,56 +277,6 @@ export async function research(
 
 // DataForSEO
 
-function countryName(code: string): string {
-  return (
-    new Intl.DisplayNames('en', { type: 'region' }).of(code.toUpperCase()) ??
-    'United States'
-  )
-}
-
-// The country's main language, for the SERP API, which takes any pair.
-function mainLanguage(country: string): string {
-  try {
-    return new Intl.Locale(`und-${country.toUpperCase()}`).maximize().language
-  } catch {
-    return 'en'
-  }
-}
-
-// DataForSEO Labs has data only for these countries, each in fixed
-// languages. This is the one language used per country: the country's main
-// language when Labs has it, else the first Labs language (English for India,
-// Pakistan and Malaysia, where most search is in English). From the free
-// v3/dataforseo_labs/locations_and_languages list.
-const LABS_LANGUAGES: ReadonlyMap<string, string> = new Map(
-  `
-  ae:ar al:sq am:hy ao:pt ar:es at:de au:en az:az ba:bs bd:bn be:nl bf:fr
-  bg:bg bh:ar bo:es br:pt ca:en ch:de ci:fr cl:es cm:fr co:es cr:es cy:el
-  cz:cs de:de dk:da dz:ar ec:es ee:et eg:ar es:es fi:fi fr:fr gb:en gh:en
-  gr:el gt:es hk:en hr:hr hu:hu id:id ie:en il:he in:en it:it jo:ar jp:ja
-  ke:en kh:en kr:ko kz:ru lk:en lt:lt lv:lv ma:ar mc:fr md:ro mk:mk mm:en
-  mt:en mx:es my:en ng:en ni:es nl:nl no:nb nz:en pa:es pe:es ph:en pk:en
-  pl:pl pt:pt py:es ro:ro rs:sr sa:ar se:sv sg:en si:sl sk:sk sn:fr sv:es
-  th:th tn:ar tr:tr tw:zh-TW ua:uk us:en uy:es ve:es vn:vi za:en
-`
-    .trim()
-    .split(/\s+/)
-    .map((pair) => pair.split(':') as [string, string]),
-)
-
-// The language DataForSEO gets for a country, or null when DataForSEO Labs
-// has no data for it.
-export function dataForSeoLanguage(country: string): string | null {
-  return LABS_LANGUAGES.get(country.toLowerCase()) ?? null
-}
-
-export function dataForSeoMarket(country: string, language: string | null) {
-  return {
-    location_name: countryName(country),
-    language_code: language ?? mainLanguage(country),
-  }
-}
-
 // The DataForSEO login and password, or a NO_KEY error.
 export function dataForSeoKeys(headers: Headers): string[] {
   return need(headers, 'dataforseo')
@@ -341,6 +306,8 @@ export async function dataForSeoList(
 type TaskDone = {
   cost: number
   result: Record<string, unknown> | null
+  // Every result, for endpoints that answer with one per keyword.
+  results?: Record<string, unknown>[]
   partial: boolean
   noResults?: boolean
 }
@@ -424,6 +391,7 @@ async function dataForSeoTaskOnce(
   return {
     cost: result.cost ?? 0,
     result: result.result?.[0] ?? null,
+    results: result.result ?? [],
     partial: result.status_code === PARTIAL,
   }
 }
@@ -582,13 +550,22 @@ async function dataForSeoRows(
   const language = dataForSeoLanguage(input.country)
   // The Backlinks API and live SERPs work for any country; Labs does not.
   const anyCountry = ['serp', 'backlinks', 'pages_by_backlinks']
-  if (!language && !anyCountry.includes(input.action)) {
+  const byPlace = Boolean(input.location) && input.action === 'keyword_metrics'
+  if (!language && !anyCountry.includes(input.action) && !byPlace) {
     throw new CommandError(
       'INVALID_INPUT',
       `DataForSEO has no ${input.action} data for country "${input.country}".`,
     )
   }
-  const market = dataForSeoMarket(input.country, language)
+  const country = dataForSeoMarket(input.country, language)
+  // A place replaces the country for a live SERP; the language stays.
+  const market =
+    input.location && input.action === 'serp'
+      ? {
+          language_code: country.language_code,
+          ...serpLocation(input.location),
+        }
+      : country
   const where = targetParts(input)
   // The last task's result without its items, for totals.
   let header: Record<string, unknown> | null = null
@@ -602,7 +579,7 @@ async function dataForSeoRows(
       ...task,
     }).catch((error: unknown) => {
       spent.cost += (error as { cost?: number }).cost ?? 0
-      throw error
+      throw input.location ? locationError(error, input.location) : error
     })
     spent.cost += done.cost
     spent.partial ||= done.partial
@@ -632,6 +609,25 @@ async function dataForSeoRows(
       ]),
     )
 
+  if (input.action === 'keyword_metrics' && input.location) {
+    const location = input.location
+    return locationVolume(
+      (path, task) =>
+        dataForSeoTask(keys, path, task).then(
+          (done) => {
+            spent.cost += done.cost
+            return done.results ?? []
+          },
+          (error: unknown) => {
+            spent.cost += (error as { cost?: number }).cost ?? 0
+            throw locationError(error, location)
+          },
+        ),
+      location,
+      market.language_code,
+      input.keywords,
+    )
+  }
   if (input.action === 'keyword_metrics') {
     const items = await post(
       'v3/dataforseo_labs/google/keyword_overview/live',
@@ -1012,35 +1008,6 @@ async function serpOverlap(
 // first, and how many competitors it compares.
 const GAP_DOMAINS = 1000
 export const GAP_COMPETITORS = 5
-
-// Hosts that link to every site because they list or redirect links, not
-// because they chose to: URL shorteners, free app hosting used for login
-// and link pages, and domain, coupon and site-stats directories. A heuristic
-// by name; the note lists every host it left out.
-const SHORTENERS = [
-  'bit.ly',
-  'tinyurl.com',
-  't.co',
-  'ow.ly',
-  'buff.ly',
-  'is.gd',
-  'cutt.ly',
-  'rebrand.ly',
-  'shorturl.at',
-  'rb.gy',
-  'lnkd.in',
-]
-const FREE_APP_HOSTS = ['web.app', 'firebaseapp.com', 'pages.dev']
-const LINK_LIST_NAME =
-  /(subdomain|whois|login|signin|coupon|promo|voucher|discount|sitelike|similarsite|sitesimilar|siteprice|sitevalue|siteworth|websiteworth|hypestat|statshow|websiteoutlook|siteinfo|domaininfo|domainstat|domaintools|ipaddress|dnslookup|linkdirectory|webdirectory|alternativeto-)/
-
-export function isLinkList(domain: string): boolean {
-  const within = (name: string) =>
-    domain === name || domain.endsWith(`.${name}`)
-  if (SHORTENERS.some(within)) return true
-  if (FREE_APP_HOSTS.some((name) => domain.endsWith(`.${name}`))) return true
-  return LINK_LIST_NAME.test(domain.replace(/[-.]/g, ''))
-}
 
 // Referring domains that link to two or more competitors and not to the
 // target. Each site's list is its top GAP_DOMAINS referring domains by the

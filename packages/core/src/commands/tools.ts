@@ -44,6 +44,7 @@ import {
 import type { ResearchStore } from './research-cache.js'
 import { type ClusterSurface, clusterOptions } from './research-clusters.js'
 import { LINK_INPUTS } from './research-link-targets.js'
+import { LOCATION_INPUT } from './research-location.js'
 import {
   DATA_SOURCES,
   DIMENSIONS,
@@ -627,6 +628,7 @@ export const SHARED_TOOLS: SharedTool[] = [
           'Optional: domain, prefix or exact, to read the target another way than its shape says.',
         ),
       ...LINK_INPUTS,
+      ...LOCATION_INPUT,
       tasks: z
         .array(z.string().regex(AI_ANSWER_TASK_PATTERN))
         .max(AI_ANSWER_QUESTIONS * AI_ANSWER_ENGINES * AI_ANSWER_SAMPLES)

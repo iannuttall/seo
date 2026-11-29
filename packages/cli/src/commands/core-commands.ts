@@ -25,6 +25,7 @@ import {
   type LintFormat,
   type LintMetaKind,
   type LintPreset,
+  LOCATION_HELP,
   MAX_INSPECT_LIMIT,
   PAGES_HELP,
   REPORT_SECTIONS,
@@ -87,6 +88,7 @@ const FLAGS: Record<string, string> = {
   min_impressions: '--min-impressions',
   brand: '--brand',
   country: '--country',
+  location: '--location',
   device: '--device',
 }
 
@@ -568,6 +570,7 @@ export const researchCommand = defineCommand({
       type: 'string',
       description: 'Two-letter country code. Default us.',
     },
+    location: { type: 'string', description: LOCATION_HELP },
     depth: {
       type: 'string',
       description:
@@ -701,6 +704,7 @@ export const researchCommand = defineCommand({
           brand: csvArg(args.brand),
           pages: booleanArg(args.pages),
           country,
+          location: stringArg(args.location),
           detail: detailArg(args),
           offset: numberArg(args.offset),
         },
@@ -729,6 +733,7 @@ export const researchCommand = defineCommand({
               competitors: competitors.join(',') || undefined,
               pages: booleanArg(args.pages),
               country,
+              location: stringArg(args.location),
               detail: 'rows',
               offset,
             }),

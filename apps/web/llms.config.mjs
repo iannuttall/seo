@@ -19,6 +19,8 @@ export const llmsTxt = {
         { path: '/', label: 'SEO Skill' },
         { path: '/features' },
         { path: '/features/mcp' },
+        { path: '/features/search-console' },
+        { path: '/integrations' },
         { path: '/pricing' },
         {
           label: 'Account page',

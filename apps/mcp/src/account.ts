@@ -12,6 +12,9 @@ import {
   isSimpleAnalyticsKey,
   listBingSites,
   SIMPLE_ANALYTICS_KEY,
+  SIMPLE_ANALYTICS_SITE_PREFIX,
+  simpleAnalyticsHost,
+  simpleAnalyticsSites,
   siteName,
 } from '@seo/core/commands'
 import { ALERTS, isAlertType } from './alerts/registry.ts'
@@ -93,6 +96,9 @@ import { toolRoute } from './tool-pages.ts'
 
 const SESSION_TTL = 30 * 24 * 60 * 60_000
 const FORM_TTL = 60 * 60_000
+// A bare hostname, as a site's Simple Analytics key is saved under.
+const SITE_HOST =
+  /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
 const STATE_TTL = 10 * 60_000
 const COOKIE = 'seo_session'
 // A bound on one form post, not a plan limit: the data budget decides how
@@ -239,6 +245,7 @@ async function accountPage(
       ),
       clickyAccount: clickyLogin(new Headers(keys))?.username ?? null,
       simpleAnalytics: Boolean(keys[SIMPLE_ANALYTICS_KEY]),
+      simpleAnalyticsSites: simpleAnalyticsSites(new Headers(keys)),
       machines: machines.map((machine) => ({
         id: machine.id,
         label: machine.label,
@@ -619,6 +626,42 @@ export async function account(
     case '/account/simple-analytics/remove':
       await setKey(env, userId, SIMPLE_ANALYTICS_KEY, null)
       return redirect(`${home}#simple-analytics`)
+    case '/account/simple-analytics/site': {
+      // A key for one site, for a client whose Simple Analytics login is
+      // not the person's own. That site uses it instead of the account key.
+      const host = simpleAnalyticsHost(field('simple-analytics-site'))
+      const key = field('simple-analytics-site-key')
+      if (!SITE_HOST.test(host)) {
+        return accountPage(
+          env,
+          userId,
+          'Enter the site as its domain, such as example.com.',
+          { tab: 'keys' },
+        )
+      }
+      if (!isSimpleAnalyticsKey(key)) {
+        return accountPage(
+          env,
+          userId,
+          'Simple Analytics needs an API key that starts with sa_api_key_ (Account settings, API keys).',
+          { tab: 'keys' },
+        )
+      }
+      await setKey(env, userId, `${SIMPLE_ANALYTICS_SITE_PREFIX}${host}`, key)
+      return redirect(`${home}#simple-analytics`)
+    }
+    case '/account/simple-analytics/site/remove': {
+      const host = simpleAnalyticsHost(field('host'))
+      if (SITE_HOST.test(host)) {
+        await setKey(
+          env,
+          userId,
+          `${SIMPLE_ANALYTICS_SITE_PREFIX}${host}`,
+          null,
+        )
+      }
+      return redirect(`${home}#simple-analytics`)
+    }
     case '/account/clicky/account/remove':
       await removeClickyAccount(env, userId)
       return redirect(`${home}#clicky`)

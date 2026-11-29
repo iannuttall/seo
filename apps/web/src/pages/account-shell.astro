@@ -382,6 +382,29 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
               <button type="submit" class={outline}>Save Simple Analytics key</button>
             </div>
           </form>
+
+          <h3 class="mt-6 text-sm font-medium text-foreground">A different key for one site</h3>
+          <p class={note}>
+            For a site in another Simple Analytics login, such as a client's
+            own account. That site uses this key instead of the one above.
+          </p>
+          <ul class="mt-4 divide-y divide-border text-sm" data-simple-analytics-sites></ul>
+          <form method="post" data-action="/account/simple-analytics/site" class="mt-4 flex flex-col gap-4">
+            <input type="hidden" name="form" />
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+                <span>Site</span>
+                <FormInput name="simple-analytics-site" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+                <span>Simple Analytics API key</span>
+                <FormInput name="simple-analytics-site-key" type="password" autocomplete="off" spellcheck="false" />
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button type="submit" class={outline}>Save key for this site</button>
+            </div>
+          </form>
         </div>
       </div>
 
@@ -784,6 +807,19 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         </form>
       </li>
     </template>
+    <template data-simple-analytics-site-row>
+      <li class="flex items-center justify-between gap-4 py-2.5">
+        <span class="min-w-0 break-all text-foreground">
+          <span data-simple-analytics-site></span>
+          <span class="ml-1 text-primary">key saved</span>
+        </span>
+        <form method="post" data-action="/account/simple-analytics/site/remove">
+          <input type="hidden" name="form" />
+          <input type="hidden" name="host" data-simple-analytics-site-input />
+          <button type="submit" class={quiet}>Remove</button>
+        </form>
+      </li>
+    </template>
     <template data-plan-card>
       <li class="flex flex-col rounded-lg bg-background p-4">
         <p class="text-base font-medium text-foreground" data-plan-price></p>
@@ -927,6 +963,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       clicky: { siteId: string; domain: string | null; account?: boolean }[]
       clickyAccount?: string | null
       simpleAnalytics?: boolean
+      simpleAnalyticsSites?: string[]
       machines: { id: string; label: string; usedAt: number | null }[]
       login?: { code: string; label: string }
       beta?: { id: string; title: string; text: string }[]
@@ -1579,6 +1616,16 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       const simpleAnalyticsInput = root.querySelector<HTMLInputElement>('[data-simple-analytics-input]')
       if (simpleAnalyticsInput && account.simpleAnalytics) {
         simpleAnalyticsInput.placeholder = 'Leave empty to keep the saved key'
+      }
+      const simpleAnalyticsRow = root.querySelector<HTMLTemplateElement>('[data-simple-analytics-site-row]')
+      const simpleAnalyticsSites = root.querySelector('[data-simple-analytics-sites]')
+      for (const host of account.simpleAnalyticsSites ?? []) {
+        const copy = simpleAnalyticsRow?.content.cloneNode(true) as DocumentFragment
+        const name = copy.querySelector('[data-simple-analytics-site]')
+        if (name) name.textContent = host
+        const input = copy.querySelector<HTMLInputElement>('[data-simple-analytics-site-input]')
+        if (input) input.value = host
+        simpleAnalyticsSites?.append(copy)
       }
       const machineRow = root.querySelector<HTMLTemplateElement>('[data-machine-row]')
       const machineList = root.querySelector('[data-machine-list]')

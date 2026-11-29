@@ -111,6 +111,8 @@ export type View =
         clickyAccount: string | null
         // Whether a Simple Analytics API key is saved; never the key.
         simpleAnalytics: boolean
+        // The sites with their own Simple Analytics key, by bare hostname.
+        simpleAnalyticsSites: string[]
         // Machines linked with `seo login`.
         machines: { id: string; label: string; usedAt: number | null }[]
         // A `seo login` waiting for this person to approve it.

@@ -40,7 +40,7 @@ export const chatgptDots: AgentGuide = {
     },
   ],
   connectText:
-    'There are two ways in. A custom MCP plugin gives the dot the seoskill tools in chat. The CLI in a Codex cloud environment works for every change in the repository.',
+    'A custom MCP plugin gives the dot the seoskill tools in chat, and the CLI in a Codex cloud environment works for every change in the repository.',
   connect: [
     {
       title: 'Add the plugin',

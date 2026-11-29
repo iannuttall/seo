@@ -113,7 +113,7 @@ export type AuditAccess = {
 export const AUDIT_SECTION = 'weekly-audit'
 
 export const AUDIT_SECTION_TEXT =
-  'What the weekly crawl of the site found (broken and redirected internal links, missing, empty or duplicate titles and descriptions, missing H1s, noindex for Google, canonicals to another page, sitemap URLs that do not return 200, thin pages, tags that JavaScript changes, a missing llms.txt, broken links in it and conversion pages it does not list, and broken Markdown copies of pages), with what is new, back or resolved since the crawl before. Only for sites in the weekly site audit.'
+  'What the weekly crawl of the site found (broken and redirected internal links, redirect chains and loops, missing, empty or duplicate titles and descriptions, missing H1s, slow pages, invalid JSON-LD, noindex for Google, canonicals to another page, sitemap URLs that do not return 200, thin pages, tags that JavaScript changes, a missing llms.txt, broken links in it and conversion pages it does not list, and broken Markdown copies of pages), with what is new, back or resolved since the crawl before. Only for sites in the weekly site audit.'
 
 // Plain names for each rule. Heuristics say so.
 export const AUDIT_RULES: Record<string, string> = {
@@ -125,6 +125,12 @@ export const AUDIT_RULES: Record<string, string> = {
   title_duplicate: 'Titles used by more than one page',
   description_missing: 'Pages with no meta description',
   description_empty: 'Pages with an empty meta description',
+  description_duplicate: 'Meta descriptions used by more than one page',
+  redirect_chain:
+    'Redirects that lead to another redirect (two or more hops, or a loop)',
+  slow_response:
+    'Pages whose HTML took over 2 seconds to load (server time, not Core Web Vitals)',
+  jsonld_invalid: 'Pages with a JSON-LD block that is not valid JSON',
   h1_missing: 'Pages with no H1',
   noindex: 'Pages that ask Google not to index them',
   canonical_elsewhere: 'Pages whose canonical is another URL',
@@ -163,6 +169,15 @@ function evidence(finding: AuditFinding, origin: string | null): string {
   }
   if (typeof details.canonical === 'string') {
     parts.push(`canonical ${relative(details.canonical, origin)}`)
+  }
+  if (typeof details.next === 'string') {
+    parts.push(`then to ${relative(details.next, origin)}`)
+  }
+  if (typeof details.ms === 'number') parts.push(`${details.ms} ms`)
+  if (typeof details.blocks === 'number') {
+    parts.push(
+      `${details.blocks} invalid block${details.blocks === 1 ? '' : 's'}`,
+    )
   }
   if (typeof details.words === 'number') parts.push(`${details.words} words`)
   if (details.raw && typeof details.raw === 'object') {

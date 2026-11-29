@@ -32,10 +32,13 @@ A site needs a plan. Without one, your agent asks which plan you want and gives 
 The crawl starts from your sitemaps and follows links inside the property. It looks for:
 
 - Internal links to errors, redirects and pages that could not be fetched.
+- Redirect chains and loops: a redirect that leads to another redirect.
 - Missing, empty or duplicate titles and descriptions, and missing H1s.
 - Pages that ask not to be indexed, and canonicals that point to another URL.
 - Sitemap URLs that do not return 200.
 - Thin pages under 100 words (a heuristic, not a Google rule).
+- Pages whose HTML takes over 2 seconds to load (server time, not Core Web Vitals).
+- JSON-LD blocks that aren't valid JSON, so search engines can't read them.
 - Pages where JavaScript changes the title, canonical or robots tag.
 - A missing `/llms.txt`, links in it that return an error, and conversion pages from your business context that it doesn't list.
 - Markdown copies of pages (linked with `rel="alternate"`) that return an error or an HTML page.

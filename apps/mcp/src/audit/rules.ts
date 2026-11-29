@@ -14,6 +14,8 @@ const MAX_PER_RULE = 1000
 const MAX_EXAMPLES = 5
 const MAX_CHANGES = 200
 const MAX_FINISHES = 3
+// The same threshold as the crawl's slow_response rule in seo crawl.
+const SLOW_RESPONSE_MS = 2000
 
 export type RunSummary = {
   status: 'done' | 'failed'
@@ -140,6 +142,36 @@ function rules(
         FROM pages WHERE ${HTML_OK} AND coalesce(title, '') != ''
           AND NOT ${NOINDEX}
         GROUP BY title HAVING count(*) > 1 ORDER BY title`,
+    },
+    {
+      rule: 'description_duplicate',
+      sql: `SELECT description AS subject, json_object('pages', count(*),
+          'examples', json_group_array(url)) AS details
+        FROM pages WHERE ${HTML_OK} AND coalesce(description, '') != ''
+          AND NOT ${NOINDEX}
+        GROUP BY description HAVING count(*) > 1 ORDER BY description`,
+    },
+    {
+      // A redirect whose target is itself a redirect: two or more hops, and
+      // a loop shows here too. Only targets the crawl fetched count.
+      rule: 'redirect_chain',
+      sql: `SELECT p.url AS subject, json_object('status', p.status,
+          'location', p.location, 'next', t.location) AS details
+        FROM pages p CROSS JOIN pages t ON t.url = p.location
+        WHERE p.state = 'fetched' AND p.status BETWEEN 300 AND 399
+          AND t.state = 'fetched' AND t.status BETWEEN 300 AND 399
+        ORDER BY p.url`,
+    },
+    {
+      // Time to read the whole HTML response, not a Core Web Vitals metric.
+      rule: 'slow_response',
+      sql: `SELECT url AS subject, json_object('ms', ms) AS details FROM pages
+        WHERE ${HTML_OK} AND ms > ${SLOW_RESPONSE_MS} ORDER BY url`,
+    },
+    {
+      rule: 'jsonld_invalid',
+      sql: `SELECT url AS subject, json_object('blocks', jsonld_invalid) AS details
+        FROM pages WHERE ${HTML_OK} AND jsonld_invalid > 0 ORDER BY url`,
     },
     {
       rule: 'description_missing',

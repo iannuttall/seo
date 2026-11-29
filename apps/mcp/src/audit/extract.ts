@@ -8,6 +8,9 @@ import { Parser } from 'htmlparser2'
 export const MAX_HTML_BYTES = 2_000_000
 const MAX_ANCHOR_CHARS = 100
 const MAX_LINKS = 500
+// A JSON-LD block longer than this is not parsed, so it is never counted
+// as invalid.
+const MAX_JSONLD_CHARS = 200_000
 
 // m: the page's Markdown copy (<link rel="alternate" type="text/markdown">),
 // fetched like a link so a broken one is found, but not a link in the page.
@@ -25,6 +28,8 @@ export type PageFacts = {
   // A nofollow in the robots meta tag, which this crawler honours.
   nofollow: boolean
   lang: string | null
+  // application/ld+json blocks whose JSON does not parse.
+  jsonld_invalid: number
   words: number
   bytes: number
   truncated: boolean
@@ -63,6 +68,8 @@ export async function extractPage(
   const robots: string[] = []
   const googlebot: string[] = []
   let words = 0
+  let jsonLd: string | null = null
+  let jsonLdInvalid = 0
   let anchor: { href: string; text: string; nofollow: boolean } | null = null
   const internal = new Map<string, Link>()
   let external = 0
@@ -72,6 +79,12 @@ export async function extractPage(
       onopentag(name, attributes) {
         if (name === 'script' || name === 'style' || name === 'noscript') {
           skip += 1
+          if (
+            name === 'script' &&
+            /^\s*application\/ld\+json\b/i.test(attributes.type ?? '')
+          ) {
+            jsonLd = ''
+          }
         } else if (name === 'html' && attributes.lang) {
           lang = attributes.lang
         } else if (name === 'base' && attributes.href) {
@@ -117,6 +130,9 @@ export async function extractPage(
         }
       },
       ontext(text) {
+        if (jsonLd !== null && jsonLd.length <= MAX_JSONLD_CHARS) {
+          jsonLd += text
+        }
         if (skip > 0) return
         if (inTitle) title += text
         if (inH1) h1 += text
@@ -126,6 +142,16 @@ export async function extractPage(
       onclosetag(name) {
         if (name === 'script' || name === 'style' || name === 'noscript') {
           skip = Math.max(0, skip - 1)
+          if (name === 'script' && jsonLd !== null) {
+            if (jsonLd.length <= MAX_JSONLD_CHARS && jsonLd.trim()) {
+              try {
+                JSON.parse(jsonLd)
+              } catch {
+                jsonLdInvalid += 1
+              }
+            }
+            jsonLd = null
+          }
         } else if (name === 'title' && inTitle) {
           inTitle = false
           titleSeen = true
@@ -191,6 +217,7 @@ export async function extractPage(
     ),
     nofollow: hasMetaRobotsDirective(robots, 'nofollow'),
     lang,
+    jsonld_invalid: truncated ? 0 : jsonLdInvalid,
     words,
     bytes,
     truncated,

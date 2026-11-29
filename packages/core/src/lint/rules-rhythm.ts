@@ -14,6 +14,14 @@ export const RHYTHM_RULES: Record<string, RuleInfo> = {
     description:
       'A short "Here\'s the X" sentence that announces what comes next instead of saying it.',
   },
+  countAnnouncement: {
+    id: 'count-announcement',
+    family: 'ai',
+    level: 'error',
+    presets: { docs: 'off' },
+    description:
+      'A short line that counts what comes next instead of saying it: "A brief covers six things, in this order.", "There are three reasons.", "These five matter most."',
+  },
   pithyFragment: {
     id: 'pithy-fragment',
     family: 'ai',
@@ -97,8 +105,59 @@ export function heresAnnouncement(ctx: Context) {
         sentence.start,
         sentence.end,
         'This sentence announces what comes next instead of saying it.',
-        'Cut it and lead with the finding, such as what the table or list shows and why it matters.',
+        'Cut it and lead with the finding the table or list shows. For example, "Here\'s who ranks." becomes "Semrush ranks first, and a site a third its size ranks third."',
         level === 'warning' ? 'warning' : undefined,
+      )
+    }
+  }
+}
+
+const COUNT = '(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)'
+// Nouns that only count, so the line says nothing until the list arrives.
+const VAGUE =
+  '(?:things|parts|pieces|steps|questions|answers|elements|ingredients|pillars|principles|rules|sections|points|ideas|choices|factors|ways|reasons|lessons|mistakes|signals|traits|habits|components)'
+const COUNT_LINES = [
+  // "A brief covers six things, in this order."
+  new RegExp(
+    `\\b${COUNT}\\b[^.:]{0,40}\\bin (?:this|that|the following) order[.:]$`,
+    'i',
+  ),
+  // "A good brief comes down to four things."
+  new RegExp(
+    `\\b(?:covers?|has|have|needs?|comes? down to|boils? down to|falls? into|rests? on|includes?|takes?|is built on|are built on|breaks? into|splits? into) ${COUNT} ${VAGUE}\\b(?:(?! and | but )[^.:,]){0,30}[.:]$`,
+    'i',
+  ),
+  // "There are three reasons." / "There are five things to check:"
+  new RegExp(
+    `^(?:And |So |But )?There (?:are|were) ${COUNT} ${VAGUE}\\b[^.:]{0,30}[.:]$`,
+    'i',
+  ),
+  // "These five matter most." / "These four things decide it."
+  new RegExp(
+    `^(?:And |So |But )?These ${COUNT}\\b(?: ${VAGUE})?(?: [a-z]+){0,3}[.:]$`,
+    'i',
+  ),
+]
+
+// "Run the three commands in this order:" tells the reader what to do.
+const INSTRUCTION =
+  /^(?:Run|Do|Follow|Use|Read|Check|Work through|Install|Add|Try|Paste|Copy|Ask|Take|Make|Set up|Answer|Complete|Open)\b/
+
+export function countAnnouncement(ctx: Context) {
+  const rule = RHYTHM_RULES.countAnnouncement as RuleInfo
+  if (ctx.level(rule) === 'off') return
+  for (const block of ctx.blocks(['paragraph', 'prop', 'quote'])) {
+    for (const sentence of ctx.sentences(block)) {
+      const text = sentence.text
+      if (words(text).length > 12 || INSTRUCTION.test(text)) continue
+      if (!COUNT_LINES.some((re) => re.test(text))) continue
+      ctx.hit(
+        rule,
+        block,
+        sentence.start,
+        sentence.end,
+        'This line counts what comes next instead of saying anything about it.',
+        'Cut it and let the heading or list carry the count, or replace it with the one fact the list supports. For example, "A brief covers six things, in this order." becomes "Most briefs skip the last two: what only you can add and how the page gets measured."',
       )
     }
   }
@@ -191,7 +250,7 @@ export function pithyFragment(ctx: Context) {
         sentence.start,
         sentence.end,
         'A verbless two-beat fragment reads as a slogan, not a sentence.',
-        'Write a full sentence with a subject and a verb that says what happened, or join it to the sentence before.',
+        'Write a full sentence with a subject and a verb that says what happened, or join it to the sentence before. For example, "Same essay, two titles." becomes "We published the same essay under two titles, and the second one got twice the clicks."',
         strong ? undefined : 'warning',
       )
     }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.30.0
+
+### Added
+
+- `seo lint` flags a short line that only counts what comes next, such as
+  "A brief covers six things, in this order.", "There are three reasons."
+  or "These five matter most." (`count-announcement`, off in the docs
+  preset). Instructions such as "Run the three commands in this order:"
+  are left alone.
+
+### Changed
+
+- The fixes for `heres-announcement` and `pithy-fragment` now show a
+  worked rewrite, such as "Same essay, two titles." becoming "We published
+  the same essay under two titles, and the second one got twice the
+  clicks."
+
 ## 0.29.0
 
 ### Added

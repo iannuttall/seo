@@ -14,6 +14,7 @@ import {
 } from './rules-counted.js'
 import {
   anaphora,
+  countAnnouncement,
   figurativeWorth,
   heresAnnouncement,
   pithyFragment,
@@ -33,6 +34,7 @@ export const STRUCTURE_RULES: Record<string, RuleInfo> = {
   negativeParallelism: CONTRAST_RULES.negativeParallelism as RuleInfo,
   contrastReframe: CONTRAST_RULES.contrastReframe as RuleInfo,
   heresAnnouncement: RHYTHM_RULES.heresAnnouncement as RuleInfo,
+  countAnnouncement: RHYTHM_RULES.countAnnouncement as RuleInfo,
   pithyFragment: RHYTHM_RULES.pithyFragment as RuleInfo,
   stockCloser: RHYTHM_RULES.stockCloser as RuleInfo,
   negativeReframe: RHYTHM_RULES.negativeReframe as RuleInfo,
@@ -51,6 +53,7 @@ export function runStructureRules(ctx: Context) {
   negativeParallelism(ctx)
   contrastReframe(ctx)
   heresAnnouncement(ctx)
+  countAnnouncement(ctx)
   pithyFragment(ctx)
   stockCloser(ctx)
   figurativeWorth(ctx)

@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
 import { AI_ANSWER_QUESTIONS } from './ai-answers.js'
 import {
@@ -7,6 +8,12 @@ import {
   withDomainRating,
 } from './domain-rating.js'
 import { INDEX_CHECK_PHRASES, runIndexCheck } from './index-check.js'
+import {
+  OUTLINE_INPUTS,
+  OUTLINE_TOP,
+  outlinesText,
+  serpOutlines,
+} from './page-outline.js'
 import type { Detail } from './present.js'
 import {
   type ResearchStore,
@@ -29,6 +36,7 @@ import {
   dataForSeoLanguage,
   GAP_COMPETITORS,
   type PeopleAlsoAsk,
+  RESEARCH_DEVICES,
   type ResearchAction,
   type ResearchDevice,
   type ResearchProvider,
@@ -81,7 +89,7 @@ export const RESEARCH_PROVIDERS = [
   'ahrefs',
 ] as const satisfies readonly ResearchProvider[]
 
-export const RESEARCH_HELP = `provider is optional: without it the call uses the saved key, DataForSEO when both are saved. In the CLI and the local MCP server, serp can also use a provider package installed on this machine that supplies live search results: pass its id as provider. The target is a domain (the whole site), a path ending in / such as example.com/blog/ (every URL under it), or one page; scope overrides that. keyword_metrics (keywords: volume, difficulty, CPC; or target a Search Console site with no keywords: its top queries by impressions that the provider rates at zero or does not know, zero-volume keywords, in one call of up to 700 queries, about $0.10 on DataForSEO or 100 on Ahrefs), keyword_ideas (up to 5 seed keywords: searches that contain each seed, by volume), ranked_keywords (target: keywords a site, subfolder or page ranks for, with the provider's traffic total for the whole target), top_pages (target: the pages with the most estimated organic traffic), serp (keywords, up to 5: the ranking pages with their organic position beside DataForSEO's rank_absolute, which also counts AI Overviews and other blocks, plus the AI Overview's sources and the People Also Ask questions; device desktop or mobile, DataForSEO only; each with its domain's authority: DataForSEO domain_rank 0 to 100, Ahrefs domain_rating; depth sets results per keyword, default ${SERP_DEPTH}; rows run position by position across the keywords), index_check (DataForSEO only; target: one page URL; keywords: up to ${INDEX_CHECK_PHRASES} exact phrases from the page, default its H1 or title. Searches Google for site:<url> and each "<phrase>" on desktop and mobile, retries failed searches, treats Google's fallback to unrelated sites as no match, and says indexed, not found or unknown with each search's evidence; about $0.01 a page), serp_overlap (2 to 10 keywords: for each pair, how many of their top 10 pages and sites are the same, to decide one page or several; results behind a Google redirect link are compared by their breadcrumb's site and path, and counted, not compared, when it is shortened), mentions (DataForSEO only; target: a domain; brand: up to 3 brand names. Pages on other sites that name the domain or brand, one per site, from DataForSEO's content index, and whether each site already links to the target in DataForSEO's backlink index; sites with no link come first, to ask for the link. About $0.03 a term plus one backlinks call, under $0.10 a run), competitors (target: domains that share keywords; when the target is one of the person's sites, the competitors in its business context come first, with in_context true), backlinks (target: referring domains), pages_by_backlinks (target: the pages with the most referring domains), link_gap (target and 2 to 5 competitors, or none to use the first 5 in the target's business context: referring domains that link to two or more competitors and not the target, highest authority first, from each site's top 1,000 referring domains; costs one backlinks call per site). With pages true, backlinks and link_gap (DataForSEO only) return linking pages instead of domains: each page's title, the words around the link, how many competitors it links and a guessed context (listicle, review, directory, forum and so on), with spam left out, from one call of up to 1,000 pages, about $0.03 to $0.06; use them to find link and listicle targets. ai_answers (DataForSEO only; target: the site. Without keywords it takes the site’s top ${AI_ANSWER_QUESTIONS} chat-style and long questions from Search Console’s AI-shaped queries itself. With up to ${AI_ANSWER_QUESTIONS} questions in keywords it asks those instead, and the target can be any domain, such as a competitor's. Each answer row also lists the other sites it cites, and the notes rank them. Answers come from DataForSEO's queue: answers not ready after about 40 seconds are returned as tasks, already paid for; call again with the same target and those tasks to read them at no cost. Asking the same questions again the same day (UTC) reads that run back at no cost too; refresh true asks again and pays. samples (1 to 5) asks each question that many times and reports how often the answers cite or name the site, a rate instead of one sample; each sample costs a full run. It asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews each one and says whether the answer cites or mentions the site. When the target is one of the person's sites, the competitors in its business context are judged on the same answers at no extra cost: each row lists the ones it cites or names, and the notes give share of voice. Each ChatGPT row lists the web searches ChatGPT ran (fan-out), and the notes rank the most common; to see them for any questions, pass the questions in keywords with any target. Web search is not forced: forcing costs the same but makes ChatGPT search questions it answers from memory, so "none returned" means it answered without searching. Gemini, AI Mode and AI Overviews do not report their searches. DataForSEO’s queue prices are about $0.0096 a question across the four engines, so about $0.10 a run: tell the person before running it. With up to 3 competitors and the site as target, it instead reads DataForSEO's LLM mentions database for ChatGPT and AI Overviews and ranks the pages cited by buyer answers that name a competitor, the pages to get the site onto; about $0.35 a site, tell the person first). Rows with a domain, and the target, get a free Ahrefs domain_rating column. Numbers are provider estimates, not Search Console data.`
+export const RESEARCH_HELP = `provider is optional: without it the call uses the saved key, DataForSEO when both are saved. In the CLI and the local MCP server, serp can also use a provider package installed on this machine that supplies live search results: pass its id as provider. The target is a domain (the whole site), a path ending in / such as example.com/blog/ (every URL under it), or one page; scope overrides that. keyword_metrics (keywords: volume, difficulty, CPC; or target a Search Console site with no keywords: its top queries by impressions that the provider rates at zero or does not know, zero-volume keywords, in one call of up to 700 queries, about $0.10 on DataForSEO or 100 on Ahrefs), keyword_ideas (up to 5 seed keywords: searches that contain each seed, by volume), ranked_keywords (target: keywords a site, subfolder or page ranks for, with the provider's traffic total for the whole target), top_pages (target: the pages with the most estimated organic traffic), serp (keywords, up to 5: the ranking pages with their organic position beside DataForSEO's rank_absolute, which also counts AI Overviews and other blocks, plus the AI Overview's sources and the People Also Ask questions; device desktop or mobile, DataForSEO only; each with its domain's authority: DataForSEO domain_rank 0 to 100, Ahrefs domain_rating; depth sets results per keyword, default ${SERP_DEPTH}; rows run position by position across the keywords; outlines true also reads each keyword's top ${OUTLINE_TOP} organic pages live and returns their H1 to H3 headings and word count, for a content brief, at no extra cost but a minute or two slower, as DataForSEO follows Google's redirect links to find each page), index_check (DataForSEO only; target: one page URL; keywords: up to ${INDEX_CHECK_PHRASES} exact phrases from the page, default its H1 or title. Searches Google for site:<url> and each "<phrase>" on desktop and mobile, retries failed searches, treats Google's fallback to unrelated sites as no match, and says indexed, not found or unknown with each search's evidence; about $0.01 a page), serp_overlap (2 to 10 keywords: for each pair, how many of their top 10 pages and sites are the same, to decide one page or several; results behind a Google redirect link are compared by their breadcrumb's site and path, and counted, not compared, when it is shortened), mentions (DataForSEO only; target: a domain; brand: up to 3 brand names. Pages on other sites that name the domain or brand, one per site, from DataForSEO's content index, and whether each site already links to the target in DataForSEO's backlink index; sites with no link come first, to ask for the link. About $0.03 a term plus one backlinks call, under $0.10 a run), competitors (target: domains that share keywords; when the target is one of the person's sites, the competitors in its business context come first, with in_context true), backlinks (target: referring domains), pages_by_backlinks (target: the pages with the most referring domains), link_gap (target and 2 to 5 competitors, or none to use the first 5 in the target's business context: referring domains that link to two or more competitors and not the target, highest authority first, from each site's top 1,000 referring domains; costs one backlinks call per site). With pages true, backlinks and link_gap (DataForSEO only) return linking pages instead of domains: each page's title, the words around the link, how many competitors it links and a guessed context (listicle, review, directory, forum and so on), with spam left out, from one call of up to 1,000 pages, about $0.03 to $0.06; use them to find link and listicle targets. ai_answers (DataForSEO only; target: the site. Without keywords it takes the site’s top ${AI_ANSWER_QUESTIONS} chat-style and long questions from Search Console’s AI-shaped queries itself. With up to ${AI_ANSWER_QUESTIONS} questions in keywords it asks those instead, and the target can be any domain, such as a competitor's. Each answer row also lists the other sites it cites, and the notes rank them. Answers come from DataForSEO's queue: answers not ready after about 40 seconds are returned as tasks, already paid for; call again with the same target and those tasks to read them at no cost. Asking the same questions again the same day (UTC) reads that run back at no cost too; refresh true asks again and pays. samples (1 to 5) asks each question that many times and reports how often the answers cite or name the site, a rate instead of one sample; each sample costs a full run. It asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews each one and says whether the answer cites or mentions the site. When the target is one of the person's sites, the competitors in its business context are judged on the same answers at no extra cost: each row lists the ones it cites or names, and the notes give share of voice. Each ChatGPT row lists the web searches ChatGPT ran (fan-out), and the notes rank the most common; to see them for any questions, pass the questions in keywords with any target. Web search is not forced: forcing costs the same but makes ChatGPT search questions it answers from memory, so "none returned" means it answered without searching. Gemini, AI Mode and AI Overviews do not report their searches. DataForSEO’s queue prices are about $0.0096 a question across the four engines, so about $0.10 a run: tell the person before running it. With up to 3 competitors and the site as target, it instead reads DataForSEO's LLM mentions database for ChatGPT and AI Overviews and ranks the pages cited by buyer answers that name a competitor, the pages to get the site onto; about $0.35 a site, tell the person first). Rows with a domain, and the target, get a free Ahrefs domain_rating column. Numbers are provider estimates, not Search Console data.`
 
 // Platforms that share keywords with almost every site. Competitor lists
 // leave them out, with the target itself, and say how many rows went.
@@ -199,6 +207,26 @@ const TRAFFIC_MODEL: Record<ResearchProvider, string> = {
 const PROVIDERS_DIFFER =
   'Providers track different keywords and use different click models, so their traffic for the same site or page can differ tenfold or more. Compare a site with itself in one provider, not across providers.'
 
+// seo_research's serp-only inputs.
+export const SERP_INPUTS = {
+  depth: z
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .optional()
+    .describe(
+      `serp only: results per keyword, default ${SERP_DEPTH}. Deeper costs more.`,
+    ),
+  device: z
+    .enum(RESEARCH_DEVICES)
+    .optional()
+    .describe(
+      'serp only: desktop (default) or mobile. Google ranks pages differently on each. DataForSEO only.',
+    ),
+  ...OUTLINE_INPUTS,
+}
+
 export type ResearchInput = {
   depth?: number
   // serp only: desktop (default) or mobile results.
@@ -217,6 +245,8 @@ export type ResearchInput = {
   brand?: string[]
   // backlinks and link_gap: linking pages with the words around each link.
   pages?: boolean
+  // serp only: the headings and word count of each keyword's top pages.
+  outlines?: boolean
   country?: string
   detail?: Detail
   offset?: number
@@ -325,6 +355,12 @@ export async function runResearch(
       keys,
     )
   }
+  if (input.outlines && input.action !== 'serp') {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `outlines works with serp only: it reads the top ${OUTLINE_TOP} results of each keyword.`,
+    )
+  }
   if (input.device && input.action !== 'serp') {
     throw new CommandError(
       'INVALID_INPUT',
@@ -366,6 +402,12 @@ export async function runResearch(
     // Desktop keeps the earlier cache key, so saved desktop results still
     // read back.
     ...(device === 'mobile' ? { device } : {}),
+    // Outlines need real pages, and without this DataForSEO returns most
+    // results as Google redirect links. Following them costs nothing more
+    // but takes a minute or two. Unset keeps the earlier cache key.
+    ...(input.action === 'serp' && input.outlines && builtIn === 'dataforseo'
+      ? { resolveGoto: true }
+      : {}),
     // Unset keeps the earlier cache key too.
     ...(input.action === 'serp' && input.peopleAlsoAskDepth
       ? { peopleAlsoAskDepth: input.peopleAlsoAskDepth }
@@ -453,6 +495,12 @@ export async function runResearch(
   const shown = rated.rows.slice(offset, offset + size)
   const next =
     offset + shown.length < rated.rows.length ? offset + shown.length : null
+  // Read live each call, after the rows, so a saved result still costs
+  // nothing.
+  const outlines =
+    input.outlines && input.action === 'serp'
+      ? await serpOutlines(rated.rows, request.keywords)
+      : null
   const perKeyword =
     input.action === 'serp'
       ? Object.fromEntries(
@@ -462,133 +510,130 @@ export async function runResearch(
           ]),
         )
       : null
+  const table = rowsText({
+    title: `${provider} ${input.action}${device && provider === 'dataforseo' ? ` (${device})` : ''}${target ? ` for ${target}` : ''}${scope ? ` (${SCOPE_TEXT[scope]})` : ''}${LINK_ACTIONS.includes(input.action) ? ', all countries' : `, ${country}${language ? `, language ${language}` : ''}`}.`,
+    rows: rated.rows,
+    offset,
+    limit: size,
+    detail,
+    notes: [
+      `${provider} estimates, in the provider’s own units.`,
+      ...(known ? [known.note] : []),
+      ...(fromContext
+        ? [`Competitors from the business context: ${competitors.join(', ')}.`]
+        : []),
+      ...(compared
+        ? [
+            `Compared: ${compared.withPage} of ${compared.results} top results by page, so shared_pages counts only those${compared.fromBreadcrumb ? `; ${compared.fromBreadcrumb} of them came back as Google redirect links and were matched by Google's breadcrumb (site and path), which names the page but can't tell apart two pages with the same breadcrumb` : ''}. ${compared.results - compared.withPage} had no page to compare (a shortened or site-only breadcrumb). ${compared.withSite} had a known site for shared_sites. Unique pages and sites are counted per keyword. Each keyword is one live snapshot, and live results can change a lot from one pull to the next, so a low overlap is weak evidence on its own; where the site already ranks, Search Console queries that land on the same page are a steadier sign of one topic.${compared.withPage < compared.results / 2 && provider === 'dataforseo' ? ' With this few pages, shared_pages cannot settle one page or several; provider ahrefs returns real pages.' : ''}`,
+          ]
+        : []),
+      ...(VOLUME_ACTIONS.includes(input.action) && builtIn
+        ? [`Volume model: ${VOLUME_MODEL[builtIn]} ${VOLUMES_DIFFER}`]
+        : []),
+      ...(input.action === 'serp' || input.action === 'ranked_keywords'
+        ? [positionNote(provider)]
+        : []),
+      ...(aiOverviews?.length
+        ? [aiOverviewNote(aiOverviews, request.keywords.length)]
+        : input.action === 'serp' && provider === 'dataforseo' && rows.length
+          ? ['No AI Overview on these results pages.']
+          : []),
+      ...(fromWeb.length
+        ? [
+            `Poisoned results replaced for ${fromWeb.join(', ')}: Google showed unrelated sites, so the organic results come from Google's Web tab instead (from_web). The AI Overview and People Also Ask are as Google sent them.`,
+          ]
+        : []),
+      ...(peopleAlsoAsk?.length
+        ? [peopleAlsoAskNote(peopleAlsoAsk, request.keywords.length)]
+        : []),
+      ...(perKeyword
+        ? [
+            `Results per keyword: ${Object.entries(perKeyword)
+              .map(([word, count]) => `${word} ${count}`)
+              .join(', ')}. Rows run position by position across the keywords.`,
+          ]
+        : []),
+      ...(siteTotal && builtIn
+        ? [siteTotalNote(builtIn, siteTotal, rows.length)]
+        : []),
+      ...(available !== undefined && available > found.length
+        ? [
+            `Capped: ${provider} has ${available.toLocaleString('en-US')} rows for this; this read the first ${found.length.toLocaleString('en-US')} in its order.`,
+          ]
+        : []),
+      ...(!found.length && scope ? [emptyNote(provider, input.action)] : []),
+      ...(input.action === 'serp' && provider === 'dataforseo'
+        ? [
+            rankFailed
+              ? 'domain_rank is missing: the DataForSEO rank call failed, so it is unknown, not zero.'
+              : "domain_rank is DataForSEO's own authority score for the domain, 0 to 100. It is not Ahrefs' Domain Rating.",
+          ]
+        : []),
+      ...(input.action === 'serp' && !drKey && provider === 'dataforseo'
+        ? [
+            'No domain_rating column: Domain Rating by Ahrefs needs an Ahrefs key (or the hosted MCP at https://seoskill.dev/mcp, which adds it).',
+          ]
+        : []),
+      ...(store && rated.rows.length > PAGE_SIZE
+        ? [
+            'The result is kept for a day, so the next pages, and the same rows in full, cost nothing more.',
+          ]
+        : []),
+      ...(kept
+        ? [
+            `Read from the result saved at ${kept.savedAt}, at no new cost${paid && !onIncludedUsage(keys) ? ` (it cost $${paid} then)` : ''}. Results are kept for a day.`,
+          ]
+        : costUsd !== null
+          ? [
+              builtIn && onIncludedUsage(keys)
+                ? INCLUDED_NOTE
+                : builtIn
+                  ? `DataForSEO cost: $${costUsd}.`
+                  : `Cost the ${provider} package reports: $${costUsd}.`,
+            ]
+          : []),
+      ...(partial
+        ? [
+            `Partial: ${builtIn ? 'DataForSEO' : provider} could not fetch some pages of results, so rows may be missing.`,
+          ]
+        : []),
+      ...(warnings?.length
+        ? [`${provider} warnings: ${warnings.join(' ')}`]
+        : []),
+      ...(missed.length
+        ? [
+            `Partial: ${provider} failed for ${missed.join(', ')}, so those keywords have no rows. Ask for them again.`,
+          ]
+        : []),
+      ...(noData.length ? [noDataNote(provider, input.action, noData)] : []),
+      ...(byDr
+        ? [
+            rows.length > GAP_RATED
+              ? `Sorted by Domain Rating for the top ${GAP_RATED} rows by DataForSEO rank; the ${rows.length - GAP_RATED} rows after them follow by rank, with no Domain Rating.`
+              : 'Sorted by Domain Rating, then DataForSEO rank.',
+          ]
+        : []),
+      ...(leftOut?.length
+        ? [
+            `Left out ${leftOut.length} link lists, URL shorteners and directories that link to most sites (a guess from the host name): ${leftOut.join(', ')}.`,
+          ]
+        : []),
+      ...(floor
+        ? [
+            `Cut at ${floor.field} ${floor.value}: at least one site has more than 1,000 referring domains, and only its top 1,000 were read, so domains below ${floor.field} ${floor.value} are left out rather than guessed.`,
+          ]
+        : []),
+      ...(unresolved ? [unresolvedNote(unresolved, rows.length)] : []),
+      ...(note ? [note] : []),
+      ...(hasTargetDr
+        ? [`${bareDomain(target)} domain_rating: ${targetDr}.`]
+        : []),
+      ...(rated.added || hasTargetDr ? [DR_ATTRIBUTION] : []),
+    ],
+    more: options.call,
+  })
   return {
-    text: rowsText({
-      title: `${provider} ${input.action}${device && provider === 'dataforseo' ? ` (${device})` : ''}${target ? ` for ${target}` : ''}${scope ? ` (${SCOPE_TEXT[scope]})` : ''}${LINK_ACTIONS.includes(input.action) ? ', all countries' : `, ${country}${language ? `, language ${language}` : ''}`}.`,
-      rows: rated.rows,
-      offset,
-      limit: size,
-      detail,
-      notes: [
-        `${provider} estimates, in the provider’s own units.`,
-        ...(known ? [known.note] : []),
-        ...(fromContext
-          ? [
-              `Competitors from the business context: ${competitors.join(', ')}.`,
-            ]
-          : []),
-        ...(compared
-          ? [
-              `Compared: ${compared.withPage} of ${compared.results} top results by page, so shared_pages counts only those${compared.fromBreadcrumb ? `; ${compared.fromBreadcrumb} of them came back as Google redirect links and were matched by Google's breadcrumb (site and path), which names the page but can't tell apart two pages with the same breadcrumb` : ''}. ${compared.results - compared.withPage} had no page to compare (a shortened or site-only breadcrumb). ${compared.withSite} had a known site for shared_sites. Unique pages and sites are counted per keyword. Each keyword is one live snapshot, and live results can change a lot from one pull to the next, so a low overlap is weak evidence on its own; where the site already ranks, Search Console queries that land on the same page are a steadier sign of one topic.${compared.withPage < compared.results / 2 && provider === 'dataforseo' ? ' With this few pages, shared_pages cannot settle one page or several; provider ahrefs returns real pages.' : ''}`,
-            ]
-          : []),
-        ...(VOLUME_ACTIONS.includes(input.action) && builtIn
-          ? [`Volume model: ${VOLUME_MODEL[builtIn]} ${VOLUMES_DIFFER}`]
-          : []),
-        ...(input.action === 'serp' || input.action === 'ranked_keywords'
-          ? [positionNote(provider)]
-          : []),
-        ...(aiOverviews?.length
-          ? [aiOverviewNote(aiOverviews, request.keywords.length)]
-          : input.action === 'serp' && provider === 'dataforseo' && rows.length
-            ? ['No AI Overview on these results pages.']
-            : []),
-        ...(fromWeb.length
-          ? [
-              `Poisoned results replaced for ${fromWeb.join(', ')}: Google showed unrelated sites, so the organic results come from Google's Web tab instead (from_web). The AI Overview and People Also Ask are as Google sent them.`,
-            ]
-          : []),
-        ...(peopleAlsoAsk?.length
-          ? [peopleAlsoAskNote(peopleAlsoAsk, request.keywords.length)]
-          : []),
-        ...(perKeyword
-          ? [
-              `Results per keyword: ${Object.entries(perKeyword)
-                .map(([word, count]) => `${word} ${count}`)
-                .join(
-                  ', ',
-                )}. Rows run position by position across the keywords.`,
-            ]
-          : []),
-        ...(siteTotal && builtIn
-          ? [siteTotalNote(builtIn, siteTotal, rows.length)]
-          : []),
-        ...(available !== undefined && available > found.length
-          ? [
-              `Capped: ${provider} has ${available.toLocaleString('en-US')} rows for this; this read the first ${found.length.toLocaleString('en-US')} in its order.`,
-            ]
-          : []),
-        ...(!found.length && scope ? [emptyNote(provider, input.action)] : []),
-        ...(input.action === 'serp' && provider === 'dataforseo'
-          ? [
-              rankFailed
-                ? 'domain_rank is missing: the DataForSEO rank call failed, so it is unknown, not zero.'
-                : "domain_rank is DataForSEO's own authority score for the domain, 0 to 100. It is not Ahrefs' Domain Rating.",
-            ]
-          : []),
-        ...(input.action === 'serp' && !drKey && provider === 'dataforseo'
-          ? [
-              'No domain_rating column: Domain Rating by Ahrefs needs an Ahrefs key (or the hosted MCP at https://seoskill.dev/mcp, which adds it).',
-            ]
-          : []),
-        ...(store && rated.rows.length > PAGE_SIZE
-          ? [
-              'The result is kept for a day, so the next pages, and the same rows in full, cost nothing more.',
-            ]
-          : []),
-        ...(kept
-          ? [
-              `Read from the result saved at ${kept.savedAt}, at no new cost${paid && !onIncludedUsage(keys) ? ` (it cost $${paid} then)` : ''}. Results are kept for a day.`,
-            ]
-          : costUsd !== null
-            ? [
-                builtIn && onIncludedUsage(keys)
-                  ? INCLUDED_NOTE
-                  : builtIn
-                    ? `DataForSEO cost: $${costUsd}.`
-                    : `Cost the ${provider} package reports: $${costUsd}.`,
-              ]
-            : []),
-        ...(partial
-          ? [
-              `Partial: ${builtIn ? 'DataForSEO' : provider} could not fetch some pages of results, so rows may be missing.`,
-            ]
-          : []),
-        ...(warnings?.length
-          ? [`${provider} warnings: ${warnings.join(' ')}`]
-          : []),
-        ...(missed.length
-          ? [
-              `Partial: ${provider} failed for ${missed.join(', ')}, so those keywords have no rows. Ask for them again.`,
-            ]
-          : []),
-        ...(noData.length ? [noDataNote(provider, input.action, noData)] : []),
-        ...(byDr
-          ? [
-              rows.length > GAP_RATED
-                ? `Sorted by Domain Rating for the top ${GAP_RATED} rows by DataForSEO rank; the ${rows.length - GAP_RATED} rows after them follow by rank, with no Domain Rating.`
-                : 'Sorted by Domain Rating, then DataForSEO rank.',
-            ]
-          : []),
-        ...(leftOut?.length
-          ? [
-              `Left out ${leftOut.length} link lists, URL shorteners and directories that link to most sites (a guess from the host name): ${leftOut.join(', ')}.`,
-            ]
-          : []),
-        ...(floor
-          ? [
-              `Cut at ${floor.field} ${floor.value}: at least one site has more than 1,000 referring domains, and only its top 1,000 were read, so domains below ${floor.field} ${floor.value} are left out rather than guessed.`,
-            ]
-          : []),
-        ...(unresolved ? [unresolvedNote(unresolved, rows.length)] : []),
-        ...(note ? [note] : []),
-        ...(hasTargetDr
-          ? [`${bareDomain(target)} domain_rating: ${targetDr}.`]
-          : []),
-        ...(rated.added || hasTargetDr ? [DR_ATTRIBUTION] : []),
-      ],
-      more: options.call,
-    }),
+    text: outlines ? `${table}\n\n${outlinesText(outlines)}` : table,
     data: {
       provider,
       action: input.action,
@@ -626,6 +671,7 @@ export async function runResearch(
           }
         : {}),
       ...(perKeyword ? { resultsPerKeyword: perKeyword } : {}),
+      ...(outlines ? { outlines } : {}),
       ...(compared ? { compared } : {}),
       total: rated.rows.length,
       offset,

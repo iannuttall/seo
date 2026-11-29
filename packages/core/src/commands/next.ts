@@ -26,7 +26,13 @@ import {
   parseSaved,
   type StoredIssue,
 } from './issues.js'
-import { contextDefinition, recordWeek } from './progress.js'
+import { OUTLINE_TOP } from './page-outline.js'
+import { contextDefinition, PROGRESS_SECTION, recordWeek } from './progress.js'
+import {
+  type CompetitorGaps,
+  competitorGaps,
+  competitorGapsText,
+} from './progress-track.js'
 import { runReport } from './report.js'
 import { OUTREACH_GUIDE } from './research-link-targets.js'
 import { dateWindow, originOf } from './shared.js'
@@ -136,7 +142,7 @@ export async function runNext(
   }
 
   const range = dateWindow({}, KEY_EVENT_DAYS)
-  const [list, ga, week, usage] = await Promise.all([
+  const [list, ga, week, usage, runs] = await Promise.all([
     issuesList(site, saved, deps, now),
     organicPages(deps.analytics, site, range),
     recordWeek(site, deps),
@@ -145,7 +151,10 @@ export async function runNext(
     deps.usage && !input.researchKey
       ? deps.usage().catch(() => null)
       : Promise.resolve(null),
+    // The tracked searches' checks, for the competitor gaps.
+    deps.siteProgress?.runs(site).catch(() => []) ?? Promise.resolve([]),
   ])
+  const gaps = competitorGaps(runs)
   const included = Boolean(usage && !usage.ownKey)
   // Nothing paid is left, so steps that need research wait.
   const waits = included && usage?.empty ? usage : null
@@ -213,6 +222,7 @@ export async function runNext(
             call,
           )
         : null,
+      gaps ? gapsSection(site, gaps, call) : null,
       step === 'new-pages' && !waits
         ? `## Earn links\n${linksGuide(site, call, included)}`
         : null,
@@ -275,6 +285,7 @@ export async function runNext(
         drafted: drafted.length,
       },
       jobs: shown,
+      competitor_gaps: gaps,
       started: started.slice(0, STARTED_SHOWN).map((issue) => ({
         id: issue.id,
         kind: issue.kind,
@@ -458,13 +469,39 @@ function buildSection(
 ): string {
   const parts = [
     approved
-      ? `${approved} approved ${approved === 1 ? 'page waits' : 'pages wait'} under "## Pages to build" in the business context. Beside the due step, build the first line without a pull request. Check what the search's top results cover with ${call('research', { action: 'serp', keywords: '<search>' })}. Write the page in the site's own templates and the voice in the business context, so it helps that searcher choose, with what only this business knows, such as its prices, features, customers and proof. Link to it from the related pages, and check its copy with ${call('lint', {})}. Open it as a draft pull request, which always waits for the person's review, then add the pull request's URL to the end of its line and save the context. Propose more new pages only once every approved page has a pull request.`
+      ? `${approved} approved ${approved === 1 ? 'page waits' : 'pages wait'} under "## Pages to build" in the business context. Beside the due step, build the first line without a pull request. Before you write, put together its content brief from research: size the search and its close variants with ${call('research', { action: 'keyword_metrics', keywords: '<search and variants>' })}, or find variants with ${call('research', { action: 'keyword_ideas', keywords: '<search>' })}. Decide one page or several with ${call('research', { action: 'serp_overlap', keywords: '<search and variants>' })}: variants that share most of their top pages belong on this page. Read the results page with ${call('research', { action: 'serp', keywords: '<search>', outlines: true })} for the intent the top results serve, the People Also Ask questions, the sources the AI Overview cites, and the headings and word count of the top ${OUTLINE_TOP} pages. The brief says which searches the page targets with their volumes, why one page, the intent, the questions to answer, the sections the top pages share and what they leave out, and their word count range as a guide rather than a target. Put it in the pull request's description as its research table, with the provider and date of each number. Write the page in the site's own templates and the voice in the business context, so it helps that searcher choose, with what only this business knows, such as its prices, features, customers and proof. Link to it from the related pages, and check its copy with ${call('lint', {})}. Open it as a draft pull request, which always waits for the person's review, then add the pull request's URL to the end of its line and save the context. Propose more new pages only once every approved page has a pull request.`
       : null,
     drafted
       ? `${drafted} ${drafted === 1 ? 'line has' : 'lines have'} a draft pull request. When one merged, remove its line and add its search under "## Tracked searches", if there is room, so progress follows it. When one was closed without merging, remove its line.`
       : null,
   ]
   return `## Build approved pages\n${parts.filter(Boolean).join(' ')}`
+}
+
+const GAPS_SHOWN = 10
+
+// The tracked searches where a competitor ranks and the site does not, or
+// moved ahead of it at the last check, as new pages or improvements to
+// propose. Nothing when no competitor beats the site.
+function gapsSection(
+  site: string,
+  found: CompetitorGaps,
+  call: Caller,
+): string | null {
+  if (!found.gaps.length && !found.overtaken.length) return null
+  const shown = {
+    ...found,
+    gaps: found.gaps.slice(0, GAPS_SHOWN),
+    overtaken: found.overtaken.slice(0, GAPS_SHOWN),
+  }
+  const cut =
+    found.gaps.length > GAPS_SHOWN || found.overtaken.length > GAPS_SHOWN
+      ? ` The first ${GAPS_SHOWN} of each are below; ${call('report', { site, section: PROGRESS_SECTION })} lists them all.`
+      : ''
+  return [
+    `## Competitor gaps\nFrom the check of the tracked searches on ${found.checked_at.slice(0, 10)}.${cut} For a search a competitor ranks for and the site does not, look for a page of the site that shows for it with ${call('data', { site, query: '<search>' })}. With none, it is a new page to propose to the person under "## Pages to build" when new pages are due. With one, it is a page to improve. For a search where a competitor moved ahead, compare the two pages with ${call('research', { action: 'serp', keywords: '<search>', outlines: true })} before you change anything. Check the tracked searches again with ${call('research', { action: 'serp', target: site })} no more than once a month.`,
+    ...competitorGapsText(shown),
+  ].join('\n')
 }
 
 // Jobs that went into a change waiting for review, for the agent to settle

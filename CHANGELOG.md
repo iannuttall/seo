@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.29.0
+
+### Added
+
+- `seo research serp --outlines` (`outlines: true` on `seo_research`)
+  reads the top 5 organic results for each keyword live and returns each
+  page's H1 to H3 headings and word count, with each keyword's word count
+  range and median. The word count is an estimate. It costs no extra
+  provider credit but takes a minute or two, because Google's redirect
+  links are resolved so the pages can be read.
+- `seo next` builds a content brief before it writes an approved page:
+  the search and its variants with volumes, one page or several from
+  SERP overlap, and the intent, questions, AI Overview sources and shared
+  sections from the results with outlines. The brief goes in the draft
+  pull request's research table.
+- Progress and `seo next` list competitor gaps from the tracked-search
+  checks: searches a competitor ranks for and the site doesn't, and
+  competitors that moved ahead of the site since the previous check with
+  the same country, device and depth.
+
 ## 0.28.0
 
 ### Changed

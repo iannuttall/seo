@@ -311,6 +311,136 @@ export function answerRun(country: string, data: AnswersData): AnswerRun {
   }
 }
 
+// Where competitors beat the site on the tracked searches, from the latest
+// keywords check: the searches a competitor ranks for in the top depth and
+// the site does not, and the ones a competitor moved ahead of the site
+// since the check before it. Overtaken is judged only against a check with
+// the same country, device and depth that was read with the poisoned
+// results check (or before Google started poisoning), and only for
+// searches both checks read.
+export type CompetitorGaps = {
+  checked_at: string
+  previous_at: string | null
+  // Why overtaken was not judged, when it was not.
+  no_compare: string | null
+  // Competitors best first, then by domain.
+  gaps: {
+    keyword: string
+    competitors: { domain: string; position: number }[]
+  }[]
+  overtaken: {
+    keyword: string
+    domain: string
+    // Positions then and now; null is not in the top depth.
+    site_before: number | null
+    competitor_before: number | null
+    site_now: number | null
+    competitor_now: number
+  }[]
+}
+
+const ahead = (competitor: number | null, site: number | null) =>
+  competitor !== null && (site === null || competitor < site)
+
+export function competitorGaps(runs: ProgressRun[]): CompetitorGaps | null {
+  const checks = runs.filter(
+    (run): run is ProgressRun & KeywordRun => run.kind === 'keywords',
+  )
+  const last = checks.at(-1)
+  if (!last) return null
+  const before = checks.at(-2) ?? null
+  const comparable = (run: KeywordRun) =>
+    run.country === last.country &&
+    run.device === last.device &&
+    run.depth === last.depth
+  const no_compare = !before
+    ? 'This is the first check, so there is nothing to compare with.'
+    : !comparable(before)
+      ? `The check of ${(before as ProgressRun).ran_at.slice(0, 10)} used another country, device or depth.`
+      : !before.checked && (before as ProgressRun).ran_at >= POISONED_SINCE
+        ? `The check of ${(before as ProgressRun).ran_at.slice(0, 10)} was read before SEO Skill checked Google's results against its Web tab, so its positions may be wrong.`
+        : null
+  const was = new Map(
+    (no_compare ? [] : (before?.results ?? [])).map((r) => [r.keyword, r]),
+  )
+  const byKeyword = (a: { keyword: string }, b: { keyword: string }) =>
+    a.keyword.localeCompare(b.keyword)
+  const gaps = last.results
+    .filter((r) => r.position === null)
+    .map((r) => ({
+      keyword: r.keyword,
+      competitors: Object.entries(r.competitors)
+        .flatMap(([domain, position]) =>
+          position === null ? [] : [{ domain, position }],
+        )
+        .sort(
+          (a, b) => a.position - b.position || a.domain.localeCompare(b.domain),
+        ),
+    }))
+    .filter((r) => r.competitors.length)
+    .sort(
+      (a, b) =>
+        (a.competitors[0]?.position ?? 0) - (b.competitors[0]?.position ?? 0) ||
+        byKeyword(a, b),
+    )
+  const overtaken = last.results
+    .flatMap((r) => {
+      const then = was.get(r.keyword)
+      if (!then) return []
+      return Object.entries(r.competitors).flatMap(([domain, now]) => {
+        const old = then.competitors[domain] ?? null
+        return now !== null &&
+          ahead(now, r.position) &&
+          then.position !== null &&
+          !ahead(old, then.position) &&
+          domain in then.competitors
+          ? [
+              {
+                keyword: r.keyword,
+                domain,
+                site_before: then.position,
+                competitor_before: old,
+                site_now: r.position,
+                competitor_now: now,
+              },
+            ]
+          : []
+      })
+    })
+    .sort((a, b) => byKeyword(a, b) || a.domain.localeCompare(b.domain))
+  return {
+    checked_at: last.ran_at,
+    previous_at: no_compare ? null : (before as ProgressRun).ran_at,
+    no_compare,
+    gaps,
+    overtaken,
+  }
+}
+
+// The gaps as lines; none when no competitor beats the site.
+export function competitorGapsText(found: CompetitorGaps): string[] {
+  const out = (p: number | null) => (p === null ? 'out' : String(p))
+  return [
+    found.gaps.length
+      ? `Competitors rank and the site does not, ${found.checked_at.slice(0, 10)} (${found.gaps.length} ${found.gaps.length === 1 ? 'search' : 'searches'}):`
+      : `On ${found.checked_at.slice(0, 10)} no tracked search had a competitor ranking without the site.`,
+    ...found.gaps.map(
+      (g) =>
+        `- ${g.keyword}: ${g.competitors.map((c) => `${c.domain} ${c.position}`).join(', ')}`,
+    ),
+    found.no_compare
+      ? `Overtaken is not judged: ${found.no_compare}`
+      : found.overtaken.length
+        ? `Competitors that moved ahead of the site since ${found.previous_at?.slice(0, 10)} (competitor, then the site; out is not in the top results):`
+        : `No competitor moved ahead of the site since ${found.previous_at?.slice(0, 10)}.`,
+    ...found.overtaken.map(
+      (o) =>
+        `- ${o.keyword}: ${o.domain} ${out(o.competitor_before)} → ${o.competitor_now}, site ${out(o.site_before)} → ${out(o.site_now)}`,
+    ),
+    'Each check is one live results page, so a move of a place or two can be noise; act on a gap that holds for two checks.',
+  ]
+}
+
 // What the runs show, first run against the latest.
 export function runsText(
   definition: ProgressDefinition,
@@ -361,6 +491,10 @@ export function runsText(
           ]
         : []),
     )
+    const gaps = competitorGaps(keywordRuns)
+    if (gaps && (definition.competitors?.length ?? 0) > 0) {
+      lines.push('', ...competitorGapsText(gaps))
+    }
   }
   const answerRuns = runs.filter(
     (run): run is ProgressRun & AnswerRun =>

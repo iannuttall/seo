@@ -58,6 +58,7 @@ export {
   runClusters,
   saveClusterAlias,
 } from './research-clusters.js'
+export { LOCATION_HELP } from './research-location.js'
 export {
   OUTLINE_KEYWORDS,
   outlineRunKept,

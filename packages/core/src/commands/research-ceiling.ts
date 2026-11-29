@@ -21,6 +21,9 @@ export const DATAFORSEO_PRICES = {
   // DataForSEO Labs: per task plus per item returned.
   labsTask: 0.012,
   labsItem: 0.00012,
+  // Google Ads search volume, live, per call of up to 1,000 keywords:
+  // keyword_metrics for a place (research-location.ts).
+  adsVolumeTask: 0.075,
   // competitors_domain is billed at ten times Labs (audit/competitors.ts).
   competitorsTask: 0.12,
   competitorsItem: 0.0012,
@@ -70,6 +73,7 @@ export type CeilingInput = {
   depth?: number
   samples?: number
   offset?: number
+  location?: string
 }
 
 const rows = (input: CeilingInput) =>
@@ -80,6 +84,7 @@ export function researchCeilingUsd(input: CeilingInput): number {
   const limit = rows(input)
   switch (input.action) {
     case 'keyword_metrics':
+      if (input.location) return P.adsVolumeTask
       // No keywords and a site: up to 700 Search Console queries.
       return P.labsTask + P.labsItem * (n ? Math.min(n, 700) : 700)
     case 'keyword_ideas':

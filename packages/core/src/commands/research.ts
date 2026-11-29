@@ -29,6 +29,11 @@ import { OUTLINE_KEYWORDS, runOutlines } from './research-outlines.js'
 
 export { PAGES_HELP } from './research-link-targets.js'
 
+import {
+  LOCATION_ACTIONS,
+  locationText,
+  parseLocation,
+} from './research-location.js'
 import { runMentions } from './research-mentions.js'
 import {
   type AiOverview,
@@ -247,6 +252,8 @@ export type ResearchInput = {
   // backlinks and link_gap: linking pages with the words around each link.
   pages?: boolean
   country?: string
+  // serp and keyword_metrics: a place inside the country (research-location).
+  location?: string
   detail?: Detail
   offset?: number
 }
@@ -430,6 +437,21 @@ export async function runResearch(
       "Ahrefs' SERP overview has no device choice, so it cannot show mobile results. Use provider dataforseo for device mobile.",
     )
   }
+  const location = input.location ? parseLocation(input.location) : null
+  if (location) {
+    if (!(LOCATION_ACTIONS as readonly string[]).includes(input.action)) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `location works with ${LOCATION_ACTIONS.join(' and ')} only; the other actions read whole countries.`,
+      )
+    }
+    if (provider !== 'dataforseo') {
+      throw new CommandError(
+        'INVALID_INPUT',
+        'location needs provider dataforseo: Ahrefs has whole countries only.',
+      )
+    }
+  }
   const device = input.action === 'serp' ? (input.device ?? 'desktop') : null
   const language =
     provider === 'dataforseo' ? dataForSeoLanguage(country) : null
@@ -455,6 +477,8 @@ export async function runResearch(
     ...(scope ? { scope } : {}),
     competitors,
     country,
+    // Unset keeps the earlier cache key.
+    ...(location ? { location } : {}),
     ...(input.action === 'serp' ? { depth: input.depth ?? SERP_DEPTH } : {}),
     // Desktop keeps the earlier cache key, so saved desktop results still
     // read back.
@@ -556,7 +580,7 @@ export async function runResearch(
         )
       : null
   const table = rowsText({
-    title: `${provider} ${input.action}${device && provider === 'dataforseo' ? ` (${device})` : ''}${target ? ` for ${target}` : ''}${scope ? ` (${SCOPE_TEXT[scope]})` : ''}${LINK_ACTIONS.includes(input.action) ? ', all countries' : `, ${country}${language ? `, language ${language}` : ''}`}.`,
+    title: `${provider} ${input.action}${device && provider === 'dataforseo' ? ` (${device})` : ''}${target ? ` for ${target}` : ''}${scope ? ` (${SCOPE_TEXT[scope]})` : ''}${LINK_ACTIONS.includes(input.action) ? ', all countries' : `, ${location ? locationText(location) : country}${language ? `, language ${language}` : ''}`}${location && input.action === 'keyword_metrics' ? ', Google Ads search volume (no keyword difficulty)' : ''}.`,
     rows: rated.rows,
     offset,
     limit: size,

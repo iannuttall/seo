@@ -30,7 +30,7 @@ seo providers ahrefs connect
 | `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that name you, and whether each site already links to you |
 | `ai_answers` | Any site (DataForSEO only) | Whether AI answers cite or mention the site, for its own AI-style questions or up to 10 of yours, and the searches ChatGPT ran |
 
-Each request also takes a two-letter country code. The default is `us`. Link data covers every country. Every DataForSEO result says what the request cost, from DataForSEO's own numbers.
+Each request also takes a two-letter country code. The default is `us`. `serp` and `keyword_metrics` can also search from one city, as [Search from a city](#search-from-a-city) shows. Link data covers every country. Every DataForSEO result says what the request cost, from DataForSEO's own numbers.
 
 ## Pick a site, a subfolder or one page
 
@@ -116,6 +116,17 @@ Google ranks pages differently on phones. Add `--device mobile` to read the mobi
 ```sh
 seo research serp --keywords "feature flags" --device mobile
 ```
+
+### Search from a city
+
+Local results change from one town to the next. Add `--location` to read `serp` as Google shows it in one place, using the place's name the way Google Ads writes it, city, region and country, or a latitude and longitude for a single spot (DataForSEO only):
+
+```sh
+seo research serp --keywords "emergency plumber" --location "Leeds,England,United Kingdom"
+seo research serp --keywords "emergency plumber" --location "53.7997,-1.5492"
+```
+
+`keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.10. If DataForSEO doesn't know the name, the error says how to write it.
 
 `outlines` shows how the top pages are built. For each keyword, up to 5, it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median.
 

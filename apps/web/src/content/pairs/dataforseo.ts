@@ -40,7 +40,7 @@ export const pairs: Record<string, PairPage> = {
         title: 'Where does your DataForSEO login go?',
         paragraphs: [
           'Under Keys on your account page at seoskill.dev/account, because Claude connectors cannot send it with each request. It is stored encrypted and works in every client you connect.',
-          'Each result says what it cost from DataForSEO’s own numbers. The AI answer check is the one to watch, at about 7 cents a run.',
+          'Each result says what it cost from DataForSEO’s own numbers. The AI answer check is the one to watch, at about 10 cents a run.',
         ],
       },
     ],

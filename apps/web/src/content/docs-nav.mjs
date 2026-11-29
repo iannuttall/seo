@@ -28,6 +28,12 @@ export const docsSections = [
           'Add your own DataForSEO or Ahrefs key on your account page or as a header.',
       },
       {
+        path: '/docs/usage',
+        label: 'Plans and usage',
+        description:
+          'What each plan includes, what uses usage, the $1 free credit, top-ups and auto-reload.',
+      },
+      {
         path: '/docs/analytics',
         label: 'Analytics',
         description:

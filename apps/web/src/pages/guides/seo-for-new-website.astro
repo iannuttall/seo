@@ -1,0 +1,279 @@
+---
+import {
+  BrowserIcon,
+  CheckListIcon,
+  FileSearchIcon,
+  Layers01Icon,
+  QuillWrite01Icon,
+  SearchList01Icon,
+} from '@hugeicons/core-free-icons'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import SerpLadder from '@/components/blog/SerpLadder.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Keyword data: Ahrefs, US. Which searches share one page: DataForSEO
+// serp_overlap on the live US top 10. Results: Ahrefs top 10, US. The
+// guides named below are described from their titles only; the page names
+// other SEO tools but does not link to them.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'SEO for a new website' },
+]
+
+// Ahrefs, US monthly searches and Keyword Difficulty (0 to 100).
+const demand = [
+  { keyword: 'seo for new website', volume: 1100, difficulty: 25 },
+  { keyword: 'seo new website', volume: 900, difficulty: 22 },
+  { keyword: 'new website seo', volume: 800, difficulty: 19 },
+  { keyword: 'new site seo', volume: 450, difficulty: 3 },
+  { keyword: 'seo checklist for new website', volume: 400, difficulty: 15 },
+  { keyword: 'new website seo strategy', volume: 300, difficulty: 32 },
+  { keyword: 'seo steps for new website', volume: 150, difficulty: 18 },
+  { keyword: 'seo requirements for new website', volume: 150, difficulty: 5 },
+]
+
+const ladder = [
+  { position: 2, domain: 'developers.google.com', dr: 100, tag: 'Google starter guide' },
+  { position: 3, domain: 'semrush.com', dr: 92, tag: '90-day roadmap' },
+  { position: 4, domain: 'reddit.com', dr: 95, tag: 'Forum thread' },
+  { position: 6, domain: 'seobility.net', dr: 80, tag: 'Roadmap' },
+  { position: 7, domain: 'kdesign.co', dr: 56, tag: 'Agency guide' },
+  { position: 8, domain: 'mtu.edu', dr: 82, tag: 'University page' },
+  { position: 9, domain: 'searchengineland.com', dr: 91, tag: '10-step guide' },
+  { position: 10, domain: 'seranking.com', dr: 86, tag: 'Step list' },
+]
+
+const steps = [
+  { title: 'Write down what the site sells', body: 'Who buys it, what counts as a customer and which pages turn a visit into one. Every later choice is judged against this, so a page that brings visitors who never buy stays off the plan.' },
+  { title: 'Let Google find the site', body: 'Verify the site in Search Console, submit the sitemap, and check no page still carries the noindex tag from staging. Then link to it from somewhere Google already crawls, such as your social profiles or a directory you belong in.' },
+  { title: 'List the searches your buyers make', body: 'Start from 3 to 5 words that describe what you sell, get the searches that contain them, and add the keywords your competitors rank for. Keep only the ones a buyer of yours would type.' },
+  { title: 'Cluster the searches into pages', body: 'Group the list by the pages Google ranks for each search. Each cluster is one page, and its other searches are sections or wordings of it. Searches that share too few pages with anything get their own page.' },
+  { title: 'Build landing pages and hubs first', body: 'Product, feature, comparison and alternatives pages go first, then the hub pages that link them, then guides. Link every page from its hub so Google finds it.' },
+  { title: 'Brief, write and check each page', body: 'Build a content brief for each cluster from the live results, write the page, and check it before it ships. A person reads every page.' },
+  { title: 'Check the first 28 days', body: 'Look at impressions in Search Console, page by page. Once the site gets some, the work changes from planning pages to improving the ones that show.' },
+]
+
+const checklist = [
+  { title: 'No noindex left from staging', text: 'A staging site usually blocks search engines, and the tag can survive the launch. The noindex checker reads it on any URL.', href: '/tools/noindex-checker' },
+  { title: 'robots.txt lets Google in', text: 'A Disallow: / line copied from staging blocks the whole site.', href: '/tools/robots-txt-validator' },
+  { title: 'A sitemap that lists only live pages', text: 'Every URL in it should return 200. Submit it in Search Console.', href: '/tools/sitemap-validator' },
+  { title: 'One address for each page', text: 'http and https, www and no www should redirect to one version, and each page’s canonical tag should name it.', href: '/tools/canonical-checker' },
+  { title: 'Its own title and description on every page', text: 'Templates often ship with the same title on every page.', href: '/tools/title-and-meta-description-checker' },
+  { title: 'Search Console and analytics from day one', text: 'You can’t measure the first month if nothing recorded it.', href: '/docs/getting-started' },
+]
+
+const faq = [
+  {
+    question: 'How long does SEO take for a new website?',
+    answer:
+      'Google says some changes show in a few hours and others take several months, and suggests waiting a few weeks before you judge a change. On seoskill.dev, new pages showed in Google within a week of going live, but the first clicks were searches for the site’s name. Clicks from searches without the name went from 0 in its first month to 98 in its fifth.',
+    links: [{ text: 'seoskill.dev', href: '/guides/seo-case-studies' }],
+  },
+  {
+    question: 'How many pages should a new website start with?',
+    answer:
+      'Google sets no number. Build a page for each cluster of buying searches that fits what you sell and that you can write well, and leave the rest for later. I’d rather launch with 10 good pages than 100 thin ones on topics the business doesn’t sell.',
+  },
+  {
+    question: 'Should a new website start with a blog?',
+    answer:
+      'I wouldn’t start with one. Buyers search for the product, its alternatives and its price before they read a guide, so those pages bring customers sooner. Guides come next, linked from the pages they support.',
+  },
+  {
+    question: 'Does a new website need backlinks?',
+    answer:
+      'It needs links for Google to find it at all. Google says the vast majority of new pages it finds every day are found through links. Start with the places that should link to you anyway, such as your social profiles, partners and directories in your niche, before you ask anyone for a link.',
+  },
+  {
+    question: 'Can an AI agent do SEO for a new website?',
+    answer:
+      'It can do the research and draft the pages, when it works from real data. With SEO Skill your agent lists your buyers’ searches, clusters them into pages and builds a brief for each. You decide which pages to build and read each one before it ships.',
+  },
+  {
+    question: 'What does planning a new site cost with SEO Skill?',
+    answer:
+      'Clustering 1,000 searches costs about $1.20 on your own DataForSEO key, or about $1.60 of your plan’s usage. A new account’s $1 of free usage covers about 600. Search Console, page checks and the checklist tools on this page are free.',
+    links: [{ text: 'plan’s usage', href: '/docs/usage' }],
+  },
+]
+
+const tools = [
+  { title: 'Keyword clustering tool', text: 'Group up to 50 searches by the pages Google ranks for each, free in your browser.', href: '/tools/keyword-clustering-tool', icon: Layers01Icon, link: 'Cluster keywords' },
+  { title: 'Content brief generator', text: 'A brief for one search from the live results, with the headings the top pages share.', href: '/tools/content-brief-generator', icon: QuillWrite01Icon, link: 'Generate a brief' },
+  { title: 'Competitor keyword research', text: 'The searches a competitor ranks for, to start your list.', href: '/tools/competitor-keyword-research', icon: SearchList01Icon, link: 'Research a competitor' },
+  { title: 'Google index checker', text: 'Whether Google returns a page yet, on desktop and mobile.', href: '/tools/google-index-checker', icon: FileSearchIcon, link: 'Check a page' },
+  { title: 'How to get Google to index your site', text: 'The steps that get new pages into Google, and how fast 72 new pages showed up.', href: '/guides/how-to-get-google-to-index-your-site', icon: BrowserIcon, link: 'Read the guide' },
+  { title: 'SEO plan template', text: 'The headings to fill in and the steps to work through in order.', href: '/guides/seo-plan-template', icon: CheckListIcon, link: 'Read the template' },
+]
+---
+
+<BaseLayout
+  title="SEO for a new website, planned from Google's results"
+  description="How to do SEO for a new website: get it found, cluster your buyers' searches into pages, build landing pages first and check the first 28 days."
+  canonicalPath="/guides/seo-for-new-website"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="SEO for a new website"
+      lead="A new site has nothing in Search Console to improve yet, so the first job is deciding which pages to build. Plan them all at once from the searches your buyers make, grouped by the pages Google already ranks, then build the ones that sell first."
+      setupId="seo-for-new-website-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="why-heading">
+        <SectionHeading
+          id="why-heading"
+          title="Why a new site plans every page before it writes one"
+          text="An established site learns from its own Search Console: which pages show, for what, and where they slip. A new site has none of that, so the only evidence is what Google ranks for other sites."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Without a plan, two mistakes are easy to make. The first is
+            writing two pages for searches Google answers with the same
+            results, so they compete for one spot. The second is starting
+            with blog posts when buyers are searching for the product, its
+            price and its alternatives.
+          </p>
+          <p>
+            I plan the whole site first for that reason. Clustering the
+            searches by the pages Google ranks tells you how many pages you
+            need and which searches belong on each. A person still picks
+            which clusters fit the business, because a plan built only on
+            search volume fills a site with topics it doesn’t sell.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="steps-heading">
+        <SectionHeading
+          id="steps-heading"
+          title="Seven steps from launch to the first 28 days"
+          text="Do them in this order. Each one decides what the next works on."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+      </section>
+
+      <SplitList
+        id="checklist-heading"
+        title="Technical checklist before a new site launches"
+        text="Each of these six can keep a new site out of Google, and each is quick to check with a free tool."
+        items={checklist}
+      />
+
+      <section class="site-frame" aria-labelledby="cluster-heading">
+        <SectionHeading
+          id="cluster-heading"
+          title="How the searches for this guide became one page"
+          text="This guide was planned the same way. Four wordings of the search shared enough of their top 10 results to be one page, and the checklist search didn’t."
+        />
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={demand}
+            title="Searches about SEO for a new website, by US volume"
+            caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            In a DataForSEO check of the live US results, “seo for new
+            website” and “new website seo” shared 5 of their
+            top 10 pages, and “seo new website” and “new site
+            seo” shared 3 or 4 with the others. Together the four get
+            about 3,250 US searches a month. “seo checklist for new
+            website” shared at most 2 pages with any of them, so it’s
+            a section here rather than the subject. The check returned no
+            results for the strategy and steps searches, so those weren’t
+            compared.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <SerpLadder
+            keyword="seo for new website"
+            volume={1100}
+            rows={ladder}
+            title="Who ranks for “seo for new website” in the US"
+            caption="Ahrefs, US top 10 results. Positions 1 and 5 are search features and are left out."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Judging by their titles, most of the first page is step lists and
+            90-day roadmaps, and none of the titles mentions clustering the
+            searches into pages. An agency guide with Domain Rating 56 ranks
+            seventh beside sites above 80, so the page is open to a smaller
+            site with a better answer.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="agent-heading">
+        <SectionHeading
+          id="agent-heading"
+          title="How your agent plans a new site with SEO Skill"
+          text="When Search Console shows fewer than 100 impressions in 28 days, SEO Skill treats the site as new and has your agent plan its pages all at once."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill with the prompt at the top of this page, then ask:</p>
+          <CodeBlock prompt value={`Use SEO Skill on example.com. It's a new site. List the searches our buyers make from a few seed terms and our competitors' keywords, keep the ones that fit what we sell, and cluster them into pages. Tell me the cost first. Then show me the clusters that fit, each with its first search, its volume and the page you'd build.`} wrap />
+          <p>
+            Your agent runs <a href="/docs/next#plan-a-new-sites-pages">seo next</a>, which sees the site is new and gives it the planning step.
+            It gets keyword ideas and your competitors’ keywords, then <a href="/docs/research#cluster-a-keyword-list-into-pages">clusters up to 1,000 searches</a> by the pages Google ranks for each.
+            That costs about $1.20 on your own DataForSEO key, or about $1.60 of your plan’s usage, and takes a few minutes.
+            Each cluster comes back labelled with what its searcher wants and the kind of page that ranks, and whether it fits your business, as judgements to review.
+          </p>
+          <p>
+            The clusters you approve go on a list of pages to build in the site’s business context.
+            Your agent then builds a <a href="/guides/seo-content-brief">content brief</a> for each, writes the page in your site’s templates, checks it with <a href="/docs/lint">seo lint</a> and opens a draft pull request for you to read.
+            The same research in a terminal:
+          </p>
+          <CodeBlock
+            value={`seo research keyword_ideas --keywords "invoice app,invoice software,freelance invoicing"
+seo research ranked_keywords --target competitor.example
+seo research serp_overlap --target example.com --keywords "<your searches, highest volume first>"`}
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Common questions"
+          text="How long it takes, how many pages to start with, blogs, links and what an agent can do."
+        />
+        <FaqAccordion items={faq} id="seo-for-new-website-faq" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading id="tools-heading" title="Free tools and guides for a new site" text="Each covers one step of the plan in your browser, with no account." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {tools.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Plan your new site with your agent"
+          text="Add SEO Skill to your agent and sign in with the Google account that can read your Search Console. Then ask it to plan the site's pages."
+        />
+        <SetupPrompts id="seo-for-new-website-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

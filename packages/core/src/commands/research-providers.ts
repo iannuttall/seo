@@ -15,6 +15,7 @@ import {
   CHECKED_SERP,
   dataForSeoSerp,
   fromWeb,
+  type LocalPack,
   overlapKey,
   type PeopleAlsoAsk,
 } from './research-serp.js'
@@ -30,7 +31,6 @@ export {
   dataForSeoLanguage,
   dataForSeoMarket,
 } from './research-location.js'
-export type { AiOverview, PeopleAlsoAsk } from './research-serp.js'
 
 export type ResearchProvider = 'dataforseo' | 'ahrefs'
 export type ResearchAction =
@@ -238,6 +238,8 @@ export type ResearchRows = {
   // serp from DataForSEO: each keyword whose page showed People Also Ask,
   // with its questions.
   peopleAlsoAsk?: PeopleAlsoAsk[]
+  // serp from DataForSEO: each keyword whose page showed a map pack.
+  localPacks?: LocalPack[]
   // serp from an installed provider package: its own quality warnings.
   warnings?: string[]
 }
@@ -492,6 +494,7 @@ async function dataForSeo(
     ...(spent.siteTotal ? { siteTotal: spent.siteTotal } : {}),
     ...(spent.aiOverviews ? { aiOverviews: spent.aiOverviews } : {}),
     ...(spent.peopleAlsoAsk ? { peopleAlsoAsk: spent.peopleAlsoAsk } : {}),
+    ...(spent.localPacks ? { localPacks: spent.localPacks } : {}),
     ...(spent.fromWeb ? { fromWeb: spent.fromWeb } : {}),
     ...(spent.rankFailed ? { rankFailed: true } : {}),
   }
@@ -539,6 +542,7 @@ type Spent = {
   rankFailed?: boolean
   aiOverviews?: AiOverview[]
   peopleAlsoAsk?: PeopleAlsoAsk[]
+  localPacks?: LocalPack[]
   fromWeb?: string[]
 }
 
@@ -722,6 +726,7 @@ async function dataForSeoRows(
     // finished first.
     const overviews = new Map<string, AiOverview>()
     const asked = new Map<string, PeopleAlsoAsk>()
+    const packs = new Map<string, LocalPack>()
     const rows = await eachKeyword(
       keywords,
       spent.missed,
@@ -745,12 +750,13 @@ async function dataForSeoRows(
           },
           2,
         )
-        const { rows, overview, questions } = dataForSeoSerp(keyword, items)
-        if (overview) overviews.set(keyword, overview)
-        if (questions) asked.set(keyword, questions)
+        const found = dataForSeoSerp(keyword, items)
+        if (found.overview) overviews.set(keyword, found.overview)
+        if (found.questions) asked.set(keyword, found.questions)
+        if (found.localPack) packs.set(keyword, found.localPack)
         // In finishing order; research sorts them by keyword.
         if (fromWeb(items)) spent.fromWeb = [...(spent.fromWeb ?? []), keyword]
-        return rows
+        return found.rows
       },
       LIVE_PARALLEL,
     )
@@ -758,6 +764,7 @@ async function dataForSeoRows(
       found.size ? keywords.flatMap((k) => found.get(k) ?? []) : undefined
     spent.aiOverviews = inOrder(overviews)
     spent.peopleAlsoAsk = inOrder(asked)
+    spent.localPacks = inOrder(packs)
     return input.noRank ? rows : withDomainRank(keys, rows, spent)
   }
   if (input.action === 'top_pages') {

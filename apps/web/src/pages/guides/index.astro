@@ -1,5 +1,5 @@
 ---
-import { ChartIncreaseIcon, Robot01Icon, ComputerTerminal01Icon, GoogleIcon, SourceCodeIcon } from '@hugeicons/core-free-icons'
+import { ChartIncreaseIcon, MapsLocation01Icon, Robot01Icon, ComputerTerminal01Icon, GoogleIcon, SourceCodeIcon } from '@hugeicons/core-free-icons'
 import { getCollection } from 'astro:content'
 import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
@@ -76,6 +76,33 @@ const guides = (await getCollection('guides')).sort((a, b) => a.id.localeCompare
             link="Read the guide"
           />
           {agentGuides.map((guide) => <HomeCard title={guide.h1} text={guide.card} icon={Robot01Icon} href={guide.path} link="Read the guide" />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="guides-local">
+        <SectionHeading id="guides-local" title="Local SEO guides" text="For a business that serves a place: its Google Maps rank, its Business Profile and what its town searches for, each worked on a real business." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard
+            title="Local SEO audit"
+            text="Map your Google Maps rank, compare your profile with the businesses that win and check your pages, worked on a Leeds clinic."
+            icon={MapsLocation01Icon}
+            href="/guides/local-seo-audit"
+            link="Read the guide"
+          />
+          <HomeCard
+            title="Local keyword research"
+            text="What a city searches for, with real Leeds volumes, and how to turn the searches into pages."
+            icon={MapsLocation01Icon}
+            href="/guides/local-keyword-research"
+            link="Read the guide"
+          />
+          <HomeCard
+            title="Google Business Profile audit"
+            text="Your profile field by field against the three businesses that rank most on Google Maps, with the fixes in order."
+            icon={MapsLocation01Icon}
+            href="/guides/google-business-profile-audit"
+            link="Read the guide"
+          />
         </div>
       </section>
 

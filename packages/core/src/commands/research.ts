@@ -54,7 +54,12 @@ import {
   SERP_DEPTH,
   type SiteTotal,
 } from './research-providers.js'
-import type { AiOverview, LocalPack, PeopleAlsoAsk } from './research-serp.js'
+import {
+  type AiOverview,
+  type LocalPack,
+  type PeopleAlsoAsk,
+  serpBlocksText,
+} from './research-serp.js'
 import {
   ZERO_VOLUME_KEYWORDS,
   zeroVolumeCandidates,
@@ -789,7 +794,7 @@ export async function runResearch(
     more: options.call,
   })
   return {
-    text: table,
+    text: table + serpBlocksText(input.action, provider, detail, result),
     data: {
       provider,
       action: input.action,

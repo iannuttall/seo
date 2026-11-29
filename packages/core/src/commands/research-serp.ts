@@ -50,6 +50,28 @@ export type LocalPack = {
   }[]
 }
 
+// The hosted MCP sends only text, so a serp in full detail also prints
+// the blocks its notes point to, after the rows.
+export function serpBlocksText(
+  action: string,
+  provider: string,
+  detail: string,
+  result: {
+    aiOverviews?: AiOverview[]
+    peopleAlsoAsk?: PeopleAlsoAsk[]
+    localPacks?: LocalPack[]
+  },
+): string {
+  if (detail !== 'full' || action !== 'serp' || provider !== 'dataforseo') {
+    return ''
+  }
+  return `\n\n${JSON.stringify({
+    aiOverviews: result.aiOverviews ?? [],
+    peopleAlsoAsk: result.peopleAlsoAsk ?? [],
+    localPacks: result.localPacks ?? [],
+  })}`
+}
+
 // The AI Overview block's Markdown, or its parts' Markdown joined.
 function overviewText(block: Record<string, unknown>): string | null {
   const parts = Array.isArray(block.items)

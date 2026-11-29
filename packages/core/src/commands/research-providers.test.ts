@@ -364,6 +364,64 @@ test('paging a research result reads the saved rows at no new cost', async () =>
   )
 })
 
+// The hosted MCP sends only text. A serp from a city named each local pack
+// business's cid as "in the JSON as localPacks", but full detail printed
+// only the organic rows, so an agent could not get the cid.
+test('serp full detail prints the local pack the notes point to', async () => {
+  globalThis.fetch = (async () =>
+    Response.json({
+      tasks: [
+        {
+          status_code: 20000,
+          cost: 0.002,
+          result: [
+            {
+              items: [
+                {
+                  type: 'local_pack',
+                  rank_group: 1,
+                  rank_absolute: 1,
+                  title: 'Example Dental',
+                  domain: 'example.com',
+                  cid: '123456789',
+                  rating: { value: 4.9, votes_count: 125 },
+                },
+                {
+                  type: 'organic',
+                  rank_group: 1,
+                  rank_absolute: 2,
+                  url: 'https://example.org/',
+                  domain: 'example.org',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })) as typeof fetch
+  const saved = new Map<string, string>()
+  const out = await runResearch(
+    { action: 'serp', keywords: ['dentist'], detail: 'full' },
+    dataForSeo,
+    {
+      call: () => '',
+      store: {
+        get: async (key: string) => saved.get(key) ?? null,
+        put: async (key: string, value: string) => {
+          saved.set(key, value)
+        },
+      },
+    },
+  )
+  const blocks = JSON.parse(out.text.slice(out.text.lastIndexOf('\n\n{'))) as {
+    localPacks: { places: { title: string; cid: string }[] }[]
+  }
+  assert.deepEqual(
+    blocks.localPacks[0]?.places.map((place) => [place.title, place.cid]),
+    [['Example Dental', '123456789']],
+  )
+})
+
 // Zero-volume keywords keep a provider's zero apart from no data, and leave
 // out keywords the provider rates above zero.
 test('zero-volume keywords tell a zero from unknown', () => {

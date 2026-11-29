@@ -154,7 +154,7 @@ Give each business as `cid:` and its ID, which `serp` and `maps_grid` show, or b
 
 Each profile costs about $0.0054, and the same lookup within a day is free.
 
-`keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.10. The name is checked against Google's list of places before anything is charged, and a name Google doesn't know comes back with the names it uses for that place.
+`keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.10. The name is checked against Google's list of places before anything is charged, and a name Google doesn't know comes back with the names it uses for that place. The country at the end of the name sets the country, so you don't need `--country` too. A town name on its own, such as `--location Leeds --country gb`, works when the country has only one place by that name.
 
 `outlines` shows how the top pages are built. For each keyword, up to 5, it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median.
 

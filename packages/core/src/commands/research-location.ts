@@ -70,7 +70,7 @@ export const LOCATION_ACTIONS = [
 ] as const
 
 export const LOCATION_HELP =
-  'serp and keyword_metrics, DataForSEO only: a place instead of the whole country, for local search. Google\'s name for it, City,Region,Country, checked against Google\'s list at no cost, such as "Leeds,West Yorkshire,England,United Kingdom" or "Austin,Texas,United States", or a "latitude,longitude" coordinate (serp, and maps_grid, where it is the grid centre). keyword_metrics by place uses Google Ads search volume, about $0.10 a call for up to 700 keywords, and has no keyword difficulty.'
+  'serp and keyword_metrics, DataForSEO only: a place instead of the whole country, for local search. Google\'s name for it, City,Region,Country, checked against Google\'s list at no cost, such as "Leeds,West Yorkshire,England,United Kingdom" or "Austin,Texas,United States"; the country at the end sets country. A town name on its own, such as "Leeds", works when the country has one place by that name. Or a "latitude,longitude" coordinate (serp, and maps_grid, where it is the grid centre). keyword_metrics by place uses Google Ads search volume, about $0.10 a call for up to 700 keywords, and has no keyword difficulty.'
 
 export const LOCATION_INPUT = {
   location: z.string().min(2).max(200).optional().describe(LOCATION_HELP),
@@ -98,10 +98,12 @@ export function parseLocation(text: string): ResearchLocation {
     .map((part) => part.trim().replace(/\s+/g, ' '))
     .filter(Boolean)
     .join(',')
-  if (!name.includes(',')) {
+  // A bare name, such as Newport, is looked up in the country's list and
+  // resolves when the country has one place by that name.
+  if (!name) {
     throw new CommandError(
       'INVALID_INPUT',
-      `Give the location as Google names it, City,Region,Country, such as "${name},England,United Kingdom", or as latitude,longitude.`,
+      'Give the location as Google names it, City,Region,Country, or as latitude,longitude.',
     )
   }
   return { kind: 'name', name }

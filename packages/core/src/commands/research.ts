@@ -37,7 +37,7 @@ import {
 } from './research-location.js'
 import { runMapsGrid } from './research-maps-grid.js'
 import { runMentions } from './research-mentions.js'
-import { resolvePlace } from './research-place.js'
+import { placeCountry, resolvePlace } from './research-place.js'
 import {
   dataForSeoKeys,
   dataForSeoLanguage,
@@ -300,7 +300,10 @@ export async function runResearch(
     business?: string | null
   },
 ): Promise<CommandResult> {
-  const country = input.country ?? 'us'
+  // A place name that ends with its country, such as Leeds,West
+  // Yorkshire,England,United Kingdom, sets the country, which otherwise
+  // defaults to us.
+  const country = placeCountry(input.location) ?? input.country ?? 'us'
   const target = input.target ?? ''
   const offset = input.offset ?? 0
   if (input.action === 'ai_answers') {

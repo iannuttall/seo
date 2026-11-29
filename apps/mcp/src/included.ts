@@ -5,6 +5,7 @@ import {
   clusterRunCovers,
   fitResearch,
   INCLUDED_HEADER,
+  mapsGridRunKept,
   OVERLAP_KEYWORDS,
   outlineRunKept,
   READBACK_HEADER,
@@ -163,6 +164,13 @@ export async function runResearch(
       raw.device === 'mobile' ? 'mobile' : 'desktop',
       asked.keywords,
     ))
+  ) {
+    return { result: await run(keys, asked), included: true }
+  }
+  // And a Maps grid an earlier call queued, also for another target.
+  if (
+    asked.action === 'maps_grid' &&
+    (await mapsGridRunKept(store, env.DATAFORSEO_LOGIN, context.userId, raw))
   ) {
     return { result: await run(keys, asked), included: true }
   }

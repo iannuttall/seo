@@ -37,6 +37,8 @@ export const DATAFORSEO_PRICES = {
   // queue that clustering and tracked searches use.
   serpLivePage: 0.002,
   serpStandardPage: 0.0006,
+  // Google Maps on the standard queue, per search of up to 100 businesses.
+  mapsStandardSearch: 0.0006,
   // One AI answer question on high priority across the four engines:
   // ChatGPT and Gemini scrapers and AI Mode at $0.0024, and the organic
   // results page for its AI Overview plus the Web-tab check at $0.0012 each.
@@ -74,6 +76,7 @@ export type CeilingInput = {
   samples?: number
   offset?: number
   location?: string
+  grid?: number
 }
 
 const rows = (input: CeilingInput) =>
@@ -130,6 +133,8 @@ export function researchCeilingUsd(input: CeilingInput): number {
       // On the standard queue: one page each plus the Web-tab check's page.
       // Ahrefs costs nothing here.
       return Math.min(n, OUTLINE_KEYWORDS) * 2 * P.serpStandardPage
+    case 'maps_grid':
+      return (input.grid === 5 ? 25 : 9) * P.mapsStandardSearch
     case 'index_check':
       // site: plus each phrase, on desktop and mobile.
       return (1 + INDEX_CHECK_PHRASES) * 2 * serpKeyword(10)

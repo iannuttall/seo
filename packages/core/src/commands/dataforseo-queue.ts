@@ -30,6 +30,11 @@ export const QUEUES = {
     post: 'v3/serp/google/organic/task_post',
     get: 'v3/serp/google/organic/task_get/advanced/',
   },
+  maps: {
+    live: 'v3/serp/google/maps/live/advanced',
+    post: 'v3/serp/google/maps/task_post',
+    get: 'v3/serp/google/maps/task_get/advanced/',
+  },
   ai_mode: {
     live: 'v3/serp/google/ai_mode/live/advanced',
     post: 'v3/serp/google/ai_mode/task_post',
@@ -50,7 +55,8 @@ export const QUEUES = {
 export type QueueName = keyof typeof QUEUES
 
 // A queued task, as "<queue>:<DataForSEO task id>".
-export const QUEUE_REF = /^(organic|ai_mode|chatgpt|gemini):([0-9a-f-]{20,64})$/
+export const QUEUE_REF =
+  /^(organic|maps|ai_mode|chatgpt|gemini):([0-9a-f-]{20,64})$/
 
 export function parseRef(ref: string): { queue: QueueName; id: string } | null {
   const match = QUEUE_REF.exec(ref)

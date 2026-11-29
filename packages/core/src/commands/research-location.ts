@@ -63,10 +63,14 @@ export type ResearchLocation =
   | { kind: 'name'; name: string }
   | { kind: 'point'; lat: number; lng: number }
 
-export const LOCATION_ACTIONS = ['serp', 'keyword_metrics'] as const
+export const LOCATION_ACTIONS = [
+  'serp',
+  'keyword_metrics',
+  'maps_grid',
+] as const
 
 export const LOCATION_HELP =
-  'serp and keyword_metrics, DataForSEO only: a place instead of the whole country, for local search. Google\'s name for it, City,Region,Country, such as "Leeds,England,United Kingdom" or "Austin,Texas,United States", or a "latitude,longitude" coordinate (serp only). keyword_metrics by place uses Google Ads search volume, about $0.10 a call for up to 700 keywords, and has no keyword difficulty.'
+  'serp and keyword_metrics, DataForSEO only: a place instead of the whole country, for local search. Google\'s name for it, City,Region,Country, such as "Leeds,England,United Kingdom" or "Austin,Texas,United States", or a "latitude,longitude" coordinate (serp, and maps_grid, where it is the grid centre). keyword_metrics by place uses Google Ads search volume, about $0.10 a call for up to 700 keywords, and has no keyword difficulty.'
 
 export const LOCATION_INPUT = {
   location: z.string().min(2).max(200).optional().describe(LOCATION_HELP),

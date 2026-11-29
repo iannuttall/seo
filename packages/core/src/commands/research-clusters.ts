@@ -63,6 +63,10 @@ export async function clusterOptions(
   input: { action: string; keywords: string[]; target: string },
   surface: ClusterSurface & Pick<ToolSurface, 'resolveSite' | 'deps'>,
 ) {
+  // outlines runs on the same queue.
+  if (input.action === 'outlines') {
+    return { queueInbox: surface.queueInbox, queueWaitMs: surface.queueWaitMs }
+  }
   if (input.action !== 'serp_overlap' || input.keywords.length <= 10) {
     return {}
   }

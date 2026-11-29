@@ -42,7 +42,10 @@ export * from './progress-track.js'
 export * from './redirect-chain.js'
 export * from './report.js'
 export * from './research.js'
-export type { ResearchStore } from './research-cache.js'
+export {
+  type ResearchStore,
+  workersResearchStore,
+} from './research-cache.js'
 export {
   type CeilingInput,
   fitResearch,
@@ -55,6 +58,13 @@ export {
   runClusters,
   saveClusterAlias,
 } from './research-clusters.js'
+export {
+  OUTLINE_KEYWORDS,
+  outlineRunKept,
+  outlinesFromTask,
+  queueOutlines,
+  runOutlines,
+} from './research-outlines.js'
 export {
   type DataForSeoQueued,
   dataForSeoLanguage,

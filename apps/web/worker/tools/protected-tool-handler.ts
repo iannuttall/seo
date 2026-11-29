@@ -70,7 +70,7 @@ const LOCAL_TURNSTILE_BYPASS_TOKEN = 'local-preview'
 
 class ProtectedToolInputError extends Error {}
 
-function jsonResponse(
+export function jsonResponse(
   value: unknown,
   status: number,
   headers: HeadersInit = {},
@@ -81,7 +81,7 @@ function jsonResponse(
   })
 }
 
-async function readBoundedJson(request: Request): Promise<unknown> {
+export async function readBoundedJson(request: Request): Promise<unknown> {
   const declaredHeader = request.headers.get('content-length')
   if (declaredHeader) {
     const declared = Number(declaredHeader)

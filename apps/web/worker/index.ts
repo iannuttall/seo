@@ -17,7 +17,10 @@ import {
 import { founderCounts, refreshFounderCounts } from './founder.ts'
 import { handleAiOverview } from './tools/ai-overview.ts'
 import { handleAiVisibility } from './tools/ai-visibility.ts'
-import { handleContentBrief } from './tools/content-brief.ts'
+import {
+  handleContentBrief,
+  handleContentBriefOutlines,
+} from './tools/content-brief.ts'
 import { applyDailyToolQuota } from './tools/daily-tool-quota.ts'
 import { handleDomainAge } from './tools/domain-age.ts'
 import { handleFaviconCheck } from './tools/favicon-checker.ts'
@@ -926,6 +929,9 @@ app.all('/api/tools/people-also-ask', (context) =>
 )
 app.all('/api/tools/content-brief', (context) =>
   handleContentBrief(context.req.raw, context.env),
+)
+app.all('/api/tools/content-brief/outlines', (context) =>
+  handleContentBriefOutlines(context.req.raw, context.env),
 )
 app.all('/api/tools/ai-visibility', (context) =>
   handleAiVisibility(context.req.raw, context.env),

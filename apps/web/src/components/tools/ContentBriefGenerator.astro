@@ -48,7 +48,7 @@ const markets = [
       <TurnstileWidget action="content-brief" />
       <div class="flex flex-wrap items-center justify-between gap-4">
         <p class="text-xs leading-5 text-foreground-muted">
-          3 free briefs a day, no signup. A brief takes up to two minutes.
+          3 free briefs a day, no signup. The brief appears in a few seconds, and the top pages' headings follow a minute or two later.
           <button type="button" data-example="seo content brief" class="ml-1 underline underline-offset-4 hover:text-foreground">Try an example</button>
         </p>
         <Button data-submit type="submit" class="min-h-10 shrink-0 px-5 text-xs">Generate brief</Button>
@@ -85,15 +85,15 @@ const markets = [
   type Heading = { level: 1 | 2 | 3; text: string }
   type Page = { url: string; title: string | null; headings: Heading[]; wordCount: number | null; capped: boolean; error: string | null }
   type Shared = { text: string; pages: number }
+  type Outlines = { pages: Page[]; medianWords: number | null; pagesRead: number; sharedWords: Shared[] }
+  // pending: the search for the top pages is still running. failed and
+  // expired: their headings are unknown this time.
+  type OutlineState = { status: 'pending' | 'failed' | 'expired' } | ({ status: 'ready' } & Outlines)
   type Result = {
     keyword: string
     country: string
-    results: { position: number | null; title: string | null; url: string | null; domain: string | null }[]
-    unknownPages: number
-    pages: Page[]
-    medianWords: number | null
-    pagesRead: number
-    sharedWords: Shared[]
+    results: { position: number | null; title: string | null; domain: string | null }[]
+    outlines: string | null
     questions: string[]
     aiOverview: { domain: string | null; url: string | null; title: string | null }[] | null
     variants: { keyword: string; volume: number | null; difficulty: number | null }[] | null
@@ -132,11 +132,12 @@ const markets = [
     return ul
   }
 
-  function brief(result: Result): string {
+  function brief(result: Result, outline: OutlineState): string {
     const top = (result.variants ?? []).find((v) => v.keyword.toLowerCase() === result.keyword.toLowerCase())
     const others = (result.variants ?? []).filter((v) => v !== top).slice(0, 5)
     const vol = (v?: { volume: number | null }) => (v && v.volume !== null ? `${n(v.volume)} a month` : 'volume unknown')
-    const read = result.pages.filter((page) => !page.error)
+    const ready = outline.status === 'ready' ? outline : null
+    const read = ready ? ready.pages.filter((page) => !page.error) : []
     return [
       `# Brief: <working title>`,
       '',
@@ -150,8 +151,12 @@ const markets = [
       `Format the first page shows: <read the titles: ${result.results.slice(0, 3).map((r) => r.title ?? r.domain ?? 'unknown').join(' | ')}>`,
       '',
       '## What the ranking pages cover',
-      `Pages read: ${read.length} of ${result.pages.length}${result.medianWords !== null ? `, median about ${n(result.medianWords)} words` : ''}`,
-      `Words their subheadings share (pages of ${result.pagesRead}): ${result.sharedWords.length ? result.sharedWords.slice(0, 8).map((w) => `${w.text} (${w.pages})`).join(', ') : '<none repeated>'}`,
+      ...(ready
+        ? [
+            `Pages read: ${read.length} of ${ready.pages.length}${ready.medianWords !== null ? `, median about ${n(ready.medianWords)} words` : ''}`,
+            `Words their subheadings share (pages of ${ready.pagesRead}): ${ready.sharedWords.length ? ready.sharedWords.slice(0, 8).map((w) => `${w.text} (${w.pages})`).join(', ') : '<none repeated>'}`,
+          ]
+        : [outline.status === 'pending' ? 'Headings of the top pages: <still reading them>' : 'Headings of the top pages: <not read this time>']),
       `Questions Google shows beside them: ${result.questions.length ? result.questions.join(' | ') : '<none shown>'}`,
       `Sources the AI Overview cites: ${result.aiOverview?.length ? [...new Set(result.aiOverview.map((s) => s.domain).filter(Boolean))].join(', ') : result.aiOverview ? '<none listed>' : '<no AI Overview shown>'}`,
       '',
@@ -202,12 +207,16 @@ const markets = [
       setTimeout(() => (copy.textContent = 'Copy brief'), 1500)
     })
 
-    const render = (result: Result) => {
+    // Each brief's run, so a poll for an earlier brief never draws over a
+    // later one.
+    let run = 0
+    const render = (result: Result, outline: OutlineState) => {
       const where = MARKETS[result.country] ?? result.country
       const when = new Date(result.checkedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-      const read = result.pages.filter((page) => !page.error)
+      const ready = outline.status === 'ready' ? outline : null
+      const read = ready ? ready.pages.filter((page) => !page.error) : []
       title.textContent = `Content brief for “${result.keyword}”`
-      summary.textContent = `From ${result.results.length} organic results in ${where}, with ${read.length} of ${result.pages.length} pages read for headings. Checked ${when}.`
+      summary.textContent = `From ${result.results.length} organic results in ${where}${ready ? `, with ${read.length} of ${ready.pages.length} pages read for headings` : outline.status === 'pending' ? ', with the top pages still being read' : ''}. Checked ${when}.`
       const parts: Node[] = []
 
       if (result.variants === null) parts.push(section('Searches around it', note('The keyword data did not load this time, so the variants are unknown. Try again later.')))
@@ -232,7 +241,7 @@ const markets = [
         parts.push(section('Searches around it', scroll, note('DataForSEO monthly searches and difficulty (0 to 100). Check which of these share results before you put them on one page.')))
       }
 
-      const pageBlocks = result.pages.map((page) => {
+      const pageBlocks = (ready?.pages ?? []).map((page) => {
         const block = el('details', 'rounded-lg bg-card p-4')
         const name = el('summary', 'cursor-pointer text-sm text-foreground')
         const length = page.error ? 'not read' : page.wordCount === null ? 'length unknown' : `about ${n(page.wordCount)} words${page.capped ? ' (page cut off at its size limit)' : ''}`
@@ -247,15 +256,20 @@ const markets = [
         }
         return block
       })
-      const shared = result.sharedWords
-      parts.push(
-        section(
-          'What the top pages cover',
-          ...(result.pages.length ? pageBlocks : [note('None of the top results had a page address that could be read, so their headings are unknown.')]),
-          ...(result.medianWords !== null ? [note(`The pages read have a median of about ${n(result.medianWords)} words. A word count is a rough guide to depth, not a target.`)] : []),
-          ...(shared.length ? [note(`Words in the subheadings of more than one page, with how many of the ${result.pagesRead} pages read use each: ${shared.slice(0, 10).map((w) => `${w.text} (${w.pages})`).join(', ')}.`)] : []),
-        ),
-      )
+      const shared = ready?.sharedWords ?? []
+      const covered =
+        outline.status === 'pending'
+          ? [note('Reading the headings of the top 5 pages. Google links its results through redirects, so finding each page takes a minute or two. The rest of the brief is ready below, and this part fills in by itself.')]
+          : outline.status === 'expired'
+            ? [note('This brief is more than 30 minutes old, so its top pages were not read. Generate it again to read them.')]
+            : outline.status === 'failed'
+              ? [note('The search for the top pages failed this time, so their headings are unknown. Try again later.')]
+              : [
+                  ...(pageBlocks.length ? pageBlocks : [note('Google showed no organic results with pages to read, so there are no headings.')]),
+                  ...(ready?.medianWords != null ? [note(`The pages read have a median of about ${n(ready.medianWords)} words. A word count is a rough guide to depth, not a target.`)] : []),
+                  ...(shared.length ? [note(`Words in the subheadings of more than one page, with how many of the ${ready?.pagesRead ?? 0} pages read use each: ${shared.slice(0, 10).map((w) => `${w.text} (${w.pages})`).join(', ')}.`)] : []),
+                ]
+      parts.push(section('What the top pages cover', ...covered))
       parts.push(section('Questions Google shows', result.questions.length ? list(result.questions) : note('Google showed no People Also Ask box for this search.')))
       parts.push(
         section(
@@ -268,13 +282,41 @@ const markets = [
         ),
       )
       sections.replaceChildren(...parts)
-      draft.textContent = brief(result)
+      draft.textContent = brief(result, outline)
       const bits = ['Results are one live check and change during the day. Word counts skip menus, headers and footers, and are an estimate. ']
-      if (result.unknownPages) bits.push(result.unknownPages === 1 ? 'One result was linked through a Google redirect that could not be followed, so its page was not read. ' : `${result.unknownPages} results were linked through a Google redirect that could not be followed, so their pages were not read. `)
       if (result.partial) bits.push('The results page came back incomplete.')
       notes.textContent = bits.join('')
-      results.hidden = false
-      results.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
+    // Asks for the outlines every few seconds until they are in, for at
+    // most as long as the token lasts.
+    const POLL_MS = 8000
+    const poll = async (result: Result, mine: number) => {
+      const until = Date.now() + 30 * 60_000
+      while (mine === run && Date.now() < until) {
+        await new Promise((done) => setTimeout(done, POLL_MS))
+        if (mine !== run) return
+        let state: OutlineState | null = null
+        try {
+          const response = await fetch(`${root.dataset.endpoint ?? ''}/outlines`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ token: result.outlines }),
+          })
+          if (response.status === 410) state = { status: 'expired' }
+          else if (response.ok) {
+            const data = (await response.json()) as OutlineState
+            if (data.status !== 'pending') state = data
+          }
+        } catch {
+          // A dropped request is asked again on the next round.
+        }
+        if (state && mine === run) {
+          render(result, state)
+          return
+        }
+      }
+      if (mine === run) render(result, { status: 'expired' })
     }
 
     form.addEventListener('submit', async (event) => {
@@ -301,7 +343,12 @@ const markets = [
         if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('The brief could not be generated.')
         const data = (await response.json()) as { result?: Result; error?: string }
         if (!response.ok || !data.result) throw new Error(data.error || 'The brief could not be generated.')
-        render(data.result)
+        const mine = ++run
+        const result = data.result
+        render(result, result.outlines ? { status: 'pending' } : { status: 'failed' })
+        results.hidden = false
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        if (result.outlines) void poll(result, mine)
       } catch (caught) {
         fail(caught instanceof Error ? caught.message : 'The brief could not be generated.')
       } finally {

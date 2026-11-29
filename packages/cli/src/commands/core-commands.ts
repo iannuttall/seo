@@ -46,7 +46,6 @@ import {
   runPage,
   runReport,
   runResearch,
-  SERP_INPUTS,
   type SectionId,
   savedCompetitors,
   TEARDOWN_SECTION,
@@ -579,11 +578,6 @@ export const researchCommand = defineCommand({
       description:
         'serp only: desktop (default) or mobile. Google ranks pages differently on each. DataForSEO only.',
     },
-    outlines: {
-      type: 'boolean',
-      default: false,
-      description: SERP_INPUTS.outlines.description,
-    },
     ...detail,
     account: common.account,
     json: common.json,
@@ -706,7 +700,6 @@ export const researchCommand = defineCommand({
           competitors,
           brand: csvArg(args.brand),
           pages: booleanArg(args.pages),
-          outlines: booleanArg(args.outlines),
           country,
           detail: detailArg(args),
           offset: numberArg(args.offset),
@@ -720,7 +713,8 @@ export const researchCommand = defineCommand({
           ),
           store: localResearchStore(booleanArg(args.refresh)),
           installedSerp: installedProviderSerp,
-          // Clustering: no MCP client to time out, so wait for the queue.
+          // Clustering and outlines: no MCP client to time out, so wait
+          // for the queue.
           queueWaitMs: 10 * 60_000,
           decisionModel: await localDecisionModel(),
           call: (offset) =>
@@ -734,7 +728,6 @@ export const researchCommand = defineCommand({
               target,
               competitors: competitors.join(',') || undefined,
               pages: booleanArg(args.pages),
-              outlines: booleanArg(args.outlines),
               country,
               detail: 'rows',
               offset,

@@ -180,6 +180,7 @@ export async function runNext(
     : improve.length
       ? 'improve'
       : 'new-pages'
+  const fresh = step === 'new-pages' && (await newSite(site, deps, range))
   const shown = (step === 'unblock' ? unblock : improve).slice(0, JOBS_SHOWN)
   const started = list.issues.filter((issue) => issue.mark === 'started')
   const toBuild = headingLines(context.text, 'pages to build')
@@ -213,7 +214,7 @@ export async function runNext(
       started.length ? startedSection(site, started, call) : null,
       waits && step === 'new-pages'
         ? null
-        : `## ${heading(step)}\n${stepGuide(step, site, call)}`,
+        : `## ${heading(step)}\n${fresh ? newSiteGuide(site, call, included) : stepGuide(step, site, call)}`,
       toBuild.length
         ? buildSection(
             site,
@@ -255,6 +256,7 @@ export async function runNext(
       site,
       step,
       ...(waits && step === 'new-pages' ? { research: 'waits_for_usage' } : {}),
+      ...(fresh ? { new_site: true } : {}),
       autopilot,
       context: {
         updated_at: context.updated_at,
@@ -377,6 +379,33 @@ function stepGuide(step: NextStep, site: string, call: Caller): string {
     default:
       return contextGuide(site, call)
   }
+}
+
+// Below this many Search Console impressions in 28 days a site is new, or
+// has barely been found, so it plans its pages all at once. A heuristic.
+const NEW_SITE_IMPRESSIONS = 100
+
+async function newSite(
+  site: string,
+  deps: CommandDeps,
+  range: DateRange,
+): Promise<boolean> {
+  try {
+    const { rows } = await deps.searchAnalytics(site, {
+      ...range,
+      dimensions: [],
+      type: 'web',
+      dataState: 'final',
+      maxRows: 1,
+    })
+    return (rows[0]?.impressions ?? 0) < NEW_SITE_IMPRESSIONS
+  } catch {
+    return false
+  }
+}
+
+function newSiteGuide(site: string, call: Caller, included: boolean): string {
+  return `Search Console shows fewer than ${NEW_SITE_IMPRESSIONS} impressions for ${site} in the last 28 days, so the site is new or Google has barely found it. Plan its pages all at once instead of a few at a time. List the searches its buyers make: ${call('research', { action: 'keyword_ideas', keywords: '<3 to 5 seed terms>' })} and ${call('research', { action: 'ranked_keywords', target: '<competitor>' })} for the competitors in the business context. Keep the searches that fit what the business sells, then cluster them, highest search volume first, with ${call('research', { action: 'serp_overlap', target: site, keywords: '<up to 1,000 searches>' })}. ${included ? 'Tell the person first: it uses about $1.60 of usage for 1,000 searches.' : 'Tell the person the cost first: about $1.20 on DataForSEO for 1,000 searches.'} The searches take a few minutes on DataForSEO's queue, so call it again with the same searches to read the clusters, at no cost. Each cluster is one page and its searches are sections of it. Show the person the clusters that fit, each with its first search, its volume and the page you would build, and add each one they approve under "## Pages to build" in the business context. Build landing pages and hubs before guides, and link each page from its hub. To start a site from nothing, run \`seo site guide plan\`.`
 }
 
 // Link and listicle targets beside the competitors in the business

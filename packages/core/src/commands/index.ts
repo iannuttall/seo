@@ -59,6 +59,7 @@ export {
   saveClusterAlias,
 } from './research-clusters.js'
 export { LOCATION_HELP } from './research-location.js'
+export { mapsGridRunKept } from './research-maps-grid.js'
 export {
   OUTLINE_KEYWORDS,
   outlineRunKept,

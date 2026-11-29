@@ -89,6 +89,8 @@ const FLAGS: Record<string, string> = {
   brand: '--brand',
   country: '--country',
   location: '--location',
+  grid: '--grid',
+  spacing_km: '--spacing-km',
   device: '--device',
 }
 
@@ -571,6 +573,15 @@ export const researchCommand = defineCommand({
       description: 'Two-letter country code. Default us.',
     },
     location: { type: 'string', description: LOCATION_HELP },
+    grid: {
+      type: 'string',
+      description:
+        'maps_grid only: 3 (default, 9 searches) or 5 (25) points a side.',
+    },
+    'spacing-km': {
+      type: 'string',
+      description: 'maps_grid only: km between grid points. Default 2.',
+    },
     depth: {
       type: 'string',
       description:
@@ -705,6 +716,8 @@ export const researchCommand = defineCommand({
           pages: booleanArg(args.pages),
           country,
           location: stringArg(args.location),
+          grid: numberArg(args.grid),
+          spacing_km: numberArg(args['spacing-km']),
           detail: detailArg(args),
           offset: numberArg(args.offset),
         },
@@ -734,6 +747,8 @@ export const researchCommand = defineCommand({
               pages: booleanArg(args.pages),
               country,
               location: stringArg(args.location),
+              grid: numberArg(args.grid),
+              spacing_km: numberArg(args['spacing-km']),
               detail: 'rows',
               offset,
             }),

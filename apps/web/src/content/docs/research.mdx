@@ -21,6 +21,7 @@ seo providers ahrefs connect
 | `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, and the provider's traffic estimate for the whole target |
 | `top_pages` | A site or subfolder | The pages with the most estimated search traffic |
 | `serp` | Up to 5 keywords | The pages that rank for each one, with each domain's authority |
+| `maps_grid` | One keyword, a business and the coordinate it serves from (DataForSEO only) | Where the business ranks on Google Maps at each point of a grid around it, and who ranks most across the area |
 | `index_check` | One page URL | Whether Google returns the page, on desktop and mobile (DataForSEO only) |
 | `serp_overlap` | 2 to 10 keywords | For each pair, how many top 10 pages and sites they share |
 | `competitors` | A domain | Domains that rank for the same keywords |
@@ -127,6 +128,18 @@ seo research serp --keywords "emergency plumber" --location "53.7997,-1.5492"
 ```
 
 When the results page shows a local pack, the map with a few businesses under it, the result lists each business in order with its Google rating and number of reviews, and marks the ones that paid to be there. The JSON adds each one's website and phone number.
+
+### See how far a business reaches on Google Maps
+
+A local business can rank first on Google Maps outside its door and not at all two miles away. `maps_grid` searches Maps for one keyword from every point of a grid around the business and shows its rank at each point as a small map, north at the top:
+
+```sh
+seo research maps_grid --keywords "emergency plumber" --location "53.7997,-1.5492" --target acme.example
+```
+
+Give the business as its website's domain, or as `cid:` and Google's business ID when its listing has no website. The grid is 3 by 3 points 2 km apart unless you set `--grid 5` or `--spacing-km`. Use about 1 km in a city centre and 3 to 5 km for a business that drives out to its customers. The result also lists the businesses that rank most across the grid, with their category, rating and number of reviews, which shows who to compare the business with.
+
+The searches run on DataForSEO's queue at about $0.0006 each, so about $0.005 for a 3 by 3 grid and $0.015 for 5 by 5. They take one to five minutes. Through MCP your agent calls again to read the rest at no cost, and asking about another business on the same grid is free too. Maps rankings move with the time of day and the searcher, so compare grids run the same way a few weeks apart.
 
 `keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.10. If DataForSEO doesn't know the name, the error says how to write it.
 

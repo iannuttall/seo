@@ -59,7 +59,7 @@ export function queueInbox(env: Env, userId: string): QueueInbox {
         `SELECT ref, queued_at, result FROM queue_tasks WHERE user_id = ?1 AND ref IN (${marks})`,
       )
         .bind(userId, ...refs)
-        .all<{ ref: string; queued_at: number; result: ArrayBuffer | null }>()
+        .all<{ ref: string; queued_at: number; result: number[] | null }>()
       const now = Date.now()
       // Only tasks this account queued here: a reference from anywhere else
       // is never read on SEO Skill's key.
@@ -79,10 +79,21 @@ export function queueInbox(env: Env, userId: string): QueueInbox {
 }
 
 // The first task of a gzipped DataForSEO postback body.
-async function unpack(body: ArrayBuffer): Promise<DataForSeoQueued | null> {
-  const text = await new Response(
-    new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip')),
-  ).text()
+// D1 reads a BLOB back as an array of numbers, not the ArrayBuffer it was
+// written as. The body is DataForSEO's gzip, or JSON when it arrived
+// already decompressed.
+async function unpack(
+  stored: number[] | ArrayBuffer | Uint8Array,
+): Promise<DataForSeoQueued | null> {
+  const bytes = new Uint8Array(stored)
+  const text =
+    bytes[0] === 0x1f && bytes[1] === 0x8b
+      ? await new Response(
+          new Blob([bytes])
+            .stream()
+            .pipeThrough(new DecompressionStream('gzip')),
+        ).text()
+      : new TextDecoder().decode(bytes)
   const data = JSON.parse(text) as { tasks?: Record<string, unknown>[] }
   const task = data.tasks?.[0]
   return task ? queued(task) : null

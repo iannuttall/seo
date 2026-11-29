@@ -15,9 +15,23 @@ function database() {
     .sort()) {
     db.exec(readFileSync(new URL(file, dir), 'utf8'))
   }
+  // D1 reads a BLOB back as an array of numbers.
+  const row = (found: unknown) =>
+    found &&
+    Object.fromEntries(
+      Object.entries(found).map(([k, v]) => [
+        k,
+        v instanceof Uint8Array ? Array.from(v) : v,
+      ]),
+    )
   const statement = (sql: string, args: unknown[]) => ({
-    first: async () => db.prepare(sql).get(...(args as never[])) ?? null,
-    all: async () => ({ results: db.prepare(sql).all(...(args as never[])) }),
+    first: async () => row(db.prepare(sql).get(...(args as never[]))) ?? null,
+    all: async () => ({
+      results: db
+        .prepare(sql)
+        .all(...(args as never[]))
+        .map(row),
+    }),
     run: async () => {
       const result = db.prepare(sql).run(...(args as never[]))
       return { meta: { changes: Number(result.changes) } }

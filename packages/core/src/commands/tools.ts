@@ -190,23 +190,19 @@ export type SharedTool = {
   // A wider input for the local MCP only, for options that need this
   // machine (such as the URL Inspection quota count).
   localInput?: z.ZodObject
-  // The tool changes something outside this server, such as sending URLs
-  // that spend the person's credits. Every other tool only reads.
-  writes?: true
+  // Changes data, a plan or credits; 'destructive' when it can replace, cancel or charge.
+  writes?: true | 'destructive'
   run: (surface: ToolSurface, input: never) => Promise<CommandResult>
 }
 
-// MCP annotations for a shared tool: read-only, or a write that is not
-// destructive and not safe to repeat blindly.
+// MCP annotations: read-only, or a write that is not safe to repeat blindly.
 export function toolAnnotations(tool: Pick<SharedTool, 'writes'>) {
-  return tool.writes
-    ? {
-        readOnlyHint: false,
-        destructiveHint: false,
-        idempotentHint: false,
-        openWorldHint: true,
-      }
-    : { readOnlyHint: true, destructiveHint: false, openWorldHint: true }
+  return {
+    readOnlyHint: !tool.writes,
+    destructiveHint: tool.writes === 'destructive',
+    ...(tool.writes ? { idempotentHint: false } : {}),
+    openWorldHint: true,
+  }
 }
 
 function tool<S extends z.ZodObject>(spec: {
@@ -216,7 +212,7 @@ function tool<S extends z.ZodObject>(spec: {
   description: string
   input: S
   localInput?: z.ZodObject
-  writes?: true
+  writes?: true | 'destructive'
   run: (surface: ToolSurface, input: z.output<S>) => Promise<CommandResult>
 }): SharedTool {
   return spec as unknown as SharedTool
@@ -244,6 +240,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     title: 'List sites',
     description:
       "Lists the Search Console and Google Analytics properties the connected Google accounts can read, the Bing Webmaster site for each, and which research keys are set. Call it first. With add: starts the weekly site audit of that site on the hosted server (a weekly crawl, daily Google index checks, a Monday email and webhook with what changed, and alerts when a page drops out of Google's index). A site that needs paying for returns a link to give the person: a Stripe Checkout link, after which the audit starts once they pay, or their account page to pick a plan, after which you add the site again. With plan: moves the account to that usage plan. With a plan already and a saved card it's charged at once, with no link (a lower plan starts at the next reset); the first plan returns a Stripe Checkout link to give the person. With top_up, auto_reload or cancel: does what the account page's Plan tab does, on the saved card, so the person never needs the page.",
+    writes: 'destructive',
     input: z.object({
       add: site
         .optional()
@@ -293,6 +290,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     command: 'next',
     title: 'What to do next',
     description: `Start here when the person asks you to work on a site's SEO, to use SEO Skill, or what to do next. ${NEXT_TEXT} Do the step, then call it again. With context: saves the business context the first step asks for, replacing the old one, then returns the next step.`,
+    writes: 'destructive',
     input: z.object({
       site,
       context: z
@@ -341,6 +339,7 @@ export const SHARED_TOOLS: SharedTool[] = [
       .join(
         '\n',
       )}\nWith site, mark and issues: records what happened to those issue ids (started, fixed, ignored, or open to undo) and runs no checks.`,
+    writes: true,
     input: z.object({
       site: site
         .optional()

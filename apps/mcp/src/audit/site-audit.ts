@@ -789,14 +789,15 @@ export class SiteAudit extends DurableObject<Env> {
     if (rendered?.kind === 'busy') return rendered
     const facts = rendered?.facts ?? rawFacts
     const xRobots = response.headers.get('x-robots-tag') ?? undefined
+    const noindex = hasXRobotsDirective(xRobots, 'noindex')
 
     meter.transaction(() => {
       if (rendered) saveRendering(meter, run)
       meter.run(
         `UPDATE pages SET state = 'fetched', status = ?, location = ?, content_type = ?,
            x_robots = ?, title = ?, description = ?, h1 = ?, canonical = ?, robots = ?,
-           google_noindex = ?, words = ?, bytes = ?, ms = ?, links = ?, external = ?,
-           render = ?, render_error = ?, raw = ? WHERE url = ?`,
+           google_noindex = ?, jsonld_invalid = ?, words = ?, bytes = ?, ms = ?, links = ?,
+           external = ?, render = ?, render_error = ?, raw = ? WHERE url = ?`,
         response.status,
         target?.href ?? location,
         contentType,
@@ -806,10 +807,8 @@ export class SiteAudit extends DurableObject<Env> {
         facts?.h1 ?? null,
         facts?.canonical ?? null,
         facts?.robots ?? null,
-        Number(
-          Boolean(facts?.google_noindex) ||
-            hasXRobotsDirective(xRobots, 'noindex'),
-        ),
+        Number(facts?.google_noindex || noindex),
+        facts?.jsonld_invalid ?? null,
         facts?.words ?? null,
         facts?.bytes ?? null,
         ms,

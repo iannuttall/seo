@@ -196,6 +196,8 @@ CREATE TABLE IF NOT EXISTS pages (
   -- 1 when the robots or googlebot meta tag or an X-Robots-Tag for Google
   -- says noindex; a header scoped to another crawler does not count.
   google_noindex INTEGER,
+  -- application/ld+json blocks whose JSON does not parse.
+  jsonld_invalid INTEGER,
   words INTEGER,
   bytes INTEGER,
   ms INTEGER,
@@ -259,6 +261,7 @@ export const PAGES_ADDED: [string, string][] = [
   ['render_error', 'TEXT'],
   ['raw', 'TEXT'],
   ['google_noindex', 'INTEGER'],
+  ['jsonld_invalid', 'INTEGER'],
 ]
 
 // Creates the tables and adds columns an older object lacks. Run when the

@@ -117,13 +117,17 @@ Google ranks pages differently on phones. Add `--device mobile` to read the mobi
 seo research serp --keywords "feature flags" --device mobile
 ```
 
-Add `--outlines` to see how the top pages are built. For each keyword it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median. It reads the pages straight from the sites, so it costs nothing beyond the search itself. It does take a minute or two longer, because DataForSEO has to follow Google's redirect links to find each page. The outline and word count start at the page's H1 and skip navigation, headers, footers, sidebars and forms, which makes the count an estimate. A page that blocks automated readers or builds its text in the browser shows up as unread or with few headings, so a low count there tells you nothing about the page. A result that came back as a Google redirect link has no page to read, so it's listed as unread.
+`outlines` shows how the top pages are built. For each keyword, up to 5, it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median.
+
+On DataForSEO each keyword is one Google search on DataForSEO's queue, about $0.0012 a keyword. The queue follows Google's redirect links to the real pages, which usually takes one to two minutes. In a terminal the command waits for it. Through MCP, a call returns the keywords that are ready and names the ones still waiting, and your agent calls again with the same keywords to read the rest at no cost. With `--provider ahrefs` the pages are read at once, from Ahrefs' last record of each results page.
+
+The outline and word count start at the page's H1 and skip navigation, headers, footers, sidebars and forms, which makes the count an estimate. A page that blocks automated readers or builds its text in the browser shows up as unread or with few headings, so a low count there tells you nothing about the page.
 
 ```sh
-seo research serp --keywords "invoice app for freelancers" --outlines
+seo research outlines --keywords "invoice app for freelancers"
 ```
 
-Together with `keyword_metrics` and `serp_overlap`, that's a content brief: which searches the page should target, what the searcher wants, the People Also Ask questions, the sources the AI Overview cites and the sections the top pages share. Use the word counts as a guide, not a target: length on its own isn't why a page ranks.
+Together with `serp`, `keyword_metrics` and `serp_overlap`, that's a content brief: which searches the page should target, what the searcher wants, the People Also Ask questions, the sources the AI Overview cites and the sections the top pages share. Use the word counts as a guide, not a target: length on its own isn't why a page ranks.
 
 `serp_overlap` helps you decide whether a set of searches needs one page or several. It reads the top 10 for each keyword and counts the pages and sites each pair shares. Lots of shared pages usually means Google treats the searches as one topic.
 

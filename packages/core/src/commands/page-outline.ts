@@ -1,5 +1,4 @@
 import { Parser } from 'htmlparser2'
-import { z } from 'zod'
 import { SEO_CRAWLER_USER_AGENT } from '../fetch/crawler-identity.js'
 import { boundedText } from './page-facts.js'
 import { inParallel, LIVE_PARALLEL } from './parallel.js'
@@ -8,7 +7,7 @@ import { inParallel, LIVE_PARALLEL } from './parallel.js'
 // count of the words people read on it. One request per URL, redirects
 // followed, at most OUTLINE_BYTES of HTML read, nothing stored. Pure
 // JavaScript with htmlparser2, so it runs in Node and in Workers: serp's
-// outlines option and the site's tools read pages the same way.
+// outlines action and the site's tools read pages the same way.
 
 // Top-ranking pages read per keyword, and pages read in one call.
 export const OUTLINE_TOP = 5
@@ -16,15 +15,6 @@ export const OUTLINE_PAGES = 25
 export const OUTLINE_BYTES = 1_000_000
 export const OUTLINE_HEADINGS = 60
 
-// seo_research's input for serp outlines.
-export const OUTLINE_INPUTS = {
-  outlines: z
-    .boolean()
-    .default(false)
-    .describe(
-      `serp only: also read the top ${OUTLINE_TOP} organic pages of each keyword live and return their H1 to H3 headings and word count. It costs no more, but DataForSEO then follows Google's redirect links to find each page, which takes a minute or two longer.`,
-    ),
-}
 const TIMEOUT_MS = 8000
 const HEADING_CHARS = 200
 
@@ -195,7 +185,7 @@ export function readOutlines(urls: string[]): Promise<PageOutline[]> {
   return inParallel(urls.slice(0, OUTLINE_PAGES), LIVE_PARALLEL, readOutline)
 }
 
-// One ranking page's outline, for serp's outlines option.
+// One ranking page's outline, for the outlines action.
 export type SerpOutline = {
   keyword: string
   position: number
@@ -218,7 +208,8 @@ export async function serpOutlines(
         .filter(
           (row) =>
             row.keyword === keyword &&
-            row.type === 'organic' &&
+            // Ahrefs joins kinds, such as "organic,sitelinks".
+            String(row.type).split(',').includes('organic') &&
             typeof row.position === 'number' &&
             row.position <= OUTLINE_TOP,
         )

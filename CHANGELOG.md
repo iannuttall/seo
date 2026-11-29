@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.31.0
+
+### Changed
+
+- Page outlines are their own research action, `seo research outlines`
+  (`action: "outlines"` on `seo_research`), instead of `serp --outlines`.
+  On DataForSEO each keyword, up to 5, is one Google search on its queue,
+  about $0.0012 a keyword instead of $0.002, which follows Google's
+  redirect links to the real pages. Through MCP a call returns in about 20
+  seconds with the keywords that are ready and names the ones still
+  waiting; calling again with the same keywords reads the rest at no cost.
+  In a terminal the command waits. With `--provider ahrefs` the pages are
+  read at once.
+- `serp` no longer takes `outlines` and no longer waits on Google's
+  redirect links, so it answers in seconds again.
+- The content brief step in `seo next` and its competitor gaps use the
+  outlines action.
+
+### Removed
+
+- `serp --outlines` (`outlines: true` on `seo_research`), released in
+  0.29.0. Use `seo research outlines`.
+
 ## 0.30.0
 
 ### Added

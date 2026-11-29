@@ -6,6 +6,7 @@ import {
   fitResearch,
   INCLUDED_HEADER,
   OVERLAP_KEYWORDS,
+  outlineRunKept,
   READBACK_HEADER,
   researchCeilingUsd,
   saveClusterAlias,
@@ -120,7 +121,7 @@ export async function runResearch(
     return { result: await run(headers, input), included: false }
   }
   // The tool checks the input itself; this only reads the keywords right.
-  const raw = input as CeilingInput & { country?: unknown }
+  const raw = input as CeilingInput & { country?: unknown; device?: unknown }
   const asked: CeilingInput = {
     ...raw,
     keywords: Array.isArray(raw.keywords)
@@ -150,6 +151,20 @@ export async function runResearch(
   if (covered) {
     const readBack = { ...asked, keywords: asked.keywords.slice(0, covered) }
     return { result: await run(keys, readBack), included: true }
+  }
+  // So do outlines an earlier call queued.
+  if (
+    asked.action === 'outlines' &&
+    (await outlineRunKept(
+      store,
+      env.DATAFORSEO_LOGIN,
+      context.userId,
+      country,
+      raw.device === 'mobile' ? 'mobile' : 'desktop',
+      asked.keywords,
+    ))
+  ) {
+    return { result: await run(keys, asked), included: true }
   }
   const limit = async (message?: string) => {
     const usage = await usageOf(env, context.userId, false)

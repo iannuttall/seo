@@ -1,12 +1,13 @@
 import { AI_ANSWER_QUESTIONS, AI_ANSWER_SAMPLES } from './ai-answers.js'
 import { INDEX_CHECK_PHRASES } from './index-check.js'
+import type { ResearchAction } from './research.js'
 import { CLUSTER_KEYWORDS } from './research-clusters.js'
 import { MENTION_TERMS } from './research-mentions.js'
+import { OUTLINE_KEYWORDS } from './research-outlines.js'
 import {
   GAP_COMPETITORS,
   IDEA_SEEDS,
   OVERLAP_KEYWORDS,
-  type ResearchAction,
   SERP_DEPTH,
 } from './research-providers.js'
 import { PAGE_SIZE } from './rows.js'
@@ -120,6 +121,10 @@ export function researchCeilingUsd(input: CeilingInput): number {
         return Math.min(n, CLUSTER_KEYWORDS) * 2 * P.serpStandardPage
       }
       return n * serpKeyword(OVERLAP_DEPTH)
+    case 'outlines':
+      // On the standard queue: one page each plus the Web-tab check's page.
+      // Ahrefs costs nothing here.
+      return Math.min(n, OUTLINE_KEYWORDS) * 2 * P.serpStandardPage
     case 'index_check':
       // site: plus each phrase, on desktop and mobile.
       return (1 + INDEX_CHECK_PHRASES) * 2 * serpKeyword(10)
@@ -159,6 +164,7 @@ const LIST_ACTIONS: Partial<Record<ResearchAction, number>> = {
   serp: 1,
   serp_overlap: 2,
   ai_answers: 1,
+  outlines: 1,
 }
 
 // The input with only as many keywords, first first, as budgetUsd pays for

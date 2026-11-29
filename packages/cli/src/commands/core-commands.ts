@@ -565,7 +565,7 @@ export const researchCommand = defineCommand({
     competitors: {
       type: 'string',
       description:
-        'link_gap: 2 to 5 comma-separated competitor domains. Default: the business context. ai_answers: up to 3.',
+        'link_gap: 2 to 5 comma-separated competitor domains. Default: the business context. ai_answers: up to 3. business_profile: up to 3 businesses, each cid:<id> or a name.',
     },
     pages: { type: 'boolean', default: false, description: PAGES_HELP },
     country: {

@@ -1,6 +1,7 @@
 import { AI_ANSWER_QUESTIONS, AI_ANSWER_SAMPLES } from './ai-answers.js'
 import { INDEX_CHECK_PHRASES } from './index-check.js'
 import type { ResearchAction } from './research.js'
+import { PROFILE_COMPETITORS } from './research-business-profile.js'
 import { CLUSTER_KEYWORDS } from './research-clusters.js'
 import { MENTION_TERMS } from './research-mentions.js'
 import { OUTLINE_KEYWORDS } from './research-outlines.js'
@@ -39,6 +40,8 @@ export const DATAFORSEO_PRICES = {
   serpStandardPage: 0.0006,
   // Google Maps on the standard queue, per search of up to 100 businesses.
   mapsStandardSearch: 0.0006,
+  // A Google Business Profile, live.
+  businessProfile: 0.0054,
   // One AI answer question on high priority across the four engines:
   // ChatGPT and Gemini scrapers and AI Mode at $0.0024, and the organic
   // results page for its AI Overview plus the Web-tab check at $0.0012 each.
@@ -133,6 +136,11 @@ export function researchCeilingUsd(input: CeilingInput): number {
       // On the standard queue: one page each plus the Web-tab check's page.
       // Ahrefs costs nothing here.
       return Math.min(n, OUTLINE_KEYWORDS) * 2 * P.serpStandardPage
+    case 'business_profile':
+      return (
+        (1 + Math.min(input.competitors?.length ?? 0, PROFILE_COMPETITORS)) *
+        P.businessProfile
+      )
     case 'maps_grid':
       return (input.grid === 5 ? 25 : 9) * P.mapsStandardSearch
     case 'index_check':

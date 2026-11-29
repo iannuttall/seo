@@ -1,0 +1,292 @@
+---
+import {
+  BookOpen01Icon,
+  GridIcon,
+  MapsLocation01Icon,
+  SearchList01Icon,
+  Store01Icon,
+} from '@hugeicons/core-free-icons'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// The example is a real run on the hosted MCP for a central Austin
+// plumber: business_profile against the three businesses that ranked most
+// on its Google Maps grid, and keyword_metrics for Austin. The page names
+// no other local SEO tool.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Features', href: '/features' },
+  { label: 'Local SEO tools' },
+]
+
+const jobs = [
+  {
+    title: 'Compare your Google Business Profile',
+    icon: Store01Icon,
+    text: 'Your profile beside up to 3 competitors: claimed or not, categories, rating, reviews, photos, hours, website and description, with what yours lacks in the order to fix it.',
+  },
+  {
+    title: 'Track your Google Maps rankings',
+    icon: GridIcon,
+    text: 'Where you rank on Maps from every point of a grid around the business, and who ranks most across the area.',
+    href: '/features/local-rank-tracker',
+    link: 'Local rank tracker',
+  },
+  {
+    title: 'Find what each town searches for',
+    icon: SearchList01Icon,
+    text: 'Monthly searches in one city from Google Ads, and the live results from that city with the local pack of businesses above them.',
+  },
+  {
+    title: 'A page for every area you serve',
+    icon: MapsLocation01Icon,
+    text: 'Your agent checks each town or district you serve has a page on your site with the same name, address and phone, and adds the missing ones to the plan.',
+  },
+]
+
+// DataForSEO keyword_metrics for Austin,Texas,United States: Google Ads
+// average monthly searches and cost per click in US dollars.
+const austin = [
+  { keyword: 'plumber near me', volume: 3600, cpc: 65.26 },
+  { keyword: 'plumber austin', volume: 2400, cpc: 67.1 },
+  { keyword: 'emergency plumber', volume: 480, cpc: 103.23 },
+  { keyword: 'drain cleaning', volume: 480, cpc: 21.51 },
+  { keyword: 'water heater repair', volume: 480, cpc: null },
+  { keyword: 'leak detection', volume: 390, cpc: 58.36 },
+  { keyword: 'plumber round rock', volume: 210, cpc: 82.52 },
+]
+
+const fixes = [
+  { title: 'Claim the profile', text: 'Nobody can edit an unclaimed profile, so the rest of this list waits until the owner claims it.' },
+  { title: 'Set the primary category', text: 'When two or more competitors share a primary category and yours is different, that comes next.' },
+  { title: 'Add the categories competitors use', text: 'Only the ones that describe a service you really offer.' },
+  { title: 'Catch up on reviews and photos', text: 'Your agent compares them with the median of the competitors you name.' },
+  { title: 'Fill in hours, website and description', text: 'Missing ones are easy to fix and leave searchers guessing.' },
+]
+
+const prompts = [
+  { title: 'Compare the profile', text: 'Compare Example Plumbing’s Google Business Profile in Austin with the three businesses that rank most on Google Maps for "emergency plumber"' },
+  { title: 'Map the rankings', text: 'Show where it ranks on Google Maps for "emergency plumber" across a 5 by 5 grid' },
+  { title: 'Size the local searches', text: 'Get Austin search volumes for our 20 main services, and the local pack for the top 3' },
+  { title: 'Check the area pages', text: 'List the areas we serve that have no page on example.com yet' },
+]
+
+const costs = [
+  { title: 'A profile comparison', text: 'About $0.0054 a profile on your own DataForSEO key, so about $0.03 of your plan’s usage for yours and 3 competitors. The same lookup within a day is free.' },
+  { title: 'A Google Maps grid', text: 'About $0.007 for 3 by 3 or $0.02 for 5 by 5 on usage. Reading it again, or for another business, is free.' },
+  { title: 'City search volumes', text: 'About $0.09 on your own key, or $0.12 of usage, for up to 700 searches in one city.' },
+  { title: 'Results from a city', text: 'The same as any search, a few cents for five. The local pack comes with it at no extra cost.' },
+]
+
+const related = [
+  { title: 'Local rank tracker', text: 'A real Google Maps grid, how to read it and how to pick its size.', href: '/features/local-rank-tracker', icon: GridIcon, link: 'Local rank tracker' },
+  { title: 'Local search docs', text: 'Searching from a city, the Maps grid and profile comparisons, with every setting.', href: '/docs/research#search-from-a-city', icon: BookOpen01Icon, link: 'Read the docs' },
+  { title: 'Local business in seo next', text: 'The four lines that turn on the local section of your agent’s SEO plan.', href: '/docs/next#look-after-a-local-business', icon: Store01Icon, link: 'Read the docs' },
+  { title: 'SERP checker', text: 'The live Google results for one search, free in your browser.', href: '/tools/serp-checker', icon: SearchList01Icon, link: 'Check the results' },
+]
+
+const faq = [
+  {
+    question: 'What are local SEO tools?',
+    answer:
+      'Tools that help a business show up when people nearby search for what it sells: in Google Maps, in the local pack of businesses on a normal results page, and in the normal results for searches with a town in them. SEO Skill gives your AI agent the data for each of those and the order to work through it.',
+  },
+  {
+    question: 'What decides where a business ranks in local results?',
+    answer:
+      'Google names three things: how relevant the business is to the search, how far it is from the searcher, and how well known it is. You can’t move the business, so the work is relevance and reputation: the right categories, a complete profile, reviews, and pages on your site for what you do and where.',
+    links: [{ text: 'Google names three things', href: 'https://support.google.com/business/answer/7091' }],
+  },
+  {
+    question: 'Can SEO Skill edit my Google Business Profile?',
+    answer:
+      'No. Only the owner edits it, at business.google.com. Your agent writes up each change for you to make there, in the order to make them.',
+  },
+  {
+    question: 'Does it manage reviews, posts or citations?',
+    answer:
+      'No. It counts reviews and photos against your competitors, but it doesn’t reply to reviews, check posts or submit you to directories. It covers the research and the pages on your own site.',
+  },
+  {
+    question: 'Does it work for a business with several locations?',
+    answer:
+      'Yes, one location at a time. Ask your agent to compare each profile and run a grid around each address. The local section of the plan follows one main location per site.',
+  },
+  {
+    question: 'Which countries does it work in?',
+    answer:
+      'Every country Google Ads covers. Give the city as Google writes it, such as Leeds,West Yorkshire,England,United Kingdom. The name is checked against Google’s list of places before anything is charged, and a name with more than one match lists them.',
+  },
+  {
+    question: 'How much does it cost?',
+    answer:
+      'What the searches cost. A profile comparison with 3 competitors, a 5 by 5 Maps grid and city volumes for 700 searches come to about $0.17 of your plan’s usage. Plans start at $10 a month, and a new account gets $1 of usage free.',
+    links: [{ text: 'Plans start at $10 a month', href: '/docs/usage' }],
+  },
+]
+---
+
+<BaseLayout
+  title="Local SEO tools for Google Maps, run by your AI agent"
+  description="Compare your Google Business Profile with competitors, track Google Maps rankings across your area, and size local searches by city, all from your agent."
+  canonicalPath="/features/local-seo"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Local SEO tools"
+      lead="Your agent compares your Google Business Profile with the businesses that beat you, maps where you rank on Google Maps, finds what each town searches for and checks every area you serve has a page."
+      setupId="local-seo-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="jobs-heading">
+        <SectionHeading
+          id="jobs-heading"
+          title="Four local SEO jobs your agent does"
+          text="Each one answers a different question: what your profile lacks, where you rank, what people nearby search for, and which areas have no page."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {jobs.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="example-heading">
+        <SectionHeading
+          id="example-heading"
+          title="What it found for an Austin plumber"
+          text="A central Austin plumber with a 4.9 rating from 193 reviews, compared with the three businesses that ranked most on its Google Maps grid."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            The profile was already in good shape. It was claimed, with
+            hours, a website, a description and 129 photos, more than two of
+            the three competitors. The only gap was categories. The national
+            chain on the list uses nine, from drainage service to water
+            testing, and the plumber uses two. The advice is to add the ones
+            that describe real services, not all nine.
+          </p>
+          <p>
+            Its Maps grid told the rest of the story. It ranked first near its
+            address and dropped out of the top 20 about 4 km east, and the
+            business in the top 3 most often had 69 reviews. A complete
+            profile doesn’t make up for distance, so the next job is relevance
+            on the site: pages for the services and areas it covers.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={austin}
+            columns={[
+              { key: 'keyword', label: 'Search' },
+              { key: 'volume', label: 'Austin', format: 'number' },
+              { key: 'cpc', label: 'Cost per click', format: 'currency' },
+            ]}
+            market="Austin"
+            title="What Austin searches for, by monthly searches"
+            caption="DataForSEO, Google Ads average monthly searches in Austin, Texas, and cost per click in US dollars. n/a means Google Ads had no cost per click for it."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Advertisers pay $103 a click for “emergency plumber” in Austin,
+            which says what one of those calls is worth. And 210 searches a
+            month for “plumber round rock” is enough to build a page for, if the
+            business drives there. That’s the kind of thing I’d want my agent
+            to bring me: a page to build with a number next to it.
+          </p>
+        </div>
+      </section>
+
+      <SplitList
+        id="fix-heading"
+        title="Fix your Google Business Profile in this order"
+        text="Your agent lists what your profile lacks next to your competitors, first things first. Google doesn’t publish how much each field counts, so the order is a rule of thumb."
+        items={fixes}
+      />
+
+      <section class="site-frame" aria-labelledby="plan-heading">
+        <SectionHeading
+          id="plan-heading"
+          title="Make local SEO part of your agent’s plan"
+          text="Add four lines to your site’s business context and seo next adds a local section beside whatever step is due."
+        />
+        <div class="max-w-3xl">
+          <CodeBlock
+            label="In the business context"
+            value={'## Local business\nProfile: cid:2946633002421908862\nCentre: 30.2961,-97.7300\nAreas: Austin, Round Rock, Pflugerville\nSearch: emergency plumber'}
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            With it, your agent maps your Google Maps rankings for the main
+            search, compares your profile with the businesses that rank most,
+            writes up the profile fixes for you, and adds a page for each area
+            that has none to the pages to build. Four to six weeks later it
+            runs the same grid again to see what moved.
+          </p>
+        </div>
+      </section>
+
+      <div>
+        <SplitList
+          id="prompts-heading"
+          title="What to ask your agent"
+          text="Ask in plain words. Your agent finds the business, picks the action and tells you the cost first."
+          items={prompts}
+        />
+        <div class="site-frame mt-8">
+          <CodeBlock
+            label="Or run it in a terminal"
+            value={'seo research business_profile \\\n  --target "Example Plumbing" \\\n  --location "Austin,Texas,United States"\n\nseo research keyword_metrics \\\n  --keywords "emergency plumber,drain cleaning" \\\n  --location "Austin,Texas,United States"'}
+          />
+        </div>
+      </div>
+
+      <SplitList
+        id="cost-heading"
+        title="How much local SEO with SEO Skill costs"
+        text="Each check costs what its Google searches cost, from under a cent to about 12 cents. Plans start at $10 a month, or use your own DataForSEO key."
+        items={costs}
+      />
+
+      <section class="site-frame" aria-labelledby="related-heading">
+        <SectionHeading id="related-heading" title="More on local search" text="The rank tracker, the full settings and the plan step." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {related.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Local SEO questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="local-seo-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Start with your Google Business Profile"
+          text="Add SEO Skill to your agent and sign in with Google. Then ask it to compare your profile with the businesses that rank above you."
+        />
+        <SetupPrompts id="local-seo-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

@@ -75,6 +75,16 @@ export function spamHint(query: string): string | null {
   return null
 }
 
+// Where seo_data reads raw rows from.
+export const DATA_SOURCES = [
+  'search_console',
+  'google_analytics',
+  'google_analytics_site_search',
+  'bing',
+  'clicky',
+  'simple_analytics',
+] as const
+
 export const DIMENSIONS = [
   'query',
   'page',

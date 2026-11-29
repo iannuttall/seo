@@ -154,8 +154,8 @@ const ai = [
     text: 'Your agent also sees which sites each answer cites instead.',
   },
   {
-    title: 'About 7 cents a run',
-    text: 'A run of 10 questions costs about 7 cents.',
+    title: 'About 10 cents a run',
+    text: 'A run of 10 questions costs about 10 cents on your own key, or about 13 cents of usage.',
   },
   {
     title: 'AI visibility checker',
@@ -213,8 +213,8 @@ const faq = [
   {
     question: 'Can I do keyword research for AI search?',
     answer:
-      'Yes, with a DataForSEO key. Your agent asks ChatGPT search, Google AI Mode and AI Overviews up to 10 questions and sees whether each answer cites or mentions your site. A run of 10 questions costs about 7 cents.',
-    links: [{ text: 'ChatGPT search, Google AI Mode and AI Overviews', href: '/features/ai-visibility-checker' }],
+      'Yes, on your plan\'s usage or your own DataForSEO key. Your agent asks ChatGPT search, the Gemini app, Google AI Mode and AI Overviews up to 10 questions and sees whether each answer cites or mentions your site. A run of 10 questions costs about 10 cents.',
+    links: [{ text: 'ChatGPT search, the Gemini app, Google AI Mode and AI Overviews', href: '/features/ai-visibility-checker' }],
   },
   {
     question: 'Can I research keywords for another country?',
@@ -233,7 +233,7 @@ const faq = [
   <main data-agent-content>
     <LandingHero
       {title}
-      lead="Ask your agent for keyword ideas, search volume, who ranks and what a competitor ranks for. It answers from your Search Console and your own DataForSEO or Ahrefs account."
+      lead="Ask your agent for keyword ideas, search volume, who ranks and what a competitor ranks for. It answers from your Search Console, with research on your plan's usage or your own DataForSEO or Ahrefs key."
       setupId="keyword-research-setup"
       {setupSteps}
       author
@@ -326,7 +326,7 @@ const faq = [
       <SplitList
         id="ai-heading"
         title="Do AI answers cite my site?"
-        text="Your agent can check with a DataForSEO key. Keyword research for AI search starts from the questions people ask."
+        text="Your agent can check on your plan's usage or your own DataForSEO key. Keyword research for AI search starts from the questions people ask."
         items={ai}
       >
         <div class="mt-6">

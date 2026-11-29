@@ -48,7 +48,7 @@ const tools = [
   { title: 'Keyword cannibalization checker', text: 'Find two of your own pages competing for one query, from your Search Console export.', href: '/tools/keyword-cannibalization-checker', icon: Layers01Icon, link: 'Check cannibalization' },
   { title: 'SERP checker', text: 'See the full live results for one keyword.', href: '/tools/serp-checker', icon: SearchList01Icon, link: 'Check the results' },
   { title: 'Keyword clustering guide', text: 'How to cluster keywords by search intent, from the list to the page plan.', href: '/blog/keyword-clustering', icon: BookOpen01Icon, link: 'Read the guide' },
-  { title: 'seo research', text: 'Compare live results for any list of keywords with your own DataForSEO key.', href: '/docs/research', icon: Analytics01Icon, link: 'seo research docs' },
+  { title: 'seo research', text: 'Cluster up to 1,000 keywords into pages on your plan\'s usage or your own DataForSEO key.', href: '/docs/research#cluster-a-keyword-list-into-pages', icon: Analytics01Icon, link: 'seo research docs' },
 ]
 
 const faq = [
@@ -65,7 +65,12 @@ const faq = [
   {
     question: 'Is this keyword clustering tool free?',
     answer:
-      'Yes. You get 3 free checks a day of up to 50 keywords each, with no account or email. For bigger lists, your agent can run the same comparison with your own DataForSEO key.',
+      'Yes. You get 3 free checks a day of up to 50 keywords each, with no account or email. For bigger lists, your agent can cluster up to 1,000 keywords at a time on your plan\'s usage or your own DataForSEO key.',
+  },
+  {
+    question: 'How many keywords can I cluster at once?',
+    answer:
+      'Up to 50 on this page. Through your agent, up to 1,000 in one run, for about $1.20 on your own DataForSEO key or $1.60 of your plan\'s usage. The searches run on DataForSEO\'s queue and take a few minutes, and reading the clusters again costs nothing.',
   },
   {
     question: 'Why did a keyword land in no cluster?',
@@ -141,17 +146,19 @@ const faq = [
       <SplitList
         id="agent-heading"
         title="How do you cluster keywords with your agent?"
-        text="Ask it to compare the results for your keywords with seo research and your own DataForSEO key. It can then check which ones your pages already get impressions for in Search Console."
+        text="Give it up to 1,000 keywords and it clusters them into pages with seo research, on your plan's usage or your own DataForSEO key. About $1.20 for 1,000 keywords on your own key, or $1.60 of usage."
         items={[
-          { title: 'Compare the live results', text: 'seo research reads the results for each keyword with your own DataForSEO key.', href: '/docs/research' },
-          { title: 'Match them to your pages', text: 'Search Console shows which keywords your pages already get impressions for.' },
+          { title: 'Up to 1,000 keywords in one run', text: 'Each keyword is one Google search of the top 10. A keyword joins a cluster when 3 of its pages also rank for the cluster\'s first keyword, so pass the list by search volume, highest first.', href: '/docs/research#cluster-a-keyword-list-into-pages' },
+          { title: 'Each cluster labelled for you', text: 'Jev, a model from TypeSafe, labels what each cluster\'s searcher wants and the kind of page that ranks, a guide, a tool or a comparison, with how sure it was. Treat them as labels to review, not data.' },
+          { title: 'Judged against your business', text: 'Name your site and Jev also says whether a page for each cluster would bring people who could buy from you.' },
+          { title: 'Matched to your pages', text: 'Search Console shows which keywords your pages already get impressions for, so a cluster becomes a page to improve or a page to build.' },
         ]}
       >
         <div class="mt-6">
           <CodeBlock
             label="Ask your agent"
             prompt
-            value="Compare the Google results for coffee grinder, best coffee grinder, burr coffee grinder and how to grind coffee beans. Which belong on one page on example.com?"
+            value="Cluster these 400 coffee keywords by the pages Google ranks for each, and tell me which clusters fit example.com and what page you'd build for each."
             wrap
           />
         </div>
@@ -183,7 +190,7 @@ const faq = [
         <SectionHeading
           id="start-heading"
           title="Cluster bigger keyword lists with your agent"
-          text="Add SEO Skill to your agent, add your DataForSEO key and sign in with Google, then ask which keywords belong on one page."
+          text="Add SEO Skill to your agent and sign in with Google, then ask which keywords belong on one page."
         />
         <SetupPrompts id="keyword-clustering-setup" />
       </section>

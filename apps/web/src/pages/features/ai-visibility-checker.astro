@@ -25,7 +25,7 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 const setupSteps = [researchKeyStep('dataforseo')]
 
 const setup = [
-  { title: 'Save a DataForSEO key', text: 'Save it under Keys on your account page, never in the chat.', href: '/docs/keys' },
+  { title: 'Pick a plan or save a key', text: 'Research runs on your plan\'s usage, or on a DataForSEO key you save under Keys on your account page, never in the chat.', href: '/docs/usage' },
   { title: 'DataForSEO bills you directly', text: 'You pay DataForSEO for each check, and SEO Skill adds nothing on top.' },
   { title: 'An Ahrefs key does not run it', text: 'The AI answer check needs DataForSEO.' },
 ]
@@ -159,7 +159,7 @@ const faq = [
       <SplitList
         id="setup-heading"
         title="How do I set up the AI visibility checker?"
-        text="With one prompt. The setup box at the top of this page sets up SEO Skill and asks you to save a DataForSEO key, then you ask your agent like the prompts below."
+        text="With one prompt. The setup box at the top of this page sets up SEO Skill and signs you in, then you ask your agent like the prompts below."
         items={setup}
       />
 
@@ -327,7 +327,7 @@ const faq = [
         <SectionHeading
           id="start-heading"
           title="Check your AI visibility"
-          text="Add SEO Skill to your agent, save a DataForSEO key on your account page, and ask whether AI answers cite your site."
+          text="Add SEO Skill to your agent and ask whether AI answers cite your site."
         />
         <SetupPrompts id="ai-visibility-checker-setup-end" extraSteps={setupSteps} />
       </section>

@@ -386,7 +386,10 @@ saved, the server reads the account's site list again (a linked CLI asks for
 this with `/account/cli/credentials?clicky=refresh`). The login never leaves
 the server. Simple Analytics is one key, `x-simpleanalytics-key`, which
 reads every website its Simple Analytics user can see; the website is the
-site's hostname, bare or with `www.`. Saving it checks only its shape:
+site's hostname, bare or with `www.`. A site in another Simple Analytics
+login can have its own key, `x-simpleanalytics-site-<bare hostname>`, which
+that site uses instead of the account key; the two are never tried one
+after the other. Saving it checks only its shape:
 public websites answer any key and repeated failures lock a key out, so the
 first read checks it. Other analytics tools run on your own machine with
 the `seo` CLI and a provider package.
@@ -459,7 +462,8 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
 - your Clicky sites, if you save them: site ID, sitekey and domain,
 - your Clicky account login, if you save it: username and password, used
   only to read your Clicky site list,
-- your Simple Analytics API key, if you save it,
+- your Simple Analytics API keys, if you save them: the account's and any
+  saved for one site, with that site's hostname,
 - your Index My Site connection, if you connect it: its OAuth refresh and
   access tokens (`indexmysite`), refreshed here and rotated on each refresh.
   A linked machine gets only a short-lived access token. Disconnect revokes

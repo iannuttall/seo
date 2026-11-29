@@ -21,9 +21,34 @@ import { CommandError, type CommandResult, type DateRange } from './types.js'
 // pageviews. Nothing here turns them into sessions, users or clicks.
 
 export const SIMPLE_ANALYTICS_KEY = 'x-simpleanalytics-key'
+// A key saved for one site, for a client whose Simple Analytics login is
+// not the account's: this prefix plus the site's bare hostname.
+export const SIMPLE_ANALYTICS_SITE_PREFIX = 'x-simpleanalytics-site-'
 
-export const simpleAnalyticsKey = (keys: Headers) =>
-  keys.get(SIMPLE_ANALYTICS_KEY)?.trim() || null
+// The key for a site: its own key when one is saved, else the account key.
+// One key per site, never one after another: failed checks lock a key out.
+export const simpleAnalyticsKey = (keys: Headers, site?: string) =>
+  (site
+    ? keys.get(`${SIMPLE_ANALYTICS_SITE_PREFIX}${simpleAnalyticsHost(site)}`)
+    : null
+  )?.trim() ||
+  keys.get(SIMPLE_ANALYTICS_KEY)?.trim() ||
+  null
+
+// The bare hostnames that have their own key, sorted.
+export function simpleAnalyticsSites(keys: Headers): string[] {
+  const hosts: string[] = []
+  for (const [name, value] of keys) {
+    if (name.startsWith(SIMPLE_ANALYTICS_SITE_PREFIX) && value.trim()) {
+      hosts.push(name.slice(SIMPLE_ANALYTICS_SITE_PREFIX.length))
+    }
+  }
+  return hosts.sort()
+}
+
+// The bare hostname a site's key is saved under, such as example.com for
+// https://www.example.com/blog/ or sc-domain:example.com.
+export const simpleAnalyticsHost = (site: string) => hostsOf(site)[0] ?? ''
 
 // AI tools counted per period, most visitors first. A tool seen in both
 // referrers and utm_source tags costs one more request per pair of them.
@@ -281,7 +306,7 @@ export async function simpleAnalyticsBeside(
   before: DateRange,
   pages?: string,
 ): Promise<{ text: string; data: unknown } | null> {
-  const key = keys ? simpleAnalyticsKey(keys) : null
+  const key = keys ? simpleAnalyticsKey(keys, site) : null
   if (!key) return null
   const filters = pageFilter(pages)
   try {
@@ -417,7 +442,7 @@ export async function runSimpleAnalyticsRows(
   keys: Headers,
   options: { connect: string; call: (offset: number) => string },
 ): Promise<CommandResult> {
-  const key = simpleAnalyticsKey(keys)
+  const key = simpleAnalyticsKey(keys, input.site)
   if (!key) {
     throw new CommandError(
       'NO_KEY',
@@ -458,7 +483,7 @@ export async function runSimpleAnalyticsRows(
   if (!period) {
     throw new CommandError(
       'NO_ACCESS',
-      `Simple Analytics has no website ${hostsOf(input.site).join(' or ')} for this API key.`,
+      `Simple Analytics has no website ${hostsOf(input.site).join(' or ')} for this API key. If the site is in another Simple Analytics login, save that login's key for this site: ${options.connect}`,
     )
   }
   const offset = input.offset ?? 0

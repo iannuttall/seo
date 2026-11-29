@@ -5,6 +5,7 @@ import {
   listSearchConsoleSites,
 } from '../google/api.js'
 import { table } from './present.js'
+import { simpleAnalyticsSites } from './simple-analytics.js'
 import type { CommandResult } from './types.js'
 import { type Usage, usageLine } from './usage.js'
 
@@ -45,7 +46,7 @@ export async function runSites(input: {
   keys: Headers
   // Saved Clicky sites, as "site id (domain)".
   clicky?: string[]
-  // Whether a Simple Analytics API key is saved.
+  // Whether a Simple Analytics API key is saved for the account.
   simpleAnalytics?: boolean
   signIn: string
   // null when Bing is not connected; left out on a surface without Bing.
@@ -57,6 +58,8 @@ export async function runSites(input: {
   usage?: Usage | null
 }): Promise<CommandResult> {
   const named = input.accounts.length > 1
+  // The sites with their own Simple Analytics key.
+  const simpleAnalytics = simpleAnalyticsSites(input.keys)
   const [google, bing] = await Promise.all([
     Promise.all(
       input.accounts.map(async (account) => {
@@ -150,8 +153,15 @@ export async function runSites(input: {
     input.clicky?.length
       ? `Clicky sites (seo_data with source "clicky"): ${input.clicky.join(', ')}.`
       : null,
-    input.simpleAnalytics
-      ? 'Simple Analytics: API key saved; seo_data with source "simple_analytics" and the site\'s domain.'
+    input.simpleAnalytics || simpleAnalytics.length
+      ? `Simple Analytics (seo_data with source "simple_analytics" and the site's domain): ${[
+          input.simpleAnalytics ? 'account key saved' : null,
+          simpleAnalytics.length
+            ? `sites with their own key: ${simpleAnalytics.join(', ')}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join('; ')}.`
       : null,
     `Add a Google account${input.bing === undefined ? '' : ', Bing'} or a key: ${input.connect}`,
     'Next: seo_report with a site.',
@@ -165,6 +175,7 @@ export async function runSites(input: {
       research,
       clicky: input.clicky ?? [],
       simpleAnalytics: Boolean(input.simpleAnalytics),
+      simpleAnalyticsSites: simpleAnalytics,
       ...(input.usage === undefined ? {} : { usage: input.usage }),
     },
   }

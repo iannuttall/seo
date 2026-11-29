@@ -7,7 +7,7 @@ import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
-import { AiChat02Icon, QuillWrite01Icon } from '@hugeicons/core-free-icons'
+import { AiChat02Icon, GithubIcon, QuillWrite01Icon } from '@hugeicons/core-free-icons'
 import { competitors, groups } from '@/content/alternatives'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
@@ -115,6 +115,19 @@ const faqs = [
           <HomeCard title="BlogSEO" text="An AI article a day and a backlink exchange, from $59 a month for 15 articles." icon={QuillWrite01Icon} href="/alternatives/blogseo" link="BlogSEO alternatives" />
           <HomeCard title="SEObot" text="Autopilot blog articles from $49 a month for 9, published to your CMS every week." icon={QuillWrite01Icon} href="/alternatives/seobot" link="SEObot alternatives" />
           <HomeCard title="Outrank" text="An AI article a day on autopilot, from $99 a month for 30 articles." icon={QuillWrite01Icon} href="/alternatives/outrank" link="Outrank alternatives" />
+          <HomeCard title="Distribb" text="Up to 30 AI articles a month, a backlink exchange and Google review replies, from $97 a month." icon={QuillWrite01Icon} href="/alternatives/distribb" link="Distribb alternatives" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="group-open-source-apps">
+        <SectionHeading
+          id="group-open-source-apps"
+          title="Open source SEO apps"
+          text="SEO tools whose code you can run yourself with your own DataForSEO key, compared on what each runs and what it costs hosted."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="OpenSEO" text="An open source research suite with rank tracking and an MCP server, hosted from $10 a month." icon={GithubIcon} href="/alternatives/openseo" link="OpenSEO alternatives" />
+          <HomeCard title="SEO Skill" text="All of it is open source under Apache 2.0, the hosted MCP server included. Run the CLI and local MCP server yourself with your own key." icon={GithubIcon} href="/docs/cli" link="Read the CLI docs" />
         </div>
       </section>
 

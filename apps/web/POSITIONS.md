@@ -115,7 +115,7 @@ because the pattern of what they published was the problem.
   them. Google says core updates don't target specific sites, and its notice
   for the December 2026 update is about relevance and personalisation, so
   never say an update targets AI content.
-- Pages: alternatives/outrank, alternatives/seobot.
+- Pages: alternatives/outrank, alternatives/seobot, alternatives/distribb.
 
 ## llms.txt and schema don't win AI citations
 
@@ -153,6 +153,23 @@ his view, not a finding. Never present the fall in visits per person
   unlinked-brand-mentions, bing-long-tail, ai-mode-follow-up-questions,
   webmcp.
 
+## The agent is the SEO interface, not a dashboard
+
+Ian doesn't think an SEO app that a person looks at is needed any more. You
+need the data and an agent you can ask what's going on: it crunches the
+numbers, puts them in context for the site, and decides whether a chart, a
+table or a few lines answer best. The person stays the brains, deciding
+what matters and what ships, and the agent does the work through an MCP
+server, a CLI or another agent connection. That's why SEO Skill has no
+dashboard. SEO Skill is open source as a whole, the hosted MCP server and
+its paid features included, not only the CLI and local MCP server.
+
+- It's Ian's view of where SEO and AEO work is going, so state it in his
+  first person on pages with his author badge, not as a finding.
+- Still say fairly what a dashboard tool does well; don't call dashboards
+  wrong.
+- Pages: alternatives/openseo.
+
 ## Google's terms for Google's data
 
 Use Google's own wording for its data, such as "anonymized queries" for the
@@ -179,4 +196,5 @@ network form a pattern that leads to every buyer and seller; at best they're
 ignored, at worst the site drops out of Google.
 
 - Never present an exchange as a feature or a reason to pick a tool.
-- Posts: agent-link-outreach, alternatives/outrank, alternatives/seobot.
+- Posts: agent-link-outreach, alternatives/outrank, alternatives/seobot,
+  alternatives/blogseo, alternatives/distribb.

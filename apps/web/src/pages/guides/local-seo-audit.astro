@@ -1,0 +1,365 @@
+---
+import { GridIcon, MapsLocation01Icon, SearchList01Icon, Store01Icon, CheckListIcon, BookOpen01Icon } from '@hugeicons/core-free-icons'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import RankGrid from '@/components/blog/RankGrid.astro'
+import SerpLadder from '@/components/blog/SerpLadder.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// The worked example is a real run on the hosted MCP for a dental clinic
+// in Leeds city centre: maps_grid for "dentist" (5 by 5, 1 km apart),
+// business_profile against three competitors, keyword_metrics for Leeds,
+// and the clinic's public home page and sitemap. The clinic and its
+// competitors are not named. Keyword data: Ahrefs, US. Which searches
+// share one page: DataForSEO serp_overlap on the live US top 10.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Local SEO audit' },
+]
+
+const parts = [
+  { title: 'Google Maps rank across the area', text: 'Where the business ranks for its main search from every part of the area it serves.' },
+  { title: 'Google Business Profile', text: 'Claimed or not, categories, reviews, photos, hours, website and description, beside the businesses that beat it.' },
+  { title: 'What the town searches for', text: 'Monthly searches in the city itself, for each service and each area served.' },
+  { title: 'The website', text: 'A page for each service and area that has searches, and a home page that says where the business is.' },
+]
+
+const steps = [
+  { title: 'Write down the business, its main search and its area', body: 'The address, the one search that matters most, such as "dentist" or "emergency plumber", and the towns or districts it serves. Every later check uses these.' },
+  { title: 'Map the main search across the area', body: 'Run a Google Maps grid around the address: 1 km apart in a city centre, 3 to 5 km for a trade that drives to customers. Note where it ranks, where it vanishes and which businesses rank most.' },
+  { title: 'Compare the profile with the ones that win', body: 'Take the three businesses that rank most on the grid, not the ones you think of as competitors, and compare the profiles field by field.' },
+  { title: 'Size the searches in the city', body: 'Get monthly searches for the city itself for each service, each area with a place name and the near me wording. National volumes overstate a local market and miss its place names.' },
+  { title: 'Check the site has a page for each one', body: 'Each service with searches needs a page, and each area with searches that the business really serves needs one too. Check the home page title and contact page name the town.' },
+  { title: 'Fix in order, then run the grid again', body: 'Profile fixes first, because they’re quick, then the missing pages. Run the same grid 4 to 6 weeks later and compare point by point.' },
+]
+
+// maps_grid, "dentist", 5 by 5 points 1 km apart around the clinic, mobile.
+// 0 is not in the top 20.
+const grid = [
+  [18, 7, 10, 13, 0],
+  [7, 5, 8, 8, 13],
+  [7, 13, 1, 5, 8],
+  [9, 6, 5, 4, 16],
+  [0, 10, 19, 8, 5],
+]
+
+const findings = [
+  { title: '23 of 25 points', text: 'The clinic shows in the top 20 almost everywhere within 2 km, with an average rank of 8.9 where it shows.' },
+  { title: 'Top 3 at 1 point', text: 'Only at its own address. The clinic that ranks most was in the top 3 at 14 of the 25 points.' },
+  { title: 'Weaker profiles beat it up north', text: 'Two of the three clinics that rank most have fewer photos and less filled in than this one. Both sit 1 to 2 km north, where it ranks worst.' },
+  { title: 'About $0.16 for the audit', text: 'The grid, four profiles, one search from Leeds and 26 Leeds volumes, on our own DataForSEO key.' },
+]
+
+// DataForSEO keyword_metrics for Leeds,West Yorkshire,England,United
+// Kingdom: Google Ads average monthly searches. A subset of the 26 asked.
+const leeds = [
+  { keyword: 'dentist near me', volume: 2400 },
+  { keyword: 'nhs dentist leeds', volume: 1300 },
+  { keyword: 'dentist leeds', volume: 1000 },
+  { keyword: 'dentist horsforth', volume: 480 },
+  { keyword: 'teeth whitening leeds', volume: 390 },
+  { keyword: 'emergency dentist', volume: 320 },
+  { keyword: 'invisalign leeds', volume: 260 },
+  { keyword: 'dental implants leeds', volume: 260 },
+  { keyword: 'composite bonding leeds', volume: 210 },
+  { keyword: 'dentist leeds city centre', volume: 140 },
+]
+
+const fixes = [
+  { title: 'Add the categories for treatments it sells', text: 'The site has pages for dental implants and teeth whitening, and the profile lists neither "Dental implants provider" nor "Teeth whitening service". The clinic that ranks most lists both.' },
+  { title: 'Check the categories it already has', text: 'The profile lists "Dental school". Unless the clinic trains dentists, that category describes something it doesn’t do.' },
+  { title: 'Put Leeds in the home page title', text: 'The title names the treatments but not the city, and "dentist leeds" gets about 1,000 searches a month in Leeds.' },
+  { title: 'Add an emergency page', text: 'The profile lists an emergency dental service, and "emergency dentist" gets about 320 searches a month in Leeds, but the site has no page for it.' },
+  { title: 'Ask for reviews every week', text: 'At 125 reviews against a median of 646, this is the slow one. A steady ask after each appointment closes it over months, not days.' },
+]
+
+const checklist = [
+  { title: 'The profile is claimed and verified', text: 'Nobody can edit an unclaimed profile, so this comes first.' },
+  { title: 'Categories match real services', text: 'The primary one names what the business is, and the others name what it sells. Remove any that don’t apply.' },
+  { title: 'Reviews and photos keep pace', text: 'Compare with the businesses that rank most on the grid, not a national average.' },
+  { title: 'Hours, website and description are set', text: 'Including holiday hours, and a website link that goes to the right location page.' },
+  { title: 'Name, address and phone match everywhere', text: 'The same on the profile, the site’s contact page and the big directories in your country.' },
+  { title: 'A page for each service with searches', text: 'With the city in the title where people search with it.' },
+  { title: 'A page for each area you really serve', text: 'Only areas with searches, and only ones the business travels to or draws customers from.' },
+  { title: 'LocalBusiness structured data', text: 'With the same name, address and phone as the profile. The clinic in this guide already had it.' },
+]
+
+const demand = [
+  { keyword: 'local seo audit', volume: 1700, difficulty: 12 },
+  { keyword: 'free local seo audit', volume: 400, difficulty: 18 },
+  { keyword: 'local seo audit checklist', volume: 150, difficulty: 27 },
+]
+
+const ladder = [
+  { position: 2, domain: 'localseoaudittool.com', dr: 12, tag: 'Free audit tool' },
+  { position: 3, domain: 'reddit.com', dr: 95, tag: 'Forum thread' },
+  { position: 4, domain: 'searchenginejournal.com', dr: 91, tag: '11-point checklist' },
+  { position: 6, domain: 'marketmymarket.com', dr: 48, tag: 'Agency guide' },
+  { position: 7, domain: 'localauditpro.com', dr: 19, tag: 'Free audit tool' },
+  { position: 8, domain: 'semrush.com', dr: 92, tag: 'How-to guide' },
+  { position: 9, domain: 'localseotool.io', dr: 4, tag: 'Audit tool' },
+  { position: 10, domain: 'blog.hubspot.com', dr: 93, tag: 'How-to guide' },
+]
+
+const faq = [
+  {
+    question: 'What is a local SEO audit?',
+    answer:
+      'A check of how a business shows up when people nearby search for what it sells: its Google Maps rank across the area, its Google Business Profile against the businesses that beat it, what the town searches for and whether the website has a page for each of those searches.',
+  },
+  {
+    question: 'How often should I run a local SEO audit?',
+    answer:
+      'I’d run the full audit once, then the Maps grid every 4 to 6 weeks with the same settings. Maps ranks move with the time of day and the searcher, so one grid is one moment, and only grids run the same way can be compared.',
+  },
+  {
+    question: 'Which competitors should a local SEO audit compare against?',
+    answer:
+      'The businesses that rank most on your Maps grid for your main search. They’re often not the ones the owner names. In this guide’s example, a clinic with 65 reviews was in the top 3 at more points than a clinic with 799.',
+  },
+  {
+    question: 'Is there a free local SEO audit?',
+    answer:
+      'Parts of it. Searching Google Maps yourself from a few spots, reading competitors’ profiles and checking your own pages costs nothing but time. With SEO Skill the whole audit in this guide costs about $0.20 of your plan’s usage, and a new account gets $1 of usage free.',
+    links: [{ text: 'plan’s usage', href: '/docs/usage' }],
+  },
+  {
+    question: 'Can an AI agent do a local SEO audit?',
+    answer:
+      'It can run the checks and write up the fixes, when it works from real data. With SEO Skill your agent runs the grid, compares the profiles, gets the city volumes and reads your site. You make the profile changes at business.google.com, because only the owner can.',
+  },
+  {
+    question: 'Does it work outside the US?',
+    answer:
+      'Yes. The example in this guide is in Leeds, England. City search volumes work in every country Google Ads covers, and the Maps grid and profile comparison work wherever Google Maps does.',
+  },
+]
+
+const related = [
+  { title: 'Google Business Profile audit', text: 'The profile comparison on its own: each field, what to fix first and what the order can’t tell you.', href: '/guides/google-business-profile-audit', icon: Store01Icon, link: 'Read the guide' },
+  { title: 'Local keyword research', text: 'What a city searches for, with real Leeds volumes and how to turn them into pages.', href: '/guides/local-keyword-research', icon: SearchList01Icon, link: 'Read the guide' },
+  { title: 'Local rank tracker', text: 'A Google Maps grid, how to read it and how to pick its size.', href: '/features/local-rank-tracker', icon: GridIcon, link: 'Local rank tracker' },
+  { title: 'Local SEO tools', text: 'Everything your agent can check for a business that serves a place.', href: '/features/local-seo', icon: MapsLocation01Icon, link: 'Local SEO tools' },
+  { title: 'SEO audit checklist', text: 'The checks for any site: access, on-page, links and Search Console.', href: '/guides/seo-audit-checklist', icon: CheckListIcon, link: 'Read the checklist' },
+  { title: 'Local business in seo next', text: 'The four lines that make your agent’s SEO plan look after a local business.', href: '/docs/next#look-after-a-local-business', icon: BookOpen01Icon, link: 'Read the docs' },
+]
+---
+
+<BaseLayout
+  title="Local SEO audit checklist, worked on a real business"
+  description="How to do a local SEO audit: map your Google Maps rank, compare your profile with the businesses that win, size city searches and check your pages."
+  canonicalPath="/guides/local-seo-audit"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="Local SEO audit"
+      lead="A local SEO audit answers one question: why do other businesses show up when people nearby search for what you sell? Map your Google Maps rank across the area, compare your profile with the businesses that win, and check the site has a page for what the town searches for."
+      setupId="local-seo-audit-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="parts-heading">
+        <SectionHeading
+          id="parts-heading"
+          title="The four parts of a local SEO audit"
+          text="Google says distance from the searcher is one of the things local results depend on. You can’t move the business, so the audit looks at everything else."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            parts.map((item) => (
+              <div class="rounded-lg bg-muted p-6">
+                <p class="text-xl font-medium -tracking-[0.5px] text-foreground">{item.title}</p>
+                <p class="mt-2 text-sm leading-6 text-foreground-muted">{item.text}</p>
+              </div>
+            ))
+          }
+        </div>
+        <div class="docs-prose mt-8 max-w-3xl">
+          <p>
+            Most audits I see start with the profile and stop there. I start with the Maps grid, because it shows
+            which businesses actually beat you and where, and those are the ones worth comparing with. Google’s own
+            page on <a href="https://support.google.com/business/answer/7091" target="_blank" rel="noreferrer">how local results are ranked</a> names the three factors.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="steps-heading">
+        <SectionHeading
+          id="steps-heading"
+          title="How to do a local SEO audit in six steps"
+          text="Do them in this order. The grid decides who you compare with, and the city volumes decide which pages you need."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="example-heading">
+        <SectionHeading
+          id="example-heading"
+          title="A local SEO audit of a Leeds dental clinic"
+          text="A real audit of a private clinic in Leeds city centre with a 4.9 rating from 125 reviews, for the search “dentist”. The clinic isn’t named."
+        />
+        <div class="grid gap-8 sm:grid-cols-[auto_1fr] sm:items-start">
+          <RankGrid {grid} />
+          <div class="grid grid-cols-1 gap-2">
+            {
+              findings.map((item) => (
+                <div class="rounded-lg bg-muted p-6">
+                  <p class="text-xl font-medium -tracking-[0.5px] text-foreground">{item.title}</p>
+                  <p class="mt-2 text-sm leading-6 text-foreground-muted">{item.text}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="docs-prose mt-8 max-w-3xl">
+          <p>
+            The grid says the clinic is known across the city centre but rarely chosen first. It ranks somewhere in
+            the top 20 at 23 of 25 points 1 km apart, and in the top 3 only at its own address. That’s a relevance
+            and reputation problem, not a reach problem, so the profile and the site are where to look.
+          </p>
+          <p>
+            The profile comparison against the three clinics that rank most on the grid found two gaps. The clinic
+            lists 8 categories, none of them for implants or whitening, and has 125 reviews against their median of 646.
+          </p>
+          <p>
+            The surprise was the other two competitors. One lists a single category, 8 photos and no website or
+            description. The other has 65 reviews, 7 photos and no opening hours. Both sit 1 to 2 km north of the
+            clinic, which is where the grid is weakest. That fits Google saying distance counts. The profile fixes are
+            still worth making, but I’d aim for the top 3 across the centre, not the whole map, because the
+            northern points may stay with the clinics nearest them.
+          </p>
+          <p>
+            The site was mostly sound. It has a page for each treatment and LocalBusiness structured data. The
+            gaps were small: no page for the emergency service the profile lists, and a home page title without the word Leeds.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={leeds}
+            columns={[
+              { key: 'keyword', label: 'Search' },
+              { key: 'volume', label: 'Leeds', format: 'number' },
+            ]}
+            title="What Leeds searches for, by monthly searches"
+            caption="DataForSEO, Google Ads average monthly searches in Leeds, West Yorkshire. 10 of the 26 searches checked."
+          />
+        </div>
+      </section>
+
+      <SplitList
+        id="fixes-heading"
+        title="Five fixes for the Leeds clinic, in order"
+        text="The quick profile and page fixes first, the slow review gap last. The clinic owner makes the profile changes at business.google.com."
+        items={fixes}
+      />
+
+      <SplitList
+        id="checklist-heading"
+        title="Local SEO audit checklist"
+        text="The eight checks to run on any local business. The first four are on the profile, the last four on the site."
+        items={checklist}
+      />
+
+      <section class="site-frame" aria-labelledby="agent-heading">
+        <SectionHeading
+          id="agent-heading"
+          title="How your agent runs a local SEO audit with SEO Skill"
+          text="Connect SEO Skill with the prompt at the top of this page. Your agent runs each check, reads your site and writes up the fixes in order."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Then ask:</p>
+          <CodeBlock prompt value={`Use SEO Skill to run a local SEO audit for our clinic on example.com, at 53.7987,-1.5402 in Leeds. Our main search is "dentist". Map our Google Maps rank on a 5 by 5 grid 1 km apart, compare our Google Business Profile with the three businesses that rank most, get Leeds search volumes for our treatments and nearby areas, and check our site has a page for each. Tell me the cost first, then list the fixes in order.`} wrap />
+          <p>
+            Your agent runs a <a href="/docs/research#see-how-far-a-business-reaches-on-google-maps">Maps grid</a>,
+            a <a href="/docs/research#compare-google-business-profiles">profile comparison</a> and <a href="/docs/research#search-from-a-city">city volumes</a>, then reads your pages. The audit in this
+            guide cost about $0.16 on our own DataForSEO key, or about $0.20 of your plan’s usage. Add the business to
+            your site’s context and <a href="/docs/next#look-after-a-local-business">seo next</a> reminds your agent to run the same grid again
+            4 to 6 weeks later. The same checks in a terminal:
+          </p>
+          <CodeBlock
+            value={`seo research maps_grid --keywords "dentist" --location "53.7987,-1.5402" --target example.com --grid 5 --spacing-km 1
+seo research business_profile --target "Example Dental" --competitors "Competitor One,Competitor Two,Competitor Three" --location "Leeds,West Yorkshire,England,United Kingdom"
+seo research keyword_metrics --keywords "dentist leeds,invisalign leeds,dentist horsforth" --location "Leeds,West Yorkshire,England,United Kingdom"`}
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="cluster-heading">
+        <SectionHeading
+          id="cluster-heading"
+          title="Why the checklist lives on this page"
+          text="Google ranks different pages for the audit search and the checklist search, but they share enough to keep the checklist as a section here."
+        />
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={demand}
+            title="Searches about a local SEO audit, by US volume"
+            caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            In a DataForSEO check of the live US results, “local seo audit” and “local seo audit checklist” shared 2
+            of their top 10 pages, and “free local seo audit” shared 5 sites but only 1 page with the main search,
+            because most of its results are free tools. One guide with a checklist covers the first two.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <SerpLadder
+            keyword="local seo audit"
+            volume={1700}
+            rows={ladder}
+            title="Who ranks for “local seo audit” in the US"
+            caption="Ahrefs, US top 10 results. Positions 1 and 5 are search features and are left out."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Three of the eight results are audit tools on sites with a Domain Rating below 20, ranking beside guides
+            from sites above 90. None of the guides’ titles promises a worked example on a real business.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Common questions"
+          text="How often to audit, who to compare with, what it costs and whether an agent can do it."
+        />
+        <FaqAccordion items={faq} id="local-seo-audit-faq" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="related-heading">
+        <SectionHeading id="related-heading" title="Local SEO guides and tools" text="Each one goes deeper on one part of the audit." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {related.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Audit your local business with your agent"
+          text="Add SEO Skill to your agent and sign in. Then give it your address and main search, and ask for the audit."
+        />
+        <SetupPrompts id="local-seo-audit-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

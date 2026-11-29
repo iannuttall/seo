@@ -1,0 +1,289 @@
+---
+import { BookOpen01Icon, CheckListIcon, GridIcon, MapsLocation01Icon, SearchList01Icon, Store01Icon } from '@hugeicons/core-free-icons'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import SerpLadder from '@/components/blog/SerpLadder.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// The worked example is a real business_profile run on the hosted MCP for
+// a dental clinic in Leeds city centre against the three businesses that
+// ranked most on its Google Maps grid for "dentist". The clinics are not
+// named. Keyword data: Ahrefs, US. Which searches share one page:
+// DataForSEO serp_overlap on the live US top 10.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Google Business Profile audit' },
+]
+
+// business_profile: categories counted, rating, reviews, photos, and
+// whether hours, website and description are set.
+const profiles = [
+  { name: 'The clinic', categories: 8, rating: 4.9, reviews: 125, photos: 25 },
+  { name: 'Competitor A', categories: 10, rating: 4.8, reviews: 4184, photos: 84 },
+  { name: 'Competitor B', categories: 1, rating: 4.3, reviews: 646, photos: 8 },
+  { name: 'Competitor C', categories: 4, rating: 4.9, reviews: 65, photos: 7 },
+]
+
+const fields = [
+  { title: 'Claimed', text: 'Nobody can edit an unclaimed profile, and anyone can suggest changes to it. Claim it first, at business.google.com.' },
+  { title: 'Primary category', text: 'The one category that says what the business is. When most competitors share one and yours is different, check yours is the better fit.' },
+  { title: 'Other categories', text: 'One for each service the business really sells. Compare with the businesses that rank, and remove any that describe something it doesn’t do.' },
+  { title: 'Reviews and rating', text: 'The count against the competitors’ median, and whether the owner replies.' },
+  { title: 'Photos', text: 'The count against the competitors’ median. Real photos of the place and the work, not stock images.' },
+  { title: 'Hours, website and description', text: 'Each one set and correct, with the website link going to the right location page.' },
+]
+
+const steps = [
+  { title: 'Pick the competitors from the map', body: 'Run a Google Maps grid for your main search and take the three businesses that rank most across it. The businesses you think of as competitors may not be the ones Google puts beside you.' },
+  { title: 'Read every profile, field by field', body: 'Yours and theirs: claimed or not, primary and other categories, rating, reviews, photos, hours, website and description.' },
+  { title: 'List what yours lacks', body: 'Each field where yours is missing something or well behind the median of the three.' },
+  { title: 'Fix in order', body: 'Claim, then categories, then reviews and photos, then the missing details. Google doesn’t publish how much each field counts, so that order is a guide, not a rule.' },
+  { title: 'Run the grid again in 4 to 6 weeks', body: 'With the same search, size and spacing, and compare point by point.' },
+]
+
+const fixes = [
+  { title: 'Add the categories for treatments it sells', text: 'The site has pages for dental implants and teeth whitening. Competitor A lists \"Dental implants provider\" and \"Teeth whitening service\", and the clinic lists neither.' },
+  { title: 'Remove a category that doesn’t fit', text: 'The clinic lists \"Dental school\". The comparison doesn’t flag it, because no competitor has it, but it describes something the clinic doesn’t do.' },
+  { title: 'Ask every patient for a review', text: '125 reviews against a median of 646. The slow fix, so start it the same day as the quick ones.' },
+]
+
+const demand = [
+  { keyword: 'google business profile audit', volume: 250, difficulty: 6 },
+  { keyword: 'gmb audit', volume: 250, difficulty: 3 },
+  { keyword: 'gbp audit', volume: 200, difficulty: 5 },
+  { keyword: 'google my business audit', volume: 150, difficulty: 3 },
+  { keyword: 'google business profile audit tool', volume: 150, difficulty: 6 },
+]
+
+const ladder = [
+  { position: 2, domain: 'chromewebstore.google.com', dr: 100, tag: 'Browser extension' },
+  { position: 3, domain: 'wiremo.co', dr: 61, tag: 'Free audit tool' },
+  { position: 4, domain: 'rightchoice.ai', dr: 28, tag: 'Free audit tool' },
+  { position: 5, domain: 'gbppromote.com', dr: 37, tag: 'Free audit tool' },
+  { position: 6, domain: 'support.google.com', dr: 100, tag: 'Forum thread' },
+  { position: 7, domain: 'merchynt.com', dr: 58, tag: 'Free audit tool' },
+  { position: 8, domain: 'localranking.com', dr: 38, tag: 'Audit tool' },
+  { position: 10, domain: 'swydo.com', dr: 71, tag: 'Guide' },
+]
+
+const faq = [
+  {
+    question: 'What is a Google Business Profile audit?',
+    answer:
+      'A field-by-field check of a business’s Google Business Profile against the businesses that rank above it on Google Maps: whether it’s claimed, its categories, reviews, photos, hours, website and description, with the fixes in order.',
+  },
+  {
+    question: 'Is a GMB audit the same thing?',
+    answer:
+      'Yes. Google renamed Google My Business to Google Business Profile, and people still search for both names. In a DataForSEO check of the live US results, the two searches shared 5 of their top 10 pages.',
+  },
+  {
+    question: 'Which competitors should I compare my profile with?',
+    answer:
+      'The ones that rank most on a Google Maps grid for your main search. In this guide’s example, two of the three had weaker profiles than the clinic but sat closer to the searchers where the clinic ranked worst.',
+  },
+  {
+    question: 'Will fixing my profile get me into the local pack?',
+    answer:
+      'Not on its own. Google says distance from the searcher is one of the things local results depend on. A complete profile helps with the others, but it can’t move the business closer to the searcher.',
+    links: [{ text: 'Google says', href: 'https://support.google.com/business/answer/7091' }],
+  },
+  {
+    question: 'What does a profile audit cost with SEO Skill?',
+    answer:
+      'About $0.0054 a profile on your own DataForSEO key, so about $0.03 of your plan’s usage for yours and three competitors. Reading the same profiles again within a day is free. A new account gets $1 of usage free.',
+    links: [{ text: 'plan’s usage', href: '/docs/usage' }],
+  },
+  {
+    question: 'Can SEO Skill change my profile?',
+    answer:
+      'No. Only the owner edits a profile, at business.google.com. Your agent writes up each change in order for you to make there.',
+  },
+]
+
+const related = [
+  { title: 'Local SEO audit', text: 'The profile, the Maps grid, city searches and the site, worked on the same Leeds clinic.', href: '/guides/local-seo-audit', icon: CheckListIcon, link: 'Read the guide' },
+  { title: 'Local keyword research', text: 'What a city searches for, with real Leeds volumes.', href: '/guides/local-keyword-research', icon: SearchList01Icon, link: 'Read the guide' },
+  { title: 'Local rank tracker', text: 'The Google Maps grid that picks the competitors to compare with.', href: '/features/local-rank-tracker', icon: GridIcon, link: 'Local rank tracker' },
+  { title: 'Local SEO tools', text: 'Everything your agent can check for a business that serves a place.', href: '/features/local-seo', icon: MapsLocation01Icon, link: 'Local SEO tools' },
+  { title: 'Profile comparison docs', text: 'How to name each business and what each part of the result means.', href: '/docs/research#compare-google-business-profiles', icon: BookOpen01Icon, link: 'Read the docs' },
+  { title: 'Local business in seo next', text: 'The four lines that make your agent’s SEO plan look after the profile.', href: '/docs/next#look-after-a-local-business', icon: Store01Icon, link: 'Read the docs' },
+]
+---
+
+<BaseLayout
+  title="Google Business Profile audit against your competitors"
+  description="How to audit a Google Business Profile: compare every field with the businesses that beat you on Google Maps, then fix it in order. With a real example."
+  canonicalPath="/guides/google-business-profile-audit"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="Google Business Profile audit"
+      lead="A profile audit only means something next to the businesses that beat you. Compare yours field by field with the three that rank most on Google Maps for your main search, then fix what yours lacks in order."
+      setupId="google-business-profile-audit-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="fields-heading"
+        title="Six things to check on a Google Business Profile"
+        text="In the order to fix them. Google doesn’t publish how much each one counts, so the order is a guide."
+        items={fields}
+      />
+
+      <section class="site-frame" aria-labelledby="steps-heading">
+        <SectionHeading
+          id="steps-heading"
+          title="How to audit a Google Business Profile in five steps"
+          text="The first step decides who you compare with, and every later step compares against them."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="example-heading">
+        <SectionHeading
+          id="example-heading"
+          title="A Leeds dental clinic’s profile against the three that beat it"
+          text="A real comparison for a private clinic in Leeds city centre, against the three clinics that ranked most on its Google Maps grid for “dentist”. None of them is named."
+        />
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={profiles}
+            columns={[
+              { key: 'name', label: 'Profile', format: 'text' },
+              { key: 'categories', label: 'Categories', short: 'Cat.', format: 'number' },
+              { key: 'reviews', label: 'Reviews', format: 'number' },
+              { key: 'photos', label: 'Photos', format: 'number' },
+            ]}
+            sortBy="reviews"
+            title="Four Google Business Profiles in Leeds city centre"
+            caption="DataForSEO Google Business Profile data. All four are claimed. Ratings: the clinic 4.9, A 4.8, B 4.3, C 4.9. B has no website or description, and C has no opening hours."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            On the fields alone, the clinic’s profile is the second best of the four. It’s claimed, has 8
+            categories and has every detail filled in. Competitors B and C list fewer categories, have about a third
+            of its photos and each leave something blank.
+          </p>
+          <p>
+            Yet both rank above it to the north. They sit 1 to 2 km north of the clinic, and the clinic’s grid is
+            weakest there. That’s the lesson I’d take from this one: a profile audit finds what you can fix, but it
+            can’t beat distance, so judge the fixes by the points near you, not the whole map.
+          </p>
+          <p>
+            Against the three, the comparison found two gaps: categories competitors use that the clinic doesn’t,
+            and reviews, 125 against a median of 646.
+          </p>
+        </div>
+      </section>
+
+      <SplitList
+        id="fixes-heading"
+        title="Three fixes for the Leeds clinic’s profile"
+        text="The owner makes each one at business.google.com. The first two take minutes, the third takes months."
+        items={fixes}
+      />
+
+      <section class="site-frame" aria-labelledby="agent-heading">
+        <SectionHeading
+          id="agent-heading"
+          title="How your agent audits a Google Business Profile with SEO Skill"
+          text="Connect SEO Skill with the prompt at the top of this page. Your agent finds the competitors on the map, then compares the profiles."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Then ask:</p>
+          <CodeBlock prompt value={`Use SEO Skill to audit our Google Business Profile. We're Example Dental in Leeds, at 53.7987,-1.5402, and our main search is "dentist". Run a 5 by 5 Google Maps grid 1 km apart to find the three businesses that rank most, compare our profile with theirs, and check each category against the treatments on example.com. Tell me the cost first, then list the fixes in order.`} wrap />
+          <p>
+            Your agent runs a <a href="/docs/research#see-how-far-a-business-reaches-on-google-maps">Maps grid</a>,
+            which lists the businesses that rank most with their Google IDs, then a <a href="/docs/research#compare-google-business-profiles">profile comparison</a> of yours and theirs.
+            Both together cost about $0.05 of your plan’s usage. The comparison flags what yours lacks; checking that
+            each category matches a real service is the part your agent does by reading your site. The same in a terminal:
+          </p>
+          <CodeBlock
+            value={`seo research maps_grid --keywords "dentist" --location "53.7987,-1.5402" --target example.com --grid 5 --spacing-km 1
+seo research business_profile --target cid:1234567890 --competitors "cid:2345678901,cid:3456789012,cid:4567890123"`}
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="cluster-heading">
+        <SectionHeading
+          id="cluster-heading"
+          title="Why one guide covers GBP and GMB audits"
+          text="Google ranks the same pages for the old name and the new one, so they’re one page here."
+        />
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={demand}
+            title="Searches about a Google Business Profile audit, by US volume"
+            caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            In a DataForSEO check of the live US results, “google business profile audit” and “gmb audit” shared 5
+            of their top 10 pages, and “gbp audit” shared 4 with each. Together they get about 1,000 US searches a
+            month. “google business profile optimization” gets 4,000 but shared none of its top 10 pages with them,
+            so it’s a different page.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <SerpLadder
+            keyword="google business profile audit"
+            volume={250}
+            rows={ladder}
+            title="Who ranks for “google business profile audit” in the US"
+            caption="Ahrefs, US top 10 results. Positions 1 and 9 are search features and are left out."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Six of the eight results are audit tools, most offering a free report. Only one is a guide, and none
+            of the titles promises a comparison with the businesses that actually rank.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Common questions"
+          text="GMB or GBP, which competitors to use, what fixing it can do and what it costs."
+        />
+        <FaqAccordion items={faq} id="google-business-profile-audit-faq" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="related-heading">
+        <SectionHeading id="related-heading" title="Local SEO guides and tools" text="The profile is one part of local search. These cover the rest." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {related.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Audit your profile with your agent"
+          text="Add SEO Skill to your agent and sign in. Then give it your business, its address and your main search."
+        />
+        <SetupPrompts id="google-business-profile-audit-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

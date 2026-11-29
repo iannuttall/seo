@@ -1,0 +1,315 @@
+---
+import { GridIcon, MapsLocation01Icon, Store01Icon, CheckListIcon, Layers01Icon, SearchList01Icon } from '@hugeicons/core-free-icons'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import SerpLadder from '@/components/blog/SerpLadder.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// The worked example is a real run on the hosted MCP: keyword_metrics for
+// Leeds,West Yorkshire,England,United Kingdom (27 dental searches) and serp
+// for "dentist" from Leeds with its local pack. Keyword data for this
+// guide's own searches: Ahrefs, US. Which searches share one page:
+// DataForSEO serp_overlap on the live US top 10.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Local keyword research' },
+]
+
+const kinds = [
+  { title: 'Searches without a place', text: '"dentist" or "invisalign". Google uses where the searcher is, so they’re local even with no town in them.' },
+  { title: 'Near me searches', text: '"dentist near me". Often the biggest local search, and answered mostly by the local pack and Google Maps.' },
+  { title: 'Searches with the city', text: '"dentist leeds" or "invisalign leeds". The searcher may be somewhere else, such as someone planning a move.' },
+  { title: 'Searches with a district or town', text: '"dentist horsforth". Smaller, and each one is a page to consider if you really serve that place.' },
+]
+
+// DataForSEO keyword_metrics for Leeds: Google Ads average monthly searches
+// and cost per click in US dollars. null is no data, not zero.
+const leeds = [
+  { keyword: 'dentist near me', volume: 2400, cpc: 8.02 },
+  { keyword: 'nhs dentist leeds', volume: 1300, cpc: 2.26 },
+  { keyword: 'dentist leeds', volume: 1000, cpc: 10.41 },
+  { keyword: 'dentists in leeds', volume: 1000, cpc: 10.41 },
+  { keyword: 'dentist horsforth', volume: 480, cpc: 7.24 },
+  { keyword: 'teeth whitening leeds', volume: 390, cpc: 9.28 },
+  { keyword: 'emergency dentist', volume: 320, cpc: 12.76 },
+  { keyword: 'invisalign leeds', volume: 260, cpc: 39.61 },
+  { keyword: 'dental implants leeds', volume: 260, cpc: 18.97 },
+  { keyword: 'private dentist leeds', volume: 210, cpc: 14.18 },
+  { keyword: 'composite bonding leeds', volume: 210, cpc: 27.06 },
+  { keyword: 'orthodontist leeds', volume: 210, cpc: 22.21 },
+  { keyword: 'dentist morley', volume: 170, cpc: 8.27 },
+  { keyword: 'dentist headingley', volume: 140, cpc: 9.13 },
+  { keyword: 'dentist leeds city centre', volume: 140, cpc: 8.65 },
+  { keyword: 'dentist chapel allerton', volume: 90, cpc: 7.45 },
+  { keyword: 'dentist roundhay', volume: 40, cpc: 6.78 },
+  { keyword: 'emergency dentist leeds', volume: null, cpc: null },
+]
+
+const findings = [
+  { title: 'Count close wordings once', text: '"dentist leeds" and "dentists in leeds" came back with the same 1,000 searches and the same cost per click. Google Ads groups close wordings, so that’s one number, not 2,000.' },
+  { title: 'The biggest named search may not be yours', text: '"nhs dentist leeds" gets 1,300 searches, more than "dentist leeds", at $2.26 a click against $10.41. Low bids suggest few advertisers want that searcher, and a private clinic probably doesn’t either.' },
+  { title: 'A suburb can beat the city centre', text: '"dentist horsforth" gets 480 searches a month, more than three times "dentist leeds city centre" at 140. Ranked by size, the district pages to build aren’t the ones you’d guess.' },
+  { title: 'No data isn’t zero', text: 'Google Ads returned nothing for "emergency dentist leeds", while "emergency dentist" gets 320 searches in Leeds. Read the results from the city before you drop a search.' },
+]
+
+const steps = [
+  { title: 'List what you sell', body: 'Every service or product a customer would search for by name, in their words: "teeth whitening", not "aesthetic dentistry".' },
+  { title: 'List where you really serve', body: 'The city, plus each district or town you travel to or draw customers from. Leave out places you’d turn away.' },
+  { title: 'Combine them', body: 'Each service on its own, with "near me", with the city and with each area. 10 services and 6 areas is about 90 searches to check.' },
+  { title: 'Get volumes for the city, not the country', body: 'A national number mixes every town together, and a district name has no volume nationally. Ask for the city’s own Google Ads volumes.' },
+  { title: 'Read the results from the city', body: 'Search the biggest ones from inside the city. A local pack at the top means the profile competes there; only pages means the site does.' },
+  { title: 'Group them into pages', body: 'Searches that share most of their results go on one page. A service page takes its city and near me wordings, and an area page takes the area’s.' },
+]
+
+const demand = [
+  { keyword: 'local keyword research', volume: 1400, difficulty: 16 },
+  { keyword: 'local seo keywords', volume: 800, difficulty: 14 },
+  { keyword: 'local seo keyword research', volume: 800, difficulty: 14 },
+  { keyword: 'local keywords', volume: 800, difficulty: 16 },
+  { keyword: 'how to do local keyword research', volume: 250, difficulty: 13 },
+]
+
+const ladder = [
+  { position: 2, domain: 'mangools.com', dr: 82, tag: 'Tool page' },
+  { position: 3, domain: 'semrush.com', dr: 92, tag: 'Step-by-step guide' },
+  { position: 4, domain: 'reddit.com', dr: 95, tag: 'Forum thread' },
+  { position: 6, domain: 'backlinko.com', dr: 90, tag: 'Guide with template' },
+  { position: 7, domain: 'localfalcon.com', dr: 73, tag: 'Tool page' },
+  { position: 8, domain: 'abstraktmg.com', dr: 64, tag: 'Agency guide' },
+  { position: 9, domain: 'neilpatel.com', dr: 91, tag: 'Step-by-step guide' },
+  { position: 10, domain: 'localdominator.co', dr: 56, tag: 'Guide' },
+]
+
+const faq = [
+  {
+    question: 'What is local keyword research?',
+    answer:
+      'Finding what people in one place search for when they want what a local business sells, and how many search for it each month in that place. It covers searches with no place in them, which Google answers locally anyway, as well as ones that name the city or a district.',
+  },
+  {
+    question: 'How do I find search volume for one city?',
+    answer:
+      'Google Ads Keyword Planner gives volumes for a city when you set its location, but shows ranges unless the account spends. SEO Skill gets the same Google Ads numbers for one city through DataForSEO, up to 700 searches at once, for about $0.12 of your plan’s usage.',
+  },
+  {
+    question: 'Should I target "near me" searches?',
+    answer:
+      'You can’t put "near me" in a page the way you’d put a city in it, and you don’t need to. Google answers those searches from where the searcher is, mostly with the local pack. A complete profile and a page for each service are what answer them.',
+  },
+  {
+    question: 'Should I build a page for every town nearby?',
+    answer:
+      'Only the ones you really serve and that people search for. In Leeds, "dentist horsforth" gets 480 searches a month and "dentist roundhay" 40. I’d build the first page well before I’d build ten thin ones that swap the town name.',
+  },
+  {
+    question: 'Does local keyword research work outside the US?',
+    answer:
+      'Yes. The example in this guide is Leeds, England. City volumes work in every country Google Ads covers. Give the city as Google writes it, such as Leeds,West Yorkshire,England,United Kingdom, and an ambiguous name lists its matches before anything is charged.',
+  },
+]
+
+const related = [
+  { title: 'Local SEO audit', text: 'The whole audit for a local business, worked on a real clinic in Leeds.', href: '/guides/local-seo-audit', icon: CheckListIcon, link: 'Read the guide' },
+  { title: 'Google Business Profile audit', text: 'Your profile beside the businesses that beat you, field by field.', href: '/guides/google-business-profile-audit', icon: Store01Icon, link: 'Read the guide' },
+  { title: 'Keyword clustering tool', text: 'Group up to 50 searches by the pages Google ranks for each, free in your browser.', href: '/tools/keyword-clustering-tool', icon: Layers01Icon, link: 'Cluster keywords' },
+  { title: 'Local SEO tools', text: 'City volumes, the local pack, Maps grids and profile comparisons in your agent.', href: '/features/local-seo', icon: MapsLocation01Icon, link: 'Local SEO tools' },
+  { title: 'Local rank tracker', text: 'Where you rank on Google Maps across the area, for the searches you pick here.', href: '/features/local-rank-tracker', icon: GridIcon, link: 'Local rank tracker' },
+  { title: 'Keyword research', text: 'Keyword ideas, volumes and competitor keywords for any market.', href: '/features/keyword-research', icon: SearchList01Icon, link: 'Keyword research' },
+]
+---
+
+<BaseLayout
+  title="Local keyword research, with real city search volumes"
+  description="How to do local keyword research: list services and areas, get search volumes for the city itself, read the local results and group the searches into pages."
+  canonicalPath="/guides/local-keyword-research"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="Local keyword research"
+      lead="Local keyword research finds what people in your town search for and how many search each month, in that town. National numbers hide it: a district name has no national volume, and in Leeds the biggest dental search with the city in it is for NHS dentists, which a private clinic doesn’t want."
+      setupId="local-keyword-research-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="kinds-heading">
+        <SectionHeading
+          id="kinds-heading"
+          title="Four kinds of local search"
+          text="Each kind is answered differently, so each needs a different page or fix."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            kinds.map((item) => (
+              <div class="rounded-lg bg-muted p-6">
+                <p class="text-xl font-medium -tracking-[0.5px] text-foreground">{item.title}</p>
+                <p class="mt-2 text-sm leading-6 text-foreground-muted">{item.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="example-heading">
+        <SectionHeading
+          id="example-heading"
+          title="What Leeds searches for when it needs a dentist"
+          text="Google Ads volumes for Leeds itself, for 27 dental searches. Four things in the table change which pages a clinic should build."
+        />
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={leeds}
+            columns={[
+              { key: 'keyword', label: 'Search' },
+              { key: 'volume', label: 'Leeds', format: 'number' },
+              { key: 'cpc', label: 'Cost per click', short: 'CPC', format: 'currency' },
+            ]}
+            title="Dental searches in Leeds, by monthly searches"
+            caption="DataForSEO, Google Ads average monthly searches in Leeds, West Yorkshire, and cost per click in US dollars. n/a means Google Ads returned no data, not zero. 18 of the 27 searches checked."
+          />
+        </div>
+        <div class="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            findings.map((item) => (
+              <div class="rounded-lg bg-muted p-6">
+                <p class="text-xl font-medium -tracking-[0.5px] text-foreground">{item.title}</p>
+                <p class="mt-2 text-sm leading-6 text-foreground-muted">{item.text}</p>
+              </div>
+            ))
+          }
+        </div>
+        <div class="docs-prose mt-8 max-w-3xl">
+          <p>
+            The same research also shows where to compete. Searching “dentist” from Leeds returned a local pack of
+            three clinics above the results, with 125 to 4,200 reviews each. Below it, the first ten results
+            included three NHS pages and a patient watchdog next to clinic home pages. A private clinic wins that
+            search through its profile first, and through a page that says what it is and where.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="steps-heading">
+        <SectionHeading
+          id="steps-heading"
+          title="How to do local keyword research in six steps"
+          text="The first three build the list, the last three decide which searches get a page."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="agent-heading">
+        <SectionHeading
+          id="agent-heading"
+          title="How your agent does local keyword research with SEO Skill"
+          text="Connect SEO Skill with the prompt at the top of this page. Your agent builds the list, gets the city’s volumes and reads the results from there."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Then ask:</p>
+          <CodeBlock prompt value={`Use SEO Skill to do local keyword research for our clinic in Leeds. Our treatments are on example.com, and we serve Leeds city centre, Headingley, Horsforth and Chapel Allerton. Combine each treatment with the city, the areas and "near me", get Leeds search volumes, and read the Leeds results for the top 5. Tell me the cost first. Then group the searches into pages and say which pages we already have.`} wrap />
+          <p>
+            Your agent gets <a href="/docs/research#search-from-a-city">volumes for the city</a>, up to 700 searches
+            for about $0.09 on your own DataForSEO key or $0.12 of your plan’s usage. It reads the results from the
+            city with their local pack for a few cents, and <a href="/docs/research#cluster-a-keyword-list-into-pages">clusters</a> the
+            searches into pages by what Google ranks for each. The same research in a terminal:
+          </p>
+          <CodeBlock
+            value={`seo research keyword_metrics --keywords "dentist leeds,invisalign leeds,dentist horsforth" --location "Leeds,West Yorkshire,England,United Kingdom"
+seo research serp --keywords "dentist" --location "Leeds,West Yorkshire,England,United Kingdom"`}
+          />
+          <p>
+            A town name on its own works too, with the country set, such as <code>--location Leeds --country gb</code>.
+            When a name matches more than one place, such as Newport, the call stops and lists Google’s names for
+            each before anything is charged.
+          </p>
+        </div>
+      </section>
+
+      <SplitList
+        id="mistakes-heading"
+        title="Four mistakes that waste local pages"
+        text="Each one came up in the Leeds research above or in the way most local sites are built."
+        items={[
+          { title: 'Using national volumes', text: 'They count every town at once and miss district names entirely.' },
+          { title: 'Counting close wordings twice', text: 'Google Ads often gives "dentist leeds" and "dentists in leeds" one shared number.' },
+          { title: 'A page for every town in range', text: 'Ten pages that only swap the place name help nobody. Build the areas with searches that you really serve.' },
+          { title: 'Dropping searches with no data', text: 'No data is unknown, not zero. Read the results from the city before you decide.' },
+        ]}
+      />
+
+      <section class="site-frame" aria-labelledby="cluster-heading">
+        <SectionHeading
+          id="cluster-heading"
+          title="Why one guide covers local SEO keywords too"
+          text="Google ranks many of the same pages for local keyword research and local SEO keywords, so they’re one page here."
+        />
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={demand}
+            title="Searches about local keyword research, by US volume"
+            caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            In a DataForSEO check of the live US results, “local keyword research” and “local seo keywords” shared 4
+            of their top 10 pages, so one guide answers both, about 2,200 US searches a month between them.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <SerpLadder
+            keyword="local keyword research"
+            volume={1400}
+            rows={ladder}
+            title="Who ranks for “local keyword research” in the US"
+            caption="Ahrefs, US top 10 results. Positions 1 and 5 are search features and are left out."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            The first page is step-by-step guides and keyword tool pages. Judging by their titles, none shows a real
+            city’s volumes.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Common questions"
+          text="City volumes, near me searches, town pages and countries outside the US."
+        />
+        <FaqAccordion items={faq} id="local-keyword-research-faq" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="related-heading">
+        <SectionHeading id="related-heading" title="Local SEO guides and tools" text="What to do with the searches once you have them." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {related.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Find what your town searches for with your agent"
+          text="Add SEO Skill to your agent and sign in. Then give it your services and the areas you serve."
+        />
+        <SetupPrompts id="local-keyword-research-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

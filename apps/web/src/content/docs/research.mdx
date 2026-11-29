@@ -1,11 +1,11 @@
 ---
 title: Keyword and competitor research
-description: Get keyword metrics, ranked keywords, top pages, SERPs, competitors, backlinks, link gaps and AI answer checks for a site, subfolder or page from DataForSEO or Ahrefs.
+description: Keyword metrics and clusters, SERPs, competitors, backlinks, Google Maps rankings and AI answer checks for any site or page, from DataForSEO or Ahrefs.
 heading: seo research
 lead: Keyword metrics, rankings, top pages, SERPs, competitors, backlinks and AI answer citations from DataForSEO or Ahrefs.
 ---
 
-Use it when you need data from outside your own site: search volume for a keyword, who ranks for it, or what a competitor ranks for. On the hosted MCP it works without a key: requests run on our DataForSEO account and use your [plan's usage](/pricing) or your free credit. With your own DataForSEO or Ahrefs key, each request uses your credits with them instead, and the [API keys guide](/docs/keys) shows how to add one. The CLI always uses your own key. Connect a provider once:
+Use it when you need data from outside your own site: search volume for a keyword, who ranks for it, or what a competitor ranks for. On the hosted MCP it works without a key: requests run on our DataForSEO account and use your [plan's usage](/docs/usage) or your free credit. With your own DataForSEO or Ahrefs key, each request uses your credits with them instead, and the [API keys guide](/docs/keys) shows how to add one. The CLI always uses your own key. Connect a provider once:
 
 ```sh
 seo providers dataforseo connect
@@ -24,7 +24,7 @@ seo providers ahrefs connect
 | `maps_grid` | One keyword, a business and the coordinate it serves from (DataForSEO only) | Where the business ranks on Google Maps at each point of a grid around it, and who ranks most across the area |
 | `business_profile` | A business and up to 3 competitors (DataForSEO only) | Each one's Google Business Profile, and what the business's profile lacks next to theirs |
 | `index_check` | One page URL | Whether Google returns the page, on desktop and mobile (DataForSEO only) |
-| `serp_overlap` | 2 to 10 keywords | For each pair, how many top 10 pages and sites they share |
+| `serp_overlap` | 2 to 10 keywords, or 11 to 1,000 to cluster them (clusters on DataForSEO only) | For each pair, how many top 10 pages and sites they share. With 11 or more, the keywords grouped into clusters, one page to build for each |
 | `competitors` | A domain | Domains that rank for the same keywords |
 | `backlinks` | A site, subfolder or page | Referring domains |
 | `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
@@ -121,7 +121,7 @@ seo research serp --keywords "feature flags" --device mobile
 
 ### Search from a city
 
-Local results change from one town to the next. Add `--location` to read `serp` as Google shows it in one place, using the place's name the way Google Ads writes it, city, region and country, or a latitude and longitude for a single spot (DataForSEO only):
+Local results change from one town to the next. Add `--location` to read `serp` as Google shows it in one place, using the place's full name the way Google Ads writes it, such as `Austin,Texas,United States` or, for a UK city, with its county, `Leeds,West Yorkshire,England,United Kingdom`. The country at the end of the name sets the country, so you don't need `--country` as well. A town name on its own works when its country has only one place by that name, with `--country` set, such as `--location Leeds --country gb`. A latitude and longitude works for a single spot (DataForSEO only):
 
 ```sh
 seo research serp --keywords "emergency plumber" --location "Leeds,West Yorkshire,England,United Kingdom"
@@ -154,7 +154,7 @@ Give each business as `cid:` and its ID, which `serp` and `maps_grid` show, or b
 
 Each profile costs about $0.0054, and the same lookup within a day is free.
 
-`keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.10. The name is checked against Google's list of places before anything is charged, and a name Google doesn't know comes back with the names it uses for that place. The country at the end of the name sets the country, so you don't need `--country` too. A town name on its own, such as `--location Leeds --country gb`, works when the country has only one place by that name.
+`keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.09 on your own key, or about $0.12 of usage. The name is checked against Google's list of places before anything is charged. A close name resolves to Google's full one, and an unknown or ambiguous one, such as Newport, stops and lists the names Google uses. It works in every country Google Ads covers.
 
 `outlines` shows how the top pages are built. For each keyword, up to 5, it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median.
 
@@ -166,7 +166,7 @@ The outline and word count start at the page's H1 and skip navigation, headers, 
 seo research outlines --keywords "invoice app for freelancers"
 ```
 
-Together with `serp`, `keyword_metrics` and `serp_overlap`, that's a content brief: which searches the page should target, what the searcher wants, the People Also Ask questions, the sources the AI Overview cites and the sections the top pages share. Use the word counts as a guide, not a target: length on its own isn't why a page ranks.
+Together with `serp`, `keyword_metrics` and `serp_overlap`, that's a content brief: which searches the page should target, what the searcher wants, the People Also Ask questions, the sources the AI Overview cites and the sections the top pages share. Treat the word counts as a rough guide, because length on its own isn't why a page ranks.
 
 `serp_overlap` helps you decide whether a set of searches needs one page or several. It reads the top 10 for each keyword and counts the pages and sites each pair shares. Lots of shared pages usually means Google treats the searches as one topic.
 
@@ -175,6 +175,20 @@ seo research serp_overlap --keywords "seo migration checklist,website migration 
 ```
 
 DataForSEO returns most results as Google redirect links with no exact page. Those are matched by Google's breadcrumb, the site and path shown under the title, and a shortened breadcrumb can't be compared, so the result says how many pages it compared. Live results also change from one pull to the next, so treat a low overlap as weak evidence. For searches your site already gets, the queries that land on the same page in Search Console are a steadier sign of one topic.
+
+### Cluster a keyword list into pages
+
+Give `serp_overlap` 11 to 1,000 keywords and it groups them into clusters instead of comparing pairs. Each cluster is one page to build, and the keywords in it are the sections or other wordings of that page. It's how you plan a new site or a new section from a keyword list (DataForSEO only).
+
+```sh
+seo research serp_overlap --keywords "keyword clustering,keyword clustering tool,keyword cluster,keyword grouping tool,content brief,seo content brief,content brief generator,local rank tracker,local seo rank tracker,google maps rank tracker,local seo audit" --target example.com
+```
+
+Each keyword is one Google search of the top 10 results. A keyword joins a cluster when at least 3 of its top 10 pages also rank for the cluster's first keyword, and a cluster is named after that first keyword. Pass the keywords by search volume, highest first, so each cluster leads with its biggest search. Keywords that share too few pages with any other become a cluster of their own.
+
+Your agent gets labels for each cluster from Jev, a model from TypeSafe: what the searcher wants (to learn, to buy and so on) and the kind of page that ranks (a guide, a tool, a comparison), each with how sure it was. With one of your sites as `--target`, Jev also judges whether a page for the cluster would bring people who could become your customers, from the site's [business context](/docs/next#write-the-business-context). The labels are judgements to review, not data. On the hosted MCP they come with the result. In the CLI they need a TypeSafe key, saved on your [account page](/docs/keys) or in `TYPESAFE_API_KEY`.
+
+The searches run on DataForSEO's queue at about $0.0012 a keyword, so about $1.20 for 1,000 on your own key, or about $1.60 of your [plan's usage](/docs/usage). They take about five minutes on average, and longer when DataForSEO is busy. In a terminal the command waits up to 10 minutes. Through MCP your agent gets back how many searches are done and calls again with the same keywords to read the clusters at no cost.
 
 ## Check whether Google has indexed a page
 

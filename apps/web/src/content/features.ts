@@ -9,8 +9,10 @@ import {
   FileSearchIcon,
   GitCompareIcon,
   Globe02Icon,
+  GridIcon,
   Idea01Icon,
   Link01Icon,
+  MapsLocation01Icon,
   McpServerIcon,
   Notification01Icon,
   RoboticIcon,
@@ -59,7 +61,7 @@ export const features = [
   {
     path: '/features/keyword-research',
     title: 'AI keyword research tool',
-    text: 'Keyword ideas, search volume, SERPs and competitor keywords in your agent, from your own DataForSEO or Ahrefs key.',
+    text: 'Keyword ideas, search volume, SERPs and competitor keywords in your agent, on your plan’s usage or your own DataForSEO or Ahrefs key.',
     icon: SearchList01Icon,
   },
   {
@@ -83,7 +85,7 @@ export const features = [
   {
     path: '/features/backlink-gap',
     title: 'Backlink gap analysis',
-    text: 'The sites that link to two or more of your competitors and not to you, highest Domain Rating first, from your own DataForSEO or Ahrefs key.',
+    text: 'The sites that link to two or more of your competitors and not to you, highest Domain Rating first, from DataForSEO or Ahrefs link data.',
     icon: Link01Icon,
   },
   {
@@ -133,6 +135,18 @@ export const features = [
     title: 'Website not showing up on Google',
     text: "Google's own reason for every page it has not indexed, and what to check when the pages are indexed but do not rank.",
     icon: Search01Icon,
+  },
+  {
+    path: '/features/local-seo',
+    title: 'Local SEO tools',
+    text: 'Compare your Google Business Profile with competitors, size what each town searches for and give every area you serve a page.',
+    icon: MapsLocation01Icon,
+  },
+  {
+    path: '/features/local-rank-tracker',
+    title: 'Local rank tracker',
+    text: 'Where a business ranks on Google Maps from every point of the area it serves, and who beats it there.',
+    icon: GridIcon,
   },
   {
     path: '/features/claude-seo',

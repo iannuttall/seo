@@ -87,13 +87,13 @@ const prompts = [
 
 const costs = [
   { title: 'Finding and checking prospects', text: 'Free in SEO Skill. Every tool your agent calls on demand is free, in the hosted MCP and the CLI.' },
-  { title: 'Link data', text: 'Comes from your own DataForSEO or Ahrefs account, which bills you directly. SEO Skill adds nothing on top.' },
+  { title: 'Link data', text: 'Uses your plan’s usage on our DataForSEO account, at what DataForSEO charges plus 30%. With your own DataForSEO or Ahrefs key, the provider bills you directly and SEO Skill adds nothing.' },
   { title: 'A typical run', text: 'A backlink gap for a site and three competitors cost $0.24 with DataForSEO in November 2026. A mentions run costs under $0.10.' },
   { title: 'Sending the emails', text: 'Happens in your own email, by you or an agent you allow to send. SEO Skill never sends email.' },
 ]
 
 const tools = [
-  { title: 'Backlink checker', text: 'See who links to any domain or page, how strong each site is and what the links say. Free, with no account.', href: '/tools/backlink-checker', icon: Link01Icon, link: 'Check backlinks' },
+  { title: 'Backlink checker', text: 'See who links to any domain or page, how strong each site is and what the links say, free and with no account.', href: '/tools/backlink-checker', icon: Link01Icon, link: 'Check backlinks' },
   { title: 'Domain Rating checker', text: 'Check the Domain Rating of up to 10 prospects at once before you decide who to email.', href: '/tools/domain-rating-checker', icon: Analytics01Icon, link: 'Check Domain Rating' },
   { title: 'Backlink gap analysis', text: 'A full walk through a real gap run, and how to read it by overlap first.', href: '/features/backlink-gap', icon: UserGroupIcon, link: 'Backlink gap' },
   { title: 'Unlinked brand mentions', text: 'What a mentions run found for seoskill.dev, and how to ask for the link.', href: '/blog/unlinked-brand-mentions', icon: News01Icon, link: 'Read the post' },
@@ -103,7 +103,7 @@ const faq = [
   {
     question: 'What is a link building tool?',
     answer:
-      'A link building tool finds websites likely to link to yours, shows you the page where a link would fit, and helps you contact them. SEO Skill does the finding and checking inside your AI agent, from your own DataForSEO or Ahrefs data, and drafts the emails for you to approve.',
+      'A link building tool finds websites likely to link to yours, shows you the page where a link would fit, and helps you contact them. SEO Skill does the finding and checking inside your AI agent, from DataForSEO or Ahrefs link data, and drafts the emails for you to approve.',
   },
   {
     question: 'What is the difference between a backlink checker and a link building tool?',
@@ -125,7 +125,7 @@ const faq = [
   {
     question: 'Do I need Ahrefs or DataForSEO?',
     answer:
-      'Yes, for the link data. Save a key from either on your account page or in the CLI. Linking pages with the words around each link, and unlinked mentions, need DataForSEO. The free backlink checker on this site needs no key.',
+      'Not on the hosted MCP: link data runs on our DataForSEO account with your plan’s usage, or on a DataForSEO or Ahrefs key you save on your account page. The CLI needs your own key. Linking pages with the words around each link, and unlinked mentions, need DataForSEO. The free backlink checker on this site needs no key.',
   },
   {
     question: 'How many competitors should I compare?',
@@ -150,7 +150,7 @@ const faq = [
   <main data-agent-content>
     <LandingHero
       title="Link building tool for AI agents"
-      lead="Your agent finds the sites most likely to link to you, reads the page where your link would fit, and drafts an email for you to approve. The link data comes from your own DataForSEO or Ahrefs account."
+      lead="Your agent finds the sites most likely to link to you, reads the page where your link would fit, and drafts an email for you to approve. The link data comes from DataForSEO or Ahrefs, on your plan’s usage or your own DataForSEO or Ahrefs key."
       setupId="link-building-setup"
       author
     />
@@ -202,7 +202,7 @@ const faq = [
         <SplitList
           id="prompts-heading"
           title="What do I ask my agent?"
-          text="Ask in plain words, one step at a time. Your agent picks the tool, runs it on your own key and shows you the result before the next step."
+          text="Ask in plain words, one step at a time. Your agent picks the tool, runs it and shows you the result before the next step."
           items={prompts}
         />
         <div class="site-frame mt-8">
@@ -275,7 +275,7 @@ const faq = [
         <SectionHeading
           id="start-heading"
           title="Find your first link prospects"
-          text="Add SEO Skill to your agent, save a DataForSEO or Ahrefs key on your account page, and ask for a backlink gap against two of your competitors."
+          text="Add SEO Skill to your agent and ask for a backlink gap against two of your competitors."
         />
         <SetupPrompts id="link-building-setup-end" />
       </section>

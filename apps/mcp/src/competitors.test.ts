@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
-import { type GapRow, shortlist } from './audit/competitors.ts'
+import { gzipSync } from 'node:zlib'
+import { sendTasks } from '@seo/core/commands'
+import {
+  type GapRow,
+  gapState,
+  runGapCheck,
+  shortlist,
+  TABLES,
+} from './audit/competitors.ts'
+import type { Meter } from './audit/meter.ts'
+import { postback, queueInbox } from './queue-inbox.ts'
 
 const row = (
   fields: Partial<GapRow> & Pick<GapRow, 'competitor' | 'keyword'>,
@@ -125,4 +137,267 @@ test('shortlist keeps only keywords proven by two competitors, worth money and n
     back.map((item) => item.keyword),
     ['field service software', 'plumber scheduling app', 'job cost calculator'],
   )
+})
+
+// D1 on SQLite with every migration applied, and the site object's own
+// SQLite storage, for the winnable check's two wakes.
+function database() {
+  const db = new DatabaseSync(':memory:')
+  const dir = new URL('../migrations/', import.meta.url)
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()) {
+    db.exec(readFileSync(new URL(file, dir), 'utf8'))
+  }
+  db.prepare('INSERT INTO users (id, created_at) VALUES (?, 0)').run('u1')
+  const statement = (sql: string, args: unknown[]) => ({
+    first: async () => db.prepare(sql).get(...(args as never[])) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...(args as never[])) }),
+    run: async () => {
+      db.prepare(sql).run(...(args as never[]))
+      return { meta: {} }
+    },
+  })
+  return {
+    prepare: (sql: string) => ({
+      ...statement(sql, []),
+      bind: (...args: unknown[]) =>
+        statement(
+          sql,
+          args.map((a) => (a instanceof ArrayBuffer ? new Uint8Array(a) : a)),
+        ),
+    }),
+    batch: async (list: { run: () => Promise<unknown> }[]) => {
+      for (const item of list) await item.run()
+    },
+  } as unknown as D1Database
+}
+
+function siteMeter() {
+  const db = new DatabaseSync(':memory:')
+  db.exec(TABLES)
+  const all = (sql: string, ...args: unknown[]) =>
+    db.prepare(sql).all(...(args as never[]))
+  return {
+    all,
+    one: (sql: string, ...args: unknown[]) => all(sql, ...args)[0] ?? null,
+    run: (sql: string, ...args: unknown[]) => {
+      all(sql, ...args)
+    },
+    transaction: <T>(fn: () => T) => fn(),
+  } as unknown as Meter
+}
+
+test('the winnable check reads its queued searches on a later wake and names only winnable keywords', async () => {
+  const env = {
+    DB: database(),
+    SEAL_KEY: Buffer.alloc(32, 7).toString('base64'),
+    PUBLIC_URL: 'https://seoskill.example',
+    DATAFORSEO_LOGIN: 'login',
+    DATAFORSEO_PASSWORD: 'password',
+    AHREFS_DR_KEY: 'dr',
+  } as unknown as Env
+  const site = { user_id: 'u1', property: 'sc-domain:example.com' }
+  const meter = siteMeter()
+  const realFetch = globalThis.fetch
+  const posted: Record<string, unknown>[] = []
+  const reads: string[] = []
+  globalThis.fetch = (async (input: Request | string) => {
+    const url = typeof input === 'string' ? input : input.url
+    if (url.startsWith('https://api.ahrefs.com/')) {
+      const domain = new URL(url).searchParams.get('target') ?? ''
+      // The site is DR 20; the low ones are within its DR plus 10.
+      const dr = domain.startsWith('low')
+        ? 25
+        : domain.startsWith('high')
+          ? 70
+          : 20
+      return Response.json({ domain_rating: { domain_rating: dr } })
+    }
+    const request = input as Request
+    if (request.method === 'POST') {
+      const body = (await request.json()) as Record<string, unknown>[]
+      posted.push(...body)
+      return Response.json({
+        tasks: body.map((_, i) => ({
+          id: `00000000-0000-0000-0000-00000000000${posted.length - body.length + i + 1}`,
+          status_code: 20100,
+          cost: 0.0006,
+        })),
+      })
+    }
+    reads.push(url)
+    return Response.json({ tasks: [{ status_code: 40602 }] })
+  }) as typeof fetch
+  try {
+    const candidate = (keyword: string, strength: number) => ({
+      keyword,
+      strength,
+      search_volume: 1000,
+      cpc: 2,
+      intent: 'commercial',
+      competitors: [],
+    })
+    const keywords = ['crm for plumbers', 'plumbing crm', 'field service app']
+    const sent = await sendTasks(
+      ['login', 'password'],
+      'organic',
+      keywords.map((keyword) => ({ keyword })),
+      { mode: 'standard', inbox: queueInbox(env, site.user_id) },
+    )
+    // Standard priority with a postback, and nothing read from DataForSEO.
+    assert.equal(posted[0]?.priority, 1)
+    assert.ok(
+      String(posted[0]?.postback_url).includes('/mcp/dataforseo/postback'),
+    )
+    const queuedAt = Date.now()
+    keywords.forEach((keyword, index) => {
+      meter.run(
+        `INSERT INTO gap_pending (keyword, ref, candidate, relevance, site_dr, queued_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        keyword,
+        sent.refs[index],
+        JSON.stringify(candidate(keyword, 3000 - index)),
+        0.9,
+        20,
+        queuedAt,
+      )
+    })
+    const google = {} as Parameters<typeof runGapCheck>[3]
+
+    // First wake: none back yet, so it waits 10 minutes and names nothing.
+    const first = queuedAt + 10 * 60_000
+    assert.equal(
+      await runGapCheck(env, meter, site, google, first),
+      first + 10 * 60_000,
+    )
+    assert.equal(meter.all('SELECT * FROM gap_pending').length, 3)
+    assert.equal(meter.all('SELECT * FROM opportunities').length, 0)
+
+    const tag = String(posted[0]?.tag)
+    const deliver = (ref: string, domains: string[]) => {
+      const [queue, id] = ref.split(':')
+      const body = gzipSync(
+        JSON.stringify({
+          tasks: [
+            {
+              id,
+              status_code: 20000,
+              result: [
+                {
+                  items: domains.map((domain, i) => ({
+                    type: 'organic',
+                    rank_group: i + 1,
+                    domain,
+                    url: `https://${domain}/`,
+                  })),
+                },
+              ],
+            },
+          ],
+        }),
+      )
+      return postback(
+        new Request(
+          `https://seoskill.example/mcp/dataforseo/postback?queue=${queue}&id=${id}&tag=${encodeURIComponent(tag)}`,
+          { method: 'POST', body },
+        ),
+        env,
+      )
+    }
+    const [winnable, covered, strong] = sent.refs as string[]
+    // Three pages at or under DR 30: winnable.
+    await deliver(winnable as string, [
+      'high1.example',
+      'low1.example',
+      'low2.example',
+      'low3.example',
+    ])
+    // The site is already in the top 10.
+    await deliver(covered as string, [
+      'low1.example',
+      'www.example.com',
+      'low2.example',
+      'low3.example',
+    ])
+    // Only two weaker pages.
+    await deliver(strong as string, [
+      'high1.example',
+      'high2.example',
+      'low1.example',
+      'low2.example',
+    ])
+
+    // Second wake: all back, read at no cost from the postbacks.
+    const second = first + 10 * 60_000
+    assert.equal(
+      await runGapCheck(env, meter, site, google, second),
+      second + 7 * 86_400_000,
+    )
+    assert.deepEqual(reads, [])
+    assert.deepEqual(
+      meter
+        .all<{ keyword: string }>('SELECT keyword FROM opportunities')
+        .map((r) => r.keyword),
+      ['crm for plumbers'],
+    )
+    const named = JSON.parse(
+      String(
+        meter.one<{ details: string }>('SELECT details FROM opportunities')
+          ?.details,
+      ),
+    )
+    assert.equal(named.low_dr, 3)
+    assert.equal(named.site_dr, 20)
+    assert.deepEqual(
+      meter
+        .all<{ keyword: string; reason: string }>(
+          'SELECT keyword, reason FROM gap_judged ORDER BY keyword',
+        )
+        .map((r) => `${r.keyword}: ${r.reason}`),
+      ['field service app: strong', 'plumbing crm: covered'],
+    )
+    assert.equal(meter.all('SELECT * FROM gap_pending').length, 0)
+    assert.equal(gapState(meter)?.checked_at, second)
+    assert.equal(gapState(meter)?.partial, 0)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('searches not back an hour after they were queued are left out and the week is partial', async () => {
+  const env = {
+    DB: database(),
+    SEAL_KEY: Buffer.alloc(32, 7).toString('base64'),
+    PUBLIC_URL: 'https://seoskill.example',
+    DATAFORSEO_LOGIN: 'login',
+    DATAFORSEO_PASSWORD: 'password',
+  } as unknown as Env
+  const meter = siteMeter()
+  meter.run(
+    `INSERT INTO gap_pending (keyword, ref, candidate, relevance, site_dr, queued_at)
+     VALUES ('crm', 'organic:00000000-0000-0000-0000-000000000009', '{}', 0.9, 20, 0)`,
+  )
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async () =>
+    Response.json({ tasks: [{ status_code: 40602 }] })) as typeof fetch
+  try {
+    const now = 61 * 60_000
+    const site = { user_id: 'u1', property: 'sc-domain:example.com' }
+    assert.equal(
+      await runGapCheck(
+        env,
+        meter,
+        site,
+        {} as Parameters<typeof runGapCheck>[3],
+        now,
+      ),
+      now + 7 * 86_400_000,
+    )
+    assert.equal(meter.all('SELECT * FROM opportunities').length, 0)
+    assert.equal(meter.all('SELECT * FROM gap_pending').length, 0)
+    assert.equal(gapState(meter)?.partial, 1)
+  } finally {
+    globalThis.fetch = realFetch
+  }
 })

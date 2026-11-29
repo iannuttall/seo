@@ -7,6 +7,8 @@ import {
   dateWindow,
   domainRatings,
   GENERIC_PLATFORMS,
+  readTasks,
+  sendTasks,
   type WeekOpportunities,
   type WeekOpportunity,
 } from '@seo/core/commands'
@@ -14,6 +16,7 @@ import { type DecisionModel, typesafeDecisionModel } from '@seo/core/hosted'
 import { ACTIVE_SQL, autoReload } from '../billing.ts'
 import { directory } from '../google.ts'
 import { charge, MARKUP, spendable } from '../meter.ts'
+import { queueInbox } from '../queue-inbox.ts'
 import { accountsOf } from '../store.ts'
 import { addUnmetered, flushUnmetered } from '../usage.ts'
 import type { Google } from './checks.ts'
@@ -29,6 +32,10 @@ import type { Meter } from './meter.ts'
 
 const WEEK_MS = 7 * 86_400_000
 const DAY_MS = 86_400_000
+// Queued searches are read this long after they were set, and again until
+// PENDING_MS has passed; then the week finishes with what came back.
+const READ_AFTER_MS = 10 * 60_000
+const PENDING_MS = 60 * 60_000
 // DataForSEO spend per site: a month (UTC) and one weekly run.
 export const MONTH_BUDGET_USD = 5
 const RUN_BUDGET_USD = 1.5
@@ -58,8 +65,9 @@ const RESURFACE = 1.5
 const COST = {
   competitors: 0.12 + 20 * 0.0012,
   gap: 0.012 + GAP_ROWS * 0.00012,
-  // A live SERP plus the Web-tab check against poisoned results.
-  serp: 0.006,
+  // A results page on the standard queue plus the Web-tab check against
+  // poisoned results.
+  serp: 2 * 0.0006,
 }
 const MONEY_INTENTS = new Set(['commercial', 'transactional'])
 // Words that mark a free tool (a heuristic from the words only).
@@ -99,6 +107,16 @@ CREATE TABLE IF NOT EXISTS gap_judged (
   keyword TEXT PRIMARY KEY,
   judged_at INTEGER NOT NULL,
   reason TEXT NOT NULL
+);
+-- The winnable check's searches, queued on DataForSEO's standard queue and
+-- read on a later wake: one row a keyword, with the candidate and its fit.
+CREATE TABLE IF NOT EXISTS gap_pending (
+  keyword TEXT PRIMARY KEY,
+  ref TEXT NOT NULL,
+  candidate TEXT NOT NULL,
+  relevance REAL NOT NULL,
+  site_dr REAL NOT NULL,
+  queued_at INTEGER NOT NULL
 );
 -- Keywords named in a weekly summary, so none is named twice unless it
 -- grew stronger.
@@ -348,6 +366,9 @@ export async function runGapCheck(
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) return null
   const state = gapState(meter)
   if (state?.next_at && state.next_at > now) return state.next_at
+  if (meter.one('SELECT keyword FROM gap_pending LIMIT 1')) {
+    return readPending(env, meter, site, now)
+  }
   const pays = await payer(env, site.user_id)
   if (!pays) {
     saveState(meter, { next_at: now + DAY_MS })
@@ -646,29 +667,116 @@ export async function runGapCheck(
     )
   }
 
-  // Winnable: at least three of the live top 10 at or below the site's
-  // Domain Rating plus 10, with the site itself not in them.
-  let surfaced = 0
-  for (const [index, item] of open.entries()) {
-    if (surfaced >= MAX_NAMED) {
-      if (index < open.length) partial = true
-      break
-    }
-    const relevance = fit.get(item.keyword) ?? 0
-    if (relevance < MIN_FIT) {
-      fail(item.keyword, 'fit')
-      continue
-    }
-    const items = await paid(COST.serp, 'v3/serp/google/organic/live/regular', {
+  // Winnable needs the live top 10 for each keyword that fits: queued on
+  // DataForSEO's standard queue now, read on a later wake (readPending).
+  const fits = open.filter((item) => {
+    if ((fit.get(item.keyword) ?? 0) >= MIN_FIT) return true
+    fail(item.keyword, 'fit')
+    return false
+  })
+  const room = Math.floor(Math.min(cap - spent, usageLeft) / COST.serp + 1e-9)
+  const queue = fits.slice(0, Math.max(0, room))
+  if (queue.length < fits.length) {
+    partial = true
+    if (usageLeft < cap - spent) outOfUsage = true
+  }
+  if (!queue.length) return finish(null)
+  const sent = await sendTasks(
+    keys,
+    'organic',
+    queue.map((item) => ({
       ...market,
       keyword: item.keyword,
       depth: TOP,
       ...CHECKED_SERP,
-    }).catch(() => null)
-    if (items === null) {
-      if (partial) break
-      continue
+    })),
+    { mode: 'standard', inbox: queueInbox(env, site.user_id) },
+  )
+  spent += sent.cost
+  meter.transaction(() => {
+    addUnmetered(
+      meter,
+      'included_dataforseo_microusd',
+      Math.round(sent.cost * 1_000_000),
+    )
+    queue.forEach((item, index) => {
+      const ref = sent.refs[index]
+      if (!ref) return
+      meter.run(
+        `INSERT OR REPLACE INTO gap_pending (keyword, ref, candidate, relevance, site_dr, queued_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        item.keyword,
+        ref,
+        JSON.stringify(item),
+        fit.get(item.keyword) ?? 0,
+        siteDr,
+        now,
+      )
+    })
+    saveState(meter, {
+      next_at: now + READ_AFTER_MS,
+      month,
+      spent_usd: spent,
+      partial: partial ? 1 : 0,
+      blocked: outOfUsage ? NO_USAGE : null,
+    })
+  })
+  if (pays === 'usage') await chargeCheck(env, site.user_id, sent.cost)
+  return now + READ_AFTER_MS
+}
+
+type Pending = {
+  keyword: string
+  ref: string
+  candidate: string
+  relevance: number
+  site_dr: number
+  queued_at: number
+}
+
+// The second half of a check: reads the queued searches back at no cost
+// and names a keyword only when at least three of the live top 10 are at or
+// below the site's Domain Rating plus 10, with the site itself not in them.
+// Searches not back after PENDING_MS are left out this week.
+export async function readPending(
+  env: Env,
+  meter: Meter,
+  site: GapSite,
+  now = Date.now(),
+): Promise<number> {
+  const pending = meter.all<Pending>(
+    'SELECT * FROM gap_pending ORDER BY relevance DESC, keyword',
+  )
+  const keys = [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD]
+  const read = await readTasks(
+    keys,
+    pending.map((row) => row.ref),
+    { inbox: queueInbox(env, site.user_id), waitMs: 0 },
+  )
+  const oldest = Math.min(...pending.map((row) => row.queued_at))
+  if (read.pending.length && now - oldest < PENDING_MS) {
+    saveState(meter, { next_at: now + READ_AFTER_MS })
+    return now + READ_AFTER_MS
+  }
+  const domain = bareDomain(site.property)
+  const fail = (keyword: string, reason: string) =>
+    meter.run(
+      `INSERT OR REPLACE INTO gap_judged (keyword, judged_at, reason) VALUES (?, ?, ?)`,
+      keyword,
+      now,
+      reason,
+    )
+  let partial = gapState(meter)?.partial === 1 || read.pending.length > 0
+  let surfaced = 0
+  for (const row of pending) {
+    const task = read.ready.get(row.ref)
+    if (!task) continue
+    if (surfaced >= MAX_NAMED) {
+      partial = true
+      break
     }
+    const items =
+      (task.result?.items as Record<string, unknown>[] | undefined) ?? []
     const domains = items
       .filter((result) => result.type === 'organic')
       .slice(0, TOP)
@@ -676,37 +784,45 @@ export async function runGapCheck(
     if (
       domains.some((name) => name === domain || name.endsWith(`.${domain}`))
     ) {
-      fail(item.keyword, 'covered')
+      fail(row.keyword, 'covered')
       continue
     }
     const ratings = await domainRatings(domains, env.AHREFS_DR_KEY)
     const low = domains.filter((name) => {
       const dr = ratings.get(name)
-      return dr != null && dr <= siteDr + DR_MARGIN
+      return dr != null && dr <= row.site_dr + DR_MARGIN
     }).length
     if (low < MIN_LOW_DR) {
-      fail(item.keyword, 'strong')
+      fail(row.keyword, 'strong')
       continue
     }
-    const { strength, ...rest } = item
+    const { strength, ...rest } = JSON.parse(row.candidate) as Candidate
     const details: WeekOpportunity = {
       ...rest,
-      site_dr: Math.round(siteDr),
+      site_dr: Math.round(row.site_dr),
       low_dr: low,
       top: domains.length,
-      relevance: Math.round(relevance * 100) / 100,
+      relevance: Math.round(row.relevance * 100) / 100,
     }
     meter.run(
       `INSERT OR REPLACE INTO opportunities (keyword, surfaced_at, strength, details)
        VALUES (?, ?, ?, ?)`,
-      item.keyword,
+      row.keyword,
       now,
       strength,
       JSON.stringify(details),
     )
     surfaced += 1
   }
-  return finish(null)
+  meter.transaction(() => {
+    meter.run('DELETE FROM gap_pending')
+    saveState(meter, {
+      next_at: now + WEEK_MS,
+      checked_at: now,
+      partial: partial ? 1 : 0,
+    })
+  })
+  return now + WEEK_MS
 }
 
 // The check from the site object's alarm, when due and no crawl runs,

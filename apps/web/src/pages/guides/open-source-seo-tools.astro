@@ -1,0 +1,292 @@
+---
+import {
+  Analytics01Icon,
+  CommandLineIcon,
+  DatabaseIcon,
+  GithubIcon,
+  Robot01Icon,
+  WebDesign01Icon,
+} from '@hugeicons/core-free-icons'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Each tool's licence and what it runs on come from its own GitHub
+// repository and README. The test runs were made by us on seoskill.dev.
+// The page names other SEO tools but does not link to them; it links only
+// to seoskill.dev's own comparison pages.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Open source SEO tools' },
+]
+
+const tools = [
+  { tool: 'OpenSEO', job: 'Research: keywords, backlinks, ranks', licence: 'MIT', runs: 'Docker or Cloudflare', data: 'DataForSEO key' },
+  { tool: 'SEO Skill', job: 'AI agents: your own search data', licence: 'Apache 2.0', runs: 'npm, or hosted MCP', data: 'None for Search Console; DataForSEO or Ahrefs for research' },
+  { tool: 'SEO Panel', job: 'Research: multi-site PHP panel', licence: 'GPL-2.0', runs: 'PHP and MySQL, or Docker', data: 'Moz key for its Moz rank checker' },
+  { tool: 'SerpBear', job: 'Research: rank tracking', licence: 'MIT', runs: 'Docker', data: 'A results scraping service or proxies' },
+  { tool: 'SiteOne Crawler', job: 'Crawling: one binary', licence: 'MIT', runs: 'One binary or desktop app', data: 'None' },
+  { tool: 'LibreCrawl', job: 'Crawling: JavaScript sites', licence: 'MIT', runs: 'Docker or Python 3.11+', data: 'None' },
+  { tool: 'SEOnaut', job: 'Crawling: server-side audits', licence: 'MIT', runs: 'Go and MySQL in Docker', data: 'None' },
+  { tool: 'Greenflare', job: 'Crawling: desktop app', licence: 'GPL-3.0', runs: 'Python desktop app', data: 'None' },
+  { tool: 'Lighthouse', job: 'Performance: one page', licence: 'Apache 2.0', runs: 'Chrome DevTools or Node', data: 'None' },
+  { tool: 'Unlighthouse', job: 'Performance: every page', licence: 'MIT', runs: 'npx', data: 'None' },
+  { tool: 'sitespeed.io', job: 'Performance: trends over time', licence: 'MIT', runs: 'Docker or npm', data: 'None' },
+  { tool: 'Matomo', job: 'Analytics', licence: 'GPL-3.0', runs: 'PHP and MySQL', data: 'None' },
+  { tool: 'Umami', job: 'Analytics', licence: 'MIT', runs: 'Node and PostgreSQL', data: 'None' },
+  { tool: 'Plausible CE', job: 'Analytics', licence: 'AGPL-3.0', runs: 'Docker with ClickHouse', data: 'None' },
+  { tool: 'GoAccess', job: 'Logs: crawler visits', licence: 'MIT', runs: 'One C binary', data: 'None' },
+  { tool: 'advertools', job: 'Python: SEO analysis', licence: 'MIT', runs: 'pip', data: 'None' },
+  { tool: 'Yoast SEO', job: 'WordPress: on-page SEO', licence: 'GPL-3.0', runs: 'WordPress plugin', data: 'None' },
+  { tool: 'The SEO Framework', job: 'WordPress: on-page SEO', licence: 'GPL-3.0', runs: 'WordPress plugin', data: 'None' },
+]
+
+const columns = [
+  { key: 'tool', label: 'Tool', format: 'text' as const },
+  { key: 'job', label: 'Job', format: 'text' as const },
+  { key: 'licence', label: 'Licence', format: 'text' as const },
+  { key: 'runs', label: 'Runs on', format: 'text' as const },
+  { key: 'data', label: 'Paid data it needs', format: 'text' as const },
+]
+
+const runs = [
+  { tool: 'SiteOne Crawler', setup: 'Downloaded one binary', result: '300 URLs in 34 seconds, with an HTML report' },
+  { tool: 'SEO Skill crawl', setup: 'npm i -g seo', result: '283 pages in 97 seconds, and found one broken internal link' },
+  { tool: 'advertools', setup: 'pip install advertools', result: 'advertools 0.18.0 read all 272 sitemap URLs in 0.2 seconds. Its crawler failed on Python 3.13 with Scrapy 2.20.0, and still failed with Scrapy 2.12.0' },
+  { tool: 'Unlighthouse', setup: 'npx unlighthouse-ci, with Chrome installed', result: 'Ran Lighthouse on 108 of the 272 sitemap pages before a 10-minute timeout stopped it. On the 108 pages it scanned, median performance was 100, the lowest 89, and SEO 100' },
+]
+
+const runColumns = [
+  { key: 'tool', label: 'Tool', format: 'text' as const },
+  { key: 'setup', label: 'Setup', format: 'text' as const },
+  { key: 'result', label: 'What it did on seoskill.dev', format: 'text' as const },
+]
+
+const agentTools = [
+  { title: 'SEO Skill', text: 'Search Console, Google Analytics, Bing and a site crawl for your agent, with keyword research on your own key. Apache 2.0, the hosted MCP server included.', icon: Robot01Icon, href: '/docs/cli', link: 'Read the CLI docs' },
+  { title: 'OpenSEO', text: 'An open source research app with an MCP server, so an agent can run its keyword, backlink and rank tools. MIT.', icon: DatabaseIcon, href: '/alternatives/openseo', link: 'OpenSEO alternatives' },
+  { title: 'mcp-gsc', text: 'A Search Console MCP server you run on your own machine with your own Google Cloud project. MIT.', icon: GithubIcon, href: '/alternatives/mcp-gsc', link: 'SEO Skill vs mcp-gsc' },
+  { title: 'Google Analytics MCP', text: 'Google’s own MCP server for Google Analytics data, run locally or on your own server, with your own Google Cloud project and credentials. Apache 2.0.', icon: Analytics01Icon, href: '/alternatives/google-analytics-mcp', link: 'SEO Skill vs Google Analytics MCP' },
+]
+
+const faq = [
+  {
+    question: 'Is there an open source alternative to Ahrefs or Semrush?',
+    answer:
+      'OpenSEO is the closest. It covers keyword research, backlinks, rank tracking, site audits and AI visibility in one MIT-licensed app. The data comes from DataForSEO, so you pay for it by use even when you host OpenSEO yourself. None of the tools here has its own backlink index the size of Ahrefs’ or Semrush’s.',
+  },
+  {
+    question: 'Are open source SEO tools free?',
+    answer:
+      'The software is. Crawlers, Lighthouse, analytics and log tools make their own data, so a server is the only cost. Keyword volumes, rankings and backlinks come from a paid provider such as DataForSEO, a results scraping service or Moz, and you pay that provider by use or by monthly plan.',
+  },
+  {
+    question: 'Which open source SEO tools work with AI agents?',
+    answer:
+      'SEO Skill, OpenSEO and Search Console MCP servers such as mcp-gsc all give an agent SEO data over MCP. SEO Skill also has a CLI, and its hosted server needs no Google Cloud project. SiteOne Crawler can turn a whole site into Markdown that an agent can read.',
+  },
+  {
+    question: 'Is SEO Skill open source?',
+    answer:
+      'All of it is, under Apache 2.0: the CLI, the local MCP server and the hosted MCP server behind seoskill.dev/mcp, paid features included. The CLI and local server run on your machine with your own DataForSEO or Ahrefs key.',
+  },
+  {
+    question: 'What is the best open source SEO crawler?',
+    answer:
+      'For a quick audit with nothing but one download, SiteOne Crawler: one binary crawled 300 URLs of seoskill.dev in 34 seconds. For sites that need JavaScript rendering in a browser interface, LibreCrawl. For audits you repeat on your own server, SEOnaut.',
+  },
+  {
+    question: 'Do I still need Google Search Console?',
+    answer:
+      'Yes. It is free and it is Google’s own record of your clicks, impressions, positions and indexing. The research tools here estimate those numbers from outside your site. Only Search Console has Google’s own.',
+  },
+]
+---
+
+<BaseLayout
+  title="Open source SEO tools, sorted by job"
+  description="Open source SEO tools for research, crawling, rank tracking, analytics and AI agents, with each licence, what it runs on and which paid data it needs."
+  canonicalPath="/guides/open-source-seo-tools"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="Open source SEO tools"
+      lead="The open source SEO tools you can run yourself, sorted by the job each one does, with its licence, what it runs on and which paid data it still needs. I ran four of them on seoskill.dev."
+      setupId="open-source-seo-tools-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="pick-heading">
+        <SectionHeading
+          id="pick-heading"
+          title="Which open source SEO tool should you use?"
+          text="Pick by the job, because no single open source tool does all of SEO. Sort the table by job, licence or the paid data each tool needs."
+        />
+        <div class="max-w-4xl">
+          <KeywordTable
+            rows={tools}
+            columns={columns}
+            sortBy="job"
+            title="Open source SEO tools by job"
+            caption="Licences and requirements from each tool’s own GitHub repository and README."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Start with OpenSEO if you want one app in place of a keyword and
+            backlink suite. SerpBear tracks rankings every day, and SiteOne
+            Crawler audits a site from one download. For analytics you own,
+            Matomo has the fullest reports and Umami is a light script for
+            many sites. SEO Skill gives an AI agent your own Search Console
+            data.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="data-heading">
+        <SectionHeading
+          id="data-heading"
+          title="Which open source SEO tools still need paid data?"
+          text="The ones that report on Google from outside your site. The code is free, but keyword volumes, rankings and backlinks are bought from a data provider, by use or by monthly plan."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Crawlers and Lighthouse read your pages, and analytics and log
+            tools count your own visits, so they cost a server however much
+            you use them.
+          </p>
+          <p>
+            Research tools can’t make their data. OpenSEO reads keyword and
+            backlink data from DataForSEO. SerpBear checks rankings through a
+            results scraping service such as Serper or SerpApi, or through
+            your own proxies. SEO Panel’s Moz rank checker needs a Moz key. Self-hosting these saves the app’s subscription, and you still pay
+            the data provider.
+          </p>
+          <p>
+            Your own search data is the exception. Search Console and Google
+            Analytics are free, and they are Google’s record of what happened
+            on your site rather than an estimate of it. Any tool that reads
+            them, open source or not, is working from better numbers than a
+            third-party index.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="test-heading">
+        <SectionHeading
+          id="test-heading"
+          title="What four command-line tools did on seoskill.dev"
+          text="Each was run on this site from a fresh install, with a cap of about 300 pages where the tool has one."
+        />
+        <div class="max-w-4xl">
+          <KeywordTable
+            rows={runs}
+            columns={runColumns}
+            sortBy="tool"
+            title="Test runs on seoskill.dev"
+            caption="My own runs from a Linux machine. Times include fetching each page over the internet."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            SiteOne Crawler was the easiest to start: one file to download,
+            no runtime, and an HTML report at the end. Unlighthouse is the
+            slowest, because it runs a full Lighthouse audit in Chrome for
+            each page, so give it a sample or a CI job rather than a whole
+            large site. advertools is still
+            useful for sitemaps, robots.txt and log files in a notebook, but
+            its crawler didn’t run on Python 3.13 in my test, even with an
+            older Scrapy, so try it on an older Python first.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="crawl-heading">
+        <SectionHeading
+          id="crawl-heading"
+          title="Open source SEO crawlers and audit tools"
+          text="These find broken links, redirects, missing titles and canonicals, and slow pages, from your own site."
+        />
+        <div class="docs-prose max-w-3xl">
+          <ul>
+            <li><strong>SiteOne Crawler</strong> is one Rust binary for Windows, macOS and Linux, with a desktop app. It checks SEO, security headers, accessibility and performance in one pass, and can export the site as an offline copy or as Markdown.</li>
+            <li><strong>LibreCrawl</strong> is a web-based crawler with accounts for a team. It renders JavaScript with Chromium, so React and Vue pages are read the way a browser sees them.</li>
+            <li><strong>SEOnaut</strong> runs on a server in Go with MySQL and sorts what it finds by severity, which suits audits you repeat.</li>
+            <li><strong>Greenflare</strong> is a light Python desktop crawler for status codes, titles, canonicals and robots rules, with CSV export.</li>
+            <li><strong>Lighthouse</strong> audits one page, and <strong>Unlighthouse</strong> runs it across a sitemap. <strong>sitespeed.io</strong> tests pages in real browsers and keeps the results, for performance trends.</li>
+            <li><strong>GoAccess</strong> reads your server’s access logs, so you can see which URLs Googlebot and AI crawlers actually fetch.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="agents-heading">
+        <SectionHeading
+          id="agents-heading"
+          title="Open source SEO tools for AI agents"
+          text="These give an agent such as Claude Code, Codex or Cursor SEO data over MCP, so it can answer from your data instead of guessing."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {agentTools.map((item) => <HomeCard {...item} />)}
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            I built SEO Skill without a dashboard on purpose. I don’t think
+            you need an SEO app that a person looks at any more. You need your
+            data and an agent you can ask what is going on. The agent crunches
+            the numbers, puts them in context for your site, and decides
+            whether a chart, a table or a few lines answer you best, while you
+            decide what matters and what ships.
+          </p>
+          <p>
+            That is why the list above leans on tools with a CLI or an MCP
+            server. A dashboard app still suits a team that wants one screen
+            to share, and OpenSEO does that well.
+          </p>
+          <p>Add SEO Skill with the prompt at the top of this page, then ask:</p>
+          <CodeBlock prompt value="Use SEO Skill on example.com. Crawl the site, then show me the pages that rank just off page one in Search Console and the crawl problems on those pages, in one table." wrap />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Questions about open source SEO tools"
+          text="Cost, Ahrefs and Semrush, crawlers, AI agents and Search Console."
+        />
+        <FaqAccordion id="open-source-seo-tools-faq" items={faq} />
+      </section>
+
+      <section class="site-frame" aria-labelledby="more-heading">
+        <SectionHeading
+          id="more-heading"
+          title="Where can you compare more SEO tools?"
+          text="On these pages, which compare paid SEO suites and the other ways to give an agent your search data."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="SEO tool alternatives" text="Ahrefs, Semrush, Moz and the rest of the SEO stack, plus Search Console MCP servers, next to SEO Skill." icon={WebDesign01Icon} href="/alternatives" link="Compare SEO tools" />
+          <HomeCard title="The SEO Skill CLI" text="Install it with npm and run the crawl, internal links, Bing and research with your own key on your machine." icon={CommandLineIcon} href="/docs/cli" link="Read the CLI docs" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Give your agent your own search data"
+          text="Add SEO Skill to your agent and sign in with Google. Then ask which pages are closest to page one, and what to fix on them first."
+        />
+        <SetupPrompts id="open-source-seo-tools-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

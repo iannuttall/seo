@@ -2,6 +2,22 @@
 
 ## 0.31.0
 
+### Added
+
+- A site in another Simple Analytics login, such as a client's own
+  account, can have its own key on the account page. That site uses it
+  instead of the account key, and `seo_sites` lists which sites have one.
+- `seo page` (`seo_page`) shows Core Web Vitals from the Chrome UX Report:
+  LCP, INP and CLS from real Chrome users on phones, for the page or,
+  labelled as such, its whole origin when the page has too few visits.
+  Locally it needs `SEO_CRUX_API_KEY`; without a key or data it says so.
+- `seo_data` reads the terms people search for on a site's own search
+  from Google Analytics (source `google_analytics_site_search`), and the
+  new pages step in `seo next` points to them for page ideas.
+- The weekly site audit finds redirect chains and loops, pages whose HTML
+  takes over 2 seconds to load, JSON-LD that isn't valid JSON, and meta
+  descriptions shared by more than one page.
+
 ### Changed
 
 - Page outlines are their own research action, `seo research outlines`

@@ -423,7 +423,7 @@ repository.
 | `seo_sites` | Search Console and Google Analytics properties from every linked Google account, which keys are set, the saved Clicky sites and the plan's usage left. With `add`, starts the weekly site audit of a site, or says it needs a plan and points to the account page (the old per-site plan returns a Stripe Checkout link instead) |
 | `seo_next` | Where the site is in the SEO loop and the one step that is due, with its first jobs; with `context`, saves the site's business context |
 | `seo_report` | The main report. Without a section: the overview plus each section's count and top rows. Sections: overview, quick-wins, low-ctr, striking-distance, second-page, content-decay, cannibalization, traffic-drop, ai-queries, image-search, bing (CLI and local server only), issues and google-updates, plus weekly-audit for audited sites. Section teardown returns the brief and data for the agent to write a full teardown of a site, for any domain. With `mark` and `issues`, records what the person decided about those issues. Page sections check their top 20 URLs live and merge same-site redirects. |
-| `seo_page` | One URL: live page facts, Google index status and its queries against the previous period. The page's main content as Markdown is CLI and local server only; with detail `full` this server says how to get it. |
+| `seo_page` | One URL: live page facts, Google index status, its queries against the previous period, and Core Web Vitals from Chrome UX Report (phones, the URL or else its origin) once `CRUX_API_KEY` is set. The page's main content as Markdown is CLI and local server only; with detail `full` this server says how to get it. |
 | `seo_compare` | Equal periods before and after a date, for the site or URLs that contain some text, with Google updates |
 | `seo_index` | Google's indexing reasons for 100 known URLs a run, checked live and labelled, and pages that lost most of their clicks |
 | `seo_submit` | Sends URLs to Google through the person's own Index My Site account, with Bing as an option. Index My Site calls return the cost and send nothing until `confirm` is true. It makes and checks IndexNow keys, but IndexNow limits requests from Cloudflare's network, so sending to IndexNow points to `seo submit` in the CLI. Not read-only. |
@@ -600,7 +600,9 @@ the site. Merging a PR deploys it. Its build settings:
 migration reaches the database first. A deploy keeps the Worker's secrets
 (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SEAL_KEY`, `AHREFS_DR_KEY`,
 `BING_CLIENT_ID`, `BING_CLIENT_SECRET`, `TELEGRAM_BOT_TOKEN`,
-`TELEGRAM_CHAT_ID`, `INDEXMYSITE_CLIENT_SECRET`). Connect Index My Site
+`TELEGRAM_CHAT_ID`, `INDEXMYSITE_CLIENT_SECRET`, `CRUX_API_KEY`). `CRUX_API_KEY` is a Google
+API key with the Chrome UX Report API on; without it `seo_page` says Core
+Web Vitals were not checked. Connect Index My Site
 uses SEO Skill's confidential client at Index My Site, `seo-skill` (the
 `INDEXMYSITE_CLIENT_ID` var in `wrangler.jsonc`), with the redirect
 `<PUBLIC_URL>/oauth/indexmysite/callback`; it stays off until

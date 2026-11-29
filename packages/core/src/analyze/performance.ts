@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import type { fetch } from 'undici'
 import { fetchPage } from '../fetch/page-fetcher.js'
 import { normalizeHttpUrl } from '../gsc/property-url.js'
 import { cacheDb, noteCacheWrite, writeToCache } from '../storage/database.js'

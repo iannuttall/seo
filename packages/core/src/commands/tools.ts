@@ -432,7 +432,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     command: 'page',
     title: 'One page',
     description:
-      'Everything for one URL: live page facts (status, redirect, title, description, H1, canonical, robots), Google’s index status from URL Inspection, and the page’s Search Console queries against the previous period.',
+      'Everything for one URL: live page facts (status, redirect, title, description, H1, canonical, robots), Google’s index status from URL Inspection, the page’s Search Console queries against the previous period, and Core Web Vitals from Chrome UX Report (real Chrome users on phones) where this server has a key.',
     input: z.object({ url: z.url(), ...dates, ...detail }),
     run: async (surface, input) =>
       runPage(

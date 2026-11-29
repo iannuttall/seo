@@ -2878,6 +2878,26 @@
       "id": "control-529",
       "text": "The study covers 4,000 searches in the US.",
       "expect": null
+    },
+    {
+      "id": "tell-323",
+      "text": "How does the price compare? Closely. Both start at $10 a month with $10 of usage.",
+      "expect": ["pithy-fragment"]
+    },
+    {
+      "id": "tell-324",
+      "text": "Is it open source? Partly. The CLI is, and the hosted server runs as a service.",
+      "expect": ["pithy-fragment"]
+    },
+    {
+      "id": "control-530",
+      "text": "Yes. Turn auto-publish off and push each article yourself.",
+      "expect": null
+    },
+    {
+      "id": "control-531",
+      "text": "**CLI.** Link the CLI to your account with `seo login`, then:",
+      "expect": null
     }
   ]
 }

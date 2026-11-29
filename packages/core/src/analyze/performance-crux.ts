@@ -1,5 +1,4 @@
 import pRetry from 'p-retry'
-import { fetch } from 'undici'
 import { readJson } from '../http/read-json.js'
 import { parseCruxFieldData } from './performance-analysis.js'
 import type { PerformanceAuditReport } from './performance-types.js'
@@ -50,7 +49,7 @@ export async function fetchCruxFieldData(input: {
     }
   }
 
-  const fetchImpl = input.fetchImpl ?? fetch
+  const fetchImpl = input.fetchImpl ?? globalThis.fetch
   const endpoint = `https://chromeuxreport.googleapis.com/v1/records:queryRecord?key=${encodeURIComponent(input.apiKey)}`
 
   async function query(body: { url?: string; origin?: string }) {
@@ -72,10 +71,7 @@ export async function fetchCruxFieldData(input: {
             headers: { 'content-type': 'application/json' },
             signal: controller.signal,
           })
-          const json = (await readJson(
-            response as unknown as Response,
-            'CrUX',
-          ).catch(() => ({}))) as {
+          const json = (await readJson(response, 'CrUX').catch(() => ({}))) as {
             record?: CruxRecord
           }
           if (response.status === 404) return { response, json }

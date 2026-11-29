@@ -98,6 +98,10 @@ export function nodeCommandDeps(options: {
         limit,
       ),
     call: options.call,
+    cruxKey:
+      process.env.SEO_CRUX_API_KEY?.trim() ||
+      process.env.CRUX_API_KEY?.trim() ||
+      undefined,
     bing: localBing,
     bingConnect: LOCAL_BING_CONNECT,
     analytics: { accounts: localAccounts, signIn: LOCAL_SIGN_IN.signIn },

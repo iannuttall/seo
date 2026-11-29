@@ -204,6 +204,8 @@ export type CommandDeps = {
   // characters (20,000 by default). Only where the extraction packages run
   // (the CLI and the local MCP server).
   pageMarkdown?: (url: string, limit?: number) => Promise<PageMarkdown>
+  // A Chrome UX Report API key, for seo page's Core Web Vitals.
+  cruxKey?: string
   call: Caller
   // Bing Webmaster calls, or null when Bing is not connected here. Each
   // surface returns the same call each time.

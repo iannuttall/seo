@@ -41,6 +41,7 @@ import {
   type IndexStatus,
   type PageMarkdown,
 } from './types.js'
+import { webVitals, webVitalsText } from './web-vitals.js'
 
 // One page, a before and after comparison, and pages that lost their
 // clicks. Each reads Search Console and checks pages live.
@@ -134,41 +135,49 @@ export async function runPage(
   deps.progress?.(
     `Checking ${input.url}: the live page, Google index status, sitemaps and Search Console queries.`,
   )
-  const [live, inspection, sitemap, [now, then], markdown] = await Promise.all([
-    leg(
-      'live page',
-      deps.liveCheck(input.url),
-      (value) =>
-        `Live page: ${value.first.status ?? value.first.error ?? 'no answer'}${value.hops.length ? ` and ${value.hops.length} redirects` : ''}`,
-    ),
-    leg('Google index status', inspectWithin(deps, input), (value) =>
-      value.index
-        ? `Google index status: ${value.index.coverage ?? value.index.verdict ?? 'no reason returned'}${value.savedAt ? ` (saved from ${value.savedAt})` : ''}`
-        : `Google index status: not available (${value.error?.code})`,
-    ),
-    leg(
-      'sitemaps',
-      sitemapUrls(input.site),
-      (value) =>
-        `Sitemaps: ${value.urls.length} URLs from ${value.files} ${value.files === 1 ? 'file' : 'files'}${value.partial ? ' (partial)' : ''}`,
-    ),
-    leg(
-      'Search Console queries',
-      Promise.all([query(range), query(before)]),
-      ([current]) => `Search Console: ${current.rows.length} queries`,
-    ),
-    full && deps.pageMarkdown
-      ? leg(
-          'main content',
-          deps.pageMarkdown(input.url).catch(
-            (error: unknown): PageMarkdown => ({
-              error: error instanceof Error ? error.message : String(error),
-            }),
-          ),
-          () => 'Main content read',
-        )
-      : null,
-  ])
+  const [live, inspection, sitemap, [now, then], markdown, vitals] =
+    await Promise.all([
+      leg(
+        'live page',
+        deps.liveCheck(input.url),
+        (value) =>
+          `Live page: ${value.first.status ?? value.first.error ?? 'no answer'}${value.hops.length ? ` and ${value.hops.length} redirects` : ''}`,
+      ),
+      leg('Google index status', inspectWithin(deps, input), (value) =>
+        value.index
+          ? `Google index status: ${value.index.coverage ?? value.index.verdict ?? 'no reason returned'}${value.savedAt ? ` (saved from ${value.savedAt})` : ''}`
+          : `Google index status: not available (${value.error?.code})`,
+      ),
+      leg(
+        'sitemaps',
+        sitemapUrls(input.site),
+        (value) =>
+          `Sitemaps: ${value.urls.length} URLs from ${value.files} ${value.files === 1 ? 'file' : 'files'}${value.partial ? ' (partial)' : ''}`,
+      ),
+      leg(
+        'Search Console queries',
+        Promise.all([query(range), query(before)]),
+        ([current]) => `Search Console: ${current.rows.length} queries`,
+      ),
+      full && deps.pageMarkdown
+        ? leg(
+            'main content',
+            deps.pageMarkdown(input.url).catch(
+              (error: unknown): PageMarkdown => ({
+                error: error instanceof Error ? error.message : String(error),
+              }),
+            ),
+            () => 'Main content read',
+          )
+        : null,
+      deps.cruxKey
+        ? leg(
+            'Core Web Vitals',
+            webVitals(input.url, deps.cruxKey),
+            () => 'Core Web Vitals read',
+          )
+        : null,
+    ])
   const indexed = inspection.index
   const indexError = inspection.error
   const savedAt = inspection.savedAt
@@ -254,6 +263,7 @@ export async function runPage(
         : []),
       `Query totals: clicks ${sum(now.rows, 'clicks')} (was ${sum(then.rows, 'clicks')}), impressions ${sum(now.rows, 'impressions')} (was ${sum(then.rows, 'impressions')}). Search Console hides rare queries, so these can be lower than the page total.`,
       ...(shapes ? [shapes] : []),
+      webVitalsText(vitals),
       deps.pageMarkdown
         ? `Main content as Markdown: ${deps.call('page', { url: input.url, detail: 'full' })}.`
         : `Main content as Markdown: only in the CLI and the local MCP server, with \`npx -y seo page --url ${input.url} --detail full\`.`,
@@ -283,6 +293,8 @@ export async function runPage(
       // When the index status came from a saved inspection: when it ran.
       indexInspectedAt: savedAt,
       reason,
+      // Chrome UX Report field data, or null where no key is set.
+      webVitals: vitals,
       totalQueries: rows.length,
       queries: shaped.slice(offset, offset + PAGE_SIZE),
       ...(full ? { markdown } : {}),

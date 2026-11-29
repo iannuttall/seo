@@ -150,9 +150,23 @@ function database() {
     db.exec(readFileSync(new URL(file, dir), 'utf8'))
   }
   db.prepare('INSERT INTO users (id, created_at) VALUES (?, 0)').run('u1')
+  // D1 reads a BLOB back as an array of numbers.
+  const row = (found: unknown) =>
+    found &&
+    Object.fromEntries(
+      Object.entries(found).map(([k, v]) => [
+        k,
+        v instanceof Uint8Array ? Array.from(v) : v,
+      ]),
+    )
   const statement = (sql: string, args: unknown[]) => ({
-    first: async () => db.prepare(sql).get(...(args as never[])) ?? null,
-    all: async () => ({ results: db.prepare(sql).all(...(args as never[])) }),
+    first: async () => row(db.prepare(sql).get(...(args as never[]))) ?? null,
+    all: async () => ({
+      results: db
+        .prepare(sql)
+        .all(...(args as never[]))
+        .map(row),
+    }),
     run: async () => {
       db.prepare(sql).run(...(args as never[]))
       return { meta: {} }
@@ -275,28 +289,28 @@ test('the winnable check reads its queued searches on a later wake and names onl
     assert.equal(meter.all('SELECT * FROM opportunities').length, 0)
 
     const tag = String(posted[0]?.tag)
-    const deliver = (ref: string, domains: string[]) => {
+    // DataForSEO gzips the body; one that arrives decompressed is JSON.
+    const deliver = (ref: string, domains: string[], zipped = true) => {
       const [queue, id] = ref.split(':')
-      const body = gzipSync(
-        JSON.stringify({
-          tasks: [
-            {
-              id,
-              status_code: 20000,
-              result: [
-                {
-                  items: domains.map((domain, i) => ({
-                    type: 'organic',
-                    rank_group: i + 1,
-                    domain,
-                    url: `https://${domain}/`,
-                  })),
-                },
-              ],
-            },
-          ],
-        }),
-      )
+      const json = JSON.stringify({
+        tasks: [
+          {
+            id,
+            status_code: 20000,
+            result: [
+              {
+                items: domains.map((domain, i) => ({
+                  type: 'organic',
+                  rank_group: i + 1,
+                  domain,
+                  url: `https://${domain}/`,
+                })),
+              },
+            ],
+          },
+        ],
+      })
+      const body = zipped ? gzipSync(json) : json
       return postback(
         new Request(
           `https://seoskill.example/mcp/dataforseo/postback?queue=${queue}&id=${id}&tag=${encodeURIComponent(tag)}`,
@@ -321,12 +335,11 @@ test('the winnable check reads its queued searches on a later wake and names onl
       'low3.example',
     ])
     // Only two weaker pages.
-    await deliver(strong as string, [
-      'high1.example',
-      'high2.example',
-      'low1.example',
-      'low2.example',
-    ])
+    await deliver(
+      strong as string,
+      ['high1.example', 'high2.example', 'low1.example', 'low2.example'],
+      false,
+    )
 
     // Second wake: all back, read at no cost from the postbacks.
     const second = first + 10 * 60_000

@@ -1,0 +1,341 @@
+---
+import {
+  AiChat02Icon,
+  ChartIncreaseIcon,
+  GitCompareIcon,
+  SearchList01Icon,
+  Target02Icon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Keyword data: Ahrefs, US. Worked example: DataForSEO live US desktop
+// results for eight searches, volumes from DataForSEO, click rates from
+// Advanced Web Ranking's non-brand CTR study (positions 6, 8 and 9
+// interpolated). AI answers: SEO Skill's ai_answers on seoskill.dev. The
+// page names other SEO tools but does not link to them.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'SEO share of voice' },
+]
+
+const kinds = [
+  { title: 'Share of voice in Google', text: 'The share of the clicks on a set of searches that goes to each site, estimated from where each one ranks and how often people click that position.', icon: SearchList01Icon },
+  { title: 'Share of voice in AI answers', text: 'The share of AI answers to a set of buyer questions that cite or name each brand, read from ChatGPT, Gemini, Google AI Mode and AI Overviews.', icon: AiChat02Icon },
+  { title: 'The searches decide the number', text: 'Share of voice is only as useful as the list you measure it on. Pick the searches and questions your buyers make, and leave out keywords you rank for that nobody buys from.', icon: Target02Icon },
+  { title: 'Read it against the same rivals', text: 'Measure the same competitors every time. A new name in the list changes everyone’s share without anyone moving.', icon: UserGroupIcon },
+]
+
+// Ahrefs, US monthly searches and Keyword Difficulty (0 to 100).
+const demand = [
+  { keyword: 'share of voice', volume: 4100, difficulty: 35 },
+  { keyword: 'share of voice seo', volume: 1400, difficulty: 44 },
+  { keyword: 'seo share of voice', volume: 900, difficulty: 35 },
+  { keyword: 'ai share of voice', volume: 500, difficulty: 11 },
+  { keyword: 'how to calculate share of voice', volume: 450, difficulty: 15 },
+  { keyword: 'share of voice calculator', volume: 400, difficulty: 6 },
+  { keyword: 'share of voice formula', volume: 300, difficulty: 13 },
+  { keyword: 'ai search share of voice', volume: 100, difficulty: 9 },
+  { keyword: 'share of voice in ai search', volume: 90, difficulty: 3 },
+  { keyword: 'llm share of voice', volume: 90, difficulty: 3 },
+]
+
+const formulas = `Google share of voice for a site
+  = sum over the searches of (monthly searches × click rate at the site's position)
+  ÷ sum over the searches of (monthly searches × click rate of every position read)
+
+AI share of voice for a brand
+  = answers that cite or name the brand
+  ÷ answers read`
+
+// Share of estimated clicks over the top 10 of eight email marketing
+// searches, weighted by volume.
+const emailShare = [
+  { label: 'emailvendorselection.com', value: 40.4, note: 'In the top 10 for all 8, first for 6 of them' },
+  { label: 'constantcontact.com', value: 19.8, note: 'In the top 10 for 7' },
+  { label: 'mailchimp.com', value: 12.4, note: 'In the top 10 for 6' },
+  { label: 'zapier.com', value: 7.9, note: 'In the top 10 for 7' },
+  { label: 'emailtooltester.com', value: 4.5, note: 'In the top 10 for 8, but higher on the smaller searches' },
+  { label: 'mailtrap.io', value: 2.5, note: 'In the top 10 for 6' },
+  { label: 'hubspot.com', value: 2.3, note: 'In the top 10 for 4' },
+]
+
+const emailSearches = [
+  { keyword: 'email marketing software', volume: 165000 },
+  { keyword: 'email marketing platform', volume: 33100 },
+  { keyword: 'email marketing services', volume: 9900 },
+  { keyword: 'email marketing tools', volume: 3600 },
+  { keyword: 'newsletter software', volume: 880 },
+  { keyword: 'free email marketing', volume: 720 },
+  { keyword: 'best email marketing software', volume: 590 },
+  { keyword: 'email automation software', volume: 390 },
+]
+
+const aiShare = [
+  { label: 'ahrefs.com', value: 9, note: 'Cited in 4, named in 5' },
+  { label: 'semrush.com', value: 9, note: 'Cited in 4, named in 5' },
+  { label: 'seranking.com', value: 3, note: 'Cited in 1, named in 2' },
+  { label: 'seoskill.dev', value: 1, note: 'Named in 1, cited in none' },
+]
+
+const steps = [
+  { title: 'Pick the searches and questions', body: 'Up to 30 buying searches for Google and a handful of questions buyers ask AI assistants. Save them in your business context so every check uses the same list.' },
+  { title: 'Pick the competitors', body: 'Two to five sites buyers compare you with. SEO Skill judges them on the same results and answers as your site, at no extra cost.' },
+  { title: 'Check where everyone ranks', body: 'Your agent checks the tracked searches in Google and records your position and each competitor’s position for every one. It works out click share from those positions, the volumes and a click curve.' },
+  { title: 'Ask the AI assistants', body: 'The same questions go to ChatGPT, Gemini, Google AI Mode and AI Overviews, and each answer is read for citations and names.' },
+  { title: 'Compare with where you started', body: 'Progress compares the latest check with the first on the same list, and names the competitors that moved ahead of you since the check before.' },
+]
+
+const traps = [
+  { title: 'One head term swamps the rest', text: 'In the email example, one search had 165,000 of the 214,000 monthly searches, so the volume-weighted share is mostly that one result page. Read it equal-weighted too.' },
+  { title: 'A click curve is an average', text: 'Real click rates vary by site, by industry and by what else is on the results page. On my own sites positions 2 to 4 got about half the clicks the published study predicts.', href: '/blog/search-ctr-by-position' },
+  { title: 'Results pages you could not read', text: 'Google links some results through its own redirect, so the site is unknown. Leave them as unknown and say how many, rather than sharing their clicks out.' },
+  { title: 'One AI answer is one sample', text: 'AI answers change from run to run. Ask each question more than once before you trust a rate, and read the trend across checks.' },
+  { title: 'Mentions are not citations', text: 'An answer can name a brand without linking it, or link a page without naming the brand. Count both, and keep them apart.' },
+]
+
+const faq = [
+  {
+    question: 'What is share of voice in SEO?',
+    answer:
+      'It is the share of the clicks on a set of searches that goes to your site, estimated from where each site ranks and how often people click each position. It is a relative number: it says how you compare with the other sites on the same searches.',
+  },
+  {
+    question: 'How do you calculate SEO share of voice?',
+    answer:
+      'For each search, multiply its monthly searches by the click rate at each site’s position. Add those up per site and divide by the total across every position. Ahrefs’ Rank Tracker works this way, from estimated clicks on your tracked keywords.',
+  },
+  {
+    question: 'What is AI share of voice?',
+    answer:
+      'It is the share of AI answers to your buyers’ questions that cite or name your brand, beside the same count for your competitors. Semrush defines it as your AI mentions divided by all mentions across the brands in your category.',
+  },
+  {
+    question: 'What is a good share of voice?',
+    answer:
+      'There is no fixed good number, because it depends on the searches you picked and how many competitors share them. A rising share on the same list against the same rivals is the signal that matters.',
+  },
+  {
+    question: 'Is share of voice the same as visibility?',
+    answer:
+      'They are close, and tools use the names differently. Share of voice compares a chosen set of sites on a chosen set of searches, so it answers who is winning the searches you care about.',
+  },
+  {
+    question: 'Can I track share of voice in ChatGPT?',
+    answer:
+      'Yes. SEO Skill asks ChatGPT search your questions through DataForSEO and records whether each answer cites or names your site and each competitor. Each run costs about $0.10 for ten questions across four AI engines.',
+    links: [{ text: 'SEO Skill', href: '/features/ai-visibility-checker' }],
+  },
+]
+
+const tools = [
+  { title: 'SEO competitor analysis', text: 'Who your search competitors are, what their pages earn and where they rank for your tracked searches.', href: '/features/seo-competitor-analysis', icon: UserGroupIcon, link: 'Competitor analysis' },
+  { title: 'AI visibility checker', text: 'Ask the AI assistants your own questions and see which brands each answer cites or names.', href: '/tools/ai-visibility-checker', icon: AiChat02Icon, link: 'Check AI visibility' },
+  { title: 'How to track SEO progress', text: 'Save a baseline and compare the same numbers after each change.', href: '/guides/how-to-track-seo-progress', icon: ChartIncreaseIcon, link: 'Read the guide' },
+  { title: 'Keyword gap analysis', text: 'The searches your competitors rank for and you don’t.', href: '/features/keyword-gap', icon: GitCompareIcon, link: 'Keyword gap analysis' },
+]
+---
+
+<BaseLayout
+  title="SEO share of voice: how to measure it in Google and AI"
+  description="How to calculate SEO share of voice from rankings and click rates, how AI share of voice works, a worked example, and how to track both against competitors."
+  canonicalPath="/guides/seo-share-of-voice"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="SEO share of voice in Google and AI answers"
+      lead="Share of voice says how much of the attention on the searches you care about goes to you instead of your competitors. Here is how to calculate it for Google and for AI answers, a worked example from live results, and how your agent tracks it on the same list each week."
+      setupId="seo-share-of-voice-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="kinds-heading">
+        <SectionHeading
+          id="kinds-heading"
+          title="What share of voice measures"
+          text="Share of voice measures how many of the people searching for what you sell end up seeing you instead of a competitor. In Google you count estimated clicks, and in AI answers you count the answers that cite or name you."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {kinds.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="formula-heading">
+        <SectionHeading
+          id="formula-heading"
+          title="How to calculate share of voice"
+          text="Weight each site's position by how many people search and how often that position gets clicked, then divide by the total. AI share of voice counts answers instead of clicks."
+        />
+        <div class="mb-10 max-w-3xl">
+          <CodeBlock label="Share of voice formulas" value={formulas} />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Ahrefs’ Rank Tracker divides the clicks your site gets from your
+            tracked keywords by the clicks that go to every result on those
+            searches. Semrush defines AI share of voice as your AI mentions
+            divided by all mentions across the brands in your category, so
+            the brands add up to 100%. The version above counts the answers
+            that cite or name each brand, so a brand named in every answer
+            scores 100% whatever the others do. That is the number SEO Skill
+            reports.
+          </p>
+          <p>
+            The click rate for each position comes from a study unless you
+            have <a href="/blog/search-ctr-by-position">your own</a>. Advanced Web Ranking’s non-brand figures for the US
+            put position 1 at 19.4%, position 3 at 6.0% and position 10 at 0.8%,
+            measured across more than 1.75 million results pages a month.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="example-heading">
+        <SectionHeading
+          id="example-heading"
+          title="Who wins eight email marketing searches"
+          text="A review site, emailvendorselection.com, gets about 40% of the estimated clicks on these searches, more than Mailchimp and Constant Contact together. A list of positions would not have shown that."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            I checked the live US desktop top 10 for eight email marketing
+            searches with DataForSEO, took their monthly volumes from
+            DataForSEO and applied Advanced Web Ranking’s non-brand click
+            rates (positions 6, 8 and 9 filled in between the published
+            ones). These are the seven sites with the largest share.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <CompareBars
+            rows={emailShare}
+            unit="%"
+            highlight="emailvendorselection.com"
+            title="Share of estimated clicks, eight email marketing searches"
+            caption="DataForSEO live US desktop top 10 and US volumes, Advanced Web Ranking non-brand click rates. 8 of 79 results had no known site and count as unknown (5.6% of the clicks)."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Two judgement calls move these numbers. Weighted by volume,
+            emailtooltester.com has 4.5%. Weighted equally, so each search
+            counts the same, it has 12.9%, because it ranks higher on the
+            smaller searches. Mailchimp drops from 12.4% to 6.9% the same way.
+            Give both when one head term dominates the list.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={emailSearches}
+            title="The eight searches in the example"
+            caption="Monthly searches in the US are from DataForSEO. One search makes up 77% of the total volume."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="ai-heading">
+        <SectionHeading
+          id="ai-heading"
+          title="Who AI answers cite and name"
+          text="Count the answers to your buyers' questions that cite or name each brand. For SEO Skill's own questions, Ahrefs and Semrush appeared in 9 of 17 answers each, and SEO Skill in 1."
+        />
+        <div class="max-w-3xl">
+          <CompareBars
+            rows={aiShare}
+            unit="of 17 answers"
+            highlight="seoskill.dev"
+            title="AI answers citing or naming each site, five SEO tool questions"
+            caption="SEO Skill ai_answers for seoskill.dev, US, five questions on ChatGPT search, Gemini, Google AI Mode and AI Overviews. 17 answers were read; 3 were not ready in time."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            That is a low number for our own site, and I would rather show it
+            than a flattering one. It is also one sample of answers that
+            change from run to run, so the useful version is the same five
+            questions asked again each week, with each answer counted the same
+            way.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="track-heading">
+        <SectionHeading
+          id="track-heading"
+          title="How to track your share of voice against competitors"
+          text="Keep the searches, questions and competitors fixed and check them on a schedule. SEO Skill keeps the list in your business context, records every site's positions and AI answers in your progress, and your agent works out the shares."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill with the prompt at the top of this page, then ask:</p>
+          <CodeBlock prompt value="Check the tracked searches and AI questions for example.com against the competitors in its business context, add them to its progress, and tell me which competitor gained the most since the last check." wrap />
+          <p>The same in a terminal: the first command checks the tracked searches, the second shows the saved checks.</p>
+          <CodeBlock value={'seo research serp --target example.com\nseo report --site example.com --section progress'} />
+        </div>
+      </section>
+
+      <SplitList
+        id="traps-heading"
+        title="Five things that make share of voice inaccurate"
+        text="Each of these can make share of voice higher or lower than it really is. When you report the number, say how you handled each one."
+        items={traps}
+      />
+
+      <section class="site-frame" aria-labelledby="demand-heading">
+        <SectionHeading
+          id="demand-heading"
+          title="What people search for"
+          text="The AI versions are new and small, and their results are still mostly glossary pages and tool blogs."
+        />
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={demand}
+            title="Related searches, by US volume"
+            caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Common questions"
+          text="How to calculate it, what AI share of voice means, what a good number is and how it differs from visibility."
+        />
+        <FaqAccordion items={faq} id="seo-share-of-voice-faq" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading id="tools-heading" title="Tools to measure your share of voice" text="The competitor research, AI answer checks and progress tracking that share of voice is built from." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {tools.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Track your share of voice each week"
+          text="Add SEO Skill to your agent, save the searches, questions and competitors to follow, and ask for a check each week."
+        />
+        <SetupPrompts id="seo-share-of-voice-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

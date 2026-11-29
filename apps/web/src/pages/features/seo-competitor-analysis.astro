@@ -1,5 +1,6 @@
 ---
 import {
+  ChartIncreaseIcon,
   GitCompareIcon,
   Key01Icon,
   Link01Icon,
@@ -168,6 +169,30 @@ const step5 = [
   },
 ]
 
+const step6 = [
+  {
+    title: 'Positions for every tracked search',
+    text: 'Each check of the tracked searches in your business context records where your site ranks and where each competitor ranks, from the same live results page.',
+  },
+  {
+    title: 'The same list every time',
+    text: 'The searches and competitors stay fixed in the business context, so one check compares with the next instead of with a new list.',
+  },
+  {
+    title: 'Beside the first check',
+    text: 'Progress shows each search’s position at the first check and now, with each competitor’s latest position beside it.',
+  },
+  {
+    title: 'Where they beat you',
+    text: 'It lists the searches a competitor ranks for and you don’t, and the competitors that moved ahead of you since the check before.',
+  },
+  {
+    title: 'Share of voice in AI answers too',
+    text: 'The same competitors are judged on the AI answers to your buyer questions at no extra cost.',
+    href: '/guides/seo-share-of-voice',
+  },
+]
+
 const limits = [
   {
     title: 'Every number is a provider estimate',
@@ -189,6 +214,7 @@ const limits = [
 
 const related = [
   { title: 'Keyword gap analysis', text: 'The searches your competitors rank for and you don’t, compared with your own Search Console.', href: '/features/keyword-gap', icon: GitCompareIcon, link: 'Keyword gap analysis' },
+  { title: 'SEO share of voice', text: 'How much of the clicks and AI answers on your tracked searches go to you and each competitor.', href: '/guides/seo-share-of-voice', icon: ChartIncreaseIcon, link: 'Read the guide' },
   { title: 'Backlink gap analysis', text: 'The sites that link to two or more of your competitors and not to you.', href: '/features/backlink-gap', icon: Link01Icon, link: 'Backlink gap analysis' },
   { title: 'seo research', text: 'Every research action, its inputs and how to run it from the CLI.', href: '/docs/research', icon: SearchList01Icon },
   { title: 'Competitor keyword research', text: 'Look up what any domain ranks for in your browser, with no account.', href: '/tools/competitor-keyword-research', icon: UserGroupIcon, link: 'Free tool' },
@@ -218,6 +244,11 @@ const faq = [
       'They share keywords with almost every site, so the competitors list leaves them out, along with your own site, and names each one it dropped.',
   },
   {
+    question: 'How do I track competitor SERP rankings?',
+    answer:
+      'List the searches you care about under tracked searches and the sites you compete with under competitors in your business context. Each check reads the live Google results once and records your position and every competitor’s position for each search, so you can compare one check with the next.',
+  },
+  {
     question: 'How accurate is competitor traffic data?',
     answer:
       'It is a provider estimate, and DataForSEO and Ahrefs count keywords and traffic differently, so compare competitors within one provider. Your own Search Console is the number to trust for your own pages.',
@@ -227,7 +258,7 @@ const faq = [
 
 <BaseLayout
   title="SEO competitor analysis tool for AI agents"
-  description="Find your real SEO competitors, the pages that earn their traffic and the sites that link to them and not you, from your own DataForSEO or Ahrefs key."
+  description="Find your real SEO competitors, the pages that earn their traffic, the sites that link to them and where they rank for your searches, from your own data keys."
   canonicalPath="/features/seo-competitor-analysis"
   {breadcrumbs}
   framed={false}
@@ -362,6 +393,18 @@ seo research serp_overlap --keywords "invoice software for freelancers,freelance
           The <a class="text-foreground underline underline-offset-4" href="/features/backlink-gap">backlink gap analysis</a> page has a
           worked run and how to read the result.
         </p>
+      </SplitList>
+
+      <SplitList
+        id="step-6-heading"
+        title="Step 6: how do I track competitor rankings?"
+        text="Save the searches buyers make and the competitors they compare you with in your business context. Each check then records where you and every competitor rank for each search."
+        items={step6}
+      >
+        <div class="mt-6">
+          <CodeBlock label="Ask your agent" prompt value="Check the tracked searches for example.com in Google, add them to its progress, and show me where each competitor ranks next to me and which ones moved ahead of me." wrap />
+          <CodeBlock label="Or run it in a terminal" value={'seo research serp --target example.com\nseo report --site example.com --section progress'} wrap />
+        </div>
       </SplitList>
 
       <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="keyword-gap-heading">

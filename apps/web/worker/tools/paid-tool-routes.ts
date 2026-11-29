@@ -243,7 +243,7 @@ function parseCompetitors(
   }
 }
 
-function parseSerp(value: unknown): ProtectedToolParsedInput<SerpInput> {
+export function parseSerp(value: unknown): ProtectedToolParsedInput<SerpInput> {
   const input = record(value)
   exactFields(input, ['target', 'turnstileToken', 'country'])
   if (

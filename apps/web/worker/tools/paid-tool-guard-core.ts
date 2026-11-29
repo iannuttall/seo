@@ -11,6 +11,7 @@ export const PAID_TOOL_PROVIDERS = {
   'serp-checker': 'dataforseo-research',
   'title-words': 'dataforseo-research',
   'people-also-ask': 'dataforseo-research',
+  'content-brief': 'dataforseo-research',
   backlinks: 'dataforseo-backlinks',
   'ai-visibility': 'dataforseo-ai',
   'ai-overview': 'dataforseo-ai',

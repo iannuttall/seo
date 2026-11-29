@@ -1,0 +1,357 @@
+---
+import {
+  AiSearchIcon,
+  BrowserIcon,
+  CheckListIcon,
+  QuillWrite01Icon,
+  SearchList01Icon,
+  Target02Icon,
+  TextCheckIcon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import SerpLadder from '@/components/blog/SerpLadder.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Keyword data: Ahrefs, US, and DataForSEO serp_overlap for which searches
+// share one page. Results: Ahrefs top 10, US. The guides named below are
+// described from their own headings; the page names other SEO tools but
+// does not link to them.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'SEO content brief' },
+]
+
+const parts = [
+  { title: 'The search, and how many people make it', text: 'Put the main search and its close variants in the brief with their monthly volume. The writer then knows which words readers use and roughly how many people the page can reach.', icon: SearchList01Icon },
+  { title: 'One page or several', text: 'If Google ranks the same pages for two searches, one page can serve both. If it ranks different pages, they need a page each, and the brief should say which way it went.', icon: CheckListIcon },
+  { title: 'What the searcher wants', text: 'Look at what Google ranks on page one, whether that is how-to guides, templates, lists, tools or product pages. If the brief asks for a different format, the page starts behind.', icon: Target02Icon },
+  { title: 'What the ranking pages cover and skip', text: 'Note the headings the top pages share, the questions Google shows beside them and the sources its AI Overview cites. Then write down what none of them answer well.', icon: BrowserIcon },
+  { title: 'What only you can add', text: 'Your own data, prices, customer stories, screenshots and opinions go here. A writer cannot find any of it in the search results, and it is why your page deserves to rank above theirs.', icon: UserGroupIcon },
+  { title: 'Title, links and how it gets measured', text: 'Give the title tag, H1 and URL, list the pages that will link to it, and name the search you will check once it is live.', icon: TextCheckIcon },
+]
+
+// Ahrefs, US monthly searches and Keyword Difficulty (0 to 100).
+const demand = [
+  { keyword: 'seo content brief template', volume: 600, difficulty: 2 },
+  { keyword: 'seo content brief', volume: 500, difficulty: 1 },
+  { keyword: 'how to write a content brief', volume: 500, difficulty: 8 },
+  { keyword: 'seo content brief example', volume: 250, difficulty: 2 },
+  { keyword: 'seo brief template', volume: 200, difficulty: 1 },
+  { keyword: 'seo text briefing', volume: 150, difficulty: 3 },
+  { keyword: 'seo brief', volume: 150, difficulty: 4 },
+  { keyword: 'ai content brief', volume: 150, difficulty: 1 },
+  { keyword: 'seo content outline', volume: 100, difficulty: 3 },
+  { keyword: 'seo content briefs', volume: 90, difficulty: 6 },
+]
+
+const ladder = [
+  { position: 1, domain: 'semrush.com', dr: 92, tag: 'SEO tool guide' },
+  { position: 3, domain: 'rankup.so', dr: 29, tag: 'SEO guide' },
+  { position: 5, domain: 'reddit.com', dr: 95, tag: 'Forum thread' },
+  { position: 7, domain: 'siteimprove.com', dr: 81, tag: 'Software guide' },
+  { position: 8, domain: 'canny-creative.com', dr: 63, tag: 'Agency template' },
+]
+
+const template = `# Brief: <working title>
+
+## Search
+Main search: <search> (<volume> a month, <country>)
+Close variants on the same page: <search>, <search>
+Searches that need their own page: <search> (why)
+
+## Who searches it and what they want
+<one or two sentences on the reader and the job they are doing>
+Format the first page shows: <how-to | template | list | tool | product page>
+
+## What the ranking pages cover
+Headings most of them share: <heading>, <heading>, <heading>
+Questions Google shows beside them: <question>, <question>
+Sources the AI Overview cites: <site>, <site>
+
+## What they leave out, and what we add
+<the gap>
+<our own data, examples, prices, screenshots or opinion>
+
+## Page
+Title tag (under about 60 characters): <title>
+H1: <h1>
+URL: /<path>
+Sections, in order: <heading>, <heading>, <heading>
+Link to it from: <page>, <page>
+Call to action: <the one thing the reader should do next>
+
+## Measure
+Tracked search: <search>
+For a new page, check clicks and position 28 days after it goes live.
+For a rewrite, compare with the 28 days before.`
+
+const example = `# Brief: SEO content brief template built from search data
+
+## Search
+Main search: seo content brief (500 a month, US, Ahrefs)
+Close variants on the same page: seo content brief template (600),
+seo content brief example (250)
+Covered in a section, not the main topic: seo text briefing (150), which
+shares 4 of its top 10 pages with seo content brief
+Searches that need their own page: ai content brief generator (250) and
+seo content brief generator (150), whose first page is free generator tools
+
+## Who searches it and what they want
+People who write or commission SEO pages and want a brief that a writer,
+or their own agent, can follow.
+Format the first page shows: a guide with a template.
+
+## What the ranking pages cover
+Headings most of them share (from reading the top pages): what a brief
+is, the elements to include, how to write one, a template to copy.
+Questions Google shows beside them: what is SEO content?, what is an
+example of a creative brief?
+Sources the AI Overview cites for "seo text briefing": siteimprove.com,
+flow-agency.com, youtube.com, rankup.so
+
+## What they leave out, and what we add
+Most start from a keyword tool and stop at the brief. We start from the
+site's own Search Console, check one page or several with SERP overlap,
+show a brief built with real numbers, and say who writes and checks it.
+
+## Page
+Title tag: SEO content brief template and how to write one
+H1: SEO content brief template built from search data
+URL: /guides/seo-content-brief
+Link to it from: /guides, /guides/blog-seo, /tools/content-brief-generator
+
+## Measure
+Tracked search: seo content brief`
+
+const steps = [
+  { title: 'Start from your Search Console', body: 'Your agent checks whether a page of yours already shows for the search. If one does, the brief is a rewrite of that page, not a new one.' },
+  { title: 'Size the search and its variants', body: 'It gets the volume and difficulty of the main search and the variants around it from your DataForSEO or Ahrefs key.' },
+  { title: 'Decide one page or several', body: 'SERP overlap counts how many top 10 results each pair of searches shares. Searches that share most of their results go on one page.' },
+  { title: 'Read the first page of Google', body: 'It reads the headings and word counts of the top pages, the People Also Ask questions and the sources the AI Overview cites.' },
+  { title: 'Write the brief, then the page', body: 'Your agent fills in the template, you add what only your business knows, and the agent writes the page in your CMS or codebase.' },
+  { title: 'Check it with seo lint', body: 'It flags long titles, missing descriptions and lines that read as AI-written, with a fix for each. You read the page before it ships.' },
+]
+
+const mistakes = [
+  { title: 'A word count target', text: 'Google has no word count target. Note how long the ranking pages are so the writer knows the depth expected, then let the answer decide the length.' },
+  { title: 'Keyword frequency rules', text: 'Asking for a phrase a set number of times makes copy worse. Use the words readers search with where they read naturally.' },
+  { title: 'A brief for every variant', text: 'Two pages for searches Google answers with the same results split the clicks between them. Check the overlap first.' },
+  { title: 'Copying the ranking pages', text: 'A brief made only from what already ranks produces the same page again. Name what you will add before anyone writes.' },
+  { title: 'A brief for a page that exists', text: 'If your site already ranks for the search on page two, improving that page usually beats starting a new one, as a rule of thumb.' },
+]
+
+const faq = [
+  {
+    question: 'What is an SEO content brief?',
+    answer:
+      'It is the plan a writer follows to make a page that can rank for a search: the search and its variants, what the searcher wants, what the ranking pages cover, what this page adds, and its title, URL and links. It is shorter than the page and leaves the writing to the writer.',
+  },
+  {
+    question: 'What should an SEO content brief include?',
+    answer:
+      'The main search with its volume, the variants that belong on the same page, the format Google shows, what the ranking pages cover and leave out, what only your business can add, the title tag, H1 and URL, internal links, one call to action and the search you will measure. The template on this page has a heading for each.',
+  },
+  {
+    question: 'Is a content brief the same as a content outline?',
+    answer:
+      'No. An outline is the list of headings for the page. A brief also says why the page should exist, who it is for, what it adds and how you will measure it. The outline is one part of the brief.',
+  },
+  {
+    question: 'Can AI write a content brief?',
+    answer:
+      'Yes, when it works from real search data. A model asked for a brief with no data makes up volumes and guesses at what ranks. With SEO Skill your agent reads your Search Console and live Google results first, and you add what only you know.',
+    links: [{ text: 'live Google results', href: '/tools/serp-checker' }],
+  },
+  {
+    question: 'How long should an SEO content brief be?',
+    answer:
+      'About a page. It should hold the numbers and decisions a writer needs and nothing they would skip. If the brief is as long as the article, the research is in the wrong place.',
+  },
+  {
+    question: 'What is SEO text briefing?',
+    answer:
+      'It is another name for an SEO content brief, used mostly by German-speaking SEOs (SEO-Text-Briefing). The work is the same as on this page.',
+  },
+  {
+    question: 'Is there a free content brief generator?',
+    answer:
+      'Yes. The content brief generator on this site builds a brief for one search from the live Google results, with the headings of the top pages, the questions Google shows and the sources its AI Overview cites.',
+    links: [{ text: 'content brief generator', href: '/tools/content-brief-generator' }],
+  },
+]
+
+const tools = [
+  { title: 'Content brief generator', text: 'A brief for one search from the live Google results, with the headings the top pages share.', href: '/tools/content-brief-generator', icon: QuillWrite01Icon, link: 'Generate a brief' },
+  { title: 'Keyword clustering tool', text: 'Group up to 50 searches by the pages Google ranks for each, to see which ones one page can target.', href: '/tools/keyword-clustering-tool', icon: SearchList01Icon, link: 'Cluster keywords' },
+  { title: 'People Also Ask tool', text: 'The questions Google shows for a search, with the page that answers each one.', href: '/tools/people-also-ask-tool', icon: AiSearchIcon, link: 'Find questions' },
+  { title: 'SEO content checker', text: 'Paste the draft the brief produced for its headings, title, description and copy.', href: '/tools/seo-content-checker', icon: TextCheckIcon, link: 'Check a draft' },
+]
+---
+
+<BaseLayout
+  title="SEO content brief template and how to write one"
+  description="An SEO content brief template to copy, a real brief built from Ahrefs and Google data, and how your own agent writes one from Search Console."
+  canonicalPath="/guides/seo-content-brief"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="SEO content brief template built from search data"
+      lead="A good brief says which search the page is for, what the people searching want, what the ranking pages miss and what only you can add. Here is the template, a brief filled in with real numbers, and how your own agent builds one from your Search Console and the live results."
+      setupId="seo-content-brief-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="parts-heading">
+        <SectionHeading
+          id="parts-heading"
+          title="What a brief needs to answer"
+          text="A writer needs six answers before they start: the search, whether it gets one page or several, the format Google ranks, what the ranking pages miss, what only you can add, and the page’s title, URL and links."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {parts.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="template-heading">
+        <SectionHeading
+          id="template-heading"
+          title="A template to copy"
+          text="Copy it into a doc, an issue or a prompt for your agent. Fill in every heading before anyone starts writing, because an empty heading is a decision the writer will make without you."
+        />
+        <div class="mb-10 max-w-3xl">
+          <CodeBlock label="Brief template" value={template} wrap />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="example-heading">
+        <SectionHeading
+          id="example-heading"
+          title="The brief this page was written from"
+          text="This is the brief this guide was written from, with the numbers from Ahrefs and Google that it used."
+        />
+        <div class="mb-10 max-w-3xl">
+          <CodeBlock label="Example brief" value={example} wrap />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            The searches around “seo content brief” are small and easy by
+            Ahrefs’ Keyword Difficulty, and they mostly want the same page. In
+            a DataForSEO check of the live US results, “seo content brief
+            template” and “seo content brief example” shared 9 of their top 10
+            pages, and each shared 6 with “seo content brief”. The overlap
+            check could not read pages for the two generator searches, and
+            their first page in Ahrefs is free generator tools, so they get <a href="/tools/content-brief-generator">a tool of their own</a>.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <KeywordTable
+            rows={demand}
+            title="Related searches, by US volume"
+            caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            The broader “content brief template” (1,300 US searches a month)
+            is bigger, but its first page mixes SEO guides with general brief
+            templates from Canva, Notion and Zoom, for briefs that have
+            nothing to do with search. A page for it would serve a different
+            reader.
+          </p>
+        </div>
+        <div class="max-w-3xl">
+          <SerpLadder
+            keyword="seo content brief"
+            volume={500}
+            rows={ladder}
+            title="Who ranks for “seo content brief” in the US"
+            caption="Ahrefs, US top 8 results. Positions 2, 4 and 6 are search features and are left out."
+          />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>
+            A site with Domain Rating 29 ranks third, next to sites
+            above 80. That is the sign I look for before I write: the first
+            page is not closed to a small site with the better answer.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="write-heading">
+        <SectionHeading
+          id="write-heading"
+          title="How your agent builds a brief"
+          text="Your agent pulls the data through SEO Skill and fills in the template. You decide what the page adds, the agent writes it, and seo lint checks it before you read it."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill with the prompt at the top of this page, then ask:</p>
+          <CodeBlock prompt value={`Write an SEO content brief for "invoice software for freelancers" on example.com. Check my Search Console for a page that already shows for it, get volumes for it and its close variants, use SERP overlap to decide whether they need one page or several, and read the top 5 results with their headings, the People Also Ask questions and the AI Overview sources. Fill in the brief template, leave "What we add" for me, then wait.`} wrap />
+          <p>The same research in a terminal:</p>
+          <CodeBlock
+            value={`seo research keyword_ideas --keywords "invoice software for freelancers"
+seo research serp_overlap --keywords "invoice software for freelancers,freelance invoice app"
+seo research serp --keywords "invoice software for freelancers" --outlines`}
+          />
+          <p>
+            I think the person who knows the business should fill in “What we
+            add” themselves, even when the agent writes everything else. It is
+            the one heading the search results cannot fill, and Google’s
+            guidance on <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noreferrer">helpful content</a> asks
+            whether a page gives “original information, reporting, research,
+            or analysis”.
+          </p>
+        </div>
+      </section>
+
+      <SplitList
+        id="mistakes-heading"
+        title="Five things to leave out of a brief"
+        text="Each of these five either makes the page worse for the reader or splits it from a page you already have, so take them out of the brief before anyone writes."
+        items={mistakes}
+      />
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Common questions"
+          text="What a brief is, what goes in it, how it differs from an outline and whether AI can write one."
+        />
+        <FaqAccordion items={faq} id="seo-content-brief-faq" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading id="tools-heading" title="Free tools for each part of the brief" text="Each of these covers one part of the brief in your browser for free. Your agent runs the same checks through SEO Skill for every page you plan." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {tools.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Brief your next page with your agent"
+          text="Add SEO Skill to your agent and sign in with the Google account that can read your Search Console. Then ask for a brief for the next page you plan."
+        />
+        <SetupPrompts id="seo-content-brief-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

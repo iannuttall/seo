@@ -224,6 +224,7 @@ export async function runNext(
           )
         : null,
       gaps ? gapsSection(site, gaps, call) : null,
+      waits ? null : localSection(context.text, call),
       step === 'new-pages' && !waits
         ? `## Earn links\n${linksGuide(site, call, included)}`
         : null,
@@ -512,6 +513,48 @@ const GAPS_SHOWN = 10
 // The tracked searches where a competitor ranks and the site does not, or
 // moved ahead of it at the last check, as new pages or improvements to
 // propose. Nothing when no competitor beats the site.
+// For a business that serves a place: its Google Business Profile, then
+// its Maps reach and the local pack, from "## Local business" in the
+// business context. The fix order is a heuristic: a profile nobody has
+// claimed cannot be edited, and categories decide which searches it can
+// show for at all, before reviews and posts add weight.
+function localSection(text: string, call: Caller): string | null {
+  const lines = headingLines(text, 'local business')
+  if (!lines.length) return null
+  const field = (name: string) =>
+    lines
+      .find((line) => line.toLowerCase().startsWith(`${name}:`))
+      ?.slice(name.length + 1)
+      .trim() || null
+  const cid = /cid:\s*(\d+)/i.exec(field('profile') ?? '')?.[1]
+  const centre = /^-?\d{1,2}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?$/.test(
+    field('centre') ?? field('center') ?? '',
+  )
+    ? (field('centre') ?? field('center'))
+    : null
+  const search = field('search')
+  const area = field('areas')?.split(',')[0]?.trim()
+  const missing = [
+    cid ? null : '"Profile: cid:<id>"',
+    centre ? null : '"Centre: <latitude>,<longitude>"',
+    search ? null : '"Search: <its main local search>"',
+  ].filter(Boolean)
+  const keyword = search ?? '<its main local search>'
+  return [
+    '## Local search',
+    `The business serves customers in a place, so beside the step above, look after its Google Business Profile, the listing behind its Maps and local pack results. Do this once a month, and tell the person what each call costs before it runs.`,
+    missing.length
+      ? `"## Local business" in the business context has no ${missing.join(', ')}. Find the profile's cid in the local pack of ${call('research', { action: 'serp', keywords: '<the business name>', location: area ? `${area},<region>,<country>` : '<town>,<region>,<country>' })}, read its coordinate with ${call('research', { action: 'business_profile', target: 'cid:<id>' })}, add the lines and save the context again.`
+      : null,
+    `1. Compare the profile with the businesses that rank for ${search ? `"${search}"` : 'its main search'}: find them with ${call('research', { action: 'maps_grid', keywords: keyword, location: centre ?? '<latitude>,<longitude>', target: cid ? `cid:${cid}` : 'cid:<id>' })}, which also shows how far the business reaches on Google Maps, then ${call('research', { action: 'business_profile', target: cid ? `cid:${cid}` : 'cid:<id>', competitors: '<up to 3 cids from the grid>' })}.`,
+    '2. Fix the profile in this order: claim it if nobody has, then the primary category and the other categories that describe real services, then reviews (ask recent customers and reply to every review), then hours, photos, description and regular posts. The owner makes these changes in Google Business Profile, so write them up for the person; none of them is a change to the website.',
+    `3. On the website, make sure each area it serves has a page that says what the business does there, with the same name, address and phone as the profile. A missing area page is a new page to propose under "## Pages to build". Check the local results for a search in one area with ${call('research', { action: 'serp', keywords: keyword, location: area ? `${area},<region>,<country>` : '<town>,<region>,<country>' })}.`,
+    '4. Run the same grid again after four to six weeks to see whether the reach grew. Maps rankings change with the time and the searcher, so compare grids run the same way.',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
 function gapsSection(
   site: string,
   found: CompetitorGaps,

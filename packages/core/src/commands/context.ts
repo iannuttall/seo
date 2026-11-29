@@ -227,6 +227,8 @@ export function contextGuide(site: string, call: Caller): string {
       `Up to ${PROGRESS_LIMITS.questions} buying questions, one per line, asked of AI assistants to check whether the answers cite or name this business and its competitors. ${BUYING_QUESTIONS}`,
       '## Markets',
       'Optional groups of the countries the business cares about, one group per line as a name and three-letter country codes, such as Europe: FRA, BEL, CHE. Reports and Google update results split clicks by these groups. Leave it out for a business that sells in one country.',
+      '## Local business',
+      'Only for a business that serves customers in a place, such as a shop, clinic, restaurant or a trade that visits homes. Leave it out for a business that sells online. Four lines: "Profile: cid:<id>", its Google Business Profile (a serp for its name with location set to its town lists it in the local pack); "Centre: <latitude>,<longitude>", where it serves from; "Areas: <the towns or districts it serves>"; and "Search: <its main local search, such as emergency plumber>". The business_profile research action shows the coordinate of a profile.',
       '## Voice',
       '## Notes',
     ].join('\n'),

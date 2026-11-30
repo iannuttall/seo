@@ -24,7 +24,11 @@ import {
   type InstalledSerp,
   installedSerpResearch,
 } from './research-installed.js'
-import { runCitedPages, runLinkPages } from './research-link-targets.js'
+import {
+  dismissedDomains,
+  runCitedPages,
+  runLinkPages,
+} from './research-link-targets.js'
 import { OUTLINE_KEYWORDS, runOutlines } from './research-outlines.js'
 
 export { PAGES_HELP } from './research-link-targets.js'
@@ -303,6 +307,7 @@ export async function runResearch(
     decisionModel?: DecisionModel | null
     queueWaitMs?: number
     business?: string | null
+    dismissed?: Parameters<typeof runLinkPages>[0]['dismissed']
   },
 ): Promise<CommandResult> {
   // A place name that ends with its country, such as Leeds,West
@@ -319,8 +324,9 @@ export async function runResearch(
       throw new CommandError('INVALID_INPUT', 'ai_answers uses dataforseo.')
     }
     const { competitors, detail } = input
+    const { dismissed } = options
     return runCitedPages(
-      { target, competitors, country, offset, detail },
+      { target, competitors, country, offset, detail, dismissed },
       keys,
       options.call,
     )
@@ -329,15 +335,8 @@ export async function runResearch(
     if (input.provider && input.provider !== 'dataforseo') {
       throw new CommandError('INVALID_INPUT', 'mentions uses dataforseo.')
     }
-    return runMentions(
-      {
-        target,
-        brand: input.brand,
-        offset,
-        detail: input.detail,
-      },
-      keys,
-    )
+    const { dismissed } = options
+    return runMentions({ ...input, target, offset, dismissed }, keys)
   }
   if (
     input.pages &&
@@ -357,6 +356,7 @@ export async function runResearch(
         offset,
         detail: input.detail,
         store: options.store,
+        dismissed: options.dismissed,
       },
       keys,
       options.call,
@@ -632,7 +632,7 @@ export async function runResearch(
   const real =
     input.action === 'competitors'
       ? realCompetitors(found, target)
-      : { rows: found, note: null }
+      : dismissedDomains(found, options.dismissed)
   const { note } = real
   const known =
     input.action === 'competitors' && saved.length

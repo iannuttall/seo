@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The `seo` package exports the shared commands, such as `runNext`,
+  `runReport`, `markIssues`, `runSharedTool` and `SHARED_TOOLS`, with
+  `nodeCommandDeps` for this machine's sign-in and keys, so a script can
+  run the same commands as the CLI and MCP tools.
+- `seo research` leaves out link targets the person dismissed or
+  superseded for the target's site: `link_gap` and `backlinks`, as pages or
+  as referring domains, `ai_answers` with competitors, and `mentions`. A
+  page URL leaves out that page and a domain leaves out the whole site. The
+  notes say how many were left out.
+
 ## 0.32.0
 
 ### Added

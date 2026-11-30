@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import type { StoredIssue } from './issues.js'
 import { runResearch } from './research.js'
+import { runSharedTool, SHARED_TOOLS, type ToolSurface } from './tools.js'
 
 const dataForSeo = new Headers({
   'x-dataforseo-login': 'login',
@@ -208,3 +210,99 @@ test('ai_answers with competitors ranks the pages buyer answers cite beside them
     ],
   )
 })
+
+test('seo_research leaves out the link targets dismissed for the site', async () => {
+  const items = [
+    page('https://blog.example/best-dictation', 'Best dictation apps', [1, 2]),
+    page('https://news.example/story', 'A dictation story', [2, 3]),
+    page('https://bulk.example/alt-1', 'Rival alternatives', [1, 2]),
+  ]
+  globalThis.fetch = (async () =>
+    ok({ total_count: 3, items }, 0.03)) as unknown as typeof fetch
+  const tool = SHARED_TOOLS.find((t) => t.name === 'seo_research')
+  assert.ok(tool)
+  const surface = {
+    deps: {
+      call: () => '',
+      issues: {
+        read: async () => [
+          dismissedIssue('https://www.news.example/story/'),
+          dismissedIssue('bulk.example'),
+          dismissedIssue('plumbing crm'),
+        ],
+        write: async () => undefined,
+      },
+    },
+    resolveSite: async () => 'sc-domain:site.example',
+    keys: async () => dataForSeo,
+  } as unknown as ToolSurface
+
+  const result = await runSharedTool(tool, surface, {
+    action: 'link_gap',
+    pages: true,
+    target: 'site.example',
+    competitors: ['rival-a.example', 'rival-b.example', 'rival-c.example'],
+    detail: 'full',
+  })
+  const data = result.data as { rows: { site: string }[]; dismissed: number }
+  assert.deepEqual(
+    data.rows.map((row) => row.site),
+    ['blog.example'],
+  )
+  assert.equal(data.dismissed, 2)
+})
+
+test('seo_research leaves dismissed sites out of referring domains', async () => {
+  globalThis.fetch = (async () =>
+    Response.json({
+      refdomains: ['blog.example', 'www.bulk.example', 'news.example'].map(
+        (domain) => ({ domain, domain_rating: 50, links_to_target: 1 }),
+      ),
+    })) as unknown as typeof fetch
+  const tool = SHARED_TOOLS.find((t) => t.name === 'seo_research')
+  assert.ok(tool)
+  const surface = {
+    deps: {
+      call: () => '',
+      issues: {
+        read: async () => [
+          // A dismissed page leaves its site in; a dismissed domain does not.
+          dismissedIssue('https://news.example/story'),
+          dismissedIssue('bulk.example'),
+        ],
+        write: async () => undefined,
+      },
+    },
+    resolveSite: async () => 'sc-domain:site.example',
+    keys: async () => new Headers({ 'x-ahrefs-key': 'key' }),
+  } as unknown as ToolSurface
+
+  const result = await runSharedTool(tool, surface, {
+    provider: 'ahrefs',
+    action: 'backlinks',
+    target: 'site.example',
+    detail: 'full',
+  })
+  const data = result.data as { rows: { domain: string }[]; leftOut: string }
+  assert.deepEqual(
+    data.rows.map((row) => row.domain),
+    ['blog.example', 'news.example'],
+  )
+  assert.match(data.leftOut, /Left out 1 site the person dismissed/)
+})
+
+function dismissedIssue(subject: string): StoredIssue {
+  return {
+    id: subject.length.toString(16).padStart(8, '0'),
+    kind: 'suggestion',
+    subject,
+    evidence: '',
+    mark: 'dismissed',
+    marked_at: '2026-11-30T12:00:00.000Z',
+    note: "the client's rules",
+    first_found: '2026-11-30T12:00:00.000Z',
+    last_found: null,
+    seen: 'not-checked',
+    checked_at: null,
+  }
+}

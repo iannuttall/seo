@@ -223,6 +223,11 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             Console. Bing blocks this server, so Bing data comes through
             the <code>seo</code> CLI on your own machine after <code>seo login</code>.
           </p>
+          <p class={note}>
+            Each report uses the Bing account that can read the site. Bing
+            links the account you're signed in to on bing.com, so to add a
+            different one, sign out of Bing Webmaster Tools first.
+          </p>
           <ul class="mt-4 divide-y divide-border text-sm" data-bing-list></ul>
           <form method="post" data-action="/account/bing" class="mt-4" data-bing-add>
             <input type="hidden" name="form" />

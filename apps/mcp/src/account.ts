@@ -957,16 +957,18 @@ export async function bingCallback(
       'Bing did not return a sign-in. Try again.',
     )
   }
-  // Bing's sign-in names no account, so each link gets its own id and is
-  // named by its sites. Reconnect, or linking the same sites again,
-  // replaces that link.
-  const label = await bingLabel(tokens.access)
+  // Bing's sign-in names no account: each link gets its own id, named by its
+  // sites, or numbered when Bing blocks the site list here. Reconnect, or
+  // the same sites again, replaces that link.
+  const sitesLabel = await bingLabel(tokens.access)
   const bing = (await accountsOf(env, state.userId)).filter(
     (item) => item.provider === 'bing',
   )
   const existing =
     bing.find((item) => item.subject === state.subject) ??
-    bing.find((item) => item.label === label)
+    bing.find((item) => sitesLabel && item.label === sitesLabel)
+  const label =
+    sitesLabel ?? existing?.label ?? `Bing Webmaster account ${bing.length + 1}`
   await linkAccount(env, state.userId, {
     provider: 'bing',
     subject: existing?.subject ?? crypto.randomUUID(),
@@ -979,7 +981,7 @@ export async function bingCallback(
 }
 
 // "example.com and 31 more", from the account's verified sites.
-async function bingLabel(access: string): Promise<string> {
+async function bingLabel(access: string): Promise<string | null> {
   const sites = await listBingSites(
     bingCall({ accessToken: () => access }, { signIn: '' }),
   ).catch(() => null)
@@ -987,10 +989,9 @@ async function bingLabel(access: string): Promise<string> {
     .filter((site) => site.verified)
     .map((site) => site.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))
   const first = verified[0]
-  if (!first) return 'Bing Webmaster account'
-  return verified.length > 1
-    ? `${first} and ${verified.length - 1} more`
-    : first
+  if (!first) return null
+  const more = verified.length - 1
+  return more ? `${first} and ${more} more` : first
 }
 
 // Google sends the write-scope sign-in back here: add each folder still to

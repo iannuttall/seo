@@ -463,7 +463,8 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
 
 - a random person id, created at your first Google sign-in,
 - each linked Google account's email and refresh and access tokens,
-- each linked Bing account's tokens and a name made from its sites,
+- each linked Bing account's tokens and a name made from its sites (or a
+  numbered name when Bing blocks the site list),
 - your DataForSEO, Ahrefs and TypeSafe keys, if you save them,
 - your Clicky sites, if you save them: site ID, sitekey and domain,
 - your Clicky account login, if you save it: username and password, used

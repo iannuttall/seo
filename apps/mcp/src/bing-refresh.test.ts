@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
+import { bingCallback } from './account.ts'
 import { freshAccess } from './google.ts'
 import { seal } from './seal.ts'
 import { accountsOf } from './store.ts'
@@ -91,4 +93,93 @@ test('a Bing account keeps refreshing after Bing sends a new refresh token', asy
   const [account] = await accountsOf(env, 'u1')
   assert.equal(account?.refresh, original)
   assert.equal(account?.access, 'access-3')
+})
+
+// Bing blocks this server, so a sign-in cannot list its sites and every
+// link once got the same name, which made each new link replace the first.
+test('a second Bing sign-in adds an account, and Reconnect replaces only its own', async () => {
+  const db = new DatabaseSync(':memory:')
+  db.exec(`CREATE TABLE users (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL);
+    CREATE TABLE accounts (provider TEXT NOT NULL, subject TEXT NOT NULL,
+      user_id TEXT NOT NULL, label TEXT NOT NULL, refresh TEXT NOT NULL,
+      access TEXT, access_exp INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL, PRIMARY KEY (provider, subject));
+    INSERT INTO users VALUES ('u1', 1);`)
+  // Just enough of D1 over SQLite.
+  const DB = {
+    prepare(sql: string) {
+      const statement = db.prepare(sql)
+      let args: never[] = []
+      const bound = {
+        bind(...values: never[]) {
+          args = values
+          return bound
+        },
+        first: async () => statement.get(...args) ?? null,
+        all: async () => ({ results: statement.all(...args) }),
+        run: async () => ({
+          meta: { changes: Number(statement.run(...args).changes) },
+        }),
+      }
+      return bound
+    },
+  }
+  const env = {
+    PUBLIC_URL: 'https://seoskill.example',
+    SEAL_KEY,
+    BING_CLIENT_ID: 'client',
+    BING_CLIENT_SECRET: 'secret',
+    DB,
+  } as unknown as Env
+  let signIns = 0
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async (url: string) => {
+    if (!String(url).includes('/oauth/token')) {
+      return new Response('Forbidden', { status: 403 })
+    }
+    signIns += 1
+    return Response.json({
+      access_token: `access-${signIns}`,
+      expires_in: 3599,
+      refresh_token: `refresh-${signIns}`,
+    })
+  }) as typeof fetch
+  const signIn = async (subject?: string) => {
+    const state = await seal(SEAL_KEY, {
+      k: 'bing',
+      userId: 'u1',
+      ...(subject ? { subject } : {}),
+      exp: Date.now() + 60_000,
+    })
+    const response = await bingCallback(
+      new Request(
+        `https://seoskill.example/oauth/bing/callback?code=c&state=${encodeURIComponent(state)}`,
+      ),
+      env,
+    )
+    assert.equal(response.status, 303)
+  }
+  const bing = async () =>
+    (await accountsOf(env, 'u1'))
+      .map(({ subject, label, refresh }) => ({ subject, label, refresh }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+  let second: string | undefined
+  try {
+    await signIn()
+    await signIn()
+    second = (await bing())[1]?.subject
+    assert.ok(second)
+    await signIn(second)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+  const accounts = await bing()
+  assert.deepEqual(
+    accounts.map(({ label, refresh }) => ({ label, refresh })),
+    [
+      { label: 'Bing Webmaster account 1', refresh: 'refresh-1' },
+      { label: 'Bing Webmaster account 2', refresh: 'refresh-3' },
+    ],
+  )
+  assert.equal(accounts[1]?.subject, second)
 })

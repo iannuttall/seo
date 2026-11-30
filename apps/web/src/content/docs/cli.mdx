@@ -19,9 +19,13 @@ The first part installs the package. `seo start` then runs setup.
 
 Setup walks you through three things:
 
+<Steps>
+
 1. Sign in. If you already have a seoskill.dev account, sign in to it, or create one: it holds your Google accounts, Bing and keys for both the CLI and the hosted MCP. You can also sign in with Google on this machine only. Either way, Search Console and Google Analytics access is read-only.
 2. Add an MCP server to the agents it finds on your machine. The free [hosted server](/docs/mcp) is the first choice; the local one runs on your machine with this sign-in. Claude Desktop takes the hosted server only from its Connectors settings, so setup gives it the local one.
 3. Install the skill, which teaches your agent the commands.
+
+</Steps>
 
 If you skip a step, you can do it later with `seo mcp install` or `seo skill install`. The [Claude SEO skill](/features/claude-seo) page shows what the skill tells Claude Code. Setup saves nothing about your site, so each command names the site it works on. To see the sites your sign-in can read:
 

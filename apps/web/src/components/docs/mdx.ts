@@ -1,5 +1,13 @@
+import Callout from '@/components/blog/Callout.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import CommandCards from './CommandCards.astro'
+import Steps from './Steps.astro'
 
-export const docsMdxComponents = { CodeBlock, CommandCards, SetupPrompts }
+export const docsMdxComponents = {
+  Callout,
+  CodeBlock,
+  CommandCards,
+  SetupPrompts,
+  Steps,
+}

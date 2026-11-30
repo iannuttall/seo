@@ -537,6 +537,61 @@
     margin-top: 0;
   }
 
+  /* Docs pages: tables sit on the soft muted panel the landing pages use,
+     with the first column as the row's name, and sections get the room
+     the guides give them. */
+  .docs-page > h2 {
+    margin-top: 3.5rem;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .docs-page table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 0.5rem;
+    background: var(--muted);
+    padding: 0.25rem 1.25rem;
+  }
+
+  .docs-page th,
+  .docs-page td {
+    padding: 0.75rem 1.25rem 0.75rem 0;
+  }
+
+  .docs-page th:last-child,
+  .docs-page td:last-child {
+    padding-right: 0;
+  }
+
+  .docs-page th {
+    border-bottom-color: var(--border);
+    color: var(--foreground-muted);
+    font-size: 0.875rem;
+  }
+
+  .docs-page td {
+    border-bottom-color: var(--border);
+  }
+
+  .docs-page tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .docs-page td:first-child {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  .docs-page td code {
+    background-color: var(--background);
+  }
+
+  .docs-page td:first-child code {
+    white-space: nowrap;
+  }
+
   @media (max-width: 40rem) {
     .docs-prose > table {
       display: block;
@@ -547,6 +602,29 @@
     .docs-prose th,
     .docs-prose td {
       min-width: 9rem;
+    }
+    /* A two-column docs table reads as a list on a phone: each row's name
+       above its text. Wider tables keep scrolling. */
+    .docs-page > table:not(:has(td:nth-child(3))) thead {
+      display: none;
+    }
+
+    .docs-page > table:not(:has(td:nth-child(3))) :is(tbody, tr, td) {
+      display: block;
+      min-width: 0;
+    }
+
+    .docs-page > table:not(:has(td:nth-child(3))) td {
+      padding: 0;
+      border-bottom: 0;
+    }
+
+    .docs-page > table:not(:has(td:nth-child(3))) tr {
+      padding: 0.75rem 0;
+    }
+
+    .docs-page > table:not(:has(td:nth-child(3))) tr + tr {
+      border-top: 1px solid var(--border);
     }
   }
 }

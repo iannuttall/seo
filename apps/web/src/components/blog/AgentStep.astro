@@ -17,12 +17,12 @@ const id = `agent-step-${Math.random().toString(36).slice(2, 8)}`
   <p class="text-sm font-medium text-foreground">Ask your agent</p>
   <button
     type="button"
-    class="group mt-2 flex w-full min-w-0 items-start gap-3 rounded-lg bg-background px-4 py-3 text-left text-base/7 text-foreground outline-none transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/20"
+    class="group mt-2 flex w-full min-w-0 items-start gap-3 rounded-lg bg-background px-4 py-3 text-left font-mono text-sm/6 text-foreground outline-none transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/20"
     data-copy-value={prompt}
     aria-label="Copy the prompt"
   >
     <span class="min-w-0 flex-1">{prompt}</span>
-    <span class="mt-1.5 shrink-0 text-foreground-muted group-hover:text-foreground">
+    <span class="mt-1 shrink-0 text-foreground-muted group-hover:text-foreground">
       <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
       <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
     </span>

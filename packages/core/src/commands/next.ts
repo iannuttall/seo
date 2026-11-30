@@ -26,9 +26,11 @@ import {
   isDecided,
   issuesSaveText,
   keptIssues,
+  MEASURE_DAYS,
   parseSaved,
   type StoredIssue,
   SUGGESTION_KIND,
+  searchConsoleDate,
 } from './issues.js'
 import { OUTLINE_TOP } from './page-outline.js'
 import { contextDefinition, PROGRESS_SECTION, recordWeek } from './progress.js'
@@ -67,7 +69,7 @@ export const NEXT_STEPS = [
 export type NextStep = (typeof NEXT_STEPS)[number]
 
 export const NEXT_TEXT =
-  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance), then find new pages for buying searches and earn links. It runs the issues checks when the list is more than a day old.'
+  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance; jobs on a page changed in the last 28 days come last, with the day it changed), then find new pages for buying searches and earn links. It runs the issues checks when the list is more than a day old.'
 
 // Jobs shown for the due step.
 const JOBS_SHOWN = 5
@@ -105,6 +107,21 @@ type Job = {
   // Google Analytics key events from Organic Search on the job's page in the
   // last KEY_EVENT_DAYS; null when Google Analytics cannot say.
   key_events: number | null
+  // Improve jobs only: the page's change in the last SETTLE_DAYS, or null.
+  page_changed?: PageChange | null
+}
+
+// Days a changed page's search results take to show its first result, the
+// same 28 days the issues list measures a fix over. Only a recommendation:
+// seo next still lists jobs on a recently changed page.
+const SETTLE_DAYS = MEASURE_DAYS[0]
+
+type PageChange = {
+  // The Search Console day the change went live, or its pull request opened.
+  on: string
+  live: boolean
+  // SETTLE_DAYS after on.
+  results_on: string
 }
 
 export async function runNext(
@@ -179,12 +196,23 @@ export async function runNext(
     ga,
     (kind) => (kind === 'index-drop' ? 0 : 1),
   )
+  const changes = recentChanges(list.issues, now)
+  // Jobs on a recently changed page keep their order after the others.
   const improve = jobs(
     active.filter((issue) => SEARCH_KINDS.includes(issue.kind)),
     pages,
     ga,
     (kind) => SEARCH_KINDS.indexOf(kind),
   )
+    .map((job) => ({
+      ...job,
+      page_changed: changes.get(subjectUrl(job.subject) ?? '') ?? null,
+    }))
+    .sort(
+      (a, b) =>
+        Number(Boolean(a.page_changed)) - Number(Boolean(b.page_changed)),
+    )
+  const settling = improve.filter((job) => job.page_changed).length
   const step: NextStep = unblock.length
     ? 'unblock'
     : improve.length
@@ -205,7 +233,7 @@ export async function runNext(
     conversionsLine(ga, range),
     `- Issues list: ${list.ranChecks ? 'checked just now' : `last checked ${checked?.slice(0, 10) ?? 'never'}`}, ${open.length} open, ${started.length} started, ${fixed.length} fixed, ${decided.length} dismissed or superseded.`,
     `- Unblock pages: ${unblock.length} open${due('unblock')}.`,
-    `- Improve the pages that rank: ${improve.length} open${due('improve')}.`,
+    `- Improve the pages that rank: ${improve.length} open${settling ? `, ${settling} on pages changed in the last ${SETTLE_DAYS} days` : ''}${due('improve')}.`,
     `- New pages: ${step === 'new-pages' ? 'due now' : 'after the steps above'}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
     `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : 'after the steps above, unless the person asks for links now'}.`,
     `- Autopilot: ${autopilot === 'on' ? 'on, with the rules under "## Autopilot" in the business context' : autopilot === 'off' ? 'off' : 'not set up'}.`,
@@ -294,7 +322,11 @@ export async function runNext(
           : ga
             ? { error: ga }
             : null,
-      counts: { unblock: unblock.length, improve: improve.length },
+      counts: {
+        unblock: unblock.length,
+        improve: improve.length,
+        improve_recently_changed: settling,
+      },
       pages_to_build: {
         approved: toBuild.length - drafted.length,
         drafted: drafted.length,
@@ -396,7 +428,7 @@ function stepGuide(step: NextStep, site: string, call: Caller): string {
     case 'unblock':
       return `These stop Google from crawling, reading or indexing pages. For each job, find the cause in the site's code or CMS, make the smallest change that fixes it, and open a pull request for the person to review (or push where they have said that is fine). Ask the person before you delete, redirect or noindex a page. Once the change is live, check the page with ${call('page', { url: '<url>' })}. When the live page is already fine and only Google's last reading is out of date, mark the job fixed with a note that says so; the next check shows whether Google agrees.`
     case 'improve':
-      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}.`
+      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}. Make every job on one page in the same change. A page changed in the last ${SETTLE_DAYS} days shows the day under "page changed", and its jobs come last. Its search results haven't had time to show what that change did, and this week's numbers for it may still be moving, so it is usually better to do the other jobs first and leave that page's title, description, content and target search until its ${SETTLE_DAYS}-day result is in. This is a recommendation, not a rule: when you have a good reason to change it sooner, such as a change that broke something or the person asking, go ahead and say why in the pull request. When a page changed outside these jobs, record it with ${call('report', { site, mark: 'fixed', suggestion: '<page URL>', fixed_on: '<the day it went live>' })}, so later runs know.`
     case 'new-pages':
       return `Nothing open is blocking or holding back the pages that rank, so look for buying searches the site has no page for. Run ${call('research', { action: 'ranked_keywords', target: '<competitor>' })} for the competitors in the business context, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, each with the search, its volume and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts. For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
     default:
@@ -675,14 +707,53 @@ function startedSection(
 }
 
 function jobsTable(shown: Job[]): string {
+  const changes = shown.some((job) => job.page_changed !== undefined)
   return [
-    '| id | kind | subject | evidence | key events | conversion page |',
-    '| --- | --- | --- | --- | --- | --- |',
+    `| id | kind | subject | evidence | key events | conversion page |${changes ? ' page changed |' : ''}`,
+    `| --- | --- | --- | --- | --- | --- |${changes ? ' --- |' : ''}`,
     ...shown.map(
       (job) =>
-        `| ${job.id} | ${job.kind} | ${cell(job.subject)} | ${cell(job.evidence)} | ${job.key_events ?? ''} | ${job.conversion_page ? 'yes' : ''} |`,
+        `| ${job.id} | ${job.kind} | ${cell(job.subject)} | ${cell(job.evidence)} | ${job.key_events ?? ''} | ${job.conversion_page ? 'yes' : ''} |${changes ? ` ${changedCell(job.page_changed)} |` : ''}`,
     ),
   ].join('\n')
+}
+
+const changedCell = (change: PageChange | null | undefined) =>
+  !change
+    ? ''
+    : change.live
+      ? `${change.on}, ${SETTLE_DAYS}-day result due ${change.results_on}`
+      : `pull request open since ${change.on}`
+
+const plusDays = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000)
+    .toISOString()
+    .slice(0, 10)
+
+// The newest change to each page in the last SETTLE_DAYS, from the list's
+// started marks (a pull request opened) and fixed marks (the change went
+// live), including a page marked fixed by its URL as a suggestion.
+function recentChanges(
+  issues: StoredIssue[],
+  now: Date,
+): Map<string, PageChange> {
+  const today = searchConsoleDate(now.toISOString())
+  const changes = new Map<string, PageChange>()
+  for (const issue of issues) {
+    if (issue.mark !== 'fixed' && issue.mark !== 'started') continue
+    // Copy changes only; an unblock fix leaves the title and content alone.
+    if (!SEARCH_KINDS.includes(issue.kind) && issue.kind !== SUGGESTION_KIND)
+      continue
+    const url = subjectUrl(issue.subject)
+    if (!url || !issue.marked_at) continue
+    const on = searchConsoleDate(issue.marked_at)
+    const results_on = plusDays(on, SETTLE_DAYS)
+    if (results_on <= today) continue
+    const kept = changes.get(url)
+    if (kept && (kept.on > on || (kept.on === on && kept.live))) continue
+    changes.set(url, { on, live: issue.mark === 'fixed', results_on })
+  }
+  return changes
 }
 
 function lastCheck(issues: StoredIssue[]): string | null {

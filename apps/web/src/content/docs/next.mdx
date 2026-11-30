@@ -59,6 +59,20 @@ The new title on /pricing went live on 20 November. Mark that job fixed from the
 
 The loop checks the site again when the list is more than a day old, so asking twice in an hour doesn't repeat the work.
 
+## Give a changed page time
+
+A title or content change takes time to show in Search Console. Google has to crawl the page again first, and positions often keep moving for a while after that. So a search that looks weak this week, on a page your agent changed last week, is too early to judge. SEO Skill measures each change over the 28 days after it.
+
+The loop still lists every job, but jobs on a page changed in the last 28 days come last, with the day it changed and the day its 28-day result is due. A page with a pull request still open shows that too. Your agent does the other jobs first and leaves that page's title, description, content and target search until the result is in. It's a recommendation, not a block: when your agent has a good reason to change the page sooner, such as a change that broke something, or you ask it to, it goes ahead and says why in the pull request.
+
+Fixes that unblock a page and new pages you approved don't wait. All the jobs for one page go in the same change, so the page changes once instead of once a week.
+
+When a page changed outside these jobs, such as an edit you made yourself, tell your agent the day, so later runs know:
+
+```prompt
+I changed the pricing page on example.com on 20 November. Record it so the loop gives it time.
+```
+
 ## Say no to a suggestion
 
 Some suggestions won't fit, such as a page a client's rules don't allow. Your project's own rules and plan documents come before SEO Skill's suggestions, so when a job breaks one of them, your agent doesn't do it. It marks the job dismissed with the reason instead. When you chose another way to do the job, it marks it superseded and says what replaced it. Both need a reason. You can say no yourself too:
@@ -116,9 +130,9 @@ It tells you the cost before it runs: about $1.60 of your plan's usage for 1,000
 
 ## Put it on autopilot
 
-Once the business context is saved, your agent asks you once whether to put the site on autopilot. On autopilot, your agent runs on a schedule, daily or weekly, with the same SEO Skill connection and access to your site's code it has now. Each run settles the started jobs, works through up to five due jobs and opens a pull request for each change. It also drafts the next page you approved.
+Once the business context is saved, your agent asks you once whether to put the site on autopilot. On autopilot, your agent runs on a schedule, daily or weekly, with the same SEO Skill connection and access to your site's code it has now. Each run settles the started jobs, works through up to five due jobs and opens a pull request for each change, with the old and new text side by side. It leaves a page changed in the last 28 days until its result is in, as [above](#give-a-changed-page-time). It also drafts the next page you approved.
 
-Your agent sets up the schedule itself, or gives you the prompt to start it from wherever you run it on a schedule. Your answers go under "Autopilot" in the business context, so every run follows the same rules. By default every change waits for your review. You can let some kinds of change merge on their own, such as titles and descriptions. New pages, template changes, redirects and deletions always wait for you.
+Your agent sets up the schedule itself, or gives you the prompt to start it from wherever you run it on a schedule. Every agent gets the same run prompt from SEO Skill, so every agent you ask to set up a schedule runs the loop the same way. Your answers go under "Autopilot" in the business context, so every run follows the same rules. By default every change waits for your review. You can let some kinds of change merge on their own, such as titles and descriptions. New pages, template changes, redirects and deletions always wait for you.
 
 For a site in the [weekly site audit](/docs/weekly-site-audit), an [alert](/docs/alerts#send-alerts-to-a-webhook) can start a run too, such as when a page drops out of Google's index. Save a URL that starts your agent as the webhook. Each alert about one site carries the prompt that starts the run. The Monday summary lists what your agent changed that week and what waits for your review.
 
@@ -143,7 +157,7 @@ seo next --site example.com --context-file context.md
 seo next --site example.com --autopilot
 ```
 
-Jobs are marked with `seo report`. Mark them started with the pull request, fixed (with `--fixed-on` for a day before today), dismissed or superseded with a reason, or open to undo:
+Jobs are marked with `seo report`. Mark them started with the pull request, fixed (with `--fixed-on` for a day before today), dismissed or superseded with a reason, or open to undo. A page changed outside the loop is marked fixed by its URL:
 
 ```sh
 seo report --site example.com --mark started --issues <id> --note https://github.com/example/site/pull/7
@@ -152,6 +166,7 @@ seo report --site example.com --mark fixed --issues <id> --fixed-on 2026-11-20
 seo report --site example.com --mark dismissed --issues <id> --note "The client's rules don't allow comparison pages"
 seo report --site example.com --mark superseded --issues <id> --note "Covered by the new pricing page"
 seo report --site example.com --mark dismissed --suggestion "plumbing crm" --note "The client only sells to large firms"
+seo report --site example.com --mark fixed --suggestion https://example.com/pricing --fixed-on 2026-11-20
 ```
 
 Check the tracked searches in the business context, which spends research credit:

@@ -20,7 +20,8 @@ export async function getStaticPaths() {
 type Props = { entry: CollectionEntry<'docs'> }
 
 const { entry } = Astro.props
-const { Content } = await render(entry)
+const { Content, headings } = await render(entry)
+const sections = headings.filter((heading) => heading.depth === 2)
 const path = `/docs/${entry.id}`
 const nav = docsNavFor(path)
 if (!nav) throw new Error(`${path} is missing from src/content/docs-nav.mjs`)
@@ -34,7 +35,26 @@ const schemaType = entry.id === 'commands' ? 'CollectionPage' : 'TechArticle'
   breadcrumbs={nav.breadcrumbs}
   {schemaType}
 >
-  <main data-agent-content>
+  <main class="relative" data-agent-content>
+    {
+      sections.length > 2 ? (
+        <aside class="absolute top-0 left-full ml-4 hidden h-full w-52 xl:block" aria-label="On this page" data-agent-markdown="exclude">
+          <nav class="sticky top-10 text-sm/6">
+            <p class="font-medium text-foreground">On this page</p>
+            <ul class="mt-2 space-y-1.5">
+              {sections.map((heading) => (
+                <li>
+                  <a class="block text-foreground-muted hover:text-foreground" href={`#${heading.slug}`}>
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      ) : null
+    }
+
     <Breadcrumbs breadcrumbs={nav.breadcrumbs} />
 
     <PageHeader
@@ -42,7 +62,7 @@ const schemaType = entry.id === 'commands' ? 'CollectionPage' : 'TechArticle'
       description={entry.data.lead ?? entry.data.description}
     />
 
-    <article class="docs-prose min-w-0">
+    <article class="docs-prose docs-page min-w-0">
       <Content components={docsMdxComponents} />
     </article>
 

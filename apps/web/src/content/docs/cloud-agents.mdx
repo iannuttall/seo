@@ -1,5 +1,6 @@
 ---
-title: Run in cloud agents
+title: Run SEO Skill in cloud agents and CI
+heading: Run in cloud agents
 description: Set up SEO Skill on cloud agents and CI machines that are rebuilt each time, with the hosted MCP, the CLI and an account token, or a Google service account.
 lead: Use SEO Skill on Amp, Codex cloud, CI and other machines that start fresh each time. Pick the hosted MCP, the CLI with an account token, or a service account.
 ---
@@ -34,9 +35,13 @@ If the agent can show you a link, it can also run `npx -y seo login` and ask you
 
 Codex cloud works differently. It gives secrets to the setup script only and removes them before the agent starts, so a token saved as a secret never reaches the `seo` commands the agent runs. In the environment's settings:
 
+<Steps>
+
 1. Add `SEO_TOKEN` under **Environment variables**. Those stay set while the agent works.
 2. Put `npm i -g seo` in the setup script.
 3. Turn on agent internet access. It is off by default. With a domain allowlist, add `seoskill.dev` and `googleapis.com`, plus `ssl.bing.com` for Bing, `api.dataforseo.com` or `api.ahrefs.com` for research, and any site you want the agent to crawl.
+
+</Steps>
 
 OpenAI's [Codex cloud environments guide](https://developers.openai.com/codex/cloud/environments) explains secrets, variables and internet access.
 
@@ -46,9 +51,13 @@ The CLI can also run with no account at all. It needs three things from the plat
 
 ### Create a Google service account
 
+<Steps>
+
 1. In Google Cloud, create a service account and download a JSON key for it.
 2. In Search Console, open each property's settings, then **Users and permissions**, and add the service account's email address as a user.
 3. If you want Google Analytics too, add the same email as a Viewer on the Google Analytics property.
+
+</Steps>
 
 The service account reads Search Console and Google Analytics with read-only access, like a normal sign-in.
 

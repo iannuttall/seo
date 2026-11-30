@@ -21,7 +21,7 @@ import { clickyLabel, clickySites, runClickyRows } from './clicky.js'
 import { CONTEXT_MAX, savedCompetitors } from './context.js'
 import { FEEDBACK_TOOL } from './feedback.js'
 import { INSPECT_LIMIT, MAX_INSPECT_LIMIT } from './indexing.js'
-import { ISSUE_MARKS, NOTE_MAX, SAVED_MAX } from './issues.js'
+import { MARK_NAMES, NOTE_MAX, SAVED_MAX } from './issues.js'
 import { type LintSource, lintInput, runLint } from './lint.js'
 import { NEXT_TEXT, runNext } from './next.js'
 import type { Detail } from './present.js'
@@ -148,22 +148,30 @@ const detail = {
 // The issues section's list: what the person decided about issues.
 const marks = {
   mark: z
-    .enum(ISSUE_MARKS)
+    .enum(MARK_NAMES)
     .optional()
     .describe(
-      'Optional, with site and issues: started when a pull request with the change waits for review (note: its URL), fixed once the change is live, ignored only when the person says so, or open to undo.',
+      "Optional, with site and issues or suggestion: started when a pull request with the change waits for review (note: its URL), fixed (or done) once the change is live, dismissed when the person decides against it or it conflicts with the project's own rules or plan documents, superseded when the person chose another way to do it, or open to undo. dismissed and superseded need note, and are not suggested again for the site. ignored is the old name for dismissed.",
     ),
   issues: z
     .string()
     .min(1)
     .optional()
     .describe('With mark: issue ids from the issues section, comma-separated.'),
+  suggestion: z
+    .string()
+    .min(1)
+    .max(300)
+    .optional()
+    .describe(
+      'Optional, with mark instead of issues. An idea of your own that has no issue id, such as a search for a new page, a competitor gap or a link target, to track or dismiss for this site. Use the same text each time, such as the search or the URL.',
+    ),
   note: z
     .string()
     .max(NOTE_MAX)
     .optional()
     .describe(
-      'Optional, with mark: why, in the person’s words, or the pull request URL for started.',
+      'With mark dismissed or superseded, the reason in the person’s words, such as the project rule it breaks or what replaced it. Optional with the other marks, or the pull request URL for started.',
     ),
   fixed_on: z
     .string()
@@ -338,7 +346,7 @@ export const SHARED_TOOLS: SharedTool[] = [
       .map(([id, text]) => `- ${id}: ${text}`)
       .join(
         '\n',
-      )}\nWith site, mark and issues: records what happened to those issue ids (started, fixed, ignored, or open to undo) and runs no checks.`,
+      )}\nWith site, mark and issues (or one suggestion of your own): records what happened to them (started, fixed, dismissed or superseded with the reason, or open to undo) and runs no checks. Dismissed and superseded ones are not suggested again for the site.`,
     writes: true,
     input: z.object({
       site: site
@@ -364,7 +372,7 @@ export const SHARED_TOOLS: SharedTool[] = [
             `section needs a site: ${surface.deps.call('report', { site: '<site>', section: input.section })}.`,
           )
         }
-        if (input.mark || input.issues) {
+        if (input.mark || input.issues || input.suggestion) {
           throw new CommandError(
             'INVALID_INPUT',
             `mark needs a site: ${surface.deps.call('report', { site: '<site>', mark: input.mark ?? 'fixed', issues: input.issues ?? '<id>' })}.`,
@@ -373,13 +381,14 @@ export const SHARED_TOOLS: SharedTool[] = [
         return runAllSites(surface.deps, () => listSites(surface))
       }
       const target = input.site
-      if (input.mark || input.issues) {
+      if (input.mark || input.issues || input.suggestion) {
         return runReport(
           {
             site: await surface.resolveSite(target),
             section: input.section,
             mark: input.mark,
             issues: input.issues?.split(','),
+            suggestion: input.suggestion,
             note: input.note,
             fixedOn: input.fixed_on,
             saved: input.saved,
@@ -1015,7 +1024,7 @@ export const MCP_SERVER_INFO = {
 
 export const MCP_INSTRUCTIONS = `SEO Skill reads the person's own Search Console, Google Analytics, Bing Webmaster Tools, Clicky, Simple Analytics and optional keyword accounts, and returns facts with their dates and limits. It gives no advice.
 1. seo_sites: the properties the connected accounts can read.
-2. seo_report: start here. Without site it summarises last week across every site in the weekly site audit and names the site to ask about next. With site it shows that property's overview and every section's count and top rows; then ask for the one section you need. Section issues keeps a list of what it found for the site between sessions; mark records which the person fixed or wants ignored.
+2. seo_report: start here. Without site it summarises last week across every site in the weekly site audit and names the site to ask about next. With site it shows that property's overview and every section's count and top rows; then ask for the one section you need. Section issues keeps a list of what it found for the site between sessions; mark records which the person fixed, and which they dismissed or superseded with the reason, so those are not suggested again.
 3. seo_page for one URL, seo_compare for before and after a date, seo_index for Google's indexing reasons and pages that lost their clicks, seo_research for keyword, competitor and backlink data, and whether AI answers cite the site, from the DataForSEO or Ahrefs key the person saved, seo_data for raw rows, including Google Analytics, Bing, Clicky and Simple Analytics.
 4. seo_submit asks search engines to crawl pages: IndexNow for free (not Google), or Index My Site for Google from the person's own paid credits. It never spends credits without confirm true; show the person the cost first.
 5. seo_lint checks copy you are writing or editing (a landing page, blog post, title or meta description) for patterns common in AI-written text and for title and description length. It reads only the text or files you give it.`

@@ -31,11 +31,12 @@ import { imageChecksText, imageSearchReport } from './image-search.js'
 import {
   ISSUES_SECTION,
   ISSUES_SECTION_TEXT,
-  type IssueMark,
   issuesPreview,
-  markIssues,
+  keptIssues,
+  type MarkName,
   runIssues,
 } from './issues.js'
+import { markIssues } from './issues-mark.js'
 import { temporaryRedirectNote } from './page-facts.js'
 import { type Detail, presentReport, preview, table } from './present.js'
 import {
@@ -630,9 +631,10 @@ export type ReportInput = DateInput & {
     | typeof PROGRESS_SECTION
   detail?: Detail
   offset?: number
-  // Marks these issue ids instead of running a report.
-  mark?: IssueMark
+  // Marks these issue ids, or this suggestion, instead of running a report.
+  mark?: MarkName
   issues?: string[]
+  suggestion?: string
   note?: string
   // With mark fixed: the day the change went live.
   fixedOn?: string
@@ -756,7 +758,7 @@ async function allSections(
     sections[AUDIT_SECTION] = { line: audit }
   }
   // null: this surface keeps no list for the site.
-  const kept = deps.issues ? await deps.issues.read(input.site) : null
+  const kept = await keptIssues(deps, input.site)
   parts.push(
     `## ${ISSUES_SECTION}\n${issuesPreview(kept, deps.call, input.site)}`,
   )
@@ -955,11 +957,11 @@ export function runReport(
   input: ReportInput,
   deps: CommandDeps,
 ): Promise<CommandResult> {
-  if (input.mark || input.issues?.length) {
-    if (!input.mark || !input.issues?.length) {
+  if (input.mark || input.issues?.length || input.suggestion) {
+    if (!input.mark || !(input.issues?.length || input.suggestion)) {
       throw new CommandError(
         'INVALID_INPUT',
-        `mark and issues go together: ${deps.call('report', { site: input.site, mark: 'fixed', issues: '<id>,<id>' })}.`,
+        `mark goes with issues or suggestion: ${deps.call('report', { site: input.site, mark: 'fixed', issues: '<id>,<id>' })}, or ${deps.call('report', { site: input.site, mark: 'dismissed', suggestion: '<search or URL>', note: '<reason>' })}.`,
       )
     }
     if (input.section && input.section !== ISSUES_SECTION) {
@@ -973,6 +975,7 @@ export function runReport(
         site: input.site,
         mark: input.mark,
         ids: input.issues,
+        suggestion: input.suggestion,
         note: input.note,
         fixedOn: input.fixedOn,
         saved: input.saved,

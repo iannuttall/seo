@@ -14,8 +14,6 @@ import {
   type Caller,
   type CommandResult,
   INSPECT_LIMIT,
-  ISSUE_MARKS,
-  type IssueMark,
   LINT_CATEGORIES,
   LINT_FORMATS,
   LINT_MAX_CHARS,
@@ -26,7 +24,9 @@ import {
   type LintMetaKind,
   type LintPreset,
   LOCATION_HELP,
+  MARK_NAMES,
   MAX_INSPECT_LIMIT,
+  type MarkName,
   PAGES_HELP,
   REPORT_SECTIONS,
   RESEARCH_ACTIONS,
@@ -76,6 +76,7 @@ const FLAGS: Record<string, string> = {
   max_urls: '--max-urls',
   mark: '--mark',
   issues: '--issues',
+  suggestion: '--suggestion',
   note: '--note',
   fixed_on: '--fixed-on',
   start_date: '--start-date',
@@ -280,17 +281,22 @@ export const reportCommand = defineCommand({
     },
     mark: {
       type: 'string',
-      description: `With --site and --issues: ${ISSUE_MARKS.join(', ')}. Records what happened to them; runs no checks.`,
+      description: `With --site and --issues or --suggestion: ${MARK_NAMES.join(', ')}. Records what happened to them; runs no checks. dismissed and superseded need --note and are not suggested again for the site.`,
     },
     issues: {
       type: 'string',
       description:
         'With --mark: issue ids from --section issues, comma-separated.',
     },
+    suggestion: {
+      type: 'string',
+      description:
+        'With --mark instead of --issues: an idea of your own with no issue id, such as a search for a new page, to track or dismiss for this site.',
+    },
     note: {
       type: 'string',
       description:
-        'Optional, with --mark: why, or the pull request URL for started.',
+        'With --mark dismissed or superseded: the reason. Optional with the other marks, or the pull request URL for started.',
     },
     'fixed-on': {
       type: 'string',
@@ -312,11 +318,12 @@ export const reportCommand = defineCommand({
     const target = stringArg(args.site)
     const mark = stringArg(args.mark)
     const issues = stringArg(args.issues)
-    if (mark || issues) {
-      if (mark && !ISSUE_MARKS.includes(mark as IssueMark)) {
+    const suggestion = stringArg(args.suggestion)
+    if (mark || issues || suggestion) {
+      if (mark && !MARK_NAMES.includes(mark as MarkName)) {
         throw new SeoError(
           'INVALID_INPUT',
-          `--mark is one of ${ISSUE_MARKS.join(', ')}.`,
+          `--mark is one of ${MARK_NAMES.join(', ')}.`,
         )
       }
       const site = await property(args, requireSite(target))
@@ -325,8 +332,9 @@ export const reportCommand = defineCommand({
           {
             site,
             section: section as SectionId | undefined,
-            mark: mark as IssueMark | undefined,
+            mark: mark as MarkName | undefined,
             issues: issues?.split(','),
+            suggestion,
             note: stringArg(args.note),
             fixedOn: stringArg(args['fixed-on']),
           },

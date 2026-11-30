@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The issues list works as a task list for each site. Besides `started`
+  and `fixed`, an issue can be marked `dismissed` (won't do) or
+  `superseded` (done another way), each with the reason as `note`.
+  `seo next` never suggests them again for that site, leaves them out of
+  competitor gaps, and lists them under "Decided for this site" with each
+  reason.
+- `seo_report` takes `suggestion` with `mark`, so an agent can track or
+  dismiss an idea of its own that has no issue id, such as a new page or a
+  link target, by its search or URL (`--suggestion` in the CLI).
+- `seo next` and the skill tell the agent that the project's own rules and
+  plan documents come first, and that each site's decisions stay with that
+  site.
+
+### Changed
+
+- `ignored` is now `dismissed`. Lists kept before read their ignored issues
+  as dismissed, and `mark: "ignored"` still works. `done` works for
+  `fixed`. The issues section's `counts` has `dismissed` and `superseded`
+  instead of `ignored`.
+
 ## 0.31.0
 
 ### Added

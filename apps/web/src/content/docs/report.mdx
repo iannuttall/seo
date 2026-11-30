@@ -25,7 +25,7 @@ seo report --site example.com
 
 ## Every site at once
 
-With the [weekly site audit](/docs/weekly-site-audit), `seo report` with no site gives last week across all your audited sites: each site's Google index checks, weekly crawl and search clicks, with the sites that changed first. It holds the same as the Monday emails, one per site, and it ends with the `--site` to ask about next. On a machine, run `seo login` first. Without the audit, name a site.
+With the [weekly site audit](/docs/weekly-site-audit), `seo report` with no site gives last week across all your audited sites, with each site's Google index checks, weekly crawl and search clicks, with the sites that changed first. It holds the same as the Monday emails, one per site, and it ends with the `--site` to ask about next. On a machine, run `seo login` first. Without the audit, name a site.
 
 ## What comes back
 
@@ -87,18 +87,20 @@ Sections that list pages also check their top 20 URLs live, so you can see a pag
 
 ## Keep a list of issues
 
-The `issues` section runs the quick wins, low CTR and striking distance checks again and keeps what they found in a list for the site. For a site in the [weekly site audit](/docs/weekly-site-audit), the list also has what the weekly crawl and the Google index checks found. Each issue has an id, what the latest check saw and its mark, such as `open` or `fixed`.
+The `issues` section runs the quick wins, low CTR and striking distance checks again and keeps what they found in a list for the site. For a site in the [weekly site audit](/docs/weekly-site-audit), the list also has what the weekly crawl and the Google index checks found. Each issue has an id, what the latest check saw and its mark, such as `open`, `fixed` or `dismissed`.
 
 ```sh
 seo report --site example.com --section issues
 ```
 
-Once you've fixed something, or decided to leave it, record it with the issue ids. Marking runs no checks:
+Once you've fixed something, or decided against it, record it with the issue ids. Marking runs no checks:
 
 ```sh
 seo report --site example.com --mark fixed --issues <id>,<id>
-seo report --site example.com --mark ignored --issues <id> --note "Not for us"
+seo report --site example.com --mark dismissed --issues <id> --note "Not a product we sell"
 ```
+
+`dismissed` means you won't do it, and `superseded` means you did it another way. Both need the reason as the note, and [`seo next`](/docs/next#say-no-to-a-suggestion) never suggests them again for the site. For an idea with no id, such as a new page from research, pass `--suggestion` with its search or URL instead of `--issues`. `done` works for `fixed`, and `ignored` for `dismissed`.
 
 When a change waits for review, mark its issues started with the pull request as the note. [`seo next`](/docs/next) then leaves them out of its jobs and lists them until you mark them fixed, or open again if the change was dropped. If the change went live before today, add the day it did, so the results count from then:
 
@@ -115,7 +117,7 @@ The hosted MCP keeps the list with your account, for any site, until you delete 
 
 In `quick-wins`, `low-ctr`, `striking-distance`, `second-page` and `ai-queries`, each query gets a shape when one fits, either `question`, `comparison` or an AI query kind such as `follow_up`, `chat` or `long`. Each section except `ai-queries` also counts them, such as "Query shapes, 22 of 80 queries: question 20, comparison 2", so you can see which opportunities are questions to answer or comparisons to cover. [`seo page`](/docs/page) labels a page's queries the same way.
 
-The report uses the latest final Search Console data: the last 28 days, or 90 days for `traffic-drop` and `ai-queries`. You can ask for a start and end date instead:
+The report uses the latest final Search Console data, which is the last 28 days, or 90 days for `traffic-drop` and `ai-queries`. You can ask for a start and end date instead:
 
 ```sh
 seo report --site example.com --start-date 2026-09-01 --end-date 2026-09-28
@@ -141,7 +143,7 @@ The click-through rate curve is built from your own site's data. It is a useful 
 
 ## Did a Google update hit the site?
 
-The `google-updates` section answers it from your own data. It compares the days of the latest core, spam or similar update with the same days of the week just before it, then checks that change against your site's own movement in the eight comparisons before. A quiet result is a real answer: most updates leave most sites alone.
+The `google-updates` section answers it from your own data. It compares the days of the latest core, spam or similar update with the same days of the week just before it, then checks that change against your site's own movement in the eight comparisons before. A quiet result is a real answer, because most updates leave most sites alone.
 
 ```sh
 seo report --site example.com --section google-updates

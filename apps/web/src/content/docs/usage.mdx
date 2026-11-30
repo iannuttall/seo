@@ -1,9 +1,11 @@
 ---
-title: Plans, usage and top-ups
+title: Plans, usage and top-ups on the hosted MCP
 description: How SEO Skill's $10 to $200 plans, the $1 free credit, top-ups and auto-reload work, what uses usage, and how your agent checks and manages it.
-heading: Plans and usage
+heading: Check your plan and how much usage is left
 lead: What a plan includes, what uses its usage, and how you or your agent see what's left and top it up.
 ---
+
+<AgentStep prompt="How much SEO Skill usage do I have left?" setup />
 
 Every on-demand tool on the hosted MCP is free without a plan, including Search Console reports, page checks, comparisons, index checks, analytics and raw data. A plan adds the [weekly site audit](/docs/weekly-site-audit) on every site you add, and usage for research on our DataForSEO account, so you don't need a key of your own.
 
@@ -36,11 +38,11 @@ Research on our DataForSEO account is charged at what DataForSEO charges us for 
 
 Each site's weekly audit run uses $0.10. Search Console, Google Analytics, Bing and index checks use nothing, and nor does asking for the same research again within a day, because your agent reads the saved result instead.
 
-With your own DataForSEO key saved under [API keys](/docs/keys), research runs on that key, uses none of your usage and DataForSEO bills you directly. Ahrefs research always runs on your own Ahrefs key. The CLI runs research on your own keys only.
+With your own DataForSEO key saved under [API keys](/docs/keys), research runs on that key, uses none of your usage and DataForSEO bills you directly. Ahrefs research always runs on your own Ahrefs key.
 
 ## See what's left
 
-Your [account page](https://seoskill.dev/account) shows the share of this month's usage left, the date it resets and your top-up balance. Your agent sees the same when it lists your sites with `seo_sites`, or `seo sites` in a terminal, and tells you when a call passes 50%, 80% and 100%.
+Your [account page](https://seoskill.dev/account) shows the share of this month's usage left, the date it resets and your top-up balance. Your agent sees the same when it lists your sites, and tells you when a call passes 50%, 80% and 100%.
 
 Usage is spent from the free credit first, then your plan's usage, then top-ups. When nothing is left, research on our account and the weekly crawl wait until the reset, a top-up or your own key, and your agent says which. Everything that doesn't use usage keeps working. Plan usage doesn't roll over.
 
@@ -61,3 +63,11 @@ Your first plan needs your card once, so your agent gives you a Stripe link to p
 ## Cancel
 
 Ask your agent, or choose **Manage billing** on your account page. Your plan and its usage last until the end of the month you paid for. Manage billing also opens Stripe to change the card or read invoices.
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs research on your own keys only. `seo sites` shows the same usage as the account page:
+
+```sh
+seo sites
+```

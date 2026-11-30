@@ -1,42 +1,54 @@
 ---
 title: Check one page's index status, queries and Web Vitals
 description: Check one URL with seo page. See the live status, redirect, title, description, H1, canonical and robots tags, Google index status and the page's queries.
-heading: seo page
+heading: Check one page in search
 lead: Everything for one URL. What the live page shows, whether Google has it indexed, and the queries it gets.
+command: seo page
 ---
+
+<AgentStep prompt="Check https://example.com/pricing with SEO Skill" setup />
 
 Use it when one page matters: a page that dropped, a page you just changed, or a page from a report section you want to look at closely.
 
-## Check a page
-
-Ask your agent:
+The check covers the last 28 days unless you name other dates. Ask for more query rows, or every field, when you need them:
 
 ```prompt
-Check https://example.com/pricing with SEO Skill
+Check https://example.com/pricing with SEO Skill for 1 to 28 September 2026 and show me every query
 ```
 
-The hosted MCP runs `seo_page`. In a terminal, run:
+## What comes back
+
+- The live page's HTTP status, any redirect, the title, meta description, H1, canonical and robots tags as the page serves them now. To follow every hop of a redirect chain, use the [redirect checker](/tools/redirect-checker). Robots tags for one crawler, such as `googlebot`, are named, and a `googlebot` noindex counts as noindex for Google. An empty title or description shows as empty, apart from a missing one.
+- Google's index status, from what Search Console URL Inspection reports for the URL.
+- The page's Search Console queries for the last 28 days against the previous period.
+- Core Web Vitals, which are Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift from the Chrome UX Report: real Chrome users on phones over the last 28 days, at the 75th percentile, each rated good, needs improvement or poor. When the page has too few visits of its own, the numbers are for the whole site's origin and the result says so. With too few visits for either, it says there's no field data, which is missing data, not a pass.
+- The main content as Markdown, when you ask for every field. This is the page's main text, without the menus, sidebars and footer, read live. It stops at 20,000 characters and says so when it cuts. Your agent can read or rewrite the page from it without fetching the page again.
+
+The hosted MCP does not return the Markdown, because the extraction code runs only on your own machine. It tells your agent to use the CLI, or the local MCP server, for it.
+
+In the CLI and the local MCP server, Core Web Vitals need a Chrome UX Report API key from Google Cloud. Without one, the result says they weren't checked. These are field numbers from real visits, not a lab test, so a fix shows up gradually as the 28 days roll forward.
+
+The page has to belong to a Search Console property you can read. URL Inspection reports Google's last known state, which can lag behind a change you just made. Google can take up to a minute to answer. When the index status is missing, the result says why (quota used up, no access to the property, a sign-in problem or no answer within 60 seconds) and what to do next.
+
+When Google doesn't know the page yet, the result gives the next step: use Request indexing in Search Console's URL Inspection tool, check the sitemap that lists the page has been read, and find pages that could link to it with [internal links](/docs/internal-links). When the page returns 200 with no redirect, it also offers to [submit the page](/docs/submit), which can send the page to Google with Index My Site from your own credits, or ask Bing and others to crawl it for free. If your whole site is missing, read [website not showing up on Google](/features/website-not-showing-up-on-google) for Google's reason for every page.
+
+To check many pages that lost clicks at once, use the [indexing check](/docs/indexing).
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs the same check on your machine. Google can take up to a minute to answer, so the CLI prints what it's waiting on:
 
 ```sh
 seo page --url https://example.com/pricing
 ```
 
-Add `--start-date` and `--end-date` for other dates, `--detail rows` for more query rows, `--detail full` for every field and the page's main content as Markdown, or `--json` for structured output.
+Add `--start-date` and `--end-date` for other dates, `--detail rows` for more query rows, `--detail full` for every field and the page's main content as Markdown, or `--json` for structured output:
 
-## What comes back
+```sh
+seo page --url https://example.com/pricing --start-date 2026-09-01 --end-date 2026-09-28
+seo page --url https://example.com/pricing --detail full
+```
 
-- **Live page facts.** The HTTP status, any redirect, the title, meta description, H1, canonical and robots tags as the page serves them now. To follow every hop of a redirect chain, use the [redirect checker](/tools/redirect-checker). Robots tags for one crawler, such as `googlebot`, are named, and a `googlebot` noindex counts as noindex for Google. An empty title or description shows as empty, apart from a missing one.
-- **Google index status.** What Search Console URL Inspection reports for the URL.
-- **Queries.** The page's Search Console queries for the last 28 days against the previous period.
-- **Core Web Vitals.** Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift from the Chrome UX Report: real Chrome users on phones over the last 28 days, at the 75th percentile, each rated good, needs improvement or poor. When the page has too few visits of its own, the numbers are for the whole site's origin and the result says so. With too few visits for either, it says there's no field data, which is missing data, not a pass.
-- **Main content as Markdown,** with `--detail full`. The page's main text, without the menus, sidebars and footer, read live. It stops at 20,000 characters and says so when it cuts. Your agent can read or rewrite the page from it without fetching the page again.
+Core Web Vitals need a Chrome UX Report API key from Google Cloud in `SEO_CRUX_API_KEY`, in the CLI and the local MCP server.
 
-The hosted MCP does not return the Markdown, because the extraction code runs only on your own machine. It tells your agent to use the CLI, or the local MCP server, for it.
-
-In the CLI and the local MCP server, Core Web Vitals need a Chrome UX Report API key from Google Cloud in `SEO_CRUX_API_KEY`. Without one, the result says they weren't checked. These are field numbers from real visits, not a lab test, so a fix shows up gradually as the 28 days roll forward.
-
-The page has to belong to a Search Console property you can read. URL Inspection reports Google's last known state, which can lag behind a change you just made. Google can take up to a minute to answer, so the CLI prints what it's waiting on. When the index status is missing, the result says why (quota used up, no access to the property, a sign-in problem or no answer within 60 seconds) and what to do next.
-
-When Google doesn't know the page yet, the result gives the next step: use Request indexing in Search Console's URL Inspection tool, check the sitemap that lists the page has been read, and find pages that could link to it with `seo internal-links`. When the page returns 200 with no redirect, it also offers [`seo submit`](/docs/submit), which can send the page to Google with Index My Site from your own credits, or ask Bing and others to crawl it for free. If your whole site is missing, read [website not showing up on Google](/features/website-not-showing-up-on-google) for Google's reason for every page.
-
-To check many pages that lost clicks at once, use [`seo index`](/docs/indexing).
+When Google doesn't know the page yet, the commands for finding links to it and submitting it are `seo internal-links` and `seo submit`.

@@ -1,31 +1,18 @@
 ---
 title: Search Console SEO report for AI agents
-heading: SEO report
+heading: See how a site is doing in search
 description: Run the main Search Console report. Get an overview first, then one section such as quick wins, low CTR, content decay, cannibalization or a traffic drop.
 lead: The main report for a Search Console property. An overview first, then one section at a time.
+command: seo report
 ---
+
+<AgentStep prompt="Run the SEO report for example.com" setup />
 
 Use it first for any site. It answers "what is going on in search?" before you ask anything narrower.
 
-## Run the report
-
-Ask your agent:
-
-```prompt
-Run the SEO report for example.com
-```
-
-The hosted MCP runs `seo_report`. In a terminal, name the site:
-
-```sh
-seo report --site example.com
-```
-
-`--site` takes a domain, a URL or a Search Console property. `seo sites` lists the properties your sign-in can read.
-
 ## Every site at once
 
-With the [weekly site audit](/docs/weekly-site-audit), `seo report` with no site gives last week across all your audited sites, with each site's Google index checks, weekly crawl and search clicks, with the sites that changed first. It holds the same as the Monday emails, one per site, and it ends with the `--site` to ask about next. On a machine, run `seo login` first. Without the audit, name a site.
+With the [weekly site audit](/docs/weekly-site-audit), ask for the report without naming a site and you get last week across all your audited sites, with each site's Google index checks, weekly crawl and search clicks, with the sites that changed first. It holds the same as the Monday emails, one per site, and it ends with the site to ask about next. Without the audit, name a site.
 
 ## What comes back
 
@@ -33,9 +20,9 @@ Without a section, the report returns the overview: clicks, impressions, click-t
 
 If [Bing is connected](/docs/bing) in the CLI or the local MCP server, the overview also shows Google and Bing clicks and impressions for the same dates, and each engine's share of those clicks. The two are never added together. When Bing sends more clicks than Google, Bing's own overview follows, with the pages and queries that moved.
 
-The overview also lists clicks and impressions from image search, video search, the News tab, Discover, Google News and Google Lens and Circle to Search, each counted apart from web search. When one of them has at least a tenth as many impressions as web search, the report says how it compares, and your agent asks whether that traffic matters to you. For image search, it then opens the `image-search` section; for the others, the pages from [`seo data`](/docs/data).
+The overview also lists clicks and impressions from image search, video search, the News tab, Discover, Google News and Google Lens and Circle to Search, each counted apart from web search. When one of them has at least a tenth as many impressions as web search, the report says how it compares, and your agent asks whether that traffic matters to you. For image search, it then opens the `image-search` section; for the others, the pages from [raw data](/docs/data).
 
-The overview also splits clicks into brand and not brand two ways, side by side: by the brand names in the site's business context, and by Google's own classification when Google gives one for the site. When the two differ a lot, the report says so, since that often means a brand name is missing. If the business context lists market groups under `## Markets`, such as `Europe: FRA, BEL, CHE`, the overview gives each group's clicks too. `seo compare` adds the same lines.
+The overview also splits clicks into brand and not brand two ways, side by side: by the brand names in the site's business context, and by Google's own classification when Google gives one for the site. When the two differ a lot, the report says so, since that often means a brand name is missing. If the business context lists market groups under `## Markets`, such as `Europe: FRA, BEL, CHE`, the overview gives each group's clicks too. The [compare report](/docs/compare) adds the same lines.
 
 The overview also shows your Google Analytics sessions for the same dates. You do not pick the property: the report finds the one whose web stream matches the site, names it, and shows:
 
@@ -75,13 +62,7 @@ Ask for a section by name:
 Show me the low-ctr section for example.com
 ```
 
-In a terminal:
-
-```sh
-seo report --site example.com --section low-ctr
-```
-
-The first answer is a summary. Add `--detail rows` for the next page of rows, with `--offset` to move through them, or `--detail full` for every field. Add `--json` for structured output.
+The first answer is a summary. Ask for more rows, or every field, when you need them.
 
 Sections that list pages also check their top 20 URLs live, so you can see a page that now redirects or returns an error before you spend time on it.
 
@@ -89,38 +70,36 @@ Sections that list pages also check their top 20 URLs live, so you can see a pag
 
 The `issues` section runs the quick wins, low CTR and striking distance checks again and keeps what they found in a list for the site. For a site in the [weekly site audit](/docs/weekly-site-audit), the list also has what the weekly crawl and the Google index checks found. Each issue has an id, what the latest check saw and its mark, such as `open`, `fixed` or `dismissed`.
 
-```sh
-seo report --site example.com --section issues
+```prompt
+Show me the issues list for example.com
 ```
 
-Once you've fixed something, or decided against it, record it with the issue ids. Marking runs no checks:
+Once you've fixed something, or decided against it, tell your agent and it marks the issue. Marking runs no checks:
 
-```sh
-seo report --site example.com --mark fixed --issues <id>,<id>
-seo report --site example.com --mark dismissed --issues <id> --note "Not a product we sell"
+```prompt
+I fixed the title on /pricing. Mark that issue fixed for example.com.
 ```
 
-`dismissed` means you won't do it, and `superseded` means you did it another way. Both need the reason as the note, and [`seo next`](/docs/next#say-no-to-a-suggestion) never suggests them again for the site. For an idea with no id, such as a new page from research, pass `--suggestion` with its search or URL instead of `--issues`. `done` works for `fixed`, and `ignored` for `dismissed`.
+Dismissed means you won't do it, and superseded means you did it another way. Both need a reason, and [the SEO loop](/docs/next#say-no-to-a-suggestion) never suggests them again for the site. An idea with no id, such as a new page from research, is marked by its search or URL.
 
-When a change waits for review, mark its issues started with the pull request as the note. [`seo next`](/docs/next) then leaves them out of its jobs and lists them until you mark them fixed, or open again if the change was dropped. If the change went live before today, add the day it did, so the results count from then:
+When a change waits for review, your agent marks its issues started with the pull request's link. [The SEO loop](/docs/next) then leaves them out of its jobs and lists them until they're marked fixed, or open again if the change was dropped. If the change went live before today, tell your agent the day it did, so the results count from then.
 
-```sh
-seo report --site example.com --mark started --issues <id> --note https://github.com/example/site/pull/7
-seo report --site example.com --mark fixed --issues <id> --fixed-on 2026-11-20
-```
+"Fixed" is your word for it. The list still says when a later check finds the issue again. For a fixed page, or a query on a page, the list adds its Search Console clicks and impressions for the 28 and 56 days after the day you marked it against the same days before, once final data covers them. With an earlier day, they count from that day instead.
 
-"Fixed" is your word for it. The list still says when a later check finds the issue again. For a fixed page, or a query on a page, the list adds its Search Console clicks and impressions for the 28 and 56 days after the day you marked it against the same days before, once final data covers them. With `--fixed-on`, they count from that day instead. That shows what changed after the fix, not that the fix caused it.
+<Callout title="Change is not cause">
+These numbers show what changed after the fix. On their own, they don't show that the fix caused it.
+</Callout>
 
-The hosted MCP keeps the list with your account, for any site, until you delete your account. So does the CLI, or the local MCP server, once you link it to your account with `seo login`, so every machine and agent works from the same list. Without an account, the CLI keeps the list on your machine. [`seo next`](/docs/next) reads the same list to pick its jobs.
+The hosted MCP keeps the list with your account, for any site, until you delete your account. So does the CLI, or the local MCP server, once you link it to your account with `seo login`, so every machine and agent works from the same list. Without an account, the CLI keeps the list on your machine. [The SEO loop](/docs/next) reads the same list to pick its jobs.
 
 ## Dates
 
-In `quick-wins`, `low-ctr`, `striking-distance`, `second-page` and `ai-queries`, each query gets a shape when one fits, either `question`, `comparison` or an AI query kind such as `follow_up`, `chat` or `long`. Each section except `ai-queries` also counts them, such as "Query shapes, 22 of 80 queries: question 20, comparison 2", so you can see which opportunities are questions to answer or comparisons to cover. [`seo page`](/docs/page) labels a page's queries the same way.
+In `quick-wins`, `low-ctr`, `striking-distance`, `second-page` and `ai-queries`, each query gets a shape when one fits, either `question`, `comparison` or an AI query kind such as `follow_up`, `chat` or `long`. Each section except `ai-queries` also counts them, such as "Query shapes, 22 of 80 queries: question 20, comparison 2", so you can see which opportunities are questions to answer or comparisons to cover. The [page check](/docs/page) labels a page's queries the same way.
 
 The report uses the latest final Search Console data, which is the last 28 days, or 90 days for `traffic-drop` and `ai-queries`. You can ask for a start and end date instead:
 
-```sh
-seo report --site example.com --start-date 2026-09-01 --end-date 2026-09-28
+```prompt
+Run the SEO report for example.com from 1 to 28 September 2026
 ```
 
 ## Questions people ask AI
@@ -145,11 +124,11 @@ The click-through rate curve is built from your own site's data. It is a useful 
 
 The `google-updates` section answers it from your own data. It compares the days of the latest core, spam or similar update with the same days of the week just before it, then checks that change against your site's own movement in the eight comparisons before. A quiet result is a real answer, because most updates leave most sites alone.
 
-```sh
-seo report --site example.com --section google-updates
+```prompt
+Did the latest Google update hit example.com?
 ```
 
-For an earlier update, add `--end-date` with a day in or after it, and the section picks the latest update that started by then. Sites in the weekly site audit get the same result [by email](/docs/alerts) once Google's update has finished and Search Console has caught up. It shows timing only, never proof that the update caused a change.
+For an earlier update, name a day in or after it, and the section picks the latest update that started by then. Sites in the weekly site audit get the same result [by email](/docs/alerts) once Google's update has finished and Search Console has caught up. It shows timing only, never proof that the update caused a change.
 
 ## Write a teardown of a site
 
@@ -159,10 +138,33 @@ The `teardown` section is for when you want the long version, a written review o
 Write a teardown of example.com with SEO Skill
 ```
 
+For your own site, the data comes from Search Console and Google Analytics. It covers clicks by folder and by page, brand and non-brand clicks, how much search traffic reaches your conversion pages, and the searches where a page sits on page two, with each page's title and main heading. For a site you can't read in Search Console, such as a prospect or a competitor, you get the brief alone, and every number comes from keyword and backlink research, which spends your DataForSEO or Ahrefs credit. Your agent asks before it runs those calls.
+
+For one page, use the [page check](/docs/page). To check a release or an update, use [compare](/docs/compare).
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs the same report on your machine. `--site` takes a domain, a URL or a Search Console property, and `seo sites` lists the properties your sign-in can read. With no `--site`, you get last week across the sites in your weekly site audit, once you've linked the CLI to your account with `seo login`.
+
 ```sh
+seo report --site example.com
+seo report --site example.com --section low-ctr
+seo report --site example.com --section google-updates
 seo report --site example.com --section teardown
 ```
 
-For your own site, the data comes from Search Console and Google Analytics. It covers clicks by folder and by page, brand and non-brand clicks, how much search traffic reaches your conversion pages, and the searches where a page sits on page two, with each page's title and main heading. For a site you can't read in Search Console, such as a prospect or a competitor, you get the brief alone, and every number comes from keyword and backlink research, which spends your DataForSEO or Ahrefs credit. Your agent asks before it runs those calls.
+The first answer is a summary. Add `--detail rows` for the next page of rows, with `--offset` to move through them, or `--detail full` for every field. Add `--json` for structured output. For other dates, add `--start-date` and `--end-date`. For an earlier Google update, `--end-date` alone picks the latest update that started by then:
 
-For one page, use [`seo page`](/docs/page). To check a release or an update, use [`seo compare`](/docs/compare).
+```sh
+seo report --site example.com --start-date 2026-09-01 --end-date 2026-09-28
+```
+
+The issues list and its marks. Dismissed and superseded need the reason in `--note`, started takes the pull request, `--fixed-on` sets the day a fix went live, and `--suggestion` marks an idea with no id by its search or URL. `done` works for `fixed`, and `ignored` for `dismissed`:
+
+```sh
+seo report --site example.com --section issues
+seo report --site example.com --mark fixed --issues <id>,<id>
+seo report --site example.com --mark dismissed --issues <id> --note "Not a product we sell"
+seo report --site example.com --mark started --issues <id> --note https://github.com/example/site/pull/7
+seo report --site example.com --mark fixed --issues <id> --fixed-on 2026-11-20
+```

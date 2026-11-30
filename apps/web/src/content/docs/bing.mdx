@@ -1,13 +1,15 @@
 ---
-title: Connect Bing Webmaster Tools
+title: Connect Bing Webmaster Tools beside Search Console
 description: Add Bing clicks, impressions, queries and pages beside Search Console in the SEO report, with the CLI or the local MCP server. Bing data is free.
-heading: Bing Webmaster Tools
+heading: See your Bing traffic next to Google's
 lead: See Bing's clicks, impressions, queries and pages next to Google's for the same site. Bing data is free.
 ---
 
 import { sources } from '@/content/integrations'
 import { sourceSetupSteps } from '@/content/setup-prompts'
 export const bing = sources.find((source) => source.id === 'bing-webmaster-tools')
+
+<AgentStep prompt="Show Bing's clicks and impressions next to Google's for example.com" />
 
 Google is not the only search engine sending visits. Connect Bing Webmaster Tools and the main report shows both engines for the same dates, so you can see how much of your search traffic each one sends.
 
@@ -23,17 +25,75 @@ Give your agent this prompt. It sets up SEO Skill if it isn't connected yet, ask
 
 ## Connect Bing on your account
 
-On your [account page](https://seoskill.dev/account), choose **Connect Bing** and sign in to Bing Webmaster Tools. Then link the CLI on your machine to the same account:
-
-```sh
-seo login
-```
+On your [account page](https://seoskill.dev/account), choose **Connect Bing** and sign in to Bing Webmaster Tools. Then link the CLI on your machine to the same account. The setup prompt above does this for you, and [the terminal steps](#run-it-in-a-terminal) show the command.
 
 The CLI gets a short-lived Bing token from your account and calls Bing from your machine. Any machine you link the same way, including a cloud agent, gets Bing with no extra setup.
 
 You can link more than one Bing account, for example one for your own sites and one for a client's. Sign out of [Bing Webmaster Tools](https://www.bing.com/webmasters) in your browser, then choose **Add a Bing account** and sign in with the other account. Bing links whichever account you're signed in to, so skipping the sign-out links the same account again. Each report uses the Bing account that can read the site.
 
-## Connect Bing with an API key instead
+## What Bing adds to the report
+
+Run the [main report](/docs/report) as usual. The overview gains a line with Google (Search Console) and Bing clicks and impressions for the same dates, and each engine's share of those clicks. If Bing is not connected, the line says so and how to connect it.
+
+When Bing sends more clicks than Google for those dates, the overview also shows Bing's own overview: its totals against the previous period, and the pages and queries that gained or lost the most Bing clicks. Some sites get almost all of their search visits from Bing, and this gives them the same picture that Google sites get.
+
+If a site is in your Bing account but has no Search Console property, asking for the report on it runs a Bing report instead of stopping with an error.
+
+The `bing` section lists Bing's top queries with Google's clicks, impressions and position for the same query beside them, and the same for pages:
+
+```prompt
+Show me the Bing section of the SEO report for example.com
+```
+
+### What Google hides and Bing shows
+
+The `bing` section also counts the distinct queries each engine lists for the same dates and how many appear in both. It shows the share of Google's impressions that sit in queries Search Console hides for privacy. It also lists the pages Bing shows that have no Search Console row, and the pages that get Google clicks but are missing from Bing's list.
+
+Search Console often lists more queries than Bing, but on some sites most of Bing's queries are ones Google never names. Those are real searches you can write for. The ratio between the two counts is a rough guide, not a measure of demand: each engine lists its own subset. And because Bing lists only its top pages, a page missing from Bing's list may still get Bing visits.
+
+For raw Bing query or page rows with the previous period, ask for [raw data](/docs/data) with Bing as the source:
+
+```prompt
+Show me raw Bing query rows for example.com
+```
+
+With the local MCP server, your agent reads the Bing section or the raw Bing rows itself. When it lists your sites, it shows the Bing site for each Search Console property, and any Bing sites with no property.
+
+## Bing with the hosted MCP
+
+The hosted MCP cannot read Bing Webmaster Tools, because Bing blocks the network it runs on. If you connect Google Analytics, the report still shows your search visits by engine, so you can see how many come from Bing, Yahoo or DuckDuckGo. For Bing's own queries and pages, the hosted MCP tells your agent to run the CLI instead. An agent with a shell links the CLI to your account once (you approve it in your browser), then runs the Bing section. [The terminal steps](#run-it-in-a-terminal) show both commands.
+
+## How to read Bing's numbers
+
+Bing and Google count clicks, impressions and position their own way, so their numbers sit side by side and are never added together. Bing lists only its top queries and pages, grouped by week. A query missing from Bing's list is unknown, not zero (it may just be below Bing's cut-off).
+
+Because Bing's rows come by week, the weeks counted can start or end a few days away from Google's exact dates. The result names the weeks it used.
+
+Bing link data and IndexNow are not part of SEO Skill.
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) is where Bing runs. Link it to the account where you connected Bing:
+
+```sh
+seo login
+```
+
+Then run the `bing` section of the report, or raw Bing query or page rows with [raw data](/docs/data):
+
+```sh
+seo report --site example.com --section bing
+seo data --site example.com --source bing --dimensions query
+```
+
+An agent connected to the hosted MCP runs the same from its shell:
+
+```sh
+npx -y seo login
+npx -y seo report --site example.com --section bing --json
+```
+
+### Connect Bing with an API key instead
 
 To keep Bing on one machine only, use a Bing Webmaster API key. In Bing Webmaster Tools, open **Settings**, then **API access**, and copy the API key. Then run:
 
@@ -47,48 +107,3 @@ It checks the key, shows how many verified sites it can read and saves it in you
 seo providers bing status
 seo providers bing disconnect
 ```
-
-## What Bing adds to the report
-
-Run the [main report](/docs/report) as usual. The overview gains a line with Google (Search Console) and Bing clicks and impressions for the same dates, and each engine's share of those clicks. If Bing is not connected, the line says so and how to connect it.
-
-When Bing sends more clicks than Google for those dates, the overview also shows Bing's own overview: its totals against the previous period, and the pages and queries that gained or lost the most Bing clicks. Some sites get almost all of their search visits from Bing, and this gives them the same picture that Google sites get.
-
-If a site is in your Bing account but has no Search Console property, `seo report --site example.com` runs a Bing report for it instead of stopping with an error.
-
-The `bing` section lists Bing's top queries with Google's clicks, impressions and position for the same query beside them, and the same for pages:
-
-```sh
-seo report --site example.com --section bing
-```
-
-### What Google hides and Bing shows
-
-The `bing` section also counts the distinct queries each engine lists for the same dates and how many appear in both. It shows the share of Google's impressions that sit in queries Search Console hides for privacy. It also lists the pages Bing shows that have no Search Console row, and the pages that get Google clicks but are missing from Bing's list.
-
-Search Console often lists more queries than Bing, but on some sites most of Bing's queries are ones Google never names. Those are real searches you can write for. The ratio between the two counts is a rough guide, not a measure of demand: each engine lists its own subset. And because Bing lists only its top pages, a page missing from Bing's list may still get Bing visits.
-
-For raw Bing query or page rows with the previous period, use [`seo data`](/docs/data) with Bing as the source:
-
-```sh
-seo data --site example.com --source bing --dimensions query
-```
-
-With the local MCP server, ask your agent for the Bing section or for raw Bing rows, and it runs `seo_report` or `seo_data`. `seo_sites` shows the Bing site for each Search Console property, and any Bing sites with no property.
-
-## Bing with the hosted MCP
-
-The hosted MCP cannot read Bing Webmaster Tools, because Bing blocks the network it runs on. If you connect Google Analytics, the report still shows your search visits by engine, so you can see how many come from Bing, Yahoo or DuckDuckGo. For Bing's own queries and pages, the hosted MCP tells your agent to run the CLI instead. An agent with a shell links the CLI to your account once (you approve it in your browser), then runs the Bing section:
-
-```sh
-npx -y seo login
-npx -y seo report --site example.com --section bing --json
-```
-
-## How to read Bing's numbers
-
-Bing and Google count clicks, impressions and position their own way, so their numbers sit side by side and are never added together. Bing lists only its top queries and pages, grouped by week. A query missing from Bing's list is unknown, not zero (it may just be below Bing's cut-off).
-
-Because Bing's rows come by week, the weeks counted can start or end a few days away from Google's exact dates. The result names the weeks it used.
-
-Bing link data and IndexNow are not part of SEO Skill.

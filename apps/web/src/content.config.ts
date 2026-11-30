@@ -13,6 +13,7 @@ export const collections = {
       description: z.string(),
       heading: z.string().optional(),
       lead: z.string().optional(),
+      command: z.string().optional(),
     }),
   }),
   // Framework guides at /guides/<file name>. `checked` is the date the code

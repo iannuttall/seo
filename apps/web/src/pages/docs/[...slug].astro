@@ -62,6 +62,17 @@ const schemaType = entry.id === 'commands' ? 'CollectionPage' : 'TechArticle'
       description={entry.data.lead ?? entry.data.description}
     />
 
+    {
+      entry.data.command ? (
+        <p class="-mt-6 mb-10 text-sm text-foreground-muted">
+          In a terminal:{' '}
+          <a class="rounded-md bg-muted px-2 py-1 font-mono text-foreground no-underline hover:bg-secondary-hover" href="#run-it-in-a-terminal">
+            {entry.data.command}
+          </a>
+        </p>
+      ) : null
+    }
+
     <article class="docs-prose docs-page min-w-0">
       <Content components={docsMdxComponents} />
     </article>

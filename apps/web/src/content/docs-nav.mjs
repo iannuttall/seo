@@ -22,16 +22,16 @@ export const docsSections = [
           'Add seoskill.dev/mcp to Claude Code, Codex or any remote MCP client.',
       },
       {
-        path: '/docs/keys',
-        label: 'API keys',
-        description:
-          'Add your own DataForSEO or Ahrefs key on your account page or as a header.',
-      },
-      {
         path: '/docs/usage',
         label: 'Plans and usage',
         description:
           'What each plan includes, what uses usage, the $1 free credit, top-ups and auto-reload.',
+      },
+      {
+        path: '/docs/keys',
+        label: 'API keys',
+        description:
+          'Add your own DataForSEO or Ahrefs key on your account page or as a header.',
       },
       {
         path: '/docs/analytics',

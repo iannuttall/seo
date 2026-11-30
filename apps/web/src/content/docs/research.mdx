@@ -1,16 +1,14 @@
 ---
 title: Keyword and competitor research
 description: Keyword metrics and clusters, SERPs, competitors, backlinks, Google Maps rankings and AI answer checks for any site or page, from DataForSEO or Ahrefs.
-heading: seo research
+heading: Research keywords, competitors and links
 lead: Keyword metrics, rankings, top pages, SERPs, competitors, backlinks and AI answer citations from DataForSEO or Ahrefs.
+command: seo research
 ---
 
-Use it when you need data from outside your own site: search volume for a keyword, who ranks for it, or what a competitor ranks for. On the hosted MCP it works without a key: requests run on our DataForSEO account and use your [plan's usage](/docs/usage) or your free credit. With your own DataForSEO or Ahrefs key, each request uses your credits with them instead, and the [API keys guide](/docs/keys) shows how to add one. The CLI always uses your own key. Connect a provider once:
+<AgentStep prompt="Show the keywords example.org ranks for in the UK" setup />
 
-```sh
-seo providers dataforseo connect
-seo providers ahrefs connect
-```
+Use it when you need data from outside your own site: search volume for a keyword, who ranks for it, or what a competitor ranks for. On the hosted MCP it works without a key: requests run on our DataForSEO account and use your [plan's usage](/docs/usage) or your free credit. With your own DataForSEO or Ahrefs key, each request uses your credits with them instead, and the [API keys guide](/docs/keys) shows how to add one. The CLI always uses your own key, which you connect once on your machine.
 
 ## What you can ask for
 
@@ -32,16 +30,14 @@ seo providers ahrefs connect
 | `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that name you, and whether each site already links to you |
 | `ai_answers` | Any site (DataForSEO only) | Whether AI answers cite or mention the site, for its own AI-style questions or up to 10 of yours, and the searches ChatGPT ran |
 
-Each request also takes a two-letter country code. The default is `us`. `serp` and `keyword_metrics` can also search from one city, as [Search from a city](#search-from-a-city) shows. Link data covers every country. Every DataForSEO result says what the request cost, from DataForSEO's own numbers.
+Each request is for one country, given as a two-letter country code. The default is `us`. Search results and keyword metrics can also search from one city, as [Search from a city](#search-from-a-city) shows. Link data covers every country. Every DataForSEO result says what the request cost, from DataForSEO's own numbers.
 
 ## Pick a site, a subfolder or one page
 
-The shape of the target decides what gets read. A bare domain such as `example.com` is the whole site with its subdomains. A path that ends in a slash, such as `example.com/blog/`, is every page under it. Any other path is that one page. To read a target another way, add `--scope domain`, `--scope prefix` or `--scope exact`.
+The shape of the target decides what gets read. A bare domain such as `example.com` is the whole site with its subdomains. A path that ends in a slash, such as `example.com/blog/`, is every page under it. Any other path is that one page. To read a target another way, tell your agent to read it as a whole domain, as every page under a path, or as that exact page.
 
-```sh
-seo research top_pages --target example.com/blog/
-seo research pages_by_backlinks --target example.com/blog/
-seo research ranked_keywords --target https://example.com/pricing
+```prompt
+Show the top pages under example.com/blog/ and the pages there with the most backlinks
 ```
 
 A teardown usually starts here: the top pages show where a site's search traffic comes from, and the pages by backlinks show which content earns its links. A [domain overview](/features/domain-overview) puts a site's traffic, top pages, competitors and links in one answer. The [SEO competitor analysis](/features/seo-competitor-analysis) page runs these actions in order, and the [keyword gap analysis](/features/keyword-gap) page compares a competitor's ranked keywords with your own queries.
@@ -51,24 +47,17 @@ A teardown usually starts here: the top pages show where a site's search traffic
 Ask your agent. You don't need to name a provider. Research uses the key you saved, DataForSEO when you saved both, and our DataForSEO account with your plan's usage when you saved none.
 
 ```prompt
-Show the keywords competitor.com ranks for in the UK
+Get the search volume and difficulty for seo audit and seo report in the US
 ```
 
-The hosted MCP runs `seo_research`. In a terminal, put the action first:
-
-```sh
-seo research keyword_metrics --keywords "seo audit,seo report" --country us
-seo research ranked_keywords --provider ahrefs --target competitor.com --country gb
-```
-
-Add `--provider` (or `provider` in the MCP tools) to choose one when you saved both keys. Asking for a provider you have no key for stops with how to add it.
+To choose a provider when you saved both keys, name it in your request. Asking for a provider you have no key for stops with how to add it.
 
 ## Find zero-volume keywords
 
-Keyword tools rate many real searches at zero or have no number for them, so they look like nothing to write about. Your Search Console data says otherwise. If a query earns impressions, people search it. Give `keyword_metrics` your site and no keywords:
+Keyword tools rate many real searches at zero or have no number for them, so they look like nothing to write about. Your Search Console data says otherwise. If a query earns impressions, people search it. Ask for keyword metrics for your site with no keywords:
 
-```sh
-seo research keyword_metrics --target example.com
+```prompt
+Find the searches example.com gets impressions for that keyword tools rate at zero
 ```
 
 It takes your site's top queries by impressions over the last 28 days and asks the provider about them in one request. It leaves out your brand searches and queries that aren't keywords, such as search operators and pasted text. It then lists the queries rated at zero or with no data, with their impressions, clicks, position and top page. Zero and no data stay apart. Zero is the provider's own number, and no data means the provider doesn't have the query.
@@ -77,142 +66,137 @@ One request asks about up to 700 queries with DataForSEO, which costs about $0.1
 
 ## Use another source for search results
 
-`serp` can also come from a provider package you installed, such as one built from the [provider template](https://github.com/iannuttall/seo-provider-template) for a search results API. Install and connect the package, then pass its name as the provider:
+Search results can also come from a provider package you installed, such as one built from the [provider template](https://github.com/iannuttall/seo-provider-template) for a search results API. This runs on your machine: install and connect the package, then name it as the provider.
 
-```sh
-seo providers install <package-name>
-seo providers connect <provider-id>
-seo research serp --provider <provider-id> --keywords "seo audit"
-```
-
-The rows look the same as DataForSEO's, and the result shows the cost the package reports. Packages run in the CLI and the local MCP server (`seo mcp serve`), not on the hosted server, and they answer `serp` only.
+The rows look the same as DataForSEO's, and the result shows the cost the package reports. Packages run in the CLI and the local MCP server, not on the hosted server, and they answer search results only.
 
 ## Find a link gap
 
-`link_gap` lists the sites that link to at least two of your competitors and not to you, with the highest authority first. These are the sites most likely to link to you too. The [backlink gap analysis](/features/backlink-gap) page shows how to pick the competitors and read the list.
+A link gap lists the sites that link to at least two of your competitors and not to you, with the highest authority first. These are the sites most likely to link to you too. The [backlink gap analysis](/features/backlink-gap) page shows how to pick the competitors and read the list.
 
-```sh
-seo research link_gap --provider ahrefs --target example.com --competitors example.org,example.net
+```prompt
+Find sites that link to example.org and example.net but not to example.com
 ```
 
-It reads the top 1,000 referring domains of each site, one `backlinks` request per site. When a site has more than that, the list stops at the lowest authority it read and says so, rather than guessing below it. With DataForSEO, the top 200 rows are sorted by Domain Rating. URL shorteners, link lists and coupon or site-stats directories link to almost every site, so they're left out, and the result names each one.
+It reads the top 1,000 referring domains of each site, one backlinks request per site. When a site has more than that, the list stops at the lowest authority it read and says so, rather than guessing below it. With DataForSEO, the top 200 rows are sorted by Domain Rating. URL shorteners, link lists and coupon or site-stats directories link to almost every site, so they're left out, and the result names each one.
 
 ## Find unlinked mentions
 
-`mentions` finds pages on other sites that name your domain, one page per site, and checks whether each site already links to you. Sites with no link come first. A site that writes about you without linking already knows you, so a short note asking for the link is a reasonable ask.
+This finds pages on other sites that name your domain, one page per site, and checks whether each site already links to you. Sites with no link come first. A site that writes about you without linking already knows you, so a short note asking for the link is a reasonable ask.
 
-```sh
-seo research mentions --target example.com --brand "Example App"
+```prompt
+Find pages that mention example.com or Example App without linking to it
 ```
 
 Pages that name the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run costs about $0.03 a search term plus one backlinks request, under $0.10.
 
 ## Leave out targets you turned down
 
-When you turn down a link target, your agent marks it dismissed for your site, with the page's URL or the site's domain and your reason, as [`seo next`](/docs/next#say-no-to-a-suggestion) explains. From then on, `mentions`, `link_gap`, `backlinks` and `ai_answers` with competitors leave it out when the target is that site. A URL leaves out one page, and a domain leaves out the whole site, including from lists of referring domains. The result says how many it left out.
+When you turn down a link target, your agent marks it dismissed for your site, with the page's URL or the site's domain and your reason, as [the SEO loop](/docs/next#say-no-to-a-suggestion) explains. From then on, mentions, link gaps, backlinks and AI answer checks with competitors leave it out when the target is that site. A URL leaves out one page, and a domain leaves out the whole site, including from lists of referring domains. The result says how many it left out.
 
-```sh
-seo report --site example.com --mark dismissed --suggestion bulk.example --note "Only sells sponsored posts"
+```prompt
+Don't suggest links from bulk.example again for example.com. They only sell sponsored posts.
 ```
 
 ## Read SERPs and check overlap
 
-`serp` reads 20 results per keyword unless you set `--depth` (1 to 100). Deeper costs more: DataForSEO charges about five times as much for 100 results as for 10. With several keywords, the rows run position by position, so every keyword shows up on the first page.
+A search results check reads 20 results per keyword unless you ask for another number, from 1 to 100. Deeper costs more: DataForSEO charges about five times as much for 100 results as for 10. With several keywords, the rows run position by position, so every keyword shows up on the first page.
 
-Each `serp` row has two positions. `position` is the organic position: the page is the nth organic link. DataForSEO's `rank_absolute` counts every block from the top of the page, including AI Overviews, People Also Ask, videos and images, so a third organic link can have a `rank_absolute` of 7. Quote `position` when you say where a page ranks. `ranked_keywords` rows carry both numbers too.
+Each search results row has two positions. `position` is the organic position: the page is the nth organic link. DataForSEO's `rank_absolute` counts every block from the top of the page, including AI Overviews, People Also Ask, videos and images, so a third organic link can have a `rank_absolute` of 7. Quote `position` when you say where a page ranks. Ranked keywords rows carry both numbers too.
 
-Google ranks pages differently on phones. Add `--device mobile` to read the mobile results (DataForSEO only). When a results page shows an AI Overview, the notes list the sites it cites and the JSON has the full list as `aiOverviews`. DataForSEO retries a search that fails on Google's side up to three times before it lists the keyword as failed.
+Google ranks pages differently on phones. Ask for the mobile results to read them (DataForSEO only). When a results page shows an AI Overview, the notes list the sites it cites and the JSON has the full list as `aiOverviews`. DataForSEO retries a search that fails on Google's side up to three times before it lists the keyword as failed.
 
-```sh
-seo research serp --keywords "feature flags" --device mobile
+```prompt
+Show the mobile Google results for feature flags
 ```
 
 ### Search from a city
 
-Local results change from one town to the next. Add `--location` to read `serp` as Google shows it in one place, using the place's full name the way Google Ads writes it, such as `Austin,Texas,United States` or, for a UK city, with its county, `Leeds,West Yorkshire,England,United Kingdom`. The country at the end of the name sets the country, so you don't need `--country` as well. A town name on its own works when its country has only one place by that name, with `--country` set, such as `--location Leeds --country gb`. A latitude and longitude works for a single spot (DataForSEO only):
+Local results change from one town to the next. Name a place to read search results as Google shows them there, using the place's full name the way Google Ads writes it, such as `Austin,Texas,United States` or, for a UK city, with its county, `Leeds,West Yorkshire,England,United Kingdom`. The country at the end of the name sets the country, so you don't need to name the country as well. A town name on its own works when its country has only one place by that name and the country is set, such as Leeds in `gb`. A latitude and longitude works for a single spot (DataForSEO only).
 
-```sh
-seo research serp --keywords "emergency plumber" --location "Leeds,West Yorkshire,England,United Kingdom"
-seo research serp --keywords "emergency plumber" --location "53.7997,-1.5492"
+```prompt
+Show the Google results for emergency plumber in Leeds, West Yorkshire, England
 ```
 
 When the results page shows a local pack, the map with a few businesses under it, the result lists each business in order with its Google rating and number of reviews, and marks the ones that paid to be there. The JSON adds each one's website and phone number.
 
 ### See how far a business reaches on Google Maps
 
-A local business can rank first on Google Maps outside its door and not at all two miles away. `maps_grid` searches Maps for one keyword from every point of a grid around the business and shows its rank at each point as a small map, north at the top:
+A local business can rank first on Google Maps outside its door and not at all two miles away. A Maps grid searches Maps for one keyword from every point of a grid around the business and shows its rank at each point as a small map, north at the top:
 
-```sh
-seo research maps_grid --keywords "emergency plumber" --location "53.7997,-1.5492" --target acme.example
+```prompt
+Map where acme.example ranks on Google Maps for emergency plumber around 53.7997,-1.5492
 ```
 
-Give the business as its website's domain, or as `cid:` and Google's business ID when its listing has no website. The grid is 3 by 3 points 2 km apart unless you set `--grid 5` or `--spacing-km`. Use about 1 km in a city centre and 3 to 5 km for a business that drives out to its customers. The result also lists the businesses that rank most across the grid, with their category, rating and number of reviews, which shows who to compare the business with.
+Give the business as its website's domain, or as `cid:` and Google's business ID when its listing has no website. The grid is 3 by 3 points 2 km apart unless you ask for 5 by 5 or another spacing. Use about 1 km in a city centre and 3 to 5 km for a business that drives out to its customers. The result also lists the businesses that rank most across the grid, with their category, rating and number of reviews, which shows who to compare the business with.
 
-The searches run on DataForSEO's queue at about $0.0006 each, so about $0.005 for a 3 by 3 grid and $0.015 for 5 by 5. They take one to five minutes. Through MCP your agent calls again to read the rest at no cost, and asking about another business on the same grid is free too. Maps rankings move with the time of day and the searcher, so compare grids run the same way a few weeks apart.
+The searches run on DataForSEO's queue at about $0.0006 each, so about $0.005 for a 3 by 3 grid and $0.015 for 5 by 5. They take one to five minutes. Your agent calls again to read the rest at no cost, and asking about another business on the same grid is free too. Maps rankings move with the time of day and the searcher, so compare grids run the same way a few weeks apart.
 
 ### Compare Google Business Profiles
 
-The listing behind a business's Maps and local pack results is its Google Business Profile. `business_profile` reads the business's profile and up to 3 competitors' profiles, then lists what the business's profile lacks next to theirs:
+The listing behind a business's Maps and local pack results is its Google Business Profile. A profile check reads the business's profile and up to 3 competitors' profiles, then lists what the business's profile lacks next to theirs:
 
-```sh
-seo research business_profile --target cid:2946633002421908862 --competitors "cid:14778670019958698524,cid:7802674309936689888"
+```prompt
+Compare the Google Business Profile of cid:2946633002421908862 with cid:14778670019958698524 and cid:7802674309936689888
 ```
 
-Give each business as `cid:` and its ID, which `serp` and `maps_grid` show, or by its name as Google shows it with `--location` set to its town. The list starts with what to fix first. An unclaimed profile comes first, because nobody can edit it until the owner claims it. Next come the primary category and the categories competitors use, then reviews and photos against the competitors' median, then missing hours, website or description. Google doesn't publish how much each field counts, so treat that order as a guide. The owner makes these changes in Google Business Profile, not on the website.
+Give each business as `cid:` and its ID, which search results and Maps grids show, or by its name as Google shows it with its town as the place. The list starts with what to fix first. An unclaimed profile comes first, because nobody can edit it until the owner claims it. Next come the primary category and the categories competitors use, then reviews and photos against the competitors' median, then missing hours, website or description. Google doesn't publish how much each field counts, so treat that order as a guide. The owner makes these changes in Google Business Profile, not on the website.
 
 Each profile costs about $0.0054, and the same lookup within a day is free.
 
-`keyword_metrics` takes a city name too and returns that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.09 on your own key, or about $0.12 of usage. The name is checked against Google's list of places before anything is charged. A close name resolves to Google's full one, and an unknown or ambiguous one, such as Newport, stops and lists the names Google uses. It works in every country Google Ads covers.
+Keyword metrics take a city name too and return that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.09 on your own key, or about $0.12 of usage. The name is checked against Google's list of places before anything is charged. A close name resolves to Google's full one, and an unknown or ambiguous one, such as Newport, stops and lists the names Google uses. It works in every country Google Ads covers.
 
-`outlines` shows how the top pages are built. For each keyword, up to 5, it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median.
+Outlines show how the top pages are built. For each keyword, up to 5, it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median.
 
-On DataForSEO each keyword is one Google search on DataForSEO's queue, about $0.0012 a keyword. The queue follows Google's redirect links to the real pages, which usually takes one to two minutes. In a terminal the command waits for it. Through MCP, a call returns the keywords that are ready and names the ones still waiting, and your agent calls again with the same keywords to read the rest at no cost. With `--provider ahrefs` the pages are read at once, from Ahrefs' last record of each results page.
+On DataForSEO each keyword is one Google search on DataForSEO's queue, about $0.0012 a keyword. The queue follows Google's redirect links to the real pages, which usually takes one to two minutes. Through your agent, a call returns the keywords that are ready and names the ones still waiting, and your agent calls again with the same keywords to read the rest at no cost. In a terminal the command waits for it. With Ahrefs as the provider, the pages are read at once, from Ahrefs' last record of each results page.
 
 The outline and word count start at the page's H1 and skip navigation, headers, footers, sidebars and forms, which makes the count an estimate. A page that blocks automated readers or builds its text in the browser shows up as unread or with few headings, so a low count there tells you nothing about the page.
 
-```sh
-seo research outlines --keywords "invoice app for freelancers"
+```prompt
+Show how the top pages for invoice app for freelancers are built
 ```
 
-Together with `serp`, `keyword_metrics` and `serp_overlap`, that's a content brief: which searches the page should target, what the searcher wants, the People Also Ask questions, the sources the AI Overview cites and the sections the top pages share. Treat the word counts as a rough guide, because length on its own isn't why a page ranks.
+Together with search results, keyword metrics and overlap, that's a content brief: which searches the page should target, what the searcher wants, the People Also Ask questions, the sources the AI Overview cites and the sections the top pages share. Treat the word counts as a rough guide, because length on its own isn't why a page ranks.
 
-`serp_overlap` helps you decide whether a set of searches needs one page or several. It reads the top 10 for each keyword and counts the pages and sites each pair shares. Lots of shared pages usually means Google treats the searches as one topic.
+An overlap check helps you decide whether a set of searches needs one page or several. It reads the top 10 for each keyword and counts the pages and sites each pair shares. Lots of shared pages usually means Google treats the searches as one topic.
 
-```sh
-seo research serp_overlap --keywords "seo migration checklist,website migration seo,site migration"
+```prompt
+Do seo migration checklist, website migration seo and site migration need one page or several?
 ```
 
 DataForSEO returns most results as Google redirect links with no exact page. Those are matched by Google's breadcrumb, the site and path shown under the title, and a shortened breadcrumb can't be compared, so the result says how many pages it compared. Live results also change from one pull to the next, so treat a low overlap as weak evidence. For searches your site already gets, the queries that land on the same page in Search Console are a steadier sign of one topic.
 
 ### Cluster a keyword list into pages
 
-Give `serp_overlap` 11 to 1,000 keywords and it groups them into clusters instead of comparing pairs. Each cluster is one page to build, and the keywords in it are the sections or other wordings of that page. It's how you plan a new site or a new section from a keyword list (DataForSEO only).
+Give an overlap check 11 to 1,000 keywords and it groups them into clusters instead of comparing pairs. Each cluster is one page to build, and the keywords in it are the sections or other wordings of that page. It's how you plan a new site or a new section from a keyword list (DataForSEO only).
 
-```sh
-seo research serp_overlap --keywords "keyword clustering,keyword clustering tool,keyword cluster,keyword grouping tool,content brief,seo content brief,content brief generator,local rank tracker,local seo rank tracker,google maps rank tracker,local seo audit" --target example.com
+```prompt
+Cluster these keywords into pages for example.com: keyword clustering, keyword clustering tool, keyword cluster, keyword grouping tool, content brief, seo content brief, content brief generator, local rank tracker, local seo rank tracker, google maps rank tracker, local seo audit
 ```
 
 Each keyword is one Google search of the top 10 results. A keyword joins a cluster when at least 3 of its top 10 pages also rank for the cluster's first keyword, and a cluster is named after that first keyword. Pass the keywords by search volume, highest first, so each cluster leads with its biggest search. Keywords that share too few pages with any other become a cluster of their own.
 
-Your agent gets labels for each cluster from Jev, a model from TypeSafe: what the searcher wants (to learn, to buy and so on) and the kind of page that ranks (a guide, a tool, a comparison), each with how sure it was. With one of your sites as `--target`, Jev also judges whether a page for the cluster would bring people who could become your customers, from the site's [business context](/docs/next#write-the-business-context). The labels are judgements to review, not data. On the hosted MCP they come with the result. In the CLI they need a TypeSafe key, saved on your [account page](/docs/keys) or in `TYPESAFE_API_KEY`.
+Your agent gets labels for each cluster from Jev, a model from TypeSafe: what the searcher wants (to learn, to buy and so on) and the kind of page that ranks (a guide, a tool, a comparison), each with how sure it was. With one of your sites as the target, Jev also judges whether a page for the cluster would bring people who could become your customers, from the site's [business context](/docs/next#write-the-business-context). The labels are judgements to review, not data. On the hosted MCP they come with the result. In the CLI they need a TypeSafe key, saved on your [account page](/docs/keys) or on your machine.
 
-The searches run on DataForSEO's queue at about $0.0012 a keyword, so about $1.20 for 1,000 on your own key, or about $1.60 of your [plan's usage](/docs/usage). They take about five minutes on average, and longer when DataForSEO is busy. In a terminal the command waits up to 10 minutes. Through MCP your agent gets back how many searches are done and calls again with the same keywords to read the clusters at no cost.
+The searches run on DataForSEO's queue at about $0.0012 a keyword, so about $1.20 for 1,000 on your own key, or about $1.60 of your [plan's usage](/docs/usage). They take about five minutes on average, and longer when DataForSEO is busy. Your agent gets back how many searches are done and calls again with the same keywords to read the clusters at no cost. In a terminal the command waits up to 10 minutes.
 
 ## Check whether Google has indexed a page
 
-`index_check` asks Google for `site:` plus the page URL, and for an exact phrase from the page, on desktop and mobile. The phrase comes from the page's H1 or title and its meta description, or pass up to 2 of your own with `--keywords`.
+An index check asks Google for `site:` plus the page URL, and for an exact phrase from the page, on desktop and mobile. The phrase comes from the page's H1 or title and its meta description, or give up to 2 of your own.
 
-```sh
-seo research index_check --target https://example.com/docs/feature-flags
+```prompt
+Has Google indexed https://example.com/docs/feature-flags?
 ```
 
-The answer is `indexed` or `not found`, with every search beside it. When nothing matches a `site:` search, Google drops the filter and shows unrelated sites. Those are marked `fallback` and count as no match. A search that still fails after retries makes the answer `unknown` instead. It costs about $0.02 to $0.04 a page.
+The answer is `indexed` when Google returns the page and `not found` when it doesn't, with every search beside it. When nothing matches a `site:` search, Google drops the filter and shows unrelated sites. Those are marked `fallback` and count as no match. A search that still fails after retries makes the answer `unknown`. It costs about $0.02 to $0.04 a page.
 
-This is Google search, not Search Console. A page can be indexed and still not show for a `site:` search, so `not found` is evidence, not proof. For a site you own, `seo page` and `seo index` read Google's URL Inspection instead.
+<Callout title="Google search, not Search Console">
+A page can be indexed and still not show for a `site:` search, so `not found` is evidence, not proof. For a site you own, the [page check](/docs/page) and [indexing](/docs/indexing) read Google's URL Inspection instead.
+</Callout>
 
 ## Page through results without paying again
 
-A research result is kept for a day. The next page, and the same rows with `--detail full`, are read from it at no new cost, and the result says so. `--detail full` gives every row that was read. Add `--refresh` to ask the provider again.
+A research result is kept for a day. The next page, and the same rows in full, are read from it at no new cost, and the result says so. Asking for the full detail gives every row that was read. In a terminal you can also ask the provider again instead of reading the kept result.
 
 ## Read search volumes in the provider's own terms
 
@@ -220,54 +204,52 @@ DataForSEO's search volume is Google Ads' monthly average over the last 12 month
 
 ## Read traffic estimates in the provider's own terms
 
-`ranked_keywords` gives a total for the whole target next to its rows, named in the provider's own metric. DataForSEO's `etv` multiplies each keyword's volume by a click-through rate for its position, over the keywords in DataForSEO's database. Ahrefs' organic traffic comes from its own keyword database and click model. The two can differ tenfold for the same page, so compare a site with itself in one provider, never one provider's number with the other's.
+Ranked keywords give a total for the whole target next to the rows, named in the provider's own metric. DataForSEO's `etv` multiplies each keyword's volume by a click-through rate for its position, over the keywords in DataForSEO's database. Ahrefs' organic traffic comes from its own keyword database and click model. The two can differ tenfold for the same page, so compare a site with itself in one provider, never one provider's number with the other's.
 
 When a provider has more rows than one request reads, the result says how many it has and how many were read.
 
 ## When a result is empty
 
-An empty result always says why. A `serp` with no results means Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Use Ahrefs when you need the exact pages.
+An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Use Ahrefs when you need the exact pages.
 
 ## Check whether AI answers cite your site
 
-`ai_answers` starts from questions people already ask about your site. It takes the top 10 chat-style and long questions from the [AI queries section](/docs/report) of your Search Console data, so you need Google connected as well as a DataForSEO key. The [AI visibility checker](/features/ai-visibility-checker) page has a worked example and the prompts to run it from your agent.
+An AI answers check starts from questions people already ask about your site. It takes the top 10 chat-style and long questions from the [AI queries section](/docs/report) of your Search Console data, so you need Google connected as well as a DataForSEO key. The [AI visibility checker](/features/ai-visibility-checker) page has a worked example and the prompts to run it from your agent.
 
-```sh
-seo research ai_answers --target example.com --country gb
+```prompt
+Check whether AI answers cite example.com in the UK
 ```
 
-To ask your own questions, pass up to 10 in `--keywords`. Then the target can be any site, such as a competitor's, and Google doesn't need to be connected:
+To ask your own questions, give up to 10. Then the target can be any site, such as a competitor's, and Google doesn't need to be connected:
 
-```sh
-seo research ai_answers --target example.org --keywords "what is the best crm for a small team,how do I import contacts"
+```prompt
+Check whether AI answers cite example.org for "what is the best crm for a small team" and "how do I import contacts"
 ```
 
 Each question goes to ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews. Every row says whether the answer cited a page on your site, mentioned it by name, did neither, or showed no AI answer at all. ChatGPT rows also name the model DataForSEO reports for the answer. A run of 10 questions costs about 10 cents of DataForSEO credit, and the result shows what it actually cost. Each row also lists the other sites the answer cites, and the notes rank the sites cited most. Each question also gets the same shape label as the report, such as `question` or `comparison`.
 
-Answers come from DataForSEO's queue and usually take about 15 seconds. Through the MCP server, any answers not ready after about 40 seconds come back as tasks that are already paid for. Ask again with the same target and those tasks to read them at no cost. The CLI waits up to four minutes, and prints the same tasks if any are still waiting; pass them with `--tasks`. Asking the same questions again the same day (UTC) reads that first run back at no cost too, instead of paying twice. To ask again and pay, pass `refresh` (`--refresh` in the CLI).
+Answers come from DataForSEO's queue and usually take about 15 seconds. Through your agent, any answers not ready after about 40 seconds come back as tasks that are already paid for. Your agent asks again with the same target and those tasks to read them at no cost. In a terminal the command waits longer. Asking the same questions again the same day (UTC) reads that first run back at no cost too, instead of paying twice. To ask again and pay, tell your agent to refresh the answers.
 
-Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or name you, pass `samples` (`--samples` in the CLI), from 1 to 5: each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
+Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or name you, ask for more samples, from 1 to 5: each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
 
 When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or names, and the notes give the share of voice: how many answers cite or name you and each competitor.
 
 ### See the searches ChatGPT runs
 
-ChatGPT turns a question into its own web searches before it answers. Each ChatGPT row lists the searches it ran, and the notes rank the searches that came up most across the answers. To see the searches for questions of your own, pass them with any target:
+ChatGPT turns a question into its own web searches before it answers. Each ChatGPT row lists the searches it ran, and the notes rank the searches that came up most across the answers. To see the searches for questions of your own, give them with any target. In an agent, ask this and give it the questions:
 
-```sh
-seo research ai_answers --target example.com --keywords "what is the best crm for a small team,how do I import contacts"
+```prompt
+Show me the searches ChatGPT runs for these questions
 ```
-
-In an agent, ask "show me the searches ChatGPT runs for these questions" and give it the questions.
 
 ChatGPT is asked the way a person asks it, so it can answer from memory without searching. Then its row says "none returned". Google AI Mode and AI Overviews don't report their searches, so their rows say "not available".
 
-To see more rows, use the next-page command the result gives you. It passes every answer's task, so the answers are read back at no cost instead of asked again.
+To see more rows, ask for the next page. Your agent uses the next-page call the result gives it, which passes every answer's task, so the answers are read back at no cost instead of asked again.
 
 The check looks for your site's name in each answer, taken from the domain unless you give it. When the brand name differs from the domain, or a brand uses several domains, say so:
 
-```sh
-seo research ai_answers --target claude.com --also claude.ai --brand Claude --keywords "what is claude code"
+```prompt
+Check whether AI answers cite Example App for "what is example app". Its sites are example.com and example.org.
 ```
 
 A citation to any of the domains counts as cited, and the result names the domains and the brand names it matched. Placeholder sites in an answer, such as yourdomain.com, and images in ChatGPT's answers are never counted as citations.
@@ -276,10 +258,101 @@ Treat each row as one sample. Ask the same question tomorrow and the answer can 
 
 ## Authority columns
 
-With DataForSEO, each `serp` result gets `domain_rank`, DataForSEO's own authority score from 0 to 100. It is a different scale from Domain Rating.
+With DataForSEO, each search results row gets `domain_rank`, DataForSEO's own authority score from 0 to 100. It is a different scale from Domain Rating.
 
 Rows with a domain, and the target itself, also get a Domain Rating column, Domain Rating by [Ahrefs](https://ahrefs.com). The hosted MCP adds it for free. In the CLI it needs an Ahrefs key, and the result says so when it's missing.
 
 ## Estimates, not your data
 
-Provider numbers are estimates from their own index. They are kept apart from your Search Console data and never mixed into it. When you need to know what your own pages actually get, use the [SEO report](/docs/report) or [`seo data`](/docs/data).
+Provider numbers are estimates from their own index. They are kept apart from your Search Console data and never mixed into it. When you need to know what your own pages actually get, use the [SEO report](/docs/report) or [raw data](/docs/data).
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs the same research on your machine, with the action first. It always uses your own key, so connect a provider once:
+
+```sh
+seo providers dataforseo connect
+seo providers ahrefs connect
+```
+
+`--country` takes a two-letter country code, `us` by default. `--provider` chooses one when you saved both keys:
+
+```sh
+seo research keyword_metrics --keywords "seo audit,seo report" --country us
+seo research ranked_keywords --provider ahrefs --target example.org --country gb
+```
+
+The target's shape sets what gets read. To read it another way, add `--scope domain`, `--scope prefix` or `--scope exact`:
+
+```sh
+seo research top_pages --target example.com/blog/
+seo research pages_by_backlinks --target example.com/blog/
+seo research ranked_keywords --target https://example.com/pricing
+```
+
+Find zero-volume keywords by giving your site and no keywords:
+
+```sh
+seo research keyword_metrics --target example.com
+```
+
+A provider package for search results is installed and connected, then passed as the provider. Packages also run in the local MCP server (`seo mcp serve`):
+
+```sh
+seo providers install <package-name>
+seo providers connect <provider-id>
+seo research serp --provider <provider-id> --keywords "seo audit"
+```
+
+Link gaps and unlinked mentions:
+
+```sh
+seo research link_gap --provider ahrefs --target example.com --competitors example.org,example.net
+seo research mentions --target example.com --brand "Example App"
+```
+
+To turn down a link target, mark it dismissed with `seo report`:
+
+```sh
+seo report --site example.com --mark dismissed --suggestion bulk.example --note "Only sells sponsored posts"
+```
+
+`serp` reads 20 results unless you set `--depth` (1 to 100). Add `--device mobile` for the mobile results (DataForSEO only). `--location` takes a place's full name, or a town name with `--country`, such as `--location Leeds --country gb`, or a latitude and longitude (DataForSEO only):
+
+```sh
+seo research serp --keywords "feature flags" --device mobile
+seo research serp --keywords "emergency plumber" --location "Leeds,West Yorkshire,England,United Kingdom"
+seo research serp --keywords "emergency plumber" --location "53.7997,-1.5492"
+```
+
+`maps_grid` uses a 3 by 3 grid 2 km apart unless you set `--grid 5` or `--spacing-km`. `business_profile` takes each business as `cid:` and its ID, or by name with `--location` set to its town:
+
+```sh
+seo research maps_grid --keywords "emergency plumber" --location "53.7997,-1.5492" --target acme.example
+seo research business_profile --target cid:2946633002421908862 --competitors "cid:14778670019958698524,cid:7802674309936689888"
+```
+
+`outlines` waits for DataForSEO's queue, and `--provider ahrefs` reads the pages at once. `serp_overlap` compares pairs, and with 11 to 1,000 keywords it clusters them and waits up to 10 minutes. In the CLI, cluster labels need a TypeSafe key, saved on your account page or in `TYPESAFE_API_KEY`:
+
+```sh
+seo research outlines --keywords "invoice app for freelancers"
+seo research serp_overlap --keywords "seo migration checklist,website migration seo,site migration"
+seo research serp_overlap --keywords "keyword clustering,keyword clustering tool,keyword cluster,keyword grouping tool,content brief,seo content brief,content brief generator,local rank tracker,local seo rank tracker,google maps rank tracker,local seo audit" --target example.com
+```
+
+`index_check` takes up to 2 phrases of your own with `--keywords`:
+
+```sh
+seo research index_check --target https://example.com/docs/feature-flags
+```
+
+A kept result is read again at no cost. `--detail full` gives every row that was read, and `--refresh` asks the provider again.
+
+`ai_answers` takes up to 10 questions in `--keywords`. The CLI waits up to four minutes for answers, and prints the tasks if any are still waiting; pass them with `--tasks` to read them at no cost. `--refresh` asks again and pays, and `--samples` (1 to 5) asks each question that many times. `--also` adds the brand's other domains and `--brand` its name:
+
+```sh
+seo research ai_answers --target example.com --country gb
+seo research ai_answers --target example.org --keywords "what is the best crm for a small team,how do I import contacts"
+seo research ai_answers --target example.com --keywords "what is the best crm for a small team,how do I import contacts"
+seo research ai_answers --target claude.com --also claude.ai --brand Claude --keywords "what is claude code"
+```

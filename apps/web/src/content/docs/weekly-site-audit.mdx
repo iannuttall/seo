@@ -1,19 +1,17 @@
 ---
 title: Weekly SEO site audit with daily Google index checks
-heading: Weekly site audit
+heading: Get a weekly audit of your site
 description: A weekly crawl of your site, daily Google index checks, competitor keywords, an AI answer check and alerts, on every plan from $10 a month.
 lead: We crawl your site every week, check Google's index every day and tell you what changed, so you hear about a broken release or a dropped page without asking.
 ---
+
+<AgentStep prompt="Add example.com to the weekly site audit" setup />
 
 The weekly site audit comes with every [plan](/pricing), from $10 a month, and audits as many sites as you add, where a site is one Search Console property. Every tool your agent runs on demand stays free, so pick a plan only if you want your sites watched in the background or more research than the free credit covers.
 
 ## Start the audit
 
-Sign in on your [account page](https://seoskill.dev/account), open the **Sites** tab and pick one of the Search Console properties your linked Google accounts can read. Or ask your agent:
-
-```prompt
-Add example.com to the weekly site audit
-```
+Ask your agent to add a site, as above. Or sign in on your [account page](https://seoskill.dev/account), open the **Sites** tab and pick one of the Search Console properties your linked Google accounts can read.
 
 A site needs a plan. Without one, your agent asks which plan you want and gives you a Stripe link to pay, or you pick one on the **Sites** tab. Once you have a plan, your agent can change it, buy top-ups or cancel when you say so, on the same card. With a plan, each site's weekly crawl uses a little of your plan's usage, 1% of the $10 plan's a week, and its first crawl and index checks start at once. If usage runs out, the crawl waits until a top-up, an upgrade or the reset.
 
@@ -63,9 +61,9 @@ DataForSEO suggests competitors to start with. You can replace them with your ow
 
 ### AI answer check
 
-Each week the audit asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews up to 10 questions, in the country that sends you the most clicks. It's the same check as [`ai_answers` in `seo research`](/docs/research#check-whether-ai-answers-cite-your-site).
+Each week the audit asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews up to 10 questions, in the country that sends you the most clicks. It's the same check as the [AI answer check in research](/docs/research#check-whether-ai-answers-cite-your-site).
 
-To choose the questions, list them under `## AI questions` in the site's business context (your agent writes it with `seo next`). Without that, the audit takes the questions people already ask about your site from the AI-style queries in your Search Console data, and keeps the set it picked at the first check. Either way the questions stay the same from week to week, so a change means the answer changed. The weekly summary lists the answers that started or stopped citing or mentioning you, with the sites cited instead. Pinning a new set starts the comparison again.
+To choose the questions, list them under `## AI questions` in the site's business context (your agent writes it in [the SEO loop](/docs/next)). Without that, the audit takes the questions people already ask about your site from the AI-style queries in your Search Console data, and keeps the set it picked at the first check. Either way the questions stay the same from week to week, so a change means the answer changed. The weekly summary lists the answers that started or stopped citing or mentioning you, with the sites cited instead. Pinning a new set starts the comparison again.
 
 Each check is also kept in the site's progress, with the competitors from the business context judged on the same answers, so you can see the trend for you and them. The weekly summary gives the share of voice: how many answers cite or name you and each competitor.
 
@@ -81,16 +79,18 @@ Your agent reads the audit through the same tools as everything else. For one si
 Show me the weekly audit for example.com
 ```
 
-```sh
-seo report --site example.com --section weekly-audit
+For last week across every audited site, ask for the SEO report without naming a site:
+
+```prompt
+Show me last week across all my audited sites
 ```
 
-For last week across every audited site, ask for the SEO report with no site, or run `seo report` (on a machine, run `seo login` first). It holds the same as the Monday emails, which come one per site.
+It holds the same as the Monday emails, which come one per site.
 
 Audited sites also change how two other tools answer:
 
-- [`seo index`](/docs/indexing) answers at once from the stored daily checks, and lists the pages that dropped out of or came back to Google's index this week first.
-- The `issues` section of the report, and [`seo next`](/docs/next), also list what the weekly crawl and Google index checks found, so your agent can mark those issues fixed too and see the page's Search Console clicks 28 and 56 days later. The [striking distance keywords](/features/striking-distance-keywords) page shows that check on a fixed page.
+- The [indexing check](/docs/indexing) answers at once from the stored daily checks, and lists the pages that dropped out of or came back to Google's index this week first.
+- The `issues` section of the report, and [the SEO loop](/docs/next), also list what the weekly crawl and Google index checks found, so your agent can mark those issues fixed too and see the page's Search Console clicks 28 and 56 days later. The [striking distance keywords](/features/striking-distance-keywords) page shows that check on a fixed page.
 
 The **Sites** tab on your account page shows each site's last and next crawl, today's index checks, coverage, this week's drops and returns, and its alerts.
 
@@ -103,3 +103,13 @@ Every audited site gets email alerts without any setup: Google algorithm updates
 Open the site on the **Sites** tab and choose **Remove from audit**. The site's crawls and checks are deleted, and your plan stays the same. To cancel, ask your agent or choose **Manage billing**, which opens Stripe, where you can also change your card or read invoices.
 
 [What is stored](/docs/privacy) lists everything the audit keeps for a site.
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) reads the same audit once you've linked it to your seoskill.dev account with `seo login`. Ask for one site's `weekly-audit` section, or run `seo report` with no site for last week across every audited site:
+
+```sh
+seo login
+seo report --site example.com --section weekly-audit
+seo report
+```

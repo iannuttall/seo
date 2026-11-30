@@ -1,35 +1,32 @@
 ---
-title: Technical SEO site crawl
+title: Technical SEO site crawl on your own machine
 description: Crawl your site on your own machine with seo crawl and list technical issues, such as broken pages and redirects, plus what AI agents can read.
-heading: seo crawl
-lead: Crawl your site from your own machine and list technical issues. CLI only.
+heading: Find technical issues across a site
+lead: Crawl your site and list technical issues. It runs on your own machine.
+command: seo crawl
 ---
+
+<AgentStep prompt="Crawl https://example.com and tell me what to fix first" local="A crawl fetches a lot of pages from your site, so it runs on your own machine." />
 
 Use it to get a technical baseline before or after a release, or when you suspect something broke across many pages. A crawl fetches a lot of pages, so it runs on your machine with the [CLI](/docs/cli). The hosted server doesn't crawl.
 
 ## Run a crawl
 
-Ask your agent to crawl the site. A crawl needs no sign-in, so the agent only needs the CLI:
+Ask your agent to crawl the site. A crawl needs no sign-in, so the agent only needs the CLI, and it installs it if it isn't there yet:
 
 ```prompt
 Crawl https://example.com with the seo CLI (install it with npm i -g seo if seo --version fails) and tell me what to fix first
 ```
 
-The command it runs:
+The crawl stops at 500 pages unless you ask for more (up to 10,000). When your sitemaps list more pages than that, the crawl does not just take the first ones. It takes pages in turn from each section of the site (`/blog`, `/docs`, `/forum` and so on), so a big forum cannot crowd out your product pages, and the result says how it picked them. For a large site, start with a quick sitemap pass that checks status codes and redirects without reading every page:
 
-```sh
-seo crawl https://example.com
-```
-
-The crawl stops at 500 pages unless you raise `--max-pages` (up to 10,000). When your sitemaps list more pages than that, the crawl does not just take the first ones. It takes pages in turn from each section of the site (`/blog`, `/docs`, `/forum` and so on), so a big forum cannot crowd out your product pages, and the result says how it picked them. For a large site, start with a quick sitemap pass that checks status codes and redirects without reading every page:
-
-```sh
-seo crawl --sitemap-url https://example.com/sitemap.xml --health
+```prompt
+Do a quick health check of the pages in https://example.com/sitemap.xml
 ```
 
 ## What comes back
 
-The crawl fetches your pages and lists what it finds, such as pages that return errors, redirects, missing or duplicate titles and descriptions, canonical and robots tags, and broken internal links. To trace one redirect hop by hop, use the [redirect checker](/tools/redirect-checker). Nothing is saved. The result comes back in full, and your agent keeps what it needs (add `--json --output crawl.json` to write it to a file).
+The crawl fetches your pages and lists what it finds, such as pages that return errors, redirects, missing or duplicate titles and descriptions, canonical and robots tags, and broken internal links. To trace one redirect hop by hop, use the [redirect checker](/tools/redirect-checker). Nothing is saved. The result comes back in full, and your agent keeps what it needs (or writes it to a file when you ask).
 
 Googlebot reads only the first 2 MB of a page's HTML and indexes it as if the file ended there. For a page over that size, the crawl shows where the main content starts (the first `<h1>` or `<main>`) and how much of the page sits past the cut. It flags the page as high priority when the main content starts after the cut or just before it, or when most of the visible text comes after it.
 
@@ -48,13 +45,33 @@ None of these change your Google rankings. They decide how easily ChatGPT, Claud
 
 ## Check many sites at once
 
-To compare robots.txt, home pages and llms.txt across many sites, such as a list of competitors, use sites mode. It reads up to 1,000 sites a run, eight at a time, with three requests per site. It reads robots.txt, then the home page (unless robots.txt disallows it), then llms.txt.
+To compare robots.txt, home pages and llms.txt across many sites, such as a list of competitors, ask for the sites check. It reads up to 1,000 sites a run, eight at a time, with three requests per site. It reads robots.txt, then the home page (unless robots.txt disallows it), then llms.txt.
+
+```prompt
+Check robots.txt, the home page and llms.txt for example.com and example.org
+```
+
+Each site comes back with its robots.txt rules for each AI bot, the home page's status, title, canonical and robots tags, and whether llms.txt exists and starts with a heading. A last line sums the run, with counts such as how many sites block GPTBot. A site that timed out, failed DNS or served a challenge page says so, so an unreachable llms.txt is never counted as missing.
+
+To see which pages lost search clicks, use the [indexing check](/docs/indexing).
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs the crawl. It needs no sign-in:
+
+```sh
+seo crawl https://example.com
+```
+
+The crawl stops at 500 pages unless you raise `--max-pages` (up to 10,000). Add `--json --output crawl.json` to write the result to a file. For a large site, `--health` does the quick sitemap pass that checks status codes and redirects:
+
+```sh
+seo crawl --sitemap-url https://example.com/sitemap.xml --health
+```
+
+Sites mode reads a list of sites from a file or from `--urls`. With `--json`, each site is one JSON line and a last line sums the run. Without `--json` you get the counts:
 
 ```sh
 seo crawl --mode sites --urls-file sites.txt --json --output sites.jsonl
 seo crawl --mode sites --urls example.com,example.org
 ```
-
-Each site is one JSON line with its robots.txt rules for each AI bot, the home page's status, title, canonical and robots tags, and whether llms.txt exists and starts with a heading. A last line sums the run. Without `--json` you get the counts, such as how many sites block GPTBot. A site that timed out, failed DNS or served a challenge page says so, so an unreachable llms.txt is never counted as missing.
-
-To see which pages lost search clicks, use [`seo index`](/docs/indexing).

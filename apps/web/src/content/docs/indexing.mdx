@@ -1,41 +1,24 @@
 ---
 title: Check why Google does not index your pages
 description: See Google's own reason for each known page on your site with seo index, a live check of each one, and whether it needs a fix, a look, or nothing at all.
-heading: seo index
+heading: Find out why Google doesn't index your pages
 lead: Google's indexing reasons for your pages, each checked live and labelled, plus pages that lost their clicks.
+command: seo index
 ---
 
-Search Console emails you about indexing reasons such as "Page with redirect" or "Blocked due to unauthorized request (401)". Many of them need nothing from you. `seo index` shows which ones do.
+<AgentStep prompt="Why are some pages on example.com not indexed, and which ones need fixing?" setup />
 
-## Check your indexing reasons
-
-Ask your agent:
-
-```prompt
-Why are some pages on example.com not indexed, and which ones need fixing?
-```
-
-The hosted MCP runs `seo_index`. In a terminal, run:
-
-```sh
-seo index --site example.com
-```
-
-`--site` takes a domain, a URL or a Search Console property.
+Search Console emails you about indexing reasons such as "Page with redirect" or "Blocked due to unauthorized request (401)". Many of them need nothing from you. The indexing check shows which ones do.
 
 ## What comes back
 
-Search Console's Page indexing report has no API, so `seo index` asks Google about pages one at a time. It always works through the pages it knows in the same order: pages that lost clicks, then pages with Search Console clicks and impressions (most clicks first), then pages in your sitemap, then the rest. It checks the first 100 on each run, so it answers quickly. It always says how many it checked out of how many it knows, and whether it stopped at 100 or at Google's daily limit. A page it did not check has no result, so a short run is never an all-clear.
+Search Console's Page indexing report has no API, so the indexing check asks Google about pages one at a time. It always works through the pages it knows in the same order: pages that lost clicks, then pages with Search Console clicks and impressions (most clicks first), then pages in your sitemap, then the rest. It checks the first 100 on each run, so it answers quickly. It always says how many it checked out of how many it knows, and whether it stopped at 100 or at Google's daily limit. A page it did not check has no result, so a short run is never an all-clear.
 
-In a terminal or the local MCP server you can ask for more, up to the quota Google has left for the site today (2,000 a day per property):
+<Callout title="Checking more than 100 pages runs on your machine">
+The hosted MCP checks 100 each run. In a terminal or the local MCP server you can ask for more, up to the quota Google has left for the site today (2,000 a day per property).
+</Callout>
 
-```sh
-seo index --site example.com --max-urls 500
-```
-
-The hosted MCP checks 100 each run.
-
-In a terminal or the local MCP server, each answer from Google is saved on your machine for 7 days. Paging through the rows, asking for the full result, or asking for more pages reuses those answers instead of asking Google again, and the result says how many came from saved answers and how old the oldest is. Add `--refresh` to ask Google again. The live check of each page still runs every time.
+In a terminal or the local MCP server, each answer from Google is saved on your machine for 7 days. Paging through the rows, asking for the full result, or asking for more pages reuses those answers instead of asking Google again, and the result says how many came from saved answers and how old the oldest is. The live check of each page still runs every time.
 
 For each page you get Google's reason, word for word, then what the page does now: its status, where it redirects and whether that redirect is permanent, the canonical the page declares and the one Google chose, the pages Google saw linking to it, whether your sitemap lists it, and when Google last crawled it.
 
@@ -54,20 +37,42 @@ The live check sees what your server sends. A browser can show "307 Internal Red
 
 ## Ask for a crawl of pages Google hasn't indexed
 
-When pages return 200 with no redirect but Google hasn't indexed them ("Crawled - currently not indexed", "Discovered - currently not indexed" or "URL is unknown to Google"), the result ends with a line about [`seo submit`](/docs/submit). It can ask Bing and others to crawl them for free with IndexNow, or send them to Google with Index My Site from your own credits. Fix the pages labelled fix first: submitting a redirect or a noindex page doesn't help.
+When pages return 200 with no redirect but Google hasn't indexed them (`Crawled - currently not indexed`, `Discovered - currently not indexed` or `URL is unknown to Google`), the result ends with a line about [submitting pages](/docs/submit). It can ask Bing and others to crawl them for free with IndexNow, or send them to Google with Index My Site from your own credits. Fix the pages labelled fix first: submitting a redirect or a noindex page doesn't help.
 
 ## Run it each week
 
 Run it once to get a baseline and keep the full result:
 
+```prompt
+Check the indexing of example.com and keep the full result as a baseline
+```
+
+Then run it again each week with the same number of pages and compare the two by page and reason. The order is fixed, so the same pages come back each time. A new reason, or a page that moved to fix, is the thing to look at. SEO Skill keeps no history, so your agent stores each week's result (a scheduled agent task is ideal for this).
+
+Once your agent runs this every week, you can turn off Search Console's indexing emails. For one page from an email you already have, use the [page check](/docs/page).
+
+## Pages that lost their clicks
+
+The same result starts with pages that had at least 3 clicks in the previous 28 days and kept 20% or less of them in the last 28 days. Ask for other dates to change that window. A page that lost clicks but looks fine on both checks may have lost rankings rather than broken, so look at its queries with the [page check](/docs/page).
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs the same check on your machine. `--site` takes a domain, a URL or a Search Console property:
+
+```sh
+seo index --site example.com
+```
+
+Check more than 100 pages, up to the quota Google has left for the site today:
+
+```sh
+seo index --site example.com --max-urls 500
+```
+
+Keep the full result as a weekly baseline:
+
 ```sh
 seo index --site example.com --detail full
 ```
 
-Then run it again each week with the same number of pages and compare the two by page and reason. The order is fixed, so the same pages come back each time. A new reason, or a page that moved to fix, is the thing to look at. `seo` keeps no history, so your agent stores each week's result (a scheduled agent task is ideal for this).
-
-Once your agent runs this every week, you can turn off Search Console's indexing emails. For one page from an email you already have, use [`seo page`](/docs/page).
-
-## Pages that lost their clicks
-
-The same result starts with pages that had at least 3 clicks in the previous 28 days and kept 20% or less of them in the last 28 days. Add `--start-date` and `--end-date` to change that window. A page that lost clicks but looks fine on both checks may have lost rankings rather than broken, so look at its queries with [`seo page`](/docs/page).
+Add `--refresh` to ask Google again instead of reusing answers saved in the last 7 days. Add `--start-date` and `--end-date` to change the window for pages that lost their clicks.

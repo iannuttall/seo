@@ -1,9 +1,11 @@
 ---
-title: Connect analytics
+title: Connect Google Analytics and other analytics tools
 description: Read Google Analytics, Clicky and Simple Analytics landing pages with the hosted MCP or the CLI, and build a provider package for any other tool.
-heading: Analytics
+heading: See which landing pages get visits
 lead: See which landing pages get visits. Google Analytics, Clicky and Simple Analytics work in the hosted MCP and the CLI. Other tools run on your own machine.
 ---
+
+<AgentStep prompt="Show the Google Analytics search landing pages for example.com" setup />
 
 Search Console tells you what happens in Google before the click. Your analytics tells you what happens after it.
 
@@ -11,22 +13,16 @@ Search Console tells you what happens in Google before the click. Your analytics
 
 | Tool | Hosted MCP | CLI |
 | --- | --- | --- |
-| Google Analytics | Yes, with your Google sign-in | Yes, `seo analytics google report` |
-| Clicky | Yes, with the site saved on your account page | Yes, `seo analytics clicky report` |
-| Simple Analytics | Yes, with the API key saved on your account page | Yes, `seo analytics simple-analytics report` |
+| Google Analytics | Yes, with your Google sign-in | Yes |
+| Clicky | Yes, with the site saved on your account page | Yes |
+| Simple Analytics | Yes, with the API key saved on your account page | Yes |
 | Fathom, Plausible or anything else | No | Build your own from the [provider template](https://github.com/iannuttall/seo-provider-template) |
 
 The hosted MCP reads your Google data, your Clicky sites, your Simple Analytics websites and your DataForSEO or Ahrefs research. When you ask it about another analytics tool, or about [Bing](/docs/bing), it tells your agent to use the CLI, the same way it does for a crawl.
 
 ## Google Analytics
 
-**Hosted MCP.** Your Google sign-in already allows read-only Google Analytics access. Ask your agent:
-
-```prompt
-Show the Google Analytics search landing pages for example.com
-```
-
-The agent runs `seo_data` with Google Analytics as the source and the numeric property ID, which `seo_sites` lists. It returns landing pages for sessions in the Organic Search channel, for the last 28 days unless you ask for other dates, with sessions, users, engaged sessions and key events. The result says when Google Analytics hid small rows or grouped some into "(other)".
+Your Google sign-in already allows read-only Google Analytics access, so there's nothing to connect. Ask your agent for the search landing pages, as above. It finds the site's Google Analytics property and returns landing pages for sessions in the Organic Search channel, for the last 28 days unless you ask for other dates, with sessions, users, engaged sessions and key events. The result says when Google Analytics hid small rows or grouped some into "(other)".
 
 Ask for site search terms to see what visitors search for on your own site:
 
@@ -34,18 +30,9 @@ Ask for site search terms to see what visitors search for on your own site:
 What do people search for on example.com's own search?
 ```
 
-The agent runs `seo_data` with `google_analytics_site_search` as the source. It returns each term with its searches and users from every channel. Google Analytics only records them when enhanced measurement's site search is on, so an empty list means unknown, not that nobody searched.
+Your agent returns each term with its searches and users from every channel. Google Analytics only records them when enhanced measurement's site search is on, so an empty list means unknown, not that nobody searched.
 
-**CLI.** `seo start` signs you in with Google. List your properties to find the numeric property ID, then pass it to a report:
-
-```sh
-seo analytics google properties
-seo analytics google report --property 123456789
-```
-
-It returns the same landing pages as the MCP tool.
-
-You do not need either of these for the [SEO report](/docs/report) or [`seo compare`](/docs/compare). They find the property whose web stream matches the site and show its sessions beside Search Console.
+You do not need to ask for Google Analytics for the [SEO report](/docs/report) or [compare](/docs/compare). They find the property whose web stream matches the site and show its sessions beside Search Console.
 
 ## Clicky
 
@@ -56,23 +43,15 @@ Add Clicky on your [account page](/account#clicky), under **Keys**, in one of tw
 
 To stop, remove the account or the site on the account page. Changing your Clicky password also stops a saved account login from working.
 
-**Hosted MCP.** Ask your agent:
+Then ask your agent:
 
 ```prompt
 Show the Clicky landing pages for example.com
 ```
 
-The agent runs `seo_data` with Clicky as the source and the site's domain or its Clicky site ID. `seo_sites` lists the saved Clicky sites. It returns visits by landing page, with the traffic sources and search engines that sent visits, for the last 28 days unless you ask for other dates. Clicky reads at most 31 days at a time.
+Name the site by its domain or its Clicky site ID, and your agent can list the Clicky sites you saved. It returns visits by landing page, with the traffic sources and search engines that sent visits, for the last 28 days unless you ask for other dates. Clicky reads at most 31 days at a time.
 
-**CLI.** Link the CLI to your account with `seo login`, then:
-
-```sh
-seo analytics clicky report --site example.com
-```
-
-A Clicky site saved on this machine only with `seo analytics clicky connect --site-id 12345` works too, by its site ID.
-
-[`seo compare`](/docs/compare) shows Clicky visits before and after a date beside Search Console when a saved Clicky site has the site's domain.
+[Compare](/docs/compare) shows Clicky visits before and after a date beside Search Console when a saved Clicky site has the site's domain.
 
 Clicky counts visits, not Google Analytics sessions or users, so compare the two with care. Clicky does not split landing pages by source, so the landing pages include every visit, not only visits from search.
 
@@ -82,35 +61,51 @@ Make an API key in your Simple Analytics account settings, under API keys. API a
 
 If a site is in a different Simple Analytics login, such as a client that gave you a login on their own account, save that login's key under "A different key for one site" with the site's domain. That site uses its own key, and every other site keeps using the first one.
 
-**Hosted MCP.** Ask your agent:
+Then ask your agent:
 
 ```prompt
 Show the Simple Analytics landing pages for example.com
 ```
 
-The agent runs `seo_data` with Simple Analytics as the source and the site's domain. It returns visitors by landing page, with referrers, UTM sources and visits from AI tools such as ChatGPT and Perplexity, for the last 28 days unless you ask for other dates.
+It reads the site by its domain and returns visitors by landing page, with referrers, UTM sources and visits from AI tools such as ChatGPT and Perplexity, for the last 28 days unless you ask for other dates.
 
-**CLI.** Link the CLI to your account with `seo login`, then:
-
-```sh
-seo analytics simple-analytics report --site example.com
-```
-
-To keep the key on this machine only, run `seo analytics simple-analytics connect` instead.
-
-[`seo compare`](/docs/compare) shows Simple Analytics visitors before and after a date beside Search Console when the key can read the site.
+[Compare](/docs/compare) shows Simple Analytics visitors before and after a date beside Search Console when the key can read the site.
 
 Simple Analytics counts visitors: a pageview with no referrer or one from another site, which it also counts as a visit. They are not Google Analytics sessions or users. A visitor with both an AI referrer and an AI UTM source is counted once.
 
 ## Any other analytics tool
 
-There is no built-in support for Fathom, Plausible or other analytics tools. You can add your own in about an hour: copy the [provider template](https://github.com/iannuttall/seo-provider-template), point it at your tool's API and publish it to npm. Then:
+There is no built-in support for Fathom, Plausible or other analytics tools. You can add your own in about an hour: copy the [provider template](https://github.com/iannuttall/seo-provider-template), point it at your tool's API and publish it to npm, then install it with the CLI (the commands are below). A provider package runs in the CLI and the local MCP server, not on the hosted server.
+
+For one page's queries, use the [page check](/docs/page). For raw Search Console rows, use [raw data](/docs/data).
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) reads the same analytics on your machine.
+
+**Google Analytics.** `seo start` signs you in with Google. List your properties to find the numeric property ID, then pass it to a report. It returns the same landing pages as the hosted MCP:
+
+```sh
+seo analytics google properties
+seo analytics google report --property 123456789
+```
+
+**Clicky.** Link the CLI to your account with `seo login`, then run the report. A Clicky site saved on this machine only with `seo analytics clicky connect --site-id 12345` works too, by its site ID:
+
+```sh
+seo login
+seo analytics clicky report --site example.com
+```
+
+**Simple Analytics.** Link the CLI to your account with `seo login`, then run the report. To keep the key on this machine only, run `seo analytics simple-analytics connect` instead:
+
+```sh
+seo analytics simple-analytics report --site example.com
+```
+
+**Any other tool.** Install and connect your provider package. `seo` shows the package's details and asks before it installs. It saves the key, limits network use and keeps your tool's numbers apart from Google's:
 
 ```sh
 seo providers install <your-package-name>
 seo providers connect <provider-id>
 ```
-
-`seo` shows the package's details and asks before it installs. It saves the key, limits network use and keeps your tool's numbers apart from Google's. A provider package runs in the CLI and the local MCP server, not on the hosted server.
-
-For one page's queries, use [`seo page`](/docs/page). For raw Search Console rows, use [`seo data`](/docs/data).

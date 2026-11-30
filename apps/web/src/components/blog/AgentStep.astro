@@ -15,8 +15,10 @@ const id = `agent-step-${Math.random().toString(36).slice(2, 8)}`
 
 <div class="agent-step mt-6 mb-8 rounded-lg bg-muted p-5" data-agent-step>
   <p class="text-sm font-medium text-foreground">Ask your agent</p>
+  <pre hidden data-agent-markdown="only"><code class="language-prompt">{prompt}</code></pre>
   <button
     type="button"
+    data-agent-markdown="exclude"
     class="group mt-2 flex w-full min-w-0 items-start gap-3 rounded-lg bg-background px-4 py-3 text-left font-mono text-sm/6 text-foreground outline-none transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/20"
     data-copy-value={prompt}
     aria-label="Copy the prompt"

@@ -1,30 +1,19 @@
 ---
 title: Compare before and after a date
 description: Compare Search Console and your analytics before and after a release or Google update with seo compare, with the updates in the window.
-heading: seo compare
+heading: See what changed after a release or update
 lead: Equal periods before and after a date, such as a site release or a Google update, with the updates that fall in the window.
+command: seo compare
 ---
+
+<AgentStep prompt="Compare example.com before and after 2026-09-15" setup />
 
 Use it to check what changed after something happened. Give it the first day after the change.
 
-## Compare a date
-
-Ask your agent:
+You can narrow it to part of the site with some URL text, such as `/blog/`:
 
 ```prompt
-Compare example.com before and after 2026-09-15
-```
-
-The hosted MCP runs `seo_compare`. In a terminal, run:
-
-```sh
-seo compare --site example.com --date 2026-09-15
-```
-
-The date is the first day after the change. You can narrow it to part of the site with some URL text, such as `/blog/`:
-
-```sh
-seo compare --site example.com --date 2026-09-15 --pages /blog/
+Compare the /blog/ pages on example.com before and after 2026-09-15
 ```
 
 ## What comes back
@@ -32,17 +21,31 @@ seo compare --site example.com --date 2026-09-15 --pages /blog/
 - Totals for clicks, impressions, click-through rate and position in each period.
 - The same split by device.
 - The pages and queries that moved the most.
-- Google Analytics sessions in each period: Organic Search from Google, from every search engine, from all channels, and from AI assistants such as ChatGPT and Perplexity. With `--pages`, only landing pages whose path contains that text.
-- Clicky visits in each period, when you saved a Clicky site with the same domain: all visits, by traffic source, and from AI assistants. With `--pages`, also the visits that landed on pages whose path contains that text.
-- Simple Analytics visitors and pageviews in each period, when your saved key can read the site: by referrer, and from AI assistants. With `--pages`, only paths that start with that text.
+- Google Analytics sessions in each period: Organic Search from Google, from every search engine, from all channels, and from AI assistants such as ChatGPT and Perplexity. Narrowed to part of the site, only landing pages whose path contains that text.
+- Clicky visits in each period, when you saved a Clicky site with the same domain: all visits, by traffic source, and from AI assistants. Narrowed to part of the site, also the visits that landed on pages whose path contains that text.
+- Simple Analytics visitors and pageviews in each period, when your saved key can read the site: by referrer, and from AI assistants. Narrowed to part of the site, only paths that start with that text.
 - The Google algorithm updates whose dates fall in the window.
 
 The Google Analytics property is the one whose web stream matches the site. You do not pick it. If clicks fell but sessions from all channels fell the same way, the drop is probably not only in search.
 
 The periods are the same length, so the comparison is fair. It needs at least three days of final Search Console data after the date, so very recent changes have to wait a few days.
 
-## Timing is not cause
-
+<Callout title="Timing is not cause">
 An update in the window shows that the dates match. It does not prove the update caused the change. Check releases, tracking and seasonality before you decide.
+</Callout>
 
 For a sudden drop you have not explained yet, the `traffic-drop` section of the [SEO report](/docs/report) finds the date for you.
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs the same comparison on your machine. `--date` is the first day after the change:
+
+```sh
+seo compare --site example.com --date 2026-09-15
+```
+
+Add `--pages` with some URL text, such as `/blog/`, to narrow it to part of the site:
+
+```sh
+seo compare --site example.com --date 2026-09-15 --pages /blog/
+```

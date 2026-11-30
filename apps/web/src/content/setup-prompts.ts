@@ -428,7 +428,7 @@ export const sourceSetupSteps = (source: Source): string[] => {
     ]
   if (source.connect === 'cli')
     return [
-      `Ask me to open ${account}, choose Connect Bing and sign in to Bing Webmaster Tools with an account that has my site verified. Wait until I say it is done, then check Bing comes through with \`seo report --site <the site I picked> --section bing\`.`,
+      `Ask me to open ${account}, choose Connect Bing (or Add a Bing account, if one is linked already) and sign in to Bing Webmaster Tools with an account that has my site verified. To add a different Bing account, I sign out of Bing Webmaster Tools first. Wait until I say it is done, then check Bing comes through with \`seo report --site <the site I picked> --section bing\`.`,
     ]
   return []
 }

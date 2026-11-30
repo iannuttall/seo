@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 28 November 2026
+Last updated: 30 November 2026
 
 This policy covers SEO Skill: the `seo` command-line tool and library, the
 local and hosted MCP servers, your account at seoskill.dev, its paid plans
@@ -29,8 +29,9 @@ encrypted before they are written.
   There is no password.
 - **Google accounts you link.** Each one's email address and tokens, with
   read-only access to Search Console and Google Analytics.
-- **Bing, if you link it.** Its tokens, with read-only access to Bing
-  Webmaster Tools, and a name made from its sites.
+- **Bing, if you link it.** Each linked Bing account's tokens, with
+  read-only access to Bing Webmaster Tools, and a name made from its sites,
+  or a numbered name when Bing doesn't list them.
 - **Keys you save.** DataForSEO, Ahrefs and TypeSafe keys.
 - **Clicky, if you save it.** Each site's ID, sitekey and domain. If you save
   your Clicky login, we keep your username and password, encrypted, and use

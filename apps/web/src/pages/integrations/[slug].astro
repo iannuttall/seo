@@ -56,7 +56,7 @@ const connectSteps = source
         ? [{ title: 'Add your Clicky sites', text: 'The setup prompt has your agent ask you to add your whole Clicky account, or one site at a time, under Keys on your account page.' }]
         : []),
       ...(source.connect === 'cli'
-        ? [{ title: 'Connect Bing', text: 'The setup prompt installs the CLI, links it to your account and asks you to choose Connect Bing on your account page. To keep Bing on one machine instead, use a Bing Webmaster API key with seo providers bing connect.' }]
+        ? [{ title: 'Connect Bing', text: 'The setup prompt installs the CLI, links it to your account and asks you to choose Connect Bing on your account page. To add a client\'s Bing account as well, sign out of Bing Webmaster Tools, then choose Add a Bing account. To keep Bing on one machine instead, use a Bing Webmaster API key with seo providers bing connect.' }]
         : []),
       { title: 'Read it with its limits', text: source.limit },
       ...(source.id === 'google-search-console'

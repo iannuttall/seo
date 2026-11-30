@@ -1,0 +1,66 @@
+---
+// What shipped, newest first, from src/content/changelog.ts. This page
+// holds the newest month; older months load in from their own pages as the
+// reader scrolls. The kind switch counts every entry ever shipped.
+import ChangelogFeed from '@/components/ChangelogFeed.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import { type ChangeKind, changelog, changelogPages } from '@/content/changelog'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Changelog' }]
+
+const { front, archive } = changelogPages()
+const kinds: ChangeKind[] = ['New', 'Improved', 'Fixed']
+const latest = front[0]?.entries[0]?.date
+---
+
+<BaseLayout
+  title="Changelog and release notes"
+  description="What changed in SEO Skill, newest first. New reports, free tools, improvements and fixes for the hosted MCP server your agent uses."
+  canonicalPath="/changelog"
+  schemaType="CollectionPage"
+  {breadcrumbs}
+  dateModified={latest}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Changelog"
+      lead="Everything we shipped in SEO Skill, newest first. We ship most days, so this is the quickest way to see what your agent can do now that it couldn't last week."
+      setupId="changelog-setup"
+    >
+      <div class="flex justify-center" data-agent-markdown="exclude" data-changelog-filter>
+        <ToggleGroup class="max-w-full overflow-x-auto">
+          <ToggleGroupItem value="all" data-state="on" aria-pressed="true">
+            All <span class="text-foreground-soft tabular-nums">{changelog.length}</span>
+          </ToggleGroupItem>
+          {
+            kinds.map((kind) => (
+              <ToggleGroupItem value={kind}>
+                {kind}{' '}<span class="text-foreground-soft tabular-nums">{changelog.filter((entry) => entry.kind === kind).length}</span>
+              </ToggleGroupItem>
+            ))
+          }
+        </ToggleGroup>
+      </div>
+    </LandingHero>
+
+    <div class="space-y-24 py-16 sm:space-y-32 sm:py-24">
+      <ChangelogFeed months={front} older={archive[0]} />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Add SEO Skill to your agent"
+          text="Paste the prompt into your agent. It adds the hosted MCP server, which picks up each change on this page the day it ships."
+        />
+        <SetupPrompts id="changelog-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

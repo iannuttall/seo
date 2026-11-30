@@ -1,0 +1,58 @@
+---
+// One older month of the changelog, such as /changelog/2026-10. /changelog
+// fetches these as the reader scrolls; each also stands on its own, with a
+// link to the month before it.
+import ChangelogFeed from '@/components/ChangelogFeed.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import { type ChangelogMonth, changelogPages, monthName } from '@/content/changelog'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+export function getStaticPaths() {
+  const { archive } = changelogPages()
+  return archive.map((month, index) => ({ params: { month: month.key }, props: { month, older: archive[index + 1] } }))
+}
+
+type Props = { month: ChangelogMonth; older?: ChangelogMonth }
+
+const { month, older } = Astro.props
+const name = monthName(month.key)
+const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Changelog', href: '/changelog' }, { label: name }]
+---
+
+<BaseLayout
+  title={`Changelog for ${name}`}
+  description={`The ${month.entries.length} changes we shipped in SEO Skill in ${name}, newest first, from new reports and free tools to fixes your agent would notice.`}
+  canonicalPath={`/changelog/${month.key}`}
+  schemaType="CollectionPage"
+  {breadcrumbs}
+  dateModified={month.entries[0]?.date}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title={`Changelog for ${name}`}
+      lead={`What we shipped in SEO Skill in ${name}, newest first, with what each change lets your agent do.`}
+      setupId="changelog-month-setup"
+    >
+      <p class="text-center text-base/7">
+        <a class="font-medium text-foreground underline underline-offset-4" href="/changelog">See the latest changes</a>
+      </p>
+    </LandingHero>
+
+    <div class="space-y-24 py-16 sm:space-y-32 sm:py-24">
+      <ChangelogFeed months={[month]} {older} />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Add SEO Skill to your agent"
+          text="Paste the prompt into your agent. It adds the hosted MCP server, which picks up each new change the day it ships."
+        />
+        <SetupPrompts id="changelog-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

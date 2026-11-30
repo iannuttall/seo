@@ -48,6 +48,14 @@ or plan new pages and earn links. Do the step's jobs, ask the person before anyt
 live, mark each job, then run `seo next` again. The project's own rules come first, so a job that breaks one is
 dismissed with the rule as the reason.
 
+SEO Skill judges a page change after 28 days, so `seo next` lists jobs on a
+page changed in the last 28 days last, with the day it changed. Do the
+others first unless you have a good reason, and give it in the pull request.
+Record a change made outside the loop with
+`--mark fixed --suggestion <page URL> --fixed-on <day>`. To run on a
+schedule, use the run prompt from `seo next --autopilot` (`autopilot`) as
+written.
+
 ## Issues kept between sessions
 
 `seo report --site <site> --section issues` (`section "issues"`) checks the

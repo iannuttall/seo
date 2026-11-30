@@ -471,7 +471,7 @@ export function sortIssues(issues: StoredIssue[]): StoredIssue[] {
 }
 
 // The Search Console day (America/Los_Angeles) of a timestamp.
-const searchConsoleDate = (iso: string) =>
+export const searchConsoleDate = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: GSC_TIME_ZONE }).format(
     new Date(iso),
   )

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `seo next` lists jobs on a page changed in the last 28 days after the
+  other jobs, with the day it changed and the day its 28-day result is due,
+  or that its pull request is still open. It recommends leaving that page's
+  title, description, content and target search until the result is in,
+  without blocking the job. A page changed outside the loop can be recorded
+  with `--mark fixed --suggestion <page URL> --fixed-on <day>`.
+- The autopilot run prompt asks for the old and new text of every copy
+  change side by side, and to leave a recently changed page until its
+  result is in.
+
 ## 0.33.0
 
 ### Added

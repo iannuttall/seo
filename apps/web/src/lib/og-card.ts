@@ -8,7 +8,7 @@ export {
   OG_IMAGE_FORMAT,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
-} from './og-image-format'
+} from './og-image-format.ts'
 
 const publicDir = new URL('../../public/', import.meta.url)
 

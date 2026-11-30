@@ -56,6 +56,9 @@ export type Competitor = {
   /** Each item finishes the sentence "Pick {name} if". */
   pickIf: string[]
   sources: { fact: string; url: string }[]
+  /** Title tag and meta description written for this page's own searches, in place of the shared pattern. */
+  title?: string
+  description?: string
 }
 
 const files = import.meta.glob<Competitor>('./alternatives/*.json', {

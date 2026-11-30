@@ -43,9 +43,9 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 // with that phrase and the free web tools that do the same everyday jobs.
 const suite = item.kind === 'seo suite'
 const freeTools = (suiteTools[item.slug] ?? []).flatMap((id) => tools.filter((tool) => tool.id === id))
-const description = suite
+const description = item.description ?? (suite
   ? `A free ${item.short} alternative with backlink, keyword and traffic tools, plus your own Search Console data in your AI agent, compared on features and price.`
-  : `${item.short} alternative: compare it with the free SEO Skill MCP server on setup, tools, AI clients, price and data handling.`
+  : `${item.short} alternative: compare it with the free SEO Skill MCP server on setup, tools, AI clients, price and data handling.`)
 // The next four of the same kind, wrapping round, so every page in a kind
 // gets links from its siblings instead of the first four getting them all.
 const sameKind = competitors.filter((other) => other.kind === item.kind)
@@ -95,7 +95,7 @@ const faq = [
 ]
 ---
 
-<BaseLayout title={suite ? `Free ${item.short} alternative` : `${item.short} alternative for your AI agent`} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} framed={false}>
+<BaseLayout title={item.title ?? (suite ? `Free ${item.short} alternative` : `${item.short} alternative for your AI agent`)} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} framed={false}>
   <main data-agent-content>
     <LandingHero
       title={suite ? `Free ${item.short} alternative` : `SEO Skill vs ${item.short}`}

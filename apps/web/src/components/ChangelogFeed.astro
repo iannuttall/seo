@@ -1,0 +1,186 @@
+---
+// Changelog months with their days and entries, then a link to the next
+// older month's page. As the link scrolls near, the script fetches that
+// static page and adds its month here, so the history loads a month at a
+// time; without JavaScript the link still works. The kind filter, when the
+// page has one, applies to loaded months too.
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import HugeIcon from './HugeIcon.astro'
+import { type ChangelogMonth, changelogMonthPath, monthName } from '@/content/changelog'
+
+type Props = { months: ChangelogMonth[]; older?: ChangelogMonth }
+
+const { months, older } = Astro.props
+
+// The kind is plain coloured text above the title.
+const kindColour = { New: 'text-primary', Improved: 'text-violet-600 dark:text-violet-400', Fixed: 'text-success' } as const
+// A command stands out from the card's muted panel.
+const codeClass = 'rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.9em] text-foreground'
+
+const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' })
+
+const days = (month: ChangelogMonth) => {
+  const list: { date: string; entries: ChangelogMonth['entries'] }[] = []
+  for (const entry of month.entries) {
+    const day = list.at(-1)
+    if (day?.date === entry.date) day.entries.push(entry)
+    else list.push({ date: entry.date, entries: [entry] })
+  }
+  return list
+}
+
+// Backticks in an entry mark a command.
+const parts = (text: string) => text.split('`').map((value, index) => ({ value, code: index % 2 === 1 }))
+---
+
+<div class="space-y-24 sm:space-y-32" data-changelog-feed>
+  {
+    months.map((month) => (
+      <section class="site-frame" aria-labelledby={`m-${month.key}`} data-changelog-month>
+        <h2 id={`m-${month.key}`} class="mb-10 text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+          {monthName(month.key)}
+        </h2>
+        <div class="space-y-12 sm:space-y-16">
+          {days(month).map((day) => (
+            <section id={day.date} class="grid scroll-mt-24 gap-4 sm:grid-cols-[10rem_1fr] sm:gap-10" aria-labelledby={`d-${day.date}`} data-changelog-day>
+              <div class="sm:sticky sm:top-24 sm:self-start">
+                <h3 id={`d-${day.date}`} class="text-base/6 font-medium text-foreground">
+                  <a href={`#${day.date}`} class="no-underline">
+                    <time datetime={day.date}>{format(day.date, { day: 'numeric', month: 'long' })}</time>
+                  </a>
+                </h3>
+                <p class="text-sm/6 text-foreground-muted">{format(day.date, { weekday: 'long' })}</p>
+              </div>
+              <div class="space-y-2">
+                {day.entries.map((entry) => (
+                  <article class="rounded-lg bg-muted p-6" data-changelog-kind={entry.kind}>
+                    <p class:list={['text-sm/6 font-medium', kindColour[entry.kind]]}>{entry.kind}</p>
+                    <h4 class="mt-1 text-lg/7 font-medium text-foreground">
+                      {parts(entry.title).map((part) => (part.code ? <code class={codeClass}>{part.value}</code> : part.value))}
+                    </h4>
+                    <p class="mt-2 max-w-3xl text-base/7 text-foreground-muted">
+                      {parts(entry.text).map((part) => (part.code ? <code class={codeClass}>{part.value}</code> : part.value))}
+                    </p>
+                    {entry.points?.length ? (
+                      <ul class="mt-3 max-w-3xl list-disc space-y-1 pl-5 text-base/7 text-foreground-muted marker:text-foreground-soft">
+                        {entry.points.map((point) => (
+                          <li>{parts(point).map((part) => (part.code ? <code class={codeClass}>{part.value}</code> : part.value))}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {entry.link ? (
+                      <a href={entry.link.href} class="group mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground no-underline">
+                        <span class="underline-offset-4 group-hover:underline">{entry.link.label}</span>
+                        <HugeIcon icon={ArrowRight01Icon} class="size-4 text-foreground-soft transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                      </a>
+                    ) : null}
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    older ? (
+      <div class="site-frame" data-changelog-more>
+        <a
+          href={changelogMonthPath(older.key)}
+          class="flex items-center justify-between gap-4 rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover sm:ml-[12.5rem]"
+        >
+          <span>
+            <span class="block text-base/6 font-medium text-foreground">Earlier changes</span>
+            <span class="block text-sm/6 text-foreground-muted" data-changelog-more-label>{monthName(older.key)}, {older.entries.length} changes</span>
+          </span>
+          <HugeIcon icon={ArrowRight01Icon} class="size-5 text-foreground-soft" />
+        </a>
+      </div>
+    ) : null
+  }
+</div>
+
+<script>
+  // Loads older months as the reader scrolls, and keeps the kind filter on
+  // what is loaded.
+  const feed = document.querySelector<HTMLElement>('[data-changelog-feed]')
+  let kind = 'all'
+
+  const applyFilter = () => {
+    for (const entry of document.querySelectorAll<HTMLElement>('[data-changelog-kind]')) {
+      entry.hidden = kind !== 'all' && entry.dataset.changelogKind !== kind
+    }
+    for (const group of document.querySelectorAll<HTMLElement>('[data-changelog-day], [data-changelog-month]')) {
+      group.hidden = !group.querySelector('[data-changelog-kind]:not([hidden])')
+    }
+  }
+
+  const filter = document.querySelector<HTMLElement>('[data-changelog-filter]')
+  const items = filter ? [...filter.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')] : []
+  for (const item of items) {
+    item.addEventListener('click', () => {
+      kind = item.dataset.toggleItem ?? 'all'
+      for (const other of items) {
+        const on = other === item
+        other.dataset.state = on ? 'on' : 'off'
+        other.setAttribute('aria-pressed', String(on))
+      }
+      applyFilter()
+      // A kind's count covers the whole history, so load every month now
+      // instead of waiting for the reader to scroll.
+      if (kind !== 'all') void loadAll()
+    })
+  }
+
+  let pending: Promise<void> | undefined
+  const observer = new IntersectionObserver(
+    (seen) => {
+      for (const item of seen) if (item.isIntersecting) void loadOlder(item.target as HTMLElement)
+    },
+    { rootMargin: '1200px 0px' },
+  )
+
+  function loadOlder(more: HTMLElement) {
+    pending ??= fetchOlder(more).finally(() => {
+      pending = undefined
+    })
+    return pending
+  }
+
+  async function loadAll() {
+    for (let more = document.querySelector<HTMLElement>('[data-changelog-more]'); more; ) {
+      await loadOlder(more)
+      const next = document.querySelector<HTMLElement>('[data-changelog-more]')
+      // Stop when a fetch failed and left the same link in place.
+      more = next === more ? null : next
+    }
+  }
+
+  async function fetchOlder(more: HTMLElement) {
+    const link = more.querySelector('a')
+    if (!feed || !link) return
+    observer.unobserve(more)
+    try {
+      const response = await fetch(link.href)
+      if (!response.ok) throw new Error(String(response.status))
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html')
+      for (const month of page.querySelectorAll('[data-changelog-feed] [data-changelog-month]')) more.before(document.adoptNode(month))
+      const next = page.querySelector<HTMLElement>('[data-changelog-feed] [data-changelog-more]')
+      if (next) {
+        more.replaceWith(document.adoptNode(next))
+        observer.observe(next)
+      } else {
+        more.remove()
+      }
+      applyFilter()
+    } catch {
+      // The link still works when the fetch fails.
+    }
+  }
+
+  const first = document.querySelector<HTMLElement>('[data-changelog-more]')
+  if (first) observer.observe(first)
+</script>

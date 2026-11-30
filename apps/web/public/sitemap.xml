@@ -146,8 +146,8 @@
   <url><loc>https://seoskill.dev/docs</loc></url>
   <url><loc>https://seoskill.dev/docs/getting-started</loc></url>
   <url><loc>https://seoskill.dev/docs/mcp</loc></url>
-  <url><loc>https://seoskill.dev/docs/keys</loc></url>
   <url><loc>https://seoskill.dev/docs/usage</loc></url>
+  <url><loc>https://seoskill.dev/docs/keys</loc></url>
   <url><loc>https://seoskill.dev/docs/analytics</loc></url>
   <url><loc>https://seoskill.dev/docs/bing</loc></url>
   <url><loc>https://seoskill.dev/docs/cli</loc></url>
@@ -279,5 +279,11 @@
   <url><loc>https://seoskill.dev/pricing</loc></url>
   <url><loc>https://seoskill.dev/about</loc></url>
   <url><loc>https://seoskill.dev/stats</loc></url>
+  <url><loc>https://seoskill.dev/changelog</loc></url>
+  <url><loc>https://seoskill.dev/changelog/2026-10</loc></url>
+  <url><loc>https://seoskill.dev/changelog/2026-09</loc></url>
+  <url><loc>https://seoskill.dev/changelog/2026-08</loc></url>
+  <url><loc>https://seoskill.dev/changelog/2026-07</loc></url>
+  <url><loc>https://seoskill.dev/changelog/2026-06</loc></url>
   <url><loc>https://seoskill.dev/telemetry</loc></url>
 </urlset>

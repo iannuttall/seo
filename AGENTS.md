@@ -81,6 +81,37 @@ Tests make no network calls and do not sleep.
 - Never commit secrets, tokens, `.dev.vars*`, local config, cache files or a
   populated generated credential module.
 
+## Changelog
+
+The thread that ships a PR writes its entry for seoskill.dev/changelog
+(`apps/web/src/content/changelog/`, one file per month) in the same PR,
+before it merges.
+Entries are written by hand, never generated from commits.
+
+- Add an entry only for a change a person would notice: something new they
+  can do, something that works better, or a fix for a problem they could
+  hit. Skip refactors, tests, CI, dependency updates, internal tooling,
+  analytics, copy and layout polish, marketing and landing pages, blog
+  posts, and anything security-sensitive. When nothing qualifies, say so in
+  the PR description.
+- Write for someone on the hosted MCP: what they ask their agent and what
+  they get back, not command names such as `seo next`. Changes that reach
+  only people running the CLI or library themselves (local-only fixes,
+  library exports, install steps) stay in `CHANGELOG.md` and get no entry.
+  Crawls and Bing run through the CLI the agent installs, so they count.
+- Write it for that person in the site's voice (`CONTENT.md`): a short
+  sentence-case title that names the outcome, one or two sentences of about
+  220 characters, at most two points for separate things they notice, and a
+  link to the page that explains it. No file names, field names, internals,
+  PR numbers or version numbers.
+- `kind` is New, Improved or Fixed, and `date` is the day it merges.
+  Several PRs for one feature share one entry: update it instead of adding
+  another.
+- `CHANGELOG.md` stays the npm release notes, so a release PR adds no entry
+  of its own.
+- Build the site and run `seo lint apps/web/dist/changelog/index.html`: 0
+  errors and 0 warnings.
+
 ## Release and deploy
 
 - Merging to `main` deploys the site and the hosted server through

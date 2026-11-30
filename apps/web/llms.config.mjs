@@ -30,6 +30,7 @@ export const llmsTxt = {
         },
         { path: '/alternatives' },
         { path: '/about' },
+        { path: '/changelog' },
         ...docsSection('Start'),
       ],
     },

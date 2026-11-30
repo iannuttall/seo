@@ -107,6 +107,14 @@ seo research mentions --target example.com --brand "Example App"
 
 Pages that name the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run costs about $0.03 a search term plus one backlinks request, under $0.10.
 
+## Leave out targets you turned down
+
+When you turn down a link target, your agent marks it dismissed for your site, with the page's URL or the site's domain and your reason, as [`seo next`](/docs/next#say-no-to-a-suggestion) explains. From then on, `mentions`, `link_gap`, `backlinks` and `ai_answers` with competitors leave it out when the target is that site. A URL leaves out one page, and a domain leaves out the whole site, including from lists of referring domains. The result says how many it left out.
+
+```sh
+seo report --site example.com --mark dismissed --suggestion bulk.example --note "Only sells sponsored posts"
+```
+
 ## Read SERPs and check overlap
 
 `serp` reads 20 results per keyword unless you set `--depth` (1 to 100). Deeper costs more: DataForSEO charges about five times as much for 100 results as for 10. With several keywords, the rows run position by position, so every keyword shows up on the first page.
@@ -198,7 +206,7 @@ The searches run on DataForSEO's queue at about $0.0012 a keyword, so about $1.2
 seo research index_check --target https://example.com/docs/feature-flags
 ```
 
-The answer is `indexed`, `not found` or `unknown`, with every search beside it. When nothing matches a `site:` search, Google drops the filter and shows unrelated sites. Those are marked `fallback` and count as no match. A search that still fails after retries makes the answer `unknown`. It costs about $0.02 to $0.04 a page.
+The answer is `indexed` or `not found`, with every search beside it. When nothing matches a `site:` search, Google drops the filter and shows unrelated sites. Those are marked `fallback` and count as no match. A search that still fails after retries makes the answer `unknown` instead. It costs about $0.02 to $0.04 a page.
 
 This is Google search, not Search Console. A page can be indexed and still not show for a `site:` search, so `not found` is evidence, not proof. For a site you own, `seo page` and `seo index` read Google's URL Inspection instead.
 

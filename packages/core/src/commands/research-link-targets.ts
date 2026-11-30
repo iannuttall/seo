@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { savedCompetitors } from './context.js'
+import { isDecided, keptIssues } from './issues.js'
 import type { Detail } from './present.js'
 import {
   RESEARCH_TTL_SECONDS,
@@ -12,7 +14,7 @@ import {
   dataForSeoTask,
 } from './research-providers.js'
 import { PAGE_SIZE, rowsText } from './rows.js'
-import { CommandError, type CommandResult } from './types.js'
+import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 import { INCLUDED_NOTE, onIncludedUsage } from './usage.js'
 
 // Link and listicle targets: the pages that link to competitors, with the
@@ -64,6 +66,113 @@ const bare = (host: string) =>
 
 const within = (host: string, site: string) =>
   host === site || host.endsWith(`.${site}`)
+
+// Link targets the person dismissed or superseded for the target's site,
+// from its issues list: page URLs, and whole sites given as a domain. A
+// search phrase is neither and is left alone. Only for the actions that
+// list link targets: link_gap and backlinks, ai_answers with competitors,
+// and mentions.
+export type DismissedTargets = { pages: Set<string>; sites: Set<string> }
+
+const pageKey = (url: string) =>
+  url
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '')
+
+// seo_research's options from the target's site: the competitors in its
+// business context, and the link targets dismissed for it.
+export async function linkTargetOptions(
+  input: Parameters<typeof dismissedTargets>[0],
+  from: Parameters<typeof dismissedTargets>[1] & {
+    deps: Parameters<typeof savedCompetitors>[1]['deps']
+  },
+) {
+  return {
+    saved: await savedCompetitors(input, from),
+    dismissed: await dismissedTargets(input, from),
+  }
+}
+
+export async function dismissedTargets(
+  input: {
+    action: string
+    target?: string
+    pages?: boolean
+    competitors?: string[]
+  },
+  from: {
+    deps: Pick<CommandDeps, 'issues'>
+    resolveSite: (target: string) => Promise<string>
+  },
+): Promise<DismissedTargets | undefined> {
+  const { action, target } = input
+  const lists =
+    action === 'mentions' ||
+    (action === 'ai_answers' && Boolean(input.competitors?.length)) ||
+    action === 'link_gap' ||
+    action === 'backlinks'
+  if (!lists || !target || !from.deps.issues) return undefined
+  const site = await from.resolveSite(target).catch(() => null)
+  const issues = site ? await keptIssues(from.deps, site) : null
+  const found: DismissedTargets = { pages: new Set(), sites: new Set() }
+  for (const issue of issues?.filter(isDecided) ?? []) {
+    const key = pageKey(issue.subject)
+    if (/\s/.test(key) || !key.includes('.')) continue
+    if (key.includes('/')) found.pages.add(key)
+    else found.sites.add(key)
+  }
+  return found.pages.size || found.sites.size ? found : undefined
+}
+
+// The rows without the dismissed pages and sites, and a note that says how
+// many were left out, so a short list is not read as all there is.
+export function withoutDismissed<T extends { url: string; site: string }>(
+  rows: T[],
+  dismissed: DismissedTargets | undefined,
+): { rows: T[]; left: number; note: string[] } {
+  if (!dismissed) return { rows, left: 0, note: [] }
+  const kept = rows.filter(
+    (row) =>
+      !dismissed.pages.has(pageKey(row.url)) &&
+      ![...dismissed.sites].some((site) => within(bare(row.site), site)),
+  )
+  const left = rows.length - kept.length
+  return {
+    rows: kept,
+    left,
+    note: left
+      ? [
+          `Left out ${left} ${left === 1 ? 'page' : 'pages'} the person dismissed or superseded for this site.`,
+        ]
+      : [],
+  }
+}
+
+// link_gap and backlinks as referring domains: without the sites the
+// person dismissed. A dismissed page leaves its site in, since another
+// page on it can still link.
+export function dismissedDomains<T extends Record<string, unknown>>(
+  rows: T[],
+  dismissed: DismissedTargets | undefined,
+): { rows: T[]; note: string | null } {
+  const sites = [...(dismissed?.sites ?? [])]
+  const kept = rows.filter(
+    (row) =>
+      typeof row.domain !== 'string' ||
+      !sites.some((site) => within(bare(row.domain as string), site)),
+  )
+  const left = rows.length - kept.length
+  return {
+    rows: kept,
+    note: left
+      ? `Left out ${left} ${left === 1 ? 'site' : 'sites'} the person dismissed or superseded for this site.`
+      : null,
+  }
+}
 
 const text = (value: unknown) =>
   typeof value === 'string' && value.trim()
@@ -277,6 +386,7 @@ export async function runLinkPages(
     detail?: Detail
     // Where the result is kept for a day; the Workers cache when unset.
     store?: ResearchStore | null
+    dismissed?: DismissedTargets
   },
   headers: Headers,
   call: (offset: number) => string,
@@ -366,7 +476,9 @@ export async function runLinkPages(
       .put(key, JSON.stringify(found), RESEARCH_TTL_SECONDS)
       .catch(() => undefined)
   }
-  const { rows, available, read } = found
+  const { available, read } = found
+  const shown = withoutDismissed(found.rows, input.dismissed)
+  const rows = shown.rows
   const cost = saved ? 0 : found.cost
   const included = onIncludedUsage(headers)
   const costNote = saved
@@ -385,6 +497,7 @@ export async function runLinkPages(
         ]
       : []),
     `${rows.length} sites from ${found.keptPages} pages, one row per site with its best page (English first) and pages, the count of its pages here. Sites with ${BULK_PAGES} or more come after one-off pages: they publish lists in bulk, most often a rival app's alternatives pages or a directory. By context: ${found.counts.map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}. Left out ${found.spam} spam pages and ${found.ownPages} pages on the sites themselves.`,
+    ...shown.note,
     'context is a guess from the URL and title: listicle (best, top, alternatives, vs), review, article, github_list (awesome lists), directory, podcast, forum, github or app_store. Many lists are on a competing app’s own site; only reading the page tells them apart.',
     'link_text is the words around one link on the page, with the anchor in [brackets]. Read the page before you pitch: the index can be weeks old.',
     "domain_rank is DataForSEO's own authority score, 0 to 100, not Ahrefs' Domain Rating.",
@@ -413,6 +526,7 @@ export async function runLinkPages(
       read,
       partial: found.partial || available > read,
       spam: found.spam,
+      dismissed: shown.left,
       total: rows.length,
       offset,
       rows: rows.slice(offset, offset + pageSize(input.detail, rows.length)),
@@ -627,6 +741,7 @@ export async function runCitedPages(
     country: string
     offset?: number
     detail?: Detail
+    dismissed?: DismissedTargets
   },
   headers: Headers,
   call: (offset: number) => string,
@@ -670,7 +785,10 @@ export async function runCitedPages(
       { cost },
     )
   }
-  const { rows, asked, buyer } = citedRows(byRival, target, own.answers)
+  const cited = citedRows(byRival, target, own.answers)
+  const { asked, buyer } = cited
+  const shown = withoutDismissed(cited.rows, input.dismissed)
+  const rows = shown.rows
   const spent = Math.round(cost * 10_000) / 10_000
   const offset = input.offset ?? 0
   const notes = [
@@ -688,6 +806,7 @@ export async function runCitedPages(
           `Partial: DataForSEO failed for ${failed.join(', ')}, so those answers are missing. Ask again.`,
         ]
       : []),
+    ...shown.note,
     'The database holds answers DataForSEO collected, not every answer; a page missing here may still be cited.',
     OUTREACH_GUIDE,
   ]
@@ -713,6 +832,7 @@ export async function runCitedPages(
         byRival.map(({ rival, answers }) => [rival, answers.length]),
       ),
       buyerAnswers: buyer,
+      dismissed: shown.left,
       partial: capped.length > 0 || failed.length > 0,
       total: rows.length,
       offset,

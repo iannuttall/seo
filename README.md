@@ -164,6 +164,31 @@ ends with the command to run next, so your agent always knows where to go.
 Every command is also an MCP tool, such as `seo_report`. Crawls and internal links are tools on the local MCP server only (`seo mcp serve`). Add `--json` to any
 command when you're scripting it.
 
+The same commands are in the `seo` package for TypeScript, with the CLI's
+Google sign-in and saved keys on your machine:
+
+```ts
+import { mcpCall, nodeCommandDeps, runNext, runReport } from 'seo'
+
+const deps = nodeCommandDeps({ call: mcpCall })
+const next = await runNext({ site: 'sc-domain:example.com' }, deps)
+console.log(next.text)
+
+// Don't suggest this search again for this site.
+await runReport(
+  {
+    site: 'sc-domain:example.com',
+    mark: 'dismissed',
+    suggestion: 'plumbing crm',
+    note: "The client's rules don't allow comparison pages",
+  },
+  deps,
+)
+```
+
+`SHARED_TOOLS` and `runSharedTool` run any MCP tool by name with its own
+input checks.
+
 ## What it keeps
 
 As little as possible. The hosted server keeps your linked Google accounts

@@ -18,7 +18,7 @@ import {
 } from './audit-checks.js'
 import { runBingRows } from './bing.js'
 import { clickyLabel, clickySites, runClickyRows } from './clicky.js'
-import { CONTEXT_MAX, savedCompetitors } from './context.js'
+import { CONTEXT_MAX } from './context.js'
 import { FEEDBACK_TOOL } from './feedback.js'
 import { INSPECT_LIMIT, MAX_INSPECT_LIMIT } from './indexing.js'
 import { MARK_NAMES, NOTE_MAX, SAVED_MAX } from './issues.js'
@@ -43,7 +43,7 @@ import {
 } from './research.js'
 import type { ResearchStore } from './research-cache.js'
 import { type ClusterSurface, clusterOptions } from './research-clusters.js'
-import { LINK_INPUTS } from './research-link-targets.js'
+import { LINK_INPUTS, linkTargetOptions } from './research-link-targets.js'
 import { LOCATION_INPUT } from './research-location.js'
 import { GRID_INPUT } from './research-maps-grid.js'
 import {
@@ -732,7 +732,7 @@ export const SHARED_TOOLS: SharedTool[] = [
             ? surface.deps.searchAnalytics
             : undefined,
           drKey: surface.drKey,
-          saved: await savedCompetitors(input, surface),
+          ...(await linkTargetOptions(input, surface)),
           store: surface.researchStore,
           installedSerp: surface.installedSerp,
           call: more,

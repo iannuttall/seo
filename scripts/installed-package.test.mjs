@@ -266,7 +266,7 @@ test('the packed package installs and runs without the workspace', {
     [
       '--input-type=module',
       '-e',
-      "import { auditPage, crawlSite } from 'seo'; import { createServer } from 'seo/mcp'; import { SEO_PROVIDER_API_VERSION } from 'seo/provider-sdk'; if (typeof auditPage !== 'function' || typeof crawlSite !== 'function' || typeof createServer !== 'function' || SEO_PROVIDER_API_VERSION !== 1) process.exit(1)",
+      "import { auditPage, crawlSite, markIssues, nodeCommandDeps, runNext, runReport, runSharedTool, SHARED_TOOLS } from 'seo'; import { createServer } from 'seo/mcp'; import { SEO_PROVIDER_API_VERSION } from 'seo/provider-sdk'; if (typeof auditPage !== 'function' || typeof crawlSite !== 'function' || ![markIssues, nodeCommandDeps, runNext, runReport, runSharedTool].every((f) => typeof f === 'function') || !SHARED_TOOLS.some((t) => t.name === 'seo_next') || typeof createServer !== 'function' || SEO_PROVIDER_API_VERSION !== 1) process.exit(1)",
     ],
     { cwd: consumerDirectory, env },
   )

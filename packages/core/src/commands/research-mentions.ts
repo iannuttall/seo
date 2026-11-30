@@ -1,4 +1,8 @@
 import type { Detail } from './present.js'
+import {
+  type DismissedTargets,
+  withoutDismissed,
+} from './research-link-targets.js'
 import { dataForSeoKeys, dataForSeoTask } from './research-providers.js'
 import { PAGE_SIZE, rowsText } from './rows.js'
 import { CommandError, type CommandResult } from './types.js'
@@ -34,6 +38,7 @@ export async function runMentions(
     brand?: string[]
     offset?: number
     detail?: Detail
+    dismissed?: DismissedTargets
   },
   headers: Headers,
 ): Promise<CommandResult> {
@@ -131,13 +136,15 @@ export async function runMentions(
   }
   // A page that names the domain is a sure mention; a brand name can be an
   // ordinary phrase, so its matches come after.
-  const rows = [...found.values()].sort(
+  const sorted = [...found.values()].sort(
     (a, b) =>
       Number(a.matched !== target) - Number(b.matched !== target) ||
       Number(a.links === 'yes') - Number(b.links === 'yes') ||
       (b.domain_rank ?? -1) - (a.domain_rank ?? -1) ||
       a.site.localeCompare(b.site),
   )
+  const shown = withoutDismissed(sorted, input.dismissed)
+  const rows = shown.rows
   const unlinked = rows.filter((row) => row.links !== 'yes').length
   const named = rows.filter((row) => row.matched === target)
   const spent = Math.round(cost * 10_000) / 10_000
@@ -162,6 +169,7 @@ export async function runMentions(
         ]
       : []),
     "links: yes means DataForSEO has a link from that site to the target; not_found means it has none, which can also be a link it hasn't crawled, so check the page before you ask. A mention with no link is a site that already knows you: ask for the link, or for a correct one.",
+    ...shown.note,
     "domain_rank is DataForSEO's own authority score, not Ahrefs' Domain Rating.",
   ]
   return {
@@ -181,6 +189,7 @@ export async function runMentions(
       costUsd: spent,
       partial: capped.length > 0,
       linkCheck,
+      dismissed: shown.left,
       total: rows.length,
       unlinked,
       rows: rows.slice(input.offset ?? 0, (input.offset ?? 0) + PAGE_SIZE),

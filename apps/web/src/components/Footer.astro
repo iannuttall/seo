@@ -27,25 +27,25 @@ const linkClass =
   'text-sm/6 text-foreground-muted underline-offset-4 transition-colors hover:text-foreground hover:underline'
 const year = new Date().getFullYear()
 
-// The byline picks one of these at random on each load. Every entry has to
-// read naturally in "an Ian Nuttall ___".
+// The byline's last word, from Keep's footer (keep.md). The first word is
+// real text in the HTML; the script deletes it and types another, in random
+// order, every few seconds. Every entry has to read naturally in "an Ian Nuttall ___".
 const projectThings = [
-  'joint',
-  'jam',
-  'thing',
-  'production',
-  'contraption',
-  'experiment',
-  'side quest',
-  'passion project',
-  'labor of love',
-  'rabbit hole',
-  'weekend build',
-  'deep cut',
-  'banger',
-  'shenanigan',
-  'special',
+  'joint', 'jam', 'vibe', 'thing', 'thang', 'production', 'creation',
+  'contraption', 'invention', 'endeavour', 'venture', 'operation',
+  'undertaking', 'experiment', 'side quest', 'side hustle', 'passion project',
+  'pet project', 'labor of love', 'science project', 'art project',
+  'fever dream', 'brainchild', 'obsession', 'fixation', 'racket', 'scheme',
+  'caper', 'escapade', 'romp', 'odyssey', 'saga', 'gambit', 'shindig',
+  'jamboree', 'extravaganza', 'spectacle', 'situation', 'expedition',
+  'rabbit hole', 'weekend build', 'mixtape', 'remix', 'b-side', 'deep cut',
+  'banger', 'slopfest', 'clanger', 'faff', 'kerfuffle', 'shenanigan', 'folly',
+  'hackjob', 'eval', 'gpt wrapper', 'vibe code', 'hallucination',
+  'token burner', 'prompt spiral', 'ting', 'groove', 'number', 'bit',
+  'doodle', 'sketch', 'zine', 'manifesto', 'love letter', 'special',
+  'original',
 ]
+const longestThing = projectThings.reduce((a, b) => (b.length > a.length ? b : a))
 ---
 
 <footer class="mt-20 py-14">
@@ -76,13 +76,99 @@ const projectThings = [
     <p class="text-sm/6 text-foreground-soft">
       &copy; {year} {site.name}, an{' '}
       <a class="underline-offset-4 hover:text-foreground hover:underline" href="https://ian.is" target="_blank" rel="noreferrer">Ian Nuttall</a>{' '}
-      <span data-project-thing>joint</span>
+      <span class="project-thing" data-project-things={JSON.stringify(projectThings)} data-longest={longestThing}><span
+          class="project-thing-word">{projectThings[0]}</span></span>
     </p>
   </div>
-  <script is:inline define:vars={{ projectThings }}>
-    const thing = document.querySelector('[data-project-thing]')
-    if (thing) {
-      thing.textContent = projectThings[Math.floor(Math.random() * projectThings.length)]
-    }
-  </script>
 </footer>
+
+<style>
+  /* The box is as wide as the longest word, drawn invisibly, so the centred
+     line never shifts while a word is deleted and typed. The word and caret
+     sit on top of it, left aligned. */
+  .project-thing {
+    position: relative;
+    display: inline-block;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .project-thing::before {
+    content: attr(data-longest);
+    visibility: hidden;
+  }
+  .project-thing-word {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+  .project-thing.is-live .project-thing-word::after {
+    content: '';
+    display: inline-block;
+    width: 1px;
+    height: 1.05em;
+    margin-left: 1px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    animation: project-thing-blink 1s steps(1) infinite;
+  }
+  /* A caret holds still while it moves, like a real one. */
+  .project-thing.is-typing .project-thing-word::after {
+    animation: none;
+  }
+  @keyframes project-thing-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  // Every few seconds the byline's last word deletes itself one character at
+  // a time and the next one types out at an uneven pace. Reduced motion keeps
+  // the first word with no caret.
+  const HOLD_MS = 4500
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const between = (min: number, max: number) => min + Math.random() * (max - min)
+
+  const root = document.querySelector<HTMLElement>('.project-thing')
+  const word = root?.querySelector<HTMLElement>('.project-thing-word')
+  const things = JSON.parse(root?.dataset.projectThings ?? '[]') as string[]
+
+  if (root && word && things.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const run = async () => {
+      root.classList.add('is-live')
+      // A shuffled pass through every word, then another, never showing the
+      // same word twice in a row.
+      let queue: string[] = []
+      while (true) {
+        await sleep(HOLD_MS)
+        if (queue.length === 0) {
+          queue = things.filter((thing) => thing !== word.textContent)
+          for (let i = queue.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1))
+            ;[queue[i], queue[j]] = [queue[j], queue[i]]
+          }
+        }
+        const next = queue.pop() ?? things[0]
+        root.classList.add('is-typing')
+        for (let text = word.textContent ?? ''; text.length > 0; ) {
+          text = text.slice(0, -1)
+          word.textContent = text
+          await sleep(between(35, 85))
+        }
+        await sleep(between(250, 450))
+        for (let length = 1; length <= next.length; length += 1) {
+          word.textContent = next.slice(0, length)
+          // Mostly quick keys, with the odd hesitation.
+          await sleep(Math.random() < 0.15 ? between(220, 420) : between(45, 160))
+        }
+        root.classList.remove('is-typing')
+      }
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      observer.disconnect()
+      void run()
+    })
+    observer.observe(root)
+  }
+</script>

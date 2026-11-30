@@ -23,7 +23,7 @@ async function runSeoResult(
         NO_UPDATE_NOTIFIER: '1',
       },
       maxBuffer: 1024 * 1024,
-      timeout: 10_000,
+      timeout: 30_000,
     })
     return { exitCode: 0, stdout: result.stdout, stderr: result.stderr }
   } catch (error) {

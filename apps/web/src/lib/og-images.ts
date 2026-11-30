@@ -17,7 +17,7 @@ import {
   type OgCoverAlign,
   ogCardFonts,
   renderOgCoverCard,
-} from './og-card'
+} from './og-card.ts'
 
 // Each section's card art. Pages outside these sections use the home art.
 const SECTION_ART = new Set([
@@ -70,12 +70,25 @@ export const readOgCover = (html: string) => {
   return src ? { src, align: align as OgCoverAlign } : undefined
 }
 
-/** Reads the text of the first `<h1>` in built HTML. */
+/**
+ * Reads the text of the first `<h1>` in built HTML, or its `data-og-title`
+ * when the heading changes in the browser. Scripts, styles and icons inside
+ * the heading are not text.
+ */
 export const readH1 = (html: string) => {
-  const inner = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
-  if (inner === undefined) return undefined
+  const match = html.match(/<h1\b([^>]*)>([\s\S]*?)<\/h1>/i)
+  if (!match) return undefined
+  const [, attributes, inner] = match
+  const override = attributes.match(/\sdata-og-title="([^"]*)"/i)?.[1]
+  if (override?.trim()) return decodeEntities(override).trim()
   const text = decodeEntities(
-    inner.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ''),
+    inner
+      .replace(
+        /<(script|style|template|noscript|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,
+        '',
+      )
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<[^>]+>/g, ''),
   )
     .replace(/\s+/g, ' ')
     .trim()

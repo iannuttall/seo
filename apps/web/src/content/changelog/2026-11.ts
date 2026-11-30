@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-11-30',
+    kind: 'Fixed',
+    title: 'Delete everything asks before it deletes',
+    text: 'Delete everything and Sign out now sit only on the Accounts tab of your account page, and Delete everything asks you to confirm before it deletes anything.',
+    link: {
+      href: '/docs/privacy#delete-what-the-hosted-mcp-keeps',
+      label: 'What deleting removes',
+    },
+  },
+  {
+    date: '2026-11-30',
     kind: 'Improved',
     title: 'Your agent gives a changed page time to settle',
     text: 'When a page changed in the last 28 days, your agent puts its jobs last and tells you the day its 28-day result is due. It recommends waiting for that result before changing the page again, and never blocks you.',

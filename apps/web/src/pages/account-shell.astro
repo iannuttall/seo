@@ -255,6 +255,47 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             <button type="submit" class={quiet}>Disconnect Index My Site</button>
           </form>
         </div>
+
+        <div class={panel} id="delete">
+          <h2 class={heading}>Delete your account</h2>
+          <p class={note}>
+            Removes your Google and Bing sign-ins, keys, Clicky sites, linked
+            machines and any audited sites with their crawl data from SEO
+            Skill, and revokes the Google sign-ins. Your agents will ask you
+            to sign in again.
+          </p>
+          <button type="button" class:list={[danger, 'mt-4']} data-delete-open>Delete everything</button>
+        </div>
+
+        <dialog
+          aria-labelledby="delete-title"
+          class="m-auto w-[min(30rem,calc(100%-2rem))] rounded-xl border-0 bg-card shadow-xl outline-none p-6 text-foreground backdrop:bg-overlay-scrim"
+          data-delete-dialog
+        >
+          <h2 id="delete-title" class={heading}>Delete everything?</h2>
+          <p class={note}>
+            This can't be undone. It cancels any paid plan, and SEO Skill
+            forgets your sign-ins, keys, machines and audited sites straight
+            away.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <form method="post" data-action="/account/delete">
+              <input type="hidden" name="form" />
+              <button type="submit" class={danger}>Delete everything</button>
+            </form>
+            <form method="dialog">
+              <button type="submit" class={outline} autofocus>Cancel</button>
+            </form>
+          </div>
+        </dialog>
+
+        {/* Sign out and Delete everything show only on this tab. */}
+        <div class="mt-6 border-t border-border pt-6">
+          <form method="post" data-action="/account/signout">
+            <input type="hidden" name="form" />
+            <button type="submit" class={outline}>Sign out</button>
+          </form>
+        </div>
       </div>
 
       <div
@@ -776,25 +817,6 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             </form>
           </div>
           <p class={note} data-alerts-held hidden></p>
-        </div>
-      </div>
-
-      <div class="mt-10 border-t border-border pt-6" id="delete">
-        <p class="text-sm/6 text-foreground-muted">
-          Delete everything removes your Google and Bing sign-ins, keys,
-          Clicky sites, linked machines and any audited sites with their
-          crawl data from SEO Skill and revokes the
-          Google sign-ins. Your agents will ask you to sign in again.
-        </p>
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <form method="post" data-action="/account/signout">
-            <input type="hidden" name="form" />
-            <button type="submit" class={outline}>Sign out</button>
-          </form>
-          <form method="post" data-action="/account/delete">
-            <input type="hidden" name="form" />
-            <button type="submit" class={danger}>Delete everything</button>
-          </form>
         </div>
       </div>
     </section>
@@ -1992,6 +2014,10 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
     for (const link of all<HTMLAnchorElement>('a[data-href]')) {
       link.href = `${base}${link.dataset.href}`
     }
+
+    // Delete everything asks first; only the dialog's button posts.
+    const remove = root.querySelector<HTMLDialogElement>('[data-delete-dialog]')
+    root.querySelector('[data-delete-open]')?.addEventListener('click', () => remove?.showModal())
 
     // Tabs: the hash names a tab, or a panel inside one, so links such as
     // /account#google and the redirects after a change open the right tab.

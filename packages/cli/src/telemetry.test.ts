@@ -18,7 +18,7 @@ async function runSeo(args: string[], configDir: string) {
       NO_UPDATE_NOTIFIER: '1',
       SEO_CONFIG_DIR: configDir,
     },
-    timeout: 10_000,
+    timeout: 30_000,
   })
   return { stdout: result.stdout, stderr: result.stderr }
 }

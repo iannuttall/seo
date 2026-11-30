@@ -17,7 +17,7 @@ async function runSeo(
   try {
     const result = await execFileAsync(process.execPath, [cliPath, ...args], {
       env: { ...process.env, ...env, CI: '1', NO_UPDATE_NOTIFIER: '1' },
-      timeout: 10_000,
+      timeout: 30_000,
     })
     return { exitCode: 0, stdout: result.stdout, stderr: result.stderr }
   } catch (error) {

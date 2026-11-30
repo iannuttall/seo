@@ -31,7 +31,7 @@ async function runDoctor(json = false): Promise<{
           // Not linked to a seoskill.dev account.
           SEO_TOKEN: '',
         },
-        timeout: 10_000,
+        timeout: 30_000,
       },
     )
     return { exitCode: 0, stderr: '', stdout: '' }

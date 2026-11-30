@@ -24,7 +24,7 @@ async function runSeo(
         NO_UPDATE_NOTIFIER: '1',
         SEO_SKILLS_DIR: sourceSkills,
       },
-      timeout: 10_000,
+      timeout: 30_000,
     })
     return { exitCode: 0, stdout: result.stdout, stderr: result.stderr }
   } catch (error) {

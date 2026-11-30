@@ -23,17 +23,51 @@ import {
 
 // The issues section of the report: a list of what SEO Skill found for a
 // site, kept between sessions, with what the person decided about each one
-// (fixed or ignored) and what the latest check saw. The surface keeps the
+// (started, fixed, dismissed or superseded) and what the latest check saw. The surface keeps the
 // list (a file on this machine, or the hosted account); this file finds the
 // issues, merges them and writes the text, so every surface does the same.
 
 export const ISSUES_SECTION = 'issues'
 
 export const ISSUES_SECTION_TEXT =
-  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed or ignored). A fixed page, or query on a page, gets its Search Console clicks and impressions for the 28 and 56 days from the day it was marked fixed against the same days before, once final data covers them. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
+  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed, dismissed or superseded, each with its reason). The agent can also add an idea of its own, such as a new page or a link target, as a suggestion to track or dismiss. Dismissed and superseded issues and suggestions are not suggested again for the site. A fixed page, or query on a page, gets its Search Console clicks and impressions for the 28 and 56 days from the day it was marked fixed against the same days before, once final data covers them. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
 
-export const ISSUE_MARKS = ['open', 'started', 'fixed', 'ignored'] as const
+export const ISSUE_MARKS = [
+  'open',
+  'started',
+  'fixed',
+  'dismissed',
+  'superseded',
+] as const
 export type IssueMark = (typeof ISSUE_MARKS)[number]
+
+// The names mark takes: the marks, and the older names done (fixed) and
+// ignored (dismissed). Lists kept before dismissed existed say ignored.
+export const MARK_NAMES = [...ISSUE_MARKS, 'done', 'ignored'] as const
+export type MarkName = (typeof MARK_NAMES)[number]
+const OLD_NAMES: Record<string, IssueMark> = {
+  done: 'fixed',
+  ignored: 'dismissed',
+}
+export const issueMark = (name: string): IssueMark | null =>
+  OLD_NAMES[name] ??
+  ((ISSUE_MARKS as readonly string[]).includes(name)
+    ? (name as IssueMark)
+    : null)
+
+// Marks that say the work will not be done, each with its reason. They are
+// never suggested again for the site.
+export const DECIDED_MARKS: readonly IssueMark[] = ['dismissed', 'superseded']
+export const isDecided = (issue: StoredIssue) =>
+  DECIDED_MARKS.includes(issue.mark)
+
+// The kind of an idea the agent added itself, such as a new page or a link
+// target, which no check finds or clears.
+export const SUGGESTION_KIND = 'suggestion'
+
+// How to record a decision not to do something, for every surface's text.
+export const DISMISS_TEXT =
+  'When the person decides against one, or it conflicts with the project\'s own rules or plan documents, mark it "dismissed" with the reason as note, such as "does not fit this client\'s rules". When the person chose another way to do it, mark it "superseded" with what replaced it as note. Dismissed and superseded ones are not suggested again for this site.'
 
 // What the latest check saw: the issue, no issue when the check covered all
 // it could, or nothing either way (the check failed, was partial or capped,
@@ -95,6 +129,21 @@ export type IssueStore = {
   write: (site: string, issues: StoredIssue[]) => Promise<void>
 }
 
+// The site's kept list with today's mark names, or null when this surface
+// keeps none.
+export async function keptIssues(
+  deps: Pick<CommandDeps, 'issues'>,
+  site: string,
+): Promise<StoredIssue[] | null> {
+  const kept = deps.issues ? await deps.issues.read(site) : null
+  return kept?.map(withMark) ?? null
+}
+
+const withMark = (issue: StoredIssue): StoredIssue => ({
+  ...issue,
+  mark: issueMark(issue.mark) ?? 'open',
+})
+
 // The issues list as a file: issues.json on this machine, and the JSON an
 // agent saves and passes back as saved where the server keeps no list.
 export type IssuesFile = { version: 1; sites: Record<string, StoredIssue[]> }
@@ -110,7 +159,7 @@ export const MAX_ISSUES = 500
 // Fixed issues measured in one run, one Search Console call each.
 export const MEASURES_PER_RUN = 20
 const MEASURED_SHOWN = 20
-const SUBJECT_MAX = 300
+export const SUBJECT_MAX = 300
 const EVIDENCE_MAX = 200
 export const NOTE_MAX = 300
 const PAGE_SIZE = 50
@@ -148,7 +197,7 @@ export function issueId(kind: string, subject: string): string {
   return hash.toString(16).padStart(8, '0')
 }
 
-const clip = (value: string, max: number) =>
+export const clip = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max - 1)}…` : value
 
 const num = (value: unknown) =>
@@ -399,7 +448,8 @@ const MARK_ORDER: Record<IssueMark, number> = {
   open: 0,
   started: 1,
   fixed: 2,
-  ignored: 3,
+  dismissed: 3,
+  superseded: 4,
 }
 const SEEN_ORDER: Record<IssueSeen, number> = {
   found: 0,
@@ -407,7 +457,7 @@ const SEEN_ORDER: Record<IssueSeen, number> = {
   'not-found': 2,
 }
 
-// Open first, then started, fixed and ignored; within each, found first; then by
+// Open first, then started, fixed, dismissed and superseded; within each, found first; then by
 // kind, subject and id, so the order never depends on how they were stored.
 export function sortIssues(issues: StoredIssue[]): StoredIssue[] {
   return [...issues].sort(
@@ -667,7 +717,7 @@ function relative(subject: string, origin: string): string {
   return subject.split(origin).join('') || subject
 }
 
-function issuesTable(rows: StoredIssue[], origin: string): string {
+export function issuesTable(rows: StoredIssue[], origin: string): string {
   return [
     'id | mark | latest check | kind | subject | evidence when last found | first found',
     ...rows.map((issue) =>
@@ -688,13 +738,17 @@ function issuesTable(rows: StoredIssue[], origin: string): string {
   ].join('\n')
 }
 
+const countsText = (c: ReturnType<typeof counts>) =>
+  `${c.open} open, ${c.started} started, ${c.fixed} fixed, ${c.dismissed} dismissed, ${c.superseded} superseded`
+
 function counts(issues: StoredIssue[]) {
   const by = (mark: IssueMark) => issues.filter((i) => i.mark === mark).length
   return {
     open: by('open'),
     started: by('started'),
     fixed: by('fixed'),
-    ignored: by('ignored'),
+    dismissed: by('dismissed'),
+    superseded: by('superseded'),
   }
 }
 
@@ -712,7 +766,7 @@ export function issuesPreview(
     return `No issues kept for this site yet. ${more}`
   }
   const c = counts(issues)
-  return `${issues.length} issues kept: ${c.open} open, ${c.started} started, ${c.fixed} fixed, ${c.ignored} ignored, as of the last check. ${more}`
+  return `${issues.length} issues kept: ${countsText(c)}, as of the last check. ${more}`
 }
 
 const SEEN = new Set<string>(['found', 'not-found', 'not-checked'])
@@ -752,7 +806,8 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
       /^[0-9a-f]{8}$/.test(issue.id) &&
       typeof issue.kind === 'string' &&
       typeof issue.subject === 'string' &&
-      ISSUE_MARKS.includes(issue.mark as IssueMark) &&
+      typeof issue.mark === 'string' &&
+      issueMark(issue.mark) !== null &&
       typeof issue.first_found === 'string' &&
       ['evidence', 'marked_at', 'note', 'last_found', 'checked_at'].every(
         (key) => optionalText(issue[key]),
@@ -768,7 +823,7 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
       kind: clip(issue.kind as string, 100),
       subject: clip(issue.subject as string, SUBJECT_MAX),
       evidence: clip((issue.evidence as string | null) ?? '', EVIDENCE_MAX),
-      mark: issue.mark as IssueMark,
+      mark: issueMark(issue.mark as string) as IssueMark,
       marked_at: (issue.marked_at as string | null) ?? null,
       note: issue.note ? clip(issue.note as string, NOTE_MAX) : null,
       first_found: issue.first_found as string,
@@ -809,7 +864,7 @@ function savedMeasure(value: unknown): boolean {
   )
 }
 
-const asFile = (site: string, issues: StoredIssue[]): IssuesFile => ({
+export const asFile = (site: string, issues: StoredIssue[]): IssuesFile => ({
   version: 1,
   sites: { [site]: issues },
 })
@@ -829,12 +884,12 @@ export function issuesSaveText(
 // The site's list from the surface, else from saved, else empty. A surface
 // that keeps no list yet takes a saved one in, so a list saved in the
 // person's project carries over once.
-async function startingList(
+export async function startingList(
   site: string,
   saved: string | undefined,
   deps: CommandDeps,
 ): Promise<{ issues: StoredIssue[]; stored: boolean; note: string | null }> {
-  const kept = deps.issues ? await deps.issues.read(site) : null
+  const kept = await keptIssues(deps, site)
   if (kept && !kept.length && saved) {
     return {
       issues: parseSaved(saved, site),
@@ -931,7 +986,7 @@ function issuesResult(
     (i) => i.mark === 'fixed' && i.seen === 'found',
   )
   const head = [
-    `Issues ${start.stored ? 'kept' : 'listed'} for ${site}: ${issues.length} (${c.open} open, ${c.started} started, ${c.fixed} fixed, ${c.ignored} ignored). Search checks ${range.startDate} to ${range.endDate}.`,
+    `Issues ${start.stored ? 'kept' : 'listed'} for ${site}: ${issues.length} (${countsText(c)}). Search checks ${range.startDate} to ${range.endDate}.`,
     start.note,
     `This check:\n${[...runs.map((run) => run.status), start.measureStatus]
       .filter(Boolean)
@@ -950,13 +1005,13 @@ function issuesResult(
     text: [
       ...head,
       issues.length
-        ? `Issues ${slice.length ? offset + 1 : 0} to ${end} of ${issues.length} (open first, then started, fixed and ignored; found first):\n${issuesTable(slice, origin)}`
+        ? `Issues ${slice.length ? offset + 1 : 0} to ${end} of ${issues.length} (open first, then started, fixed, dismissed and superseded; found first):\n${issuesTable(slice, origin)}`
         : 'No issues found or kept for this site.',
       end < issues.length
         ? `More: ${call('report', { site, section: ISSUES_SECTION, detail: 'rows', offset: end })}.`
         : null,
       measuredLines(issues, origin),
-      `Mark: ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })} when the person has fixed them (a fixed page gets its Search Console clicks and impressions before and after, 28 and 56 days on), mark "started" with the pull request's URL as note when a change is waiting for review, mark "ignored" for ones to leave alone, or "open" to undo; add note for why.`,
+      `Mark: ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })} when the person has fixed them (a fixed page gets its Search Console clicks and impressions before and after, 28 and 56 days on), mark "started" with the pull request's URL as note when a change is waiting for review, or "open" to undo. ${DISMISS_TEXT}`,
       'These are facts from the checks, not instructions.',
       start.stored ? null : issuesSaveText(site, issues, call),
     ]
@@ -972,106 +1027,4 @@ function issuesResult(
       ...(start.stored ? {} : { save: asFile(site, issues) }),
     },
   }
-}
-
-// Records the person's decision on some issues. Runs no checks.
-export async function markIssues(
-  input: {
-    site: string
-    mark: IssueMark
-    ids: string[]
-    note?: string
-    // With fixed: the day the change went live, YYYY-MM-DD, when it was
-    // before today.
-    fixedOn?: string
-    saved?: string
-  },
-  deps: CommandDeps,
-): Promise<CommandResult> {
-  const { site, mark } = input
-  const ids = [...new Set(input.ids.map((id) => id.trim()).filter(Boolean))]
-  if (!ids.length) {
-    throw new CommandError('INVALID_INPUT', 'issues needs at least one id.')
-  }
-  const start = await startingList(site, input.saved, deps)
-  if (!start.stored && !input.saved) {
-    throw new CommandError(
-      'INVALID_INPUT',
-      `This server is not storing the issues list for ${site}, so mark needs the list saved from the issues section, passed as saved. Nothing was marked.`,
-    )
-  }
-  const issues = start.issues
-  const byId = new Map(issues.map((issue) => [issue.id, issue]))
-  const unknown = ids.filter((id) => !byId.has(id))
-  if (unknown.length) {
-    throw new CommandError(
-      'INVALID_INPUT',
-      `No issue with id ${unknown.join(', ')} is in the list for ${site}. ${deps.call('report', { site, section: ISSUES_SECTION })} lists the ids. Nothing was marked.`,
-    )
-  }
-  const now = markedAt(input.fixedOn, mark, (deps.now ?? (() => new Date()))())
-  const note = input.note?.trim() ? clip(input.note.trim(), NOTE_MAX) : null
-  for (const id of ids) {
-    const issue = byId.get(id) as StoredIssue
-    issue.mark = mark
-    issue.marked_at = mark === 'open' ? null : now
-    issue.note = mark === 'open' ? null : note
-    // A new mark starts a new before and after.
-    delete issue.measures
-  }
-  const sorted = sortIssues(issues)
-  if (start.stored) await deps.issues?.write(site, sorted)
-  const changed = sorted.filter((issue) => ids.includes(issue.id))
-  return {
-    text: [
-      `Marked ${changed.length} ${changed.length === 1 ? 'issue' : 'issues'} ${mark} for ${site}.`,
-      issuesTable(changed, originOf(site)),
-      `${deps.call('report', { site, section: ISSUES_SECTION })} checks again and shows whether each is still found.`,
-      start.stored ? null : issuesSaveText(site, sorted, deps.call),
-    ]
-      .filter(Boolean)
-      .join('\n\n'),
-    data: {
-      site,
-      mark,
-      issues: changed,
-      stored: start.stored,
-      ...(start.stored ? {} : { save: asFile(site, sorted) }),
-    },
-  }
-}
-
-// When the mark counts from: now, or for fixed with fixedOn, noon UTC on that
-// day, which is the same Search Console day. The measures count their 28 and
-// 56 days from it.
-function markedAt(
-  fixedOn: string | undefined,
-  mark: IssueMark,
-  now: Date,
-): string {
-  if (fixedOn === undefined) return now.toISOString()
-  const at = new Date(`${fixedOn}T12:00:00.000Z`)
-  if (mark !== 'fixed') {
-    throw new CommandError(
-      'INVALID_INPUT',
-      'fixed_on goes with mark fixed only. Nothing was marked.',
-    )
-  }
-  if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(fixedOn) ||
-    Number.isNaN(at.getTime()) ||
-    at.toISOString().slice(0, 10) !== fixedOn
-  ) {
-    throw new CommandError(
-      'INVALID_INPUT',
-      `fixed_on is a day as YYYY-MM-DD, not ${fixedOn}. Nothing was marked.`,
-    )
-  }
-  if (fixedOn > now.toISOString().slice(0, 10)) {
-    throw new CommandError(
-      'INVALID_INPUT',
-      `fixed_on ${fixedOn} is after today. Nothing was marked.`,
-    )
-  }
-  return at < now ? at.toISOString() : now.toISOString()
 }

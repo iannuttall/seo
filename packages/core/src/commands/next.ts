@@ -20,11 +20,15 @@ import {
   subjectUrl,
 } from './context.js'
 import {
+  DISMISS_TEXT,
   ISSUES_SECTION,
   type IssuesFile,
+  isDecided,
   issuesSaveText,
+  keptIssues,
   parseSaved,
   type StoredIssue,
+  SUGGESTION_KIND,
 } from './issues.js'
 import { OUTLINE_TOP } from './page-outline.js'
 import { contextDefinition, PROGRESS_SECTION, recordWeek } from './progress.js'
@@ -69,6 +73,8 @@ export const NEXT_TEXT =
 const JOBS_SHOWN = 5
 // Started jobs shown, oldest first.
 const STARTED_SHOWN = 10
+// Dismissed and superseded ones shown, newest first.
+const DECIDED_SHOWN = 20
 // The issues list is checked again when its last check is older than this.
 const FRESH_MS = 86_400_000
 // Days of Google Analytics key events that order the jobs, the same days the
@@ -154,7 +160,8 @@ export async function runNext(
     // The tracked searches' checks, for the competitor gaps.
     deps.siteProgress?.runs(site).catch(() => []) ?? Promise.resolve([]),
   ])
-  const gaps = competitorGaps(runs)
+  const decided = list.issues.filter(isDecided)
+  const gaps = withoutDecided(competitorGaps(runs), decided)
   const included = Boolean(usage && !usage.ownKey)
   // Nothing paid is left, so steps that need research wait.
   const waits = included && usage?.empty ? usage : null
@@ -164,7 +171,10 @@ export async function runNext(
   const active = open.filter((issue) => issue.seen !== 'not-found')
   const gone = open.filter((issue) => issue.seen === 'not-found')
   const unblock = jobs(
-    active.filter((issue) => !SEARCH_KINDS.includes(issue.kind)),
+    active.filter(
+      (issue) =>
+        !SEARCH_KINDS.includes(issue.kind) && issue.kind !== SUGGESTION_KIND,
+    ),
     pages,
     ga,
     (kind) => (kind === 'index-drop' ? 0 : 1),
@@ -193,7 +203,7 @@ export async function runNext(
   const loop = [
     `- Business context: saved ${context.updated_at.slice(0, 10)}, checked again after ${contextReviewOn(context)}.`,
     conversionsLine(ga, range),
-    `- Issues list: ${list.ranChecks ? 'checked just now' : `last checked ${checked?.slice(0, 10) ?? 'never'}`}, ${open.length} open, ${started.length} started, ${fixed.length} fixed.`,
+    `- Issues list: ${list.ranChecks ? 'checked just now' : `last checked ${checked?.slice(0, 10) ?? 'never'}`}, ${open.length} open, ${started.length} started, ${fixed.length} fixed, ${decided.length} dismissed or superseded.`,
     `- Unblock pages: ${unblock.length} open${due('unblock')}.`,
     `- Improve the pages that rank: ${improve.length} open${due('improve')}.`,
     `- New pages: ${step === 'new-pages' ? 'due now' : 'after the steps above'}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
@@ -210,7 +220,9 @@ export async function runNext(
       waits && step === 'new-pages'
         ? `The next step for ${site} is to ${STEP_TITLES[step]}, which needs research, and research waits for usage. ${usageNextSteps(waits)} Until then, do only the work below that needs no research.`
         : `The next step for ${site} is to ${STEP_TITLES[step]}.`,
+      RULES_FIRST,
       `The loop:\n${loop.join('\n')}`,
+      decided.length ? decidedSection(site, decided) : null,
       started.length ? startedSection(site, started, call) : null,
       waits && step === 'new-pages'
         ? null
@@ -232,7 +244,7 @@ export async function runNext(
         ? `Jobs ${shown.length} of ${step === 'unblock' ? unblock.length : improve.length}, pages with key events first, then conversion pages:\n${jobsTable(shown)}`
         : null,
       shown.length
-        ? `When you open a pull request for a job, run ${call('report', { site, mark: 'started', issues: '<id>,<id>', note: '<pull request URL>' })}, so later sessions leave it alone while it waits for review. When a job is done and live, run ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })}. Mark a job "ignored" with a note on your own only when it is not a real opportunity, such as a junk search, a URL that redirects or a page kept out of Google on purpose. When the search fits the product, ask the person first. Then ${call('next', { site })}.`
+        ? `When you open a pull request for a job, run ${call('report', { site, mark: 'started', issues: '<id>,<id>', note: '<pull request URL>' })}, so later sessions leave it alone while it waits for review. When a job is done and live, run ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })}. Mark a job "dismissed" with the reason as note, ${call('report', { site, mark: 'dismissed', issues: '<id>', note: '<reason>' })}, on your own only when it is not a real opportunity, such as a junk search, a URL that redirects or a page kept out of Google on purpose, or when it conflicts with the project's own rules or plan documents, and name the rule. When the search fits the product, ask the person first. When the person chose another way to do it, mark it "superseded" with what replaced it as note. Then ${call('next', { site })}.`
         : null,
       autopilot === 'not-set-up' ? autopilotAsk(site, call) : null,
       gone.length
@@ -289,6 +301,16 @@ export async function runNext(
       },
       jobs: shown,
       competitor_gaps: gaps,
+      decided: decidedFirst(decided)
+        .slice(0, DECIDED_SHOWN)
+        .map((issue) => ({
+          id: issue.id,
+          mark: issue.mark,
+          kind: issue.kind,
+          subject: issue.subject,
+          marked_at: issue.marked_at,
+          reason: issue.note,
+        })),
       started: started.slice(0, STARTED_SHOWN).map((issue) => ({
         id: issue.id,
         kind: issue.kind,
@@ -374,9 +396,9 @@ function stepGuide(step: NextStep, site: string, call: Caller): string {
     case 'unblock':
       return `These stop Google from crawling, reading or indexing pages. For each job, find the cause in the site's code or CMS, make the smallest change that fixes it, and open a pull request for the person to review (or push where they have said that is fine). Ask the person before you delete, redirect or noindex a page. Once the change is live, check the page with ${call('page', { url: '<url>' })}. When the live page is already fine and only Google's last reading is out of date, mark the job fixed with a note that says so; the next check shows whether Google agrees.`
     case 'improve':
-      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "ignored" once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}.`
+      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}.`
     case 'new-pages':
-      return `Nothing open is blocking or holding back the pages that rank, so look for buying searches the site has no page for. Run ${call('research', { action: 'ranked_keywords', target: '<competitor>' })} for the competitors in the business context, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Show the person at most 3, each with the search, its volume and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts.`
+      return `Nothing open is blocking or holding back the pages that rank, so look for buying searches the site has no page for. Run ${call('research', { action: 'ranked_keywords', target: '<competitor>' })} for the competitors in the business context, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, each with the search, its volume and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts. For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
     default:
       return contextGuide(site, call)
   }
@@ -406,14 +428,14 @@ async function newSite(
 }
 
 function newSiteGuide(site: string, call: Caller, included: boolean): string {
-  return `Search Console shows fewer than ${NEW_SITE_IMPRESSIONS} impressions for ${site} in the last 28 days, so the site is new or Google has barely found it. Plan its pages all at once instead of a few at a time. List the searches its buyers make: ${call('research', { action: 'keyword_ideas', keywords: '<3 to 5 seed terms>' })} and ${call('research', { action: 'ranked_keywords', target: '<competitor>' })} for the competitors in the business context. Keep the searches that fit what the business sells, then cluster them, highest search volume first, with ${call('research', { action: 'serp_overlap', target: site, keywords: '<up to 1,000 searches>' })}. ${included ? 'Tell the person first: it uses about $1.60 of usage for 1,000 searches.' : 'Tell the person the cost first: about $1.20 on DataForSEO for 1,000 searches.'} The searches take a few minutes on DataForSEO's queue, so call it again with the same searches to read the clusters, at no cost. Each cluster is one page and its searches are sections of it. Show the person the clusters that fit, each with its first search, its volume and the page you would build, and add each one they approve under "## Pages to build" in the business context. Build landing pages and hubs before guides, and link each page from its hub. To start a site from nothing, run \`seo site guide plan\`.`
+  return `Search Console shows fewer than ${NEW_SITE_IMPRESSIONS} impressions for ${site} in the last 28 days, so the site is new or Google has barely found it. Plan its pages all at once instead of a few at a time. List the searches its buyers make: ${call('research', { action: 'keyword_ideas', keywords: '<3 to 5 seed terms>' })} and ${call('research', { action: 'ranked_keywords', target: '<competitor>' })} for the competitors in the business context. Keep the searches that fit what the business sells, then cluster them, highest search volume first, with ${call('research', { action: 'serp_overlap', target: site, keywords: '<up to 1,000 searches>' })}. ${included ? 'Tell the person first: it uses about $1.60 of usage for 1,000 searches.' : 'Tell the person the cost first: about $1.20 on DataForSEO for 1,000 searches.'} The searches take a few minutes on DataForSEO's queue, so call it again with the same searches to read the clusters, at no cost. Each cluster is one page and its searches are sections of it. Show the person the clusters that fit, each with its first search, its volume and the page you would build, and add each one they approve under "## Pages to build" in the business context. For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<first search>', note: '<their reason>' })} so it is not proposed again. Build landing pages and hubs before guides, and link each page from its hub. To start a site from nothing, run \`seo site guide plan\`.`
 }
 
 // Link and listicle targets beside the competitors in the business
 // context, and how to pitch them.
 function linksGuide(site: string, call: Caller, included: boolean): string {
   const target = new URL(originOf(site)).hostname.replace(/^www\./, '')
-  return `Find the pages that already send links and AI answers to the competitors in the business context. ${included ? "Tell the person first: it uses this account's research usage." : 'Tell the person the cost first, about $0.40 a competitor.'} Run ${call('research', { action: 'ai_answers', target, competitors: '<up to 3 competitors>' })} for the pages AI answers cite beside them, ${call('research', { action: 'link_gap', target, competitors: '<2 to 5 competitors>', pages: true })} for pages that link to two or more of them, and ${call('research', { action: 'mentions', target })} for pages that name the site without a link. ${OUTREACH_GUIDE}`
+  return `Find the pages that already send links and AI answers to the competitors in the business context. ${included ? "Tell the person first: it uses this account's research usage." : 'Tell the person the cost first, about $0.40 a competitor.'} Run ${call('research', { action: 'ai_answers', target, competitors: '<up to 3 competitors>' })} for the pages AI answers cite beside them, ${call('research', { action: 'link_gap', target, competitors: '<2 to 5 competitors>', pages: true })} for pages that link to two or more of them, and ${call('research', { action: 'mentions', target })} for pages that name the site without a link. ${OUTREACH_GUIDE} For each page the person turns down, run ${call('report', { site, mark: 'dismissed', suggestion: '<page URL>', note: '<their reason>' })} so it is not proposed again.`
 }
 
 // Open issues as jobs: pages with key events first, most first, then
@@ -571,9 +593,58 @@ function gapsSection(
       ? ` The first ${GAPS_SHOWN} of each are below; ${call('report', { site, section: PROGRESS_SECTION })} lists them all.`
       : ''
   return [
-    `## Competitor gaps\nFrom the check of the tracked searches on ${found.checked_at.slice(0, 10)}.${cut} For a search a competitor ranks for and the site does not, look for a page of the site that shows for it with ${call('data', { site, query: '<search>' })}. With none, it is a new page to propose to the person under "## Pages to build" when new pages are due. With one, it is a page to improve. For a search where a competitor moved ahead, compare the two pages with ${call('research', { action: 'outlines', keywords: '<search>' })} before you change anything. Check the tracked searches again with ${call('research', { action: 'serp', target: site })} no more than once a month.`,
+    `## Competitor gaps\nFrom the check of the tracked searches on ${found.checked_at.slice(0, 10)}, without the searches dismissed or superseded for this site.${cut} For a search a competitor ranks for and the site does not, look for a page of the site that shows for it with ${call('data', { site, query: '<search>' })}. With none, it is a new page to propose to the person under "## Pages to build" when new pages are due. With one, it is a page to improve. For a search where a competitor moved ahead, compare the two pages with ${call('research', { action: 'outlines', keywords: '<search>' })} before you change anything. Check the tracked searches again with ${call('research', { action: 'serp', target: site })} no more than once a month.`,
     ...competitorGapsText(shown),
   ].join('\n')
+}
+
+// Every step defers to the project's own rules.
+const RULES_FIRST =
+  "The project's own rules and plan documents, such as AGENTS.md or a client's brief, come before these steps. When a step or job conflicts with them, do not do it. Tell the person and mark it dismissed with the rule as the reason. Everything below is for this site only; do not carry decisions or memory from another project or site into it."
+
+// Newest decision first, then by id.
+const decidedFirst = (issues: StoredIssue[]) =>
+  [...issues].sort(
+    (a, b) =>
+      (b.marked_at ?? '').localeCompare(a.marked_at ?? '') ||
+      a.id.localeCompare(b.id),
+  )
+
+// What the person decided against for this site, with each reason, so the
+// agent neither does it nor suggests it again.
+function decidedSection(site: string, decided: StoredIssue[]): string {
+  const shown = decidedFirst(decided).slice(0, DECIDED_SHOWN)
+  return [
+    `## Decided for this site\n${decided.length} dismissed or superseded for ${site}${decided.length > shown.length ? `, newest ${shown.length} below` : ''}. Do not suggest them again or work on them, unless the person asks for one back; then mark it "open". ${DISMISS_TEXT}`,
+    [
+      '| id | mark | kind | subject | reason | on |',
+      '| --- | --- | --- | --- | --- | --- |',
+      ...shown.map(
+        (issue) =>
+          `| ${issue.id} | ${issue.mark} | ${issue.kind} | ${cell(issue.subject)} | ${cell(issue.note ?? '')} | ${issue.marked_at?.slice(0, 10) ?? ''} |`,
+      ),
+    ].join('\n'),
+  ].join('\n')
+}
+
+// The search a dismissed or superseded issue or suggestion stands for:
+// the query of a query on a page, else its text.
+const decidedSearch = (subject: string) =>
+  (/^"(.*)" on \S+$/s.exec(subject)?.[1] ?? subject).trim().toLowerCase()
+
+// Competitor gaps without the searches decided against for this site.
+function withoutDecided(
+  found: CompetitorGaps | null,
+  decided: StoredIssue[],
+): CompetitorGaps | null {
+  if (!found || !decided.length) return found
+  const skip = new Set(decided.map((issue) => decidedSearch(issue.subject)))
+  const keep = (keyword: string) => !skip.has(keyword.trim().toLowerCase())
+  return {
+    ...found,
+    gaps: found.gaps.filter((gap) => keep(gap.keyword)),
+    overtaken: found.overtaken.filter((row) => keep(row.keyword)),
+  }
 }
 
 // Jobs that went into a change waiting for review, for the agent to settle
@@ -633,7 +704,7 @@ async function issuesList(
   deps: CommandDeps,
   now: Date,
 ): Promise<{ issues: StoredIssue[]; stored: boolean; ranChecks: boolean }> {
-  const kept = deps.issues ? await deps.issues.read(site) : null
+  const kept = await keptIssues(deps, site)
   const stored = kept !== null
   const issues = kept ?? (saved ? parseSaved(saved, site) : [])
   const last = lastCheck(issues)

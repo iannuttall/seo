@@ -43,18 +43,21 @@ a site, then a `--section` (`section`), then `--detail rows` or `full`.
 When the person asks you to use `seo` or improve a site's SEO without a
 narrower question, run `seo next`. It keeps the site's business context
 (what it sells, who buys, conversion pages) and its issues list, and returns one
-step: research the business context, unblock pages, improve pages that rank,
+step, such as research the business context, unblock pages, improve pages that rank,
 or plan new pages and earn links. Do the step's jobs, ask the person before anything goes
-live, mark each job, then run `seo next` again.
+live, mark each job, then run `seo next` again. The project's own rules come first, so a job that breaks one is
+dismissed with the rule as the reason.
 
 ## Issues kept between sessions
 
 `seo report --site <site> --section issues` (`section "issues"`) checks the
 site again and keeps a list of what it found, each with an id, the latest
-check and what the person marked it. Record what the person decided:
-`--mark fixed` or `--mark ignored` with `--issues <id>,<id>` (`mark`,
-`issues`, optional `note`). "Fixed" is the person's word; the list says
-when the check still finds it. The hosted server, and a CLI linked with
+check and what the person marked it. Record what the person decided with
+`--mark` `started`, `fixed`, `dismissed` or `superseded` with `--issues
+<id>,<id>`, or `--suggestion "<search or URL>"` for your own idea (`mark`,
+`issues`, `suggestion`, `note`). Dismissed and superseded need the reason as
+`note` and are not suggested again for that site. "Fixed" is the person's
+word; the list says when the check still finds it. The hosted server, and a CLI linked with
 `seo login`, keep the list with the account, for every site; an unlinked CLI
 keeps it on this machine.
 If the person has a list saved from before, such as `.seo/issues.json`,
@@ -77,9 +80,9 @@ each Google reason fix, check, expected or indexed from a live check. In the
 CLI or local MCP, `--max-urls` (`max_urls`) asks for more, up to today's
 quota, and reuses saved inspections up to 7 days old, so paging or `--detail
 full` costs no quota. Run it once for a baseline and keep the full result (`--detail full`).
-Run it again each week with the same number and compare by URL and reason: a
+Run it again each week with the same number and compare by URL and reason. A
 new reason, or a URL that moved to fix, is what to report.
-404s in Search Console are normal and don't hurt rankings: act only on the
+404s in Search Console are normal and don't hurt rankings, so act only on the
 ones labelled fix, and never block removed URLs in robots.txt or redirect them
 to the home page.
 `seo` keeps no history, so you store the results. Once this runs weekly, the

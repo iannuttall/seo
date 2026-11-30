@@ -34,11 +34,16 @@ const summary = (client: { agent: string; summary?: string }) =>
   `${client.agent.charAt(0).toUpperCase()}${client.agent.slice(1)} installs the CLI, adds the hosted MCP server, waits while you sign in with Google and checks it connects.`
 ---
 
-<div class:list={['w-full text-left', className]} data-setup-prompts data-agent-markdown="exclude">
+<div class:list={['@container w-full text-left', className]} data-setup-prompts data-agent-markdown="exclude">
+  {/* In a narrow box, such as a blog step on a phone, four tabs sit in two
+      rows and the buttons stack, so nothing is squeezed or cut off. */}
   <div
     role="tablist"
     aria-label="AI agent"
-    class="inline-flex h-9 max-w-full items-center justify-start gap-1 overflow-x-auto rounded-lg bg-muted p-0.5 text-foreground-muted"
+    class:list={[
+      'inline-flex h-9 max-w-full items-center justify-start gap-1 overflow-x-auto rounded-lg bg-muted p-0.5 text-foreground-muted',
+      prompts.length <= 4 && '@max-[21rem]:grid @max-[21rem]:h-auto @max-[21rem]:w-full @max-[21rem]:grid-cols-2',
+    ]}
   >
     {
       prompts.map((client, index) => (
@@ -81,7 +86,7 @@ const summary = (client: { agent: string; summary?: string }) =>
               <p class="text-sm text-foreground-muted">Give this prompt to {client.agent}</p>
               <p class="mt-1 truncate font-mono text-sm text-foreground">{firstLine(client.prompt)}</p>
             </div>
-            <div class="flex shrink-0 gap-2">
+            <div class="flex shrink-0 gap-2 @max-[20rem]:flex-col @max-[20rem]:*:w-full">
               <button
                 type="button"
                 class={getButtonClasses('default', 'default')}

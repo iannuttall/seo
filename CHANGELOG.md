@@ -1,9 +1,35 @@
 # Changelog
 
-## Unreleased
+## 0.32.0
 
 ### Added
 
+- `seo research serp` and `keyword_metrics` take `--location` (`location`):
+  Google's full place name, such as
+  "Leeds,West Yorkshire,England,United Kingdom", or a latitude and
+  longitude for `serp`. A place name is checked against Google's list at
+  no cost first. An unknown or ambiguous name stops and lists the matches,
+  and the country at the end of the name sets the country. City volume
+  comes from Google Ads, up to 700 keywords a call, with no keyword
+  difficulty.
+- `serp` lists the local pack's businesses in order, with their rating,
+  reviews, website, phone and cid, at no extra cost, in the summary and in
+  full detail.
+- `seo research maps_grid` ranks a business on Google Maps for one search
+  at each point of a 3x3 or 5x5 grid around a coordinate, with how often it
+  is in the top 3 and the businesses that rank most. It runs on
+  DataForSEO's queue, about $0.005 for 3x3 and $0.015 for 5x5, and a
+  repeat call reads the rest at no cost.
+- `seo research business_profile` compares a Google Business Profile with
+  up to 3 competitors and lists what it lacks in fix order, about $0.0054 a
+  profile.
+- A business context can have a "## Local business" heading. `seo next`
+  then adds a local search section that uses `maps_grid` and
+  `business_profile`.
+- `seo lint` flags one-word answer sentences such as "Closely.".
+- New hosted accounts get one welcome email an hour after sign-up. It
+  names the site to start with, or says how to fix a Google account that
+  can't see any Search Console site.
 - The issues list works as a task list for each site. Besides `started`
   and `fixed`, an issue can be marked `dismissed` (won't do) or
   `superseded` (done another way), each with the reason as `note`.
@@ -19,10 +45,23 @@
 
 ### Changed
 
+- The `seo_research` description says research runs on the account's plan
+  usage on the hosted server, or on the person's own key when they saved
+  one. Before, agents told people they needed a key.
 - `ignored` is now `dismissed`. Lists kept before read their ignored issues
   as dismissed, and `mark: "ignored"` still works. `done` works for
   `fixed`. The issues section's `counts` has `dismissed` and `superseded`
   instead of `ignored`.
+
+### Fixed
+
+- "Add a Bing account" on the account page adds a second Bing account
+  instead of replacing the first. Bing blocks the hosted server from
+  listing a new account's sites, so each link got the same name and the
+  next sign-in replaced it. A new link now gets its own numbered name. To
+  add a different account, sign out of Bing Webmaster Tools first, because
+  Bing's sign-in has no account picker. The CLI already uses, for each
+  site, the Bing account that can read it.
 
 ## 0.31.0
 

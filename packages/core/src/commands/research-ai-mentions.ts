@@ -41,18 +41,24 @@ const BESIDE = 5
 
 type Group = { key?: string; mentions?: number; ai_search_volume?: number }
 
-export async function runAiMentions(
-  input: { target: string; competitors: string[]; country: string },
-  headers: Headers,
-): Promise<CommandResult> {
+export type MentionRow = {
+  engine: string
+  site: string
+  mentions: number
+  share_pct: number | null
+  ai_search_volume: number
+}
+
+// The target first, then the competitors, as bare domains.
+export function mentionSites(target: string, competitors: string[]) {
   const sites = [
     ...new Set(
-      [input.target, ...input.competitors]
+      [target, ...competitors]
         .map((site) => bareDomain(site))
         .filter((site) => site.includes('.')),
     ),
   ]
-  if (!sites.length || bareDomain(input.target) !== sites[0]) {
+  if (!sites.length || bareDomain(target) !== sites[0]) {
     throw new CommandError('INVALID_INPUT', 'counts needs a domain as target.')
   }
   if (sites.length > MENTION_SITES) {
@@ -61,11 +67,27 @@ export async function runAiMentions(
       `counts compares the target with up to ${MENTION_SITES - 1} competitors.`,
     )
   }
+  return sites
+}
+
+// One cross_aggregated_metrics call per engine: each site's count and
+// share, and the sites cited beside each. An engine that fails is listed
+// in failed and has no rows.
+export async function aiMentions(
+  sites: string[],
+  country: string,
+  headers: Headers,
+): Promise<{
+  rows: MentionRow[]
+  beside: string[]
+  failed: string[]
+  cost: number
+}> {
   const keys = dataForSeoKeys(headers)
-  const market = dataForSeoMarket(input.country, null)
+  const market = dataForSeoMarket(country, null)
   const own = (domain: string) =>
     sites.some((site) => domain === site || domain.endsWith(`.${site}`))
-  const rows: Record<string, string | number | null>[] = []
+  const rows: MentionRow[] = []
   const beside: string[] = []
   const failed: string[] = []
   let cost = 0
@@ -91,12 +113,12 @@ export async function runAiMentions(
         sources_domain?: Group[] | null
       }[]
       const counts = sites.map((site) => {
-        const group = items.find((item) => item.key === site)?.platform?.[0]
+        const item = items.find((entry) => entry.key === site)
         return {
           site,
-          mentions: group?.mentions ?? 0,
-          ai_search_volume: group?.ai_search_volume ?? 0,
-          sources: items.find((item) => item.key === site)?.sources_domain,
+          mentions: item?.platform?.[0]?.mentions ?? 0,
+          ai_search_volume: item?.platform?.[0]?.ai_search_volume ?? 0,
+          sources: item?.sources_domain,
         }
       })
       const all = counts.reduce((sum, row) => sum + row.mentions, 0)
@@ -132,9 +154,25 @@ export async function runAiMentions(
       failed.push(engine)
     }
   }
-  cost = Math.round(cost * 10_000) / 10_000
+  return { rows, beside, failed, cost: Math.round(cost * 10_000) / 10_000 }
+}
+
+// What the counts mean, for any result that shows them.
+export const mentionsNote = (country: string, sites: number) =>
+  `Answers in DataForSEO's LLM mentions database for ${country} that cite each site, by engine: a count from DataForSEO's sample of questions, not every answer ever given, and not the live answers ai_answers asks for. share_pct is each site's part of the answers counted for these ${sites} sites on that engine. ai_search_volume is DataForSEO's estimate of how often those questions are asked. Compare sites within one engine; never add the engines together.`
+
+export async function runAiMentions(
+  input: { target: string; competitors: string[]; country: string },
+  headers: Headers,
+): Promise<CommandResult> {
+  const sites = mentionSites(input.target, input.competitors)
+  const { rows, beside, failed, cost } = await aiMentions(
+    sites,
+    input.country,
+    headers,
+  )
   const notes = [
-    `Answers in DataForSEO's LLM mentions database for ${input.country} that cite each site, by engine: a count from DataForSEO's sample of questions, not every answer ever given, and not the live answers ai_answers asks for. share_pct is each site's part of the answers counted for these ${sites.length} sites on that engine. ai_search_volume is DataForSEO's estimate of how often those questions are asked. Compare sites within one engine; never add the engines together.`,
+    mentionsNote(input.country, sites.length),
     ...(beside.length
       ? [
           `Sites the same answers cite most, with their counts in those answers; the ones cited beside a competitor and not beside ${sites[0]} are the pages and sites to get onto: ${beside.join(' ')}`,

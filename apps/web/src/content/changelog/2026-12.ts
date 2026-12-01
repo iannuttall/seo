@@ -6,6 +6,9 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'See how often AI answers cite you next to your competitors',
     text: "Ask your agent how often ChatGPT and AI Overviews cite you and your competitors, and it counts the answers in a large sample, with each one's share and the sites cited beside them that you could get onto.",
+    points: [
+      'Your agent saves the counts for your own site once a month and shows what changed since the month before.',
+    ],
     link: {
       href: '/docs/research#count-how-often-ai-answers-cite-you-and-your-competitors',
       label: 'Count AI answer citations',

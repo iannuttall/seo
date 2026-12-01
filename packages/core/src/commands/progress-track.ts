@@ -4,6 +4,13 @@ import { type QueueInbox, readTasks, sendTasks } from './dataforseo-queue.js'
 import { contextDefinition } from './progress.js'
 import type { ProgressDefinition } from './progress-data.js'
 import {
+  aiMentions,
+  MENTION_SITES,
+  type MentionRow,
+  mentionSites,
+  mentionsNote,
+} from './research-ai-mentions.js'
+import {
   dataForSeoKeys,
   dataForSeoLanguage,
   dataForSeoMarket,
@@ -76,9 +83,21 @@ export type AnswerRun = {
   }[]
 }
 
+// How many answers in DataForSEO's LLM mentions database cite the site
+// and its competitors, kept monthly: the database has today's counts only.
+export type MentionsRun = {
+  kind: 'ai_mentions'
+  country: string
+  cost_usd: number
+  rows: MentionRow[]
+  // Engines DataForSEO failed for: not counted, not zero.
+  missed: string[]
+}
+
 export type ProgressRun = { id: string; ran_at: string } & (
   | KeywordRun
   | AnswerRun
+  | MentionsRun
 )
 
 // Track
@@ -177,7 +196,7 @@ export async function trackProgress(
   if (last?.ran_at.slice(0, 10) === today) {
     return show(
       [
-        `${kind === 'keywords' ? 'Tracked searches were' : 'AI questions were'} already checked today; one check a day is kept, so nothing was spent again.`,
+        `${kind === 'keywords' ? 'Tracked searches were' : kind === 'ai_mentions' ? 'AI answer counts were' : 'AI questions were'} already checked today; one check a day is kept, so nothing was spent again.`,
       ],
       runs,
       [],
@@ -195,8 +214,13 @@ export async function trackProgress(
       `${site} already keeps ${TRACK_RUNS} checks of this kind, the most it keeps.`,
     )
   }
-  const body =
-    kind === 'keywords'
+  const counted =
+    kind === 'ai_mentions'
+      ? await countMentions(site, definition, country, headers)
+      : null
+  const body = counted
+    ? counted.run
+    : kind === 'keywords'
       ? await trackKeywords(
           site,
           definition,
@@ -216,12 +240,47 @@ export async function trackProgress(
   ).length
   return show(
     [
+      ...(counted?.lines ?? []),
       `Kept this check for ${site} on ${today}, beside its progress. ${onIncludedUsage(headers) ? INCLUDED_NOTE : `DataForSEO cost: $${costUsd}.`}${queued ? ` ${queued} of the searches are still on DataForSEO's standard queue, about 5 minutes on average and up to 45: run the same check again later to read them, at no cost.` : ''}`,
     ],
     [...runs, run],
     [run],
     costUsd,
   )
+}
+
+// The site and the first competitors in its business context, counted in
+// DataForSEO's LLM mentions database.
+async function countMentions(
+  site: string,
+  definition: ProgressDefinition,
+  country: string,
+  headers: Headers,
+): Promise<{ run: MentionsRun; lines: string[] }> {
+  const sites = mentionSites(
+    ownDomain(site),
+    (definition.competitors ?? [])
+      .map((c) => c.domain)
+      .slice(0, MENTION_SITES - 1),
+  )
+  const found = await aiMentions(sites, country, headers)
+  return {
+    run: {
+      kind: 'ai_mentions',
+      country,
+      cost_usd: found.cost,
+      rows: found.rows,
+      missed: found.failed,
+    },
+    lines: [
+      mentionsNote(country, sites.length),
+      ...(found.beside.length
+        ? [
+            `Sites the same answers cite most; the ones beside a competitor and not beside ${sites[0]} are the pages and sites to get onto: ${found.beside.join(' ')}`,
+          ]
+        : []),
+    ],
+  }
 }
 
 async function trackKeywords(
@@ -534,7 +593,7 @@ export function runsText(
   const lines: string[] = []
   const keywordRuns = runs.filter(
     (run): run is ProgressRun & KeywordRun =>
-      run.kind === 'keywords' && only !== 'ai_answers',
+      run.kind === 'keywords' && (!only || only === 'keywords'),
   )
   // A run from the poisoned weeks that was read without the check is not a
   // fair baseline: compare from the first checked run once there is one.
@@ -582,7 +641,7 @@ export function runsText(
   }
   const answerRuns = runs.filter(
     (run): run is ProgressRun & AnswerRun =>
-      run.kind === 'ai_answers' && only !== 'keywords',
+      run.kind === 'ai_answers' && (!only || only === 'ai_answers'),
   )
   const a1 = answerRuns[0]
   const a2 = answerRuns.at(-1)
@@ -618,7 +677,39 @@ export function runsText(
       )
     }
   }
+  const mentionRuns = runs.filter(
+    (run): run is ProgressRun & MentionsRun =>
+      run.kind === 'ai_mentions' && (!only || only === 'ai_mentions'),
+  )
+  if (mentionRuns.length)
+    lines.push(...(lines.length ? [''] : []), ...mentionsText(mentionRuns))
   return lines
+}
+
+// The mentions database counts, first month against the latest, by engine.
+function mentionsText(runs: (ProgressRun & MentionsRun)[]): string[] {
+  const first = runs[0]
+  const last = runs.at(-1)
+  if (!first || !last) return []
+  const several = first !== last
+  const key = (row: MentionRow) => `${row.engine} ${row.site}`
+  const was = new Map(first.rows.map((row) => [key(row), row]))
+  const count = (row: MentionRow) =>
+    `${row.mentions.toLocaleString('en-US')}${row.share_pct === null ? '' : ` (${row.share_pct}%)`}`
+  return [
+    several
+      ? `AI answers citing each site in DataForSEO's mentions database, ${first.ran_at.slice(0, 10)} → ${last.ran_at.slice(0, 10)}. These are counts from its sample of questions, separate from the live AI question checks; compare within one engine and never add them up:`
+      : `AI answers citing each site in DataForSEO's mentions database on ${last.ran_at.slice(0, 10)}. These are counts from its sample of questions, separate from the live AI question checks; compare within one engine and never add them up:`,
+    ...last.rows.map((row) => {
+      const before = was.get(key(row))
+      return `- ${row.engine}, ${row.site}: ${several ? `${before ? count(before) : 'not counted'} → ` : ''}${count(row)}`
+    }),
+    ...(last.missed.length
+      ? [
+          `Not counted on ${last.missed.join(' and ')}: DataForSEO failed, so unknown, not zero.`,
+        ]
+      : []),
+  ]
 }
 
 const CITED_PAGES_SHOWN = 10
@@ -671,13 +762,20 @@ export async function tracksProgress(
   action: string,
   site: string,
   deps: CommandDeps,
+  counts?: boolean,
 ): Promise<ProgressDefinition | null> {
   if (!deps.siteProgress || !deps.context) return null
   if (action !== 'serp' && action !== 'ai_answers') return null
   const context = await deps.context.read(site)
   if (!context) return null
   const { definition } = contextDefinition(site, context)
-  const list = action === 'serp' ? definition.searches : definition.questions
+  // ai_answers counts compare the site with its competitors.
+  const list =
+    action === 'serp'
+      ? definition.searches
+      : counts
+        ? definition.competitors
+        : definition.questions
   return list?.length ? definition : null
 }
 
@@ -691,7 +789,7 @@ export async function researchProgress(
     tasks?: string[]
     // ai_answers with competitors reads cited pages instead.
     competitors?: string[]
-    // ai_answers with counts reads the mentions database instead.
+    // ai_answers with counts: the mentions database, kept monthly.
     counts?: boolean
     country: string
     device?: ResearchDevice
@@ -702,18 +800,24 @@ export async function researchProgress(
   >,
 ): Promise<CommandResult | null> {
   const asked = [input.keywords, input.tasks, input.competitors]
-  if (!input.target || input.counts || asked.some((list) => list?.length)) {
+  if (!input.target || asked.some((list) => list?.length)) {
     return null
   }
   const site = await surface.resolveSite(input.target).catch(() => null)
   const deps = surface.deps
-  const definition = site && (await tracksProgress(input.action, site, deps))
+  const definition =
+    site && (await tracksProgress(input.action, site, deps, input.counts))
   if (!site || !definition) return null
   const headers = await surface.keys()
   return trackProgress(
     {
       site,
-      kind: input.action === 'serp' ? 'keywords' : 'ai_answers',
+      kind:
+        input.action === 'serp'
+          ? 'keywords'
+          : input.counts
+            ? 'ai_mentions'
+            : 'ai_answers',
       definition,
       country: input.country,
       device: input.device,

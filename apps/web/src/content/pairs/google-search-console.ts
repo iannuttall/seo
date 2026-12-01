@@ -72,7 +72,7 @@ export const pairs: Record<string, PairPage> = {
       {
         question: 'Which of my searches look like they came from an AI agent?',
         answer:
-          'The AI queries section: long, chat-shaped questions and agent prompts that showed your site in Google. It is a pattern match, because Search Console does not mark AI Mode.',
+          'The AI queries section: long, chat-shaped questions and agent prompts that showed your site in Google. It is a pattern match, because Search Console does not mark which searches came from AI Mode.',
       },
       {
         question: 'Are two of my pages competing for the same query?',

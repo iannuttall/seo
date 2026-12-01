@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'Improved',
+    title: 'Comparison searches come first when improving pages',
+    text: 'When your agent picks pages to improve, pages ranking for searches such as "vs" and "alternatives" come next after the ones that bring conversions, and it writes them to answer the buyer first, with an honest comparison.',
+    link: {
+      href: '/docs/next#the-four-steps',
+      label: 'How your agent picks the next job',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'Improved',
     title: 'See which searches find a site without its name',
     text: 'Every keyword a site ranks for is now marked brand or not, and your agent can ask for non-brand searches only, page one only or above a search volume, so each row it pays for shows how the site wins new visitors.',
     points: [

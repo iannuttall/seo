@@ -86,7 +86,7 @@ export const RANKED_INPUTS = {
     .boolean()
     .optional()
     .describe(
-      `ranked_keywords only, DataForSEO: the target's estimated organic traffic and ranking searches for each of the last ${HISTORY_MONTHS} months, instead of today's rows. About $0.14.`,
+      `DataForSEO, for each of the last ${HISTORY_MONTHS} months instead of today's rows. ranked_keywords: the target's estimated organic traffic and ranking searches, about $0.14. backlinks: a domain's referring domains and backlinks, with those gained and lost, about $0.025.`,
     ),
 }
 

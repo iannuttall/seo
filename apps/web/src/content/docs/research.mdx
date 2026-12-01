@@ -24,7 +24,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | `index_check` | One page URL | Whether Google returns the page, on desktop and mobile (DataForSEO only) |
 | `serp_overlap` | 2 to 10 keywords, or 11 to 1,000 to cluster them (clusters on DataForSEO only) | For each pair, how many top 10 pages and sites they share. With 11 or more, the keywords grouped into clusters, one page to build for each |
 | `competitors` | A domain, or up to 20 keywords (keywords on DataForSEO only) | Domains that rank for the same keywords. With keywords, the sites that rank across those searches |
-| `backlinks` | A site, subfolder or page | Referring domains. On DataForSEO it can instead return the link text other sites use for it |
+| `backlinks` | A site, subfolder or page | Referring domains. On DataForSEO it can instead return the link text other sites use for it, or a domain's referring domains month by month |
 | `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
 | `link_gap` | Your domain and 2 to 5 competitors | Sites that link to two or more competitors and not to you |
 | `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that name you, and whether each site already links to you |
@@ -113,6 +113,16 @@ Which sites rank for "workout tracker app", "gym log app" and "strength training
 ```
 
 It reads up to 20 searches in one DataForSEO request, about $0.025, and leaves out your own site and platforms such as YouTube and Reddit. Publishers and review sites that rank with lists of products show up too: they are link and citation targets rather than competitors. When the target is one of your sites, the competitors in your business context come first, and your agent adds the ones you agree with there, so later checks compare you with them.
+
+## See when a site started earning links
+
+Link history shows a domain's referring domains and backlinks at the end of each month for the last two years, with the domains it gained and lost each month. A steep month shows when something started to earn links, such as a launch, a badge or a free tool; the linking pages show which.
+
+```prompt
+Show how many sites linked to example.com each month for the last two years
+```
+
+It's one DataForSEO request, about $0.025, and works for any domain. Each month is DataForSEO's count at the time, so the latest month can differ a little from a list of referring domains read today. Your agent gives one of the two for a site, not both.
 
 ## Find a link gap
 

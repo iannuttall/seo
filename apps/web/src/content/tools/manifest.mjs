@@ -1,5 +1,14 @@
 export const tools = [
   {
+    id: 'reverse-engineer-seo',
+    path: '/tools/reverse-engineer-seo',
+    title: 'Reverse-engineer SEO and AI answer playbooks',
+    action: 'Reverse-engineer a site',
+    description:
+      'See how any site gets its Google traffic and AI citations, and the moves to copy, from one prompt to your agent.',
+    kind: 'agent',
+  },
+  {
     id: 'ai-visibility-checker',
     path: '/tools/ai-visibility-checker',
     title: 'AI visibility checker',

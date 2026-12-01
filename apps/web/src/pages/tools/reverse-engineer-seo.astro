@@ -1,0 +1,591 @@
+---
+import {
+  AiSearchIcon,
+  Analytics02Icon,
+  BubbleChatIcon,
+  Csv01Icon,
+  Download04Icon,
+  Globe02Icon,
+  LinkSquare02Icon,
+  NewTwitterIcon,
+  Copy01Icon,
+  Note01Icon,
+  SearchList01Icon,
+  Tick02Icon,
+} from '@hugeicons/core-free-icons'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import TrafficCurve from '@/components/blog/TrafficCurve.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FormInput from '@/components/FormInput.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import { freeCreditLine } from '@/content/setup-prompts'
+import { buttonBaseStyles, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/cn'
+import { readFileSync } from 'node:fs'
+import { createMarkdownProcessor } from '@astrojs/markdown-remark'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'Reverse-engineer SEO and AI answer playbooks' },
+]
+
+// The task each setup tab's prompt starts with. The domain box swaps SITE
+// for what the person types.
+const SITE = 'competitor.com'
+const task = `Reverse-engineer ${SITE} with SEO Skill. Find when its Google traffic grew, which kinds of pages bring it, where its links come from, what Google's AI Overviews and AI answers quote from it, and the plays I could copy. Call seo_report with section teardown for ${SITE} and follow its brief, and tell me what the research will cost before you spend. Save a folder named after the site with the full report as report.md, with every question you asked and every call with its cost, and the raw data as CSV files. Then make the 4 share slides and the post the brief describes.`
+
+// Three real runs of the brief, each with the files it saved. Every
+// number on the page comes from that run's own report and files.
+const base = '/tools/reverse-engineer-seo'
+const runs = [
+  {
+    id: 'hevy',
+    label: 'Hevy',
+    domain: 'hevyapp.com',
+    cost: '$0.650',
+    billed: '$0.845',
+  },
+  {
+    id: 'kapwing',
+    label: 'Kapwing',
+    domain: 'kapwing.com',
+    cost: '$0.662',
+    billed: '$0.861',
+  },
+  {
+    id: 'lovable',
+    label: 'Lovable',
+    domain: 'lovable.dev',
+    cost: '$0.662',
+    billed: '$0.860',
+  },
+]
+
+// The saved CSVs feed the charts, so they show the same run as the report.
+const csv = (file: string) => {
+  const [head, ...lines] = readFileSync(file, 'utf8').trim().split('\n')
+  const cols = head.split(',')
+  return lines.map((line) => {
+    const cells = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((cell) => cell.replace(/^"|"$/g, ''))
+    return Object.fromEntries(cols.map((col, index) => [col, cells[index] ?? '']))
+  })
+}
+const monthName = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const markdown = await createMarkdownProcessor()
+const reports = await Promise.all(
+  runs.map(async (run) => {
+    const source = readFileSync(`public${base}/${run.id}/report.md`, 'utf8')
+    const { code } = await markdown.render(source)
+    // The report sits under this page's h2, so its headings drop two levels.
+    const html = code.replace(/<(\/?)h([12])\b/g, (_, slash, level) => `<${slash}h${Number(level) + 2}`)
+      // Wide tables scroll inside their frame instead of squeezing headers.
+      .replace(/<table>/g, '<div class="table-frame"><table>')
+      .replace(/<\/table>/g, '</table></div>')
+    const history = csv(`public${base}/${run.id}/traffic-history.csv`).map((row) => ({
+      label: monthName(row.month),
+      value: Number(row.etv),
+    }))
+    const types = csv(`public${base}/${run.id}/content-types.csv`).map((row) => ({
+      label: row.type,
+      value: Number(row.etv),
+      note: `${row.pages} ${row.pages === '1' ? 'page' : 'pages'}, ${Number(row.etv_per_page).toLocaleString('en-US')} visits a page`,
+    }))
+    // The page shows the title and the short version; the rest opens on a click.
+    const cut = html.indexOf('<h4', html.indexOf('<h4') + 1)
+    // The post the agent wrote for the slides, and an X link that opens it ready to send.
+    const post = readFileSync(`public${base}/${run.id}/post.txt`, 'utf8').trim()
+    const intent = `https://x.com/intent/post?text=${encodeURIComponent(post)}`
+    return { ...run, preview: html.slice(0, cut), rest: html.slice(cut), history, types, post, intent }
+  }),
+)
+// The three steps, drawn from the Hevy run: its traffic line and three of
+// its plays with the numbers behind them.
+const signals = [
+  { label: 'Traffic history', icon: Analytics02Icon },
+  { label: 'Rankings', icon: SearchList01Icon },
+  { label: 'Links', icon: LinkSquare02Icon },
+  { label: 'AI Overviews', icon: AiSearchIcon },
+  { label: 'AI answers', icon: BubbleChatIcon },
+  { label: 'Rival sites', icon: Globe02Icon },
+]
+const hevy = reports.find((run) => run.id === 'hevy')?.history ?? []
+const peak = Math.max(1, ...hevy.map((point) => point.value))
+const sparkline = hevy
+  .map((point, index) => `${((index / Math.max(1, hevy.length - 1)) * 100).toFixed(1)},${(36 - (point.value / peak) * 32).toFixed(1)}`)
+  .join(' ')
+const sections = ['When search grew', 'Content types', 'Links', 'AI citations', 'Rivals']
+const plays = [
+  { text: 'A page for every exercise', number: '15,690 visits' },
+  { text: 'The answer in the first line', number: '32 AI citations' },
+  { text: 'On the “best apps” lists', number: '244 links' },
+]
+
+const downloads = [
+  { file: 'report.md', text: 'The full report', icon: Note01Icon },
+  { file: 'traffic-history.csv', text: '24 months of visits', icon: Csv01Icon },
+  { file: 'content-types.csv', text: 'Each kind of page', icon: Csv01Icon },
+  { file: 'keywords.csv', text: 'Top 1,000 searches', icon: Csv01Icon },
+  { file: 'ai-overview-citations.csv', text: 'Passages Google quotes', icon: Csv01Icon },
+  { file: 'anchors.csv', text: 'Top 100 link anchors', icon: Csv01Icon },
+  { file: 'linking-pages.csv', text: 'Pages that link to it', icon: Csv01Icon },
+  { file: 'ai-answer-sources.csv', text: 'Every source AI answers cite', icon: Csv01Icon },
+  { file: 'post.txt', text: 'The post for the slides', icon: Note01Icon },
+]
+
+const files = [
+  { title: 'report.md', text: 'The full report: the short version, when search grew, which content wins, where links and AI citations come from, the sites to target, plays to copy and things to skip, then every question asked and every call with its cost.' },
+  { title: 'traffic-history.csv', text: 'Estimated visits, searches ranking and searches in the top 3 for each of the last 24 months.' },
+  { title: 'content-types.csv', text: 'Each kind of page, such as a programmatic library, tool pages or a blog, with its page count, visits and visits per page.' },
+  { title: 'keywords.csv', text: 'The top 1,000 searches it ranks for, with position, page, volume and estimated visits.' },
+  { title: 'ai-overview-citations.csv', text: 'The searches where Google’s AI Overview cites it, with the passage Google quotes.' },
+  { title: 'anchors.csv', text: 'The top 100 link anchors by referring domains, with link-seller spam marked.' },
+  { title: 'linking-pages.csv', text: 'Up to 1,000 pages that link to it, with the kind of page, such as a list, review or directory, and each site’s domain rank.' },
+  { title: 'slide-1.png to slide-4.png', text: 'Four 4:5 slides in this page’s design, with the headline number, the traffic curve, the content that wins and three plays, sized to post as one swipeable set.' },
+  { title: 'post.txt', text: 'A short post to go with the slides, checked with SEO Skill’s writing lint. Post it yourself when you want to share the slides.' },
+  { title: 'ai-answer-sources.csv', text: 'Every page ChatGPT, Gemini, AI Mode and AI Overviews cited for the ten questions, so you see the sites to get onto.' },
+]
+
+const finds = [
+  { title: 'When its search grew', text: '24 months of estimated visits and searches ranking, so you see whether it is growing, flat or falling, and when it changed.' },
+  { title: 'Which content wins', text: 'Every page sorted into kinds, such as a programmatic library, free tools, a glossary or a blog, with visits per page for each.' },
+  { title: 'Where its links come from', text: 'The anchors other sites use and the kinds of pages that link, such as best-of lists, directories or badges on users’ sites. Link-seller spam is marked and left out.' },
+  { title: 'Where AI answers cite it', text: 'Which pages Google’s AI Overviews quote and the passage they lift, plus ten questions asked of ChatGPT, Gemini and Google’s AI Mode.' },
+  { title: 'Sites to target', text: 'The pages AI answers cite instead of it and the list articles that link to it, so you know which sites to get onto.' },
+  { title: 'Plays to copy and things to skip', text: 'Each play with the numbers behind it, and a prompt to give your agent for your own site.' },
+]
+
+const uses = [
+  { title: 'A competitor that outranks you', text: 'See which of its pages earn the searches you want, and what Google quotes from them.' },
+  { title: 'A market you’re thinking of entering', text: 'Run it on the two or three leaders. When most of their traffic is their own name, the searches left over are the ones a new site competes for.' },
+  { title: 'A site you admire', text: 'Find the page types that bring it searches from people who don’t know the brand yet.' },
+  { title: 'Before you plan new pages', text: 'Pick page types with numbers behind them instead of a list of keyword ideas.' },
+]
+
+const faq = [
+  {
+    question: 'What does a reverse engineer cost?',
+    answer: `At most about $0.66 of research, or about $0.86 on SEO Skill’s usage. Every call reads a fixed number of rows, such as the top 1,000 searches and 100 anchors, so a big site costs no more than that and a small site with fewer rows costs less. Before it starts, your agent lists the calls and the most they can cost, and SEO Skill won’t run a call your credit can’t cover. The three examples above cost $0.85 to $0.86 each. ${freeCreditLine}`,
+  },
+  {
+    question: 'Why do I connect Search Console to get the free credit?',
+    answer: 'It shows you run a real site of your own, which stops one person from signing up again and again for more free research. The credit is given once per group of Search Console sites, for a site on its own domain that gets search impressions. You can still reverse-engineer any other site with it, and your agent reads your own site’s real data too.',
+  },
+  {
+    question: 'What can SEO Skill see when I sign in with Google?',
+    answer: 'Your Search Console and Google Analytics data, read-only. It can’t change your sites, settings or data. SEO Skill only asks for more, permission to add a folder as a Search Console property, if you click that button on your account page, and it doesn’t keep that access.',
+  },
+  {
+    question: 'Do I need a DataForSEO or Ahrefs account?',
+    answer: 'No. The research runs on SEO Skill’s own data account and comes out of your plan’s usage or your free credit. If you already have a DataForSEO login or an Ahrefs key, you can save it on your account page and the research runs on that instead.',
+  },
+  {
+    question: 'Can I reverse-engineer a site that isn’t mine?',
+    answer: 'Yes. Any domain works, because the numbers come from public search data. On your own site, your agent also reads your real Search Console and Google Analytics data.',
+  },
+  {
+    question: 'How accurate are the traffic numbers?',
+    answer: 'They are estimates for one country, worked out from rankings and search volumes, so read them as a rough size. Compare sites in the same run rather than with numbers from another tool. AI answers change from one run to the next, so read them as one sample.',
+  },
+  {
+    question: 'Does the report say why a site ranks?',
+    answer: 'Only as a likely reason. The data shows what a site ranks for and which pages AI answers quote, but not why, so the report gives the numbers first and words any reason as likely.',
+  },
+  {
+    question: 'Which country does it look at?',
+    answer: 'The United States, unless you ask your agent for another country.',
+  },
+  {
+    question: 'How is this different from competitor keyword research?',
+    answer: 'Competitor keyword research lists the keywords a site ranks for. A reverse engineer adds when its traffic grew, sorts its pages into kinds such as a programmatic library or a blog, splits off brand searches, shows where its links and AI Overview citations come from, and turns that into plays you can copy.',
+  },
+  {
+    question: 'What do I do with the plays?',
+    answer: 'Each play ends with a prompt. Give it to your agent and it checks the idea against the live results and the pages you already have, and keeps the ones you approve as pages to build. Once a page is live, compare its Search Console clicks after 28 days.',
+  },
+  {
+    question: 'Can I share the report?',
+    answer: 'Yes. The report and the files are yours. Tag the company if you post about it, since teams often reply to a fair look at their own site.',
+  },
+]
+
+---
+
+<BaseLayout
+  title="Reverse-engineer any site's SEO and AI answer playbook"
+  description="See when any site's Google traffic grew, which pages bring it, where its links and AI citations come from, and the plays to copy."
+  canonicalPath="/tools/reverse-engineer-seo"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          Reverse-engineer any site’s SEO and AI answer playbook
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
+          Enter any website, such as a competitor or the leader of a market
+          you’re thinking of entering. Your agent finds when its Google traffic
+          grew, which pages bring it, where its links and AI citations come
+          from, and the plays you can copy.
+        </p>
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <div class="mx-auto max-w-3xl" data-reverse-engineer>
+          <label for="re-site" class="text-sm font-medium text-foreground">Website to reverse-engineer</label>
+          <FormInput id="re-site" class="mt-2 mb-4" placeholder={SITE} autocomplete="off" spellcheck="false" data-re-site />
+          <SetupPrompts id="reverse-engineer-prompt" task={task} />
+        </div>
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="how-heading">
+        <SectionHeading
+          id="how-heading"
+          title="How it works"
+          text="One prompt to your agent. SEO Skill pulls the search data and your agent writes the report."
+        />
+        <ol class="grid gap-2 sm:grid-cols-2">
+          <li class="flex flex-col rounded-lg bg-muted p-6">
+            <div class="flex sm:h-44 flex-col justify-center gap-3" aria-hidden="true">
+              <div class="flex h-10 items-center rounded-lg border border-input bg-card px-3 font-mono text-sm text-foreground">hevyapp.com</div>
+              <div class="rounded-lg bg-background px-3 py-2 font-mono text-xs/5 text-foreground-muted">Reverse-engineer hevyapp.com with SEO Skill…</div>
+            </div>
+            <p class="mt-6 text-sm text-foreground-muted">Step 1</p>
+            <h3 class="mt-1 text-base font-medium text-foreground">Name a website</h3>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">A competitor, or the leader of a market you’re thinking of entering.</p>
+          </li>
+          <li class="flex flex-col rounded-lg bg-muted p-6">
+            <div class="flex sm:h-44 flex-wrap content-center gap-1.5" aria-hidden="true">
+              {signals.map((signal) => (
+                <div class="flex items-center gap-1.5 rounded-lg bg-background px-2.5 py-1.5 text-sm whitespace-nowrap text-foreground">
+                  <HugeIcon icon={signal.icon} class="size-4 shrink-0 text-foreground-muted" />
+                  {signal.label}
+                </div>
+              ))}
+            </div>
+            <p class="mt-6 text-sm text-foreground-muted">Step 2</p>
+            <h3 class="mt-1 text-base font-medium text-foreground">SEO Skill pulls the data</h3>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">24 months of traffic, 1,000 searches, links, Google’s AI Overviews, and answers from ChatGPT, Gemini and AI Mode.</p>
+          </li>
+          <li class="flex flex-col rounded-lg bg-muted p-6">
+            <div class="flex sm:h-44 flex-col justify-center gap-2" aria-hidden="true">
+              <svg viewBox="0 0 100 38" preserveAspectRatio="none" class="h-10 w-full overflow-visible">
+                <polyline points={sparkline} fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+              </svg>
+              <div class="flex flex-wrap gap-1.5">
+                {sections.map((section) => (
+                  <span class="rounded-lg bg-background px-2.5 py-1 text-sm whitespace-nowrap text-foreground">{section}</span>
+                ))}
+              </div>
+            </div>
+            <p class="mt-6 text-sm text-foreground-muted">Step 3</p>
+            <h3 class="mt-1 text-base font-medium text-foreground">Your agent writes the report</h3>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">When search grew, which content wins, and where its links and AI citations come from, with the raw data as CSV files.</p>
+          </li>
+          <li class="flex flex-col rounded-lg bg-muted p-6">
+            <div class="flex sm:h-44 flex-col justify-center gap-2" aria-hidden="true">
+              {plays.map((play) => (
+                <div class="flex items-center gap-2 rounded-lg bg-background px-3 py-2 text-sm text-foreground">
+                  <HugeIcon icon={Tick02Icon} class="size-4 shrink-0 text-primary" />
+                  <span class="min-w-0 flex-1">{play.text}</span>
+                  <span class="shrink-0 text-xs text-foreground-muted tabular-nums">{play.number}</span>
+                </div>
+              ))}
+            </div>
+            <p class="mt-6 text-sm text-foreground-muted">Step 4</p>
+            <h3 class="mt-1 text-base font-medium text-foreground">Copy the plays</h3>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">Each play comes with the numbers behind it and a prompt that has your agent do the same on your own site.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="site-frame" aria-labelledby="report-heading" data-re-runs>
+        <SectionHeading
+          id="report-heading"
+          title="Example reports"
+          text="Hevy, Kapwing and Lovable, each from one run of the prompt above. The report is word for word what the agent saved, and the charts come from its CSV files. Pick a company."
+        />
+        <div role="tablist" aria-label="Company" class="inline-flex h-9 max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-0.5 text-foreground-muted">
+          {
+            reports.map((run, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={`re-tab-${run.id}`}
+                aria-controls={`re-panel-${run.id}`}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                tabindex={index === 0 ? undefined : -1}
+                data-re-tab
+                class="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-transparent px-3 text-sm font-medium outline-none transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs"
+              >
+                {run.label}
+              </button>
+            ))
+          }
+        </div>
+        {
+          reports.map((run, index) => (
+            <div role="tabpanel" id={`re-panel-${run.id}`} aria-labelledby={`re-tab-${run.id}`} hidden={index !== 0} class="mt-6">
+              <div class="grid max-w-3xl gap-2">
+                <TrafficCurve
+                  data={run.history}
+                  unit="visits"
+                  title={`${run.domain} estimated Google visits a month`}
+                  caption="DataForSEO historical rank overview, US, last 24 months."
+                />
+                <CompareBars
+                  rows={run.types}
+                  unit="visits a month"
+                  title="Visits a month by kind of page"
+                  caption="Top 1,000 searches, with brand searches left out."
+                />
+              </div>
+              <div class="mt-2 max-w-3xl rounded-lg bg-muted p-6">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 class="text-base font-medium text-foreground">Slides to share</h3>
+                  <p class="text-sm text-foreground-muted">Four 4:5 images and a post</p>
+                </div>
+                <ul class="mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2">
+                  {[1, 2, 3, 4].map((n) => (
+                    <li class="w-[70%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/4)]">
+                      <a href={`${base}/${run.id}/slide-${n}.webp`} download>
+                      <img
+                        src={`${base}/${run.id}/slide-${n}.webp`}
+                        alt={`${run.label} reverse engineer, slide ${n} of 4`}
+                        width="1440"
+                        height="1800"
+                        loading="lazy"
+                        class="w-full rounded-lg bg-background"
+                      />
+                      </a>
+                      <button
+                        type="button"
+                        class={cn(buttonBaseStyles, buttonVariants.size.sm, 'mt-2 w-full bg-background text-foreground hover:bg-secondary-hover')}
+                        data-re-copy-image={`${base}/${run.id}/slide-${n}.webp`}
+                        aria-label={`Copy slide ${n} as an image`}
+                      >
+                        <HugeIcon icon={Copy01Icon} class="size-4" />
+                        <span data-re-copy-label>Copy slide {n}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p class="mt-3 rounded-lg bg-background px-4 py-3 text-sm/6 whitespace-pre-line text-foreground">{run.post}</p>
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <a class={cn(buttonBaseStyles, buttonVariants.size.default, 'bg-background text-foreground no-underline hover:bg-secondary-hover')} href={run.intent} target="_blank" rel="noopener">
+                    <HugeIcon icon={NewTwitterIcon} class="size-4" />
+                    Open the post on X
+                  </a>
+                  <p class="text-sm text-foreground-muted">Copy each slide and paste it into the post.</p>
+                </div>
+              </div>
+              <div class="mt-2 max-w-3xl rounded-lg bg-muted p-6">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 class="text-base font-medium text-foreground">Files from this run</h3>
+                  <p class="text-sm text-foreground-muted">{run.cost} of data, {run.billed} on SEO Skill</p>
+                </div>
+                <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+                  {downloads.map((item) => (
+                    <li>
+                      <a
+                        class="group flex items-center gap-3 rounded-lg bg-background px-4 py-3 no-underline outline-none transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/20"
+                        href={`${base}/${run.id}/${item.file}`}
+                        download
+                      >
+                        <HugeIcon icon={item.icon} class="size-5 shrink-0 text-foreground-muted" />
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate font-mono text-sm text-foreground">{item.file}</span>
+                          <span class="block text-sm text-foreground-muted">{item.text}</span>
+                        </span>
+                        <HugeIcon icon={Download04Icon} class="size-4 shrink-0 text-foreground-soft transition-colors group-hover:text-foreground" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="mt-8 rounded-lg bg-muted px-6 py-8 sm:px-10 sm:py-10" data-re-fold>
+                <article class="re-report docs-prose min-w-0">
+                  <Fragment set:html={run.preview} />
+                  <div id={`re-report-${run.id}`} hidden data-re-rest set:html={run.rest} />
+                </article>
+                <button
+                  type="button"
+                  class={cn(buttonBaseStyles, buttonVariants.size.default, 'mt-6 bg-background text-foreground hover:bg-secondary-hover')}
+                  aria-expanded="false"
+                  aria-controls={`re-report-${run.id}`}
+                  data-re-more
+                >
+                  Show the full report
+                </button>
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="receipt-heading">
+        <div class="min-w-0">
+          <h2 id="receipt-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Every call and what it cost
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">
+            Each report ends with the calls it made and what each one cost, so
+            you see what you paid for. A new account’s $1 free credit covers one run.
+          </p>
+        </div>
+        <table class="w-full rounded-lg bg-muted text-base leading-7">
+          <thead>
+            <tr class="text-sm text-foreground-muted">
+              <th class="px-6 pt-4 pb-2 text-left font-normal">Run</th>
+              <th class="whitespace-nowrap px-6 pt-4 pb-2 text-right font-normal">DataForSEO</th>
+              <th class="whitespace-nowrap px-6 pt-4 pb-2 text-right font-normal">SEO Skill</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {
+              runs.map((run) => (
+                <tr>
+                  <td class="px-6 py-4 text-foreground">{run.domain}</td>
+                  <td class="px-6 py-4 text-right text-foreground-muted">{run.cost}</td>
+                  <td class="px-6 py-4 text-right font-medium text-foreground">{run.billed}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <SplitList
+        id="files-heading"
+        title="What your agent saves"
+        text="A folder named after the site, with the report and the raw data behind every number."
+        items={files}
+      />
+
+      <SplitList
+        id="finds-heading"
+        title="What a reverse engineer finds"
+        text="The same parts for any site, from a small competitor to a market leader."
+        items={finds}
+      />
+
+      <SplitList
+        id="uses-heading"
+        title="When to reverse-engineer a site"
+        text="Whenever you want to know why a site gets the searches it does, before you spend time on pages of your own."
+        items={uses}
+      />
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Reverse engineer questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="reverse-engineer-faq" />
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  /* Report tables: one-line headers; the frame scrolls on a phone. */
+  .re-report :global(th) {
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  // Each report shows its short version; the button opens the rest.
+  for (const fold of document.querySelectorAll('[data-re-fold]')) {
+    const rest = fold.querySelector('[data-re-rest]')
+    const button = fold.querySelector('[data-re-more]')
+    button?.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true'
+      button.setAttribute('aria-expanded', String(open))
+      button.textContent = open ? 'Hide the full report' : 'Show the full report'
+      if (rest instanceof HTMLElement) rest.hidden = !open
+      if (!open) fold.scrollIntoView({ block: 'start' })
+    })
+  }
+
+  // Copies a slide as a PNG, the image type browsers put on the clipboard,
+  // so it pastes straight into the X composer.
+  for (const button of document.querySelectorAll('[data-re-copy-image]')) {
+    const label = button.querySelector('[data-re-copy-label]')
+    const text = label?.textContent ?? ''
+    button.addEventListener('click', async () => {
+      const png = new Promise<Blob>((done, fail) => {
+        const image = new Image()
+        image.onload = () => {
+          const canvas = document.createElement('canvas')
+          canvas.width = image.naturalWidth
+          canvas.height = image.naturalHeight
+          canvas.getContext('2d')?.drawImage(image, 0, 0)
+          canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('No image'))), 'image/png')
+        }
+        image.onerror = fail
+        image.src = button.getAttribute('data-re-copy-image') ?? ''
+      })
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+        if (label) label.textContent = 'Copied'
+      } catch {
+        if (label) label.textContent = 'Copy failed, use download'
+      }
+      setTimeout(() => {
+        if (label) label.textContent = text
+      }, 2000)
+    })
+  }
+
+  // Company tabs for the three example runs.
+  const tabs = [...document.querySelectorAll('[data-re-tab]')]
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      for (const other of tabs) {
+        const on = other === tab
+        other.setAttribute('aria-selected', String(on))
+        if (on) other.removeAttribute('tabindex')
+        else other.setAttribute('tabindex', '-1')
+        const panel = document.getElementById(other.getAttribute('aria-controls') ?? '')
+        if (panel) panel.hidden = !on
+      }
+    })
+  }
+</script>
+
+<script define:vars={{ SITE }}>
+  // Swaps the placeholder domain in every tab's prompt for the one typed.
+  const box = document.querySelector('[data-reverse-engineer]')
+  const input = box?.querySelector('[data-re-site]')
+  if (box && input instanceof HTMLInputElement) {
+    const parts = [
+      ...[...box.querySelectorAll('[data-copy-value]')].map((el) => [el, el.dataset.copyValue ?? '', 'copy']),
+      ...[...box.querySelectorAll('[data-setup-first], [data-setup-full]')].map((el) => [el, el.textContent ?? '', 'text']),
+    ]
+    const clean = (value) =>
+      value.trim().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase()
+    input.addEventListener('input', () => {
+      const site = clean(input.value) || SITE
+      for (const [el, template, kind] of parts) {
+        const text = template.split(SITE).join(site)
+        if (kind === 'copy') el.dataset.copyValue = text
+        else el.textContent = text
+      }
+    })
+  }
+</script>

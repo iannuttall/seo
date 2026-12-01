@@ -8,13 +8,14 @@ import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-i
 import HugeIcon from './HugeIcon.astro'
 import { buttonBaseStyles, buttonVariants, getButtonClasses } from './ui/button'
 import { cn } from '@/lib/cn'
-import { freeCreditLine, promptText, setupPromptFor, setupPrompts } from '@/content/setup-prompts'
+import { freeCreditLine, promptText, setupPromptFor, setupPrompts, taskSetupText } from '@/content/setup-prompts'
 
 // `clients` replaces the tabs with those prompts only, such as the autopilot
-// guides' own agents.
-type Props = { class?: string; id?: string; client?: string; clients?: string[]; extraSteps?: string[] }
+// guides' own agents. `task` turns each prompt into that task, with the
+// client's setup steps for when SEO Skill is not set up yet.
+type Props = { class?: string; id?: string; client?: string; clients?: string[]; extraSteps?: string[]; task?: string }
 
-const { class: className, id = 'setup', client: clientId, clients, extraSteps = [] } = Astro.props
+const { class: className, id = 'setup', client: clientId, clients, extraSteps = [], task } = Astro.props
 
 const own = clientId ? setupPromptFor(clientId) : undefined
 const listed = clients?.map((item) => {
@@ -24,7 +25,10 @@ const listed = clients?.map((item) => {
 })
 const tabs = listed ?? (own && !own.featured ? [own, ...setupPrompts] : setupPrompts)
 const selected = own ? Math.max(tabs.indexOf(own), 0) : 0
-const prompts = tabs.map((client) => ({ ...client, prompt: promptText(client, extraSteps) }))
+const prompts = tabs.map((client) => ({
+  ...client,
+  prompt: task ? taskSetupText(client, task) : promptText(client, extraSteps),
+}))
 // The guide link is left out on the guide's own page.
 const here = Astro.url.pathname.replace(/\/$/, '')
 
@@ -84,7 +88,7 @@ const summary = (client: { agent: string; summary?: string }) =>
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <div class="min-w-0 flex-1">
               <p class="text-sm text-foreground-muted">Give this prompt to {client.agent}</p>
-              <p class="mt-1 truncate font-mono text-sm text-foreground">{firstLine(client.prompt)}</p>
+              <p class="mt-1 truncate font-mono text-sm text-foreground" data-setup-first>{firstLine(client.prompt)}</p>
             </div>
             <div class="flex shrink-0 gap-2 @max-[20rem]:flex-col @max-[20rem]:*:w-full">
               <button

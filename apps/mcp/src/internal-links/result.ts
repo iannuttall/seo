@@ -31,6 +31,7 @@ export type LinksResult = {
       InternalLinksReport['items'][number],
       | 'source'
       | 'target'
+      | 'targetPosition'
       | 'tier'
       | 'probability'
       | 'role'

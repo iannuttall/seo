@@ -27,8 +27,10 @@ import {
   USER_AGENT,
 } from '../audit/site-audit.ts'
 import { readSitemap } from '../audit/sitemap.ts'
+import { autoReload } from '../billing.ts'
 import { directory } from '../google.ts'
-import { accountsOf } from '../store.ts'
+import { charge, release } from '../meter.ts'
+import { accountsOf, keysOf } from '../store.ts'
 import { addUsage } from '../usage.ts'
 import { readLinkPage } from './read.ts'
 import { type LinksResult, resultOf } from './result.ts'
@@ -75,7 +77,12 @@ const GSC_MAX_ROWS = 50_000
 const ASSET =
   /\.(avif|bmp|css|csv|dmg|docx?|eot|gif|gz|ico|jpe?g|js|json|map|mov|mp3|mp4|ogg|otf|pdf|png|pptx?|rss|svg|tar|ttf|txt|wav|webm|webp|woff2?|xlsx?|xml|zip)$/i
 
-export type Plan = 'free' | 'audit'
+export type Plan = 'free' | 'audit' | 'paid'
+
+// Who pays for Jev on a run: SEO Skill without charging (the free tool and
+// the weekly audit), the account's usage at TypeSafe's cost plus MARKUP,
+// or the person's own TypeSafe key, read again when the run is judged.
+export type Billing = 'free' | 'usage' | 'own'
 
 type Status = 'crawling' | 'checking' | 'analysing' | 'done' | 'failed'
 
@@ -112,6 +119,10 @@ type Run = {
   result: string | null
   cost_usd: number
   metered: number
+  billing: Billing
+  // The usage hold taken before a run billed to usage, released once the
+  // run's real cost is charged.
+  hold_id: string | null
 }
 
 export type RunState = {
@@ -165,9 +176,16 @@ CREATE TABLE IF NOT EXISTS run (
   error TEXT,
   result TEXT,
   cost_usd REAL NOT NULL DEFAULT 0,
-  metered INTEGER NOT NULL DEFAULT 0
+  metered INTEGER NOT NULL DEFAULT 0,
+  billing TEXT NOT NULL DEFAULT 'free',
+  hold_id TEXT
 );
 `
+// Columns added after objects already existed with the table.
+const ADDED_COLUMNS = [
+  "ALTER TABLE run ADD COLUMN billing TEXT NOT NULL DEFAULT 'free'",
+  'ALTER TABLE run ADD COLUMN hold_id TEXT',
+]
 
 // One crawl only: dropped once the result is worked out.
 const CRAWL = `
@@ -218,6 +236,13 @@ export class InternalLinks extends DurableObject<Env> {
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(SCHEMA)
       this.sql.exec(CRAWL)
+      for (const statement of ADDED_COLUMNS) {
+        try {
+          this.sql.exec(statement)
+        } catch {
+          // The column is there already.
+        }
+      }
     })
   }
 
@@ -243,6 +268,7 @@ export class InternalLinks extends DurableObject<Env> {
     return {
       free: rows.find((row) => row.plan === 'free')?.n ?? 0,
       audit: rows.find((row) => row.plan === 'audit')?.n ?? 0,
+      paid: rows.find((row) => row.plan === 'paid')?.n ?? 0,
     }
   }
 
@@ -283,6 +309,8 @@ export class InternalLinks extends DurableObject<Env> {
     plan: Plan
     maxPages: number
     runsPerDay: number
+    billing?: Billing
+    holdId?: string | null
   }): Promise<'started' | 'running' | 'limit'> {
     const current = this.run()
     if (
@@ -306,14 +334,16 @@ export class InternalLinks extends DurableObject<Env> {
         input.plan,
       )
       this.sql.exec(
-        `INSERT INTO run (id, user_id, property, plan, max_pages, status, started_at)
-         VALUES (?, ?, ?, ?, ?, 'crawling', ?)`,
+        `INSERT INTO run (id, user_id, property, plan, max_pages, status, started_at, billing, hold_id)
+         VALUES (?, ?, ?, ?, ?, 'crawling', ?, ?, ?)`,
         crypto.randomUUID(),
         input.userId,
         input.property,
         input.plan,
         input.maxPages,
         Date.now(),
+        input.billing ?? 'free',
+        input.holdId ?? null,
       )
     })
     await this.ctx.storage.setAlarm(Date.now())
@@ -390,16 +420,28 @@ export class InternalLinks extends DurableObject<Env> {
   }
 
   // Pages crawled and SEO Skill's TypeSafe spend go to the account's usage
-  // once, then the alarm waits to delete the result. A D1 failure is tried
-  // again in a minute.
+  // once, a run billed to usage is charged its Jev cost plus MARKUP and its
+  // hold released, then the alarm waits to delete the result. A D1 failure
+  // is tried again in a minute.
   private async afterRun(run: Run, keepUntil: number): Promise<void> {
     const saved = this.run() ?? run
     let metered = saved.metered === 1
     if (!metered) {
-      metered = await addUsage(this.env, run.user_id, {
-        internal_links_pages: saved.pages,
-        included_typesafe_microusd: saved.cost_usd * 1_000_000,
-      }).then(
+      metered = await (async () => {
+        await addUsage(this.env, run.user_id, {
+          internal_links_pages: saved.pages,
+          ...(saved.billing === 'own'
+            ? {}
+            : { included_typesafe_microusd: saved.cost_usd * 1_000_000 }),
+        })
+        if (saved.billing === 'usage' && saved.cost_usd > 0) {
+          const charged = await charge(this.env, run.user_id, saved.cost_usd)
+          if (charged.reload) {
+            await autoReload(this.env, run.user_id).catch(() => undefined)
+          }
+        }
+        if (saved.hold_id) await release(this.env, saved.hold_id)
+      })().then(
         () => true,
         () => false,
       )
@@ -1059,13 +1101,31 @@ export class InternalLinks extends DurableObject<Env> {
       query: (request) =>
         directory(this.env, accounts).searchAnalytics()(run.property, request),
     }
-    const decisionModel: InternalLinksDependencies['decisionModel'] = this.env
-      .TYPESAFE_API_KEY
-      ? {
-          model: typesafeDecisionModel({ apiKey: this.env.TYPESAFE_API_KEY }),
-          keySource: 'environment',
-        }
-      : { unavailable: 'Jev is not set up on this server' }
+    // The person's own key is read now, not kept with the run.
+    const ownKey =
+      run.billing === 'own'
+        ? (
+            await keysOf(this.env, run.user_id).catch(
+              (): Record<string, string> => ({}),
+            )
+          )['x-typesafe-key']
+        : undefined
+    const decisionModel: InternalLinksDependencies['decisionModel'] =
+      run.billing === 'own'
+        ? ownKey
+          ? {
+              model: typesafeDecisionModel({ apiKey: ownKey }),
+              keySource: 'account',
+            }
+          : { unavailable: 'the TypeSafe key saved on the account is gone' }
+        : this.env.TYPESAFE_API_KEY
+          ? {
+              model: typesafeDecisionModel({
+                apiKey: this.env.TYPESAFE_API_KEY,
+              }),
+              keySource: 'environment',
+            }
+          : { unavailable: 'Jev is not set up on this server' }
     const report = await internalLinksReportWith(
       { site: run.property, maxPages: run.max_pages },
       { crawl: async () => crawl, searchConsole, decisionModel },

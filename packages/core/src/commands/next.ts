@@ -227,6 +227,7 @@ export async function runNext(
   const measured = fixed.filter((issue) => issue.measures?.length)
   const checked = lastCheck(list.issues)
   const due = (id: NextStep) => (id === step ? ' (due now)' : '')
+  const links = internalLinks(list.issues, now)
 
   const loop = [
     `- Business context: saved ${context.updated_at.slice(0, 10)}, checked again after ${contextReviewOn(context)}.`,
@@ -235,6 +236,7 @@ export async function runNext(
     `- Unblock pages: ${unblock.length} open${due('unblock')}.`,
     `- Improve the pages that rank: ${improve.length} open${settling ? `, ${settling} on pages changed in the last ${SETTLE_DAYS} days` : ''}${due('improve')}.`,
     `- New pages: ${step === 'new-pages' ? 'due now' : 'after the steps above'}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
+    `- Internal links: ${links.due ? 'due now' : `next check ${links.nextOn}`}${links.waiting.length ? `, ${links.waiting.length} suggested and waiting` : ''}.`,
     `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : 'after the steps above, unless the person asks for links now'}.`,
     `- Autopilot: ${autopilot === 'on' ? 'on, with the rules under "## Autopilot" in the business context' : autopilot === 'off' ? 'off' : 'not set up'}.`,
     `- Results: ${measured.length} fixed ${measured.length === 1 ? 'issue' : 'issues'} measured, ${fixed.length - measured.length} waiting for 28 days of Search Console data${measured.length ? `; ${call('report', { site, section: ISSUES_SECTION })} shows them` : ''}.`,
@@ -264,6 +266,7 @@ export async function runNext(
           )
         : null,
       gaps ? gapsSection(site, gaps, call) : null,
+      step === 'unblock' ? null : linksSection(site, links, call),
       waits ? null : localSection(context.text, call),
       step === 'new-pages' && !waits
         ? `## Earn links\n${linksGuide(site, call, included)}`
@@ -428,7 +431,7 @@ function stepGuide(step: NextStep, site: string, call: Caller): string {
     case 'unblock':
       return `These stop Google from crawling, reading or indexing pages. For each job, find the cause in the site's code or CMS, make the smallest change that fixes it, and open a pull request for the person to review (or push where they have said that is fine). Ask the person before you delete, redirect or noindex a page. Once the change is live, check the page with ${call('page', { url: '<url>' })}. When the live page is already fine and only Google's last reading is out of date, mark the job fixed with a note that says so; the next check shows whether Google agrees.`
     case 'improve':
-      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}. Make every job on one page in the same change. A page changed in the last ${SETTLE_DAYS} days shows the day under "page changed", and its jobs come last. Its search results haven't had time to show what that change did, and this week's numbers for it may still be moving, so it is usually better to do the other jobs first and leave that page's title, description, content and target search until its ${SETTLE_DAYS}-day result is in. This is a recommendation, not a rule: when you have a good reason to change it sooner, such as a change that broke something or the person asking, go ahead and say why in the pull request. When a page changed outside these jobs, record it with ${call('report', { site, mark: 'fixed', suggestion: '<page URL>', fixed_on: '<the day it went live>' })}, so later runs know. Once a week, beside these jobs, add internal links to the pages that sit just off the top of Google: run ${call('internal-links', { site })}, which crawls the site from the person's machine (on the hosted server, run \`seo internal-links --site ${site}\` in the CLI), and keep the links whose target is at position 4 to 15, at most 5 a week. Use a real phrase from the source as the anchor, never a forced exact-match keyword. Before you change anything, show the person a table of source, anchor, target and the target's position, and add only the links they approve. Leave out sources changed in the last ${SETTLE_DAYS} days, for the reason above.`
+      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}. Make every job on one page in the same change. A page changed in the last ${SETTLE_DAYS} days shows the day under "page changed", and its jobs come last. Its search results haven't had time to show what that change did, and this week's numbers for it may still be moving, so it is usually better to do the other jobs first and leave that page's title, description, content and target search until its ${SETTLE_DAYS}-day result is in. This is a recommendation, not a rule: when you have a good reason to change it sooner, such as a change that broke something or the person asking, go ahead and say why in the pull request. When a page changed outside these jobs, record it with ${call('report', { site, mark: 'fixed', suggestion: '<page URL>', fixed_on: '<the day it went live>' })}, so later runs know.`
     case 'new-pages':
       return `Nothing open is blocking or holding back the pages that rank, so look for buying searches the site has no page for. Run ${call('research', { action: 'ranked_keywords', target: '<competitor>' })} for the competitors in the business context, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, each with the search, its volume and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts. For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
     default:
@@ -628,6 +631,68 @@ function gapsSection(
     `## Competitor gaps\nFrom the check of the tracked searches on ${found.checked_at.slice(0, 10)}, without the searches dismissed or superseded for this site.${cut} For a search a competitor ranks for and the site does not, look for a page of the site that shows for it with ${call('data', { site, query: '<search>' })}. With none, it is a new page to propose to the person under "## Pages to build" when new pages are due. With one, it is a page to improve. For a search where a competitor moved ahead, compare the two pages with ${call('research', { action: 'outlines', keywords: '<search>' })} before you change anything. Check the tracked searches again with ${call('research', { action: 'serp', target: site })} no more than once a month.`,
     ...competitorGapsText(shown),
   ].join('\n')
+}
+
+// Internal links, checked every LINK_DAYS beside the improve and new pages
+// steps. Each link the person approves is kept as a started suggestion,
+// "Internal link: <source> -> <target>", so later runs offer the waiting
+// ones first and leave their source pages alone.
+const LINK_PREFIX = 'Internal link: '
+const LINK_DAYS = 28
+const LINKS_SHOWN = 10
+
+type LinkState = {
+  due: boolean
+  nextOn: string
+  waiting: StoredIssue[]
+}
+
+function internalLinks(issues: StoredIssue[], now: Date): LinkState {
+  const marked = issues.filter(
+    (issue) =>
+      issue.kind === SUGGESTION_KIND && issue.subject.startsWith(LINK_PREFIX),
+  )
+  const last = marked
+    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
+    .filter(Boolean)
+    .sort()
+    .at(-1)
+  const nextOn = last
+    ? plusDays(last, LINK_DAYS)
+    : now.toISOString().slice(0, 10)
+  return {
+    due: nextOn <= now.toISOString().slice(0, 10),
+    nextOn,
+    waiting: marked
+      .filter((issue) => issue.mark === 'started')
+      .sort(
+        (a, b) =>
+          (a.marked_at ?? '').localeCompare(b.marked_at ?? '') ||
+          a.id.localeCompare(b.id),
+      ),
+  }
+}
+
+function linksSection(site: string, links: LinkState, call: Caller): string {
+  const record = call('report', {
+    site,
+    mark: 'started',
+    suggestion: `${LINK_PREFIX}<source URL> -> <target URL>`,
+    note: '<anchor>; <pull request URL>',
+  })
+  const waiting = links.waiting.length
+    ? `${links.waiting.length} internal ${links.waiting.length === 1 ? 'link was' : 'links were'} approved and ${links.waiting.length === 1 ? 'waits' : 'wait'} to go live${links.waiting.length > LINKS_SHOWN ? `, oldest ${LINKS_SHOWN} below` : ''}. Offer these before any new ones, and add no other new link to their source pages until they are live. When one is live, run ${call('report', { site, mark: 'fixed', suggestion: `${LINK_PREFIX}<source URL> -> <target URL>`, fixed_on: '<the day it went live>' })}. When a new check finds a better link for the same source, replace the waiting one and mark it superseded with the new link as note.\n${links.waiting
+        .slice(0, LINKS_SHOWN)
+        .map(
+          (issue) =>
+            `- ${issue.subject.slice(LINK_PREFIX.length)}${issue.note ? ` (${issue.note})` : ''}, approved ${issue.marked_at?.slice(0, 10) ?? 'earlier'}`,
+        )
+        .join('\n')}`
+    : null
+  const check = links.due
+    ? `A check is due. Run ${call('internal-links', { site })}, and call it again while it crawls. Keep up to 5 links whose target is at position 4 to 15 in Google, from source pages that have no link waiting above and did not change in the last ${SETTLE_DAYS} days. Each link goes in the sentence and on the anchor the result names, both from the page's body text; write no new text. Before you change anything, show the person a table of source, anchor, target and the target's position, and add only the links they approve. Record each approved link with ${record}, so the next check knows. For each one they turn down, mark the same suggestion dismissed with their reason as note.`
+    : `The next check is due on ${links.nextOn}. Until then, run no new check unless the person asks.`
+  return ['## Internal links', waiting, check].filter(Boolean).join('\n')
 }
 
 // Every step defers to the project's own rules.

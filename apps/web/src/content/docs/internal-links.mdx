@@ -2,15 +2,15 @@
 title: Find internal links to add to your site
 description: Audit the internal links across your site, or find links to one page, with seo internal-links. Each link names a real sentence and anchor text from it.
 heading: Find internal links to add
-lead: Find the internal links your site is missing, placed in sentences you already wrote. It runs on your own machine.
+lead: Find the internal links your site is missing, placed in sentences you already wrote. It runs on our servers through the hosted MCP, or on your own machine.
 command: seo internal-links
 ---
 
-<AgentStep prompt="Find the internal links example.com is missing" local="Finding internal links crawls your site, so it runs on your own machine." />
+<AgentStep prompt="Find the internal links example.com is missing" />
 
-Use it when pages that belong together do not link to each other, or when one page deserves more links from the rest of your site. It crawls your site from your machine, finds pages about the same things, and checks which links are not there yet.
+Use it when pages that belong together do not link to each other, or when one page deserves more links from the rest of your site. It crawls your site, finds pages about the same things, and checks which links are not there yet.
 
-To try it with nothing installed, the [internal linking tool](/tools/internal-linking-tool) runs the same check on our servers for a site in your Search Console, after you sign in with Google.
+Through the hosted MCP it runs on our servers for a site in your Search Console, and needs a plan. The first ask starts the crawl, which takes a minute or two for a few hundred pages; ask again for the result, which is kept for a day. Jev on our key is charged to your plan's usage after the run, at what it costs us plus 30%, usually a few cents. With your own TypeSafe key saved on the [Keys tab of your account](/account#keys), it uses that and charges nothing. The [SEO loop](/docs/next) runs it every four weeks.
 
 ## Audit the whole site
 
@@ -20,7 +20,7 @@ Ask your agent to check every page:
 Find the internal links example.com is missing
 ```
 
-It crawls up to 500 pages, from your sitemap when there is one and by following links when there is not. It honours robots.txt, including a crawl delay. For a bigger site, ask for more pages, up to 5,000. The result always says how many pages it crawled and whether it hit the limit.
+It crawls up to 500 pages by default, from your sitemap when there is one and by following links when there is not. It honours robots.txt, including a crawl delay. For a bigger site, ask for more pages, up to 5,000. The result always says how many pages it crawled and whether it hit the limit.
 
 You get the links to add (at most eight to each page, and at most three new links in each page), the pages nothing links to, the pages with fewer than three links from other pages' content, links that still go through a redirect, and links with text such as "click here".
 
@@ -38,7 +38,7 @@ Without a key, the links come from text matching: pages that use the same words,
 
 With a TypeSafe API key, Jev sorts every page into a type (guide, article, tool, product page and so on), then judges each link: how likely it is to help a reader, which of the real sentences it belongs in, which real phrase to use as the link text, and what the link does for the reader. Fixed rules still apply on top: a weak yes is dropped, and a sentence that barely names the page cannot hold the link. Jev only chooses among your own pages, sentences and phrases. It never writes text.
 
-Add the key on the [Keys tab of your account](/account#keys) and sign the CLI in to your account, or keep the key on your machine instead. The result says whether Jev was used, how many requests it made and what they cost. A 500-page site costs about 10 to 20 cents.
+In the CLI, add the key on the [Keys tab of your account](/account#keys) and sign the CLI in to your account, or keep the key on your machine instead. The result says whether Jev was used, how many requests it made and what they cost.
 
 ## What comes back
 

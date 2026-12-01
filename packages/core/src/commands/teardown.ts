@@ -26,6 +26,7 @@ import {
   pct,
   sharedReader,
 } from './shared.js'
+import { SHARE_TEMPLATE } from './teardown-share.js'
 import type {
   Caller,
   CommandDeps,
@@ -592,5 +593,8 @@ function handBack(domain: string): string {
     '- traffic-history.csv: month, etv and keywords. content-types.csv: type, pages, etv and example. keywords.csv: every ranked_keywords row read, with keyword, position, url, search_volume and etv. ai-overview-citations.csv: keyword, url, text and search_volume. anchors.csv: anchor, referring_domains and likely_spam. ai-answer-sources.csv: engine, question, result, cited_url and one source_url a row. linking-pages.csv: url, site, title, context, domain_rank and dofollow.',
     '- slide-1.png to slide-4.png, when you can render HTML to an image, such as with a headless browser: four 1440 by 1800 slides in seoskill.dev\'s look (Inter, near-white background, soft grey rounded panels, blue #1f5cff accent, a yellow highlighter mark on the one phrase that matters). 1: one large headline sentence that states the main finding with its number, such as "89% of Hevy\'s Google traffic comes from people who never searched its name", then three supporting numbers and one closing line. Never a bare number on its own. 2: the 24-month traffic line with the peak and latest month. 3: visits by content type as bars, the type that does most in blue. 4: three plays to copy, each with its number. Footer on each: "n of 4", the domain, and "Reverse-engineered with SEO Skill · seoskill.dev". No dates. Every number from this run.',
     '- post.txt: one X post of at most 280 characters, counting the link as 23, in three short paragraphs. The first is "I reverse-engineered <name>\'s SEO and AI answer playbook with @seoskilldev for $<cost>." That line promises a secret, so the second pays it off in one longer, flowing sentence that sounds like a person telling a friend, not clipped fragments: the most surprising thing in this site\'s own data, with its number, such as "It ranks 5th on Google for “add subtitles to video”, but ask ChatGPT the same thing and it sends you straight to Veed instead." Claim nothing the report does not show. The third is "Try with your top competitor: https://seoskill.dev/tools/reverse-engineer-seo". Check it with seo_lint and fix what it flags.',
+    "- share.html: the page the person opens to post the slides. Fill in the template below and change nothing else: {{NAME}} is the site's name, {{POST}} is post.txt with &, < and > escaped, and {{SLIDE_1}} to {{SLIDE_4}} are each slide as a data:image/png;base64 URL read from its PNG, so the copy buttons work when the page is opened from a file. Without slides, leave those four as they are and the page shows only the post.",
+    'When the files are saved, end your reply with the main finding in one sentence, then "Open share.html in this folder to post your slides on X." Never post for them.',
+    `\`\`\`html\n${SHARE_TEMPLATE}\n\`\`\``,
   ].join('\n')
 }

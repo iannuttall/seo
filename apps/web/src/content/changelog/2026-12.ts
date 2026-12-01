@@ -7,7 +7,7 @@ export const entries: ChangelogEntry[] = [
     title: "Reverse-engineer any site's SEO and AI answer playbook",
     text: 'Give your agent any website, such as a competitor, and it finds when its Google traffic grew, which kinds of pages bring it, where its links and AI citations come from, and the plays you can copy.',
     points: [
-      'Your agent saves the report with the data behind every number, plus four slides and a short post you can share.',
+      'Your agent saves the report with the data behind every number, plus four slides, a short post and a page that lets you copy them into a post on X.',
     ],
     link: {
       href: '/tools/reverse-engineer-seo',

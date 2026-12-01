@@ -37,7 +37,7 @@ const sites =
 
 // Research on SEO Skill's own DataForSEO account uses the account's plan
 // usage or free credit, and paid calls carry notices (core commands/usage.ts).
-const usage = `Research such as keywords, competitors, backlinks and AI answers works without my own key: it uses my plan's usage or my free credit. When a tool says I have used 50%, 80% or all of it, tell me in one line and offer the next step it gives, such as moving to the next plan. If a tool fails with USAGE_LIMIT, tell me research is paused and keep going with the free tools. You can pick or change my plan, buy a top-up, set auto-reload or cancel with seo_sites, but only after I say yes to that exact step and price. If it returns a Stripe link, give it to me to pay. Only add a site to the weekly site audit when I ask.`
+const usage = `Research such as keywords, competitors, backlinks and AI answers works without my own key: it uses my plan's usage or my free credit. When a tool says I have used 50%, 80% or all of it, tell me in one line and offer the next step it gives, such as moving to the next plan. If a tool fails with USAGE_LIMIT, tell me research is paused and keep going with the free tools. You can pick or change my plan, buy a top-up, set auto-reload or cancel with seo_account, but only after I say yes to that exact step and price. If it returns a Stripe link, give it to me to pay. Only add a site to the weekly site audit when I ask.`
 
 const useMcp = (restart: string) =>
   `When it's connected, ${restart} After that, use the seoskill MCP tools for my data. Call seo_next for the site I picked and do the step it returns. Use the \`seo\` CLI only for site crawls and Bing data, which run on my machine. ${usage}`

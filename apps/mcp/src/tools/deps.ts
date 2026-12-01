@@ -129,7 +129,7 @@ export function deps({
             if (!paid?.active || paid.plan === null) {
               throw new CommandError(
                 'INVALID_INPUT',
-                'Auto-reload needs a plan. Ask the person whether to pick one, then call seo_sites with plan.',
+                'Auto-reload needs a plan. Ask the person whether to pick one, then call seo_account with plan.',
               )
             }
             await setAutoReload(env, userId, amount, cap)

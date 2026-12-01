@@ -78,11 +78,11 @@ export function usageNextSteps(usage: Usage): string {
       ? `, or wait for the reset on ${date(usage.resetsAt)}`
       : ''
   if (usage.plan === null) {
-    return `Next: ask the person whether to pick the $${PLAN_PRICES[0]} plan, with unlimited sites, the weekly site audit and research usage each month. If they say yes, call seo_sites with plan ${PLAN_PRICES[0]} and give them the Stripe link it returns. Or they can add their own DataForSEO key at ${usage.accountUrl}.`
+    return `Next: ask the person whether to pick the $${PLAN_PRICES[0]} plan, with unlimited sites, the weekly site audit and research usage each month. If they say yes, call seo_account with plan ${PLAN_PRICES[0]} and give them the Stripe link it returns. Or they can add their own DataForSEO key at ${usage.accountUrl}.`
   }
   const next = PLAN_PRICES.find((price) => price > (usage.plan ?? 0))
   return next
-    ? `Next: ask the person whether to move to the $${next} plan, with ${next / usage.plan}× the usage. If they say yes, call seo_sites with plan ${next}: it's charged to their saved card at once and the usage starts full. Or they can top up or add their own DataForSEO key at ${usage.accountUrl}${reset}.`
+    ? `Next: ask the person whether to move to the $${next} plan, with ${next / usage.plan}× the usage. If they say yes, call seo_account with plan ${next}: it's charged to their saved card at once and the usage starts full. Or they can top up or add their own DataForSEO key at ${usage.accountUrl}${reset}.`
     : `Next: the person can top up or add their own DataForSEO key at ${usage.accountUrl}${reset}.`
 }
 

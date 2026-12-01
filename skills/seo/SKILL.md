@@ -32,7 +32,7 @@ link for them to approve, then run it again.
 | `seo lint <files>` or `--url <url>` | `seo_lint` | Lines in a draft, title, description or live page that read as AI-written, each with a fix; `--only ai` for AI patterns alone; no sign-in |
 | `seo feedback` | `seo_feedback` | Send a bug or idea about these tools, with your proposed fix, to the maintainer; show the person the text and send only if they agree |
 | `seo sites` | `seo_sites` | The properties the person can read, and their plan's usage left |
-| Hosted MCP | `seo_account` | What the account has connected; `connect` returns a link where the person signs in or types a key. Never ask for a key, password or token in the chat |
+| Hosted MCP | `seo_account` | Everything the account page does: connections, audited sites, alerts, plan and billing. `connect` returns a link where the person signs in or types a key. Never ask for a key, password or token in the chat |
 | `seo site new <folder>`, then `seo site guide <step>` | CLI only | Build a new data-driven site on Astro and Cloudflare, one step at a time. Its build runs `seo site check` |
 
 Each result ends with the command to run next. Start small and ask for more:

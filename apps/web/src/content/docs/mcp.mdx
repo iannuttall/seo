@@ -53,9 +53,9 @@ That first Google account is your account. Ask your agent to add more, or sign i
 
 ## Manage your account
 
-Your agent can connect everything your account page connects. Ask it to add another Google account (such as a client's or a work account), connect Bing Webmaster Tools or Index My Site, or save a DataForSEO, Ahrefs, TypeSafe, Clicky or Simple Analytics key. It gives you a link to seoskill.dev, where you sign in or type the key yourself, so no key or password ever goes into the chat. Each link works once, for 15 minutes, and only for your own account. Your agent can also list what is connected and remove a connection when you ask.
+Your agent can do everything your account page does. Ask it to add another Google account (such as a client's or a work account), connect Bing Webmaster Tools or Index My Site, or save a DataForSEO, Ahrefs, TypeSafe, Clicky or Simple Analytics key. It gives you a link to seoskill.dev, where you sign in or type the key yourself, so no key or password ever goes into the chat. Each link works once, for 15 minutes, and only for your own account. It can also list what is connected and remove a connection, add or remove sites in the [weekly site audit](/docs/weekly-site-audit), set the competitors it checks, change your [alerts](/docs/alerts), and pick or change your [plan](/docs/usage). For billing and deleting your account it gives you a link, and you finish there.
 
-Your [account page](https://seoskill.dev/account) does all of this too, and it is where you delete everything or sign out. The [API keys guide](/docs/keys) explains what each key adds.
+Your [account page](https://seoskill.dev/account) does all of this too. Only it shows a webhook's signing secret and the token for a cloud agent. The [API keys guide](/docs/keys) explains what each key adds.
 
 Each request uses the linked Google account that can read the site. If none can, the error names your linked accounts and your agent offers a link to add one.
 
@@ -63,8 +63,8 @@ Each request uses the linked Google account that can read the site. If none can,
 
 | Tool | What it returns |
 | --- | --- |
-| `seo_sites` | The Search Console and Google Analytics properties your linked Google accounts can read, which keys are set and how much of your [plan's usage](/docs/usage) is left. When you say yes, it can also add a site to the [weekly site audit](/docs/weekly-site-audit), pick or change your plan, buy a top-up, set auto-reload or cancel. |
-| `seo_account` | Lists the Google accounts, Bing Webmaster Tools, Index My Site, research and analytics keys and linked machines on your account. It gives you a link to connect or reconnect any of them, and removes one when you ask. |
+| `seo_sites` | The Search Console and Google Analytics properties your linked Google accounts can read, which keys are set and how much of your [plan's usage](/docs/usage) is left. |
+| `seo_account` | Everything your account page does. It lists your connections, audited sites and alerts, gives you a link to connect Google, Bing, Index My Site or a key, and when you say yes, adds or removes sites in the [weekly site audit](/docs/weekly-site-audit), changes alerts, picks or changes your plan, buys a top-up, sets auto-reload or cancels. |
 | `seo_next` | [The next step](/docs/next) in the SEO loop for a site, with its first jobs. |
 | `seo_report` | The [main report](/docs/report). With a site, an overview first, then one section. With no site, last week across the sites in your [weekly site audit](/docs/weekly-site-audit). |
 | `seo_page` | [One URL](/docs/page): live page facts, Google index status and its queries. |
@@ -87,6 +87,6 @@ The only other thing kept is an anonymous count of what ran: the event, report, 
 
 ## Remove access
 
-Sign in on your [account page](https://seoskill.dev/account) and choose **Delete everything**. It deletes your linked accounts, keys, issues lists and business context, and revokes the Google sign-ins, so your agents will ask you to sign in again. Then remove the server from your agent.
+Sign in on your [account page](https://seoskill.dev/account) and choose **Delete everything**, or ask your agent for a link to the same page. It deletes your linked accounts, keys, issues lists and business context, and revokes the Google sign-ins, so your agents will ask you to sign in again. Then remove the server from your agent.
 
 You can also revoke SEO Skill in your [Google account connections](https://myaccount.google.com/connections). That stops the stored Google tokens working.

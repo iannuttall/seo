@@ -198,6 +198,8 @@ export type AddView = {
   next?: string
   fields: { name: string; label: string; type: 'text' | 'password' }[]
   button: string
+  // A red button, for deleting the account.
+  danger?: boolean
   other?: { label: string; mode: string }
 }
 

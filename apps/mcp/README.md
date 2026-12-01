@@ -129,7 +129,7 @@ a linked CLI), as a notice on the paid call that first passes 50, 80 and
 100%, and as a `USAGE_LIMIT` error with next steps when nothing is left. A
 new account gets a one-off $1 free credit once a Search Console site is
 connected, once per group of sites, with the checks in `src/credit.ts`.
-Agents do everything the Plan tab does through `seo_sites`: `plan` picks
+Agents do everything the Plan tab does through `seo_account`: `plan` picks
 or changes a plan (`choosePlan` in `src/billing.ts`: the first plan is a
 Checkout link for the person, later changes charge the saved card at
 once), `top_up` charges the saved card off-session (a Checkout link when
@@ -151,7 +151,7 @@ the limit raises the subscription by one site, charged at once for the
 rest of the month (a card that fails refuses it), and removing one lowers
 it from the next bill, never below one site. Manage billing opens Stripe's
 customer portal for the card, invoices and cancelling. Agents get the same
-path from `seo_sites` with `add`: it starts the site, grows a paid plan by
+path from `seo_account` with `add`: it starts the site, grows a paid plan by
 one site, or returns the Checkout link for the person to open. Stripe posts
 `customer.subscription.created`, `.updated` and `.deleted` to
 `POST /account/billing/webhook`, which checks the `Stripe-Signature` and
@@ -417,8 +417,8 @@ repository.
 
 | Tool | What it returns |
 | --- | --- |
-| `seo_sites` | Search Console and Google Analytics properties from every linked Google account, which keys are set, the saved Clicky sites and the plan's usage left. With `add`, starts the weekly site audit of a site, or says it needs a plan and points to the account page (the old per-site plan returns a Stripe Checkout link instead) |
-| `seo_account` | What the account has connected: Google accounts, Bing, Index My Site, which keys are saved (never their values), Clicky and Simple Analytics, and machines linked with `seo login`. With `connect`, a link for the person (`src/connect.ts`, `/account/connect/<id>`): it works once, for 15 minutes, only in a browser signed in to the same account, and opens a sign-in or a form where the person types the key. With `remove`, disconnects one. Not read-only. |
+| `seo_sites` | Search Console and Google Analytics properties from every linked Google account, which keys are set, the saved Clicky sites and the plan's usage left. Read-only: adding sites and plans are on `seo_account`. |
+| `seo_account` | What the account has connected: Google accounts, Bing, Index My Site, which keys are saved (never their values), Clicky and Simple Analytics, and machines linked with `seo login`. With `connect`, a link for the person (`src/connect.ts`, `/account/connect/<id>`): it works once, for 15 minutes, only in a browser signed in to the same account, and opens a sign-in or a form where the person types the key. With `remove`, disconnects one. It also does the rest of the account page: `add` and `remove_site` for the weekly site audit (`add` says when a plan is needed; the old per-site plan returns a Stripe Checkout link), `competitors` for an audited site, `alerts` (email and webhook switches and the webhook URL, never the signing secret), `connect` `search_console_folders` (Google's write consent for an audited site's suggested folders), `billing` (a Stripe customer portal link), `delete_account` (a link to a confirm page), and the plan options. Not read-only. |
 | `seo_next` | Where the site is in the SEO loop and the one step that is due, with its first jobs; with `context`, saves the site's business context |
 | `seo_report` | The main report. Without a section: the overview plus each section's count and top rows. Sections: overview, quick-wins, low-ctr, striking-distance, second-page, content-decay, cannibalization, traffic-drop, ai-queries, image-search, bing (CLI and local server only), issues and google-updates, plus weekly-audit for audited sites. Section teardown returns the brief and data for the agent to write a full teardown of a site, for any domain. With `mark` and `issues` (or one `suggestion` of the agent's own), records what the person decided: started, fixed, or dismissed or superseded with the reason, which are never suggested again for the site. Page sections check their top 20 URLs live and merge same-site redirects. |
 | `seo_page` | One URL: live page facts, Google index status, its queries against the previous period, and Core Web Vitals from Chrome UX Report (phones, the URL or else its origin) once `CRUX_API_KEY` is set. The page's main content as Markdown is CLI and local server only; with detail `full` this server says how to get it. |

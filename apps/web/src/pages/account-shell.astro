@@ -104,7 +104,10 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           <input type="hidden" name="form" data-add-token disabled />
           <input type="hidden" name="next" data-add-next disabled />
           <div class="flex flex-col gap-4" data-add-fields></div>
-          <div><button type="submit" class={primary} data-add-button></button></div>
+          <div>
+            <button type="submit" class={primary} data-add-button></button>
+            <button type="submit" class={danger} data-add-danger hidden></button>
+          </div>
         </form>
         <a class="mt-4 inline-block text-sm text-foreground-muted underline" data-add-other hidden></a>
         <p class="mt-4 text-xs text-foreground-muted">
@@ -985,6 +988,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       next?: string
       fields: { name: string; label: string; type: 'text' | 'password' }[]
       button: string
+      danger?: boolean
       other?: { label: string; mode: string }
     }
     account?: {
@@ -2131,7 +2135,15 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         if (copy) fields?.append(copy)
       }
       const button = section?.querySelector('[data-add-button]')
-      if (button) button.textContent = add.button
+      const red = section?.querySelector('[data-add-danger]')
+      if (add.danger) {
+        button?.remove()
+        if (red) red.textContent = add.button
+        show(red ?? null)
+      } else {
+        red?.remove()
+        if (button) button.textContent = add.button
+      }
       const other = section?.querySelector<HTMLAnchorElement>('[data-add-other]')
       if (other && add.other) {
         other.textContent = add.other.label

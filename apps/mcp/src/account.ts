@@ -1,5 +1,4 @@
 import {
-  bareDomain,
   bingCall,
   CLICKY_KEY_PREFIX,
   clickyLogin,
@@ -24,13 +23,14 @@ import {
 import { forgetChoices, propertyChoices } from './audit/choices.ts'
 import {
   addProperties,
+  foldersSignInUrl,
   recordAdded,
-  writeSignInUrl,
 } from './audit/properties.ts'
 import {
   auditSites,
+  competitorList,
   removeAllAuditSites,
-  removeAuditSite,
+  removeSite,
   setCompetitors,
   siteId,
   siteLimit,
@@ -43,7 +43,6 @@ import {
   PRICE_PER_SITE_USD,
   plansOn,
   portalUrl,
-  setPaidSites,
   startAuditSite,
 } from './billing.ts'
 import { loginUrl, newToken } from './cli.ts'
@@ -53,7 +52,6 @@ import {
   saveClickySite,
 } from './clicky.ts'
 import { noteSignIn, turnstilePassed, turnstileSiteKey } from './credit.ts'
-import { directory } from './google.ts'
 import {
   indexMySiteCallback,
   indexMySiteConnectedAt,
@@ -101,9 +99,6 @@ export const SITE_HOST =
   /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
 const STATE_TTL = 10 * 60_000
 const COOKIE = 'seo_session'
-// A bound on one form post, not a plan limit: the data budget decides how
-// many competitors each weekly check covers.
-const MAX_COMPETITORS = 100
 
 export const KEY_FIELDS: { header: string; label: string; secret: boolean }[] =
   [
@@ -682,29 +677,8 @@ export async function account(
     // Create the suggested folders as Search Console properties: ask for the
     // write scope now, for the Google account that reads the site.
     case '/account/audit/properties': {
-      if (!(await betaFlags(env, userId)).has('weekly-audit')) break
-      const property = field('property')
-      const site = (await auditSites(env, userId)).find(
-        (item) => item.property === property,
-      )
-      const owner = site?.coverage?.suggestions.some((item) => !item.added)
-        ? await directory(env, await accountsOf(env, userId))
-            .owner(property)
-            .catch(() => null)
-        : null
-      if (!owner) return redirect(`${home}#sites`)
-      return redirect(
-        writeSignInUrl(
-          env,
-          await seal(env.SEAL_KEY, {
-            k: 'gsc-write',
-            userId,
-            property,
-            exp: Date.now() + STATE_TTL,
-          }),
-          owner.email,
-        ),
-      )
+      const url = await foldersSignInUrl(env, userId, field('property'))
+      return redirect(url ?? `${home}#sites`)
     }
     case '/account/alerts': {
       const settings = await alertSettings(env, userId)
@@ -755,66 +729,21 @@ export async function account(
       )
     case '/account/audit/competitors': {
       const property = field('property')
-      const own = bareDomain(property)
-      const domains = [
-        ...new Set(
-          field('competitors')
-            .split(/[\s,]+/)
-            .map(bareDomain)
-            .filter(
-              (name) =>
-                /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(name) && name !== own,
-            ),
-        ),
-      ].slice(0, MAX_COMPETITORS)
-      await setCompetitors(env, userId, property, domains)
+      await setCompetitors(
+        env,
+        userId,
+        property,
+        competitorList(property, field('competitors').split(/[\s,]+/)),
+      )
       return redirect(`${home}/sites/${await siteId(userId, property)}`)
     }
     case '/account/audit/remove': {
-      await removeAuditSite(env, userId, field('property'))
-      // The plan follows the sites: one fewer from the next bill, never
-      // below one site (cancel is in Manage billing).
-      const paid = billingOn(env) ? await billingOf(env, userId) : null
-      if (paid?.active && paid.plan === null) {
-        const [limit, left] = await Promise.all([
-          siteLimit(env, userId),
-          auditSites(env, userId),
-        ])
-        const needed = left.length - (limit - paid.sites)
-        if (needed < paid.sites) {
-          await setPaidSites(env, userId, needed).catch((error) =>
-            console.error('billing: lowering the plan failed', error),
-          )
-        }
-      }
+      await removeSite(env, userId, field('property'))
       return redirect(`${home}#sites`)
     }
     case '/account/delete': {
-      // Stop charging first: a failure here keeps the account, so the
-      // person can try again rather than pay for an account that is gone.
-      if (billingOn(env) || plansOn(env)) await cancelBilling(env, userId)
-      await removeAllAuditSites(env, userId)
-      await forgetInternalLinks(env, userId)
-      const accounts = await accountsOf(env, userId)
-      await Promise.all(
-        accounts
-          .filter((item) => item.provider === 'google')
-          .map((item) => revokeGoogle(item.refresh)),
-      )
-      await removeIndexMySite(env, userId).catch(() => undefined)
-      await deleteUser(env, userId)
-      return view(
-        env,
-        {
-          view: 'notice',
-          notice: {
-            title: 'Deleted',
-            text: 'SEO Skill no longer has your Google, Bing or Index My Site sign-ins, keys or linked machines. Your agents will ask you to sign in again if you use SEO Skill later.',
-          },
-        },
-        200,
-        cookie(env, '', 0),
-      )
+      await deleteAccount(env, userId)
+      return deletedPage(env)
     }
     case '/account/billing/manage': {
       const plans = plansOn(env)
@@ -843,6 +772,39 @@ export async function account(
       return redirect(home, cookie(env, '', 0))
   }
   return redirect(home)
+}
+
+// Deletes the account and everything kept for it. Charging stops first: a
+// failure there keeps the account, so the person can try again rather
+// than pay for an account that is gone.
+export async function deleteAccount(env: Env, userId: string): Promise<void> {
+  if (billingOn(env) || plansOn(env)) await cancelBilling(env, userId)
+  await removeAllAuditSites(env, userId)
+  await forgetInternalLinks(env, userId)
+  const accounts = await accountsOf(env, userId)
+  await Promise.all(
+    accounts
+      .filter((item) => item.provider === 'google')
+      .map((item) => revokeGoogle(item.refresh)),
+  )
+  await removeIndexMySite(env, userId).catch(() => undefined)
+  await deleteUser(env, userId)
+}
+
+// The page after deleting, which also ends the session.
+export function deletedPage(env: Env): Promise<Response> {
+  return view(
+    env,
+    {
+      view: 'notice',
+      notice: {
+        title: 'Deleted',
+        text: 'SEO Skill no longer has your Google, Bing or Index My Site sign-ins, keys or linked machines. Your agents will ask you to sign in again if you use SEO Skill later.',
+      },
+    },
+    200,
+    cookie(env, '', 0),
+  )
 }
 
 // Removes a linked Google or Bing account. Returns why not, null when it

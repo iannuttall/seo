@@ -4,7 +4,6 @@ import {
   aiAnswerCostLine,
 } from './ai-answers.js'
 import { bareDomain } from './domain-rating.js'
-import { originOf } from './shared.js'
 import { type Caller, CommandError } from './types.js'
 
 // The business context of a site: what the business sells, to whom, which

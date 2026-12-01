@@ -8,9 +8,8 @@ import { fileURLToPath } from 'node:url'
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = resolve(appRoot, '../..')
 const dist = resolve(appRoot, 'dist')
-const { reportCommands, reportIds } = await import(
-  resolve(appRoot, 'src/content/telemetry/report-ids.mjs')
-)
+const { reportCommands, reportIds, telemetryCommands, telemetryIds } =
+  await import(resolve(appRoot, 'src/content/telemetry/report-ids.mjs'))
 const { tools } = await import(
   resolve(appRoot, 'src/content/tools/manifest.mjs')
 )
@@ -399,6 +398,38 @@ test('telemetry accepts every report id the live registry can send', async () =>
   assert.equal(accepted.size, reportIds.length)
   for (const id of reportIds) {
     assert.ok(reportCommands[id], `${id} has no command`)
+  }
+})
+
+// Runs of tools, report sections or research actions with no accepted id
+// were silently never counted, from the CLI, the local MCP or the hosted MCP.
+test('every audit command, section and action is counted', async () => {
+  const commands = await import(
+    resolve(repoRoot, 'packages/core/dist/commands/index.js')
+  )
+  const { isTelemetryReport } = await import(
+    resolve(repoRoot, 'packages/core/dist/index.js')
+  )
+  // Listing sites, raw rows, URL submissions and feedback are not audits;
+  // report and research count by section and action below.
+  const skipped = ['data', 'submit', 'feedback', 'report', 'research']
+  const runs = [
+    ...Object.keys(commands.COMMANDS)
+      .filter((command) => !skipped.includes(command))
+      .map((command) => [command, {}]),
+    ...[...commands.REPORT_SECTIONS, commands.AUDIT_SECTION].map((section) => [
+      'report',
+      { section },
+    ]),
+    ...commands.RESEARCH_ACTIONS.map((action) => ['research', { action }]),
+  ]
+  for (const [command, args] of runs) {
+    const id = commands.telemetryReportFor(command, args)
+    const run = `${command} ${JSON.stringify(args)}`
+    assert.ok(id, `${run} is never counted`)
+    assert.ok(telemetryIds.includes(id), `The stats server rejects ${run}`)
+    assert.ok(isTelemetryReport(id), `The client drops ${run}`)
+    assert.notEqual(telemetryCommands[id], 'removed', `${run} is hidden`)
   }
 })
 

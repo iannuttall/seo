@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 30 November 2026
+Last updated: 1 December 2026
 
 This policy covers SEO Skill: the `seo` command-line tool and library, the
 local and hosted MCP servers, your account at seoskill.dev, its paid plans
@@ -274,7 +274,7 @@ only:
 - for a failure, a fixed reason code, never the error text.
 
 It never holds a site, URL, query, key, account, file path, IP address or
-any report data. We store only the month it arrived. Every field is listed
+any report data. We store only the day it arrived, not the time. Every field is listed
 on the [telemetry page](https://seoskill.dev/telemetry), and totals are on
 the [stats page](https://seoskill.dev/stats). Failure and retention counts
 stay private and reach the maintainer in a weekly message.

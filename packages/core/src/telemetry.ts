@@ -94,6 +94,28 @@ export const TELEMETRY_REPORTS = [
   'refresh-priorities',
   'technical-watch',
   'update-postmortem',
+  // Current commands, report sections and research actions.
+  'next-step',
+  'copy-lint',
+  'ai-queries',
+  'image-search',
+  'bing-comparison',
+  'site-issues',
+  'google-updates',
+  'seo-progress',
+  'teardown',
+  'weekly-audit',
+  'link-gap',
+  'ai-answers',
+  'top-pages',
+  'pages-by-backlinks',
+  'keyword-ideas',
+  'serp-overlap',
+  'index-check',
+  'brand-mentions',
+  'serp-outlines',
+  'maps-grid',
+  'business-profile',
 ] as const
 
 export type TelemetryEvent = (typeof TELEMETRY_EVENTS)[number]

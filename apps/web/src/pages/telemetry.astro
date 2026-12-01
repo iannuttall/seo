@@ -3,7 +3,7 @@ import Card from '@/components/Card.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import PageHeader from '@/components/PageHeader.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
-import { reportIds } from '@/content/telemetry/report-ids.mjs'
+import { telemetryIds } from '@/content/telemetry/report-ids.mjs'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import {
   TELEMETRY_ERROR_CATEGORIES,
@@ -165,7 +165,7 @@ const localState = `{
       <Card>
         <FaqAccordion
           items={[
-            { question: 'Allowed report values', values: reportIds },
+            { question: 'Allowed report values', values: telemetryIds },
             { question: 'Allowed failure categories', values: failureCategories },
             { question: 'Allowed failure reasons', values: failureReasons },
             { question: 'Allowed failure contexts', values: failureContexts },
@@ -264,8 +264,9 @@ const localState = `{
           The Cloudflare Worker accepts only the fields and fixed values documented
           above. Unknown fields or values are rejected. It writes those values to
           a dedicated D1 table through a Worker binding. The server adds only the
-          UTC receipt month, such as <code>2026-07</code>, for monthly totals. It
-          does not store the exact request time. There is no account or identity
+          UTC receipt day and month, such as <code>2026-07-14</code> and{' '}
+          <code>2026-07</code>, for daily and monthly totals. It does not store
+          the exact request time. There is no account or identity
           column, and no telemetry KV, R2, or Analytics Engine dataset. Worker
           invocation logs are disabled, and the code never reads{' '}
           <code>request.cf</code>, IP headers, or location fields. Cloudflare

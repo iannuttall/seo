@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { reportIds } from '../src/content/telemetry/report-ids.mjs'
+import { telemetryIds } from '../src/content/telemetry/report-ids.mjs'
 import { site } from '../src/lib/site.ts'
 import {
   clickyTraffic,
@@ -282,7 +282,7 @@ export type Stats = {
   reports: Array<{ report: string; count: number }>
 }
 
-const REPORT_IDS = new Set<string>(reportIds)
+const REPORT_IDS = new Set<string>(telemetryIds)
 const BASE_FIELDS = [
   'event',
   'version',
@@ -566,7 +566,7 @@ export function aggregateStats(
       installs: distribution(input.agents, 'first_run'),
       audits: distribution(input.agents, 'audit_start'),
     },
-    reports: reportIds
+    reports: telemetryIds
       .map((report) => ({
         report,
         count: rowCount(

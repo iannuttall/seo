@@ -2,9 +2,9 @@
 import Card from '@/components/Card.astro'
 import PageHeader from '@/components/PageHeader.astro'
 import {
-  reportCommands,
+  telemetryCommands,
   reportDestination,
-  reportIds,
+  telemetryIds,
 } from '@/content/telemetry/report-ids.mjs'
 
 // Each report id a client can send, with the command it now belongs to and
@@ -15,8 +15,8 @@ const commandLabels: Record<string, string> = {
 }
 const reportMapJson = JSON.stringify(
   Object.fromEntries(
-    reportIds.map((id) => {
-      const command = reportCommands[id] ?? 'removed'
+    telemetryIds.map((id) => {
+      const command = telemetryCommands[id] ?? 'removed'
       return [
         id,
         {
@@ -358,6 +358,8 @@ const tabClass =
             These are event totals, not people. One person can use several machines,
             clearing local state creates a new install, and disabled or CI runs do not
             appear. Runs through the hosted MCP count as audits with no install behind them.
+            Listing sites, reading raw data rows, submitting URLs and sending feedback
+            are not counted as runs.
           </p>
           <p>
             npm downloads count every install, update and CI run, so they run well

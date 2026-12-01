@@ -25,6 +25,7 @@ import {
   type JudgeTarget,
   judgeRequest,
   type LinkDecision,
+  MAX_PER_SOURCE,
   MAX_PER_TARGET,
   PAGES_PER_CLASSIFY,
   type PageType,
@@ -659,6 +660,7 @@ async function analyse(
         ),
     )
   const perTarget = new Map<number, number>()
+  const perSource = new Map<number, number>()
   // Without a model, one sentence carries one new link at most: the best.
   const usedSentences = new Set<string>()
   const kept = suggested.filter((item) => {
@@ -668,8 +670,11 @@ async function analyse(
       usedSentences.add(key)
     }
     const seen = (perTarget.get(item.candidate.target) ?? 0) + 1
+    const from = (perSource.get(item.candidate.source) ?? 0) + 1
+    if (seen > MAX_PER_TARGET || from > MAX_PER_SOURCE) return false
     perTarget.set(item.candidate.target, seen)
-    return seen <= MAX_PER_TARGET
+    perSource.set(item.candidate.source, from)
+    return true
   })
   const items: InternalLinkSuggestion[] = kept.map(
     ({ candidate, decision }) => ({
@@ -875,7 +880,7 @@ function caveats(report: InternalLinksReport): string[] {
     report.searchConsole.status === 'used'
       ? `Search Console: ${report.searchConsole.rows.toLocaleString('en-US')} query rows from ${report.searchConsole.range?.startDate} to ${report.searchConsole.range?.endDate}, brand queries left out; ${report.searchConsole.pairsWithSharedQueries} page pairs share a query.${report.searchConsole.possiblyTruncated ? ` The cap of ${report.searchConsole.rows.toLocaleString('en-US')} rows was reached.` : ''}`
       : `Search Console was not used${report.searchConsole.note ? `: ${report.searchConsole.note}` : ''}. Candidates come from page text only.`,
-    `Rules in code: a link needs a model probability of ${THRESHOLDS.possible} (${THRESHOLDS.strong} is strong), a sentence with at least ${FLOORS.minSentenceMatch * 100}% of the words that name the target or pages at least ${FLOORS.minSimilarityAlone} similar, and an anchor from the chosen sentence. At most ${MAX_PER_TARGET} links per target.`,
+    `Rules in code: a link needs a model probability of ${THRESHOLDS.possible} (${THRESHOLDS.strong} is strong), a sentence with at least ${FLOORS.minSentenceMatch * 100}% of the words that name the target or pages at least ${FLOORS.minSimilarityAlone} similar, and an anchor from the chosen sentence. At most ${MAX_PER_TARGET} links per target and ${MAX_PER_SOURCE} new links per source page.`,
     'Similarity, sentence match and anchors are text heuristics, and a model probability is a judgement of reader value. None of them predicts rankings or traffic.',
   ]
 }

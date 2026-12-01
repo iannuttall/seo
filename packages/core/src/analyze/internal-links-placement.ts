@@ -228,8 +228,15 @@ const SKIP = new Set([
   'template',
   'iframe',
   'select',
+  'button',
 ])
 const CHROME = new Set(['nav', 'header', 'footer', 'aside'])
+// Blocks that are never body copy wherever they sit: a page or article
+// header, a caption, someone else's quoted words.
+const NOT_BODY = new Set(['header', 'figcaption', 'blockquote'])
+// Hero, banner and call-to-action blocks, by their class or id. A heuristic.
+const HERO =
+  /\b(?:class|id)\s*=\s*["'][^"']*\b(?:hero|banner|jumbotron|masthead|cta|call-to-action)\b/i
 const MAIN = new Set(['main', 'article'])
 const BLOCK = new Set(
   'p div li h1 h2 h3 h4 h5 h6 blockquote td th dd dt pre section article main aside header footer nav figcaption summary details tr ul ol table body form'.split(
@@ -296,8 +303,10 @@ function splitSentences(block: string): string[] {
 }
 
 // The main-content sentences of an HTML page, with the heading each sits
-// under and whether it already carries a link. Navigation, headers, footers
-// and asides outside the main content are left out. At most
+// under and whether it already carries a link. Headings, navigation, page
+// and article headers, hero and banner blocks, captions, quotes, buttons,
+// and footers and asides outside the main content are left out, so a link
+// only ever goes in body copy. At most
 // MAX_PAGE_SENTENCES are kept.
 export function pageSentences(html: string): LinkSentence[] {
   const sentences: LinkSentence[] = []
@@ -389,9 +398,13 @@ export function pageSentences(html: string): LinkSentence[] {
     if (parent) flushRaw(parent.tag)
     const role = /\brole\s*=\s*["']?main/i.test(rawAttrs)
     const isMain = MAIN.has(tag) || role
-    // header and footer inside an article belong to it; nav and aside never do.
+    // A footer inside an article belongs to it; nav and aside never do.
     const isChrome =
-      tag === 'nav' || tag === 'aside' || (CHROME.has(tag) && mainDepth === 0)
+      tag === 'nav' ||
+      tag === 'aside' ||
+      NOT_BODY.has(tag) ||
+      (!MAIN.has(tag) && tag !== 'body' && HERO.test(rawAttrs)) ||
+      (CHROME.has(tag) && mainDepth === 0)
     if (isMain) {
       main += 1
       mainDepth += 1

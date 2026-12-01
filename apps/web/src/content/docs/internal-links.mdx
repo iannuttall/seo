@@ -22,7 +22,7 @@ Find the internal links example.com is missing
 
 It crawls up to 500 pages, from your sitemap when there is one and by following links when there is not. It honours robots.txt, including a crawl delay. For a bigger site, ask for more pages, up to 5,000. The result always says how many pages it crawled and whether it hit the limit.
 
-You get the links to add (at most eight for each page), the pages nothing links to, the pages with fewer than three links from other pages' content, links that still go through a redirect, and links with text such as "click here".
+You get the links to add (at most eight to each page, and at most three new links in each page), the pages nothing links to, the pages with fewer than three links from other pages' content, links that still go through a redirect, and links with text such as "click here".
 
 ## Find links to one page
 
@@ -42,7 +42,7 @@ Add the key on the [Keys tab of your account](/account#keys) and sign the CLI in
 
 ## What comes back
 
-Each link names the page to add it to, the page it points at, the sentence it fits in and the phrase to use as the link text. With Jev it also has a probability and says whether it is a strong or a possible link. When your Search Console account has the site, the result also counts the searches both pages appear for.
+Each link names the page to add it to, the page it points at, the sentence it fits in and the phrase to use as the link text. The sentence always comes from the body of the page, never a heading, a hero or banner, a caption, a quote or a button. With Jev it also has a probability and says whether it is a strong or a possible link. When your Search Console account has the site, the result also counts the searches both pages appear for.
 
 Read the source page, add a link only where it helps a reader, and run a [crawl](/docs/crawl) afterwards to confirm it is there. The [internal linking tool page](/tools/internal-linking-tool) shows an example result and builds the command for you.
 

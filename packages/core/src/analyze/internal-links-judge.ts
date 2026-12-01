@@ -74,6 +74,9 @@ export const FLOORS = {
 } as const
 // Suggestions kept per target page.
 export const MAX_PER_TARGET = 8
+// New links suggested per source page in one run, so no page is asked to
+// carry a pile of new links at once.
+export const MAX_PER_SOURCE = 3
 // Pages per classify request (two questions each) and targets per judge
 // request (four questions each): ten questions or fewer per request.
 export const PAGES_PER_CLASSIFY = 5

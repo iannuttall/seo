@@ -17,6 +17,7 @@ export const entries: ChangelogEntry[] = [
     title: 'A weekly internal linking pass',
     text: 'Once a week your agent suggests up to five internal links to pages just off the top of Google, at positions 4 to 15, and shows you each link with its anchor before it adds any.',
     points: [
+      'Links go only in body text, never headings, heroes or captions, and a page gets at most three new links at a time.',
       'You can track up to 30 AI questions instead of 10. Your agent tells you what each check costs first.',
     ],
     link: { href: '/docs/next', label: 'How your agent picks the next job' },

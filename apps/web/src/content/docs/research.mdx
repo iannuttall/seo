@@ -16,7 +16,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | --- | --- | --- |
 | `keyword_metrics` | Up to 100 keywords, or your site with no keywords | Search volume, keyword difficulty and cost per click. For your site, the queries you get impressions for that the provider rates at zero or has no data on |
 | `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first |
-| `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, and the provider's traffic estimate for the whole target |
+| `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, and the provider's traffic estimate for the whole target. On DataForSEO it can instead return the searches whose AI Overview cites the target, or 24 months of its traffic |
 | `top_pages` | A site or subfolder | The pages with the most estimated search traffic |
 | `serp` | Up to 5 keywords | The pages that rank for each one, with each domain's authority |
 | `maps_grid` | One keyword, a business and the coordinate it serves from (DataForSEO only) | Where the business ranks on Google Maps at each point of a grid around it, and who ranks most across the area |
@@ -24,7 +24,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | `index_check` | One page URL | Whether Google returns the page, on desktop and mobile (DataForSEO only) |
 | `serp_overlap` | 2 to 10 keywords, or 11 to 1,000 to cluster them (clusters on DataForSEO only) | For each pair, how many top 10 pages and sites they share. With 11 or more, the keywords grouped into clusters, one page to build for each |
 | `competitors` | A domain | Domains that rank for the same keywords |
-| `backlinks` | A site, subfolder or page | Referring domains |
+| `backlinks` | A site, subfolder or page | Referring domains. On DataForSEO it can instead return the link text other sites use for it |
 | `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
 | `link_gap` | Your domain and 2 to 5 competitors | Sites that link to two or more competitors and not to you |
 | `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that name you, and whether each site already links to you |
@@ -41,6 +41,20 @@ Show the top pages under example.com/blog/ and the pages there with the most bac
 ```
 
 A teardown usually starts here: the top pages show where a site's search traffic comes from, and the pages by backlinks show which content earns its links. A [domain overview](/features/domain-overview) puts a site's traffic, top pages, competitors and links in one answer. The [SEO competitor analysis](/features/seo-competitor-analysis) page runs these actions in order, and the [keyword gap analysis](/features/keyword-gap) page compares a competitor's ranked keywords with your own queries.
+
+## See AI Overview citations, traffic history and link text
+
+Three DataForSEO requests show how a site grew, how Google's AI Overviews cite it and how other sites link to it. Each works for any domain, and the [reverse engineer](/tools/reverse-engineer-seo) uses all three.
+
+```prompt
+Show the searches where Google's AI Overview cites example.com, and the passage it quotes
+```
+
+- **AI Overview citations.** Ranked keywords, read for AI Overviews instead of normal results: each search whose AI Overview cites the site, with the page cited, the passage Google shows, the site's place among the sources and the search volume. It costs the same as ranked keywords, about $0.02.
+- **Traffic history.** The site's estimated search traffic and number of ranking searches for each of the last 24 months, about $0.14. Use it to find when a site grew, then look at what it published around then.
+- **Link text.** The anchor text other sites use when they link to the site, with how many domains use each one and when each was first seen, about $0.03. Anchors that link sellers use are marked, so a paid-link pattern stands out from links the site earned.
+
+These are the provider's estimates, like every research number. A traffic line shows when the estimate changed, not why.
 
 ## Run research
 
@@ -288,6 +302,14 @@ The target's shape sets what gets read. To read it another way, add `--scope dom
 seo research top_pages --target example.com/blog/
 seo research pages_by_backlinks --target example.com/blog/
 seo research ranked_keywords --target https://example.com/pricing
+```
+
+AI Overview citations, traffic history and link text (DataForSEO only):
+
+```sh
+seo research ranked_keywords --target example.com --ai-overview
+seo research ranked_keywords --target example.com --history
+seo research backlinks --target example.com --anchors
 ```
 
 Find zero-volume keywords by giving your site and no keywords:

@@ -93,6 +93,9 @@ const FLAGS: Record<string, string> = {
   grid: '--grid',
   spacing_km: '--spacing-km',
   device: '--device',
+  ai_overview: '--ai-overview',
+  history: '--history',
+  anchors: '--anchors',
 }
 
 // Single quotes, so a regex's $, \ and backticks reach the command as typed.
@@ -576,6 +579,24 @@ export const researchCommand = defineCommand({
         'link_gap: 2 to 5 comma-separated competitor domains. Default: the business context. ai_answers: up to 3. business_profile: up to 3 businesses, each cid:<id> or a name.',
     },
     pages: { type: 'boolean', default: false, description: PAGES_HELP },
+    anchors: {
+      type: 'boolean',
+      default: false,
+      description:
+        'backlinks only, DataForSEO: the link text other sites use for the target, with referring domains. About $0.03.',
+    },
+    history: {
+      type: 'boolean',
+      default: false,
+      description:
+        "ranked_keywords only, DataForSEO: the target's estimated traffic and ranking searches for each of the last 24 months. About $0.14.",
+    },
+    'ai-overview': {
+      type: 'boolean',
+      default: false,
+      description:
+        'ranked_keywords only, DataForSEO: the searches whose Google AI Overview cites the target, with the cited page and passage, instead of organic rankings.',
+    },
     country: {
       type: 'string',
       description: 'Two-letter country code. Default us.',
@@ -722,6 +743,9 @@ export const researchCommand = defineCommand({
           competitors,
           brand: csvArg(args.brand),
           pages: booleanArg(args.pages),
+          ai_overview: booleanArg(args['ai-overview']),
+          history: booleanArg(args.history),
+          anchors: booleanArg(args.anchors),
           country,
           location: stringArg(args.location),
           grid: numberArg(args.grid),
@@ -753,6 +777,9 @@ export const researchCommand = defineCommand({
               target,
               competitors: competitors.join(',') || undefined,
               pages: booleanArg(args.pages),
+              ai_overview: booleanArg(args['ai-overview']),
+              history: booleanArg(args.history),
+              anchors: booleanArg(args.anchors),
               country,
               location: stringArg(args.location),
               grid: numberArg(args.grid),

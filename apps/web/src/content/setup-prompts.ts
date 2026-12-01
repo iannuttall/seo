@@ -60,6 +60,17 @@ export const promptText = (client: SetupPrompt, extraSteps: string[] = []) =>
     client.end,
   ].join('\n\n')
 
+/** A task prompt that sets up SEO Skill first when it is missing: the task
+ * on the first line, so the box names it, then the client's own setup
+ * steps, then the task again once the tools load. */
+export const taskSetupText = (client: SetupPrompt, task: string) =>
+  [
+    task,
+    `If the seoskill MCP tools are not available yet, set up SEO Skill in ${client.setupIn} first. Do every step yourself and only stop when you need me.`,
+    client.steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
+    `When it's connected and the seoskill tools need a restart to load, tell me what to restart and give me a message to send afterwards that asks you to do the task at the top of this prompt. Use the seoskill MCP tools for it, and the \`seo\` CLI only for site crawls. ${usage}`,
+  ].join('\n\n')
+
 export const allSetupPrompts: SetupPrompt[] = [
   {
     id: 'claude-code',

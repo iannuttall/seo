@@ -26,6 +26,9 @@ export const DATAFORSEO_PRICES = {
   // DataForSEO Labs: per task plus per item returned.
   labsTask: 0.012,
   labsItem: 0.00012,
+  // Labs historical rank overview: per task plus per month returned.
+  historyTask: 0.1,
+  historyRow: 0.0018,
   // Google Ads search volume, live, per call of up to 1,000 keywords:
   // keyword_metrics for a place (research-location.ts).
   adsVolumeTask: 0.09,
@@ -79,6 +82,8 @@ export type CeilingInput = {
   competitors?: string[]
   tasks?: string[]
   pages?: boolean
+  history?: boolean
+  anchors?: boolean
   depth?: number
   samples?: number
   offset?: number
@@ -100,12 +105,18 @@ export function researchCeilingUsd(input: CeilingInput): number {
     case 'keyword_ideas':
       return Math.min(n, IDEA_SEEDS) * (P.labsTask + P.labsItem * limit)
     case 'ranked_keywords':
+      // history: one task plus a row per month (research-ranked.ts).
+      return input.history
+        ? P.historyTask + P.historyRow * 36
+        : P.labsTask + P.labsItem * limit
     case 'top_pages':
       return P.labsTask + P.labsItem * limit
     case 'competitors':
       return P.competitorsTask + P.competitorsItem * limit
     case 'backlinks':
     case 'pages_by_backlinks':
+      // anchors: one task of up to 100 rows (research-anchors.ts).
+      if (input.anchors) return P.backlinksTask + P.backlinksRow * 100
       return P.backlinksTask + P.backlinksRow * (input.pages ? 1000 : limit)
     case 'link_gap':
       if (input.pages) return P.backlinksTask + P.backlinksRow * 1000

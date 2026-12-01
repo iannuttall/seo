@@ -44,6 +44,7 @@ export const toolIcons = {
   'google-algorithm-update-checker': Calendar03Icon,
   'competitor-keyword-research': UserGroupIcon,
   'monthly-seo-report': File01Icon,
+  'reverse-engineer-seo': AiSearchIcon,
   'keyword-cannibalization-checker': GitMergeIcon,
   'serp-checker': RankingIcon,
   'domain-age-checker': HourglassIcon,

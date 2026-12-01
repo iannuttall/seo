@@ -1,0 +1,5 @@
+I reverse-engineered Kapwing's SEO and AI answer playbook with @seoskilldev for $0.86.
+
+It ranks 5th on Google for "add subtitles to video", but ask ChatGPT the same thing and it sends you straight to Veed instead.
+
+Try with your top competitor: https://seoskill.dev/tools/reverse-engineer-seo

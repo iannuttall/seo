@@ -37,6 +37,10 @@ write any site copy, metadata included.
   site.
 - `/.well-known/agent-skills/` is generated from `skills/`. Never hand-edit
   or commit it.
+- No run or research dates in page copy or example output, such as
+  "researched on 30 November 2026", "as of November 2026" or "data from
+  this week". A dated page looks out of date the next month. Post and
+  changelog dates and month labels in a chart's data are fine.
 - Setup boxes give the person a prompt for their agent
   (`src/content/setup-prompts.ts`): it installs the CLI, adds the hosted MCP,
   signs them in and works through the MCP. Docs still teach `npm i -g seo`

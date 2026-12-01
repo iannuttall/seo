@@ -1,5 +1,6 @@
 import { registrableDomain } from '../brand.js'
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
+import { AI_ANSWER_QUESTIONS, aiAnswerCostLine } from './ai-answers.js'
 import {
   brandNames,
   brandRegex,
@@ -140,12 +141,18 @@ export function contextDefinition(
       `"## Conversion pages" has ${pages.length} pages; progress uses the first ${PROGRESS_LIMITS.pages}.`,
     )
   }
+  const questions = list('ai questions', PROGRESS_LIMITS.questions, false)
+  if ((questions?.length ?? 0) > AI_ANSWER_QUESTIONS) {
+    problems.push(
+      `"## AI questions" has ${questions?.length} questions, more than the usual ${AI_ANSWER_QUESTIONS}, and each check asks all of them. ${aiAnswerCostLine(questions?.length ?? 0)} Tell the person before each check: on SEO Skill's usage it can mean a bigger plan or more credit.`,
+    )
+  }
   const definition: ProgressDefinition = {
     brand_regex: brandRegex(brandNames(text)),
     category_regex: regex('category searches'),
     pages: pages.slice(0, PROGRESS_LIMITS.pages),
     searches: list('tracked searches', PROGRESS_LIMITS.searches, true),
-    questions: list('ai questions', PROGRESS_LIMITS.questions, false),
+    questions,
     competitors,
   }
   return { definition, problems }

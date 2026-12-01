@@ -1,4 +1,5 @@
 import {
+  AI_ANSWER_QUESTIONS,
   type AnswersData,
   answerRun,
   bareDomain,
@@ -252,7 +253,11 @@ export async function runAiCheck(
   const definition = context
     ? contextDefinition(site.property, context).definition
     : null
-  const pinned = definition?.questions?.length ? definition.questions : null
+  // The weekly check asks the first AI_ANSWER_QUESTIONS, inside its monthly
+  // budget; more questions run only when the person asks for a check.
+  const pinned = definition?.questions?.length
+    ? definition.questions.slice(0, AI_ANSWER_QUESTIONS)
+    : null
   const others = definition?.competitors ?? []
   const ask = async (input: {
     country: string

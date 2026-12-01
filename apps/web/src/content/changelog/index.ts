@@ -4,6 +4,7 @@ import { entries as m2026_08 } from './2026-08.ts'
 import { entries as m2026_09 } from './2026-09.ts'
 import { entries as m2026_10 } from './2026-10.ts'
 import { entries as m2026_11 } from './2026-11.ts'
+import { entries as m2026_12 } from './2026-12.ts'
 
 // The /changelog page. Entries live in one file per month, such as
 // 2026-11.ts, newest first; a new month gets a new file, imported below.
@@ -26,6 +27,7 @@ export type ChangelogEntry = {
 }
 
 export const changelog: ChangelogEntry[] = [
+  ...m2026_12,
   ...m2026_11,
   ...m2026_10,
   ...m2026_09,

@@ -12,6 +12,7 @@ import { sendFirstSummaries, sendWeeklySummaries } from './audit/week.ts'
 import { betaFlags } from './beta.ts'
 import { stripeWebhook } from './billing.ts'
 import {
+  cliAccount,
   cliStore,
   cliUsage,
   cliWeek,
@@ -27,7 +28,7 @@ import { failureReport } from './failure-report.ts'
 import { cliFeedback } from './feedback.ts'
 import { directory } from './google.ts'
 import { indexMySiteHandOff } from './indexmysite.ts'
-import { serveMcp, serverCard } from './mcp.ts'
+import { serveMcp, serverCard, TOOLS } from './mcp.ts'
 import {
   authorize,
   callback,
@@ -46,6 +47,7 @@ import { deleteOldRuns } from './runs.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
 import { accountsOf, keysOf } from './store.ts'
+import type { Tool } from './tools/registry.ts'
 import { sendWelcomeEmails } from './welcome.ts'
 
 export { SiteAudit } from './audit/site-audit.ts'
@@ -149,6 +151,14 @@ async function route(
   }
   if (pathname === '/account/cli/progress') {
     return cliProgress(request, env)
+  }
+  if (pathname === '/account/cli/account' && method === 'POST') {
+    return cliAccount(
+      request,
+      env,
+      (promise) => ctx.waitUntil(promise),
+      TOOLS.find((tool) => tool.name === 'seo_account') as Tool,
+    )
   }
   if (pathname === '/account/cli/logout' && method === 'POST') {
     return logout(request, env)

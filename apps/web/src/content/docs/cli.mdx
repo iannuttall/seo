@@ -43,6 +43,8 @@ seo login
 
 It opens a page on seoskill.dev where you approve this machine. The CLI then asks the account for short-lived tokens and makes the Google and Bing requests itself (Bing blocks the hosted server, so this is how Bing works with an account). Reports and rows it fetches don't go back to seoskill.dev. The issues list and business context do: the account keeps them, so this machine and the hosted MCP work from the same ones. Your linked machines are listed on your [account page](https://seoskill.dev/account), where you can remove them. `seo logout` unlinks this one.
 
+Once linked, `seo account` does what the account page does. With no options it lists what your account has connected, your audited sites, alerts and plan. `seo account --connect dataforseo` opens a page on seoskill.dev where you type the key, and the same works for Google, Bing, Index My Site and the other keys, so a key never goes through your terminal or your agent's chat. It also adds sites to the [weekly site audit](/docs/weekly-site-audit), sets their competitors and alerts, and changes your plan. Anything that charges your card only runs when you ask for it, and paying for a first plan opens Stripe. `seo account --help` lists every option.
+
 ## Run the commands
 
 | Command | What it does |

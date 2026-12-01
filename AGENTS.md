@@ -26,6 +26,12 @@ tell you. Product and privacy decisions are not rules for this file.
 - Edits to an agent's MCP config keep unrelated settings, make a backup and
   never replace an entry that `seo` did not write.
 - The Clicky account password never leaves the server.
+- An agent can do anything a person can do on the account page. Each new
+  account action (a route in `apps/mcp/src/account.ts`) gets the matching
+  `seo_account` option in the same PR, or a reason in `PAGE_ONLY` in
+  `scripts/check-account-parity.mjs`; lint fails otherwise. Keys and
+  passwords reach the server through a link the person opens, never the
+  chat, and payments through a Stripe link.
 - The setup prompts on seoskill.dev (`apps/web/src/content/setup-prompts.ts`)
   tell agents exactly what to run. A change to a command or tool they use
   (`seo login`, `seo skill install`, `seo sites`, `seo_next`), to sign-in, to

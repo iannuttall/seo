@@ -1,6 +1,7 @@
 import {
   CLICKY_ACCOUNT_KEY,
   CommandError,
+  commandErrorFrom,
   contextText,
   parseSaved,
   SAVED_MAX,
@@ -27,6 +28,7 @@ import {
   removeCliLink,
   touchCliLink,
 } from './store.ts'
+import type { Tool } from './tools/registry.ts'
 
 // `seo login`: the CLI on any machine links to the person's account, then
 // asks here for short-lived Google and Bing tokens and the saved keys. The
@@ -313,4 +315,60 @@ export async function logout(request: Request, env: Env): Promise<Response> {
   const link = await linkOf(request, env)
   if (link) await removeCliLink(env, link.id)
   return json({ ok: true })
+}
+
+// seo_account from a linked CLI or local MCP: the hosted tool, run for the
+// linked account with the same checks, so both surfaces do what the account
+// page does. POST with the tool's input as JSON; answers { text } or an
+// error with its code.
+export async function cliAccount(
+  request: Request,
+  env: Env,
+  waitUntil: (promise: Promise<unknown>) => void,
+  // The hosted seo_account tool, passed in so this file does not import
+  // mcp.ts, whose bundled skill text Node's test runner cannot load.
+  tool: Tool,
+): Promise<Response> {
+  const link = await linkOf(request, env)
+  if (!link) return unlinked()
+  // The same check the MCP server makes before a tool runs.
+  const parsed = tool.input.safeParse(
+    await request.json().catch(() => undefined),
+  )
+  if (!parsed.success) {
+    return error(
+      'invalid_input',
+      parsed.error.issues
+        .map((issue) => `${issue.path.join('.') || 'input'}: ${issue.message}`)
+        .join('; '),
+    )
+  }
+  const input = parsed.data
+  const [accounts, keys, beta] = await Promise.all([
+    accountsOf(env, link.userId),
+    keysOf(env, link.userId),
+    betaFlags(env, link.userId),
+    touchCliLink(env, link.id),
+  ])
+  try {
+    const text = await tool.run(
+      {
+        env,
+        userId: link.userId,
+        beta,
+        directory: directory(env, accounts),
+        headers: new Headers(keys),
+        waitUntil,
+      },
+      input,
+    )
+    return json({ text })
+  } catch (thrown) {
+    const failure = commandErrorFrom(thrown)
+    if (failure instanceof CommandError) {
+      return error(failure.code, failure.message)
+    }
+    console.error('cli account', failure)
+    return error('internal', 'seo_account failed. Try again in a minute.', 500)
+  }
 }

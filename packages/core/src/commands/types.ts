@@ -267,6 +267,9 @@ export type CommandDeps = {
   // connect more, and removal, for seo_account. Only the hosted server sets
   // it.
   account?: AccountAccess
+  // On a machine linked with seo login: runs seo_account on the hosted
+  // server for the linked account and returns its answer.
+  accountRemote?: (input: Record<string, unknown>) => Promise<CommandResult>
   now?: () => Date
 }
 

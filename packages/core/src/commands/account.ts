@@ -255,8 +255,10 @@ export type AccountAccess = {
   removeSite: (site: string) => Promise<string>
   setCompetitors: (site: string, domains: string[]) => Promise<string>
   setAlerts: (change: AlertChange) => Promise<string>
-  // Stripe's billing portal for the account: card, invoices and cancel.
-  billing: () => Promise<string>
+  // Stripe's billing portal for the account: card, invoices and cancel. card
+  // is true when it is instead Stripe's page that saves a card, with no
+  // charge, to start free credit waiting for one.
+  billing: () => Promise<{ url: string; card: boolean }>
 }
 
 export const ACCOUNT_TOOL_INPUTS = {
@@ -344,7 +346,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     .literal(true)
     .optional()
     .describe(
-      'Optional. Returns a Stripe link for the person to change their card, see invoices or cancel.',
+      'Optional. Returns a Stripe link for the person to change their card, see invoices or cancel; while free credit waits for a card, a link to add one with no charge.',
     ),
   delete_account: z
     .literal(true)
@@ -362,7 +364,7 @@ type AccountToolInput = {
 }
 
 const HOSTED_ONLY =
-  'seo_account runs on the hosted server. Connect https://seoskill.dev/mcp and call it there, or give the person https://seoskill.dev/account.'
+  'seo_account needs a seoskill.dev account. Run `seo login` to link this machine (it prints a link for the person to approve), then call seo_account again. Or connect https://seoskill.dev/mcp and call it there.'
 
 const open = (url: string) =>
   `Open ${url} in the person's browser (with \`open <url>\`, \`xdg-open <url>\` or \`start <url>\` when you have a shell, otherwise show them the link)`
@@ -371,6 +373,7 @@ export async function runAccountTool(
   surface: ToolSurface,
   input: AccountToolInput,
 ): Promise<CommandResult> {
+  if (surface.deps.accountRemote) return surface.deps.accountRemote(input)
   const actions = (
     [
       'connect',
@@ -457,9 +460,11 @@ export async function runAccountTool(
     return { text, data: { alerts: input.alerts } }
   }
   if (input.billing) {
-    const url = await access.billing()
+    const { url, card } = await access.billing()
     return {
-      text: `${open(url)}: it is Stripe's billing page for this account, where they change their card, see invoices or cancel. The link expires soon after it is made.`,
+      text: card
+        ? `${open(url)}: it is Stripe's page to add a card, with no charge, which starts the free credit waiting for one. The link expires soon after it is made.`
+        : `${open(url)}: it is Stripe's billing page for this account, where they change their card, see invoices or cancel. The link expires soon after it is made.`,
       data: { url },
     }
   }

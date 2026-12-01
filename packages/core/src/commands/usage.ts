@@ -56,7 +56,7 @@ export function usageLine(usage: Usage | null): string {
     parts.push(`Free credit: ${usage.creditPercentLeft}% left.`)
   } else if (usage.creditHeld === 'card') {
     parts.push(
-      `Free credit waiting: add a card at ${usage.accountUrl} to unlock it (no charge).`,
+      `Free credit waiting: add a card at ${usage.accountUrl} to unlock it (no charge). seo_account with billing gives the person Stripe's link for it.`,
     )
   } else if (usage.creditHeld === 'site') {
     parts.push(

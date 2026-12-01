@@ -3,6 +3,29 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'Improved',
+    title: 'New pages are built around what only you can show',
+    text: 'Before your agent writes a page, its brief now names your own testing, data, photos or customer results for it, and asks you first when there are none. Comparison pages weigh the options from using them.',
+    points: [
+      'The copy check asks what only you can show when a title reads like "7 tips" or a blog draft has nothing first-hand in it.',
+    ],
+    link: {
+      href: '/docs/next#write-each-new-page',
+      label: 'How new pages are written',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'New',
+    title: "Read Google's AI clicks and topics with your agent",
+    text: "Once a month your agent asks for Search Console's AI report and AI query groups, then shows the pages people click from AI Overviews and AI Mode and the topics you sell where your share is low.",
+    link: {
+      href: '/docs/next#check-what-ai-says-about-you',
+      label: 'Check what AI says about you',
+    },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Fixed',
     title: 'A brief Google error no longer stops your report',
     text: 'When Google answers a Search Console or Google Analytics request with a passing server error, the request is tried once more, so your report or data usually comes back instead of a Google error.',

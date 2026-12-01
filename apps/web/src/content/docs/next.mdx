@@ -101,6 +101,8 @@ Once a month, your agent asks AI assistants up to five questions about your busi
 
 When your business context lists competitors, the same monthly check also counts how often ChatGPT and AI Overviews cite you and them, from DataForSEO's database of AI answers, as [the research docs](/docs/research#count-how-often-ai-answers-cite-you-and-your-competitors) explain. Your agent keeps each month's counts with your progress and shows what changed since the month before. That's about 26 cents of usage a month.
 
+Google's own AI numbers aren't in the Search Console API, so in the same check your agent asks you to export Search Console's Generative AI performance report as CSV, and to share the Generative AI query groups from the Insights report if you have them. It sets each page's AI impressions beside its web impressions, shows the pages with the highest AI click-through rate, and turns a topic you sell with a low impression share into a job for the page that should answer it.
+
 ## Look after a local business
 
 For a business that serves customers in a place, such as a shop, a clinic or a trade that visits homes, the business context gets a `## Local business` heading with four lines:
@@ -122,7 +124,8 @@ Finding and writing pages uses [research](/docs/research), which runs on your pl
 - The search and its variants, with their volumes, and whether they belong on one page.
 - What the searcher wants.
 - The People Also Ask questions and the sources the AI Overview cites.
-- The headings and word count of the top 5 pages.
+- The headings and word count of the top 5 pages, to check what the page must cover, not an outline to copy.
+- What only your business can show on the page, such as your own testing, data, customer results, photos or video, and who supplies it. If there's nothing, your agent tells you the page would restate what already ranks and asks before writing it.
 
 It writes the page in your site's templates and voice, checks it with [`seo lint`](/docs/lint) and opens a draft pull request with the brief as its research table, for your review.
 

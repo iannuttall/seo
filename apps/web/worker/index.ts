@@ -899,7 +899,7 @@ app.all('/api/tools/noindex-checker', (context) =>
 )
 app.all('/api/tools/seo-checker', (context) => handleSeoCheck(context.req.raw))
 app.all('/api/tools/internal-links', (context) =>
-  handleInternalLinks(context.req.raw),
+  handleInternalLinks(context.req.raw, fetch, context.env),
 )
 app.all('/api/tools/redirect-map', (context) =>
   handleRedirectMap(context.req.raw),

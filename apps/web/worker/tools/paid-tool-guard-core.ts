@@ -18,6 +18,8 @@ export const PAID_TOOL_PROVIDERS = {
   'query-fan-out': 'dataforseo-ai',
   'keyword-clustering': 'dataforseo-ai',
   'index-checker': 'dataforseo-ai',
+  // Jev judging the free internal links check, beside its text matching.
+  'internal-links-jev': 'typesafe',
 } as const
 
 // What one run costs the provider's daily budget. The AI search tools share
@@ -34,6 +36,8 @@ export const PAID_TOOL_COST: Partial<Record<PaidToolId, number>> = {
   'keyword-clustering': 10,
   // 5 URLs at up to $0.04 a URL, with retries.
   'index-checker': 20,
+  // 25 pages at up to $0.001 a page of Jev.
+  'internal-links-jev': 3,
 }
 
 export function paidToolCost(tool: PaidToolId): number {

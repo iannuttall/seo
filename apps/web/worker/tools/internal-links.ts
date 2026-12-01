@@ -1,12 +1,14 @@
 // The free internal linking check on seoskill.dev: no account, up to
 // FREE_PAGES pages read from the site's sitemap (or by following its links),
-// judged by text matching only, with no Jev and no Search Console. The full
-// version runs through the hosted MCP's seo_internal_links. The analysis is
-// the same shared code, so links go only in body copy, three new ones a page
-// at most.
+// with no Search Console. Jev judges each link and picks its anchor while the
+// daily Jev budget lasts (a few runs a person, a site-wide cap in cents);
+// after that, or without a key, text matching alone. The full version runs
+// through the hosted MCP's seo_internal_links. The analysis is the same
+// shared code, so links go only in body copy, three new ones a page at most.
 import {
   type CrawledPage,
   crawlUrl,
+  type DecisionModel,
   internalLinksReportWith,
   type LinkSentence,
   linkPageFacts,
@@ -14,9 +16,20 @@ import {
   resolveAliases,
   type SiteCrawl,
   SiteIndex,
+  typesafeDecisionModel,
 } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
 import { parsePublicUrl, tracePage } from './page-signals.ts'
+import {
+  derivePaidToolIdentityFromRequest,
+  paidToolQuotaObjectName,
+  utcDay,
+} from './paid-tool-guard-core.ts'
+import { dailyLimit } from './paid-tool-routes.ts'
+import {
+  type ProtectedToolGuardNamespace,
+  reservePaidToolQuota,
+} from './protected-tool-handler.ts'
 import {
   readRequest,
   ToolFetchError,
@@ -54,6 +67,8 @@ export type FreeLinksResult = {
   method: 'sitemap' | 'links'
   pagesCrawled: number
   pageLimit: number
+  // jev when Jev judged the links, text when text matching alone did.
+  judgedBy: 'jev' | 'text'
   capReached: boolean
   blockedByRobots: number
   links: Array<{
@@ -94,6 +109,7 @@ async function robotsFor(origin: string, fetcher: SitemapFetcher) {
 export async function checkInternalLinks(
   start: URL,
   fetcher: SitemapFetcher = fetch,
+  model: DecisionModel | null = null,
 ): Promise<FreeLinksResult> {
   const warnings: string[] = []
   const first = await tracePage(start, fetcher, {
@@ -253,7 +269,9 @@ export async function checkInternalLinks(
     {
       crawl: async () => crawl,
       searchConsole: { unavailable: 'the free check reads no Search Console' },
-      decisionModel: { unavailable: 'the free check uses text matching only' },
+      decisionModel: model
+        ? { model, keySource: 'environment' }
+        : { unavailable: 'the free check uses text matching today' },
     },
   )
   const orphans = report.pageInventory
@@ -267,6 +285,7 @@ export async function checkInternalLinks(
     method,
     pagesCrawled: pages.length,
     pageLimit: FREE_PAGES,
+    judgedBy: model ? 'jev' : 'text',
     capReached: crawl.stats.capReached,
     blockedByRobots: blocked,
     links: report.items.slice(0, LINKS_SHOWN).map((item) => ({
@@ -282,9 +301,51 @@ export async function checkInternalLinks(
   }
 }
 
+export type InternalLinksEnv = {
+  TYPESAFE_API_KEY?: string
+  TYPESAFE_DAILY_CENTS?: string
+  TOOL_QUOTA_HASH_KEY?: string
+  PAID_TOOL_GUARD?: ProtectedToolGuardNamespace
+}
+
+// Jev for this run, when the key is set and today's Jev budget has room for
+// this person and the site. Anything that fails means text matching.
+async function jevFor(
+  request: Request,
+  env: InternalLinksEnv,
+): Promise<DecisionModel | null> {
+  const apiKey = env.TYPESAFE_API_KEY
+  const limit = dailyLimit(env.TYPESAFE_DAILY_CENTS)
+  if (!apiKey || !limit || !env.TOOL_QUOTA_HASH_KEY || !env.PAID_TOOL_GUARD) {
+    return null
+  }
+  try {
+    const day = utcDay()
+    const identityHash = await derivePaidToolIdentityFromRequest(
+      request,
+      day,
+      env.TOOL_QUOTA_HASH_KEY,
+    )
+    if (!identityHash) return null
+    const reservation = await reservePaidToolQuota(
+      env.PAID_TOOL_GUARD.getByName(paidToolQuotaObjectName(day)),
+      {
+        day,
+        identityHash,
+        tool: 'internal-links-jev',
+        providerDailyLimit: limit,
+      },
+    )
+    return reservation.allowed ? typesafeDecisionModel({ apiKey }) : null
+  } catch {
+    return null
+  }
+}
+
 export async function handleInternalLinks(
   request: Request,
   fetcher: SitemapFetcher = fetch,
+  env: InternalLinksEnv = {},
 ): Promise<Response> {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405)
@@ -306,7 +367,9 @@ export async function handleInternalLinks(
       throw new ToolInputError('Send only the site URL.')
     }
     const start = parsePublicUrl((body as { url?: unknown }).url)
-    return jsonResponse(await checkInternalLinks(start, fetcher))
+    return jsonResponse(
+      await checkInternalLinks(start, fetcher, await jevFor(request, env)),
+    )
   } catch (error) {
     if (error instanceof ToolInputError) {
       return jsonResponse({ error: error.message }, 400)

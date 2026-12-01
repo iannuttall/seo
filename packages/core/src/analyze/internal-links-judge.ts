@@ -268,7 +268,7 @@ export function judgeRequest(
   }
 }
 
-export type HeldBackReason = 'weak-sentence' | 'no-sentence'
+export type HeldBackReason = 'weak-sentence' | 'no-sentence' | 'no-anchor'
 export type DeclinedReason = 'below-threshold' | 'weak-role' | 'no-answer'
 
 export type LinkDecision =
@@ -314,6 +314,18 @@ function floor(
   return null
 }
 
+// A link goes on words already in the page's body text, so one with no
+// phrase to sit on would mean writing new text: held back instead.
+function noAnchor(probability: number | null): LinkDecision {
+  return {
+    state: 'held-back',
+    reason: 'no-anchor',
+    detail:
+      'no phrase in the sentence names the page well enough to be the link text',
+    probability,
+  }
+}
+
 // A model's four answers for one pair, read with the thresholds, the floors
 // and the rule that the anchor must sit in the chosen sentence.
 export function decideWithModel(
@@ -357,6 +369,7 @@ export function decideWithModel(
       )[0]
     anchor = chosen?.text ?? null
   }
+  if (!anchor) return noAnchor(probability)
   return {
     state: 'suggest',
     tier: probability >= THRESHOLDS.strong ? 'strong' : 'possible',
@@ -382,6 +395,10 @@ export function decideWithoutModel(
   const sentence = placement.sentences[0] ?? null
   const held = floor(sentence, similarity, null)
   if (held) return held
+  const anchor =
+    placement.anchors.find((option) => option.sentence === sentence?.id)
+      ?.text ?? null
+  if (!anchor) return noAnchor(null)
   return {
     state: 'suggest',
     tier: 'heuristic',
@@ -394,8 +411,6 @@ export function decideWithoutModel(
           match: sentence.match,
         }
       : null,
-    anchor:
-      placement.anchors.find((option) => option.sentence === sentence?.id)
-        ?.text ?? null,
+    anchor,
   }
 }

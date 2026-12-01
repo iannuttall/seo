@@ -1,3 +1,4 @@
+import { COMPARISON } from '../analyze/query-shape.js'
 import {
   AI_ANSWER_QUESTION_USAGE_USD,
   AI_ANSWER_QUESTION_USD,
@@ -73,7 +74,7 @@ export const NEXT_STEPS = [
 export type NextStep = (typeof NEXT_STEPS)[number]
 
 export const NEXT_TEXT =
-  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance; jobs on a page changed in the last 28 days come last, with the day it changed), then find new pages for buying searches and earn links. It runs the issues checks when the list is more than a day old.'
+  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context, then comparison searches such as vs and alternatives) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance; jobs on a page changed in the last 28 days come last, with the day it changed), then find new pages for buying searches and earn links. It runs the issues checks when the list is more than a day old.'
 
 // Jobs shown for the due step.
 const JOBS_SHOWN = 5
@@ -108,6 +109,9 @@ type Job = {
   subject: string
   evidence: string
   conversion_page: boolean
+  // The job's search is someone comparing options, such as
+  // "<brand> vs <competitor>", "<competitor> alternatives" or "best <x>".
+  comparison: boolean
   // Google Analytics key events from Organic Search on the job's page in the
   // last KEY_EVENT_DAYS; null when Google Analytics cannot say.
   key_events: number | null
@@ -281,7 +285,7 @@ export async function runNext(
         ? `## Earn links\n${linksGuide(site, call, included)}`
         : null,
       shown.length
-        ? `Jobs ${shown.length} of ${step === 'unblock' ? unblock.length : improve.length}, pages with key events first, then conversion pages:\n${jobsTable(shown)}`
+        ? `Jobs ${shown.length} of ${step === 'unblock' ? unblock.length : improve.length}, pages with key events first, then conversion pages, then comparison searches:\n${jobsTable(shown)}`
         : null,
       shown.length
         ? `When you open a pull request for a job, run ${call('report', { site, mark: 'started', issues: '<id>,<id>', note: '<pull request URL>' })}, so later sessions leave it alone while it waits for review. When a job is done and live, run ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })}. Mark a job "dismissed" with the reason as note, ${call('report', { site, mark: 'dismissed', issues: '<id>', note: '<reason>' })}, on your own only when it is not a real opportunity, such as a junk search, a URL that redirects or a page kept out of Google on purpose, or when it conflicts with the project's own rules or plan documents, and name the rule. When the search fits the product, ask the person first. When the person chose another way to do it, mark it "superseded" with what replaced it as note. Then ${call('next', { site })}.`
@@ -440,9 +444,9 @@ function stepGuide(step: NextStep, site: string, call: Caller): string {
     case 'unblock':
       return `These stop Google from crawling, reading or indexing pages. For each job, find the cause in the site's code or CMS, make the smallest change that fixes it, and open a pull request for the person to review (or push where they have said that is fine). Ask the person before you delete, redirect or noindex a page. Once the change is live, check the page with ${call('page', { url: '<url>' })}. When the live page is already fine and only Google's last reading is out of date, mark the job fixed with a note that says so; the next check shows whether Google agrees.`
     case 'improve':
-      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}. Make every job on one page in the same change. A page changed in the last ${SETTLE_DAYS} days shows the day under "page changed", and its jobs come last. Its search results haven't had time to show what that change did, and this week's numbers for it may still be moving, so it is usually better to do the other jobs first and leave that page's title, description, content and target search until its ${SETTLE_DAYS}-day result is in. This is a recommendation, not a rule: when you have a good reason to change it sooner, such as a change that broke something or the person asking, go ahead and say why in the pull request. When a page changed outside these jobs, record it with ${call('report', { site, mark: 'fixed', suggestion: '<page URL>', fixed_on: '<the day it went live>' })}, so later runs know.`
+      return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}. Make every job on one page in the same change. For a comparison search, such as "<brand> vs <competitor>", "<competitor> alternatives" or "best <category> for <use>", the page answers the buyer's question in its first heading and the two sentences under it, compares the options in a table of the facts buyers weigh, such as price, plans and the main features, taken from each product's own pages, gives an honest tradeoff, and says plainly who the competitor is the better choice for. A page changed in the last ${SETTLE_DAYS} days shows the day under "page changed", and its jobs come last. Its search results haven't had time to show what that change did, and this week's numbers for it may still be moving, so it is usually better to do the other jobs first and leave that page's title, description, content and target search until its ${SETTLE_DAYS}-day result is in. This is a recommendation, not a rule: when you have a good reason to change it sooner, such as a change that broke something or the person asking, go ahead and say why in the pull request. When a page changed outside these jobs, record it with ${call('report', { site, mark: 'fixed', suggestion: '<page URL>', fixed_on: '<the day it went live>' })}, so later runs know.`
     case 'new-pages':
-      return `Nothing open is blocking or holding back the pages that rank, so look for buying searches the site has no page for. Run ${call('research', { action: 'ranked_keywords', target: '<competitor>', non_brand: true })} for the competitors in the business context, so their own brand searches don't fill the rows, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Add the comparison searches people make before they buy: for each competitor, "<brand> vs <competitor>", "<competitor> alternatives" and "<competitor> pricing", with the brand names in the business context. Get the volume and CPC of every candidate in one ${call('research', { action: 'keyword_metrics', keywords: '<k1>,<k2>' })} call and rank them by click value, volume × CPC: a small search advertisers pay a lot for usually beats a big one they don't. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, highest click value first, each with the search, its volume, its CPC and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts. For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
+      return `Nothing open is blocking or holding back the pages that rank, so look for buying searches the site has no page for. Run ${call('research', { action: 'ranked_keywords', target: '<competitor>', non_brand: true })} for the competitors in the business context, so their own brand searches don't fill the rows, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Add the comparison searches people make before they buy: for each competitor, "<brand> vs <competitor>", "<competitor> alternatives" and "<competitor> pricing", with the brand names in the business context. Get the volume and CPC of every candidate in one ${call('research', { action: 'keyword_metrics', keywords: '<k1>,<k2>' })} call and rank them by click value, volume × CPC: a small search advertisers pay a lot for usually beats a big one they don't. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, highest click value first, each with the search, its volume, its CPC and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts. For a comparison search, such as "<brand> vs <competitor>", "<competitor> alternatives" or "best <category> for <use>", the page answers the buyer's question in its first heading and the two sentences under it, compares the options in a table of the facts buyers weigh, such as price, plans and the main features, taken from each product's own pages, gives an honest tradeoff, and says plainly who the competitor is the better choice for. For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
     default:
       return contextGuide(site, call)
   }
@@ -482,8 +486,12 @@ function linksGuide(site: string, call: Caller, included: boolean): string {
   return `Find the pages that already send links and AI answers to the competitors in the business context. ${included ? "Tell the person first: it uses this account's research usage." : 'Tell the person the cost first, about $0.40 a competitor.'} Run ${call('research', { action: 'ai_answers', target, competitors: '<up to 3 competitors>' })} for the pages AI answers cite beside them, ${call('research', { action: 'link_gap', target, competitors: '<2 to 5 competitors>', pages: true })} for pages that link to two or more of them, and ${call('research', { action: 'mentions', target })} for pages that name the site without a link. ${OUTREACH_GUIDE} For each page the person turns down, run ${call('report', { site, mark: 'dismissed', suggestion: '<page URL>', note: '<their reason>' })} so it is not proposed again.`
 }
 
+// The search in a job's subject, "<search>" on <url>, or null.
+const jobSearch = (subject: string) =>
+  /^"(.*)" on \S+$/s.exec(subject)?.[1]?.toLowerCase() ?? null
+
 // Open issues as jobs: pages with key events first, most first, then
-// conversion pages, then by kind, then list order.
+// conversion pages, then comparison searches, then by kind, then list order.
 function jobs(
   issues: StoredIssue[],
   pages: ConversionPath[],
@@ -499,12 +507,14 @@ function jobs(
         subject: issue.subject,
         evidence: issue.evidence,
         conversion_page: onConversionPage(issue.subject, pages),
+        comparison: COMPARISON.test(jobSearch(issue.subject) ?? ''),
         key_events: null as number | null,
       },
     }))
     .sort(
       (a, b) =>
         Number(b.job.conversion_page) - Number(a.job.conversion_page) ||
+        Number(b.job.comparison) - Number(a.job.comparison) ||
         kindOrder(a.job.kind) - kindOrder(b.job.kind) ||
         a.index - b.index,
     )
@@ -517,12 +527,21 @@ function jobs(
   }
   weighByKeyEvents(weighed, ga)
   return (weighed.items as (Job & { keyEvents: number | null })[]).map(
-    ({ id, kind, subject, evidence, conversion_page, keyEvents }) => ({
+    ({
       id,
       kind,
       subject,
       evidence,
       conversion_page,
+      comparison,
+      keyEvents,
+    }) => ({
+      id,
+      kind,
+      subject,
+      evidence,
+      conversion_page,
+      comparison,
       key_events: keyEvents,
     }),
   )
@@ -825,11 +844,11 @@ function startedSection(
 function jobsTable(shown: Job[]): string {
   const changes = shown.some((job) => job.page_changed !== undefined)
   return [
-    `| id | kind | subject | evidence | key events | conversion page |${changes ? ' page changed |' : ''}`,
-    `| --- | --- | --- | --- | --- | --- |${changes ? ' --- |' : ''}`,
+    `| id | kind | subject | evidence | key events | conversion page | comparison |${changes ? ' page changed |' : ''}`,
+    `| --- | --- | --- | --- | --- | --- | --- |${changes ? ' --- |' : ''}`,
     ...shown.map(
       (job) =>
-        `| ${job.id} | ${job.kind} | ${cell(job.subject)} | ${cell(job.evidence)} | ${job.key_events ?? ''} | ${job.conversion_page ? 'yes' : ''} |${changes ? ` ${changedCell(job.page_changed)} |` : ''}`,
+        `| ${job.id} | ${job.kind} | ${cell(job.subject)} | ${cell(job.evidence)} | ${job.key_events ?? ''} | ${job.conversion_page ? 'yes' : ''} | ${job.comparison ? 'yes' : ''} |${changes ? ` ${changedCell(job.page_changed)} |` : ''}`,
     ),
   ].join('\n')
 }

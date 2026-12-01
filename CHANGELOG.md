@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.35.0
+
+### Added
+
+- `seo report --section teardown` is now a reverse engineer for any site:
+  traffic history, kinds of page, brand and non-brand searches, AI Overview
+  citations, the sources AI answers cite, link text, linking pages, sites
+  to target and plays to copy. It runs a fixed list of capped research
+  calls, at most about $0.66 at DataForSEO prices, lists them with that
+  cost before it spends, and saves the report, a CSV behind every number,
+  four slides and a short post.
+- `seo research ranked_keywords --ai-overview` (`ai_overview`, DataForSEO
+  only): the searches whose Google AI Overview cites the target, with the
+  cited page, the passage Google shows, the target's place among the
+  sources and search volume.
+- `seo research ranked_keywords --history` (`history`, DataForSEO only):
+  the target's estimated traffic and ranking searches for each of the last
+  24 months, about $0.14.
+- `seo research backlinks --anchors` (`anchors`, DataForSEO only): the link
+  text other sites use for the target, with referring domains and when each
+  was first seen, with link sellers' anchors marked, about $0.03.
+- `seo analytics google report --ai-referrals` and the `seo_data` source
+  `google_analytics_ai_referrals`: visits sent by AI assistants such as
+  ChatGPT, Perplexity, Claude, Gemini and Copilot, by assistant and landing
+  page with key events, as their own channel.
+
+### Changed
+
+- `seo next` adds a weekly internal linking job: up to five links to pages
+  at positions 4 to 15. Links go only in body copy, with at most three new
+  links per page.
+- `ai_answers` takes up to 30 questions in `keywords`, with the cost stated
+  first. Runs without keywords still ask the site's top 10.
+
 ## 0.34.0
 
 ### Changed

@@ -718,19 +718,16 @@ export const researchCommand = defineCommand({
     const competitors = csvArg(args.competitors) ?? []
     const country = stringArg(args.country)
     // A site's own tracked searches or AI questions, kept as progress.
-    const own =
-      !keywords.length &&
-      !args.tasks &&
-      !competitors.length &&
-      !args.counts &&
-      target
+    const counts = booleanArg(args.counts)
+    const own = !keywords.length && !args.tasks && !competitors.length && target
     const tracked = own && (await property(args, target).catch(() => null))
     const plain = nodeCommandDeps({ call: cliCall })
-    if (tracked && (await tracksProgress(action, tracked, plain))) {
+    if (tracked && (await tracksProgress(action, tracked, plain, counts))) {
       const input = {
         action,
         target: tracked,
         keywords,
+        counts,
         country: country ?? 'us',
         device,
       }
@@ -746,7 +743,6 @@ export const researchCommand = defineCommand({
           })) as CommandResult,
       )
     }
-    const counts = booleanArg(args.counts)
     if (asksLive({ action, competitors, counts })) {
       if (provider && provider !== 'dataforseo')
         throw new SeoError('INVALID_INPUT', 'ai_answers uses dataforseo.')

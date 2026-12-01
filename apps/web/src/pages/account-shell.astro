@@ -3,10 +3,12 @@
 // MCP Worker (apps/mcp) serves this page at /account and /oauth/authorize
 // and adds a JSON state block; the script below shows the matching view.
 // Opened directly, it sends the visitor to /account.
+import AccountRow from '@/components/AccountRow.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
 import FormInput from '@/components/FormInput.astro'
 import FormTextarea from '@/components/FormTextarea.astro'
 import PageHeader from '@/components/PageHeader.astro'
+import Accordion from '@/components/ui/accordion.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import Checkbox from '@/components/ui/checkbox.astro'
 import Select from '@/components/ui/select.astro'
@@ -28,18 +30,17 @@ const toggle =
 const description =
   'The Google accounts, Bing, Index My Site, API keys and Clicky sites your agents use, through the hosted MCP server or the seo CLI.'
 const tabs = [
-  { id: 'accounts', label: 'Accounts' },
-  { id: 'keys', label: 'Keys' },
-  { id: 'machines', label: 'Machines' },
   // For accounts with the weekly audit, or where it can be bought; removed
-  // otherwise.
+  // otherwise. The first tab when it shows.
   { id: 'sites', label: 'Sites' },
+  // Google, Bing, analytics, research keys, Index My Site and machines,
+  // one collapsed row each. The server's older tab names keys and machines
+  // open this tab.
+  { id: 'accounts', label: 'Connections' },
+  // Alert settings, for accounts that get alerts; removed otherwise.
+  { id: 'beta', label: 'Alerts' },
   // The usage plans, once they are on; removed otherwise.
   { id: 'plan', label: 'Plan' },
-  // Alert settings, and beta features for an account granted one. Named
-  // Alerts unless the account has a beta feature; removed when it has
-  // neither.
-  { id: 'beta', label: 'Beta' },
 ]
 const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
   { name: 'x-dataforseo-login', label: 'DataForSEO API login', type: 'text' },
@@ -204,67 +205,209 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         id="account-panel-accounts"
         aria-labelledby="account-tab-accounts"
         data-account-panel="accounts"
-        class="mt-4 flex flex-col gap-4"
+        class="mt-4 flex flex-col gap-6"
       >
-        <div class={panel} id="google">
-          <h2 class={heading}>Google accounts</h2>
-          <p class={note}>Each report uses the account that can read the site.</p>
-          <ul class="mt-4 divide-y divide-border text-sm" data-google-list></ul>
-          <form method="post" data-action="/account/google" class="mt-4">
-            <input type="hidden" name="form" />
-            <button type="submit" class={outline}>Add a Google account</button>
-          </form>
-        </div>
+        <Accordion type="multiple" class="flex flex-col gap-6">
+          <section class="flex flex-col gap-2">
+            <h2 class="px-1 text-sm font-medium text-foreground-muted">Search engines</h2>
+          <AccountRow id="google" label="Google Search Console and Analytics">
+            <p>Each report uses the account that can read the site.</p>
+            <ul class="mt-3 divide-y divide-border" data-google-list></ul>
+            <form method="post" data-action="/account/google" class="mt-3">
+              <input type="hidden" name="form" />
+              <button type="submit" class={outline}>Add a Google account</button>
+            </form>
+          </AccountRow>
 
-        <div class={panel} id="bing" data-bing-panel>
-          <h2 class={heading}>Bing Webmaster Tools</h2>
-          <p class={note}>
-            Adds Bing clicks, impressions, queries and pages beside Search
-            Console. Bing blocks this server, so Bing data comes through
-            the <code>seo</code> CLI on your own machine after <code>seo login</code>.
-          </p>
-          <p class={note}>
-            Each report uses the Bing account that can read the site. Bing
-            links the account you're signed in to on bing.com, so to add a
-            different one, sign out of Bing Webmaster Tools first.
-          </p>
-          <ul class="mt-4 divide-y divide-border text-sm" data-bing-list></ul>
-          <form method="post" data-action="/account/bing" class="mt-4" data-bing-add>
-            <input type="hidden" name="form" />
-            <button type="submit" class={outline} data-bing-button>Connect Bing</button>
-          </form>
-        </div>
+          <AccountRow id="bing" label="Bing Webmaster Tools" data-bing-panel>
+            <p>
+              Bing clicks, impressions, queries and pages beside Search
+              Console. Bing blocks this server, so Bing data comes through
+              the <code>seo</code> CLI on your own machine. To add a different Bing
+              account, sign out of Bing Webmaster Tools first.
+            </p>
+            <ul class="mt-3 divide-y divide-border" data-bing-list></ul>
+            <form method="post" data-action="/account/bing" class="mt-3" data-bing-add>
+              <input type="hidden" name="form" />
+              <button type="submit" class={outline} data-bing-button>Connect Bing</button>
+            </form>
+          </AccountRow>
 
-        <div class={panel} id="indexmysite" data-indexmysite-panel hidden>
-          <h2 class={heading}>Index My Site</h2>
-          <p class={note}>
-            Lets your agent send pages to Google with credits from your own
-            Index My Site account. Each page is checked after 24 hours, and a credit comes
-            back for each page Google has not indexed by the final check.
-            Your agent shows the cost and asks before it spends any.
-          </p>
-          <p class="mt-4 text-sm text-foreground" data-indexmysite-connected hidden>
-            Connected <span data-indexmysite-date></span>.
-          </p>
-          <form method="post" data-action="/account/indexmysite" class="mt-4" data-indexmysite-add>
-            <input type="hidden" name="form" />
-            <button type="submit" class={outline}>Connect Index My Site</button>
-          </form>
-          <form method="post" data-action="/account/indexmysite/remove" class="mt-3" data-indexmysite-remove hidden>
-            <input type="hidden" name="form" />
-            <button type="submit" class={quiet}>Disconnect Index My Site</button>
-          </form>
-        </div>
+          </section>
+          <section class="flex flex-col gap-2">
+            <h2 class="px-1 text-sm font-medium text-foreground-muted">Analytics</h2>
+          <AccountRow id="clicky" label="Clicky">
+            <p>Clicky visits by landing page, traffic sources and search engines.</p>
+            <ul class="mt-3 divide-y divide-border" data-clicky-list></ul>
+            <div class="mt-3 flex items-center justify-between gap-4" data-clicky-account-row hidden>
+              <span class="min-w-0 break-all text-foreground">
+                Account <span data-clicky-account></span>
+              </span>
+              <form method="post" data-action="/account/clicky/account/remove">
+                <input type="hidden" name="form" />
+                <button type="submit" class={quiet}>Remove account and its sites</button>
+              </form>
+            </div>
+            <h3 class="mt-5 font-medium text-foreground">Your whole Clicky account</h3>
+            <p>
+              Adds every site, and sites you add later. Your password is
+              encrypted and kept for this, so use one you use nowhere else. It
+              does not work with two-factor sign-in or Sign in with Google.
+            </p>
+            <form method="post" data-action="/account/clicky/account" class="mt-3 flex flex-col gap-3">
+              <input type="hidden" name="form" />
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                  <span>Username or email</span>
+                  <FormInput name="clicky-username" type="text" autocomplete="off" spellcheck="false" />
+                </label>
+                <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                  <span>Password</span>
+                  <FormInput name="clicky-password" type="password" autocomplete="off" spellcheck="false" />
+                </label>
+              </div>
+              <button type="submit" class:list={[outline, 'self-start']}>Save Clicky account</button>
+            </form>
+            <h3 class="mt-5 font-medium text-foreground">One site</h3>
+            <p>The site ID and sitekey from Clicky (Preferences, Info).</p>
+            <form method="post" data-action="/account/clicky" class="mt-3 flex flex-col gap-3">
+              <input type="hidden" name="form" />
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                  <span>Site ID</span>
+                  <FormInput name="clicky-site" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" />
+                </label>
+                <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                  <span>Sitekey</span>
+                  <FormInput name="clicky-sitekey" type="password" autocomplete="off" spellcheck="false" />
+                </label>
+              </div>
+              <button type="submit" class:list={[outline, 'self-start']}>Add Clicky site</button>
+            </form>
+          </AccountRow>
 
-        <div class={panel} id="delete">
-          <h2 class={heading}>Delete your account</h2>
-          <p class={note}>
-            Removes your Google and Bing sign-ins, keys, Clicky sites, linked
-            machines and any audited sites with their crawl data from SEO
-            Skill, and revokes the Google sign-ins. Your agents will ask you
-            to sign in again.
-          </p>
-          <button type="button" class:list={[danger, 'mt-4']} data-delete-open>Delete everything</button>
+          <AccountRow id="simple-analytics" label="Simple Analytics">
+            <p>
+              Visitors by landing page, referrers, UTM sources and visits from
+              AI tools. Make a key in Simple Analytics under Account settings,
+              API keys (it needs a paid plan or a trial).
+            </p>
+            <div class="mt-3 flex items-center justify-between gap-4" data-simple-analytics-saved hidden>
+              <span class="text-foreground">API key saved</span>
+              <form method="post" data-action="/account/simple-analytics/remove">
+                <input type="hidden" name="form" />
+                <button type="submit" class={quiet}>Remove key</button>
+              </form>
+            </div>
+            <form method="post" data-action="/account/simple-analytics" class="mt-3 flex flex-col gap-3">
+              <input type="hidden" name="form" />
+              <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                <span>API key</span>
+                <FormInput name="simple-analytics-key" type="password" autocomplete="off" spellcheck="false" data-simple-analytics-input />
+              </label>
+              <button type="submit" class:list={[outline, 'self-start']}>Save key</button>
+            </form>
+            <h3 class="mt-5 font-medium text-foreground">A different key for one site</h3>
+            <p>For a site in another Simple Analytics login, such as a client's.</p>
+            <ul class="mt-2 divide-y divide-border" data-simple-analytics-sites></ul>
+            <form method="post" data-action="/account/simple-analytics/site" class="mt-3 flex flex-col gap-3">
+              <input type="hidden" name="form" />
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                  <span>Site</span>
+                  <FormInput name="simple-analytics-site" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" />
+                </label>
+                <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                  <span>API key</span>
+                  <FormInput name="simple-analytics-site-key" type="password" autocomplete="off" spellcheck="false" />
+                </label>
+              </div>
+              <button type="submit" class:list={[outline, 'self-start']}>Save key for this site</button>
+            </form>
+          </AccountRow>
+
+          </section>
+          <section class="flex flex-col gap-2">
+            <h2 class="px-1 text-sm font-medium text-foreground-muted">Research and indexing</h2>
+          <AccountRow id="keys" label="DataForSEO, Ahrefs and TypeSafe">
+            <p>
+              DataForSEO and Ahrefs add keyword, SERP, competitor and backlink
+              data, and TypeSafe sorts pages in internal link checks. Each
+              request uses your credits there. Saved keys are encrypted and
+              never shown again; leave a field empty to keep its key.
+            </p>
+            <form method="post" data-action="/account/keys" class="mt-3 flex flex-col gap-3">
+              <input type="hidden" name="form" />
+              <div class="grid gap-3 sm:grid-cols-2">
+                {
+                  keys.map((key) => (
+                    <label class="flex flex-col gap-1.5 font-medium text-foreground">
+                      <span>
+                        {key.label}{' '}
+                        <span class="font-normal text-success" data-saved={key.name} hidden>saved</span>
+                      </span>
+                      <FormInput name={key.name} type={key.type} autocomplete="off" spellcheck="false" data-key-input={key.name} />
+                    </label>
+                  ))
+                }
+              </div>
+              <button type="submit" class:list={[outline, 'self-start']}>Save keys</button>
+            </form>
+            <form method="post" data-action="/account/keys/remove" class="mt-2" data-keys-remove hidden>
+              <input type="hidden" name="form" />
+              <button type="submit" class={quiet}>Remove all three keys</button>
+            </form>
+          </AccountRow>
+
+          <AccountRow id="indexmysite" label="Index My Site" data-indexmysite-panel hidden>
+            <p>
+              Your agent sends pages to Google with credits from your own Index
+              My Site account, and shows the cost before it spends any.
+            </p>
+            <p class="mt-2 text-foreground" data-indexmysite-connected hidden>
+              Connected <span data-indexmysite-date></span>.
+            </p>
+            <form method="post" data-action="/account/indexmysite" class="mt-3" data-indexmysite-add>
+              <input type="hidden" name="form" />
+              <button type="submit" class={outline}>Connect Index My Site</button>
+            </form>
+            <form method="post" data-action="/account/indexmysite/remove" class="mt-2" data-indexmysite-remove hidden>
+              <input type="hidden" name="form" />
+              <button type="submit" class={quiet}>Disconnect Index My Site</button>
+            </form>
+          </AccountRow>
+
+          </section>
+          <section class="flex flex-col gap-2">
+            <h2 class="px-1 text-sm font-medium text-foreground-muted">Where you use it</h2>
+          <AccountRow id="machines" label="CLI machines and cloud agents">
+            <p>
+              The <code>seo</code> CLI on these machines uses your connections.
+              Run <code>seo login</code> on a machine to add it.
+            </p>
+            <ul class="mt-3 divide-y divide-border" data-machine-list></ul>
+            <div class="mt-3" data-token hidden>
+              <p class="text-foreground">
+                Save this as <code>SEO_TOKEN</code> in your cloud agent's
+                secrets. It is shown once.
+              </p>
+              <CodeBlock value="" wrap class="!mt-2 [--muted:var(--background)]" />
+            </div>
+            <form method="post" data-action="/account/cli/new" class="mt-3">
+              <input type="hidden" name="form" />
+              <button type="submit" class={outline}>Make a token for a cloud agent</button>
+            </form>
+          </AccountRow>
+          </section>
+        </Accordion>
+
+        {/* Sign out and Delete everything show only on this tab. */}
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5" id="delete">
+          <form method="post" data-action="/account/signout">
+            <input type="hidden" name="form" />
+            <button type="submit" class={outline}>Sign out</button>
+          </form>
+          <button type="button" class="text-sm text-destructive hover:underline" data-delete-open>Delete everything</button>
         </div>
 
         <dialog
@@ -274,9 +417,10 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         >
           <h2 id="delete-title" class={heading}>Delete everything?</h2>
           <p class={note}>
-            This can't be undone. It cancels any paid plan, and SEO Skill
-            forgets your sign-ins, keys, machines and audited sites straight
-            away.
+            This can't be undone. It cancels any paid plan, revokes the Google
+            sign-ins, and SEO Skill forgets your Google and Bing sign-ins,
+            keys, Clicky sites, machines and audited sites with their crawl
+            data straight away. Your agents will ask you to sign in again.
           </p>
           <div class="mt-5 flex flex-wrap items-center gap-3">
             <form method="post" data-action="/account/delete">
@@ -288,218 +432,6 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             </form>
           </div>
         </dialog>
-
-        {/* Sign out and Delete everything show only on this tab. */}
-        <div class="mt-6 border-t border-border pt-6">
-          <form method="post" data-action="/account/signout">
-            <input type="hidden" name="form" />
-            <button type="submit" class={outline}>Sign out</button>
-          </form>
-        </div>
-      </div>
-
-      <div
-        role="tabpanel"
-        id="account-panel-keys"
-        aria-labelledby="account-tab-keys"
-        data-account-panel="keys"
-        class="mt-4 flex flex-col gap-4"
-        hidden
-      >
-        <div class={panel} id="keys">
-          <h2 class={heading}>DataForSEO, Ahrefs and TypeSafe</h2>
-          <p class={note}>
-            DataForSEO and Ahrefs add keyword, SERP, competitor and backlink
-            data from your own account. A TypeSafe key lets internal link
-            audits use Jev to sort your pages and judge each link (about 10 to
-            20 cents for a 500-page site). Each request uses your credits there.
-            Saved keys are encrypted and never shown again.
-          </p>
-          <form method="post" data-action="/account/keys" class="mt-4 flex flex-col gap-4">
-            <input type="hidden" name="form" />
-            {
-              keys.map((key) => (
-                <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-                  <span>
-                    {key.label}{' '}
-                    <span class="font-normal text-primary" data-saved={key.name} hidden>
-                      saved
-                    </span>
-                  </span>
-                  <FormInput
-                    name={key.name}
-                    type={key.type}
-                    autocomplete="off"
-                    spellcheck="false"
-                    data-key-input={key.name}
-                  />
-                </label>
-              ))
-            }
-            <div class="flex flex-wrap gap-3">
-              <button type="submit" class={primary}>Save keys</button>
-            </div>
-          </form>
-          <form method="post" data-action="/account/keys/remove" class="mt-3" data-keys-remove hidden>
-            <input type="hidden" name="form" />
-            <button type="submit" class={quiet}>Remove these keys</button>
-          </form>
-        </div>
-
-        <div class={panel} id="clicky">
-          <h2 class={heading}>Clicky</h2>
-          <p class={note}>
-            Adds Clicky visits by landing page, traffic sources and search
-            engines. Add your whole Clicky account, or one site at a time.
-          </p>
-          <ul class="mt-4 divide-y divide-border text-sm" data-clicky-list></ul>
-
-          <h3 class="mt-6 text-sm font-medium text-foreground">Your Clicky account</h3>
-          <p class={note}>
-            Adds every site in your Clicky account. Sites you add to Clicky
-            later appear when an agent asks for them. Your Clicky password is
-            encrypted and kept for this, so use one you use nowhere else. To
-            stop, remove the account here and change your password at Clicky.
-            It does not work if your Clicky account uses two-factor sign-in or
-            Sign in with Google; add each site below instead.
-          </p>
-          <div class="mt-3 flex items-center justify-between gap-4 text-sm" data-clicky-account-row hidden>
-            <span class="min-w-0 break-all text-foreground">
-              <span data-clicky-account></span>
-              <span class="text-primary">saved</span>
-            </span>
-            <form method="post" data-action="/account/clicky/account/remove">
-              <input type="hidden" name="form" />
-              <button type="submit" class={quiet}>Remove account and its sites</button>
-            </form>
-          </div>
-          <form method="post" data-action="/account/clicky/account" class="mt-4 flex flex-col gap-4">
-            <input type="hidden" name="form" />
-            <div class="grid gap-4 sm:grid-cols-2">
-              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-                <span>Clicky username or email</span>
-                <FormInput name="clicky-username" type="text" autocomplete="off" spellcheck="false" />
-              </label>
-              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-                <span>Clicky password</span>
-                <FormInput name="clicky-password" type="password" autocomplete="off" spellcheck="false" />
-              </label>
-            </div>
-            <div class="flex flex-wrap gap-3">
-              <button type="submit" class={outline}>Save Clicky account</button>
-            </div>
-          </form>
-
-          <h3 class="mt-6 text-sm font-medium text-foreground">One site</h3>
-          <p class={note}>
-            Use the site ID and sitekey from Clicky (Preferences, Info). The
-            sitekey is encrypted and never shown again.
-          </p>
-          <form method="post" data-action="/account/clicky" class="mt-4 flex flex-col gap-4">
-            <input type="hidden" name="form" />
-            <div class="grid gap-4 sm:grid-cols-2">
-              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-                <span>Site ID</span>
-                <FormInput name="clicky-site" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" />
-              </label>
-              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-                <span>Sitekey</span>
-                <FormInput name="clicky-sitekey" type="password" autocomplete="off" spellcheck="false" />
-              </label>
-            </div>
-            <div class="flex flex-wrap gap-3">
-              <button type="submit" class={outline}>Add Clicky site</button>
-            </div>
-          </form>
-        </div>
-
-        <div class={panel} id="simple-analytics">
-          <h2 class={heading}>Simple Analytics</h2>
-          <p class={note}>
-            Adds Simple Analytics visitors by landing page, referrers, UTM
-            sources and visits from AI tools, for every website your Simple
-            Analytics user can see. Make a key in Simple Analytics under
-            Account settings, API keys. It needs a paid plan or a trial.
-            Simple Analytics has no read-only keys, so yours is encrypted and
-            never shown again.
-          </p>
-          <div class="mt-3 flex items-center justify-between gap-4 text-sm" data-simple-analytics-saved hidden>
-            <span class="text-primary">API key saved</span>
-            <form method="post" data-action="/account/simple-analytics/remove">
-              <input type="hidden" name="form" />
-              <button type="submit" class={quiet}>Remove key</button>
-            </form>
-          </div>
-          <form method="post" data-action="/account/simple-analytics" class="mt-4 flex flex-col gap-4">
-            <input type="hidden" name="form" />
-            <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-              <span>Simple Analytics API key</span>
-              <FormInput
-                name="simple-analytics-key"
-                type="password"
-                autocomplete="off"
-                spellcheck="false"
-                data-simple-analytics-input
-              />
-            </label>
-            <div class="flex flex-wrap gap-3">
-              <button type="submit" class={outline}>Save Simple Analytics key</button>
-            </div>
-          </form>
-
-          <h3 class="mt-6 text-sm font-medium text-foreground">A different key for one site</h3>
-          <p class={note}>
-            For a site in another Simple Analytics login, such as a client's
-            own account. That site uses this key instead of the one above.
-          </p>
-          <ul class="mt-4 divide-y divide-border text-sm" data-simple-analytics-sites></ul>
-          <form method="post" data-action="/account/simple-analytics/site" class="mt-4 flex flex-col gap-4">
-            <input type="hidden" name="form" />
-            <div class="grid gap-4 sm:grid-cols-2">
-              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-                <span>Site</span>
-                <FormInput name="simple-analytics-site" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" />
-              </label>
-              <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-                <span>Simple Analytics API key</span>
-                <FormInput name="simple-analytics-site-key" type="password" autocomplete="off" spellcheck="false" />
-              </label>
-            </div>
-            <div class="flex flex-wrap gap-3">
-              <button type="submit" class={outline}>Save key for this site</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div
-        role="tabpanel"
-        id="account-panel-machines"
-        aria-labelledby="account-tab-machines"
-        data-account-panel="machines"
-        class="mt-4 flex flex-col gap-4"
-        hidden
-      >
-        <div class={panel} id="machines">
-          <h2 class={heading}>Linked machines</h2>
-          <p class={note}>
-            The <code>seo</code> CLI on these machines uses your Google
-            accounts, Bing and keys. Run <code>seo login</code> on a machine to
-            add it.
-          </p>
-          <ul class="mt-4 divide-y divide-border text-sm" data-machine-list></ul>
-          <div class="mt-4" data-token hidden>
-            <p class="text-sm/6 text-foreground">
-              Save this as <code>SEO_TOKEN</code> in your cloud agent's
-              secrets. It is shown once.
-            </p>
-            <CodeBlock value="" wrap class="!mt-2 [--muted:var(--background)]" />
-          </div>
-          <form method="post" data-action="/account/cli/new" class="mt-4">
-            <input type="hidden" name="form" />
-            <button type="submit" class={outline}>Make a token for a cloud agent</button>
-          </form>
-        </div>
       </div>
 
       <div
@@ -609,6 +541,12 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             </table>
           </div>
           <p class="text-sm text-foreground-muted" data-sites-empty hidden>No site matches.</p>
+
+          {/* Beta features granted to this account, as a short note. */}
+          <div class="text-sm/6 text-foreground-muted" id="beta" data-beta-panel hidden>
+            <p class="font-medium text-foreground">Beta on your account</p>
+            <ul data-beta-list></ul>
+          </div>
         </div>
 
         <div data-site-page hidden>
@@ -778,18 +716,12 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         class="mt-4 flex flex-col gap-4"
         hidden
       >
-        <div class={panel} id="beta" data-beta-panel>
-          <h2 class={heading}>Beta</h2>
-          <p class={note}>
-            Features your account can try before everyone else. They may
-            change, and we may turn them off.
-          </p>
-          <ul class="mt-4 divide-y divide-border text-sm" data-beta-list></ul>
-        </div>
-
         <div class={panel} id="alerts" data-alerts-panel hidden>
           <h2 class={heading}>Alerts</h2>
-          <p class={note} data-alerts-to></p>
+          <p class={note}>
+            <span data-alerts-to></span> Untick a channel to stop that alert,
+            or choose which sites send it.
+          </p>
           <form method="post" data-action="/account/alerts" class="mt-4 flex flex-col gap-4">
             <input type="hidden" name="form" />
             <ul class="divide-y divide-border text-sm" data-alerts-list></ul>
@@ -885,9 +817,8 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       </form>
     </template>
     <template data-beta-row>
-      <li class="py-2.5" data-beta-feature>
-        <p class="font-medium text-foreground" data-beta-title></p>
-        <p class="mt-0.5 text-foreground-muted" data-beta-text></p>
+      <li data-beta-feature>
+        <span class="text-foreground" data-beta-title></span>: <span data-beta-text></span>
       </li>
     </template>
     <template data-site-card>
@@ -945,7 +876,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       </tr>
     </template>
     <template data-alert-row>
-      <li class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-2.5">
+      <li class="flex flex-col items-start gap-2 py-3">
         <span class="min-w-0">
           <span class="block text-foreground" data-alert-title></span>
           <span class="block text-foreground-muted" data-alert-text></span>
@@ -958,14 +889,36 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             <Checkbox data-alert-webhook /> Webhook
           </label>
         </span>
-        <fieldset class="w-full" data-alert-sites hidden>
-          <legend class="text-foreground-muted">Email for each site</legend>
-          <ul class="mt-1.5 flex flex-col gap-1.5" data-alert-site-list></ul>
-        </fieldset>
+        {/* A per-site alert's email: a one-line summary here, and the
+            site list in a dialog with a filter, so many sites stay short.
+            The dialog sits inside the alerts form, so its boxes save with it. */}
+        <div class="flex w-full flex-wrap items-center gap-x-2" data-alert-sites hidden>
+          <span class="text-foreground-muted" data-alert-sites-summary></span>
+          <button type="button" class="text-foreground underline underline-offset-2 hover:no-underline" data-alert-sites-open>Choose sites</button>
+          <dialog
+            class="m-auto w-[min(30rem,calc(100%-2rem))] rounded-xl border-0 bg-card shadow-xl outline-none p-6 text-foreground backdrop:bg-overlay-scrim"
+            data-alert-sites-dialog
+          >
+            <h2 class={heading} data-alert-sites-title></h2>
+            <p class={note}>The email comes only for the sites you tick. The webhook gets every site.</p>
+            <div class="mt-4 flex items-center gap-2">
+              <FormInput type="search" aria-label="Filter sites" placeholder="Filter sites" autocomplete="off" spellcheck="false" class="h-9 flex-1" data-alert-sites-filter />
+              <div role="group" aria-label="Tick" class={toggles}>
+                <button type="button" class={toggle} data-alert-sites-all>All</button>
+                <button type="button" class={toggle} data-alert-sites-none>None</button>
+              </div>
+            </div>
+            <ul class="mt-3 flex max-h-72 flex-col gap-1.5 overflow-y-auto text-sm" data-alert-site-list></ul>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <button type="submit" class={primary}>Save</button>
+              <button type="button" class={outline} data-alert-sites-cancel>Cancel</button>
+            </div>
+          </dialog>
+        </div>
       </li>
     </template>
     <template data-alert-site-row>
-      <li>
+      <li data-alert-site-item>
         <input type="hidden" data-alert-site-shown />
         <label class="flex cursor-pointer items-center gap-2 text-foreground">
           <Checkbox data-alert-site /> <span data-alert-site-name></span>
@@ -1301,7 +1254,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             ? 'Could not check which Google account reads it.'
             : match
               ? `${site.property.startsWith('sc-domain:') ? 'Domain property' : 'URL-prefix property'} · read with ${match.email}`
-              : 'None of your linked Google accounts can read it now. Link one on the Accounts tab.'
+              : 'None of your linked Google accounts can read it now. Link one on the Connections tab.'
         })
       }
     }
@@ -1688,6 +1641,51 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         if (id) id.value = machine.id
         machineList?.append(copy)
       }
+      // Each Connections row says its state, so the closed list reads as a
+      // summary: a green dot for connected, grey for not.
+      const status = (id: string, text: string, on: boolean) => {
+        const label = root.querySelector(`[data-row-status="${id}"]`)
+        if (label) label.textContent = text
+        root.querySelector(`[data-row-dot="${id}"]`)?.classList.toggle('bg-success', on)
+      }
+      const listed = (items: string[], none: string) =>
+        items.length === 0 ? none : items.length === 1 ? (items[0] ?? '') : `${items[0]} and ${items.length - 1} more`
+      status('google', listed(account.google.map((item) => item.email), 'Not connected'), account.google.length > 0)
+      status('bing', listed(account.bing.map((item) => item.label), 'Not connected'), account.bing.length > 0)
+      const clickyCount = account.clicky?.length ?? 0
+      status(
+        'clicky',
+        clickyCount ? `${count(clickyCount)} ${clickyCount === 1 ? 'site' : 'sites'}` : 'Not connected',
+        clickyCount > 0,
+      )
+      const saSites = account.simpleAnalyticsSites?.length ?? 0
+      status(
+        'simple-analytics',
+        account.simpleAnalytics
+          ? `Connected${saSites ? ` · ${count(saSites)} more ${saSites === 1 ? 'key' : 'keys'}` : ''}`
+          : saSites
+            ? `${count(saSites)} site ${saSites === 1 ? 'key' : 'keys'}`
+            : 'Not connected',
+        Boolean(account.simpleAnalytics || saSites),
+      )
+      const keyNames = [
+        account.keys.some((name) => name.startsWith('x-dataforseo')) && 'DataForSEO',
+        account.keys.includes('x-ahrefs-key') && 'Ahrefs',
+        account.keys.includes('x-typesafe-key') && 'TypeSafe',
+      ].filter((name): name is string => Boolean(name))
+      status(
+        'keys',
+        keyNames.length ? `${keyNames.join(', ').replace(/, ([^,]*)$/, ' and $1')} saved` : 'None saved',
+        keyNames.length > 0,
+      )
+      status('indexmysite', account.indexmysite?.connectedAt ? 'Connected' : 'Not connected', Boolean(account.indexmysite?.connectedAt))
+      status(
+        'machines',
+        account.machines.length
+          ? `${count(account.machines.length)} linked`
+          : 'None linked',
+        account.machines.length > 0,
+      )
       // The weekly audit's plan, once billing is on: with no plan the Sites
       // tab sells it, and picking a site opens Stripe Checkout for it.
       const billing = account.billing
@@ -1723,14 +1721,10 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         root.querySelector('[data-account-tab="sites"]')?.remove()
         root.querySelector('[data-account-panel="sites"]')?.remove()
       }
-      // The tab holds alert settings and any beta features. Without a beta
-      // feature (a paid plan's audit is not one) it is the Alerts tab.
-      if (account.beta?.length || account.alerts) {
-        if (!account.beta?.length) {
-          const tab = root.querySelector('[data-account-tab="beta"]')
-          if (tab) tab.textContent = 'Alerts'
-          root.querySelector('[data-beta-panel]')?.remove()
-        }
+      // Beta features show as a note on the Sites tab; alert settings have
+      // their own tab, for every account that gets alerts.
+      show(root.querySelector('[data-beta-panel]'), Boolean(account.beta?.length))
+      {
         const betaRow = root.querySelector<HTMLTemplateElement>('[data-beta-row]')
         const betaList = root.querySelector('[data-beta-list]')
         for (const feature of account.beta ?? []) {
@@ -1743,6 +1737,8 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           if (text) text.textContent = feature.text
           betaList?.append(copy)
         }
+      }
+      {
         const alerts = account.alerts
         if (alerts) {
           show(root.querySelector('[data-alerts-panel]'))
@@ -1785,11 +1781,78 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
                 box.value = site.property
                 box.checked = site.email
               }
+              const item = line.querySelector<HTMLElement>('[data-alert-site-item]')
+              if (item) item.dataset.name = site.name.toLowerCase()
               const name = line.querySelector('[data-alert-site-name]')
               if (name) name.textContent = site.name
               siteList?.append(line)
             }
-            if (type.sites?.length) show(copy.querySelector('[data-alert-sites]'))
+            if (type.sites?.length) {
+              const holder = copy.querySelector<HTMLElement>('[data-alert-sites]')
+              show(holder)
+              const dialog = copy.querySelector<HTMLDialogElement>('[data-alert-sites-dialog]')
+              const title = copy.querySelector('[data-alert-sites-title]')
+              if (title) title.textContent = `${type.title} emails`
+              const boxes = Array.from(copy.querySelectorAll<HTMLInputElement>('[data-alert-site]'))
+              const items = Array.from(copy.querySelectorAll<HTMLElement>('[data-alert-site-item]'))
+              const summary = copy.querySelector('[data-alert-sites-summary]')
+              const filter = copy.querySelector<HTMLInputElement>('[data-alert-sites-filter]')
+              const total = boxes.length
+              const sum = () => {
+                const on = boxes.filter((box) => box.checked).length
+                if (summary) {
+                  summary.textContent =
+                    on === total
+                      ? `Email for all ${count(total)} sites.`
+                      : on === 0
+                        ? 'Email for no sites.'
+                        : `Email for ${count(on)} of ${count(total)} sites.`
+                }
+              }
+              sum()
+              let before: boolean[] = []
+              copy.querySelector('[data-alert-sites-open]')?.addEventListener('click', () => {
+                before = boxes.map((box) => box.checked)
+                if (filter) filter.value = ''
+                for (const item of items) item.hidden = false
+                dialog?.showModal()
+              })
+              copy.querySelector('[data-alert-sites-cancel]')?.addEventListener('click', () => {
+                boxes.forEach((box, at) => {
+                  box.checked = before[at] ?? box.checked
+                })
+                sum()
+                dialog?.close()
+              })
+              // Escape closes the dialog without saving, like Cancel.
+              dialog?.addEventListener('cancel', () => {
+                boxes.forEach((box, at) => {
+                  box.checked = before[at] ?? box.checked
+                })
+                sum()
+              })
+              for (const box of boxes) box.addEventListener('change', sum)
+              filter?.addEventListener('input', () => {
+                const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean)
+                for (const item of items) {
+                  item.hidden = !words.every((word) => item.dataset.name?.includes(word))
+                }
+              })
+              // Enter filters; it does not save the form.
+              filter?.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') event.preventDefault()
+              })
+              // All and None tick only the sites the filter shows.
+              const tick = (on: boolean) => {
+                items.forEach((item, at) => {
+                  const box = boxes[at]
+                  if (box && !item.hidden) box.checked = on
+                })
+                sum()
+              }
+              copy.querySelector('[data-alert-sites-all]')?.addEventListener('click', () => tick(true))
+              copy.querySelector('[data-alert-sites-none]')?.addEventListener('click', () => tick(false))
+            }
             alertList?.append(copy)
           }
           const url = root.querySelector<HTMLInputElement>('[data-alerts-url]')
@@ -1813,10 +1876,10 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             held.textContent = `${alerts.held === 1 ? 'One alert email is' : `${alerts.held} alert emails are`} waiting for tomorrow: SEO Skill sends a limited number of emails a day.`
             show(held)
           }
+        } else {
+          root.querySelector('[data-account-tab="beta"]')?.remove()
+          root.querySelector('[data-account-panel="beta"]')?.remove()
         }
-      } else {
-        root.querySelector('[data-account-tab="beta"]')?.remove()
-        root.querySelector('[data-account-panel="beta"]')?.remove()
       }
       if (account.audit) {
         renderSites(account.audit, account.alerts, account.site)
@@ -2046,7 +2109,11 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       fades()
     }
     let shown = false
-    const select = (id: string, focus = false) => {
+    // Keys and Machines are rows on the Connections tab now; the server
+    // and older links still name them as tabs.
+    const moved: Record<string, string> = { keys: 'accounts', machines: 'accounts' }
+    const select = (wanted: string, focus = false) => {
+      const id = moved[wanted] ?? wanted
       for (const tab of tabs) {
         const selected = tab.dataset.accountTab === id
         if (selected) reveal(tab, shown)
@@ -2072,19 +2139,46 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           .accountPanel ?? null
       )
     }
+    // Opens a Connections row. The Kiwa accordion may not have wired its
+    // trigger yet: then the open state is set for it to read.
+    const openRow = (id: string | null | undefined) => {
+      const item = id ? root.querySelector<HTMLElement>(`[data-accordion-item="${CSS.escape(id)}"]`) : null
+      const trigger = item?.querySelector<HTMLButtonElement>('[data-accordion-trigger]')
+      if (!item || !trigger) return false
+      if (!trigger.id) item.dataset.state = 'open'
+      else if (trigger.getAttribute('aria-expanded') !== 'true') trigger.click()
+      return true
+    }
+    // A form in a row remembers its row, so the message after it (an error
+    // such as a wrong Clicky sitekey) shows with that row open.
+    for (const form of all<HTMLFormElement>('[data-accordion-item] form')) {
+      form.addEventListener('submit', () => {
+        const row = form.closest<HTMLElement>('[data-accordion-item]')?.dataset.accordionItem
+        if (row) sessionStorage.setItem('seo-account-row', row)
+      })
+    }
     if (account) {
       select(
         account.token
           ? 'machines'
-          : (account.tab ?? tabFor(window.location.hash) ?? 'accounts'),
+          : (account.tab ??
+              tabFor(window.location.hash) ??
+              (tabs.some((tab) => tab.dataset.accountTab === 'sites') ? 'sites' : 'accounts')),
       )
+      const hash = window.location.hash.slice(1)
+      const remembered = sessionStorage.getItem('seo-account-row')
+      sessionStorage.removeItem('seo-account-row')
+      if (account.token) openRow('machines')
+      else if (!openRow(hash) && state.message && remembered) openRow(remembered)
     }
     // In-page links such as "Change alerts" open their tab.
     window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.slice(1)
       const id = tabFor(window.location.hash)
       if (id) {
         select(id)
-        root.querySelector(`[id="${CSS.escape(window.location.hash.slice(1))}"]`)?.scrollIntoView()
+        openRow(hash)
+        root.querySelector(`[id="${CSS.escape(hash)}"]`)?.scrollIntoView()
       }
     })
     for (const tab of tabs) {

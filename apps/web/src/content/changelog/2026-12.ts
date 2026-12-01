@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'New',
+    title: 'Find your real competitors from the searches your buyers make',
+    text: 'Give your agent a few searches your buyers make, and it lists the sites that rank across them with their positions, instead of the big sites that share a few keywords with everyone.',
+    link: {
+      href: '/docs/research#find-competitors-from-your-keywords',
+      label: 'Find competitors from your keywords',
+    },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Improved',
     title: 'Comparison searches come first when improving pages',
     text: 'When your agent picks pages to improve, pages ranking for searches such as "vs" and "alternatives" come next after the ones that bring conversions, and it writes them to answer the buyer first, with an honest comparison.',

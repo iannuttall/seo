@@ -23,7 +23,7 @@ export const ANCHORS_INPUT = {
 // Anchors that sell links or name a Telegram shop: a heuristic, not a
 // verdict on the sites behind them.
 const SPAM =
-  /t\.me\/|telegram|\btg @|backlinks?\b|black-?links?|link indexing|traffic boost|seo links|seo[ _]?cartel|aged domains|hacked sites|casino|betting|porn|viagra/i
+  /t\.me\/|telegram|\btg @|backlinks?\b|black-?links?|link indexing|traffic boost|seo links|seo[ _]?cartel|aged domains|hacked sites|niche edits?|casino|betting|porn|viagra/i
 
 export async function runAnchors(
   input: {

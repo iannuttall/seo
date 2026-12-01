@@ -30,7 +30,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Internal links from the hosted MCP',
     text: 'Ask your agent for the internal links your site is missing, and it crawls the site on our servers. Every four weeks it suggests up to five links to pages at positions 4 to 15 and shows you each one before it adds any.',
     points: [
-      'Links go only in body text, never headings, heroes or captions, and a page gets at most three new links at a time.',
+      'Links go only in body text, never headings, heroes, captions or code, and a page gets at most three new links at a time.',
     ],
     link: { href: '/docs/internal-links', label: 'Find internal links' },
   },

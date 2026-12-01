@@ -12,10 +12,21 @@ import { freeCreditLine, promptText, setupPromptFor, setupPrompts, taskSetupText
 
 // `clients` replaces the tabs with those prompts only, such as the autopilot
 // guides' own agents. `task` turns each prompt into that task, with the
-// client's setup steps for when SEO Skill is not set up yet.
-type Props = { class?: string; id?: string; client?: string; clients?: string[]; extraSteps?: string[]; task?: string }
+// client's setup steps for when SEO Skill is not set up yet. `site` is the
+// placeholder domain in the task, swapped for the domain typed in the input
+// `siteFrom` selects, such as a tool's own URL box.
+type Props = {
+  class?: string
+  id?: string
+  client?: string
+  clients?: string[]
+  extraSteps?: string[]
+  task?: string
+  site?: string
+  siteFrom?: string
+}
 
-const { class: className, id = 'setup', client: clientId, clients, extraSteps = [], task } = Astro.props
+const { class: className, id = 'setup', client: clientId, clients, extraSteps = [], task, site, siteFrom } = Astro.props
 
 const own = clientId ? setupPromptFor(clientId) : undefined
 const listed = clients?.map((item) => {
@@ -38,7 +49,13 @@ const summary = (client: { agent: string; summary?: string }) =>
   `${client.agent.charAt(0).toUpperCase()}${client.agent.slice(1)} installs the CLI, adds the hosted MCP server, waits while you sign in with Google and checks it connects.`
 ---
 
-<div class:list={['@container w-full text-left', className]} data-setup-prompts data-agent-markdown="exclude">
+<div
+  class:list={['@container w-full text-left', className]}
+  data-setup-prompts
+  data-setup-site={site}
+  data-setup-site-from={siteFrom}
+  data-agent-markdown="exclude"
+>
   {/* In a narrow box, such as a blog step on a phone, four tabs sit in two
       rows and the buttons stack, so nothing is squeezed or cut off. */}
   <div
@@ -88,7 +105,7 @@ const summary = (client: { agent: string; summary?: string }) =>
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <div class="min-w-0 flex-1">
               <p class="text-sm text-foreground-muted">Give this prompt to {client.agent}</p>
-              <p class="mt-1 truncate font-mono text-sm text-foreground" data-setup-first>{firstLine(client.prompt)}</p>
+              <code class="mt-1 block truncate font-mono text-sm text-foreground" data-setup-first>{firstLine(client.prompt)}</code>
             </div>
             <div class="flex shrink-0 gap-2 @max-[20rem]:flex-col @max-[20rem]:*:w-full">
               <button
@@ -170,6 +187,26 @@ const summary = (client: { agent: string; summary?: string }) =>
         tabs[next]?.focus()
         if (tabs[next]) select(tabs[next])
       })
+    }
+
+    // Swaps the placeholder domain in every prompt for the one typed.
+    const site = root.dataset.setupSite
+    const input = root.dataset.setupSiteFrom ? document.querySelector(root.dataset.setupSiteFrom) : null
+    if (site && input instanceof HTMLInputElement) {
+      const parts = [
+        ...Array.from(root.querySelectorAll<HTMLElement>('[data-copy-value]')).map((el) => ({ el, template: el.dataset.copyValue ?? '', copy: true })),
+        ...Array.from(root.querySelectorAll<HTMLElement>('[data-setup-first], [data-setup-full]')).map((el) => ({ el, template: el.textContent ?? '', copy: false })),
+      ]
+      const swap = () => {
+        const typed = input.value.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0]?.toLowerCase()
+        for (const { el, template, copy } of parts) {
+          const text = template.split(site).join(typed || site)
+          if (copy) el.dataset.copyValue = text
+          else el.textContent = text
+        }
+      }
+      input.addEventListener('input', swap)
+      swap()
     }
 
     const views = root.querySelectorAll('[data-setup-view]')

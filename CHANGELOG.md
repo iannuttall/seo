@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.35.2
+
+### Added
+
+- `seo research ranked_keywords` marks every row `brand` true or false,
+  from `--brand`, the business context's brand names or the domain name,
+  with the brand share of the rows' traffic in the notes. On DataForSEO,
+  `--non-brand`, `--max-position`, `--min-volume`, `--sort` (traffic,
+  volume, position) and `--result` (organic, featured_snippet,
+  local_pack, ai_overview) filter before rows are returned, and the
+  totals follow them.
+- `ai_answers` rows give the site's `place` among the business context's
+  competitors in each answer, such as 2 of 3, and share of voice counts
+  how often each is named first. With `--detail full`, rows carry a short
+  answer excerpt.
+- Tracked AI answer runs keep each answer's cited pages, and progress
+  lists the most cited pages against the run before.
+- `seo next` asks up to 5 questions about the business by name once a
+  month and has the agent compare the answers with the site's pages. The
+  business context gets a "## One sentence" heading.
+
+### Changed
+
+- `seo next`'s new-pages step reads competitors' non-brand keywords, adds
+  "vs", "alternatives" and pricing searches, and ranks candidates by
+  volume times CPC.
+- The reverse engineer's share page template takes a title and lead, so
+  other reports can reuse it.
+
 ## 0.35.1
 
 ### Added

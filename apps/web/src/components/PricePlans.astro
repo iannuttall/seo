@@ -1,0 +1,46 @@
+---
+// A row of price cards for a tool's plans, as on the pricing guides: the
+// plan name, its monthly price large, one line under it, then the limits
+// that set plans apart. A highlighted card (SEO Skill) gets a primary ring
+// and a label, so it reads as the plan the page compares against.
+type Plan = {
+  name: string
+  price: string
+  period?: string
+  note: string
+  rows: { label: string; value: string }[]
+  highlight?: string
+}
+
+type Props = { plans: Plan[]; label: string }
+
+const { plans, label } = Astro.props
+---
+
+<ul class="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={label}>
+  {
+    plans.map((plan) => (
+      <li class:list={['flex flex-col rounded-lg bg-muted p-6', plan.highlight && 'ring-2 ring-primary']}>
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="whitespace-nowrap text-base font-medium text-foreground">{plan.name}</h3>
+          {plan.highlight ? (
+            <span class="shrink-0 whitespace-nowrap rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">{plan.highlight}</span>
+          ) : null}
+        </div>
+        <p class="mt-4 flex items-baseline gap-1.5">
+          <span class="text-3xl font-medium -tracking-[0.6px] text-foreground tabular-nums">{plan.price}</span>
+          {plan.period ? <span class="text-sm font-medium text-foreground-muted">{plan.period}</span> : null}
+        </p>
+        <p class="mt-1 text-sm leading-6 text-foreground-muted">{plan.note}</p>
+        <dl class="mt-4 divide-y divide-border border-t border-border">
+          {plan.rows.map((row) => (
+            <div class="flex justify-between gap-4 py-2.5 text-sm leading-6">
+              <dt class="text-foreground-muted">{row.label}</dt>
+              <dd class="text-right font-medium text-foreground">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </li>
+    ))
+  }
+</ul>

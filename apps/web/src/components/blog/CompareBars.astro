@@ -15,18 +15,20 @@ type Props = {
   highlight?: string | string[]
   // Unit after each value, such as "visits a month".
   unit?: string
+  // Symbol before each value, such as "$".
+  prefix?: string
   // Keep the rows in the order given instead of largest first.
   keepOrder?: boolean
   title?: string
   caption?: string
 }
 
-const { rows, highlight = [], unit = '', keepOrder = false, title, caption } = Astro.props
+const { rows, highlight = [], unit = '', prefix = '', keepOrder = false, title, caption } = Astro.props
 
 const picked = new Set(Array.isArray(highlight) ? highlight : [highlight])
 const ordered = keepOrder ? rows : [...rows].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
 const largest = Math.max(1, ...ordered.map((row) => row.value))
-const withUnit = (value: number) => (unit ? `${formatNumber(value)} ${unit}` : formatNumber(value))
+const withUnit = (value: number) => `${prefix}${formatNumber(value)}${unit ? ` ${unit}` : ''}`
 ---
 
 <Exhibit title={title} caption={caption}>
@@ -49,7 +51,7 @@ const withUnit = (value: number) => (unit ? `${formatNumber(value)} ${unit}` : f
               </span>
               <span class="sr-only">, </span>
               <span class:list={['shrink-0 tabular-nums', on ? 'font-medium text-foreground' : 'text-foreground-muted']}>
-                {formatNumber(row.value)}{unit ? ' ' : null}
+                {prefix}{formatNumber(row.value)}{unit ? ' ' : null}
                 {unit ? <span class="text-foreground-soft">{unit}</span> : null}
               </span>
             </div>

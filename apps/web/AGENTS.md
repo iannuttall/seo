@@ -60,6 +60,9 @@ write any site copy, metadata included.
 - Keep implementation terms (field names, limits, registry words) out of
   public copy.
 - All internal links are relative.
+- Card and panel grids have at most two columns. Three columns squash the
+  text and make cards too tall. Inside a column that is already half the
+  page, stack the cards in one column.
 - After a visual change, look at the rendered page on desktop, phone width
   and dark mode. A passing build does not prove the layout.
 

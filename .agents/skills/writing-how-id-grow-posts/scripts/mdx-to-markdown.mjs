@@ -190,7 +190,7 @@ function render(name, p, inner) {
       table(
         ['Address', 'Action', 'Note'],
         p.rows.map((r) => [
-          '`' + r.url + '`',
+          `\`${r.url}\``,
           r.action + (r.to ? ` to \`${r.to}\`` : ''),
           r.note || '',
         ]),
@@ -221,7 +221,7 @@ function render(name, p, inner) {
       table(
         ['Page', 'Title', 'Characters', 'Fix'],
         p.rows.map((r) => [
-          '`' + r.page + '`',
+          `\`${r.page}\``,
           r.title,
           r.title.length,
           r.after || 'Keep',
@@ -239,7 +239,7 @@ function render(name, p, inner) {
       p.steps
         .map(
           (s, i) =>
-            `${i + 1}. **${s.marker ? s.marker + ': ' : ''}${s.title}.** ${s.body}`,
+            `${i + 1}. **${s.marker ? `${s.marker}: ` : ''}${s.title}.** ${s.body}`,
         )
         .join('\n'),
     )

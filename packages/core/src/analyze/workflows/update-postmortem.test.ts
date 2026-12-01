@@ -200,7 +200,7 @@ function page(url: string, clickDelta: number): SegmentImpactItem {
     key: url,
     evidenceScope: 'matched-retained-segment',
     beforeClicks: clickDelta < 0 ? Math.abs(clickDelta) : 0,
-    afterClicks: clickDelta > 0 ? clickDelta : 0,
+    afterClicks: Math.max(clickDelta, 0),
     clickDelta,
     beforeImpressions: clickDelta < 0 ? Math.abs(clickDelta) * 10 : 0,
     afterImpressions: clickDelta > 0 ? clickDelta * 10 : 0,

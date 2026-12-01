@@ -1077,8 +1077,6 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
     type Choice = { property: string; email: string; audited: boolean }
     const day = (ms: number) =>
       new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-    const time = (ms: number) =>
-      new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
     const count = (n: number) => n.toLocaleString()
     const pages = (n: number) => `${count(n)} ${n === 1 ? 'page' : 'pages'}`
     const line = (parent: Element | null, text: string, muted = false) => {

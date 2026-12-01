@@ -268,12 +268,7 @@ export async function runNext(
         ? null
         : `## ${heading(step)}\n${fresh ? newSiteGuide(site, call, included) : stepGuide(step, site, call)}`,
       toBuild.length
-        ? buildSection(
-            site,
-            toBuild.length - drafted.length,
-            drafted.length,
-            call,
-          )
+        ? buildSection(toBuild.length - drafted.length, drafted.length, call)
         : null,
       gaps ? gapsSection(site, gaps, call) : null,
       step === 'unblock' ? null : linksSection(site, links, call),
@@ -576,12 +571,7 @@ const cell = (text: string) => text.replaceAll('|', '\\|').replaceAll('\n', ' ')
 
 // The pages the person approved under "## Pages to build": the next one to
 // draft, and the drafts to settle once their pull requests close.
-function buildSection(
-  site: string,
-  approved: number,
-  drafted: number,
-  call: Caller,
-): string {
+function buildSection(approved: number, drafted: number, call: Caller): string {
   const parts = [
     approved
       ? `${approved} approved ${approved === 1 ? 'page waits' : 'pages wait'} under "## Pages to build" in the business context. Beside the due step, build the first line without a pull request. Before you write, put together its content brief from research: size the search and its close variants with ${call('research', { action: 'keyword_metrics', keywords: '<search and variants>' })}, or find variants with ${call('research', { action: 'keyword_ideas', keywords: '<search>' })}. Decide one page or several with ${call('research', { action: 'serp_overlap', keywords: '<search and variants>' })}: variants that share most of their top pages belong on this page. Read the results page with ${call('research', { action: 'serp', keywords: '<search>' })} for the intent the top results serve, the People Also Ask questions and the sources the AI Overview cites, and get the headings and word count of the top ${OUTLINE_TOP} pages with ${call('research', { action: 'outlines', keywords: '<search>' })}, which takes a minute or two: work on the brief while it runs and call it again for the rest. The brief says which searches the page targets with their volumes, why one page, the intent, the questions to answer, the sections the top pages share and what they leave out, and their word count range as a guide rather than a target. Put it in the pull request's description as its research table, with the provider and date of each number. Write the page in the site's own templates and the voice in the business context, so it helps that searcher choose, with what only this business knows, such as its prices, features, customers and proof. Link to it from the related pages, and check its copy with ${call('lint', {})}. Open it as a draft pull request, which always waits for the person's review, then add the pull request's URL to the end of its line and save the context. Propose more new pages only once every approved page has a pull request.`

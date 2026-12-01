@@ -14,7 +14,7 @@ test('feedback removes keys and tokens and keeps ordinary text', () => {
     `ghp_${'Ab1'.repeat(10)}`,
     `AKIA${'ABCDEFGHIJKLMNOP'}`,
     `eyJhbGciOiJIUzI1.eyJzdWIiOiIxMjM0.SflKxwRJSMeKKF2QT4fwpM`,
-    'f'.repeat(16) + '0123456789abcdef0123',
+    `${'f'.repeat(16)}0123456789abcdef0123`,
     'Zx9Qp2Lm8Rt4Vn6Bw1Kc7Hy3',
   ]
   const kept = [

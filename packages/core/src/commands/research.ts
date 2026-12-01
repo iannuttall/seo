@@ -69,7 +69,6 @@ import {
   research,
   researchScope,
   SERP_DEPTH,
-  type SiteTotal,
 } from './research-providers.js'
 import {
   brandNote,

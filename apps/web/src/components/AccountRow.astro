@@ -1,0 +1,28 @@
+---
+// One collapsed row on the account page's Connections tab: the name and
+// its state on the row, the details and forms inside. The id is the anchor
+// agents link to, and opening that anchor opens the row.
+import type { HTMLAttributes } from 'astro/types'
+import AccordionContent from '@/components/ui/accordion-content.astro'
+import AccordionItem from '@/components/ui/accordion-item.astro'
+import AccordionTrigger from '@/components/ui/accordion-trigger.astro'
+
+type Props = HTMLAttributes<'div'> & { id: string; label: string }
+
+const { id, label, ...attrs } = Astro.props
+---
+
+<AccordionItem value={id} id={id} class="px-5" {...attrs}>
+  <AccordionTrigger class="gap-3 py-3.5 text-left">
+    <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-0.5">
+      <span class="text-sm font-medium text-foreground">{label}</span>
+      <span class="flex min-w-0 items-center gap-2 text-sm font-normal text-foreground-muted">
+        <span class="size-2 shrink-0 rounded-full bg-foreground-soft" data-row-dot={id}></span>
+        <span class="min-w-0 truncate" data-row-status={id}>Not connected</span>
+      </span>
+    </span>
+  </AccordionTrigger>
+  <AccordionContent>
+    <div class="text-sm/6 text-foreground-muted"><slot /></div>
+  </AccordionContent>
+</AccordionItem>

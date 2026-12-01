@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'Improved',
+    title: 'A shorter, simpler account page',
+    text: 'Your account page opens on your sites, and every connection, from Google to your API keys, sits in one short list that shows what is connected. Open a row to change it.',
+    points: [
+      'Pick which sites send each alert email from a short list with a filter, instead of a long column of checkboxes.',
+    ],
+    link: { href: '/account', label: 'Open your account' },
+  },
+  {
+    date: '2026-12-01',
     kind: 'New',
     title: 'See how often AI answers cite you next to your competitors',
     text: "Ask your agent how often ChatGPT and AI Overviews cite you and your competitors, and it counts the answers in a large sample, with each one's share and the sites cited beside them that you could get onto.",

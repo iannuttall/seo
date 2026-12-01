@@ -1,15 +1,17 @@
 import { cancel, confirm } from '@clack/prompts'
 import {
+  cloudAccount,
   cloudLinked,
   cloudUsage,
   getCacheStats,
   getPrivacySnapshot,
   listSearchUpdates,
   listSites,
+  openCloudLink,
   resetSeoData,
   SeoError,
 } from '@seo/core'
-import { usageLine } from '@seo/core/commands'
+import { CONNECT_KINDS, REMOVE_KINDS, usageLine } from '@seo/core/commands'
 import { defineCommand } from 'citty'
 import { booleanArg, jsonFlag, numberArg, stringArg } from '../args.js'
 import {
@@ -151,5 +153,175 @@ export const updatesCommand = defineCommand({
       })),
       { empty: 'No matching Google Search updates.' },
     )
+  },
+})
+
+// seo account: what the account page does, through the linked seoskill.dev
+// account. A connect, billing or delete link opens in the browser when a
+// person runs it; an agent gets the same link to hand over. No key is ever
+// typed here.
+export const accountCommand = defineCommand({
+  meta: {
+    name: 'account',
+    description:
+      'Your seoskill.dev account: connections, audited sites, alerts and plan, with links to connect a key or sign-in',
+  },
+  args: {
+    connect: {
+      type: 'string',
+      description: `Get a link to connect one of: ${CONNECT_KINDS.join(', ')}.`,
+    },
+    remove: {
+      type: 'string',
+      description: `Disconnect one of: ${REMOVE_KINDS.join(', ')}.`,
+    },
+    id: { type: 'string', description: 'With --remove: which one.' },
+    site: {
+      type: 'string',
+      description: 'With simple_analytics or search_console_folders.',
+    },
+    add: {
+      type: 'string',
+      description: 'Add a site to the weekly site audit.',
+    },
+    'remove-site': {
+      type: 'string',
+      description: 'Take a site out of the weekly site audit.',
+    },
+    competitors: {
+      type: 'string',
+      description:
+        "With --site: an audited site's competitors, comma-separated domains; an empty string goes back to the suggested ones.",
+    },
+    'alert-type': {
+      type: 'string',
+      description: 'With an alert flag: one alert type; all when left out.',
+    },
+    'alert-email': {
+      type: 'string',
+      description: 'Alert email on or off (with --site: one site).',
+    },
+    'alert-webhook': {
+      type: 'string',
+      description: 'Alert webhooks on or off.',
+    },
+    'webhook-url': {
+      type: 'string',
+      description: 'An https:// URL for alert webhooks, or "none".',
+    },
+    plan: {
+      type: 'string',
+      description: 'Move to the 10, 50, 100 or 200 dollar plan. Charges.',
+    },
+    'top-up': {
+      type: 'string',
+      description: 'Buy a 10, 25 or 50 dollar top-up. Charges.',
+    },
+    'payment-token': {
+      type: 'string',
+      description: 'With --top-up: a Stripe shared payment token (spt_...).',
+    },
+    'auto-reload': {
+      type: 'string',
+      description: 'Auto-reload 10, 25 or 50 dollars, with --cap; or "off".',
+    },
+    cap: {
+      type: 'string',
+      description: 'With --auto-reload: the most it may buy a month.',
+    },
+    cancel: {
+      type: 'boolean',
+      description: 'Cancel the plan at the end of this period.',
+    },
+    renew: {
+      type: 'boolean',
+      description: 'Undo a cancel, so the plan renews.',
+    },
+    billing: {
+      type: 'boolean',
+      description:
+        'A Stripe link to change the card, see invoices or cancel, or to add a card that starts free credit.',
+    },
+    'delete-account': {
+      type: 'boolean',
+      description: 'A link to the page that deletes the account.',
+    },
+    json: { type: 'boolean', default: false },
+  },
+  run: async ({ args }) => {
+    if (!cloudLinked()) {
+      throw new SeoError(
+        'AUTH_REQUIRED',
+        'seo account needs a seoskill.dev account. Run `seo login` first.',
+      )
+    }
+    const onOff = (name: string, value: unknown) => {
+      if (value === undefined) return undefined
+      if (value === 'on' || value === 'off') return value === 'on'
+      throw new SeoError('INVALID_INPUT', `--${name} takes on or off.`)
+    }
+    const site = stringArg(args.site)
+    const competitors = stringArg(args.competitors)
+    const alerts = Object.fromEntries(
+      Object.entries({
+        type: stringArg(args['alert-type']),
+        email: onOff('alert-email', args['alert-email']),
+        webhook: onOff('alert-webhook', args['alert-webhook']),
+        webhook_url:
+          args['webhook-url'] === 'none'
+            ? null
+            : stringArg(args['webhook-url']),
+      }).filter(([, value]) => value !== undefined),
+    )
+    const alerting = Object.keys(alerts).some((key) => key !== 'type')
+    const reload = stringArg(args['auto-reload'])
+    const input = Object.fromEntries(
+      Object.entries({
+        connect: stringArg(args.connect),
+        remove: stringArg(args.remove),
+        id: stringArg(args.id),
+        site: competitors === undefined && !alerting ? site : undefined,
+        add: stringArg(args.add),
+        remove_site: stringArg(args['remove-site']),
+        competitors:
+          competitors === undefined
+            ? undefined
+            : {
+                site,
+                domains: competitors
+                  .split(',')
+                  .map((domain) => domain.trim())
+                  .filter(Boolean),
+              },
+        alerts: alerting ? { ...alerts, ...(site ? { site } : {}) } : undefined,
+        plan: numberArg(args.plan),
+        top_up: numberArg(args['top-up']),
+        payment_token: stringArg(args['payment-token']),
+        auto_reload:
+          reload === undefined
+            ? undefined
+            : {
+                amount: reload === 'off' ? null : numberArg(reload),
+                cap: numberArg(args.cap),
+              },
+        cancel: args.cancel ? true : args.renew ? false : undefined,
+        billing: args.billing ? true : undefined,
+        delete_account: args['delete-account'] ? true : undefined,
+      }).filter(([, value]) => value !== undefined),
+    )
+    const result = await cloudAccount(input)
+    if (jsonFlag(args)) {
+      printJson(result)
+      return
+    }
+    process.stdout.write(`${result.text}\n`)
+    const link = result.text.match(/https:\/\/\S+?(?=[\s,)]|$)/)?.[0]
+    if (
+      link &&
+      canPrompt() &&
+      (input.connect || input.billing || input.delete_account)
+    ) {
+      await openCloudLink(link)
+    }
   },
 })

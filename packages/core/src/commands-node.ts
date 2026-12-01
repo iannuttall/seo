@@ -3,6 +3,7 @@ import type { InternalLinksDependencies } from './analyze/internal-links.js'
 import { type BingCall, bingCall } from './bing/api.js'
 import { readClickySiteKeys } from './clicky/credentials.js'
 import {
+  cloudAccount,
   cloudBing,
   cloudCredentials,
   cloudFeedback,
@@ -112,7 +113,9 @@ export function nodeCommandDeps(options: {
     siteProgress: cloudLinked() ? linkedProgress(cloudProgress) : localProgress,
     submit: localSubmitAccess(),
     feedback: cloudFeedback,
-    ...(cloudLinked() ? { week: cloudWeek, usage: cloudUsage } : {}),
+    ...(cloudLinked()
+      ? { week: cloudWeek, usage: cloudUsage, accountRemote: cloudAccount }
+      : {}),
   }
 }
 

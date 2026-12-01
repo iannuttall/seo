@@ -78,6 +78,7 @@ import { siteCommand } from './commands/site.js'
 import { skillsCommand } from './commands/skills.js'
 import { submitCommand } from './commands/submit.js'
 import {
+  accountCommand,
   privacyCommand,
   resetCommand,
   sitesCommand,
@@ -273,6 +274,7 @@ const main = defineCommand({
     'striking-distance': strikingDistanceCommand,
     'update-postmortem': updatePostmortemCommand,
     sites: sitesCommand,
+    account: accountCommand,
     'gsc-query': gscQueryCommand,
     'url-inspect': urlInspectCommand,
     updates: updatesCommand,

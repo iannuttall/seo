@@ -18,6 +18,7 @@ export const entries: ChangelogEntry[] = [
     text: 'Ask your agent to add an Ahrefs key, a DataForSEO login, Bing, Index My Site or another Google account. It gives you a link to seoskill.dev where you sign in or type the key, so nothing secret goes into the chat.',
     points: [
       'It can also remove a connection, add or remove audited sites and their competitors, change your alerts, and give you a link to billing or to delete your account.',
+      'Agents that run the CLI can do all of this too once it is linked with seo login, including the Stripe link to add a card and start your free credit.',
     ],
     link: {
       href: '/docs/keys#ask-your-agent-to-add-a-key',

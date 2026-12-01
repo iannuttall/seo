@@ -470,3 +470,30 @@ export async function cloudLogout(): Promise<boolean> {
 export async function openCloudLink(url: string): Promise<void> {
   await open(url).catch(() => undefined)
 }
+
+// seo_account on a linked machine: the hosted tool runs for the linked
+// account, so the CLI and the local MCP do what the account page does.
+export async function cloudAccount(
+  input: Record<string, unknown>,
+): Promise<{ text: string; data: unknown }> {
+  const token = cloudToken()
+  if (!token) throw new SeoError('AUTH_REQUIRED', CLOUD_SIGN_IN)
+  const result = await call<{
+    text?: string
+    error?: string
+    message?: string
+  }>('/account/cli/account', {
+    method: 'POST',
+    token,
+    body: JSON.stringify(input),
+  })
+  if (result.status === 401) throw new SeoError('AUTH_REQUIRED', CLOUD_SIGN_IN)
+  if (!result.ok || typeof result.body.text !== 'string') {
+    throw new SeoError(
+      result.status >= 500 ? 'PROVIDER_UNAVAILABLE' : 'INVALID_INPUT',
+      result.body.message ??
+        `seoskill.dev returned ${result.status}. Try again in a minute.`,
+    )
+  }
+  return { text: result.body.text, data: null }
+}

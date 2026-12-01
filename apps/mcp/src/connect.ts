@@ -41,6 +41,7 @@ import {
   saveClickyAccount,
   saveClickySite,
 } from './clicky.ts'
+import { creditCardCheckout } from './credit.ts'
 import {
   indexMySiteConnectedAt,
   indexMySiteReady,
@@ -311,8 +312,15 @@ async function setAlerts(
     : 'Nothing changed: give email, webhook or webhook_url.'
 }
 
-// Stripe's billing portal, once the person has paid for something.
-async function billing(env: Env, userId: string): Promise<string> {
+// Stripe's billing portal, once the person has paid for something. While the
+// free credit waits for a card, Stripe's page that saves one instead, as the
+// account page's "Add a card to unlock your free credit" does.
+async function billing(
+  env: Env,
+  userId: string,
+): Promise<{ url: string; card: boolean }> {
+  const held = await creditCardCheckout(env, userId).catch(() => null)
+  if (held) return { url: held, card: true }
   const plans = plansOn(env)
   const paid = billingOn(env) || plans ? await billingOf(env, userId) : null
   if (!paid?.customer) {
@@ -321,7 +329,10 @@ async function billing(env: Env, userId: string): Promise<string> {
       'This account has not paid for anything yet, so Stripe has no billing page for it. To start a plan, ask the person, then call seo_account with plan.',
     )
   }
-  return portalUrl(env, paid.customer, plans ? 'plan' : 'sites')
+  return {
+    url: await portalUrl(env, paid.customer, plans ? 'plan' : 'sites'),
+    card: false,
+  }
 }
 
 async function remove(

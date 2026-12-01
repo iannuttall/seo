@@ -20,11 +20,12 @@ import { z } from 'zod'
 // text by the Text rule in wrangler.jsonc.
 import skill from '../../../skills/seo/SKILL.md'
 import { refreshClicky } from './clicky.ts'
+import { reportFailure } from './feedback.ts'
 import { signInHint } from './google.ts'
 import { includedOn, ownKey, runResearch } from './included.ts'
 import { queueInbox } from './queue-inbox.ts'
 import { researchStore } from './research-store.ts'
-import type { RunFailure } from './runs.ts'
+import { OUR_SIDE, type RunFailure } from './runs.ts'
 import { claimStarAsk } from './store.ts'
 import { countRun } from './telemetry.ts'
 import { internalLinksTool } from './tool-internal-links.ts'
@@ -227,19 +228,36 @@ export async function serveMcp(
           // Core errors (from the shared Google calls) report like tool errors.
           const error = commandErrorFrom(thrown)
           const known = error instanceof ToolError
-          count(known ? error.code : 'INTERNAL')
+          const code = known ? error.code : 'INTERNAL'
+          count(code)
           if (!known) console.error(tool.name, error)
+          const reported = OUR_SIDE.includes(code)
+          if (reported) {
+            context.waitUntil(
+              reportFailure(context.env, context.headers, {
+                userId: context.userId,
+                tool: tool.name,
+                code,
+              }).catch((failed) => console.error('failure report', failed)),
+            )
+          }
           return {
             content: [
               {
                 type: 'text',
-                text: known
-                  ? `Error ${error.code}: ${error.message}${
-                      error.code === 'NO_KEY'
-                        ? ' Call seo_account with connect and the provider this names (dataforseo, ahrefs, typesafe, clicky or simple_analytics): it returns a link where the person types the key. Never ask for a key in the chat.'
-                        : ''
-                    }`
-                  : 'Error INTERNAL: the tool failed. Try again; if it fails again, report it at https://github.com/iannuttall/seo/issues.',
+                text: `${
+                  known
+                    ? `Error ${error.code}: ${error.message}${
+                        error.code === 'NO_KEY'
+                          ? ' Call seo_account with connect and the provider this names (dataforseo, ahrefs, typesafe, clicky or simple_analytics): it returns a link where the person types the key. Never ask for a key in the chat.'
+                          : ''
+                      }`
+                    : 'Error INTERNAL: the tool failed on our side.'
+                }${
+                  reported
+                    ? ' This failed on our side or a provider’s, not because of anything the person did. It has been reported to the maintainer automatically, so do not send seo_feedback about it. Tell the person, then try again once; if it fails again, try later.'
+                    : ''
+                }`,
               },
             ],
             isError: true,

@@ -9,7 +9,7 @@ import SetupPrompts from '@/components/SetupPrompts.astro'
 // finds links by text matching. The full check runs from the hosted MCP;
 // its setup prompt names the site typed in the URL box.
 const SITE = 'example.com'
-const task = `Find the internal links ${SITE} is missing with SEO Skill. Call seo_internal_links for ${SITE}, which crawls the site and has Jev judge every link, then show me each suggested link with its page, sentence and link text. Add a link only after I approve it.`
+const task = `Find the internal links ${SITE} is missing with SEO Skill. Call seo_internal_links for ${SITE}, which crawls the site and judges every link, then show me each suggested link with its page, sentence and link text. Add a link only after I approve it.`
 ---
 
 <section data-internal-links class="space-y-6">
@@ -69,7 +69,7 @@ const task = `Find the internal links ${SITE} is missing with SEO Skill. Call se
       <div class="space-y-1">
         <h2 class="text-lg font-medium">Run the full check with your agent</h2>
         <p class="text-sm leading-6 text-foreground-muted">
-          Connect the hosted MCP server and Search Console, then ask your agent. It checks up to 5,000 pages, Jev judges every link, shared searches from Search Console rank them, and the check repeats every four weeks in your SEO to-do list. It needs a plan.
+          Connect the hosted MCP server and Search Console, then ask your agent. It checks up to 5,000 pages, keeps only the links that help a reader, ranks them with your Search Console data, and repeats every four weeks in your SEO to-do list. It needs a plan.
         </p>
       </div>
       <SetupPrompts id="internal-links-full" task={task} site={SITE} siteFrom="[data-links-url]" />
@@ -156,7 +156,7 @@ const task = `Find the internal links ${SITE} is missing with SEO Skill. Call se
               item.append(route, sentence(link))
               return item
             })
-          : [el('li', 'rounded-lg bg-background p-4 text-sm text-foreground-muted', 'Text matching found no sentence that names another page. Jev in the full check finds links by meaning, not only by shared words.')]),
+          : [el('li', 'rounded-lg bg-background p-4 text-sm text-foreground-muted', 'No sentence here names another page it read. The full check finds links by meaning, not only by shared words.')]),
       )
 
       const orphans = $<HTMLElement>('[data-orphans]')

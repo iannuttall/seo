@@ -75,9 +75,15 @@ export function teardownBrief(
   call: Caller,
 ): CommandResult {
   const domain = bareDomain(site)
+  // The site is usually someone else's, so the person's own property list
+  // from the error is noise here.
+  const why = reason.replace(
+    /\s*Search Console properties \w+ can read: .*?\.(?=\s+[A-Z]|$)/s,
+    '',
+  )
   return {
     text: [
-      `Reverse engineer of ${domain}, with the brief alone. ${reason} So every number comes from the research calls below, and those are provider estimates, so say so wherever you use one. When the site is the person's own, connect its Search Console property and ask again for its clicks, pages and page-two searches.`,
+      `Reverse engineer of ${domain}, with the brief alone. ${why} So every number comes from the research calls below, and those are provider estimates, so say so wherever you use one. When the site is the person's own, connect its Search Console property and ask again for its clicks, pages and page-two searches.`,
       brief({ domain, call, data: false, context: false }),
     ].join('\n\n'),
     data: { site: domain, searchConsole: null, reason },

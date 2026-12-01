@@ -540,3 +540,28 @@ export function brandNote(
       : ''
   return `brand: true when the search contains ${terms}, from ${from}. Brand in the rows read: ${branded.length} of ${rows.length} searches, ${Math.round(etv(branded))} of ${Math.round(etv(rows))} estimated visits; the rows read are the top by the sort, not every search.${left}${limits}`
 }
+
+// An empty list for a site, subfolder or page: the provider has no rows for
+// it, which is not the same as no traffic or no links.
+// A ranked_keywords result type reads one kind of result only, which the
+// other provider does not have.
+const RESULT_ROWS: Record<string, string> = {
+  ai_overview: 'searches whose AI Overview cites',
+  featured_snippet: 'featured snippets held by',
+  local_pack: 'local pack places for',
+}
+export function emptyNote(
+  provider: string,
+  action: string,
+  result?: string,
+): string {
+  const rows = result && RESULT_ROWS[result]
+  if (rows) {
+    return `No rows: ${provider} has no ${rows} this target in its database. That does not show there are none; it records only some results pages, so check the target and scope.`
+  }
+  const what =
+    action === 'backlinks' || action === 'pages_by_backlinks'
+      ? 'links'
+      : 'rankings'
+  return `No rows: ${provider} has no ${what} for this target in its database. That does not show the target has none; check the target and scope, or ask the other provider.`
+}

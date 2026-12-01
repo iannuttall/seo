@@ -94,6 +94,9 @@ export const GENERIC_PLATFORMS = [
   'pinterest.com',
   'tiktok.com',
   'amazon.com',
+  'google.com',
+  'medium.com',
+  'github.com',
 ]
 
 const within = (domain: string, parent: string) =>

@@ -90,6 +90,8 @@ export type View =
     }
   | { view: 'signin'; message?: string; link?: string; turnstile?: string }
   | { view: 'notice'; notice: { title: string; text: string } }
+  // The page an agent's connect link opens (connect.ts).
+  | { view: 'add'; message?: string; error?: boolean; add: AddView }
   | {
       view: 'account'
       message?: string
@@ -181,6 +183,23 @@ export type View =
         site?: string
       }
     }
+
+// One thing to connect: a sign-in button, or the fields for a key. action
+// is the path under the base to post to; form is the account form token,
+// absent when the person signs in first, and next is where that sign-in
+// comes back to. other switches to another form for the same link, such as
+// one Clicky site instead of the account (mode "site").
+export type AddView = {
+  title: string
+  text: string
+  note?: string
+  action: string
+  form?: string
+  next?: string
+  fields: { name: string; label: string; type: 'text' | 'password' }[]
+  button: string
+  other?: { label: string; mode: string }
+}
 
 // The account and connect pages in the site design: the site Worker's
 // /account-shell page with this page's state added. Falls back to the plain

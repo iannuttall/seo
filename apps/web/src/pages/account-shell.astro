@@ -95,6 +95,30 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       </div>
     </section>
 
+    <section data-view="add" hidden>
+      {/* The page an agent's connect link opens: one sign-in or key form. */}
+      <div class={panel}>
+        <p class="text-sm/6 text-foreground" data-add-text></p>
+        <p class={note} data-add-note hidden></p>
+        <form method="post" class="mt-6 flex flex-col gap-4" data-add-form>
+          <input type="hidden" name="form" data-add-token disabled />
+          <input type="hidden" name="next" data-add-next disabled />
+          <div class="flex flex-col gap-4" data-add-fields></div>
+          <div><button type="submit" class={primary} data-add-button></button></div>
+        </form>
+        <a class="mt-4 inline-block text-sm text-foreground-muted underline" data-add-other hidden></a>
+        <p class="mt-4 text-xs text-foreground-muted">
+          Only continue if you asked your own agent for this.
+        </p>
+      </div>
+      <template data-add-field>
+        <label class="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+          <span data-add-label></span>
+          <FormInput autocomplete="off" spellcheck="false" required />
+        </label>
+      </template>
+    </section>
+
     <section data-view="signin" hidden>
       <div class={panel}>
         <p class="text-sm/6 text-foreground">
@@ -943,7 +967,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
 
 <script>
   type State = {
-    view: 'connect' | 'signin' | 'account' | 'notice'
+    view: 'connect' | 'signin' | 'account' | 'notice' | 'add'
     base?: string
     message?: string
     error?: boolean
@@ -951,6 +975,18 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
     // The Cloudflare Turnstile site key for the sign-in form, when set.
     turnstile?: string
     notice?: { title: string; text: string }
+    // An agent's connect link (apps/mcp/src/connect.ts AddView).
+    add?: {
+      title: string
+      text: string
+      note?: string
+      action: string
+      form?: string
+      next?: string
+      fields: { name: string; label: string; type: 'text' | 'password' }[]
+      button: string
+      other?: { label: string; mode: string }
+    }
     account?: {
       form: string
       google: { email: string; subject: string }[]
@@ -2058,6 +2094,54 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       if (host) host.textContent = connect.host
       const flow = root.querySelector<HTMLInputElement>('[data-flow]')
       if (flow) flow.value = connect.flow
+    }
+
+    const add = state.add
+    if (add) {
+      const section = root.querySelector('[data-view="add"]')
+      const text = section?.querySelector('[data-add-text]')
+      if (text) text.textContent = add.text
+      const note = section?.querySelector('[data-add-note]')
+      if (note && add.note) {
+        note.textContent = add.note
+        show(note)
+      }
+      const form = section?.querySelector<HTMLFormElement>('[data-add-form]')
+      if (form) form.dataset.action = add.action
+      for (const [selector, value] of [
+        ['[data-add-token]', add.form],
+        ['[data-add-next]', add.next],
+      ] as const) {
+        const input = section?.querySelector<HTMLInputElement>(selector)
+        if (input && value) {
+          input.value = value
+          input.disabled = false
+        }
+      }
+      const template = section?.querySelector<HTMLTemplateElement>('[data-add-field]')
+      const fields = section?.querySelector('[data-add-fields]')
+      for (const [index, field] of add.fields.entries()) {
+        const copy = template?.content.cloneNode(true) as DocumentFragment | undefined
+        const label = copy?.querySelector('[data-add-label]')
+        if (label) label.textContent = field.label
+        const input = copy?.querySelector('input')
+        if (input) {
+          input.name = field.name
+          input.type = field.type
+          if (index === 0) input.autofocus = true
+        }
+        if (copy) fields?.append(copy)
+      }
+      const button = section?.querySelector('[data-add-button]')
+      if (button) button.textContent = add.button
+      const other = section?.querySelector<HTMLAnchorElement>('[data-add-other]')
+      if (other && add.other) {
+        other.textContent = add.other.label
+        other.href = `${location.pathname}${add.other.mode ? `?mode=${add.other.mode}` : ''}`
+        show(other)
+      }
+      const heading = root.querySelector('[data-header] h1')
+      if (heading) heading.textContent = add.title
     }
 
     // One page header: its title and description follow the view.

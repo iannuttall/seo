@@ -16,18 +16,18 @@ export function openForPerson(url: string, task: string): string {
   return `Open ${url} in the person's browser (with \`open <url>\`, \`xdg-open <url>\` or \`start <url>\` when you have a shell, otherwise show them the link), ask them to ${task}, then run the same call again.`
 }
 
-export function signInHint(env: Env): string {
-  return openForPerson(
-    `${accountUrl(env)}#google`,
-    'add or reconnect the Google account',
-  )
+// What an agent should do when something needs connecting: ask
+// seo_account for a link to give the person (connect.ts).
+export function connectHint(kind: string, task: string): string {
+  return `Call seo_account with connect "${kind}": it returns a link for the person to open and ${task}. When they say it's done, run the same call again.`
 }
 
-export function bingSignInHint(env: Env): string {
-  return openForPerson(
-    `${accountUrl(env)}#bing`,
-    'press Reconnect on the Bing Webmaster account',
-  )
+export function signInHint(_env?: Env): string {
+  return connectHint('google', 'add or reconnect the Google account')
+}
+
+export function bingSignInHint(_env?: Env): string {
+  return connectHint('bing', 'sign in to Bing Webmaster Tools again')
 }
 
 // A current access token for a linked account, refreshed and saved when it
@@ -86,8 +86,8 @@ export function directory(env: Env, accounts: Account[]): LinkedAccounts {
     },
     {
       signIn: signInHint(env),
-      addGoogle: openForPerson(
-        `${accountUrl(env)}#google`,
+      addGoogle: connectHint(
+        'google',
         'add the Google account that can read it',
       ),
     },

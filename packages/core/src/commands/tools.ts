@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { LINT_MAX_CHARS } from '../lint/types.js'
-import { ACCOUNT_INPUTS, runAccount } from './account.js'
+import { ACCOUNT_INPUTS, ACCOUNT_TOOL, runAccount } from './account.js'
 import {
   AI_ANSWER_DOMAINS,
   AI_ANSWER_ENGINES,
@@ -292,6 +292,7 @@ export const SHARED_TOOLS: SharedTool[] = [
       return { text, data: { property, ...result } }
     },
   }),
+  ACCOUNT_TOOL,
   tool({
     name: 'seo_next',
     command: 'next',

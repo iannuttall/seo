@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'New',
+    title: 'Ask your agent to connect your keys and accounts',
+    text: 'Ask your agent to add an Ahrefs key, a DataForSEO login, Bing, Index My Site or another Google account. It gives you a link to seoskill.dev where you sign in or type the key, so nothing secret goes into the chat.',
+    points: [
+      'Your agent can also list what your account has connected and remove a connection when you ask.',
+    ],
+    link: {
+      href: '/docs/keys#ask-your-agent-to-add-a-key',
+      label: 'Add a key through your agent',
+    },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Improved',
     title: 'A shorter, simpler account page',
     text: 'Your account page opens on your sites, and every connection, from Google to your API keys, sits in one short list that shows what is connected. Open a row to change it.',

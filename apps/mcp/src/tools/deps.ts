@@ -18,10 +18,11 @@ import {
   setPlanCancel,
   startAuditSite,
 } from '../billing.ts'
+import { accountAccess } from '../connect.ts'
 import { siteContext } from '../context.ts'
 import { settleCredit } from '../credit.ts'
 import { hostedFeedback } from '../feedback.ts'
-import { accountUrl, signInHint } from '../google.ts'
+import { connectHint, signInHint } from '../google.ts'
 import { includedOn, ownKey } from '../included.ts'
 import { hostedSubmitAccess } from '../indexmysite.ts'
 import { usageOf } from '../meter.ts'
@@ -86,6 +87,7 @@ export function deps({
     siteProgress: siteProgress(env, userId),
     updateLog: updateLog(env, userId),
     submit: hostedSubmitAccess(env, userId),
+    account: accountAccess(env, userId),
     feedback: async (report) =>
       hostedFeedback(
         env,
@@ -141,7 +143,7 @@ export function deps({
     ...(HOSTED_BING
       ? {
           bing: async () => directory.bing,
-          bingConnect: `Connect Bing at ${accountUrl(env)}.`,
+          bingConnect: connectHint('bing', 'sign in to Bing Webmaster Tools'),
         }
       : {}),
   }

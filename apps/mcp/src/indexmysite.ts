@@ -9,7 +9,7 @@ import {
   revokeIndexMySite,
   type SubmitAccess,
 } from '@seo/core/commands'
-import { accountUrl, openForPerson } from './google.ts'
+import { connectHint } from './google.ts'
 import { seal, unseal } from './seal.ts'
 
 // Index My Site on the hosted MCP: Connect Index My Site on the account
@@ -40,6 +40,7 @@ const open = async (env: Env, value: string | null) =>
 export async function indexMySiteSignInUrl(
   env: Env,
   userId: string,
+  next?: string,
 ): Promise<string> {
   const { verifier, challenge } = await pkcePair()
   return indexMySiteAuthorizeUrl({
@@ -49,6 +50,7 @@ export async function indexMySiteSignInUrl(
       k: 'indexmysite',
       userId,
       verifier,
+      ...(next ? { next } : {}),
       exp: Date.now() + STATE_TTL,
     }),
     challenge,
@@ -72,12 +74,12 @@ export function indexMySiteHandOff(request: Request, env: Env): Response {
 
 // GET /account/indexmysite/done: saves the connection for the signed-in
 // person who started it, or says why not. message is null when it
-// connected.
+// connected; next is the agent's connect link it started from.
 export async function indexMySiteCallback(
   request: Request,
   env: Env,
   signedIn: string | null,
-): Promise<{ userId: string | null; message: string | null }> {
+): Promise<{ userId: string | null; message: string | null; next?: string }> {
   const params = new URL(request.url).searchParams
   const state = await unseal(env.SEAL_KEY, params.get('state'), 'indexmysite')
   if (!state) {
@@ -126,7 +128,7 @@ export async function indexMySiteCallback(
       Date.now(),
     )
     .run()
-  return { userId: state.userId, message: null }
+  return { userId: state.userId, message: null, next: state.next }
 }
 
 type Row = {
@@ -166,11 +168,8 @@ export async function removeIndexMySite(
     .run()
 }
 
-const reconnect = (env: Env) =>
-  openForPerson(
-    `${accountUrl(env)}#indexmysite`,
-    'choose Connect Index My Site',
-  )
+const reconnect = (_env: Env) =>
+  connectHint('indexmysite', 'sign in to Index My Site and approve SEO Skill')
 
 // A current access token, refreshed and saved (with Index My Site's new
 // refresh token) when it is about to expire, or null when the person has

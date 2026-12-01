@@ -2,13 +2,9 @@ import {
   bareDomain,
   bingCall,
   CLICKY_KEY_PREFIX,
-  ClickyError,
-  clickyDomain,
-  clickyKeyValue,
   clickyLogin,
   clickySites,
   isClickySiteId,
-  isClickySitekey,
   isSimpleAnalyticsKey,
   listBingSites,
   SIMPLE_ANALYTICS_KEY,
@@ -32,7 +28,6 @@ import {
   writeSignInUrl,
 } from './audit/properties.ts'
 import {
-  addAuditSite,
   auditSites,
   removeAllAuditSites,
   removeAuditSite,
@@ -52,7 +47,11 @@ import {
   startAuditSite,
 } from './billing.ts'
 import { loginUrl, newToken } from './cli.ts'
-import { importClicky, removeClickyAccount } from './clicky.ts'
+import {
+  removeClickyAccount,
+  saveClickyAccount,
+  saveClickySite,
+} from './clicky.ts'
 import { noteSignIn, turnstilePassed, turnstileSiteKey } from './credit.ts'
 import { directory } from './google.ts'
 import {
@@ -98,7 +97,7 @@ import { toolRoute } from './tool-pages.ts'
 const SESSION_TTL = 30 * 24 * 60 * 60_000
 const FORM_TTL = 60 * 60_000
 // A bare hostname, as a site's Simple Analytics key is saved under.
-const SITE_HOST =
+export const SITE_HOST =
   /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
 const STATE_TTL = 10 * 60_000
 const COOKIE = 'seo_session'
@@ -158,9 +157,16 @@ function signInPage(env: Env, message = '', link?: string): Promise<Response> {
   })
 }
 
-// A site tool page to come back to after signing in there.
+// An agent's connect link (connect.ts), after any base path.
+export const isConnectPath = (value: string) =>
+  /^(?:\/[a-z0-9-]+)*\/account\/connect\/[A-Za-z0-9_-]{22}$/.test(value)
+
+// A site tool page, or an agent's connect link (connect.ts), to come back
+// to after signing in there.
 const toolPage = (value: string | null) =>
-  value && /^\/tools\/[a-z0-9-]{1,80}$/.test(value) ? value : undefined
+  value && (/^\/tools\/[a-z0-9-]{1,80}$/.test(value) || isConnectPath(value))
+    ? value
+    : undefined
 
 // A `seo login` code from the link the CLI printed, if it looks like one.
 const linkCode = (value: string | null) =>
@@ -373,7 +379,11 @@ export async function account(
     }
     return result.message
       ? accountPage(env, result.userId, result.message, { tab: 'accounts' })
-      : redirect(`${home}#indexmysite`)
+      : redirect(
+          result.next && isConnectPath(result.next)
+            ? `${new URL(env.PUBLIC_URL).origin}${result.next}`
+            : `${home}#indexmysite`,
+        )
   }
   // The link in an alert email, opened (GET) or one-click (POST, RFC 8058).
   if (path === '/account/alerts/off') {
@@ -481,30 +491,14 @@ export async function account(
     case '/account/remove': {
       const provider = field('provider')
       if (provider !== 'google' && provider !== 'bing') break
-      const accounts = await accountsOf(env, userId)
-      const target = accounts.find(
-        (item) =>
-          item.provider === provider && item.subject === field('subject'),
+      const problem = await removeLinked(
+        env,
+        userId,
+        provider,
+        field('subject'),
       )
-      if (!target) break
-      if (
-        provider === 'google' &&
-        accounts.filter((item) => item.provider === 'google').length < 2
-      ) {
-        return accountPage(
-          env,
-          userId,
-          'You need one Google account. To remove it, delete everything.',
-        )
-      }
-      if (provider === 'google') {
-        await forgetInternalLinks(env, userId).catch((error) =>
-          console.error('internal links: forgetting results failed', error),
-        )
-      }
-      await removeAccount(env, userId, provider, target.subject)
-      forgetChoices(userId)
-      if (provider === 'google') await revokeGoogle(target.refresh)
+      if (problem === undefined) break
+      if (problem) return accountPage(env, userId, problem)
       return redirect(`${home}#${provider}`)
     }
     case '/account/indexmysite':
@@ -548,64 +542,26 @@ export async function account(
       for (const key of KEY_FIELDS) await setKey(env, userId, key.header, null)
       return redirect(`${home}#keys`)
     case '/account/clicky': {
-      const siteId = field('clicky-site')
-      const sitekey = field('clicky-sitekey')
-      if (!isClickySiteId(siteId) || !isClickySitekey(sitekey)) {
-        return accountPage(
-          env,
-          userId,
-          'Clicky needs the numeric site ID and the sitekey from Clicky (Preferences, Info).',
-          { tab: 'keys' },
-        )
-      }
-      // Checks the key, and finds the site's domain so agents can name it.
-      const domain = await clickyDomain({ siteId, sitekey }).catch(
-        (failure: unknown) => failure as Error,
-      )
-      if (domain instanceof Error) {
-        return accountPage(
-          env,
-          userId,
-          domain instanceof ClickyError && domain.code === 'auth'
-            ? 'Clicky did not accept that site ID and sitekey. Check them in Clicky (Preferences, Info).'
-            : 'Could not check the key with Clicky. Try again in a minute.',
-          { tab: 'keys' },
-        )
-      }
-      await setKey(
+      const problem = await saveClickySite(
         env,
         userId,
-        `${CLICKY_KEY_PREFIX}${siteId}`,
-        clickyKeyValue(sitekey, domain),
+        field('clicky-site'),
+        field('clicky-sitekey'),
       )
+      if (problem) return accountPage(env, userId, problem, { tab: 'keys' })
       return redirect(`${home}#clicky`)
     }
     case '/account/clicky/account': {
-      const username = field('clicky-username').slice(0, 200)
-      const password = String(data?.get('clicky-password') ?? '').slice(0, 200)
-      if (!username || !password) {
-        return accountPage(
-          env,
-          userId,
-          'Clicky needs your Clicky username or email and your Clicky password.',
-          { tab: 'keys' },
-        )
+      const saved = await saveClickyAccount(
+        env,
+        userId,
+        field('clicky-username'),
+        String(data?.get('clicky-password') ?? ''),
+      )
+      if ('error' in saved) {
+        return accountPage(env, userId, saved.error, { tab: 'keys' })
       }
-      const change = await importClicky(env, userId, {
-        username,
-        password,
-      }).catch((failure: unknown) => failure as Error)
-      if (change instanceof Error) {
-        return accountPage(
-          env,
-          userId,
-          change instanceof ClickyError && change.code === 'auth'
-            ? 'Clicky did not accept that username and password. This does not work if your Clicky account uses two-factor sign-in or Sign in with Google. Add each site below instead.'
-            : 'Could not reach Clicky. Try again in a minute.',
-          { tab: 'keys' },
-        )
-      }
-      const count = Object.keys(change.set).length - 1
+      const count = saved.sites
       return accountPage(
         env,
         userId,
@@ -889,6 +845,37 @@ export async function account(
   return redirect(home)
 }
 
+// Removes a linked Google or Bing account. Returns why not, null when it
+// is gone, or undefined when the account has no such link. The last
+// Google account stays: deleting the account removes it.
+export async function removeLinked(
+  env: Env,
+  userId: string,
+  provider: 'google' | 'bing',
+  subject: string,
+): Promise<string | null | undefined> {
+  const accounts = await accountsOf(env, userId)
+  const target = accounts.find(
+    (item) => item.provider === provider && item.subject === subject,
+  )
+  if (!target) return undefined
+  if (
+    provider === 'google' &&
+    accounts.filter((item) => item.provider === 'google').length < 2
+  ) {
+    return 'You need one Google account. To remove it, delete everything.'
+  }
+  if (provider === 'google') {
+    await forgetInternalLinks(env, userId).catch((error) =>
+      console.error('internal links: forgetting results failed', error),
+    )
+  }
+  await removeAccount(env, userId, provider, target.subject)
+  forgetChoices(userId)
+  if (provider === 'google') await revokeGoogle(target.refresh)
+  return null
+}
+
 // Google sends account page sign-ins to /oauth/callback with a "web" state.
 export async function accountCallback(
   request: Request,
@@ -977,7 +964,11 @@ export async function bingCallback(
     access: tokens.access,
     accessExp: tokens.accessExp,
   })
-  return redirect(`${env.PUBLIC_URL}/account`)
+  return redirect(
+    state.next && isConnectPath(state.next)
+      ? `${new URL(env.PUBLIC_URL).origin}${state.next}`
+      : `${env.PUBLIC_URL}/account`,
+  )
 }
 
 // "example.com and 31 more", from the account's verified sites.

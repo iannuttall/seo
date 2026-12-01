@@ -165,7 +165,7 @@ function retryAfter(resetAt: number, now: Date): string {
   return String(Math.max(1, Math.ceil((resetAt - now.getTime()) / 1_000)))
 }
 
-async function reservePaidToolQuota(
+export async function reservePaidToolQuota(
   guard: ProtectedToolGuardStub,
   input: PaidToolReservationInput,
 ): Promise<PaidToolReservation> {

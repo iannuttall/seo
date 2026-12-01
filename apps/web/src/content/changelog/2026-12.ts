@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'Improved',
+    title: 'Clearer link text for internal links',
+    text: 'Suggested internal links now sit on a phrase that names the page, never a lone common word or words run together from a list, and a link with nothing to sit on is left out.',
+    points: [
+      'The free internal linking tool has our AI model judge each link in your first 3 checks a day.',
+    ],
+    link: {
+      href: '/tools/internal-linking-tool',
+      label: 'Check your internal links',
+    },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Fixed',
     title: 'A search you turned down stays turned down',
     text: 'When you tell your agent not to work on a search for a page, it no longer comes back as a new job when a different check finds the same search on that page.',

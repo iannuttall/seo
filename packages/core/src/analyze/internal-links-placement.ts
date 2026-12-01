@@ -488,14 +488,37 @@ function anchorCandidates(
   limit: number,
 ): string[] {
   const scored = new Map<string, { text: string; score: number }>()
-  const parts = sentence
+  // Each word with what punctuation sits around it, so a phrase stays inside
+  // one clause and never runs across a comma, bracket or quote.
+  const words = sentence
     .split(/\s+/)
-    .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
-    .filter(Boolean)
-  // One to four words. A single word must itself name the target, and
-  // ranks below a phrase that names it as well.
+    .map((raw) => ({
+      text: raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''),
+      opens: /^[^\p{L}\p{N}]/u.test(raw),
+      closes: /[^\p{L}\p{N}]$/u.test(raw),
+    }))
+    .filter((word) => word.text)
+  const parts = words.map((word) => word.text)
+  // One to four words. A single word must itself name the target and be a
+  // name, capitalised inside the sentence, such as a product; a common word
+  // on its own is too vague to be the link text.
   for (let size = 1; size <= 4; size += 1) {
     for (let start = 0; start + size <= parts.length; start += 1) {
+      const inside = words.slice(start, start + size)
+      if (
+        inside.some((word, at) => at < size - 1 && word.closes) ||
+        inside.some((word, at) => at > 0 && word.opens)
+      ) {
+        continue
+      }
+      if (
+        size === 1 &&
+        (start === 0 ||
+          words[start - 1]?.closes ||
+          !/^\p{Lu}/u.test(parts[start] ?? ''))
+      ) {
+        continue
+      }
       const gram = parts.slice(start, start + size)
       const first = (gram[0] ?? '').toLowerCase()
       const last = (gram[size - 1] ?? '').toLowerCase()

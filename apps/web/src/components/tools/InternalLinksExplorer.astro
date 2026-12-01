@@ -6,7 +6,8 @@ import SetupPrompts from '@/components/SetupPrompts.astro'
 
 // The free check crawls up to 25 pages of any public site through
 // /api/tools/internal-links (apps/web/worker/tools/internal-links.ts) and
-// finds links by text matching. The full check runs from the hosted MCP;
+// finds links with Jev for a person's first checks each day, then by text
+// matching. The full check runs from the hosted MCP;
 // its setup prompt names the site typed in the URL box.
 const SITE = 'example.com'
 const task = `Find the internal links ${SITE} is missing with SEO Skill. Call seo_internal_links for ${SITE}, which crawls the site and judges every link, then show me each suggested link with its page, sentence and link text. Add a link only after I approve it.`
@@ -35,7 +36,7 @@ const task = `Find the internal links ${SITE} is missing with SEO Skill. Call se
         />
       </label>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs leading-5 text-foreground-muted">Free, 10 checks a day, no account. Up to 25 pages, text matching only.</p>
+        <p class="text-xs leading-5 text-foreground-muted">Free, 10 checks a day, no account. Up to 25 pages. Our AI model judges each link in your first 3 checks a day.</p>
         <Button data-check type="submit" class="min-h-10 shrink-0 px-5 text-xs">Find links</Button>
       </div>
       <p data-status hidden role="status" class="text-sm leading-6 text-foreground-muted"></p>
@@ -83,6 +84,7 @@ const task = `Find the internal links ${SITE} is missing with SEO Skill. Call se
     method: 'sitemap' | 'links'
     pagesCrawled: number
     pageLimit: number
+    judgedBy: 'jev' | 'text'
     capReached: boolean
     links: Array<{ source: string; target: string; anchor: string | null; sentence: string | null }>
     linksFound: number
@@ -138,7 +140,7 @@ const task = `Find the internal links ${SITE} is missing with SEO Skill. Call se
       $<HTMLElement>('[data-headline]').textContent =
         r.linksFound === 0 ? 'No missing links found' : `${r.linksFound} ${r.linksFound === 1 ? 'link' : 'links'} to add${shown}`
       $<HTMLElement>('[data-subline]').textContent =
-        `${r.site}: checked ${r.pagesCrawled} ${r.pagesCrawled === 1 ? 'page' : 'pages'} from ${r.method === 'sitemap' ? 'the sitemap' : 'the links on the site'}${r.capReached ? `, stopped at the ${r.pageLimit}-page limit` : ''}. Text matching only.`
+        `${r.site}: checked ${r.pagesCrawled} ${r.pagesCrawled === 1 ? 'page' : 'pages'} from ${r.method === 'sitemap' ? 'the sitemap' : 'the links on the site'}${r.capReached ? `, stopped at the ${r.pageLimit}-page limit` : ''}. ${r.judgedBy === 'jev' ? 'Each link judged by our AI model.' : 'Found by matching words, as your AI checks for today are used up.'}`
 
       const warnings = $<HTMLElement>('[data-warnings]')
       warnings.replaceChildren(...r.warnings.map((text) => el('li', '', text)))

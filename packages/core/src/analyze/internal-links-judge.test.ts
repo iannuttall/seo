@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { DecisionAnswer } from '../decision-model.js'
 import { decideWithModel, decideWithoutModel } from './internal-links-judge.js'
-import type { PairPlacement } from './internal-links-placement.js'
+import {
+  type PairPlacement,
+  pairPlacement,
+} from './internal-links-placement.js'
 
 // A source page on composting and a target page on worm bins. S2 names the
 // target well; S5 barely does. A3 comes from S5, the others from S2.
@@ -131,14 +134,14 @@ test('an anchor from another sentence is replaced by the likeliest one from the 
   assert.equal(decision.state === 'suggest' && decision.anchor, 'small gardens')
 })
 
-test('an anchor of none leaves the link text empty', () => {
+test('a link with no phrase to sit on is held back', () => {
   const decision = decideWithModel(
     placement,
     0.3,
     answers({ link: 0.8, where: 'S2', anchor: 'none', role: 'next_step' }),
     0,
   )
-  assert.equal(decision.state === 'suggest' && decision.anchor, null)
+  assert.equal(decision.state === 'held-back' && decision.reason, 'no-anchor')
 })
 
 test('the evidence floors overrule a strong yes', () => {
@@ -170,15 +173,10 @@ test('the evidence floors overrule a strong yes', () => {
     )
   const held = noSentence(0.149)
   assert.equal(held.state === 'held-back' && held.reason, 'no-sentence')
-  // Similar enough pages keep the link, with no sentence and no anchor.
-  assert.deepEqual(noSentence(0.15), {
-    state: 'suggest',
-    tier: 'strong',
-    probability: 0.9,
-    role: 'broader_guide',
-    sentence: null,
-    anchor: null,
-  })
+  // Similar enough pages pass the floors, but with no sentence there is no
+  // phrase to put the link on, so it is still held back.
+  const similar = noSentence(0.15)
+  assert.equal(similar.state === 'held-back' && similar.reason, 'no-anchor')
 })
 
 test('without a model the same floors apply to the best sentence', () => {
@@ -189,4 +187,40 @@ test('without a model the same floors apply to the best sentence', () => {
   }
   const held = decideWithoutModel(weakFirst, 0.3)
   assert.equal(held.state === 'held-back' && held.reason, 'weak-sentence')
+})
+
+test('link text stays inside one clause and is never a lone common word', () => {
+  const found = pairPlacement(
+    [
+      {
+        text: 'Most alternatives (Instapaper, Raindrop, Readwise) accept those files directly.',
+        section: '',
+        hasLink: false,
+      },
+      {
+        text: "Here's how the alternatives compare on export formats.",
+        section: '',
+        hasLink: false,
+      },
+      {
+        text: 'Readers who left Pocket wanted the best Pocket alternatives for export.',
+        section: '',
+        hasLink: false,
+      },
+    ],
+    {
+      url: 'https://example.com/alternatives/pocket-alternatives',
+      title: 'The best Pocket alternatives',
+      h1: 'Pocket alternatives',
+      description: 'Apps to move to from Pocket, compared on export.',
+    },
+    { idf: () => 1 },
+  )
+  const anchors = found.anchors.map((anchor) => anchor.text)
+  assert.ok(anchors.includes('best Pocket alternatives'), anchors.join(' | '))
+  assert.ok(!anchors.includes('alternatives'), anchors.join(' | '))
+  assert.ok(
+    anchors.every((text) => !/Instapaper|Raindrop/.test(text)),
+    anchors.join(' | '),
+  )
 })

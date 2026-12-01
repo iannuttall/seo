@@ -47,7 +47,10 @@
     "DATAFORSEO_RESEARCH_DAILY_PROVIDER_LIMIT": "100",
     "DATAFORSEO_BACKLINKS_DAILY_PROVIDER_LIMIT": "50",
     // The AI search tools share this budget, in US cents a day.
-    "DATAFORSEO_AI_DAILY_CENTS": "500"
+    "DATAFORSEO_AI_DAILY_CENTS": "500",
+    // Jev for the free internal links check, in US cents a day. Optional
+    // secret TYPESAFE_API_KEY; without it the check uses text matching.
+    "TYPESAFE_DAILY_CENTS": "300"
   },
   "secrets": {
     "required": [

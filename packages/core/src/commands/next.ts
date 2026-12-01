@@ -198,7 +198,21 @@ export async function runNext(
   const waits = included && usage?.empty ? usage : null
   const pages = conversionPaths(context.text)
   const tracking = trackingNote(site, context, call, !waits)
-  const open = list.issues.filter((issue) => issue.mark === 'open')
+  // A search on a page decided under one search check stays decided when
+  // another check finds it, such as a dismissed quick win that drops to
+  // striking distance.
+  const decidedSearches = new Set(
+    decided
+      .filter((issue) => SEARCH_KINDS.includes(issue.kind))
+      .map((issue) => issue.subject),
+  )
+  const open = list.issues.filter(
+    (issue) =>
+      issue.mark === 'open' &&
+      !(
+        SEARCH_KINDS.includes(issue.kind) && decidedSearches.has(issue.subject)
+      ),
+  )
   const active = open.filter((issue) => issue.seen !== 'not-found')
   const gone = open.filter((issue) => issue.seen === 'not-found')
   const unblock = jobs(

@@ -38,6 +38,7 @@ import {
   type CommandErrorCode,
   type CommandResult,
   commandErrorFrom,
+  type FavoritesFacts,
   type IndexStatus,
   type PageMarkdown,
 } from './types.js'
@@ -243,6 +244,7 @@ export async function runPage(
     title: `${input.url} in ${input.site}, ${range.startDate} to ${range.endDate} against ${before.startDate} to ${before.endDate}.`,
     notes: [
       `Live page (fetched now):\n${pageFactsTable([facts], null)}${live.hops.length ? `\nRedirects: ${live.hops.map((hop) => `${hop.status} to ${hop.to}`).join(', ')}${live.last ? `, which returns ${live.last.status ?? live.last.error}` : ', then loop or pass 5 hops'}.` : ''}`,
+      favoritesLine(facts.favorites),
       indexed
         ? `Google index status${savedAt ? ` (from the inspection saved at ${savedAt}, within the last 7 days, so no quota was used; in the CLI, add --refresh to ask Google again)` : ''}:\n${table([indexed], Object.keys(indexed), null)}`
         : indexErrorText(indexError, input, deps),
@@ -759,4 +761,21 @@ export async function runLostPages(
       indexing,
     },
   }
+}
+
+// What the page shows of Google's Favorites, when it shows anything.
+function favoritesLine(favorites: FavoritesFacts | undefined): string {
+  if (!favorites) return ''
+  const has = [
+    favorites.button ? "Google's Add to favorites button" : null,
+    favorites.link ? "a link to Google's favorites tool" : null,
+  ].filter(Boolean)
+  return [
+    has.length ? `Google Favorites: the page has ${has.join(' and ')}.` : null,
+    favorites.old_wording
+      ? 'The page mentions Preferred Sources or links to the old Preferred Sources page. Google merged Preferred Sources into Favorites, and asks sites with a button or link to say "Add to favorites" instead.'
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
 }

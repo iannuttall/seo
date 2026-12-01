@@ -88,7 +88,7 @@ const faqs = [
     />
 
     <section class="site-frame mt-16 sm:mt-20" aria-label="Plans">
-      <div class="rounded-lg bg-muted p-6 sm:p-8" data-plan-slider>
+      <div class="rounded-lg bg-muted p-6 sm:p-8" data-plan-slider data-plans={JSON.stringify(plans)}>
         <p class="flex items-baseline gap-2">
           <span data-plan-price class="text-4xl font-medium -tracking-[0.8px] text-foreground xl:text-5xl xl:-tracking-[1px]">${plans[0].price}</span>
           <span class="text-base font-medium text-foreground-muted">a month</span>
@@ -193,9 +193,10 @@ const faqs = [
         </div>
       </section>
     </div>
-    <script is:inline define:vars={{ plans }}>
+    <script is:inline>
       // Moves the plan shown with the slider.
       for (const slider of document.querySelectorAll('[data-plan-slider]')) {
+        const plans = JSON.parse(slider.dataset.plans)
         const range = slider.querySelector('[data-plan-range]')
         const price = slider.querySelector('[data-plan-price]')
         const usage = slider.querySelector('[data-plan-usage]')

@@ -32,7 +32,6 @@ import {
   writeSignInUrl,
 } from './audit/properties.ts'
 import {
-  addAuditSite,
   auditSites,
   removeAllAuditSites,
   removeAuditSite,

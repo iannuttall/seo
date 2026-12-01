@@ -61,6 +61,13 @@ const featureLinks: Record<string, { anchor: string; href: string }> = {
 }
 const featureLink = featureLinks[item.slug]
 
+// Suites with their own pricing guide, linked under the at-a-glance prices.
+const pricingGuides: Record<string, string> = {
+  ahrefs: '/alternatives/ahrefs-pricing',
+  semrush: '/alternatives/semrush-pricing',
+}
+const pricingGuide = pricingGuides[item.slug]
+
 const glance = [
   { label: 'Free use', ours: 'Every on-demand tool, no usage cap', theirs: item.freeShort },
   { label: 'Paid', ours: 'From $10 a month, with unlimited sites', theirs: item.priceFrom },
@@ -135,6 +142,11 @@ const faq = [
             ))
           }
         </div>
+        {pricingGuide ? (
+          <p class="mt-6 text-base leading-7 text-foreground-muted">
+            The <a class="underline underline-offset-4" href={pricingGuide}>{item.short} pricing guide</a> has every plan, what extra users cost and when to pay yearly.
+          </p>
+        ) : null}
       </section>
 
       <section class="site-frame" aria-labelledby="brief-heading">

@@ -7,7 +7,7 @@ import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
-import { AiChat02Icon, GithubIcon, QuillWrite01Icon } from '@hugeicons/core-free-icons'
+import { AiChat02Icon, GithubIcon, MoneyBag02Icon, QuillWrite01Icon } from '@hugeicons/core-free-icons'
 import { competitors, groups } from '@/content/alternatives'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
@@ -128,6 +128,18 @@ const faqs = [
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <HomeCard title="OpenSEO" text="An open source research suite with rank tracking and an MCP server, hosted from $10 a month." icon={GithubIcon} href="/alternatives/openseo" link="OpenSEO alternatives" />
           <HomeCard title="SEO Skill" text="All of it is open source under Apache 2.0, the hosted MCP server included. Run the CLI and local MCP server yourself with your own key." icon={GithubIcon} href="/docs/cli" link="Read the CLI docs" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="group-pricing">
+        <SectionHeading
+          id="group-pricing"
+          title="SEO suite pricing"
+          text="What the big SEO suites cost once credits, seats, toolkits and the API are added, plan by plan."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="Ahrefs pricing" text="Every Ahrefs plan monthly and yearly, how credits run out on Starter and Lite, and what the API costs." icon={MoneyBag02Icon} href="/alternatives/ahrefs-pricing" link="Read Ahrefs pricing" />
+          <HomeCard title="Semrush pricing" text="Every Semrush plan, the free plan and 7-day trial, and what extra users, toolkits and the API add." icon={MoneyBag02Icon} href="/alternatives/semrush-pricing" link="Read Semrush pricing" />
         </div>
       </section>
 

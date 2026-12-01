@@ -1,0 +1,567 @@
+---
+import { DatabaseIcon, MoneyBag02Icon, WebDesign01Icon } from '@hugeicons/core-free-icons'
+import BeforeAfter from '@/components/blog/BeforeAfter.astro'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import PricePlans from '@/components/PricePlans.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Every price and limit comes from Semrush's own pages: semrush.com/prices
+// and each toolkit's pricing page, the Semrush API pricing page, the help
+// center's subscriptions (kb/1011), user management (kb/1409) and
+// cancellation (kb/252) articles, and the cancellation and refund policy.
+// Check them again before changing a number here. The SEO Skill costs come
+// from /pricing and the research docs.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Alternatives', href: '/alternatives' },
+  { label: 'Semrush pricing' },
+]
+
+const plans = [
+  {
+    name: 'SEO Skill',
+    price: '$10',
+    period: 'a month',
+    note: 'For everyone on the account, in your AI agent',
+    highlight: 'By the request',
+    rows: [
+      { label: 'Research', value: 'About 70 domain overviews' },
+      { label: 'Your own Search Console', value: 'Free, no limit' },
+      { label: 'Sites', value: 'Unlimited' },
+      { label: 'Extra people', value: 'No charge' },
+      { label: 'Agent access', value: 'Every plan' },
+    ],
+  },
+  {
+    name: 'Semrush Free',
+    price: '$0',
+    note: 'No card needed',
+    rows: [
+      { label: 'Websites', value: '1 demo project' },
+      { label: 'Reports', value: '10 a day' },
+      { label: 'MCP', value: 'No' },
+    ],
+  },
+  {
+    name: 'SEO',
+    price: '$139',
+    period: 'a month',
+    note: '$117.33 a month paid yearly, one user',
+    rows: [
+      { label: 'Websites', value: '5' },
+      { label: 'Keywords tracked daily', value: '500' },
+      { label: 'AI prompts tracked', value: 'Custom prompts' },
+      { label: 'MCP', value: 'No' },
+      { label: 'Extra users', value: '$45 a month each' },
+    ],
+  },
+  {
+    name: 'Starter',
+    price: '$199',
+    period: 'a month',
+    note: '$165.17 a month paid yearly, one user',
+    rows: [
+      { label: 'Websites', value: '5' },
+      { label: 'Keywords tracked daily', value: '500' },
+      { label: 'AI prompts tracked', value: '50 a day' },
+      { label: 'MCP', value: '50,000 API units' },
+      { label: 'Extra users', value: '$45 a month each' },
+    ],
+  },
+  {
+    name: 'Pro+',
+    price: '$299',
+    period: 'a month',
+    note: '$248.17 a month paid yearly, one user',
+    rows: [
+      { label: 'Websites', value: '15' },
+      { label: 'Keywords tracked daily', value: '1,500' },
+      { label: 'AI prompts tracked', value: '100 a day' },
+      { label: 'MCP', value: '50,000 API units' },
+      { label: 'Extra users', value: '$80 a month each' },
+    ],
+  },
+  {
+    name: 'Advanced',
+    price: 'By quote',
+    note: 'Priced by Semrush’s sales team',
+    rows: [
+      { label: 'Websites', value: '40' },
+      { label: 'Keywords tracked daily', value: '5,000' },
+      { label: 'AI prompts tracked', value: 'Unlimited' },
+      { label: 'MCP', value: 'With API units' },
+      { label: 'Extra users', value: '$100 a month each' },
+    ],
+  },
+]
+
+// A year on Semrush, paid monthly, against the SEO Skill plan the same
+// people need. Extra users from Semrush's user management help article.
+// SEO Skill research counts: a domain overview is four research requests,
+// about $0.13 of plan usage, after each audited site's weekly crawl ($0.10
+// a week).
+const yearCost = [
+  { label: 'One person on Semrush SEO', value: 1668, note: '$139 a month' },
+  { label: 'One person on SEO Skill', value: 120, note: '$10 plan, about 70 domain overviews a month' },
+  { label: 'Two people on Semrush SEO', value: 2208, note: '$139 a month, plus $45 for the second user' },
+  { label: 'Two people on SEO Skill', value: 120, note: '$10 plan, no fee for the second person' },
+  { label: 'Two people with an agent on Semrush Starter', value: 2928, note: '$199 a month for MCP, plus $45 for the second user' },
+  { label: 'Two people with an agent on SEO Skill', value: 600, note: '$50 plan, about 375 domain overviews a month' },
+  { label: 'A three-person agency on Semrush Pro+', value: 5508, note: '$299 a month, plus $80 for each extra user' },
+  { label: 'A three-person agency on SEO Skill', value: 1200, note: '$100 plan with 10 client sites, about 735 domain overviews a month' },
+]
+
+const savings = [
+  { value: '$1,548', text: 'a year saved by one person leaving the SEO plan' },
+  { value: '$4,308', text: 'a year saved by a team of three leaving Pro+' },
+]
+
+const monthly = {
+  before: {
+    label: 'Semrush SEO at $139 a month',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>Keyword research and competitor analysis for one user.</li><li>5 websites and 500 keywords tracked daily.</li><li>No MCP server, so your agent can’t read Semrush on this plan.</li><li>Each colleague is $45 a month more.</li><li>Traffic & Market, Local and other toolkits are paid on top.</li></ul>',
+  },
+  after: {
+    label: 'SEO Skill at $10 a month',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of research a month, enough for about 70 domain overviews.</li><li>Your own Search Console, Google Analytics, Bing and index checks free, with no limit.</li><li>The weekly site audit on every site you add.</li><li>Unlimited sites and no seats, in the agent you already use.</li><li>Top-ups of $10, $25 or $50 that never expire, for a heavy month.</li></ul>',
+  },
+}
+
+const skillCosts = [
+  { title: 'Your own Search Console and Google Analytics', code: 'Free', text: 'Google’s own clicks and positions, which Semrush only estimates, with no plan and no limit.' },
+  { title: 'A competitor’s ranking keywords', code: 'About 3 cents', text: 'The searches any domain ranks for, with position, volume and difficulty.' },
+  { title: 'A full domain overview', code: 'About 13 cents', text: 'A site’s traffic, top pages, competitors and links in one answer.' },
+  { title: 'The weekly site audit', code: 'Included', text: 'On every site you add, next to each page’s clicks and impressions.' },
+  { title: 'Everyone on the account', code: 'No seats', text: 'A colleague uses the same plan and adds nothing, so the whole team can ask.' },
+]
+
+const trial = [
+  {
+    lead: 'The free plan',
+    reasons: ['No card needed, and it lasts as long as you like', '1 demo project and 10 reports a day across the main tools', 'Some AI visibility features'],
+  },
+  {
+    lead: 'The 7-day free trial',
+    reasons: [
+      'Covers SEO, Starter and Pro+, and needs a card',
+      'Turns into the paid plan when it ends unless you cancel first',
+      'Exports are switched off until you pay',
+      'Each toolkit’s trial works once per account',
+    ],
+  },
+]
+
+const seats = [
+  { title: 'SEO or Starter', code: '$45 a month' },
+  { title: 'Pro+', code: '$80 a month' },
+  { title: 'Advanced', code: '$100 a month' },
+  { title: 'Toolkits without the SEO plan', code: '$20 a month' },
+]
+
+// Semrush Pro+ for a growing team, against one SEO Skill plan for the
+// same team. The $50 plan is the one a team that researches every week
+// needs, from the yearly chart above.
+const teamCost = [
+  { label: 'One person on Pro+', value: 299, note: 'Before any toolkit' },
+  { label: 'Two people on Pro+', value: 379, note: 'Plus $80 for the second user' },
+  { label: 'Three people on Pro+', value: 459, note: 'Plus $80 for each extra user' },
+  { label: 'The same team on SEO Skill', value: 50, note: '$50 plan, about 375 domain overviews a month for everyone' },
+]
+
+const toolkits = [
+  { title: 'AI Visibility', code: '$99 a domain', text: 'How ChatGPT, Google AI, Gemini and Perplexity mention a brand, with 300 reports a day, per month.' },
+  { title: 'Traffic & Market', code: '$289 a month', text: 'A site’s traffic by channel, and its share of its market.' },
+  { title: 'Local', code: 'From $30', text: 'Google Business Profile management, review replies and map rank tracking, for $30 or $60 a month per location.' },
+  { title: 'Base Report', code: '$10 a report', text: 'Scheduled PDF reports with Search Console and Google Analytics data, per month.' },
+  { title: 'Pro Report', code: '$20 a month', text: 'Base Report plus white-label branding and sharing by link.' },
+]
+
+const api = [
+  { title: 'SEO plan', code: 'No MCP', text: 'Your agent can’t read Semrush on the cheapest paid plan.' },
+  { title: 'Starter and Pro+', code: '50,000 units', text: 'The Semrush MCP server, with units used by each request’s method and how much data it returns.' },
+  { title: 'SEO API plan', code: '$599 a month', text: 'Or $499.92 a month paid yearly. 1 million units a month and the SEO Business plan, for keyword, backlink, SERP, position tracking and site audit data.' },
+  { title: 'Unused units', text: 'Don’t carry over to the next month.' },
+]
+
+const others = [
+  { tool: 'SEO Skill', price: '$10 a month, unlimited sites', free: 'Every on-demand tool in your agent, plus free web tools', ours: true },
+  { tool: 'Ahrefs', href: '/alternatives/ahrefs-pricing', price: '$29 a month (Starter)', free: 'Free account, verified sites' },
+  { tool: 'Moz', href: '/alternatives/moz', price: '$49 a month (Starter)', free: 'Free tools, 7-day trial' },
+  { tool: 'Mangools', href: '/alternatives/mangools', price: '$61 a month (Basic)', free: 'Free plan, 5 lookups a day' },
+  { tool: 'SE Ranking', href: '/alternatives/se-ranking', price: '$129 a month (Core)', free: '14-day trial, no card' },
+  { tool: 'Semrush', price: '$139 a month (SEO)', free: 'Free plan, 10 reports a day' },
+]
+
+const fits = [
+  {
+    lead: 'Pick SEO Skill if',
+    reasons: [
+      'You mostly want to know how your own site is doing, from Google’s own data',
+      'You look at a competitor now and then, not every day',
+      'A team or an AI agent does the research, on one plan instead of Starter at $199 plus $45 a person',
+      'You already have a DataForSEO or Ahrefs key and want it next to your Search Console',
+    ],
+  },
+  {
+    lead: 'Pick a Semrush plan if',
+    reasons: [
+      'You work on local listings, ads, social or traffic data every week, which SEO Skill doesn’t replace',
+      'You need 40 sites, share of voice or full API access, on Advanced',
+      'Your team works in the Semrush app every day',
+    ],
+  },
+]
+
+const faq = [
+  {
+    question: 'How much does Semrush cost per month?',
+    answer:
+      'The SEO plan is $139 a month, Starter $199 and Pro+ $299, each for one user. Advanced is priced by Semrush’s sales team. Paying yearly brings them to $117.33, $165.17 and $248.17 a month. Extra users and toolkits such as AI Visibility and Traffic & Market cost extra.',
+  },
+  {
+    question: 'Does Semrush have a free trial?',
+    answer:
+      'Yes, 7 days on the SEO, Starter and Pro+ plans. It needs a card, and the plan starts charging when the trial ends unless you cancel first. Exports are switched off during the trial, and each toolkit’s trial works once per account.',
+  },
+  {
+    question: 'Is there a 14-day Semrush free trial?',
+    answer:
+      'Not on the SEO plans. Semrush’s help center lists 7 days for SEO, Starter and Pro+ and for each toolkit. The only 14-day trial it lists is for the Agency Partners Platform add-on, so treat a 14-day offer elsewhere as unconfirmed until you see it on Semrush’s own sign-up page.',
+  },
+  {
+    question: 'Is there a free version of Semrush?',
+    answer:
+      'Yes. The Free plan needs no card and gives 1 demo project and 10 reports a day across the main tools. That covers a few keyword or competitor lookups a day.',
+  },
+  {
+    question: 'Is there a Semrush coupon or discount code?',
+    answer:
+      'Semrush’s pricing page lists no coupon codes. The standing saving is paying yearly, which takes the SEO plan from $1,668 a year to $1,408, or $117.33 a month.',
+  },
+  {
+    question: 'How much is the Semrush API?',
+    answer:
+      'Starter and Pro+ include the MCP server with 50,000 API units a month. Full API access is the SEO API plan at $599 a month, or $499.92 a month paid yearly, with 1 million units and the SEO Business plan included. How many units a request uses depends on the method and the rows it returns.',
+  },
+  {
+    question: 'Is there a cheaper alternative to Semrush?',
+    answer:
+      'For your own site, Google Search Console is free, and SEO Skill gives your AI agent that data at no cost. For competitor research, SEO Skill charges by the request from a $10 a month plan, with unlimited sites and no fee per person. Semrush still covers local, ads, social and traffic data in one account.',
+  },
+  {
+    question: 'How do I cancel Semrush?',
+    answer:
+      'Sign in and fill in Semrush’s cancellation form, then click the link in the confirmation email within 24 hours. Without that click the request isn’t processed and billing continues. The plan runs to the end of the period you paid for, then drops to a free account.',
+  },
+  {
+    question: 'Does Semrush give refunds?',
+    answer:
+      'Only once, and only on a first yearly plan or a first add-on bought by card on semrush.com, if you ask in writing within 7 days. Monthly plans aren’t refunded, and neither is a trial that turned into a paid plan.',
+  },
+  {
+    question: 'What happened to Semrush Pro, Guru and Business?',
+    answer:
+      'Those plan names are gone from the pricing page. Semrush’s help center still uses them for extra user prices, with $45 for Pro, $80 for Guru and $100 for Business, the same as on Starter, Pro+ and Advanced.',
+  },
+]
+
+const link = 'text-foreground underline underline-offset-4'
+---
+
+<BaseLayout
+  title="Semrush pricing and plans with seat and API costs"
+  description="What every Semrush plan costs monthly and yearly, the free plan and 7-day trial, what extra users, toolkits and the API add, and which plan fits how you work."
+  canonicalPath="/alternatives/semrush-pricing"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="Semrush pricing and SEO data without paying per seat"
+      lead="Semrush costs $139 to $299 a month for one user, and every colleague adds $45 to $100 more. Here is every plan, what seats and toolkits add, and how SEO Skill gives your whole team research by the request instead."
+      setupId="semrush-pricing-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-start" aria-labelledby="savings-heading">
+        <div class="min-w-0 lg:sticky lg:top-24">
+          <h2 id="savings-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            What you save next to Semrush in a year
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">
+            Semrush charges per plan and per seat. SEO Skill charges per
+            account by how much research you run, so a second person adds
+            nothing.
+          </p>
+          <dl class="mt-8 grid grid-cols-1 gap-2">
+            {
+              savings.map((item) => (
+                <div class="rounded-lg bg-muted p-5">
+                  <dt class="sr-only">Saving</dt>
+                  <dd class="text-3xl font-medium -tracking-[0.6px] text-foreground tabular-nums">{item.value}</dd>
+                  <dd class="mt-2 text-sm leading-6 text-foreground-muted">{item.text}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="min-w-0">
+          <CompareBars
+            rows={yearCost}
+            prefix="$"
+            unit="a year"
+            keepOrder
+            highlight={yearCost.filter((row) => row.label.endsWith('SEO Skill')).map((row) => row.label)}
+            title="A year on Semrush and on SEO Skill, paid monthly"
+            caption="Semrush prices from its pricing page and help center. A domain overview of one site is four research requests, about $0.13 of SEO Skill plan usage, counted after each audited site’s weekly crawl. Repeat research within a day and your own Search Console data use none."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="monthly-heading">
+        <SectionHeading
+          id="monthly-heading"
+          title="What $139 a month buys on Semrush and $10 buys on SEO Skill"
+          text="Semrush’s SEO plan is a fixed allowance for one person. SEO Skill is a usage allowance for everyone on the account, with your own data free on top."
+        />
+        <div class="max-w-3xl">
+          <BeforeAfter before={monthly.before} after={monthly.after} title="The cheapest paid plan on each" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="plans-heading">
+        <SectionHeading
+          id="plans-heading"
+          title="Semrush plans and prices next to SEO Skill"
+          text="Four paid plans and a free one. Each paid plan includes one user, and paying yearly is one payment for the year."
+        />
+        <PricePlans plans={plans} label="Semrush plans and the SEO Skill plan" />
+        <div class="mt-2 grid grid-cols-1 gap-6 rounded-lg bg-muted p-6 sm:grid-cols-2 sm:p-8">
+          <div>
+            <p class="text-base font-medium text-foreground">Which Semrush plan should you pick?</p>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">
+              SEO at $139 and Starter at $199 both cover 5 sites and 500
+              tracked keywords. Starter’s extra $60 a month adds AI prompt
+              tracking and the MCP server, which lets an AI agent read Semrush
+              data. Pro+ at $299 is for more sites, with 15 sites, 1,500
+              tracked keywords and historical data.
+            </p>
+          </div>
+          <div>
+            <p class="text-base font-medium text-foreground">Do you need any of them?</p>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">
+              Not if you mostly check your own site and look at a competitor
+              now and then. SEO Skill costs $10 a month, works in your agent on
+              every plan and has no charge per person. You pay for research as
+              you use it.
+            </p>
+          </div>
+        </div>
+        <p class="mt-6 text-sm leading-6 text-foreground-muted">
+          Prices are in US dollars before tax. Check the <a class={link} href="https://www.semrush.com/prices/" target="_blank" rel="noreferrer">Semrush pricing page</a> before you buy.
+        </p>
+      </section>
+
+      <SplitList
+        id="skill-heading"
+        title="What the same research costs on SEO Skill"
+        text="SEO Skill is not a copy of Semrush. It gives your AI agent your own search data for free and takes outside research out of your plan by the request, from $10 a month."
+        items={skillCosts}
+      >
+        <div class="mt-6">
+          <CodeBlock label="Ask your agent" prompt value="Use SEO Skill to find the keywords my top competitor ranks for that my site doesn't, and which of my pages is closest to winning each one." wrap />
+        </div>
+        <p class="mt-6 text-base leading-7 text-foreground-muted">
+          SEO Skill doesn’t read a Semrush key. With a DataForSEO or Ahrefs key, research runs on it instead, as the <a class={link} href="/docs/keys">research keys guide</a> shows.
+        </p>
+      </SplitList>
+
+      <section class="site-frame" aria-labelledby="trial-heading">
+        <SectionHeading
+          id="trial-heading"
+          title="The Semrush free plan and free trial"
+          text="Two different things. The free plan lasts as long as you like, and the trial gives you a paid plan for 7 days."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            trial.map((side) => (
+              <div class="rounded-lg bg-muted p-6">
+                <h3 class="text-base font-medium text-foreground">{side.lead}</h3>
+                <ul class="mt-4 divide-y divide-border">
+                  {side.reasons.map((reason) => (
+                    <li class="py-3 text-base leading-7 text-foreground-muted">{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <p class="mt-6 max-w-3xl text-base leading-7 text-foreground-muted">
+          Use the trial before you buy a yearly plan. Semrush refunds a first
+          yearly plan only if you ask within 7 days, and never refunds a
+          monthly one, so the trial is the cheapest way to find out whether
+          you’ll use it.
+        </p>
+      </section>
+
+      <section class="site-frame grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-start" aria-labelledby="seats-heading">
+        <div class="min-w-0 lg:sticky lg:top-24">
+          <h2 id="seats-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            What extra Semrush users cost
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">
+            Each colleague needs their own seat, and the price of a seat rises
+            with your plan. Giving one AI Visibility costs $99 more a month,
+            and Traffic & Market $289 more.
+          </p>
+          <ul class="mt-6 divide-y divide-border rounded-lg bg-muted px-6">
+            {
+              seats.map((item) => (
+                <li class="flex items-center justify-between gap-4 py-3">
+                  <span class="text-base leading-7 text-foreground">{item.title}</span>
+                  <code class="shrink-0 whitespace-nowrap rounded-md bg-background px-2 py-0.5 font-mono text-xs text-foreground-muted">{item.code}</code>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="min-w-0">
+          <CompareBars
+            rows={teamCost}
+            prefix="$"
+            unit="a month"
+            keepOrder
+            highlight="The same team on SEO Skill"
+            title="A growing team on Semrush Pro+ and on SEO Skill"
+            caption="Pro+ and its extra user price from Semrush’s pricing page and help center, before toolkits. SEO Skill has no seats, so the plan is the same for one person or three."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="seats-cta-heading">
+        <SectionHeading
+          id="seats-cta-heading"
+          title="Give your whole team research without paying per seat"
+          text="Everyone on an SEO Skill account uses the same plan. Add SEO Skill to your agent, sign in with Google and ask your first competitor question."
+        />
+        <SetupPrompts id="semrush-pricing-seats" task="Use SEO Skill to find the keywords my top competitor ranks for that my site doesn't, and which of my pages is closest to winning each one." />
+      </section>
+
+      <SplitList
+        id="toolkits-heading"
+        title="What Semrush toolkits and add-ons cost"
+        text="The SEO plans cover search. Traffic data, local listings and branded reports are separate purchases, priced per month and billed yearly. Content, Social, Advertising and AI PR toolkits are priced on their own pages."
+        items={toolkits}
+      />
+
+      <SplitList
+        id="api-heading"
+        title="Semrush API and MCP pricing"
+        text="An agent can read Semrush on Starter and Pro+. Anything bigger needs the SEO API plan."
+        items={api}
+      >
+        <div class="mt-6 rounded-lg bg-muted p-5 text-base leading-7 text-foreground-muted">
+          <p class="font-medium text-foreground">SEO Skill works in your agent on every plan</p>
+          <p class="mt-1">
+            The $10 plan included, so you don’t need a $199 plan to let an
+            agent research for you. Your own Search Console and Google
+            Analytics data cost nothing.
+          </p>
+        </div>
+        <p class="mt-6 text-base leading-7 text-foreground-muted">
+          The <a class={link} href="https://www.semrush.com/pricing/semrush-api/" target="_blank" rel="noreferrer">Semrush API pricing page</a> lists what each method uses.
+        </p>
+      </SplitList>
+
+      <section class="site-frame" aria-labelledby="others-heading">
+        <SectionHeading
+          id="others-heading"
+          title="Semrush pricing next to other SEO tools"
+          text="The cheapest paid plan of each, and what you get free, from each tool’s own pricing page."
+        />
+        <div class="rounded-lg bg-muted px-6">
+          <div class="hidden gap-6 border-b border-border py-4 text-sm font-medium text-foreground sm:grid sm:grid-cols-[10rem_1fr_1fr]">
+            <span>Tool</span><span>Cheapest paid plan</span><span>Free option</span>
+          </div>
+          {
+            others.map((row) => (
+              <div class="grid gap-1 border-b border-border py-4 last:border-b-0 sm:grid-cols-[10rem_1fr_1fr] sm:gap-6">
+                <span class="flex items-center gap-2 self-start text-base leading-7 font-medium text-foreground">
+                  {row.href ? <a class="underline underline-offset-4" href={row.href}>{row.tool}</a> : row.tool}
+                  {row.ours ? <>{' '}<span class="rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Us</span></> : null}
+                </span>
+                <span class:list={['text-base leading-7', row.ours ? 'font-medium text-foreground' : 'text-foreground-muted']}>{row.price}</span>
+                <span class="text-base leading-7 text-foreground-muted">{row.free}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="pick-heading">
+        <SectionHeading
+          id="pick-heading"
+          title="Do you need a Semrush plan at all?"
+          text="Pick by how often you research sites you don’t own and how many people need it. For most teams that is less than a plan per seat assumes."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            fits.map((side) => (
+              <div class="rounded-lg bg-muted p-6">
+                <h3 class="text-base font-medium text-foreground">{side.lead}</h3>
+                <ul class="mt-4 divide-y divide-border">
+                  {side.reasons.map((reason) => (
+                    <li class="py-3 text-base leading-7 text-foreground-muted">{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Questions about Semrush pricing
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion id="semrush-pricing-faq" items={faq} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="more-heading">
+        <SectionHeading
+          id="more-heading"
+          title="Where can you compare Semrush with other SEO tools?"
+          text="On these pages, with each tool’s free option and starting price."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="Free Semrush alternative" text="What Semrush does next to SEO Skill, and the free tools that do the everyday Semrush lookups." icon={WebDesign01Icon} href="/alternatives/semrush" link="Compare with Semrush" />
+          <HomeCard title="Ahrefs pricing" text="Every Ahrefs plan, how credits run out on Starter and Lite, and what the API costs." icon={MoneyBag02Icon} href="/alternatives/ahrefs-pricing" link="Read Ahrefs pricing" />
+          <HomeCard title="SEO tool alternatives" text="Ahrefs, Moz, Similarweb and the rest of the SEO stack, each next to SEO Skill." icon={DatabaseIcon} href="/alternatives" link="Compare SEO tools" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Research competitors by the request"
+          text="Add SEO Skill to your agent and sign in with Google. Your own search data is free, and research comes out of a plan from $10 a month or your own key."
+        />
+        <SetupPrompts id="semrush-pricing-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

@@ -35,9 +35,9 @@ const { title, text, items, id } = Astro.props
           <li class="py-4">
             {item.title ? (
               <span class="flex items-center justify-between gap-4">
-                <h3 class="text-base leading-7 font-medium text-foreground">{item.title}</h3>
+                <h3 class="min-w-0 text-base leading-7 font-medium text-foreground">{item.title}</h3>
                 {item.code ? (
-                  <code class="truncate rounded-md bg-background px-2 py-0.5 font-mono text-xs text-foreground-muted">{item.code}</code>
+                  <code class="max-w-[55%] shrink-0 break-words text-right rounded-md bg-background px-2 py-0.5 font-mono text-xs text-foreground-muted">{item.code}</code>
                 ) : null}
               </span>
             ) : null}

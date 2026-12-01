@@ -1,0 +1,540 @@
+---
+import { DatabaseIcon, MoneyBag02Icon, WebDesign01Icon } from '@hugeicons/core-free-icons'
+import BeforeAfter from '@/components/blog/BeforeAfter.astro'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import PricePlans from '@/components/PricePlans.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Every price and limit comes from Ahrefs' own pages: ahrefs.com/pricing
+// (plans, yearly prices, add-ons, refunds), the help center (credits,
+// usage-based pricing, plan limits, discounts and trials) and
+// docs.ahrefs.com (API units). Check them again before changing a number
+// here. The SEO Skill costs come from /pricing and the research docs.
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Alternatives', href: '/alternatives' },
+  { label: 'Ahrefs pricing' },
+]
+
+const seoSkillPlan = {
+  name: 'SEO Skill',
+  price: '$10',
+  period: 'a month',
+  note: 'For everyone on the account, in your AI agent',
+  highlight: 'By the request',
+  rows: [
+    { label: 'Research', value: 'About 70 domain overviews' },
+    { label: 'Your own Search Console', value: 'Free, no limit' },
+    { label: 'Sites', value: 'Unlimited' },
+    { label: 'Extra people', value: 'No charge' },
+    { label: 'Agent access', value: 'Every plan' },
+  ],
+}
+
+const plans = [
+  seoSkillPlan,
+  {
+    name: 'Ahrefs Free',
+    price: '$0',
+    note: 'Only for sites you verify as your own',
+    rows: [
+      { label: 'Credits', value: 'Your sites only' },
+      { label: 'Tracked keywords', value: 'None' },
+      { label: 'Competitor research', value: 'No' },
+      { label: 'API and MCP', value: 'No' },
+    ],
+  },
+  {
+    name: 'Starter',
+    price: '$29',
+    period: 'a month',
+    note: 'Monthly only, one user',
+    rows: [
+      { label: 'Credits', value: '200 a month' },
+      { label: 'Tracked keywords', value: '50' },
+      { label: 'History', value: '1 month' },
+      { label: 'Extra users', value: 'Not available' },
+      { label: 'API and MCP', value: 'No' },
+    ],
+  },
+  {
+    name: 'Lite',
+    price: '$129',
+    period: 'a month',
+    note: '$1,290 a year paid yearly, one user',
+    rows: [
+      { label: 'Credits', value: '1,000 a month per user' },
+      { label: 'Tracked keywords', value: '750' },
+      { label: 'History', value: '6 months' },
+      { label: 'Extra users', value: 'Up to 2, $40 each' },
+      { label: 'API and MCP', value: '200,000 units' },
+    ],
+  },
+  {
+    name: 'Standard',
+    price: '$249',
+    period: 'a month',
+    note: '$2,490 a year paid yearly, one user',
+    rows: [
+      { label: 'Credits', value: 'Unlimited' },
+      { label: 'Tracked keywords', value: '2,000' },
+      { label: 'History', value: '2 years' },
+      { label: 'Extra users', value: 'Up to 5, $60 each' },
+      { label: 'API and MCP', value: '800,000 units' },
+    ],
+  },
+  {
+    name: 'Advanced',
+    price: '$449',
+    period: 'a month',
+    note: '$4,490 a year paid yearly, one user',
+    rows: [
+      { label: 'Credits', value: 'Unlimited' },
+      { label: 'Tracked keywords', value: '5,000' },
+      { label: 'History', value: '5 years' },
+      { label: 'Extra users', value: 'Up to 10, $80 each' },
+      { label: 'API and MCP', value: '2,000,000 units' },
+    ],
+  },
+]
+
+// A year on Ahrefs, paid monthly, against the SEO Skill plan the same
+// people need. SEO Skill research counts: a domain overview is four
+// research requests, about $0.13 of plan usage, after each audited site's
+// weekly crawl ($0.10 a week).
+const yearCost = [
+  { label: 'One person on Ahrefs Lite', value: 1548, note: '$129 a month' },
+  { label: 'One person on SEO Skill', value: 120, note: '$10 plan, about 70 domain overviews a month' },
+  { label: 'Two people on Ahrefs Lite', value: 2028, note: '$129 a month, plus up to $40 for the second user' },
+  { label: 'Two people on SEO Skill', value: 120, note: '$10 plan, no fee for the second person' },
+  { label: 'Two daily researchers on Ahrefs Standard', value: 3708, note: '$249 a month, plus $60 for the second user' },
+  { label: 'Two daily researchers on SEO Skill', value: 600, note: '$50 plan, about 375 domain overviews a month' },
+  { label: 'A three-person agency on Ahrefs Advanced', value: 7308, note: '$449 a month, plus $80 for each extra user' },
+  { label: 'A three-person agency on SEO Skill', value: 1200, note: '$100 plan with 10 client sites, about 735 domain overviews a month' },
+]
+
+const savings = [
+  { value: '$1,428', text: 'a year saved by one person leaving Lite' },
+  { value: '$6,108', text: 'a year saved by a team of three leaving Advanced' },
+]
+
+const monthly = {
+  before: {
+    label: 'Ahrefs Lite at $129 a month',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>1,000 credits a month for one user. Each report and each filter uses one.</li><li>750 tracked keywords, updated weekly, and 6 months of history.</li><li>5 projects for sites you don’t own.</li><li>200,000 API units for an agent, at least 50 a request.</li><li>Up to 2 more users at up to $40 a month each.</li></ul>',
+  },
+  after: {
+    label: 'SEO Skill at $10 a month',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of research a month, enough for about 70 domain overviews.</li><li>Your own Search Console, Google Analytics, Bing and index checks free, with no limit.</li><li>The weekly site audit on every site you add.</li><li>Unlimited sites and no seats.</li><li>Top-ups of $10, $25 or $50 that never expire, for a heavy month.</li></ul>',
+  },
+}
+
+const skillCosts = [
+  { title: 'Your own Search Console and Google Analytics', code: 'Free', text: 'Google’s own clicks and positions, which Ahrefs only estimates, with no plan and no limit.' },
+  { title: 'A competitor’s ranking keywords', code: 'About 3 cents', text: 'The searches any domain ranks for, with position, volume and difficulty.' },
+  { title: 'A full domain overview', code: 'About 13 cents', text: 'A site’s traffic, top pages, competitors and links in one answer.' },
+  { title: 'The weekly site audit', code: 'Included', text: 'On every site you add, next to each page’s clicks and impressions.' },
+  { title: 'Everyone on the account', code: 'No seats', text: 'A second person, or a third, uses the same plan and adds nothing.' },
+]
+
+const credits = [
+  { title: 'One report, one credit', text: 'Opening a report in Site Explorer, Keywords Explorer or Content Explorer uses a credit.' },
+  { title: 'Filters use another', text: 'Applying filters, changing dates or opening the SERP viewer uses one more.' },
+  { title: 'A big keyword list is cheap', text: 'Keywords Explorer checks up to 10,000 keywords for one credit.' },
+  { title: 'Some tools use none', text: 'Site Audit, Rank Tracker and Brand Radar have limits of their own.' },
+  { title: 'Starter', code: '200 a month', text: 'No top-ups, and no way back to Starter once you leave it for a bigger plan.' },
+  { title: 'Lite', code: '1,000 a month', text: 'Per user. More cost $50 for 500 as you go, or $300 a year for 500 more every month.' },
+  { title: 'Three top-ups cost more than Standard', text: 'Lite with three top-ups is $279 a month, more than Standard’s $249 with no credit limit.' },
+]
+
+const api = [
+  { title: 'Starter and Ahrefs Free', code: 'No API', text: 'Free test queries only, and no MCP server.' },
+  { title: 'Lite', code: '200,000 units', text: 'Up to 100 rows a request.' },
+  { title: 'Standard', code: '800,000 units', text: 'Up to 250 rows a request.' },
+  { title: 'Advanced', code: '2,000,000 units', text: 'Up to 500 rows a request.' },
+  { title: 'Enterprise', code: 'From 4,000,000', text: 'No row limit.' },
+  { title: 'Each request uses at least 50 units', text: 'Past that, the rows returned times the fields asked for, at 1 unit a field, or 5 or 10 for expensive metrics such as traffic.' },
+]
+
+const keySteps = [
+  { title: 'Save your Ahrefs key once', body: 'On your SEO Skill account page, under Keys. It never goes in the chat.' },
+  { title: 'Ask your agent in plain words', body: 'Keyword, competitor, top page and backlink research then runs on your own Ahrefs API units.' },
+  { title: 'Ahrefs bills you, SEO Skill adds nothing', body: 'Your Search Console data sits next to the Ahrefs numbers in one answer, at no cost.' },
+]
+
+const addOns = [
+  { title: 'Brand Radar AI', code: 'From $199 a month', text: 'How often AI answers mention a brand, across Ahrefs’ prompt database. Also sold on its own.' },
+  { title: 'Custom prompt packages', code: 'From $50', text: '2,500, 7,000 or 25,000 more checks of your own AI prompts, for $50, $100 or $250 a month.' },
+  { title: 'Traffic Explorer', code: '$99 a month', text: 'A site’s traffic from 10 or more channels, including AI traffic.' },
+  { title: 'Content Kit', code: 'From $99 a month', text: 'AI Content Helper and AI Content Grader.' },
+  { title: 'Report Builder', code: '$99 a month', text: '50 reports with scheduling.' },
+  { title: 'Project Boost Pro', code: '$20 a project', text: 'An always-on site audit, instant recrawls and IndexNow submission, per month.' },
+  { title: 'Project Boost Max', code: '$200 a project', text: 'A faster always-on audit, plus Patches, per month.' },
+]
+
+const others = [
+  { tool: 'SEO Skill', price: '$10 a month, unlimited sites', free: 'Every on-demand tool in your agent, plus free web tools', ours: true },
+  { tool: 'Ahrefs', price: '$29 a month (Starter)', free: 'Free account, verified sites' },
+  { tool: 'Moz', href: '/alternatives/moz', price: '$49 a month (Starter)', free: 'Free tools, 7-day trial' },
+  { tool: 'Mangools', href: '/alternatives/mangools', price: '$61 a month (Basic)', free: 'Free plan, 5 lookups a day' },
+  { tool: 'SE Ranking', href: '/alternatives/se-ranking', price: '$129 a month (Core)', free: '14-day trial, no card' },
+  { tool: 'Semrush', href: '/alternatives/semrush-pricing', price: '$139 a month (SEO)', free: 'Free plan, 10 reports a day' },
+]
+
+const fits = [
+  {
+    lead: 'Pick SEO Skill if',
+    reasons: [
+      'You mostly want to know how your own site is doing, from Google’s own data',
+      'You look at a competitor now and then, not every day',
+      'You want your AI agent to run the research, on any plan',
+      'More than one person needs it, without paying per seat',
+      'You already pay for Ahrefs Lite or higher and want its data next to your Search Console',
+    ],
+  },
+  {
+    lead: 'Pick an Ahrefs plan if',
+    reasons: [
+      'Link research is your whole job, and you want Ahrefs’ own crawler with unlimited credits on Standard',
+      'You need years of history, which only Advanced and Enterprise keep',
+      'Your team works in the Ahrefs app every day',
+    ],
+  },
+]
+
+const faq = [
+  {
+    question: 'How much does Ahrefs cost per month?',
+    answer:
+      'Starter is $29 a month, Lite $129, Standard $249 and Advanced $449, each for one user. Enterprise is priced by Ahrefs’ sales team. Extra users cost $40 to $80 a month each, and add-ons such as Brand Radar AI and Report Builder are on top.',
+  },
+  {
+    question: 'Is Ahrefs free?',
+    answer:
+      'Ahrefs Free is a permanent account with no credit card, but Site Explorer and Site Audit only work on websites you verify as your own. Keywords Explorer, Rank Tracker and the API need a paid plan, and so does researching a competitor.',
+  },
+  {
+    question: 'Does Ahrefs have a free trial?',
+    answer:
+      'No. Ahrefs says it doesn’t run free trials. The closest thing is Ahrefs Free for your own sites, or one month of Starter at $29.',
+  },
+  {
+    question: 'What happened to the Ahrefs 7-day trial for $7?',
+    answer:
+      'Ahrefs dropped it. It used to sell 7 days of access for $7, and its pricing page now says it doesn’t run trials. If you want to try Ahrefs data for a short time, one month of Starter at $29 is the cheapest way in, and you can cancel any time.',
+  },
+  {
+    question: 'Is there an Ahrefs coupon or discount code?',
+    answer:
+      'No. Ahrefs says it never runs discounts or one-off specials, so a coupon code for it isn’t real. The only standing saving is paying yearly for Lite, Standard or Advanced, which costs 10 months for 12.',
+  },
+  {
+    question: 'Does Ahrefs have a Black Friday deal?',
+    answer:
+      'No. Ahrefs’ help center says it doesn’t run seasonal specials, Black Friday and Cyber Monday included. Paying yearly is the only discount.',
+  },
+  {
+    question: 'What is the Ahrefs Starter plan?',
+    answer:
+      'The cheapest paid plan, at $29 a month, billed monthly only, for one user. It gives 200 credits a month, 50 tracked keywords and a month of history. It has no API or MCP access, and you can’t add users. Once you move up to Lite or higher, you can’t go back to Starter.',
+  },
+  {
+    question: 'How much is the Ahrefs API?',
+    answer:
+      'There is no separate API fee. API and MCP access come with Lite and higher plans, with 200,000, 800,000 or 2,000,000 API units a month. Each request uses at least 50 units, and more when it returns many rows or expensive fields such as traffic.',
+  },
+  {
+    question: 'Can I use the Ahrefs API with SEO Skill?',
+    answer:
+      'Yes. Save your Ahrefs API key on your SEO Skill account page and your agent runs keyword, competitor and backlink research on your own Ahrefs API units, with nothing added by SEO Skill. The API needs an Ahrefs Lite plan or higher.',
+  },
+  {
+    question: 'Can I pay for Ahrefs yearly?',
+    answer:
+      'Yes, for Lite, Standard and Advanced. A year costs ten times the monthly price, which is the "save up to 17%" on the pricing page. Starter is monthly only, and Enterprise is priced by quote. To move a plan you already pay monthly to yearly billing, contact Ahrefs support.',
+  },
+  {
+    question: 'Is there a cheaper alternative to Ahrefs?',
+    answer:
+      'For your own site, Google Search Console is free, and SEO Skill gives your AI agent that data at no cost. For competitor research, SEO Skill charges by the request from a $10 a month plan, with unlimited sites and no seats. Ahrefs still has the bigger backlink index.',
+  },
+  {
+    question: 'How do I cancel Ahrefs, and do I get a refund?',
+    answer:
+      'Cancel from Account settings at any time. The plan runs to the end of the period you paid for, then drops to Ahrefs Free. Ahrefs doesn’t issue refunds in general. On a monthly plan you can ask for one if you haven’t used the service.',
+  },
+]
+
+const link = 'text-foreground underline underline-offset-4'
+---
+
+<BaseLayout
+  title="Ahrefs pricing and plans next to a cheaper option"
+  description="What every Ahrefs plan costs monthly and yearly, how Starter and Lite credits run out, what the API and seats add, and when paying by the request costs less."
+  canonicalPath="/alternatives/ahrefs-pricing"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="Ahrefs pricing and a cheaper way to get SEO data"
+      lead="Ahrefs costs $29 to $449 a month for one user, whether you open it every day or twice a month, and there is no free trial. Here is every plan, how credits run out, and when paying by the request with SEO Skill costs a lot less."
+      setupId="ahrefs-pricing-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-start" aria-labelledby="savings-heading">
+        <div class="min-w-0 lg:sticky lg:top-24">
+          <h2 id="savings-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            What you save next to Ahrefs in a year
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">
+            Ahrefs charges per plan and per seat. SEO Skill charges per account
+            by how much research you run, so a second person adds nothing.
+          </p>
+          <dl class="mt-8 grid grid-cols-1 gap-2">
+            {
+              savings.map((item) => (
+                <div class="rounded-lg bg-muted p-5">
+                  <dt class="sr-only">Saving</dt>
+                  <dd class="text-3xl font-medium -tracking-[0.6px] text-foreground tabular-nums">{item.value}</dd>
+                  <dd class="mt-2 text-sm leading-6 text-foreground-muted">{item.text}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="min-w-0">
+          <CompareBars
+            rows={yearCost}
+            prefix="$"
+            unit="a year"
+            keepOrder
+            highlight={yearCost.filter((row) => row.label.endsWith('SEO Skill')).map((row) => row.label)}
+            title="A year on Ahrefs and on SEO Skill, paid monthly"
+            caption="Ahrefs prices from its pricing page. A domain overview of one site is four research requests, about $0.13 of SEO Skill plan usage, counted after each audited site’s weekly crawl. Repeat research within a day and your own Search Console data use none."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="monthly-heading">
+        <SectionHeading
+          id="monthly-heading"
+          title="What $129 a month buys on Ahrefs and $10 buys on SEO Skill"
+          text="Ahrefs Lite is a fixed allowance you pay for whether you use it or not. SEO Skill is a usage allowance with your own data free on top."
+        />
+        <div class="max-w-3xl">
+          <BeforeAfter before={monthly.before} after={monthly.after} title="The cheapest plan with an API on each" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="plans-heading">
+        <SectionHeading
+          id="plans-heading"
+          title="Ahrefs plans and prices next to SEO Skill"
+          text="Five paid plans and a free account. Each paid plan includes one user, and paying yearly costs ten months for twelve. Enterprise starts at three users and is priced by Ahrefs’ sales team."
+        />
+        <PricePlans plans={plans} label="Ahrefs plans and the SEO Skill plan" />
+        <div class="mt-2 grid grid-cols-1 gap-6 rounded-lg bg-muted p-6 sm:grid-cols-2 sm:p-8">
+          <div>
+            <p class="text-base font-medium text-foreground">Which Ahrefs plan do most people pick?</p>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">
+              Lite at $129 or Standard at $249. Standard costs $120 more a
+              month, and for that you get unlimited credits instead of 1,000,
+              20 projects for other people’s sites instead of 5, and two years
+              of history instead of six months. Advanced is for bigger teams.
+            </p>
+          </div>
+          <div>
+            <p class="text-base font-medium text-foreground">Do you need either?</p>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">
+              Not if you mostly check your own site and look at a competitor
+              now and then. SEO Skill costs $10 a month, with no credits to run
+              out and no charge per person. You pay for research as you use it.
+            </p>
+          </div>
+        </div>
+        <p class="mt-6 text-sm leading-6 text-foreground-muted">
+          Prices are in US dollars before tax. Check the <a class={link} href="https://ahrefs.com/pricing" target="_blank" rel="noreferrer">Ahrefs pricing page</a> before you buy.
+        </p>
+      </section>
+
+      <SplitList
+        id="skill-heading"
+        title="What the same research costs on SEO Skill"
+        text="SEO Skill is not a copy of Ahrefs. It gives your AI agent your own search data for free and takes outside research out of your plan by the request, from $10 a month."
+        items={skillCosts}
+      >
+        <div class="mt-6">
+          <CodeBlock label="Ask your agent" prompt value="Use SEO Skill to show the non-brand keywords example.com ranks for on page one in the US, and the pages that earn them." wrap />
+        </div>
+        <p class="mt-6 text-base leading-7 text-foreground-muted">
+          The <a class={link} href="/features/domain-overview">domain overview</a> page shows what one overview returns.
+        </p>
+      </SplitList>
+
+      <SplitList
+        id="credits-heading"
+        title="How Ahrefs credits work on Starter and Lite"
+        text="Credits only limit the two cheapest plans. Standard and higher plans have unlimited credits, and that is most of what the price jump buys."
+        items={credits}
+      >
+        <div class="mt-6 rounded-lg bg-muted p-5 text-base leading-7 text-foreground-muted">
+          <p class="font-medium text-foreground">On SEO Skill there are no credits</p>
+          <p class="mt-1">
+            Each request comes out of your plan by what it costs, repeat
+            research within a day uses none, and a heavy month takes a $10,
+            $25 or $50 top-up that never expires.
+          </p>
+        </div>
+      </SplitList>
+
+      <section class="site-frame" aria-labelledby="credits-cta-heading">
+        <SectionHeading
+          id="credits-cta-heading"
+          title="Out of Ahrefs credits? Pay for the research you run"
+          text="Your agent reads your own Search Console for free and pays for competitor research by the request, from $10 a month."
+        />
+        <SetupPrompts id="ahrefs-pricing-credits" task="Use SEO Skill to show the non-brand keywords my top competitor ranks for on page one in the US, the pages that earn them, and which of those searches my site already gets impressions for." />
+      </section>
+
+      <SplitList
+        id="api-heading"
+        title="Ahrefs API and MCP pricing"
+        text="There is no separate API fee. API and MCP access come with Lite and higher plans, and direct calls, the MCP server and Ahrefs Connect all draw on the same units."
+        items={api}
+      >
+        <p class="mt-6 text-base leading-7 text-foreground-muted">
+          Ahrefs’ own example is a backlinks request for 500 rows with three
+          fields, one of them traffic, which uses 6,000 units. Lite’s 200,000
+          units cover 33 of those a month. The <a class={link} href="https://docs.ahrefs.com/en/api/docs/limits-consumption" target="_blank" rel="noreferrer">Ahrefs API units guide</a> lists the cost of each field.
+        </p>
+      </SplitList>
+
+      <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="ahrefs-key-heading">
+        <div class="min-w-0 sm:sticky sm:top-24">
+          <h2 id="ahrefs-key-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Use your Ahrefs API inside SEO Skill
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">
+            Already pay for Lite or higher? Save your Ahrefs key in SEO Skill
+            and your agent puts a competitor’s Ahrefs keywords next to the
+            searches your site already gets impressions for, in one answer.
+          </p>
+          <div class="mt-6">
+            <CodeBlock label="Ask your agent" prompt value="Use SEO Skill with my Ahrefs key to show the keywords my top competitor ranks for on page one in the US that my site gets no Search Console impressions for." wrap />
+          </div>
+          <p class="mt-6 text-base leading-7 text-foreground-muted">
+            The <a class={link} href="/docs/keys">research keys guide</a> shows where to save the key. Ask for small, filtered pulls on Lite, since each request uses at least 50 units.
+          </p>
+        </div>
+        <div class="min-w-0">
+          <PlanSteps steps={keySteps} />
+        </div>
+      </section>
+
+      <SplitList
+        id="addons-heading"
+        title="What Ahrefs add-ons cost"
+        text="These sit on top of any plan, priced per month before tax. Brand Radar AI and Traffic Explorer are also sold on their own, with an Ahrefs Free account."
+        items={addOns}
+      />
+
+      <section class="site-frame" aria-labelledby="others-heading">
+        <SectionHeading
+          id="others-heading"
+          title="Ahrefs pricing next to other SEO tools"
+          text="The cheapest paid plan of each, and what you get free, from each tool’s own pricing page."
+        />
+        <div class="rounded-lg bg-muted px-6">
+          <div class="hidden gap-6 border-b border-border py-4 text-sm font-medium text-foreground sm:grid sm:grid-cols-[10rem_1fr_1fr]">
+            <span>Tool</span><span>Cheapest paid plan</span><span>Free option</span>
+          </div>
+          {
+            others.map((row) => (
+              <div class="grid gap-1 border-b border-border py-4 last:border-b-0 sm:grid-cols-[10rem_1fr_1fr] sm:gap-6">
+                <span class="flex items-center gap-2 self-start text-base leading-7 font-medium text-foreground">
+                  {row.href ? <a class="underline underline-offset-4" href={row.href}>{row.tool}</a> : row.tool}
+                  {row.ours ? <>{' '}<span class="rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Us</span></> : null}
+                </span>
+                <span class:list={['text-base leading-7', row.ours ? 'font-medium text-foreground' : 'text-foreground-muted']}>{row.price}</span>
+                <span class="text-base leading-7 text-foreground-muted">{row.free}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="pick-heading">
+        <SectionHeading
+          id="pick-heading"
+          title="Do you need an Ahrefs plan at all?"
+          text="Pick by how often you research sites you don’t own. For most sites the answer is less often than a monthly plan assumes."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            fits.map((side) => (
+              <div class="rounded-lg bg-muted p-6">
+                <h3 class="text-base font-medium text-foreground">{side.lead}</h3>
+                <ul class="mt-4 divide-y divide-border">
+                  {side.reasons.map((reason) => (
+                    <li class="py-3 text-base leading-7 text-foreground-muted">{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <p class="mt-6 max-w-3xl text-base leading-7 text-foreground-muted">
+          If you do buy Ahrefs, start monthly. Ahrefs doesn’t refund a plan
+          you’ve used, so a yearly plan only makes sense once you know you’ll
+          still open it in month ten.
+        </p>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Questions about Ahrefs pricing
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion id="ahrefs-pricing-faq" items={faq} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="more-heading">
+        <SectionHeading
+          id="more-heading"
+          title="Where can you compare Ahrefs with other SEO tools?"
+          text="On these pages, with each tool’s free option and starting price."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="Free Ahrefs alternative" text="What Ahrefs does next to SEO Skill, and the free tools that do the everyday Ahrefs lookups." icon={WebDesign01Icon} href="/alternatives/ahrefs" link="Compare with Ahrefs" />
+          <HomeCard title="Semrush pricing" text="Every Semrush plan, the free plan and trial, toolkits and the price of extra users." icon={MoneyBag02Icon} href="/alternatives/semrush-pricing" link="Read Semrush pricing" />
+          <HomeCard title="SEO tool alternatives" text="Semrush, Moz, Similarweb and the rest of the SEO stack, each next to SEO Skill." icon={DatabaseIcon} href="/alternatives" link="Compare SEO tools" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Research competitors by the request"
+          text="Add SEO Skill to your agent and sign in with Google. Your own search data is free, and research comes out of a plan from $10 a month or your own key."
+        />
+        <SetupPrompts id="ahrefs-pricing-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

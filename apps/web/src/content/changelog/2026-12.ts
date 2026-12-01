@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'New',
+    title: 'Find the other words buyers use for what you sell',
+    text: 'Ask your agent for searches related to a keyword, and it finds the ones Google links to it that never contain it, such as other names for the same need and the rival products buyers look up.',
+    link: {
+      href: '/docs/research#find-related-searches',
+      label: 'Find related searches',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'New',
     title: 'Find your real competitors from the searches your buyers make',
     text: 'Give your agent a few searches your buyers make, and it lists the sites that rank across them with their positions, instead of the big sites that share a few keywords with everyone.',
     link: {

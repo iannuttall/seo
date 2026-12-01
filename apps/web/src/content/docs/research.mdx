@@ -15,7 +15,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | Action | Give it | What comes back |
 | --- | --- | --- |
 | `keyword_metrics` | Up to 100 keywords, or your site with no keywords | Search volume, keyword difficulty and cost per click. For your site, the queries you get impressions for that the provider rates at zero or has no data on |
-| `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first |
+| `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first. On DataForSEO it can return related searches instead |
 | `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, each marked brand or not, and the provider's traffic estimate for the whole target. On DataForSEO it can read featured snippets, the local pack or AI Overview citations instead, filter by position and volume, leave out brand searches, or return 24 months of its traffic |
 | `top_pages` | A site or subfolder | The pages with the most estimated search traffic |
 | `serp` | Up to 5 keywords | The pages that rank for each one, with each domain's authority |
@@ -93,6 +93,16 @@ One request asks about up to 700 queries with DataForSEO, which costs about $0.1
 Search results can also come from a provider package you installed, such as one built from the [provider template](https://github.com/iannuttall/seo-provider-template) for a search results API. This runs on your machine: install and connect the package, then name it as the provider.
 
 The rows look the same as DataForSEO's, and the result shows the cost the package reports. Packages run in the CLI and the local MCP server, not on the hosted server, and they answer search results only.
+
+## Find related searches
+
+Keyword ideas are searches that contain your seed, so "workout tracker app" brings back "best workout tracker app" and "workout tracker app free". Ask for related searches instead, and your agent reads the searches Google shows as related to the seed and to those, two steps out: other words buyers use for the same need, such as "workout log app", and rival products they search for by name.
+
+```prompt
+Find searches related to "workout tracker app", not just ones that contain it
+```
+
+It costs the same as keyword ideas on DataForSEO, about $0.02 a seed, with up to 5 seeds in one request. A rival's name in the list, such as "strong app", is a search buyers make while they compare.
 
 ## Find competitors from your keywords
 

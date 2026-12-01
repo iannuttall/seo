@@ -18,6 +18,26 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'New',
+    title: 'Catch AI answers that get your facts wrong',
+    text: 'Once a month your agent asks AI assistants about your business by name, such as what it costs, and shows you where an answer contradicts your own pages, with the page to fix.',
+    link: {
+      href: '/docs/next#check-what-ai-says-about-you',
+      label: 'Check what AI says about you',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'Improved',
+    title: 'See the pages AI answers cite most, week to week',
+    text: 'Ask your agent which pages the AI answers to your questions cite most, and it compares this check with the last, so you can see which lists and threads to get your site onto.',
+    link: {
+      href: '/docs/weekly-site-audit#ai-answer-check',
+      label: 'Read about the AI answer check',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'New',
     title: "Reverse-engineer any site's SEO and AI answer playbook",
     text: 'Give your agent any website, such as a competitor, and it finds when its Google traffic grew, which kinds of pages bring it, where its links and AI citations come from, and the plays you can copy.',
     points: [

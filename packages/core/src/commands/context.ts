@@ -230,6 +230,8 @@ export function contextGuide(site: string, call: Caller): string {
     `Write it in Markdown under these headings, short and factual, at most ${CONTEXT_MAX.toLocaleString('en-US')} characters:`,
     [
       '## What it sells',
+      '## One sentence',
+      'One plain sentence that says what the product is, who it is for and what it does for them, such as "Example is invoice software for freelancers that gets them paid faster." No slogan. Check that the home page, the about page and the meta description say the same thing in their own words, and list for the person the ones that say something else or say nothing concrete. The same sentence goes on profiles such as GitHub, G2 and Product Hunt, so AI answers describe the business one way.',
       '## Who buys it',
       '## What counts as a conversion',
       'Name the Google Analytics key events that count, such as sign_up, where the site has them.',

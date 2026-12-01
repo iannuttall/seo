@@ -49,22 +49,22 @@ const runs = [
     id: 'hevy',
     label: 'Hevy',
     domain: 'hevyapp.com',
-    cost: '$0.650',
-    billed: '$0.845',
+    cost: '$0.675',
+    billed: '$0.878',
   },
   {
     id: 'kapwing',
     label: 'Kapwing',
     domain: 'kapwing.com',
-    cost: '$0.662',
-    billed: '$0.861',
+    cost: '$0.687',
+    billed: '$0.893',
   },
   {
     id: 'lovable',
     label: 'Lovable',
     domain: 'lovable.dev',
-    cost: '$0.662',
-    billed: '$0.860',
+    cost: '$0.687',
+    billed: '$0.893',
   },
 ]
 
@@ -134,6 +134,7 @@ const downloads = [
   { file: 'content-types.csv', text: 'Each kind of page', icon: Csv01Icon },
   { file: 'keywords.csv', text: 'Top 1,000 searches', icon: Csv01Icon },
   { file: 'ai-overview-citations.csv', text: 'Passages Google quotes', icon: Csv01Icon },
+  { file: 'link-history.csv', text: '24 months of linking sites', icon: Csv01Icon },
   { file: 'anchors.csv', text: 'Top 100 link anchors', icon: Csv01Icon },
   { file: 'linking-pages.csv', text: 'Pages that link to it', icon: Csv01Icon },
   { file: 'ai-answer-sources.csv', text: 'Every source AI answers cite', icon: Csv01Icon },
@@ -146,6 +147,7 @@ const files = [
   { title: 'content-types.csv', text: 'Each kind of page, such as a programmatic library, tool pages or a blog, with its page count, visits and visits per page.' },
   { title: 'keywords.csv', text: 'The top 1,000 searches it ranks for, with position, page, volume and estimated visits.' },
   { title: 'ai-overview-citations.csv', text: 'The searches where Google’s AI Overview cites it, with the passage Google quotes.' },
+  { title: 'link-history.csv', text: 'How many sites linked to it at the end of each of the last 24 months, with those gained and lost each month.' },
   { title: 'anchors.csv', text: 'The top 100 link anchors by referring domains, with link-seller spam marked.' },
   { title: 'linking-pages.csv', text: 'Up to 1,000 pages that link to it, with the kind of page, such as a list, review or directory, and each site’s domain rank.' },
   { title: 'slide-1.png to slide-4.png', text: 'Four slides in this page’s design, with the main finding, the traffic curve, the content that wins and three plays, ready to post as one set.' },
@@ -157,7 +159,7 @@ const files = [
 const finds = [
   { title: 'When its search grew', text: '24 months of estimated visits and searches ranking, so you see whether it is growing, flat or falling, and when it changed.' },
   { title: 'Which content wins', text: 'Every page sorted into kinds, such as a programmatic library, free tools, a glossary or a blog, with visits per page for each.' },
-  { title: 'Where its links come from', text: 'The anchors other sites use and the kinds of pages that link, such as best-of lists, directories or badges on users’ sites. Link-seller spam is marked and left out.' },
+  { title: 'Where its links come from', text: 'How many sites link to it month by month, the anchors other sites use and the kinds of pages that link, such as best-of lists, directories or badges on users’ sites. Link-seller spam is marked and left out.' },
   { title: 'Where AI answers cite it', text: 'Which pages Google’s AI Overviews quote and the passage they lift, plus ten questions asked of ChatGPT, Gemini and Google’s AI Mode.' },
   { title: 'Sites to target', text: 'The pages AI answers cite instead of it and the list articles that link to it, so you know which sites to get onto.' },
   { title: 'Plays to copy and things to skip', text: 'Each play with the numbers behind it, and a prompt to give your agent for your own site.' },
@@ -173,7 +175,7 @@ const uses = [
 const faq = [
   {
     question: 'What does a reverse engineer cost?',
-    answer: `At most about $0.66 of research, or about $0.86 on SEO Skill’s usage. Every call reads a fixed number of rows, such as the top 1,000 searches and 100 anchors, so a big site costs no more than that and a small site with fewer rows costs less. Before it starts, your agent lists the calls and the most they can cost, and SEO Skill won’t run a call your credit can’t cover. The three examples above cost $0.85 to $0.86 each. ${freeCreditLine}`,
+    answer: `At most about $0.69 of research, or about $0.89 on SEO Skill’s usage. Every call reads a fixed number of rows, such as the top 1,000 searches and 100 anchors, so a big site costs no more than that and a small site with fewer rows costs less. Before it starts, your agent lists the calls and the most they can cost, and SEO Skill won’t run a call your credit can’t cover. The three examples above cost $0.88 to $0.89 each. ${freeCreditLine}`,
   },
   {
     question: 'Why do I connect Search Console to get the free credit?',

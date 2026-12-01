@@ -89,7 +89,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-12-01',
     kind: 'New',
     title: "Reverse-engineer any site's SEO and AI answer playbook",
-    text: 'Give your agent any website, such as a competitor, and it finds when its Google traffic grew, which kinds of pages bring it, where its links and AI citations come from, and the plays you can copy.',
+    text: 'Give your agent any website, such as a competitor, and it finds when its Google traffic grew, which kinds of pages bring it, when it started earning links and where they and its AI citations come from, and the plays you can copy.',
     points: [
       'Your agent saves the report with the data behind every number, plus four slides, a short post and a page that lets you copy them into a post on X.',
     ],

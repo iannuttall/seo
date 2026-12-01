@@ -41,11 +41,10 @@ import {
   runResearch,
   SERP_INPUTS,
 } from './research.js'
+import { asksLive } from './research-ai-mentions.js'
 import type { ResearchStore } from './research-cache.js'
 import { type ClusterSurface, clusterOptions } from './research-clusters.js'
 import { LINK_INPUTS, linkTargetOptions } from './research-link-targets.js'
-import { LOCATION_INPUT } from './research-location.js'
-import { GRID_INPUT } from './research-maps-grid.js'
 import {
   DATA_SOURCES,
   DIMENSIONS,
@@ -638,8 +637,6 @@ export const SHARED_TOOLS: SharedTool[] = [
           'Optional: domain, prefix or exact, to read the target another way than its shape says.',
         ),
       ...LINK_INPUTS,
-      ...LOCATION_INPUT,
-      ...GRID_INPUT,
       tasks: z
         .array(z.string().regex(AI_ANSWER_TASK_PATTERN))
         .max(AI_ANSWER_MAX_QUESTIONS * AI_ANSWER_ENGINES * AI_ANSWER_SAMPLES)
@@ -689,7 +686,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         `seo_research with the same input, detail "rows", offset ${offset}`
       const tracked = await researchProgress(input, surface)
       if (tracked) return tracked
-      if (input.action === 'ai_answers' && !input.competitors.length) {
+      if (asksLive(input)) {
         if (input.provider && input.provider !== 'dataforseo') {
           throw new CommandError('INVALID_INPUT', 'ai_answers uses dataforseo.')
         }

@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'New',
+    title: 'See how often AI answers cite you next to your competitors',
+    text: "Ask your agent how often ChatGPT and AI Overviews cite you and your competitors, and it counts the answers in a large sample, with each one's share and the sites cited beside them that you could get onto.",
+    link: {
+      href: '/docs/research#count-how-often-ai-answers-cite-you-and-your-competitors',
+      label: 'Count AI answer citations',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'New',
     title: 'See when any site started earning links',
     text: 'Ask your agent how many sites linked to a domain each month, and it shows two years of referring domains with those gained and lost, so you can spot the month a launch or free tool started bringing links.',
     link: {

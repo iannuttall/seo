@@ -84,6 +84,7 @@ export type CeilingInput = {
   pages?: boolean
   history?: boolean
   anchors?: boolean
+  counts?: boolean
   depth?: number
   samples?: number
   offset?: number
@@ -172,6 +173,8 @@ export function researchCeilingUsd(input: CeilingInput): number {
         P.backlinksRow * 1000
       )
     case 'ai_answers': {
+      // counts: one task per engine (research-ai-mentions.ts).
+      if (input.counts) return 2 * (P.mentionsTask + P.mentionsRow * 5)
       if (input.competitors?.length) {
         return (
           CITED_DOMAINS *

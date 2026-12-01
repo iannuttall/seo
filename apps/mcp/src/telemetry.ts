@@ -10,6 +10,7 @@ import {
   TELEMETRY_ENDPOINT,
   TELEMETRY_SCHEMA_VERSION,
 } from '@seo/core/hosted'
+import { type RunFailure, recordRun } from './runs.ts'
 import type { ErrorCode } from './tools/registry.ts'
 
 // Anonymous usage counts for the public stats page at seoskill.dev/stats,
@@ -53,7 +54,9 @@ export function events(input: {
   tool: string
   args: Input
   userAgent: string | null
-  failure: ErrorCode | 'INTERNAL' | null
+  failure: RunFailure
+  // The account's first finished audit, counted once like an install's.
+  firstAudit?: boolean
   now?: Date
 }): Record<string, string | number>[] {
   const report = reportFor(input.tool, input.args)
@@ -72,6 +75,7 @@ export function events(input: {
     return [
       { event: 'audit_start', ...base },
       { event: 'audit_complete', ...base },
+      ...(input.firstAudit ? [{ event: 'first_audit_complete', ...base }] : []),
     ]
   }
   const [errorCategory, failureReason] =
@@ -82,6 +86,27 @@ export function events(input: {
     { event: 'audit_start', ...base },
     { event: 'audit_failed', ...base, errorCategory, failureReason },
   ]
+}
+
+// Records the run against the account (runs.ts), then sends the anonymous
+// events. A failed write never stops the events.
+export async function countRun(
+  env: Env,
+  input: {
+    userId: string
+    tool: string
+    args: Input
+    userAgent: string | null
+    failure: RunFailure
+  },
+): Promise<void> {
+  const firstAudit = await recordRun(env, {
+    userId: input.userId,
+    tool: input.tool,
+    report: reportFor(input.tool, input.args),
+    failure: input.failure,
+  }).catch(() => false)
+  await send(events({ ...input, firstAudit }))
 }
 
 export async function send(

@@ -24,8 +24,9 @@ import { accountUrl, openForPerson, signInHint } from './google.ts'
 import { includedOn, ownKey, runResearch } from './included.ts'
 import { queueInbox } from './queue-inbox.ts'
 import { researchStore } from './research-store.ts'
+import type { RunFailure } from './runs.ts'
 import { claimStarAsk } from './store.ts'
-import { events, send } from './telemetry.ts'
+import { countRun } from './telemetry.ts'
 import { internalLinksTool } from './tool-internal-links.ts'
 import { deps } from './tools/deps.ts'
 import { type Tool, type ToolContext, ToolError } from './tools/registry.ts'
@@ -208,16 +209,15 @@ export async function serveMcp(
         annotations: { title: tool.title, ...toolAnnotations(tool) },
       },
       async (input: unknown): Promise<CallToolResult> => {
-        const count = (failure: Parameters<typeof events>[0]['failure']) =>
+        const count = (failure: RunFailure) =>
           context.waitUntil(
-            send(
-              events({
-                tool: tool.name,
-                args: input as Record<string, unknown> | undefined,
-                userAgent: context.headers.get('user-agent'),
-                failure,
-              }),
-            ),
+            countRun(context.env, {
+              userId: context.userId,
+              tool: tool.name,
+              args: input as Record<string, unknown> | undefined,
+              userAgent: context.headers.get('user-agent'),
+              failure,
+            }),
           )
         try {
           const text = await tool.run(context, input)

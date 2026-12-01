@@ -8,7 +8,7 @@
 // Each id also names the docs page it now lives on. The redirect builder
 // sends the old /docs/reports/<id> URL there with a 301.
 
-/** @typedef {'report' | 'page' | 'compare' | 'index' | 'research' | 'crawl' | 'internal-links' | 'setup' | 'removed'} ReportCommand */
+/** @typedef {'next' | 'report' | 'page' | 'compare' | 'index' | 'research' | 'crawl' | 'internal-links' | 'lint' | 'setup' | 'removed'} ReportCommand */
 
 /** @type {Record<string, ReportCommand>} */
 export const reportCommands = {
@@ -56,7 +56,7 @@ export const reportCommands = {
   'crawler-rules': 'crawl',
   'llms-txt-audit': 'removed',
   'generate-llms-txt': 'removed',
-  'measure-change': 'removed',
+  'measure-change': 'compare',
   'monthly-report': 'report',
   'okf-build': 'removed',
   'okf-validate': 'removed',
@@ -90,8 +90,41 @@ export const reportCommands = {
 
 export const reportIds = Object.keys(reportCommands)
 
+// Ids for today's commands, report sections and research actions that never
+// had a report page of their own, so they get no old-URL redirect. Never
+// remove one either.
+/** @type {Record<string, ReportCommand>} */
+export const commandRunIds = {
+  'next-step': 'next',
+  'copy-lint': 'lint',
+  'ai-queries': 'report',
+  'image-search': 'report',
+  'bing-comparison': 'report',
+  'site-issues': 'report',
+  'google-updates': 'report',
+  'seo-progress': 'report',
+  teardown: 'report',
+  'weekly-audit': 'report',
+  'link-gap': 'research',
+  'ai-answers': 'research',
+  'top-pages': 'research',
+  'pages-by-backlinks': 'research',
+  'keyword-ideas': 'research',
+  'serp-overlap': 'research',
+  'index-check': 'research',
+  'brand-mentions': 'research',
+  'serp-outlines': 'research',
+  'maps-grid': 'research',
+  'business-profile': 'research',
+}
+
+/** Every report id the stats server accepts, and the command each counts under. */
+export const telemetryCommands = { ...reportCommands, ...commandRunIds }
+export const telemetryIds = Object.keys(telemetryCommands)
+
 /** The docs page that now covers each command group. */
 export const commandPaths = {
+  next: '/docs/next',
   report: '/docs/report',
   page: '/docs/page',
   compare: '/docs/compare',
@@ -99,13 +132,14 @@ export const commandPaths = {
   research: '/docs/research',
   crawl: '/docs/crawl',
   'internal-links': '/docs/internal-links',
+  lint: '/docs/lint',
   setup: '/docs/getting-started',
   removed: '/docs',
 }
 
 /** The page an old report id now redirects to. */
 export function reportDestination(id) {
-  const command = reportCommands[id]
+  const command = telemetryCommands[id]
   return command ? commandPaths[command] : '/docs'
 }
 

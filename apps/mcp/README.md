@@ -4,8 +4,9 @@ A free remote MCP server at `https://seoskill.dev/mcp`. It reads your own
 Search Console, Google Analytics and Clicky data, plus optional keyword
 accounts, and returns facts. It gives no advice. It keeps your sign-ins,
 saved keys and Clicky sites, encrypted, the issues list and business context
-an agent saves for a site, and what the paid weekly site audit needs. It
-keeps no reports or request logs.
+an agent saves for a site, and what the paid weekly site audit needs, plus
+a daily count of each tool an account ran and how it ended. It keeps no
+reports or request logs.
 
 ## Connect
 
@@ -465,6 +466,9 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   access tokens (`indexmysite`), refreshed here and rotated on each refresh.
   A linked machine gets only a short-lived access token. Disconnect revokes
   the grant at Index My Site,
+- a daily count of each tool you ran, with its usage-stats report id and
+  the fixed error code when it failed (`tool_runs`, `src/runs.ts`); no site,
+  URL, input or result, deleted after 400 days,
 - IndexNow keys that `seo_submit` made, by host (`indexnow_keys`); a key is
   public once the site serves it,
 - each site's issues list (`site_issues`) and business context
@@ -563,7 +567,10 @@ than three sign-ups counted as Other (`apps/web/worker/discovery.ts`). The same 
 anonymous usage events (the `seo-telemetry` D1, SELECT only) and sends the
 week's failed runs as totals by version, split into expected states, network
 or provider trouble and errors, plus the week's installs and first audits
-and day 7 retention by install week (`src/failure-report.ts`). It also
+and day 7 retention by install week (`src/failure-report.ts`). From
+`tool_runs` it adds how many hosted accounts hit errors on our side or a
+provider's, and the ten most hit by their Google email, so they can be told
+and made good. It also
 sends a cost report: SEO Skill's DataForSEO balance and spend, the week's
 metered use as totals, the paid weekly audit's accounts and sites, and the
 Cloudflare account's month-to-date cost estimate when

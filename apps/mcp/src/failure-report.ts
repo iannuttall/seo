@@ -4,7 +4,11 @@
 // expected states, network or provider trouble, and errors, by version, so
 // old 0.2 installs stay apart from current releases. It also sends the
 // install numbers the public stats page leaves out: how many new installs
-// complete a first audit, and day 7 retention by install week.
+// complete a first audit, and day 7 retention by install week. From the
+// hosted server's own D1 it adds the hosted accounts whose runs failed on
+// our side, so they can be told and made good.
+
+import { failedAccountLines } from './runs.ts'
 
 const DAYS = 7
 const VERSIONS = 8
@@ -196,6 +200,8 @@ async function installLines(
 export async function failureReport(
   db: D1Database,
   now: Date,
+  // The hosted server's D1, for the accounts its failures hit (runs.ts).
+  accounts?: D1Database,
 ): Promise<string> {
   const to = now.toISOString().slice(0, 10)
   const from = new Date(now.getTime() - DAYS * 86_400_000)
@@ -235,10 +241,11 @@ export async function failureReport(
       ]
     : []
   const legacy = rows.filter((row) => row.version === '0.2.x')
-  const [errors, expected, installs] = await Promise.all([
+  const [errors, expected, installs, hosted] = await Promise.all([
     reasons(db, 'error', from, to),
     reasons(db, 'expected', from, to),
     installLines(db, now, from, to),
+    accounts ? failedAccountLines(accounts, from, to) : [],
   ])
   return [
     head,
@@ -249,6 +256,8 @@ export async function failureReport(
     ...reasonLines('Top errors, 0.3 and later:', errors),
     ...reasonLines('Top expected states, 0.3 and later:', expected),
     '',
+    ...hosted,
+    ...(hosted.length ? [''] : []),
     ...installs,
   ]
     .join('\n')

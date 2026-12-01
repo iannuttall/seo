@@ -41,6 +41,7 @@ import {
 import { cliProgress } from './progress.ts'
 import { deleteOldQueueTasks, POSTBACK_PATH, postback } from './queue-inbox.ts'
 import { deleteExpiredResearch } from './research-store.ts'
+import { deleteOldRuns } from './runs.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
 import { accountsOf, keysOf } from './store.ts'
@@ -257,11 +258,14 @@ export default {
       ctx.waitUntil(deleteOldQueueTasks(env, controller.scheduledTime))
       ctx.waitUntil(forgetCreditIps(env, controller.scheduledTime))
       ctx.waitUntil(sendWelcomeEmails(env, controller.scheduledTime))
+      ctx.waitUntil(deleteOldRuns(env, controller.scheduledTime))
       return
     }
     const now = new Date(controller.scheduledTime)
     ctx.waitUntil(sendSignupReport(env, now))
-    ctx.waitUntil(sendTelegram(env, () => failureReport(env.TELEMETRY_DB, now)))
+    ctx.waitUntil(
+      sendTelegram(env, () => failureReport(env.TELEMETRY_DB, now, env.DB)),
+    )
     ctx.waitUntil(sendCostReport(env, now))
   },
 } satisfies ExportedHandler<Env>

@@ -13,7 +13,9 @@ and weekly site audit, and the seoskill.dev website and its free tools.
   you choose to send.
 - The hosted server keeps your sign-ins and keys, encrypted, so it can fetch
   your own data when you ask. It does not keep your Search Console or
-  analytics data, your reports or a log of your requests.
+  analytics data, your reports or what you asked for. It counts which tools
+  you run and whether they worked, so we can spot failures and make them
+  good.
 - The paid weekly site audit is the exception. For the sites you add, it
   keeps what the audit needs, listed below, until you remove the site.
 - We do not sell data or use it for advertising.
@@ -62,6 +64,10 @@ encrypted before they are written.
 - **Usage totals.** One number a day for each kind of paid-for work we do
   for you, such as browser time, Google index checks and research calls. No
   URLs or results.
+- **Tool runs.** For each day, how many times you ran each tool and how
+  each run ended: worked, or the fixed error code it failed with. No site,
+  URL, input or result. We use it to find failures, tell the people they
+  hit and make it good, such as with extra credit. Kept for 400 days.
 - **Beta features** the maintainer turned on for your account.
 - **Research results for a day.** What `seo_research` got from DataForSEO
   or Ahrefs, with your key or on our DataForSEO account, and the AI answer

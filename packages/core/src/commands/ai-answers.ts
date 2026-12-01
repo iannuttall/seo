@@ -254,6 +254,9 @@ type Answer = {
   source_urls: string[]
   // The model DataForSEO reports for the answer, when it reports one.
   model: string | null
+  // The start of the answer's own words, up to EXCERPT_CHARS, to check
+  // what it says about the business, such as a price or a feature.
+  excerpt: string | null
   // The web searches the engine ran for the answer: [] when it reported
   // none, null when it was not read or the engine does not report them.
   searches: string[] | null
@@ -270,6 +273,7 @@ type AnswerResult =
   | 'unavailable'
 
 const MAX_SOURCES = 8
+const EXCERPT_CHARS = 600
 // Results that say what the answer showed.
 const READ = new Set(['cited', 'mentioned', 'neither', 'no_answer'])
 const hostOf = (url: string) => {
@@ -311,8 +315,21 @@ const empty = {
   sources: [],
   source_urls: [],
   model: null,
+  excerpt: null,
   searches: null,
   answered_at: null,
+}
+
+// The start of an answer's own words, cut at a word.
+function excerptOf(text: string): string | null {
+  const clean = text
+    .replace(/[#*_>`|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!clean) return null
+  if (clean.length <= EXCERPT_CHARS) return clean
+  const cut = clean.slice(0, EXCERPT_CHARS)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), EXCERPT_CHARS / 2))}…`
 }
 
 // The site an answer is judged for: every domain a citation can be on, and
@@ -415,16 +432,17 @@ function judge(engine: Engine, task: DataForSeoQueued, site: Site): Answer {
     }
   }
   const sources = [...pages.keys()].slice(0, MAX_SOURCES)
+  const text = prose(shown.markdown)
   const base = {
     cited_url: cited,
     mentioned_as: null,
     sources,
     source_urls: sources.map((host) => pages.get(host) as string),
     model: shown.model,
+    excerpt: excerptOf(text),
     searches: shown.searches,
     answered_at,
   }
-  const text = prose(shown.markdown)
   const lower = text.toLowerCase()
   const named_at = firstNamed(text, lower, site)
   if (cited) return { result: 'cited', ...base, named_at }
@@ -1030,6 +1048,8 @@ export async function runAiAnswers(
     sources: row.sources.join(', '),
     searches: searchesText(row),
     model: row.model,
+    // The answer's words only with detail full, to check its facts.
+    ...(input.detail === 'full' ? { excerpt: row.excerpt } : {}),
     answered_at: row.answered_at,
     // Left out on included usage, which never shows what data costs.
     ...(included ? {} : { cost_usd: row.cost_usd }),

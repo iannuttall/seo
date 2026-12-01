@@ -1,4 +1,8 @@
 import {
+  AI_ANSWER_QUESTION_USAGE_USD,
+  AI_ANSWER_QUESTION_USD,
+} from './ai-answers.js'
+import {
   type OrganicPages,
   organicPages,
   weighByKeyEvents,
@@ -228,6 +232,7 @@ export async function runNext(
   const checked = lastCheck(list.issues)
   const due = (id: NextStep) => (id === step ? ' (due now)' : '')
   const links = internalLinks(list.issues, now)
+  const facts = brandFacts(list.issues, now)
 
   const loop = [
     `- Business context: saved ${context.updated_at.slice(0, 10)}, checked again after ${contextReviewOn(context)}.`,
@@ -237,6 +242,7 @@ export async function runNext(
     `- Improve the pages that rank: ${improve.length} open${settling ? `, ${settling} on pages changed in the last ${SETTLE_DAYS} days` : ''}${due('improve')}.`,
     `- New pages: ${step === 'new-pages' ? 'due now' : 'after the steps above'}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
     `- Internal links: ${links.due ? 'due now' : `next check ${links.nextOn}`}${links.waiting.length ? `, ${links.waiting.length} suggested and waiting` : ''}.`,
+    `- What AI says about the business: ${facts.due ? 'due now' : `next check ${facts.nextOn}`}${facts.wrong ? `, ${facts.wrong} wrong ${facts.wrong === 1 ? 'fact' : 'facts'} being fixed` : ''}.`,
     `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : 'after the steps above, unless the person asks for links now'}.`,
     `- Autopilot: ${autopilot === 'on' ? 'on, with the rules under "## Autopilot" in the business context' : autopilot === 'off' ? 'off' : 'not set up'}.`,
     `- Results: ${measured.length} fixed ${measured.length === 1 ? 'issue' : 'issues'} measured, ${fixed.length - measured.length} waiting for 28 days of Search Console data${measured.length ? `; ${call('report', { site, section: ISSUES_SECTION })} shows them` : ''}.`,
@@ -267,6 +273,9 @@ export async function runNext(
         : null,
       gaps ? gapsSection(site, gaps, call) : null,
       step === 'unblock' ? null : linksSection(site, links, call),
+      step === 'unblock' || waits || !facts.due
+        ? null
+        : factsSection(site, call, included),
       waits ? null : localSection(context.text, call),
       step === 'new-pages' && !waits
         ? `## Earn links\n${linksGuide(site, call, included)}`
@@ -693,6 +702,48 @@ function linksSection(site: string, links: LinkState, call: Caller): string {
     ? `A check is due. Run ${call('internal-links', { site })}, and call it again while it crawls. Keep up to 5 links whose target is at position 4 to 15 in Google, from source pages that have no link waiting above and did not change in the last ${SETTLE_DAYS} days. Each link goes in the sentence and on the anchor the result names, both from the page's body text; write no new text. Before you change anything, show the person a table of source, anchor, target and the target's position, and add only the links they approve. Record each approved link with ${record}, so the next check knows. For each one they turn down, mark the same suggestion dismissed with their reason as note.`
     : `The next check is due on ${links.nextOn}. Until then, run no new check unless the person asks.`
   return ['## Internal links', waiting, check].filter(Boolean).join('\n')
+}
+
+// What AI answers say about the business itself, checked every FACTS_DAYS:
+// a few questions about it by name, against its own pages. Each wrong fact
+// is kept as a started suggestion, "AI facts: <what is wrong>", while the
+// page that should set it straight is fixed; a check that finds nothing
+// wrong marks FACTS_NONE again, so one row records it.
+const FACTS_PREFIX = 'AI facts: '
+const FACTS_NONE = `${FACTS_PREFIX}none wrong`
+const FACTS_DAYS = 30
+const FACTS_QUESTIONS = 5
+
+function brandFacts(
+  issues: StoredIssue[],
+  now: Date,
+): { due: boolean; nextOn: string; wrong: number } {
+  const marked = issues.filter(
+    (issue) =>
+      issue.kind === SUGGESTION_KIND && issue.subject.startsWith(FACTS_PREFIX),
+  )
+  const last = marked
+    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
+    .filter(Boolean)
+    .sort()
+    .at(-1)
+  const nextOn = last
+    ? plusDays(last, FACTS_DAYS)
+    : now.toISOString().slice(0, 10)
+  return {
+    due: nextOn <= now.toISOString().slice(0, 10),
+    nextOn,
+    wrong: marked.filter((issue) => issue.mark === 'started').length,
+  }
+}
+
+function factsSection(site: string, call: Caller, included: boolean): string {
+  const cost = (
+    FACTS_QUESTIONS *
+    (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
+  ).toFixed(2)
+  return `## What AI says about the business
+A check is due, once a month. Write up to ${FACTS_QUESTIONS} questions a buyer asks about this business by name, from the business context and the pricing and product pages, such as "How much does <brand> cost?", "Does <brand> have <feature>?" and "Who is <brand> for?". Tell the person it costs about $${cost}${included ? ' of usage' : ' on DataForSEO'}, then ask them with ${call('research', { action: 'ai_answers', target: site, keywords: '<the questions>', detail: 'full' })}. Each row's excerpt is the start of the answer. Compare every price, plan, feature, limit and description in the excerpts with the site's own pages, read live with ${call('page', { url: '<url>' })}, and show the person a table of question, engine, what the answer says, what the site says and the page that says it. Only a claim that contradicts the site counts as wrong; an answer that leaves something out is not. For each wrong fact, the fix is on the site, never a page written for AI: make the page that should answer it say it plainly near the top, in the sentence a buyer would look for, and add a line to the business context's "## Notes". Record each one with ${call('report', { site, mark: 'started', suggestion: `${FACTS_PREFIX}<what the answers get wrong>`, note: '<page URL>; <pull request URL>' })}, and mark it fixed once the change is live. When nothing is wrong, run ${call('report', { site, mark: 'dismissed', suggestion: FACTS_NONE, note: '<n> answers checked, nothing wrong' })}, so the next check is in a month. Answers change from run to run, so a fact wrong in one answer only is worth a note, not a rewrite.`
 }
 
 // Every step defers to the project's own rules.

@@ -68,6 +68,9 @@ export type AnswerRun = {
     result: AnswerResult
     cited_url: string | null
     competitors: Record<string, AnswerResult>
+    // The pages on other sites the answer cites. Runs from before they
+    // were kept lack the field.
+    sources?: string[]
     // A queued answer not read yet, as an ai_answers task.
     task: string | null
   }[]
@@ -368,6 +371,7 @@ export type AnswersData = {
     result: AnswerResult
     cited_url: string | null
     others?: Record<string, AnswerResult>
+    source_urls?: string[]
     task: string | null
   }[]
 }
@@ -385,6 +389,7 @@ export function answerRun(country: string, data: AnswersData): AnswerRun {
       result: row.result,
       cited_url: row.cited_url,
       competitors: row.others ?? {},
+      sources: row.source_urls ?? [],
       task: row.task,
     })),
   }
@@ -597,8 +602,37 @@ export function runsText(
       }),
       'Each answer is one sample and changes from run to run, so read the trend across runs, not one answer.',
     )
+    const latest = citedPages(a2)
+    if (latest.length) {
+      const prior = answerRuns.at(-2)
+      const before = prior ? new Map(citedPages(prior)) : null
+      lines.push(
+        '',
+        `Pages on other sites the AI answers cite most on ${a2.ran_at.slice(0, 10)}${before ? `, against ${prior?.ran_at.slice(0, 10)}` : ''}. Pages cited again and again are the ones to get the site onto, such as a list to be added to or a thread to answer:`,
+        ...latest
+          .slice(0, CITED_PAGES_SHOWN)
+          .map(
+            ([url, n]) =>
+              `- ${url}: ${before ? `${before.get(url) ?? 0} → ` : ''}${n} ${n === 1 ? 'answer' : 'answers'}`,
+          ),
+      )
+    }
   }
   return lines
+}
+
+const CITED_PAGES_SHOWN = 10
+
+// The pages a run's answers cite, with how many answers cite each, most
+// first. Runs from before sources were kept give none.
+function citedPages(run: AnswerRun): [string, number][] {
+  const counts = new Map<string, number>()
+  for (const answer of run.answers) {
+    for (const url of new Set(answer.sources ?? [])) {
+      counts.set(url, (counts.get(url) ?? 0) + 1)
+    }
+  }
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 }
 
 const READ = new Set(['cited', 'mentioned', 'neither', 'no_answer'])

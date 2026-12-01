@@ -4,7 +4,7 @@ import { ACCOUNT_INPUTS, runAccount } from './account.js'
 import {
   AI_ANSWER_DOMAINS,
   AI_ANSWER_ENGINES,
-  AI_ANSWER_QUESTIONS,
+  AI_ANSWER_MAX_QUESTIONS,
   AI_ANSWER_SAMPLES,
   AI_ANSWER_TASK_PATTERN,
   runAiAnswers,
@@ -642,7 +642,7 @@ export const SHARED_TOOLS: SharedTool[] = [
       ...GRID_INPUT,
       tasks: z
         .array(z.string().regex(AI_ANSWER_TASK_PATTERN))
-        .max(AI_ANSWER_QUESTIONS * AI_ANSWER_ENGINES * AI_ANSWER_SAMPLES)
+        .max(AI_ANSWER_MAX_QUESTIONS * AI_ANSWER_ENGINES * AI_ANSWER_SAMPLES)
         .default([])
         .describe(
           'ai_answers only: the tasks an earlier run returned as not ready, to read back at no cost.',
@@ -745,14 +745,14 @@ export const SHARED_TOOLS: SharedTool[] = [
     name: 'seo_data',
     command: 'data',
     title: 'Raw rows',
-    description: `Raw rows for questions the report does not answer. search_console (default): rows for any dimensions, each with the previous period and the change, from web search or with search_type from image, video, news, Discover, Google News or multimodal (Google Lens and Circle to Search); brand narrows to Google’s own branded or non_branded searches, and the brandedClassification dimension splits by it; country and device take lists; page and query narrow to rows whose URL or query contains that text; page_regex, query_regex and exclude_query_regex take RE2 regexes for custom cuts; sort orders rows by impressions, ctr, position or a gain or loss instead of clicks, and min_impressions drops rows seen too rarely to judge. google_analytics: landing pages for visits from search, with Google Analytics’ own metric names. google_analytics_site_search: the terms people searched for on the site itself (view_search_results events), from every channel; terms with searches and no page that answers them are ideas for new pages. bing: Bing Webmaster query or page rows (first dimension) for the same site, by week. clicky: landing-page visits, traffic sources and search engines from a Clicky site the person saved (site is its domain or Clicky site ID; at most 31 days). simple_analytics: landing-page visitors, referrers, utm_source tags and AI tools from Simple Analytics with the API key the person saved (site is its domain).`,
+    description: `Raw rows for questions the report does not answer. search_console (default): rows for any dimensions, each with the previous period and the change, from web search or with search_type from image, video, news, Discover, Google News or multimodal (Google Lens and Circle to Search); brand narrows to Google’s own branded or non_branded searches, and the brandedClassification dimension splits by it; country and device take lists; page and query narrow to rows whose URL or query contains that text; page_regex, query_regex and exclude_query_regex take RE2 regexes for custom cuts; sort orders rows by impressions, ctr, position or a gain or loss instead of clicks, and min_impressions drops rows seen too rarely to judge. google_analytics: landing pages for visits from search, with Google Analytics’ own metric names. google_analytics_site_search: the terms people searched for on the site itself (view_search_results events), from every channel; terms with searches and no page that answers them are ideas for new pages. google_analytics_ai_referrals: sessions sent by AI assistants such as ChatGPT, Perplexity, Claude, Gemini and Copilot, by assistant and landing page with key events, as their own channel apart from Organic Search. bing: Bing Webmaster query or page rows (first dimension) for the same site, by week. clicky: landing-page visits, traffic sources and search engines from a Clicky site the person saved (site is its domain or Clicky site ID; at most 31 days). simple_analytics: landing-page visitors, referrers, utm_source tags and AI tools from Simple Analytics with the API key the person saved (site is its domain).`,
     input: z.object({
       source: z.enum(DATA_SOURCES).default('search_console'),
       site: z
         .string()
         .min(1)
         .describe(
-          'search_console and bing: the property or site. google_analytics and google_analytics_site_search: numeric property id from seo_sites. clicky: the site or its Clicky site ID. simple_analytics: the site domain.',
+          'search_console and bing: the property or site. google_analytics, google_analytics_site_search and google_analytics_ai_referrals: numeric property id from seo_sites. clicky: the site or its Clicky site ID. simple_analytics: the site domain.',
         ),
       dimensions: z
         .array(z.enum(DIMENSIONS))
@@ -814,10 +814,10 @@ export const SHARED_TOOLS: SharedTool[] = [
           surface.deps,
         )
       }
-      if (input.source.startsWith('google_analytics')) {
+      if (input.source !== 'search_console') {
         return runAnalyticsRows(
           {
-            siteSearch: input.source === 'google_analytics_site_search',
+            source: input.source,
             property: input.site,
             startDate: input.start_date,
             endDate: input.end_date,

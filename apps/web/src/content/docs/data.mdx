@@ -72,6 +72,12 @@ In the hosted MCP, raw data also reads Google Analytics landing pages for visits
 Which landing pages on example.com got visits from search last month, from Google Analytics?
 ```
 
+Ask for visits from AI assistants, and you get them as their own channel, apart from search: sessions, users and key events by assistant (ChatGPT, Perplexity, Claude, Gemini, Copilot and others) and by landing page. Google Analytics files most of these visits under Referral, so they don't show among search landing pages. Visits from Google's AI Overviews and AI Mode arrive as Google search, so they can't be split out here.
+
+```prompt
+How many visits did ChatGPT and Perplexity send to example.com last month, and which pages did they land on?
+```
+
 Ask for what visitors type into your own site's search box, and you get each term with its searches and users. Those terms are page ideas in your visitors' own words. Google Analytics records them only when enhanced measurement's site search is on, so an empty list means unknown, not that nobody searched.
 
 ## Bing rows
@@ -143,7 +149,7 @@ seo data --site example.com --dimensions page --sort impressions_loss
 
 Add `--start-date` and `--end-date` for other dates, and `--detail rows` with `--offset` to page through long results. Spam and tool-noise queries carry a `spam_hint` label.
 
-In the CLI, `seo data` reads Search Console rows, Bing rows with `--source bing`, or Clicky and Simple Analytics landing pages with `--source clicky` or `--source simple_analytics`. For Google Analytics, use [`seo analytics`](/docs/analytics). In the hosted MCP, `seo_data` reads site search terms with `google_analytics_site_search` as the source.
+In the CLI, `seo data` reads Search Console rows, Bing rows with `--source bing`, or Clicky and Simple Analytics landing pages with `--source clicky` or `--source simple_analytics`. For Google Analytics, use [`seo analytics`](/docs/analytics), with `--ai-referrals` for visits from AI assistants. In the hosted MCP, `seo_data` reads site search terms with `google_analytics_site_search` as the source.
 
 ```sh
 seo data --site example.com --source bing --dimensions page

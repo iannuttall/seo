@@ -80,6 +80,7 @@ export const DATA_SOURCES = [
   'search_console',
   'google_analytics',
   'google_analytics_site_search',
+  'google_analytics_ai_referrals',
   'bing',
   'clicky',
   'simple_analytics',

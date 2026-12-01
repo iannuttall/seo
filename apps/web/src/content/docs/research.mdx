@@ -23,7 +23,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | `business_profile` | A business and up to 3 competitors (DataForSEO only) | Each one's Google Business Profile, and what the business's profile lacks next to theirs |
 | `index_check` | One page URL | Whether Google returns the page, on desktop and mobile (DataForSEO only) |
 | `serp_overlap` | 2 to 10 keywords, or 11 to 1,000 to cluster them (clusters on DataForSEO only) | For each pair, how many top 10 pages and sites they share. With 11 or more, the keywords grouped into clusters, one page to build for each |
-| `competitors` | A domain | Domains that rank for the same keywords |
+| `competitors` | A domain, or up to 20 keywords (keywords on DataForSEO only) | Domains that rank for the same keywords. With keywords, the sites that rank across those searches |
 | `backlinks` | A site, subfolder or page | Referring domains. On DataForSEO it can instead return the link text other sites use for it |
 | `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
 | `link_gap` | Your domain and 2 to 5 competitors | Sites that link to two or more competitors and not to you |
@@ -93,6 +93,16 @@ One request asks about up to 700 queries with DataForSEO, which costs about $0.1
 Search results can also come from a provider package you installed, such as one built from the [provider template](https://github.com/iannuttall/seo-provider-template) for a search results API. This runs on your machine: install and connect the package, then name it as the provider.
 
 The rows look the same as DataForSEO's, and the result shows the cost the package reports. Packages run in the CLI and the local MCP server, not on the hosted server, and they answer search results only.
+
+## Find competitors from your keywords
+
+The competitors for a domain are the sites that share its keywords, so a big site can list publishers and platforms that rank for everything. Give your agent the searches your buyers make instead, and it lists the sites that rank across them, most visible first, with each one's best position for each search.
+
+```prompt
+Which sites rank for "workout tracker app", "gym log app" and "strength training app"?
+```
+
+It reads up to 20 searches in one DataForSEO request, about $0.025, and leaves out your own site and platforms such as YouTube and Reddit. Publishers and review sites that rank with lists of products show up too: they are link and citation targets rather than competitors. When the target is one of your sites, the competitors in your business context come first, and your agent adds the ones you agree with there, so later checks compare you with them.
 
 ## Find a link gap
 

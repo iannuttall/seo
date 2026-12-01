@@ -4,7 +4,6 @@ import {
   aiAnswerCostLine,
 } from './ai-answers.js'
 import { bareDomain } from './domain-rating.js'
-import { originOf } from './shared.js'
 import { type Caller, CommandError } from './types.js'
 
 // The business context of a site: what the business sells, to whom, which
@@ -224,7 +223,7 @@ export function contextGuide(site: string, call: Caller): string {
     [
       `1. Read the home page, the pricing page and the main product or feature pages (${call('page', { url: '<url>' })} reads one live).`,
       `2. Read the pages and queries that already bring clicks with ${call('report', { site })}.`,
-      `3. Find the competitors with ${call('research', { action: 'competitors', target: new URL(originOf(site)).hostname })}, plus the companies the site's own comparison or alternatives pages name. Without a research key, use any SEO tool or signed-in browser the person has.`,
+      `3. Find the competitors with ${call('research', { action: 'competitors', keywords: '<up to 20 buying searches>' })}, using the buying searches from step 2 and the product's category, such as "invoice app for freelancers", without the brand: it lists the sites that rank across those searches, the ones buyers see beside this business. Add the companies the site's own comparison or alternatives pages name. Leave out publishers and review sites that rank with lists of products; they belong in link and citation targets, not here. Without a research key, use any SEO tool or signed-in browser the person has.`,
       `4. Read what customers say, where the business has reviews (G2, Capterra, Trustpilot, app stores, Reddit), and note the words buyers use for their problem.`,
     ].join('\n'),
     `Write it in Markdown under these headings, short and factual, at most ${CONTEXT_MAX.toLocaleString('en-US')} characters:`,

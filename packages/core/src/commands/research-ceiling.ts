@@ -112,6 +112,8 @@ export function researchCeilingUsd(input: CeilingInput): number {
     case 'top_pages':
       return P.labsTask + P.labsItem * limit
     case 'competitors':
+      // keywords: serp_competitors, one Labs task (research-providers.ts).
+      if (n) return P.labsTask + P.labsItem * limit
       return P.competitorsTask + P.competitorsItem * limit
     case 'backlinks':
     case 'pages_by_backlinks':

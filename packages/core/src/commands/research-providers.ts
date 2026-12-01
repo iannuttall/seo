@@ -2,6 +2,7 @@ import { readJson } from '../http/read-json.js'
 import { isLinkList } from './link-lists.js'
 import { eachKeyword, LIVE_PARALLEL } from './parallel.js'
 import { ahrefs } from './research-ahrefs.js'
+import { competitorRows, competitorsTask } from './research-competitors.js'
 import {
   dataForSeoLanguage,
   dataForSeoMarket,
@@ -205,7 +206,8 @@ function requireInput(input: ResearchInput) {
       'link_gap needs a target domain and competitors.',
     )
   }
-  if (!needsKeywords && !input.target) {
+  const byKeywords = input.action === 'competitors' && input.keywords.length
+  if (!needsKeywords && !byKeywords && !input.target) {
     throw new CommandError(
       'INVALID_INPUT',
       `${input.action} needs a target domain or URL.`,
@@ -842,21 +844,10 @@ async function dataForSeoRows(
       }),
     )
   }
-  const items = await post(
-    'v3/dataforseo_labs/google/competitors_domain/live',
-    {
-      target: bareTarget(input.target),
-      limit: input.limit,
-    },
-  )
-  return items.map((item) =>
-    pick(item, {
-      domain: 'domain',
-      shared_keywords: 'intersections',
-      avg_position: 'avg_position',
-      organic_keywords: 'full_domain_metrics.organic.count',
-      organic_etv: 'full_domain_metrics.organic.etv',
-    }),
+  const competitors = competitorsTask({ ...input, target: input.target })
+  return competitorRows(
+    await post(competitors.path, competitors.task),
+    input.keywords,
   )
 }
 

@@ -110,8 +110,10 @@ async function forward(
 // A hosted tool run that failed on our side or a provider's (OUR_SIDE in
 // runs.ts), reported by the server itself so the agent need not send
 // seo_feedback. Once a day per tool, error code and version, counted apart
-// from people's own reports. Only the tool, the code and the account: never
-// the error message, input or site, since provider errors can name a site.
+// from people's own reports. Only the tool, the code, the error's fixed
+// reason (such as "HTTP 503") and the account: never the error message,
+// input or site, since provider errors can name a site. The server keeps no
+// logs, so the reason is all there is to go on.
 export async function reportFailure(
   env: Env,
   headers: Headers,
@@ -119,6 +121,7 @@ export async function reportFailure(
     userId: string
     tool: string
     code: string
+    reason?: string | undefined
   },
 ): Promise<void> {
   const today = day()
@@ -137,7 +140,7 @@ export async function reportFailure(
     env,
     {
       summary: `Automatic report: ${input.tool} failed with ${input.code}`,
-      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. This is the first such failure today; the weekly message lists every account it hit. The full error is in the seo-mcp Worker logs.`,
+      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} This is the first such failure today; the weekly message lists every account it hit.`,
       tool: input.tool,
     },
     {

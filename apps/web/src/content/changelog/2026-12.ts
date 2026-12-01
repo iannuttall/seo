@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'Fixed',
+    title: 'A brief Google error no longer stops your report',
+    text: 'When Google answers a Search Console or Google Analytics request with a passing server error, the request is tried once more, so your report or data usually comes back instead of a Google error.',
+    points: [
+      'When it still fails, the report we get says what Google answered, so we can tell a Google outage from a bug on our side.',
+    ],
+    link: { href: '/privacy#feedback', label: 'What a failure report holds' },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Improved',
     title: 'Clearer link text for internal links',
     text: 'Suggested internal links now sit on a phrase that names the page, never a lone common word or words run together from a list, and a link with nothing to sit on is left out.',

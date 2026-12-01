@@ -164,6 +164,8 @@ export class CommandError extends Error {
   constructor(
     readonly code: CommandErrorCode,
     message: string,
+    // A short fixed reason without a site or URL (SeoError.reason).
+    readonly reason?: string,
   ) {
     super(message)
   }
@@ -330,5 +332,5 @@ export function commandErrorFrom(error: unknown): unknown {
     return error
   }
   const code = FROM_SEO[error.code]
-  return code ? new CommandError(code, error.message) : error
+  return code ? new CommandError(code, error.message, error.reason) : error
 }

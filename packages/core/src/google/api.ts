@@ -27,7 +27,7 @@ export class GoogleApiError extends SeoError {
     message: string,
     readonly status: number,
   ) {
-    super(code, message)
+    super(code, message, `HTTP ${status}`)
   }
 }
 
@@ -55,6 +55,7 @@ export async function withinGoogleTimeout<T>(
       const error = new SeoError(
         'PROVIDER_UNAVAILABLE',
         `${what} did not answer within ${timeoutMs / 1000} seconds, so the request was stopped. Try again later.`,
+        `timed out after ${timeoutMs / 1000} seconds`,
       )
       reject(error)
       controller.abort(error)
@@ -142,6 +143,12 @@ async function failure(
   )
 }
 
+// Google sometimes answers one request with a 5xx that the next one does not
+// get, so a 5xx is tried once more after this pause. Every call here only
+// reads. Timeouts are not retried: a second wait would run past what MCP
+// clients allow.
+const GOOGLE_RETRY_PAUSE_MS = 1_000
+
 export async function googleJson<T>(
   gfetch: GoogleFetch,
   url: string,
@@ -152,6 +159,20 @@ export async function googleJson<T>(
     maxBytes?: number
     timeoutMs?: number
   } & GoogleCallOptions,
+): Promise<T> {
+  try {
+    return await googleJsonOnce<T>(gfetch, url, input)
+  } catch (error) {
+    if (!(error instanceof GoogleApiError && error.status >= 500)) throw error
+    await new Promise((resolve) => setTimeout(resolve, GOOGLE_RETRY_PAUSE_MS))
+    return googleJsonOnce<T>(gfetch, url, input)
+  }
+}
+
+function googleJsonOnce<T>(
+  gfetch: GoogleFetch,
+  url: string,
+  input: Parameters<typeof googleJson>[2],
 ): Promise<T> {
   return withinGoogleTimeout(
     input.subject ? `${input.label} for ${input.subject}` : input.label,

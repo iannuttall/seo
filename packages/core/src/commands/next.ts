@@ -257,6 +257,7 @@ export async function runNext(
   const due = (id: NextStep) => (id === step ? ' (due now)' : '')
   const links = internalLinks(list.issues, now)
   const facts = brandFacts(list.issues, now)
+  const favorites = favoritesMark(list.issues)
 
   const loop = [
     `- Business context: saved ${context.updated_at.slice(0, 10)}, checked again after ${contextReviewOn(context)}.`,
@@ -267,6 +268,7 @@ export async function runNext(
     `- New pages: ${step === 'new-pages' ? 'due now' : 'after the steps above'}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
     `- Internal links: ${links.due ? 'due now' : `next check ${links.nextOn}`}${links.waiting.length ? `, ${links.waiting.length} suggested and waiting` : ''}.`,
     `- What AI says about the business: ${facts.due ? 'due now' : `next check ${facts.nextOn}`}${facts.wrong ? `, ${facts.wrong} wrong ${facts.wrong === 1 ? 'fact' : 'facts'} being fixed` : ''}.`,
+    `- Google Favorites: ${favorites ? FAVORITES_STATE[favorites] : step === 'unblock' ? 'after the step above' : 'due now, once'}.`,
     `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : 'after the steps above, unless the person asks for links now'}.`,
     `- Autopilot: ${autopilot === 'on' ? 'on, with the rules under "## Autopilot" in the business context' : autopilot === 'off' ? 'off' : 'not set up'}.`,
     `- Results: ${measured.length} fixed ${measured.length === 1 ? 'issue' : 'issues'} measured, ${fixed.length - measured.length} waiting for 28 days of Search Console data${measured.length ? `; ${call('report', { site, section: ISSUES_SECTION })} shows them` : ''}.`,
@@ -305,6 +307,7 @@ export async function runNext(
         ? null
         : factsSection(site, call, included),
       waits ? null : localSection(context.text, call),
+      step === 'unblock' || favorites ? null : favoritesSection(site, call),
       step === 'new-pages' && !waits
         ? `## Earn links\n${linksGuide(site, call, included)}`
         : null,
@@ -795,6 +798,29 @@ function linksSection(site: string, links: LinkState, call: Caller): string {
     ? `A check is due. Run ${call('internal-links', { site })}, and call it again while it crawls. Keep up to 5 links whose target is at position 4 to 15 in Google, from source pages that have no link waiting above and did not change in the last ${SETTLE_DAYS} days. Each link goes in the sentence and on the anchor the result names, both from the page's body text; write no new text. Before you change anything, show the person a table of source, anchor, target and the target's position, and add only the links they approve. Record each approved link with ${record}, so the next check knows. For each one they turn down, mark the same suggestion dismissed with their reason as note.`
     : `The next check is due on ${links.nextOn}. Until then, run no new check unless the person asks.`
   return ['## Internal links', waiting, check].filter(Boolean).join('\n')
+}
+
+// Google's Favorites button, a one-time job kept as the suggestion
+// FAVORITES. Any mark but open settles it.
+const FAVORITES = 'Google Favorites button'
+const FAVORITES_STATE: Record<string, string> = {
+  started: 'added in a change waiting for review',
+  fixed: 'added',
+  dismissed: 'dismissed',
+  superseded: 'done another way',
+}
+
+function favoritesMark(issues: StoredIssue[]): string | undefined {
+  const mark = issues.find(
+    (issue) => issue.kind === SUGGESTION_KIND && issue.subject === FAVORITES,
+  )?.mark
+  return mark && mark !== 'open' ? mark : undefined
+}
+
+function favoritesSection(site: string, call: Caller): string {
+  return `## Google Favorites
+A one-time job. In Google's Favorites, which replaced Preferred Sources and follows in Discover, a person can ask Google for more of a site. For people who favorited it, its pages are more likely to show as a supporting link in AI Mode and AI Overviews, and in Top Stories, with a Favorite badge. It changes results only for those people, so never present it as a ranking boost. It suits a site people come back to, such as a blog, a newsletter, a publisher, docs or a product they use often. For a site most people use once, such as a local trade or a one-off purchase, ask the person, then run ${call('report', { site, mark: 'dismissed', suggestion: FAVORITES, note: '<their reason>' })}.
+Only a whole domain or subdomain can be a favorite, not a folder, and the site must be included in Search generative AI features in Search Console (Settings, Generative AI in Search, on unless someone turned it off). Ask the person to search for the domain in Google's favorites tool, https://www.google.com/preferences/favorites, to check it is listed. Then add Google's button where readers who come back will see it, such as the end of each post, beside the newsletter signup or in the footer: \`<script async src="https://news.google.com/swg/js/v1/publisher.js"></script>\` in the head and \`<div google-add-preferred-source-btn></div>\` where the button goes. The script loads from Google, so ask the person first, and check the site's privacy and cookie pages still describe what it loads. Where the site can't run it, link to https://www.google.com/preferences/favorites?q=<domain> with the text "Add to favorites", and suggest the same link for the newsletter and social profiles. Change any old "Preferred Sources" button or link to say "Add to favorites". Open a pull request, run ${call('report', { site, mark: 'started', suggestion: FAVORITES, note: '<pull request URL>' })}, and once it is live check a page with ${call('page', { url: '<page URL>' })}, which says when it finds the button or the link, then run ${call('report', { site, mark: 'fixed', suggestion: FAVORITES })}. Google's guide: https://developers.google.com/search/docs/appearance/favorites`
 }
 
 // What AI answers say about the business itself, checked every FACTS_DAYS:

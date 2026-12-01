@@ -112,6 +112,8 @@ export type PageFacts = {
   www_authenticate?: string
   // Image facts from the HTML as served, when asked for.
   images?: ImageFacts
+  // Google's Favorites button or link, when the page has either.
+  favorites?: FavoritesFacts
   error?: string
 }
 
@@ -130,6 +132,18 @@ export type ImageFacts = {
   css_backgrounds: number
   og_image: string | null
   capped: boolean
+}
+
+// Google's Favorites (formerly Preferred Sources) in a page's HTML as
+// served. A button added by a script after load is not seen.
+export type FavoritesFacts = {
+  // Google's button: its div, or its publisher.js script.
+  button: boolean
+  // A link to Google's favorites tool.
+  link: boolean
+  // The old Preferred Sources wording or link, which Google asks sites to
+  // change to "Add to favorites".
+  old_wording: boolean
 }
 
 export type IndexStatus = {

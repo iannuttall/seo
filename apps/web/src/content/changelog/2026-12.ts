@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'New',
+    title: "Add Google's Favorites button with your agent",
+    text: 'For a site people come back to, your agent checks Google lists it in Favorites and adds the Add to favorites button, so readers who favorite you see more of your pages in AI Mode, AI Overviews and Top Stories.',
+    points: [
+      'Ask about any page and your agent says whether it has the button or the link, and flags old Preferred Sources wording.',
+    ],
+    link: {
+      href: '/docs/next#add-googles-favorites-button',
+      label: "Add Google's Favorites button",
+    },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Improved',
     title: 'New pages are built around what only you can show',
     text: 'Before your agent writes a page, its brief now names your own testing, data, photos or customer results for it, and asks you first when there are none. Comparison pages weigh the options from using them.',

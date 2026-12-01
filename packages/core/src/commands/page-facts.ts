@@ -5,7 +5,7 @@ import {
   hasXRobotsDirective,
 } from '../robots-directives.js'
 import { traceRedirects } from './redirect-chain.js'
-import type { ImageFacts, PageFacts } from './types.js'
+import type { FavoritesFacts, ImageFacts, PageFacts } from './types.js'
 
 // Live facts for report URLs: status, redirect target, title, meta
 // description, first H1, canonical and robots. One request per URL, no
@@ -46,13 +46,25 @@ export async function boundedText(
 
 const INERT_TAGS = new Set(['script', 'style', 'template'])
 
+// Google's Favorites button and links. The old Preferred Sources link went
+// to /preferences/source.
+const FAVORITES_SCRIPT = /news\.google\.com\/swg\/js\/v1\/publisher\.m?js/i
+const FAVORITES_LINK = /google\.[a-z.]+\/preferences\/favorites/i
+const OLD_SOURCE_LINK = /google\.[a-z.]+\/preferences\/source\b/i
+const OLD_WORDING = /\bpreferred sources?\b/i
+
 export function headFacts(
   html: string,
   url: string,
 ): Pick<
   PageFacts,
   'title' | 'description' | 'h1' | 'canonical' | 'robots' | 'google_noindex'
-> & { images: ImageFacts } {
+> & { images: ImageFacts; favorites?: FavoritesFacts } {
+  const favorites: FavoritesFacts = {
+    button: false,
+    link: false,
+    old_wording: false,
+  }
   const images: ImageFacts = {
     img: 0,
     no_alt: 0,
@@ -79,6 +91,17 @@ export function headFacts(
     {
       onopentag(name, attributes) {
         countImage(images, name, attributes, url)
+        if (
+          'google-add-preferred-source-btn' in attributes ||
+          (name === 'script' && FAVORITES_SCRIPT.test(attributes.src ?? ''))
+        ) {
+          favorites.button = true
+        }
+        if (name === 'a' && attributes.href) {
+          if (FAVORITES_LINK.test(attributes.href)) favorites.link = true
+          if (OLD_SOURCE_LINK.test(attributes.href))
+            favorites.old_wording = true
+        }
         if (INERT_TAGS.has(name)) inert++
         if (name === 'title' && !titleDone) {
           inTitle = true
@@ -118,6 +141,7 @@ export function headFacts(
         }
       },
       ontext(text) {
+        if (!inert && OLD_WORDING.test(text)) favorites.old_wording = true
         if (inTitle) title = (title ?? '') + text
         if (inH1 && !inert) h1 = (h1 ?? '') + text
       },
@@ -145,6 +169,9 @@ export function headFacts(
     robots: robots.length ? robots.join(', ') : null,
     google_noindex: hasMetaRobotsDirective(google, 'noindex'),
     images,
+    ...(favorites.button || favorites.link || favorites.old_wording
+      ? { favorites }
+      : {}),
   }
 }
 

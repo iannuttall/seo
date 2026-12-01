@@ -659,7 +659,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         .max(10)
         .default([])
         .describe(
-          "ai_answers and mentions: the brand names that count as a mention, such as Datadog for datadoghq.com. Default: each domain's name for ai_answers; mentions searches the domain itself plus up to 3 names.",
+          "ai_answers and mentions: the brand names that count as a mention, such as Datadog for datadoghq.com. Default: each domain's name for ai_answers; mentions searches the domain itself plus up to 3 names. ranked_keywords: the names that make a search a brand search, such as Hevy for hevyapp.com. Default: the business context's brand names, else the domain name.",
         ),
       samples: z
         .number()

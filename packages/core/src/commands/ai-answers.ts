@@ -1,6 +1,6 @@
 import { aiQueriesReport } from '../analyze/ai-queries.js'
 import { queryShape } from '../analyze/query-shape.js'
-import { deriveBrandTerms, isBrandQuery, registrableDomain } from '../brand.js'
+import { brandTerms, isBrandQuery, registrableDomain } from '../brand.js'
 import type { Detail } from './present.js'
 import {
   RESEARCH_TTL_SECONDS,
@@ -242,6 +242,12 @@ type Answer = {
   cited_url: string | null
   // For a mentioned answer, the domain or brand name its text names.
   mentioned_as: string | null
+  // Where the answer's text first names the site, as a character offset,
+  // to order it among the other sites judged on the same answer.
+  named_at?: number | null
+  // The sites judged on this answer that its text names, first named
+  // first, by domain.
+  order?: string[]
   // The other sites the answer cites, by host, up to MAX_SOURCES, and the
   // first page it cites on each, in the same order.
   sources: string[]
@@ -342,17 +348,10 @@ function siteFor(target: string, also: string[], brand: string[]): Site {
   }
   // A placeholder, such as example.com, is never cited or mentioned.
   const names = domains.filter((name) => !isPlaceholder(name))
-  const given = [...new Set(brand.map((b) => b.trim()).filter(Boolean))]
   return {
     domains,
     names,
-    terms: [
-      ...new Set(
-        given.length
-          ? given.flatMap((name) => deriveBrandTerms({ name, siteUrl: '' }))
-          : names.flatMap((name) => deriveBrandTerms({ siteUrl: name })),
-      ),
-    ],
+    terms: brandTerms({ domains: names, names: brand }).terms,
   }
 }
 
@@ -371,6 +370,12 @@ async function contextCompetitors(
   return site && context
     ? (contextDefinition(site, context).definition.competitors ?? [])
     : []
+}
+
+// The site's place among the sites an answer names, such as "2 of 3".
+function placeOf(order: string[] | undefined, domain: string): string | null {
+  const at = order?.indexOf(domain) ?? -1
+  return order && at >= 0 ? `${at + 1} of ${order.length}` : null
 }
 
 // What a finished task says about the site.
@@ -419,9 +424,10 @@ function judge(engine: Engine, task: DataForSeoQueued, site: Site): Answer {
     searches: shown.searches,
     answered_at,
   }
-  if (cited) return { result: 'cited', ...base }
   const text = prose(shown.markdown)
   const lower = text.toLowerCase()
+  const named_at = firstNamed(text, lower, site)
+  if (cited) return { result: 'cited', ...base, named_at }
   const mentioned_as =
     site.names.find((name) => lower.includes(name)) ??
     site.terms.find((term) => isBrandQuery(text, [term])) ??
@@ -430,7 +436,29 @@ function judge(engine: Engine, task: DataForSeoQueued, site: Site): Answer {
     result: mentioned_as ? 'mentioned' : 'neither',
     ...base,
     mentioned_as,
+    named_at,
   }
+}
+
+// Where the text first names the site: a domain, or a brand term as a word
+// of its own. A name the brand check finds only another way, such as a
+// plural, counts as named at the end.
+function firstNamed(text: string, lower: string, site: Site): number | null {
+  const found = [
+    ...site.names.map((name) => lower.indexOf(name)),
+    ...site.terms.map((term) =>
+      lower.search(
+        new RegExp(
+          `(?<![\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`,
+          'u',
+        ),
+      ),
+    ),
+  ].filter((at) => at >= 0)
+  if (found.length) return Math.min(...found)
+  return site.terms.some((term) => isBrandQuery(text, [term]))
+    ? lower.length
+    : null
 }
 
 // The market for each engine, checked against DataForSEO's free location
@@ -798,16 +826,26 @@ export async function runAiAnswers(
             still.push(item)
             return
           }
-          Object.assign(item.row, judge(item.engine, task, site), {
+          const own = judge(item.engine, task, site)
+          const judged = others.map(
+            (other) =>
+              [other.domain, judge(item.engine, task, other.site)] as const,
+          )
+          Object.assign(item.row, own, {
             task: null,
             ...(others.length
               ? {
                   others: Object.fromEntries(
-                    others.map((other) => [
-                      other.domain,
-                      judge(item.engine, task, other.site).result,
-                    ]),
+                    judged.map(([domain, answer]) => [domain, answer.result]),
                   ),
+                  order: [[domains[0] as string, own] as const, ...judged]
+                    .filter(([, answer]) => typeof answer.named_at === 'number')
+                    .sort(
+                      ([a, x], [b, y]) =>
+                        (x.named_at as number) - (y.named_at as number) ||
+                        a.localeCompare(b),
+                    )
+                    .map(([domain]) => domain),
                 }
               : {}),
           })
@@ -876,6 +914,7 @@ export async function runAiAnswers(
       read: results.length,
       cited: results.filter((r) => r === 'cited').length,
       mentioned: results.filter((r) => r === 'mentioned').length,
+      first: read.filter((row) => row.order?.[0] === domain).length,
     }
   }
   const named = (v: { cited: number; mentioned: number }) =>
@@ -928,7 +967,7 @@ export async function runAiAnswers(
       }`
     : null
   const voiceNote = shareOfVoice.length
-    ? `Share of voice, in ${read.length} ${read.length === 1 ? 'answer' : 'answers'} read: ${shareOfVoice.map((v) => `${v.domain} in ${named(v)} (cited ${v.cited}, named ${v.mentioned})`).join(', ')}. Competitors are judged on the same answers at no extra cost, by domain and the name beside it in the business context's "## Competitors".`
+    ? `Share of voice, in ${read.length} ${read.length === 1 ? 'answer' : 'answers'} read: ${shareOfVoice.map((v) => `${v.domain} in ${named(v)} (cited ${v.cited}, named ${v.mentioned}, named first ${v.first})`).join(', ')}. place in each row is where the answer's text first names ${domains[0]} among these sites, such as 2 of 3; it counts only these sites, not every brand the answer names, and it is empty when the text doesn't name ${domains[0]}. Competitors are judged on the same answers at no extra cost, by domain and the name beside it in the business context's "## Competitors".`
     : null
   const questionCount = new Set(rows.map((row) => row.question)).size
   const picked = `The top ${questionCount} askable questions in Search Console’s AI-shaped queries for ${range.startDate} to ${range.endDate}, by impressions. They are picked again on each call, so they can change; to check the same questions every time, list them under "## AI questions" in the site's business context.`
@@ -980,6 +1019,7 @@ export async function runAiAnswers(
     mentioned_as: row.mentioned_as,
     ...(others.length
       ? {
+          place: placeOf(row.order, domains[0] as string),
           competitors:
             Object.entries(row.others ?? {})
               .filter(([, r]) => r === 'cited' || r === 'mentioned')

@@ -16,7 +16,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | --- | --- | --- |
 | `keyword_metrics` | Up to 100 keywords, or your site with no keywords | Search volume, keyword difficulty and cost per click. For your site, the queries you get impressions for that the provider rates at zero or has no data on |
 | `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first |
-| `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, and the provider's traffic estimate for the whole target. On DataForSEO it can instead return the searches whose AI Overview cites the target, or 24 months of its traffic |
+| `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, each marked brand or not, and the provider's traffic estimate for the whole target. On DataForSEO it can read featured snippets, the local pack or AI Overview citations instead, filter by position and volume, leave out brand searches, or return 24 months of its traffic |
 | `top_pages` | A site or subfolder | The pages with the most estimated search traffic |
 | `serp` | Up to 5 keywords | The pages that rank for each one, with each domain's authority |
 | `maps_grid` | One keyword, a business and the coordinate it serves from (DataForSEO only) | Where the business ranks on Google Maps at each point of a grid around it, and who ranks most across the area |
@@ -55,6 +55,16 @@ Show the searches where Google's AI Overview cites example.com, and the passage 
 - **Link text.** The anchor text other sites use when they link to the site, with how many domains use each one and when each was first seen, about $0.03. Anchors that link sellers use are marked, so a paid-link pattern stands out from links the site earned.
 
 These are the provider's estimates, like every research number. A traffic line shows when the estimate changed, not why.
+
+### Brand and non-brand searches
+
+Every ranked keyword is marked brand or not, and the result says how much of the traffic in the rows is brand. The brand is the name you give, else the brand names in the site's business context, else the domain name. Give the name when people search for a brand by something other than its domain, such as Hevy for hevyapp.com.
+
+```prompt
+Show the non-brand searches hevyapp.com ranks for on page one, brand Hevy
+```
+
+For a well-known brand, the top rows are mostly its own name. Ask for non-brand searches only and DataForSEO leaves brand searches out before it returns rows, so every row you pay for shows how the site gets found by people who don't know it yet. The same request can keep only page-one positions or searches above a monthly volume, sort by volume or position, or read the searches where the site holds the featured snippet or sits in the local pack. Each costs the same as ranked keywords, and the totals cover only the searches that fit.
 
 ## Run research
 
@@ -246,7 +256,7 @@ Answers come from DataForSEO's queue and usually take about 15 seconds. Through 
 
 Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or name you, ask for more samples, from 1 to 5: each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
 
-When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or names, and the notes give the share of voice: how many answers cite or name you and each competitor.
+When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or names, and the notes give the share of voice: how many answers cite or name you and each competitor, and how often each is named first. Each row also gives your place among those sites in that answer, such as 2 of 3, by where the answer first names each one. It counts only you and your competitors, not every brand the answer names.
 
 ### See the searches ChatGPT runs
 
@@ -310,6 +320,13 @@ AI Overview citations, traffic history and link text (DataForSEO only):
 seo research ranked_keywords --target example.com --ai-overview
 seo research ranked_keywords --target example.com --history
 seo research backlinks --target example.com --anchors
+```
+
+Brand, filters and result types for ranked keywords (DataForSEO only):
+
+```sh
+seo research ranked_keywords --target example.com --brand Example --non-brand --max-position 10 --min-volume 100
+seo research ranked_keywords --target example.com --result featured_snippet --sort volume
 ```
 
 Find zero-volume keywords by giving your site and no keywords:

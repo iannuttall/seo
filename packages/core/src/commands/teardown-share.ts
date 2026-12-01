@@ -1,6 +1,8 @@
-// The share page the reverse engineer's agent saves next to the report:
-// the slides with copy buttons, the post and a link that opens it on X, in
-// seoskill.dev's look. It is a file on the person's machine, never hosted.
+// The share page an agent saves next to a report, such as the reverse
+// engineer's: the slides with copy buttons, the post and a link that opens
+// it on X, in seoskill.dev's look. The brief that asks for it fills in
+// {{TITLE}}, {{LEAD}}, {{POST}} and {{SLIDE_1}} to {{SLIDE_4}}. It is a file
+// on the person's machine, never hosted.
 // The slides are embedded as data URLs because a page opened from a file
 // cannot copy a neighbouring image to the clipboard.
 export const SHARE_TEMPLATE = `<!doctype html>
@@ -8,7 +10,7 @@ export const SHARE_TEMPLATE = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Share: {{NAME}}</title>
+<title>Share: {{TITLE}}</title>
 <style>
 :root{color-scheme:light;--bg:#fafafa;--panel:#f0f0f0;--card:#fff;--ink:#171717;--muted:#6b6b6b;--blue:#1f5cff}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171717;--panel:#212121;--card:#2a2a2a;--ink:#f5f5f5;--muted:#a3a3a3;--blue:#4d7dff}}
@@ -37,8 +39,8 @@ footer a{color:inherit}
 </head>
 <body>
 <main>
-<h1>How {{NAME}} gets found in Google and AI answers</h1>
-<p class="lead">Your reverse engineer is done. The full report is report.md in this folder.</p>
+<h1>{{TITLE}}</h1>
+<p class="lead">{{LEAD}}</p>
 <section class="panel">
 <div class="head"><h2>Slides to share</h2><p>Four slides and a post</p></div>
 <div class="slides">

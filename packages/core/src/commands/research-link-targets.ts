@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { savedCompetitors } from './context.js'
+import { savedBrandNames, savedCompetitors } from './context.js'
 import { isDecided, keptIssues } from './issues.js'
 import type { Detail } from './present.js'
 import {
@@ -83,8 +83,8 @@ const pageKey = (url: string) =>
     .replace(/[?#].*$/, '')
     .replace(/\/+$/, '')
 
-// seo_research's options from the target's site: the competitors in its
-// business context, and the link targets dismissed for it.
+// seo_research's options from the target's site: the competitors and brand
+// names in its business context, and the link targets dismissed for it.
 export async function linkTargetOptions(
   input: Parameters<typeof dismissedTargets>[0],
   from: Parameters<typeof dismissedTargets>[1] & {
@@ -93,6 +93,7 @@ export async function linkTargetOptions(
 ) {
   return {
     saved: await savedCompetitors(input, from),
+    brands: await savedBrandNames(input, from),
     dismissed: await dismissedTargets(input, from),
   }
 }

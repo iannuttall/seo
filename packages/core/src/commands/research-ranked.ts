@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { brandTerms, isBrandQuery } from '../brand.js'
+import { bareDomain } from './domain-rating.js'
 import { dataForSeoMarket } from './research-location.js'
 import {
   dataForSeoKeys,
@@ -16,7 +18,64 @@ import { CommandError, type CommandResult } from './types.js'
 // ranked_keywords with history: months of DataForSEO's monthly record.
 export const HISTORY_MONTHS = 24
 
-export const AI_OVERVIEW_INPUT = {
+// ranked_keywords from DataForSEO: which kind of result each row is, the
+// order to read rows in, and filters that DataForSEO applies before it
+// returns rows, so every row paid for fits them. Its totals follow the
+// filters too.
+export const RANKED_RESULTS = [
+  'organic',
+  'featured_snippet',
+  'local_pack',
+  'ai_overview',
+] as const
+export type RankedResult = (typeof RANKED_RESULTS)[number]
+export const RANKED_SORTS = ['traffic', 'volume', 'position'] as const
+export type RankedSort = (typeof RANKED_SORTS)[number]
+export type RankedOptions = {
+  result: RankedResult
+  sort?: RankedSort
+  maxPosition?: number
+  minVolume?: number
+  // Brand terms to leave out.
+  without?: string[]
+}
+
+export const RANKED_INPUTS = {
+  result: z
+    .enum(RANKED_RESULTS)
+    .optional()
+    .describe(
+      'ranked_keywords only, DataForSEO: the rows to read, organic (default), featured_snippet, local_pack or ai_overview (the same as ai_overview true). Same price.',
+    ),
+  sort: z
+    .enum(RANKED_SORTS)
+    .optional()
+    .describe(
+      'ranked_keywords only, DataForSEO: traffic (default), volume or position, the order DataForSEO picks the rows in.',
+    ),
+  max_position: z
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .optional()
+    .describe(
+      'ranked_keywords only, DataForSEO, organic rows: only searches where the target ranks at this position or better, such as 10 for page one.',
+    ),
+  min_volume: z
+    .number()
+    .int()
+    .min(1)
+    .optional()
+    .describe(
+      'ranked_keywords only, DataForSEO: only searches with at least this monthly search volume.',
+    ),
+  non_brand: z
+    .boolean()
+    .optional()
+    .describe(
+      "ranked_keywords only, DataForSEO: leave out searches that contain the target's brand, so every row read is a non-brand search and the totals are non-brand totals. The brand is brand, else the brand names in the target's business context, else its domain name. Without it, every ranked_keywords row has brand true or false.",
+    ),
   ai_overview: z
     .boolean()
     .optional()
@@ -31,10 +90,64 @@ export const AI_OVERVIEW_INPUT = {
     ),
 }
 
-export function checkAiOverview(
-  input: { action: string; ai_overview?: boolean; history?: boolean },
-  provider: string,
-): void {
+type RankedChoice = {
+  action: string
+  ai_overview?: boolean
+  history?: boolean
+  result?: RankedResult
+  sort?: RankedSort
+  max_position?: number
+  min_volume?: number
+  non_brand?: boolean
+}
+
+// The result type asked for: ai_overview true is the same as result
+// ai_overview.
+export const rankedResult = (input: RankedChoice): RankedResult =>
+  input.ai_overview ? 'ai_overview' : (input.result ?? 'organic')
+
+export function checkAiOverview(input: RankedChoice, provider: string): void {
+  const picked = (
+    ['result', 'sort', 'max_position', 'min_volume', 'non_brand'] as const
+  ).filter((name) => input[name] !== undefined && input[name] !== false)
+  if (input.result && !RANKED_RESULTS.includes(input.result)) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `result is ${RANKED_RESULTS.join(', ')}, not "${input.result}".`,
+    )
+  }
+  if (input.sort && !RANKED_SORTS.includes(input.sort)) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `sort is ${RANKED_SORTS.join(', ')}, not "${input.sort}".`,
+    )
+  }
+  if (picked.length) {
+    if (input.action !== 'ranked_keywords' || input.history) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `${picked.join(', ')} ${picked.length === 1 ? 'works' : 'work'} with ranked_keywords only, not with history.`,
+      )
+    }
+    if (provider !== 'dataforseo') {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `${picked.join(', ')} ${picked.length === 1 ? 'uses' : 'use'} dataforseo.`,
+      )
+    }
+    if (input.ai_overview && input.result && input.result !== 'ai_overview') {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `ai_overview true and result ${input.result} ask for different rows.`,
+      )
+    }
+    if (input.max_position && rankedResult(input) !== 'organic') {
+      throw new CommandError(
+        'INVALID_INPUT',
+        'max_position works with organic rows only.',
+      )
+    }
+  }
   if (input.history && input.ai_overview) {
     throw new CommandError(
       'INVALID_INPUT',
@@ -91,8 +204,17 @@ export const RANKED_FIELDS = {
 
 // What position means in serp and ranked_keywords rows, or what a citation
 // row is with ai_overview.
-export function positionNote(provider: string, aiOverview?: boolean): string {
-  if (aiOverview) {
+export function positionNote(
+  provider: string,
+  result: RankedResult = 'organic',
+): string {
+  if (result === 'featured_snippet') {
+    return "Each row is a search where the target holds Google's featured snippet, from DataForSEO's last record of that results page; etv is DataForSEO's traffic estimate, not measured clicks."
+  }
+  if (result === 'local_pack') {
+    return "Each row is a search where the target is in Google's local pack, the map results; position is its place in the pack, and url is the page the listing links to."
+  }
+  if (result === 'ai_overview') {
     return "Each row is a search whose Google AI Overview cites the target, from DataForSEO's last record of that results page. source_position is the target's place among the Overview's sources; text is the passage Google shows beside it, cut short; etv is DataForSEO's traffic estimate for the citation, not measured clicks."
   }
   if (provider !== 'dataforseo' && provider !== 'ahrefs') {
@@ -274,10 +396,147 @@ export function siteTotalNote(
   provider: ResearchProvider,
   total: SiteTotal,
   shown: number,
+  // ranked_keywords with a result type or filters: the total covers only
+  // the searches that fit them.
+  filtered = false,
 ): string {
   const keywords =
     total.keywords !== null
       ? ` from ${total.keywords.toLocaleString('en-US')} keywords`
       : ''
-  return `Total for the whole target: ${total.metric} ${total.traffic.toLocaleString('en-US')} a month${keywords} (the rows below are ${shown.toLocaleString('en-US')} of them). Model: ${TRAFFIC_MODEL[provider]}. ${PROVIDERS_DIFFER}`
+  return `Total for ${filtered ? 'the searches of the whole target that fit the result type and filters' : 'the whole target'}: ${total.metric} ${total.traffic.toLocaleString('en-US')} a month${keywords} (the rows below are ${shown.toLocaleString('en-US')} of them). Model: ${TRAFFIC_MODEL[provider]}. ${PROVIDERS_DIFFER}`
+}
+
+// DataForSEO's body for ranked_keywords: the result type, the order and
+// the filters, joined with the folder filter when there is one. DataForSEO
+// takes up to 8 filters, so at most 5 brand terms.
+const BLOCKS: Record<RankedResult, string> = {
+  organic: 'organic',
+  featured_snippet: 'featured_snippet',
+  local_pack: 'local_pack',
+  ai_overview: 'ai_overview_reference',
+}
+const ORDER: Record<RankedSort, string> = {
+  traffic: 'ranked_serp_element.serp_item.etv,desc',
+  volume: 'keyword_data.keyword_info.search_volume,desc',
+  position: 'ranked_serp_element.serp_item.rank_group,asc',
+}
+export const MAX_BRAND_FILTERS = 5
+
+export function rankedBody(
+  options: RankedOptions,
+  prefix: string | null,
+): Record<string, unknown> {
+  const filters: unknown[][] = [
+    ...(prefix
+      ? [['ranked_serp_element.serp_item.relative_url', 'like', `${prefix}%`]]
+      : []),
+    ...(options.maxPosition
+      ? [
+          [
+            'ranked_serp_element.serp_item.rank_group',
+            '<=',
+            options.maxPosition,
+          ],
+        ]
+      : []),
+    ...(options.minVolume
+      ? [['keyword_data.keyword_info.search_volume', '>=', options.minVolume]]
+      : []),
+    ...(options.without ?? [])
+      .slice(0, MAX_BRAND_FILTERS)
+      .map((term) => ['keyword_data.keyword', 'not_like', `%${term}%`]),
+  ]
+  return {
+    ...(options.result === 'organic'
+      ? {}
+      : { item_types: [BLOCKS[options.result]] }),
+    order_by: [ORDER[options.sort ?? 'traffic']],
+    ...(filters.length
+      ? {
+          filters:
+            filters.length === 1
+              ? filters[0]
+              : filters.flatMap((filter, index) =>
+                  index ? ['and', filter] : [filter],
+                ),
+        }
+      : {}),
+  }
+}
+
+// The block of DataForSEO's totals that matches the rows.
+export const rankedBlock = (result: RankedResult) => BLOCKS[result]
+
+// ranked_keywords' brand terms, result type and the options DataForSEO
+// applies before it returns rows. ranked stays null without any, so the
+// earlier cache key still reads back.
+export function rankedRequest(
+  input: RankedChoice & { target?: string },
+  target: string,
+  names: string[] | undefined,
+) {
+  const brand =
+    input.action === 'ranked_keywords' && target
+      ? brandTerms({ domains: [bareDomain(target)], names })
+      : null
+  const rankedAs = rankedResult(input)
+  const typed = rankedAs !== 'organic' && rankedAs !== 'ai_overview'
+  const without =
+    input.non_brand && brand?.terms.length
+      ? brand.terms.slice(0, MAX_BRAND_FILTERS)
+      : null
+  const ranked =
+    typed || input.sort || input.max_position || input.min_volume || without
+      ? {
+          ...(typed ? { result: rankedAs } : {}),
+          ...(input.sort ? { sort: input.sort } : {}),
+          ...(input.max_position ? { maxPosition: input.max_position } : {}),
+          ...(input.min_volume ? { minVolume: input.min_volume } : {}),
+          ...(without ? { without } : {}),
+        }
+      : null
+  return { brand, rankedAs, ranked }
+}
+
+// Each row marked brand true or false, when the action labels brand.
+export function withBrand<T extends Record<string, unknown>>(
+  rows: T[],
+  brand: { terms: string[] } | null,
+): T[] {
+  return brand
+    ? rows.map((row) => ({
+        ...row,
+        brand: isBrandQuery(String(row.keyword ?? ''), brand.terms),
+      }))
+    : rows
+}
+
+// What the brand column means for these ranked_keywords rows, and how much
+// of the rows read is brand.
+export function brandNote(
+  brand: { terms: string[]; from: 'names' | 'domains' },
+  rows: Record<string, unknown>[],
+  ranked: {
+    without?: string[]
+    maxPosition?: number
+    minVolume?: number
+  } | null,
+): string {
+  const terms = brand.terms.map((term) => `"${term}"`).join(', ')
+  const from =
+    brand.from === 'names'
+      ? 'the brand names given or in the business context'
+      : 'the domain name; a brand people search by another name, such as Hevy for hevyapp.com, needs brand passed'
+  const etv = (list: Record<string, unknown>[]) =>
+    list.reduce((sum, row) => sum + (Number(row.etv) || 0), 0)
+  const branded = rows.filter((row) => row.brand === true)
+  const left = ranked?.without
+    ? ` DataForSEO left out every search containing ${ranked.without.map((t) => `"${t}"`).join(', ')} as text before returning rows, so the rows and the totals are non-brand.`
+    : ''
+  const limits =
+    ranked?.maxPosition || ranked?.minVolume
+      ? ` The totals cover only searches that fit the filters${ranked.maxPosition ? `, position ${ranked.maxPosition} or better` : ''}${ranked.minVolume ? `, volume ${ranked.minVolume} or more` : ''}.`
+      : ''
+  return `brand: true when the search contains ${terms}, from ${from}. Brand in the rows read: ${branded.length} of ${rows.length} searches, ${Math.round(etv(branded))} of ${Math.round(etv(rows))} estimated visits; the rows read are the top by the sort, not every search.${left}${limits}`
 }

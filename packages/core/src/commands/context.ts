@@ -137,6 +137,22 @@ export async function savedCompetitors(
   return context ? contextCompetitors(context.text) : []
 }
 
+// The brand names in the business context of ranked_keywords' target, when
+// it is one of the person's sites.
+export async function savedBrandNames(
+  input: { action: string; target?: string },
+  from: {
+    deps: { context?: ContextStore }
+    resolveSite: (target: string) => Promise<string>
+  },
+): Promise<string[]> {
+  const store = from.deps.context
+  if (!store || !input.target || input.action !== 'ranked_keywords') return []
+  const site = await from.resolveSite(input.target).catch(() => null)
+  const context = site ? await store.read(site).catch(() => null) : null
+  return context ? brandNames(context.text) : []
+}
+
 // The paths listed under "## Conversion pages": a path or URL at the start of
 // each line, as a pathname. A path ending in / or * covers every page under
 // it; any other path is one page.

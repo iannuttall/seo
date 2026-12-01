@@ -20,7 +20,7 @@ import { z } from 'zod'
 // text by the Text rule in wrangler.jsonc.
 import skill from '../../../skills/seo/SKILL.md'
 import { refreshClicky } from './clicky.ts'
-import { accountUrl, openForPerson, signInHint } from './google.ts'
+import { signInHint } from './google.ts'
 import { includedOn, ownKey, runResearch } from './included.ts'
 import { queueInbox } from './queue-inbox.ts'
 import { researchStore } from './research-store.ts'
@@ -69,7 +69,7 @@ function sharedTool(shared: SharedTool): Tool {
                 : null,
             accounts: async () => context.directory.accounts(),
             signIn: signInHint(context.env),
-            connect: `${accountUrl(context.env)}. Crawls and Bing run in the CLI. ${CLI_LINK}`,
+            connect: `seo_account with connect, which returns a link for the person. Crawls and Bing run in the CLI. ${CLI_LINK}`,
           },
           args,
         )
@@ -154,16 +154,16 @@ function savedKeys(env: Env, headers: Headers): string {
       saved.length
         ? ' An Ahrefs key is saved too: seo_research without provider uses it for the actions Ahrefs offers, and provider dataforseo uses the plan usage.'
         : ''
-    } Never quote a dollar cost for research here, including the DataForSEO prices in seo_research's description and in report guidance: they are for people with their own DataForSEO key. Say research uses the plan's usage instead. When usage runs out, seo_research returns USAGE_LIMIT with what to do next; the free tools keep working. A person with their own DataForSEO account can save its key at ${accountUrl(env)}#keys, and research then runs on it instead.`
+    } Never quote a dollar cost for research here, including the DataForSEO prices in seo_research's description and in report guidance: they are for people with their own DataForSEO key. Say research uses the plan's usage instead. When usage runs out, seo_research returns USAGE_LIMIT with what to do next; the free tools keep working. A person with their own DataForSEO account can save its key through seo_account with connect "dataforseo", and research then runs on it instead.`
   }
   return saved.length
     ? `Research keys saved: ${saved.join(', ')}. seo_research with another provider needs that key saved first.`
-    : `No research key is saved, so seo_research fails until the person saves a DataForSEO or Ahrefs key at ${accountUrl(env)}#keys. Ask them first.`
+    : `No research key is saved, so seo_research fails until the person saves a DataForSEO or Ahrefs key. Ask them first, then call seo_account with connect "dataforseo" or "ahrefs" for a link where they type it.`
 }
 
 const instructions = (env: Env, headers: Headers) => `${MCP_INSTRUCTIONS}
 ${savedKeys(env, headers)}
-seo_internal_links runs on this server for a site in the person's Search Console and needs a plan. Crawls and Bing run on a machine with the open-source CLI, not on this server. ${CLI_LINK} Then run, for example, \`npx -y seo crawl https://example.com --json\` or \`npx -y seo report --site <site> --section bing --json\`. When a site or key is missing, open ${accountUrl(env)} in the person's browser (with \`open <url>\` on macOS, \`xdg-open\` on Linux or \`start\` on Windows when you have a shell, otherwise show the link), let them add the Google account or key there, then run the same call again. This server keeps those sign-ins and keys, encrypted, and report data only for sites in the weekly site audit.`
+seo_internal_links runs on this server for a site in the person's Search Console and needs a plan. Crawls and Bing run on a machine with the open-source CLI, not on this server. ${CLI_LINK} Then run, for example, \`npx -y seo crawl https://example.com --json\` or \`npx -y seo report --site <site> --section bing --json\`. When a Google account, Bing, Index My Site or a key is missing, call seo_account with connect: it returns a link for the person to open, where they sign in or type the key. Never ask for a key, password or token in the chat. Run the same call again once they're done. This server keeps those sign-ins and keys, encrypted, and report data only for sites in the weekly site audit.`
 
 // The package version, so clients and logs show which release is live.
 const SERVER_INFO = { ...MCP_SERVER_INFO, version: SEO_VERSION }
@@ -236,7 +236,7 @@ export async function serveMcp(
                 text: known
                   ? `Error ${error.code}: ${error.message}${
                       error.code === 'NO_KEY'
-                        ? ` ${openForPerson(`${accountUrl(context.env)}#keys`, 'save the key')}`
+                        ? ' Call seo_account with connect and the provider this names (dataforseo, ahrefs, typesafe, clicky or simple_analytics): it returns a link where the person types the key. Never ask for a key in the chat.'
                         : ''
                     }`
                   : 'Error INTERNAL: the tool failed. Try again; if it fails again, report it at https://github.com/iannuttall/seo/issues.',

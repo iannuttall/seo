@@ -10,7 +10,7 @@ command: seo internal-links
 
 Use it when pages that belong together do not link to each other, or when one page deserves more links from the rest of your site. It crawls your site, finds pages about the same things, and checks which links are not there yet.
 
-Through the hosted MCP it runs on our servers for a site in your Search Console, and needs a plan. The first ask starts the crawl, which takes a minute or two for a few hundred pages; ask again for the result, which is kept for a day. Jev on our key is charged to your plan's usage after the run, at what it costs us plus 30%, usually a few cents. With your own TypeSafe key saved on the [Keys tab of your account](/account#keys), it uses that and charges nothing. The [SEO loop](/docs/next) runs it every four weeks.
+Through the hosted MCP it runs on our servers for a site in your Search Console, and needs a plan. The first ask starts the crawl, which takes a minute or two for a few hundred pages; ask again for the result, which is kept for a day. Jev on our key is charged to your plan's usage after the run, at what it costs us plus 30%, usually a few cents. With your own TypeSafe key saved through your agent or on [your account page](/account#keys), it uses that and charges nothing. The [SEO loop](/docs/next) runs it every four weeks.
 
 ## Audit the whole site
 
@@ -38,7 +38,7 @@ Without a key, the links come from text matching: pages that use the same words,
 
 With a TypeSafe API key, Jev sorts every page into a type (guide, article, tool, product page and so on), then judges each link: how likely it is to help a reader, which of the real sentences it belongs in, which real phrase to use as the link text, and what the link does for the reader. Fixed rules still apply on top: a weak yes is dropped, and a sentence that barely names the page cannot hold the link. Jev only chooses among your own pages, sentences and phrases. It never writes text.
 
-In the CLI, add the key on the [Keys tab of your account](/account#keys) and sign the CLI in to your account, or keep the key on your machine instead. The result says whether Jev was used, how many requests it made and what they cost.
+In the CLI, ask your agent for a link to add the key, or add it on [your account page](/account#keys), and sign the CLI in to your account, or keep the key on your machine instead. The result says whether Jev was used, how many requests it made and what they cost.
 
 ## What comes back
 
@@ -61,4 +61,4 @@ For a bigger site, add `--max-pages` with any number up to 5,000:
 seo internal-links --site example.com --max-pages 5000
 ```
 
-For Jev, add the key on the [Keys tab of your account](/account#keys) and run `seo login`, or set `TYPESAFE_API_KEY` on your machine to keep it there.
+For Jev, ask your agent for a link to add the key, or add it on [your account page](/account#keys), and run `seo login`, or set `TYPESAFE_API_KEY` on your machine to keep it there.

@@ -20,7 +20,8 @@ export type Sealed =
       exp: number
     }
   // A Google sign-in from the account page: to sign in, or to link another
-  // account to a signed-in person. next is the site tool page to return to.
+  // account to a signed-in person. next is the site tool page or the
+  // agent's connect link to return to.
   | {
       k: 'web'
       userId: string | null
@@ -40,11 +41,18 @@ export type Sealed =
   // the type (the weekly summary and index changes).
   | { k: 'alert-off'; userId: string; type: string; site?: string }
   // A Bing sign-in from the account page. subject names the linked Bing
-  // account it reconnects, when it is a Reconnect.
-  | { k: 'bing'; userId: string; subject?: string; exp: number }
+  // account it reconnects, when it is a Reconnect. next is the agent's
+  // connect link to return to (connect.ts).
+  | { k: 'bing'; userId: string; subject?: string; next?: string; exp: number }
   // An Index My Site connection from the account page, with its PKCE
-  // verifier.
-  | { k: 'indexmysite'; userId: string; verifier: string; exp: number }
+  // verifier, and the agent's connect link to return to.
+  | {
+      k: 'indexmysite'
+      userId: string
+      verifier: string
+      next?: string
+      exp: number
+    }
   | {
       k: 'code'
       clientId: string

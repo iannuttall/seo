@@ -1,12 +1,16 @@
 import {
   CLICKY_ACCOUNT_KEY,
   CLICKY_KEY_PREFIX,
+  ClickyError,
   type ClickyLogin,
   clickyAccountSites,
+  clickyDomain,
   clickyKeyValue,
   clickyLogin,
   clickyLoginValue,
   clickySites,
+  isClickySiteId,
+  isClickySitekey,
 } from '@seo/core/commands'
 import { keysOf, setKey } from './store.ts'
 
@@ -78,4 +82,62 @@ export async function refreshClicky(
   const saved = await keysOf(env, userId)
   const login = clickyLogin(new Headers(saved))
   return login ? importClicky(env, userId, login, saved) : null
+}
+
+// Saves one Clicky site by its site ID and sitekey, after Clicky accepts
+// them, from the account page or an agent's link. Returns why not, or null.
+export async function saveClickySite(
+  env: Env,
+  userId: string,
+  siteId: string,
+  sitekey: string,
+): Promise<string | null> {
+  if (!isClickySiteId(siteId) || !isClickySitekey(sitekey)) {
+    return 'Clicky needs the numeric site ID and the sitekey from Clicky (Preferences, Info).'
+  }
+  // Checks the key, and finds the site's domain so agents can name it.
+  const domain = await clickyDomain({ siteId, sitekey }).catch(
+    (failure: unknown) => failure as Error,
+  )
+  if (domain instanceof Error) {
+    return domain instanceof ClickyError && domain.code === 'auth'
+      ? 'Clicky did not accept that site ID and sitekey. Check them in Clicky (Preferences, Info).'
+      : 'Could not check the key with Clicky. Try again in a minute.'
+  }
+  await setKey(
+    env,
+    userId,
+    `${CLICKY_KEY_PREFIX}${siteId}`,
+    clickyKeyValue(sitekey, domain),
+  )
+  return null
+}
+
+// Saves a whole Clicky account by its login. Returns how many sites it
+// found, or why it could not.
+export async function saveClickyAccount(
+  env: Env,
+  userId: string,
+  username: string,
+  password: string,
+): Promise<{ sites: number } | { error: string }> {
+  if (!username || !password) {
+    return {
+      error:
+        'Clicky needs your Clicky username or email and your Clicky password.',
+    }
+  }
+  const change = await importClicky(env, userId, {
+    username: username.slice(0, 200),
+    password: password.slice(0, 200),
+  }).catch((failure: unknown) => failure as Error)
+  if (change instanceof Error) {
+    return {
+      error:
+        change instanceof ClickyError && change.code === 'auth'
+          ? 'Clicky did not accept that username and password. This does not work if your Clicky account uses two-factor sign-in or Sign in with Google. Add each site with its site ID and sitekey instead.'
+          : 'Could not reach Clicky. Try again in a minute.',
+    }
+  }
+  return { sites: Object.keys(change.set).length - 1 }
 }

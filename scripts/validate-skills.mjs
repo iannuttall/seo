@@ -138,6 +138,7 @@ const mcpSource = [
   await text('packages/mcp/src/provider-extension-tools.ts'),
   await text('packages/core/src/commands/tools.ts'),
   await text('packages/core/src/commands/feedback.ts'),
+  await text('packages/core/src/commands/account.ts'),
 ].join('\n')
 const mcpTools = new Set(
   [

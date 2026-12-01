@@ -2,6 +2,7 @@ import type { BingCall } from '../bing/api.js'
 import { SeoError, type SeoErrorCode } from '../errors.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
 import type { ProgressReporter } from '../progress.js'
+import type { AccountAccess } from './account.js'
 import type { AnalyticsAccess } from './analytics-site.js'
 import type { AuditAccess } from './audit.js'
 import type { ContextStore } from './context.js'
@@ -262,6 +263,10 @@ export type CommandDeps = {
   topUp?: (usd: number, token?: string) => Promise<TopUp>
   autoReload?: (amount: number | null, cap: number) => Promise<void>
   cancelPlan?: (cancel: boolean) => Promise<string | null>
+  // What the seoskill.dev account has connected, links for the person to
+  // connect more, and removal, for seo_account. Only the hosted server sets
+  // it.
+  account?: AccountAccess
   now?: () => Date
 }
 

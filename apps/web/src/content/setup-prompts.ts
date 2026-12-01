@@ -407,8 +407,6 @@ export const setupPromptFor = (id: string) =>
     (client) => client.id === id,
   )
 
-const account = 'https://seoskill.dev/account'
-
 const keyNames = {
   dataforseo: 'DataForSEO login and password',
   ahrefs: 'Ahrefs API key',
@@ -422,7 +420,7 @@ const keyBills = {
 
 /** The step that has the person save a research key, never in the chat. */
 export const researchKeyStep = (key: keyof typeof keyNames) =>
-  `Ask me to open ${account}, open the Keys tab and save my ${keyNames[key]}. ${keyBills[key]} my own account. Never ask me to paste a key into this chat. Wait until I say it is saved.`
+  `Call seo_account with connect "${key === 'research' ? 'dataforseo' : key}"${key === 'research' ? ' (or "ahrefs" if I say I use Ahrefs)' : ''} and give me the link it returns, so I can save my ${keyNames[key]} on seoskill.dev. ${keyBills[key]} my own account. Never ask me to paste a key into this chat. Wait until I say it is saved, then call seo_account to check.`
 
 /**
  * The steps a data source's pages add to the prompt: saving a key on the
@@ -435,11 +433,11 @@ export const sourceSetupSteps = (source: Source): string[] => {
     ]
   if (source.connect === 'clicky')
     return [
-      `Ask me to open ${account}, open the Keys tab and add my Clicky account, or one site with its site ID and sitekey. Never ask me to paste them into this chat. Wait until I say it is saved.`,
+      'Call seo_account with connect "clicky" and give me the link it returns, so I can add my Clicky account, or one site with its site ID and sitekey, on seoskill.dev. Never ask me to paste them into this chat. Wait until I say it is saved, then call seo_account to check.',
     ]
   if (source.connect === 'cli')
     return [
-      `Ask me to open ${account}, choose Connect Bing (or Add a Bing account, if one is linked already) and sign in to Bing Webmaster Tools with an account that has my site verified. To add a different Bing account, I sign out of Bing Webmaster Tools first. Wait until I say it is done, then check Bing comes through with \`seo report --site <the site I picked> --section bing\`.`,
+      'Call seo_account with connect "bing" and give me the link it returns, so I can sign in to Bing Webmaster Tools with an account that has my site verified. To add a different Bing account, I sign out of Bing Webmaster Tools first. Wait until I say it is done, then check Bing comes through with `seo report --site <the site I picked> --section bing`.',
     ]
   return []
 }
@@ -459,7 +457,7 @@ export const taskPrompt = (
     'Use the seoskill MCP tools for this. If you do not have them yet, set up SEO Skill first with the prompt under "Set up SEO Skill" at https://seoskill.dev/index.md, then tell me to send this message again once the tools load.',
     ...(key
       ? [
-          `This uses research data. Without my own key it runs on SEO Skill's DataForSEO account and uses my plan's usage or my free credit; with ${key === 'dataforseo' ? 'my own DataForSEO login' : 'my own DataForSEO login or Ahrefs API key'} saved on my seoskill.dev account, it runs on that instead. If a tool fails with USAGE_LIMIT, tell me and pass on the next step it gives, such as topping up at ${account} or saving my own key on its Keys tab. Never ask me to paste a key into this chat.`,
+          `This uses research data. Without my own key it runs on SEO Skill's DataForSEO account and uses my plan's usage or my free credit; with ${key === 'dataforseo' ? 'my own DataForSEO login' : 'my own DataForSEO login or Ahrefs API key'} saved on my seoskill.dev account, it runs on that instead. If a tool fails with USAGE_LIMIT, tell me and pass on the next step it gives, such as topping up, or saving my own key through seo_account with connect. Never ask me to paste a key into this chat.`,
         ]
       : []),
     ...(crawl

@@ -1,0 +1,614 @@
+import {
+  type AccountAccess,
+  type AccountSummary,
+  CLICKY_KEY_PREFIX,
+  CommandError,
+  type ConnectKind,
+  clickyLogin,
+  clickySites,
+  isSimpleAnalyticsKey,
+  type RemoveKind,
+  SIMPLE_ANALYTICS_KEY,
+  SIMPLE_ANALYTICS_SITE_PREFIX,
+  simpleAnalyticsHost,
+  simpleAnalyticsSites,
+} from '@seo/core/commands'
+import { KEY_FIELDS, removeLinked, SITE_HOST, sessionUser } from './account.ts'
+import {
+  removeClickyAccount,
+  saveClickyAccount,
+  saveClickySite,
+} from './clicky.ts'
+import {
+  indexMySiteConnectedAt,
+  indexMySiteReady,
+  indexMySiteSignInUrl,
+  removeIndexMySite,
+} from './indexmysite.ts'
+import { type AddView, view } from './page.ts'
+import { bingSignInUrl, googleSignInUrl } from './providers.ts'
+import { seal, toBase64Url, unseal } from './seal.ts'
+import {
+  accountsOf,
+  cliLinksOf,
+  keysOf,
+  removeCliLink,
+  setKey,
+} from './store.ts'
+
+// What an agent does with the person's seoskill.dev account through
+// seo_account: read what is connected, remove a connection, and make a
+// connect link. The link opens a page here where the person signs in to
+// Google, Bing or Index My Site, or types a key, so no key or password
+// passes through the agent. A link works once, for LINK_MINUTES, and only
+// in a browser signed in to the same account (migrations/0032).
+
+const LINK_MINUTES = 15
+// How long an opened page's form can still be sent: the form token's life.
+const POST_TTL = 60 * 60_000
+const KEEP = 24 * 60 * 60_000
+// Links one account can make in a day.
+const MAX_LINKS = 50
+const STATE_TTL = 10 * 60_000
+
+type Row = {
+  id: string
+  user_id: string
+  kind: ConnectKind
+  site: string | null
+  created_at: number
+  used_at: number | null
+}
+
+const base = (env: Env) => new URL(env.PUBLIC_URL).pathname.replace(/\/$/, '')
+const linkPath = (env: Env, id: string) => `${base(env)}/account/connect/${id}`
+
+async function createLink(
+  env: Env,
+  userId: string,
+  kind: ConnectKind,
+  site?: string,
+): Promise<{ url: string; minutes: number }> {
+  const host = site ? simpleAnalyticsHost(site) : null
+  if (host !== null && !SITE_HOST.test(host)) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Give the site as its domain, such as example.com.',
+    )
+  }
+  if (kind === 'bing' && !env.BING_CLIENT_ID) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Bing sign-in is not set up on this server yet.',
+    )
+  }
+  if (kind === 'indexmysite' && !indexMySiteReady(env)) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Index My Site is not set up on this server yet. Use `seo providers indexmysite connect` in a terminal instead.',
+    )
+  }
+  const now = Date.now()
+  await env.DB.prepare(
+    'DELETE FROM connect_links WHERE user_id = ? AND created_at < ?',
+  )
+    .bind(userId, now - KEEP)
+    .run()
+  const made = await env.DB.prepare(
+    'SELECT count(*) AS n FROM connect_links WHERE user_id = ?',
+  )
+    .bind(userId)
+    .first<{ n: number }>()
+  if ((made?.n ?? 0) >= MAX_LINKS) {
+    throw new CommandError(
+      'RATE_LIMITED',
+      `This account made ${MAX_LINKS} connect links in the last day. Use one already given, or try again tomorrow.`,
+    )
+  }
+  const id = toBase64Url(crypto.getRandomValues(new Uint8Array(16)))
+  await env.DB.prepare(
+    'INSERT INTO connect_links (id, user_id, kind, site, created_at) VALUES (?, ?, ?, ?, ?)',
+  )
+    .bind(id, userId, kind, host, now)
+    .run()
+  return {
+    url: `${env.PUBLIC_URL}/account/connect/${id}`,
+    minutes: LINK_MINUTES,
+  }
+}
+
+async function summary(env: Env, userId: string): Promise<AccountSummary> {
+  const [accounts, saved, machines, indexMySite] = await Promise.all([
+    accountsOf(env, userId),
+    keysOf(env, userId),
+    cliLinksOf(env, userId),
+    indexMySiteConnectedAt(env, userId),
+  ])
+  const keys = new Headers(saved)
+  return {
+    google: accounts
+      .filter((item) => item.provider === 'google')
+      .map((item) => item.label),
+    bing: accounts
+      .filter((item) => item.provider === 'bing')
+      .map((item) => ({ id: item.subject, label: item.label })),
+    indexMySite: indexMySite !== null,
+    keys: {
+      dataforseo: keys.has('x-dataforseo-login'),
+      ahrefs: keys.has('x-ahrefs-key'),
+      typesafe: keys.has('x-typesafe-key'),
+    },
+    clicky: {
+      account: clickyLogin(keys)?.username ?? null,
+      sites: clickySites(keys).map((site) => ({
+        id: site.siteId,
+        domain: site.domain,
+      })),
+    },
+    simpleAnalytics: {
+      account: keys.has(SIMPLE_ANALYTICS_KEY),
+      sites: simpleAnalyticsSites(keys),
+    },
+    machines: machines.map((machine) => ({
+      id: machine.id,
+      label: machine.label,
+      usedAt: machine.usedAt ? new Date(machine.usedAt).toISOString() : null,
+    })),
+  }
+}
+
+async function remove(
+  env: Env,
+  userId: string,
+  kind: RemoveKind,
+  id?: string,
+): Promise<string> {
+  const missing = (what: string) =>
+    new CommandError(
+      'INVALID_INPUT',
+      `${what} Call seo_account with no options to list what is connected.`,
+    )
+  switch (kind) {
+    case 'google':
+    case 'bing': {
+      const accounts = (await accountsOf(env, userId)).filter(
+        (item) => item.provider === kind,
+      )
+      const target =
+        accounts.find((item) => item.subject === id || item.label === id) ??
+        (kind === 'bing' && accounts.length === 1 && !id
+          ? accounts[0]
+          : undefined)
+      if (!target) {
+        throw missing(
+          kind === 'google'
+            ? 'Give id: the email of the Google account to remove.'
+            : 'Give id: the id of the Bing Webmaster Tools account to remove.',
+        )
+      }
+      const problem = await removeLinked(env, userId, kind, target.subject)
+      if (problem) throw new CommandError('INVALID_INPUT', problem)
+      return kind === 'google'
+        ? `Removed the Google account ${target.label} and revoked SEO Skill's access to it.`
+        : `Removed Bing Webmaster Tools (${target.label}).`
+    }
+    case 'indexmysite':
+      await removeIndexMySite(env, userId)
+      return 'Disconnected Index My Site.'
+    case 'dataforseo':
+      await setKey(env, userId, 'x-dataforseo-login', null)
+      await setKey(env, userId, 'x-dataforseo-password', null)
+      return 'Removed the DataForSEO login and password.'
+    case 'ahrefs':
+      await setKey(env, userId, 'x-ahrefs-key', null)
+      return 'Removed the Ahrefs API key.'
+    case 'typesafe':
+      await setKey(env, userId, 'x-typesafe-key', null)
+      return 'Removed the TypeSafe API key.'
+    case 'clicky': {
+      if (id === 'account') {
+        await removeClickyAccount(env, userId)
+        return 'Removed the Clicky account and the sites it added.'
+      }
+      const keys = new Headers(await keysOf(env, userId))
+      const site = clickySites(keys).find((item) => item.siteId === id)
+      if (!site) {
+        throw missing(
+          'Give id: a Clicky site id, or "account" for the whole Clicky account.',
+        )
+      }
+      await setKey(env, userId, `${CLICKY_KEY_PREFIX}${site.siteId}`, null)
+      return `Removed the Clicky site ${site.siteId}${site.domain ? ` (${site.domain})` : ''}.`
+    }
+    case 'simple_analytics': {
+      if (!id) {
+        await setKey(env, userId, SIMPLE_ANALYTICS_KEY, null)
+        return 'Removed the Simple Analytics account key. Sites with their own key keep it.'
+      }
+      const host = simpleAnalyticsHost(id)
+      const keys = new Headers(await keysOf(env, userId))
+      if (!simpleAnalyticsSites(keys).includes(host)) {
+        throw missing(`No Simple Analytics key is saved for ${host}.`)
+      }
+      await setKey(env, userId, `${SIMPLE_ANALYTICS_SITE_PREFIX}${host}`, null)
+      return `Removed the Simple Analytics key for ${host}.`
+    }
+    case 'machine': {
+      const machine = (await cliLinksOf(env, userId)).find(
+        (item) => item.id === id,
+      )
+      if (!machine) throw missing('Give id: the id of the machine to unlink.')
+      await removeCliLink(env, machine.id, userId)
+      return `Unlinked ${machine.label}. The seo CLI there needs \`seo login\` to use this account again.`
+    }
+  }
+}
+
+// seo_account's functions for one signed-in person.
+export function accountAccess(env: Env, userId: string): AccountAccess {
+  return {
+    summary: () => summary(env, userId),
+    connect: (kind, site) => createLink(env, userId, kind, site),
+    remove: (kind, id) => remove(env, userId, kind, id),
+  }
+}
+
+// ---- The page a connect link opens ----
+
+const NAMES: Record<ConnectKind, string> = {
+  google: 'a Google account',
+  bing: 'Bing Webmaster Tools',
+  indexmysite: 'Index My Site',
+  dataforseo: 'DataForSEO',
+  ahrefs: 'Ahrefs',
+  typesafe: 'TypeSafe',
+  clicky: 'Clicky',
+  simple_analytics: 'Simple Analytics',
+}
+
+const field = (
+  name: string,
+  label: string,
+  type: 'text' | 'password' = 'password',
+) => ({ name, label, type })
+
+const labelOf = (name: string) =>
+  KEY_FIELDS.find((key) => key.header === name)?.label ?? name
+
+// The form for a link: what it connects, why, and its fields or sign-in
+// button. mode "site" is Clicky's one-site form.
+function form(
+  kind: ConnectKind,
+  site: string | null,
+  mode: string | null,
+): Omit<AddView, 'action' | 'form' | 'next'> {
+  const keyNote =
+    'Saved keys are encrypted, never shown again, and only used for the requests your agents make. Each request uses your credits there.'
+  switch (kind) {
+    case 'google':
+      return {
+        title: 'Add a Google account',
+        text: 'Your agent asked to add a Google account to SEO Skill. Pick the one that can read the site in Search Console or Google Analytics.',
+        note: 'SEO Skill keeps the Google sign-in, encrypted, so every agent you connect can use it. Each Google account that can read a site also adds its own daily allowance of Google index checks.',
+        fields: [],
+        button: 'Continue with Google',
+      }
+    case 'bing':
+      return {
+        title: 'Connect Bing Webmaster Tools',
+        text: 'Your agent asked to add Bing clicks, impressions, queries and pages beside Search Console.',
+        note: "Bing links the account you're signed in to on bing.com. To add a different one, sign out of Bing Webmaster Tools first.",
+        fields: [],
+        button: 'Continue to Bing',
+      }
+    case 'indexmysite':
+      return {
+        title: 'Connect Index My Site',
+        text: 'Your agent asked to connect your Index My Site account, so it can send pages to Google with your Index My Site credits.',
+        note: 'It never sends pages or spends credits without showing you the cost first.',
+        fields: [],
+        button: 'Continue to Index My Site',
+      }
+    case 'dataforseo':
+      return {
+        title: 'Add your DataForSEO login',
+        text: 'Your agent asked for keyword, SERP, competitor and backlink data from your own DataForSEO account. Find the API login and API password in DataForSEO under API access.',
+        note: keyNote,
+        fields: [
+          field('x-dataforseo-login', labelOf('x-dataforseo-login'), 'text'),
+          field('x-dataforseo-password', labelOf('x-dataforseo-password')),
+        ],
+        button: 'Save DataForSEO login',
+      }
+    case 'ahrefs':
+      return {
+        title: 'Add your Ahrefs API key',
+        text: 'Your agent asked for keyword, competitor and backlink data from your own Ahrefs account. Make a key in Ahrefs under Account settings, API keys.',
+        note: keyNote,
+        fields: [field('x-ahrefs-key', labelOf('x-ahrefs-key'))],
+        button: 'Save Ahrefs key',
+      }
+    case 'typesafe':
+      return {
+        title: 'Add your TypeSafe API key',
+        text: 'Your agent asked to use Jev, through your TypeSafe key, to sort your pages and judge each link in internal link audits.',
+        note: keyNote,
+        fields: [field('x-typesafe-key', labelOf('x-typesafe-key'))],
+        button: 'Save TypeSafe key',
+      }
+    case 'clicky':
+      return mode === 'site'
+        ? {
+            title: 'Add a Clicky site',
+            text: 'Your agent asked to add Clicky visits by landing page, traffic sources and search engines. Use the site ID and sitekey from Clicky (Preferences, Info).',
+            note: keyNote,
+            fields: [
+              field('clicky-site', 'Clicky site ID', 'text'),
+              field('clicky-sitekey', 'Clicky sitekey'),
+            ],
+            button: 'Add Clicky site',
+            other: { label: 'Add your whole Clicky account instead', mode: '' },
+          }
+        : {
+            title: 'Add your Clicky account',
+            text: 'Your agent asked to add Clicky visits by landing page, traffic sources and search engines, for every site in your Clicky account.',
+            note: 'Your Clicky password is encrypted and only used to read your sites and their stats. It does not work if your Clicky account uses two-factor sign-in or Sign in with Google: add one site at a time instead.',
+            fields: [
+              field('clicky-username', 'Clicky username or email', 'text'),
+              field('clicky-password', 'Clicky password'),
+            ],
+            button: 'Save Clicky account',
+            other: { label: 'Add one site at a time instead', mode: 'site' },
+          }
+    case 'simple_analytics':
+      return {
+        title: site
+          ? `Add a Simple Analytics key for ${site}`
+          : 'Add your Simple Analytics key',
+        text: site
+          ? `Your agent asked to add Simple Analytics visitors for ${site}, with a key from the Simple Analytics login that can see it, such as a client's. Only ${site} uses this key.`
+          : 'Your agent asked to add Simple Analytics visitors by landing page, referrers and UTM campaigns. Make a key in Simple Analytics under Account settings, API keys.',
+        note: 'Simple Analytics has no read-only keys, so yours is encrypted and only used to read stats.',
+        fields: [field('simple-analytics-key', 'Simple Analytics API key')],
+        button: 'Save Simple Analytics key',
+      }
+  }
+}
+
+// What the link connected, read back now: for the page after a sign-in or
+// a saved key, and for a link opened again.
+async function done(
+  env: Env,
+  row: Row,
+): Promise<{ title: string; text: string }> {
+  const info = await summary(env, row.user_id)
+  const back = 'Go back to your agent and tell it you are done.'
+  const retry = 'Ask your agent for a new link to try again.'
+  const yes = (on: boolean, name: string) =>
+    on
+      ? { title: `${name} connected`, text: `${name} is saved. ${back}` }
+      : {
+          title: `${name} not connected`,
+          text: `${name} isn't saved. ${retry}`,
+        }
+  switch (row.kind) {
+    case 'google':
+      return {
+        title: 'Google accounts',
+        text: `SEO Skill reads Search Console and Google Analytics with ${info.google.join(', ')}. ${back} If the account you picked isn't listed, ${retry.charAt(0).toLowerCase()}${retry.slice(1)}`,
+      }
+    case 'bing':
+      return yes(info.bing.length > 0, 'Bing Webmaster Tools')
+    case 'indexmysite':
+      return yes(info.indexMySite, 'Index My Site')
+    case 'dataforseo':
+      return yes(info.keys.dataforseo, 'DataForSEO')
+    case 'ahrefs':
+      return yes(info.keys.ahrefs, 'Ahrefs')
+    case 'typesafe':
+      return yes(info.keys.typesafe, 'TypeSafe')
+    case 'clicky':
+      return yes(
+        Boolean(info.clicky.account || info.clicky.sites.length),
+        'Clicky',
+      )
+    case 'simple_analytics':
+      return yes(
+        row.site
+          ? info.simpleAnalytics.sites.includes(row.site)
+          : info.simpleAnalytics.account,
+        'Simple Analytics',
+      )
+  }
+}
+
+const notice = (env: Env, title: string, text: string, status = 200) =>
+  view(env, { view: 'notice', notice: { title, text } }, status)
+
+function redirect(location: string): Response {
+  return new Response(null, {
+    status: 303,
+    headers: { location, 'cache-control': 'no-store' },
+  })
+}
+
+// GET and POST /account/connect/<id>.
+export async function connectRoute(
+  request: Request,
+  env: Env,
+  path: string,
+): Promise<Response> {
+  const id = /^\/account\/connect\/([A-Za-z0-9_-]{22})$/.exec(path)?.[1]
+  const row = id
+    ? await env.DB.prepare('SELECT * FROM connect_links WHERE id = ?')
+        .bind(id)
+        .first<Row>()
+    : null
+  const now = Date.now()
+  if (!id || !row || row.created_at < now - KEEP) {
+    return notice(
+      env,
+      'Link not recognised',
+      'This link is not valid. Ask your agent for a new one.',
+      404,
+    )
+  }
+  const userId = await sessionUser(request, env)
+  const mine = userId === row.user_id
+  if (userId && !mine) {
+    return notice(
+      env,
+      'This link is for another account',
+      "You're signed in to a different SEO Skill account from the one your agent uses. Sign out on your account page, then open the link again.",
+      403,
+    )
+  }
+  if (row.used_at) {
+    if (!mine) {
+      return notice(
+        env,
+        'Link already used',
+        'This link was used. Ask your agent for a new one if you need it.',
+      )
+    }
+    const result = await done(env, row)
+    return notice(env, result.title, result.text)
+  }
+  const posted = request.method === 'POST'
+  if (row.created_at < now - (posted ? POST_TTL : LINK_MINUTES * 60_000)) {
+    return notice(
+      env,
+      'Link expired',
+      'This link has expired. Ask your agent for a new one.',
+    )
+  }
+  const self = linkPath(env, id)
+  const mode = new URL(request.url).searchParams.get('mode')
+  const page = form(row.kind, row.site, mode)
+  if (!userId) {
+    return view(env, {
+      view: 'add',
+      add: {
+        ...page,
+        fields: [],
+        // The sign-in comes back to this link (account.ts toolPage).
+        action: '/account/signin',
+        next: self,
+        button: 'Sign in with Google',
+        note: `Sign in to SEO Skill with your Google account first, then you can connect ${NAMES[row.kind]}.`,
+        other: undefined,
+      },
+    })
+  }
+  const formToken = async () =>
+    seal(env.SEAL_KEY, { k: 'form', userId, exp: now + POST_TTL })
+  const show = async (message?: string) =>
+    view(env, {
+      view: 'add',
+      ...(message ? { message, error: true } : {}),
+      add: {
+        ...page,
+        action: `/account/connect/${id}${mode === 'site' ? '?mode=site' : ''}`,
+        form: await formToken(),
+      },
+    })
+  if (!posted) return show()
+
+  const data = await request.formData().catch(() => null)
+  const token = await unseal(
+    env.SEAL_KEY,
+    String(data?.get('form') ?? ''),
+    'form',
+  )
+  if (token?.userId !== userId) return show('Your session ended. Try again.')
+  const value = (name: string) => String(data?.get(name) ?? '').trim()
+  // Marks the link used, once: a second send of the form does nothing.
+  const use = async () =>
+    (
+      await env.DB.prepare(
+        'UPDATE connect_links SET used_at = ? WHERE id = ? AND used_at IS NULL',
+      )
+        .bind(now, id)
+        .run()
+    ).meta.changes === 1
+  const saved = async () => {
+    if (!(await use())) return show('This link was already used.')
+    const result = await done(env, row)
+    return notice(env, result.title, result.text)
+  }
+
+  switch (row.kind) {
+    case 'google':
+    case 'bing':
+    case 'indexmysite': {
+      if (!(await use())) return show('This link was already used.')
+      if (row.kind === 'indexmysite') {
+        return redirect(await indexMySiteSignInUrl(env, userId, self))
+      }
+      const exp = now + STATE_TTL
+      return redirect(
+        row.kind === 'google'
+          ? googleSignInUrl(
+              env,
+              await seal(env.SEAL_KEY, { k: 'web', userId, next: self, exp }),
+            )
+          : bingSignInUrl(
+              env,
+              await seal(env.SEAL_KEY, { k: 'bing', userId, next: self, exp }),
+            ),
+      )
+    }
+    case 'dataforseo':
+    case 'ahrefs':
+    case 'typesafe': {
+      const names = page.fields.map((item) => item.name)
+      const values = names.map((name) => value(name).slice(0, 500))
+      if (values.some((item) => !item)) {
+        return show(
+          row.kind === 'dataforseo'
+            ? 'Enter both the API login and the API password.'
+            : 'Enter the key.',
+        )
+      }
+      for (const [index, name] of names.entries()) {
+        await setKey(env, userId, name, values[index] ?? '')
+      }
+      return saved()
+    }
+    case 'clicky': {
+      if (mode === 'site') {
+        const problem = await saveClickySite(
+          env,
+          userId,
+          value('clicky-site'),
+          value('clicky-sitekey'),
+        )
+        return problem ? show(problem) : saved()
+      }
+      const result = await saveClickyAccount(
+        env,
+        userId,
+        value('clicky-username'),
+        String(data?.get('clicky-password') ?? ''),
+      )
+      return 'error' in result ? show(result.error) : saved()
+    }
+    case 'simple_analytics': {
+      const key = value('simple-analytics-key')
+      if (!isSimpleAnalyticsKey(key)) {
+        return show(
+          'Simple Analytics needs an API key that starts with sa_api_key_ (Account settings, API keys).',
+        )
+      }
+      await setKey(
+        env,
+        userId,
+        row.site
+          ? `${SIMPLE_ANALYTICS_SITE_PREFIX}${row.site}`
+          : SIMPLE_ANALYTICS_KEY,
+        key,
+      )
+      return saved()
+    }
+  }
+}

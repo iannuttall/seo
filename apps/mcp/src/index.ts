@@ -20,6 +20,7 @@ import {
   logout,
   startLogin,
 } from './cli.ts'
+import { connectRoute } from './connect.ts'
 import { checkCosts, sendCostReport } from './cost-report.ts'
 import { forgetCreditIps } from './credit.ts'
 import { failureReport } from './failure-report.ts'
@@ -155,6 +156,10 @@ async function route(
   // Stripe's signed billing events, not a form on the account page.
   if (pathname === '/account/billing/webhook' && method === 'POST') {
     return stripeWebhook(request, env)
+  }
+  // The page an agent's connect link opens (connect.ts).
+  if (pathname.startsWith('/account/connect/')) {
+    return connectRoute(request, env, pathname)
   }
   if (pathname === '/account' || pathname.startsWith('/account/')) {
     return account(request, env, pathname)

@@ -459,16 +459,23 @@ test('ai_answers counts the business context competitors in each answer', async 
       read: number
       cited: number
       mentioned: number
+      first: number
     }[]
   }
   assert.deepEqual(data.shareOfVoice, [
-    { domain: 'example.com', read: 2, cited: 0, mentioned: 0 },
-    { domain: 'wisprflow.example', read: 2, cited: 0, mentioned: 2 },
-    { domain: 'superwhisper.example', read: 2, cited: 1, mentioned: 0 },
+    { domain: 'example.com', read: 2, cited: 0, mentioned: 0, first: 0 },
+    { domain: 'wisprflow.example', read: 2, cited: 0, mentioned: 2, first: 2 },
+    {
+      domain: 'superwhisper.example',
+      read: 2,
+      cited: 1,
+      mentioned: 0,
+      first: 0,
+    },
   ])
   assert.match(
     out.text,
-    /Share of voice, in 2 answers read: example\.com in 0 \(cited 0, named 0\), wisprflow\.example in 2/,
+    /Share of voice, in 2 answers read: example\.com in 0 \(cited 0, named 0, named first 0\), wisprflow\.example in 2 \(cited 0, named 2, named first 2\)/,
   )
 })
 

@@ -110,6 +110,34 @@ export function deriveBrandTerms(input: {
   return unique(candidates)
 }
 
+// The brand terms for a site that is not the person's own, or has no
+// Search Console data: the names given or saved in its business context,
+// else its domain names. A domain name can differ from the brand people
+// search, such as hevyapp for Hevy, so `from` says which it was.
+export function brandTerms(input: { domains: string[]; names?: string[] }): {
+  terms: string[]
+  from: 'names' | 'domains'
+} {
+  const names = [...new Set((input.names ?? []).map((n) => n.trim()))].filter(
+    Boolean,
+  )
+  return names.length
+    ? {
+        terms: unique(
+          names.flatMap((name) => deriveBrandTerms({ name, siteUrl: '' })),
+        ),
+        from: 'names',
+      }
+    : {
+        terms: unique(
+          input.domains.flatMap((domain) =>
+            deriveBrandTerms({ siteUrl: domain }),
+          ),
+        ),
+        from: 'domains',
+      }
+}
+
 // Offsets in the compact (space-free) query where a query token starts or
 // ends. An ASCII compact brand match must start and end on these offsets, so
 // `examplecom` matches "example.com" and "example com" but not

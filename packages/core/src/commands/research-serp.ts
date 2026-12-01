@@ -275,3 +275,47 @@ export function dataForSeoSerp(
   const localPack = places.length ? { keyword, places } : null
   return { rows, overview, questions, localPack }
 }
+
+// Which keywords showed an AI Overview and the sites it cites first.
+export function peopleAlsoAskNote(
+  asked: PeopleAlsoAsk[],
+  keywords: number,
+): string {
+  const each = asked.map(
+    (block) =>
+      `${block.keyword}: ${block.questions.map((item) => item.question).join(' | ')}`,
+  )
+  return `People Also Ask shown for ${asked.length} of ${keywords} keyword${keywords === 1 ? '' : 's'}. ${each.join('; ')}. Google answers most of these with its own AI text, not a page; the answering page, when there is one, is in the JSON as peopleAlsoAsk.`
+}
+
+// The businesses in each keyword's local pack, by position.
+export function localPackNote(packs: LocalPack[], keywords: number): string {
+  const each = packs.map(
+    (pack) =>
+      `${pack.keyword}: ${pack.places
+        .map(
+          (place) =>
+            `${place.title ?? place.domain ?? 'unnamed'}${place.rating !== null ? ` (${place.rating} from ${place.reviews ?? 0} reviews)` : ''}${place.paid ? ' (ad)' : ''}`,
+        )
+        .join(', ')}`,
+  )
+  return `Local pack (the map results) shown for ${packs.length} of ${keywords} keyword${keywords === 1 ? '' : 's'}. ${each.join('; ')}. Each business's website, phone and Google business ID (cid) are in the JSON as localPacks.`
+}
+
+export function aiOverviewNote(
+  overviews: AiOverview[],
+  keywords: number,
+): string {
+  const each = overviews.map((overview) => {
+    const sites = [
+      ...new Set(
+        overview.references
+          .map((ref) => ref.domain)
+          .filter((domain): domain is string => Boolean(domain)),
+      ),
+    ]
+    const unknown = overview.references.filter((ref) => !ref.domain).length
+    return `${overview.keyword}: ${overview.references.length} sources${sites.length ? ` (${sites.slice(0, 6).join(', ')}${sites.length > 6 ? ', …' : ''})` : ''}${unknown ? `, ${unknown} behind Google redirect links` : ''}`
+  })
+  return `AI Overview shown for ${overviews.length} of ${keywords} keyword${keywords === 1 ? '' : 's'}. ${each.join('; ')}. The full list is in the JSON as aiOverviews.`
+}

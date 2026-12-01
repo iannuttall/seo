@@ -10,7 +10,14 @@ import {
   type ResearchLocation,
   serpLocation,
 } from './research-location.js'
-import { AI_OVERVIEW_FIELDS, RANKED_FIELDS } from './research-ranked.js'
+import {
+  AI_OVERVIEW_FIELDS,
+  RANKED_FIELDS,
+  type RankedOptions,
+  type RankedResult,
+  rankedBlock,
+  rankedBody,
+} from './research-ranked.js'
 import {
   type AiOverview,
   CHECKED_SERP,
@@ -79,6 +86,8 @@ export type ResearchInput = {
   peopleAlsoAskDepth?: number
   // ranked_keywords: AI Overview citations instead (research-ranked.ts).
   aiOverview?: boolean
+  // ranked_keywords: result type, order and filters (research-ranked.ts).
+  ranked?: Omit<RankedOptions, 'result'> & { result?: RankedResult }
   // link_gap only: the sites to compare the target with.
   competitors?: string[]
   country: string
@@ -250,7 +259,7 @@ export type ResearchRows = {
 // A provider's monthly organic traffic estimate for the whole target, in
 // its own metric, with the keywords it counts.
 export type SiteTotal = {
-  metric: 'etv' | 'ai_overview_reference.etv' | 'org_traffic'
+  metric: 'etv' | `${string}.etv` | 'org_traffic'
   traffic: number
   keywords: number | null
 }
@@ -682,35 +691,32 @@ async function dataForSeoRows(
     )
   }
   if (input.action === 'ranked_keywords') {
+    const result: RankedResult = input.aiOverview
+      ? 'ai_overview'
+      : (input.ranked?.result ?? 'organic')
     const items = await post('v3/dataforseo_labs/google/ranked_keywords/live', {
       target: where.scope === 'exact' ? where.page : where.host,
       limit: input.limit,
-      ...(input.aiOverview ? { item_types: ['ai_overview_reference'] } : {}),
-      order_by: ['ranked_serp_element.serp_item.etv,desc'],
-      ...(where.scope === 'prefix'
-        ? {
-            filters: [
-              'ranked_serp_element.serp_item.relative_url',
-              'like',
-              `${where.path}%`,
-            ],
-          }
-        : {}),
+      ...rankedBody(
+        { ...input.ranked, result },
+        where.scope === 'prefix' ? where.path : null,
+      ),
     })
-    // The totals cover the whole target (or prefix), not only these rows.
-    const block = input.aiOverview ? 'ai_overview_reference' : 'organic'
+    // The totals cover the whole target (or prefix) after the filters, not
+    // only these rows.
+    const block = rankedBlock(result)
     const organic = get(header, `metrics.${block}`)
     const etv = get(organic, 'etv')
     if (typeof etv === 'number') {
       const count = get(organic, 'count')
       spent.siteTotal = {
-        metric: input.aiOverview ? 'ai_overview_reference.etv' : 'etv',
+        metric: block === 'organic' ? 'etv' : `${block}.etv`,
         traffic: Math.round(etv),
         keywords: typeof count === 'number' ? count : null,
       }
     }
     return items.map((item) =>
-      pick(item, input.aiOverview ? AI_OVERVIEW_FIELDS : RANKED_FIELDS),
+      pick(item, result === 'ai_overview' ? AI_OVERVIEW_FIELDS : RANKED_FIELDS),
     )
   }
   if (input.action === 'serp') {

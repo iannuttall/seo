@@ -35,6 +35,7 @@ import {
   RESEARCH_SCOPES,
   type ResearchAction,
   type ResearchDevice,
+  type ResearchInput,
   type ResearchScope,
   researchProgress,
   runAiAnswers,
@@ -48,6 +49,7 @@ import {
   runReport,
   runResearch,
   type SectionId,
+  savedBrandNames,
   savedCompetitors,
   TEARDOWN_SECTION,
   teardownBrief,
@@ -96,7 +98,21 @@ const FLAGS: Record<string, string> = {
   ai_overview: '--ai-overview',
   history: '--history',
   anchors: '--anchors',
+  result: '--result',
+  max_position: '--max-position',
+  min_volume: '--min-volume',
+  non_brand: '--non-brand',
 }
+
+// ranked_keywords' result type, order and filters, read once for the call
+// and for the command that pages through it.
+const rankedArgs = (args: Record<string, unknown>) => ({
+  result: stringArg(args.result) as ResearchInput['result'],
+  sort: stringArg(args.sort) as ResearchInput['sort'],
+  max_position: numberArg(args['max-position']),
+  min_volume: numberArg(args['min-volume']),
+  non_brand: booleanArg(args['non-brand']) || undefined,
+})
 
 // Single quotes, so a regex's $, \ and backticks reach the command as typed.
 const quote = (value: string | number) =>
@@ -567,7 +583,7 @@ export const researchCommand = defineCommand({
     brand: {
       type: 'string',
       description:
-        "ai_answers and mentions: comma-separated brand names, such as Datadog for datadoghq.com. ai_answers counts them as a mention (default: each domain's name); mentions searches for them beside the domain.",
+        "ai_answers, mentions and ranked_keywords: comma-separated brand names, such as Datadog for datadoghq.com. ai_answers counts them as a mention (default: each domain's name); mentions searches for them beside the domain; ranked_keywords marks searches with them as brand (default: the business context's names, else the domain name).",
     },
     target: {
       type: 'string',
@@ -596,6 +612,32 @@ export const researchCommand = defineCommand({
       default: false,
       description:
         'ranked_keywords only, DataForSEO: the searches whose Google AI Overview cites the target, with the cited page and passage, instead of organic rankings.',
+    },
+    result: {
+      type: 'string',
+      description:
+        'ranked_keywords only, DataForSEO: organic (default), featured_snippet, local_pack or ai_overview. Same price.',
+    },
+    sort: {
+      type: 'string',
+      description:
+        'ranked_keywords only, DataForSEO: traffic (default), volume or position.',
+    },
+    'max-position': {
+      type: 'string',
+      description:
+        'ranked_keywords only, DataForSEO, organic rows: position this or better, such as 10 for page one.',
+    },
+    'min-volume': {
+      type: 'string',
+      description:
+        'ranked_keywords only, DataForSEO: searches with at least this monthly volume.',
+    },
+    'non-brand': {
+      type: 'boolean',
+      default: false,
+      description:
+        "ranked_keywords only, DataForSEO: leave out searches that contain the brand (--brand, else the business context's names, else the domain name).",
     },
     country: {
       type: 'string',
@@ -746,6 +788,7 @@ export const researchCommand = defineCommand({
           ai_overview: booleanArg(args['ai-overview']),
           history: booleanArg(args.history),
           anchors: booleanArg(args.anchors),
+          ...rankedArgs(args),
           country,
           location: stringArg(args.location),
           grid: numberArg(args.grid),
@@ -757,6 +800,10 @@ export const researchCommand = defineCommand({
         {
           searchAnalytics: zeroVolume ? deps.searchAnalytics : undefined,
           saved: await savedCompetitors(
+            { action, target },
+            { deps, resolveSite: (value) => property(args, value) },
+          ),
+          brands: await savedBrandNames(
             { action, target },
             { deps, resolveSite: (value) => property(args, value) },
           ),
@@ -780,6 +827,8 @@ export const researchCommand = defineCommand({
               ai_overview: booleanArg(args['ai-overview']),
               history: booleanArg(args.history),
               anchors: booleanArg(args.anchors),
+              brand: csvArg(args.brand)?.join(','),
+              ...rankedArgs(args),
               country,
               location: stringArg(args.location),
               grid: numberArg(args.grid),

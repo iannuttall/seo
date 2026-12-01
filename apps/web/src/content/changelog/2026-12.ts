@@ -3,6 +3,20 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'Improved',
+    title: 'See which searches find a site without its name',
+    text: 'Every keyword a site ranks for is now marked brand or not, and your agent can ask for non-brand searches only, page one only or above a search volume, so each row it pays for shows how the site wins new visitors.',
+    points: [
+      'AI answer checks show where you come in each answer among your competitors, such as 2nd of 3, and how often each is named first.',
+      'New page ideas are ranked by click value, so a comparison search advertisers pay for comes before a bigger one they ignore.',
+    ],
+    link: {
+      href: '/docs/research#brand-and-non-brand-searches',
+      label: 'Read the research docs',
+    },
+  },
+  {
+    date: '2026-12-01',
     kind: 'New',
     title: "Reverse-engineer any site's SEO and AI answer playbook",
     text: 'Give your agent any website, such as a competitor, and it finds when its Google traffic grew, which kinds of pages bring it, where its links and AI citations come from, and the plays you can copy.',

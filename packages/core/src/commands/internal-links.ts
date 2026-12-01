@@ -12,6 +12,7 @@ function rows(report: InternalLinksReport, from: number, size: number) {
   return report.items.slice(from, from + size).map((item) => ({
     source: item.source,
     target: item.target,
+    position: item.targetPosition ?? '',
     tier: item.tier,
     p: item.probability ?? '',
     role: item.role ?? '',
@@ -46,6 +47,7 @@ export function internalLinksText(
   const columns = [
     'source',
     'target',
+    'position',
     'tier',
     'p',
     'role',

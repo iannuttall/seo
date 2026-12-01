@@ -874,7 +874,7 @@ export function fanOutsText(found: FanOuts): string[] {
   const shown = found.searches.slice(0, FAN_OUTS_SHOWN)
   const times = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
   return [
-    `Searches ChatGPT ran before answering (fan-out), ${when}: ${found.searched} of its ${found.read} answers searched the web, the rest answered from what it knew. Searches with the same words in any order, years left out, count as one, a heuristic, shown in their latest wording. Each with the ChatGPT answers that ran it, the checks it came up in and the questions behind it:`,
+    `Searches ChatGPT ran before answering (fan-out), ${when}: ${found.searched === found.read ? `all ${found.read} of its answers searched the web` : `${found.searched} of its ${found.read} answers searched the web, the rest answered from what it knew`}. Searches with the same words in any order, years left out, count as one, a heuristic, shown in their latest wording. Each with the ChatGPT answers that ran it, the checks it came up in and the questions behind it:`,
     ...shown.map(
       (s) =>
         `- "${s.query}": ${times(s.answers, 'answer')} in ${times(s.checks, 'check')} (${s.first_seen === s.last_seen ? s.last_seen : `${s.first_seen} to ${s.last_seen}`}), for ${s.questions.map((q) => `"${q}"`).join(', ')}`,

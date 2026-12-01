@@ -28,6 +28,33 @@ test('searches dismissed for a site are not suggested again by seo_next', async 
           seen: 'found',
           checked_at: now.toISOString(),
         },
+        // The same search on the same page, found later by another check.
+        {
+          id: '0000000b',
+          kind: 'striking-distance',
+          subject: '"field service app" on https://example.com/app',
+          evidence: 'position 12',
+          mark: 'open',
+          marked_at: null,
+          note: null,
+          first_found: now.toISOString(),
+          last_found: now.toISOString(),
+          seen: 'found',
+          checked_at: now.toISOString(),
+        },
+        {
+          id: '0000000c',
+          kind: 'striking-distance',
+          subject: '"crm for plumbers" on https://example.com/app',
+          evidence: 'position 14',
+          mark: 'open',
+          marked_at: null,
+          note: null,
+          first_found: now.toISOString(),
+          last_found: now.toISOString(),
+          seen: 'found',
+          checked_at: now.toISOString(),
+        },
       ],
     ],
   ])
@@ -86,10 +113,15 @@ test('searches dismissed for a site are not suggested again by seo_next', async 
   )
   const result = await runNext({ site }, deps)
   const data = result.data as {
+    jobs: { id: string }[]
     competitor_gaps: { gaps: { keyword: string }[] }
     decided: { mark: string; subject: string; reason: string }[]
   }
 
+  assert.deepEqual(
+    data.jobs.map((job) => job.id),
+    ['0000000c'],
+  )
   assert.deepEqual(
     data.competitor_gaps.gaps.map((gap) => gap.keyword),
     ['crm for plumbers'],

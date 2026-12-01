@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'Fixed',
+    title: 'A search you turned down stays turned down',
+    text: 'When you tell your agent not to work on a search for a page, it no longer comes back as a new job when a different check finds the same search on that page.',
+    points: [
+      'Suggested competitors for the weekly site audit leave out Google, Medium and GitHub, which share searches with almost every site.',
+    ],
+    link: { href: '/docs/next', label: 'How your agent picks the next job' },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Improved',
     title: 'Errors on our side are reported for you',
     text: "When a tool fails because of a bug on our side or a problem at Google or another provider, we're told straight away, and your agent tells you it has been reported, so you don't need to send feedback about it.",

@@ -71,19 +71,25 @@ export function usageLine(usage: Usage | null): string {
   return `Usage: ${parts.join(' ')}`
 }
 
-// The next steps when usage runs low or out.
-export function usageNextSteps(usage: Usage): string {
+// The next steps when usage runs low or out. A DataForSEO key of the
+// person's own is offered only when it would help: for research, and only
+// when none is saved.
+export function usageNextSteps(usage: Usage, research = true): string {
   const reset =
     usage.resetsAt && usage.plan !== null
       ? `, or wait for the reset on ${date(usage.resetsAt)}`
       : ''
+  const key =
+    research && !usage.ownKey
+      ? ' Or, with their own DataForSEO account, call seo_account with connect "dataforseo" for a link where they type its login, and research runs on it instead.'
+      : ''
   if (usage.plan === null) {
-    return `Next: ask the person whether to pick the $${PLAN_PRICES[0]} plan, with unlimited sites, the weekly site audit and research usage each month. If they say yes, call seo_account with plan ${PLAN_PRICES[0]} and give them the Stripe link it returns. Or they can add their own DataForSEO key at ${usage.accountUrl}.`
+    return `Next: ask the person whether to pick the $${PLAN_PRICES[0]} plan, with unlimited sites, the weekly site audit and research usage each month. If they say yes, call seo_account with plan ${PLAN_PRICES[0]} and give them the Stripe link it returns.${key}`
   }
   const next = PLAN_PRICES.find((price) => price > (usage.plan ?? 0))
   return next
-    ? `Next: ask the person whether to move to the $${next} plan, with ${next / usage.plan}× the usage. If they say yes, call seo_account with plan ${next}: it's charged to their saved card at once and the usage starts full. Or they can top up or add their own DataForSEO key at ${usage.accountUrl}${reset}.`
-    : `Next: the person can top up or add their own DataForSEO key at ${usage.accountUrl}${reset}.`
+    ? `Next: ask the person whether to move to the $${next} plan, with ${next / usage.plan}× the usage. If they say yes, call seo_account with plan ${next}: it's charged to their saved card at once and the usage starts full. Or they can buy a top-up with seo_account top_up${reset}.${key}`
+    : `Next: the person can buy a top-up with seo_account top_up${reset}.${key}`
 }
 
 // The usage plans' monthly prices in US dollars, lowest first.

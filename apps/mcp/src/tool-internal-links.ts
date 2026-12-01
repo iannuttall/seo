@@ -149,7 +149,7 @@ export const internalLinksTool: Tool = defineTool({
       if (!usage.plan) {
         throw new ToolError(
           'USAGE_LIMIT',
-          `Internal links on SEO Skill need a plan. ${usageNextSteps(usage)}`,
+          `Internal links on SEO Skill need a plan. ${usageNextSteps(usage, false)}`,
         )
       }
       billing = own ? 'own' : 'usage'
@@ -159,14 +159,14 @@ export const internalLinksTool: Tool = defineTool({
         if (maxPages < PAID_PAGES.min) {
           throw new ToolError(
             'USAGE_LIMIT',
-            `Not enough usage left for an internal links run. ${usageNextSteps(usage)}`,
+            `Not enough usage left for an internal links run. ${usageNextSteps(usage, false)}`,
           )
         }
         holdId = await reserve(env, userId, maxPages * JEV_CEILING_PER_PAGE_USD)
         if (!holdId) {
           throw new ToolError(
             'USAGE_LIMIT',
-            `Not enough usage left for an internal links run. ${usageNextSteps(usage)}`,
+            `Not enough usage left for an internal links run. ${usageNextSteps(usage, false)}`,
           )
         }
       }

@@ -3,6 +3,13 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    kind: 'Improved',
+    title: 'Errors on our side are reported for you',
+    text: "When a tool fails because of a bug on our side or a problem at Google or another provider, we're told straight away, and your agent tells you it has been reported, so you don't need to send feedback about it.",
+    link: { href: '/privacy#feedback', label: 'What a report holds' },
+  },
+  {
+    date: '2026-12-01',
     kind: 'New',
     title: 'See what ChatGPT searches before it answers your buyers',
     text: 'The searches ChatGPT runs before answering your AI questions are now kept with every check, so your agent shows which ones keep coming back and turns them into sections and pages to build.',

@@ -54,7 +54,7 @@ export async function deleteOldRuns(env: Env, now: number): Promise<void> {
 
 // Errors on our side or a provider's, not the person's setup. Expected
 // states such as no key or no access are left out.
-const OUR_SIDE: string[] = ['INTERNAL', 'GOOGLE_ERROR', 'PROVIDER_ERROR']
+export const OUR_SIDE: string[] = ['INTERNAL', 'GOOGLE_ERROR', 'PROVIDER_ERROR']
 const TOP = 10
 
 type AccountRow = {

@@ -5,6 +5,7 @@ import {
 } from '@seo/core/commands'
 import { SEO_VERSION } from '@seo/core/hosted'
 import { linkOf } from './cli.ts'
+import { clientNameOf } from './oauth.ts'
 import { userAgentOf } from './signup.ts'
 import { accountsOf } from './store.ts'
 
@@ -104,6 +105,51 @@ async function forward(
       'The feedback could not be sent. Try again in a minute.',
     )
   }
+}
+
+// A hosted tool run that failed on our side or a provider's (OUR_SIDE in
+// runs.ts), reported by the server itself so the agent need not send
+// seo_feedback. Once a day per tool, error code and version, counted apart
+// from people's own reports. Only the tool, the code and the account: never
+// the error message, input or site, since provider errors can name a site.
+export async function reportFailure(
+  env: Env,
+  headers: Headers,
+  input: {
+    userId: string
+    tool: string
+    code: string
+  },
+): Promise<void> {
+  const today = day()
+  const [first] = await env.DB.batch<{ n: number }>([
+    env.DB.prepare(
+      `INSERT INTO feedback_counts (day, sender, n) VALUES (?1, ?2, 1)
+       ON CONFLICT (day, sender) DO UPDATE SET n = n + 1 RETURNING n`,
+    ).bind(
+      today,
+      await hash(`auto:${input.tool}:${input.code}:${SEO_VERSION}:${today}`),
+    ),
+    env.DB.prepare('DELETE FROM feedback_counts WHERE day < ?1').bind(today),
+  ])
+  if (first?.results[0]?.n !== 1) return
+  await forward(
+    env,
+    {
+      summary: `Automatic report: ${input.tool} failed with ${input.code}`,
+      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. This is the first such failure today; the weekly message lists every account it hit. The full error is in the seo-mcp Worker logs.`,
+      tool: input.tool,
+    },
+    {
+      surface: 'hosted',
+      client:
+        (
+          (await clientNameOf(env, headers)) ?? headers.get('user-agent')
+        )?.slice(0, 200) ?? null,
+      version: SEO_VERSION,
+      account: { id: input.userId, email: await emailOf(env, input.userId) },
+    },
+  )
 }
 
 // From the hosted MCP's seo_feedback.

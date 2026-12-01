@@ -428,6 +428,14 @@ repository.
 | `seo_research` | Keyword metrics and ideas, ranked keywords, top pages, SERPs and SERP overlap, index checks, competitors, backlinks, pages by backlinks, link gaps, unlinked mentions and AI answer citations for a site, subfolder or page, from whichever DataForSEO or Ahrefs key is saved (DataForSEO when both are), with a free Ahrefs Domain Rating column |
 | `seo_data` | Raw Search Console rows (web, image, video, news, Discover or Google News), search landing pages or site search terms from Google Analytics, Clicky visits by landing page with traffic sources and search engines, or Simple Analytics visitors by landing page with referrers and AI tools. |
 | `seo_feedback` | Sends a bug or idea about SEO Skill, with the agent's proposed fix, to the maintainer, with the account's email. Up to 10 a day per account. Keys and tokens are removed first. Not read-only. |
+
+When a tool fails on our side or a provider's (`INTERNAL`, `GOOGLE_ERROR` or
+`PROVIDER_ERROR`), the server sends the report itself through the same
+webhook (`reportFailure` in `src/feedback.ts`), and the error the agent sees
+says it was reported, so the agent does not call `seo_feedback`. It sends
+the tool, the error code, the version, the client and the account, never the
+error message, input or site, and only the first one a day for each tool,
+code and version. The weekly message lists every account it hit.
 | `seo_lint` | Checks copy sent as text (up to 200,000 characters) for patterns common in AI-written text, weak copy and title and description length, with a fix for each finding and a list of lines to judge. Reads no account data. |
 
 Bing Webmaster Tools runs only in the CLI and the local MCP server, because

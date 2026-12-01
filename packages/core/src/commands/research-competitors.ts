@@ -155,3 +155,20 @@ export function contextFirst(
     note: `The business context lists ${saved.length} competitors. ${found.length} of them are in these rows, first, with in_context true.${missing.length ? ` Not returned by the provider: ${missing.join(', ')}.` : ''} The other rows share keywords with the target but may not compete with it: when the name is also an everyday word, they can share only that word. Check them against the business context before you treat them as competitors.`,
   }
 }
+
+// The keywords asked for that no row ranks for, so the note can say which
+// came back empty: DataForSEO has no results page for them.
+export function keywordsWithoutRows(
+  rows: { positions?: unknown }[],
+  keywords: string[],
+): string[] {
+  const seen = new Set<string>()
+  for (const row of rows) {
+    for (const part of String(row.positions ?? '').split('; ')) {
+      seen.add(part.replace(/ \d+$/, ''))
+    }
+  }
+  return keywords
+    .slice(0, COMPETITOR_KEYWORDS)
+    .filter((keyword) => !seen.has(keyword))
+}

@@ -43,6 +43,7 @@ import { runBusinessProfile } from './research-business-profile.js'
 import {
   COMPETITOR_KEYWORDS,
   contextFirst,
+  keywordsWithoutRows,
   realCompetitors,
 } from './research-competitors.js'
 import { runLinkHistory } from './research-link-history.js'
@@ -683,6 +684,9 @@ export async function runResearch(
           ]),
         )
       : null
+  const emptyKeywords = byKeywords
+    ? keywordsWithoutRows(rated.rows, request.keywords)
+    : []
   const table = rowsText({
     title: `${provider} ${input.action}${device && provider === 'dataforseo' ? ` (${device})` : ''}${target ? ` for ${target}` : ''}${byKeywords ? ` by ${Math.min(request.keywords.length, COMPETITOR_KEYWORDS)} keywords` : ''}${scope ? ` (${SCOPE_TEXT[scope]})` : ''}${LINK_ACTIONS.includes(input.action) ? ', all countries' : `, ${location ? locationText(location) : country}${language ? `, language ${language}` : ''}`}${location && input.action === 'keyword_metrics' ? ', Google Ads search volume (no keyword difficulty)' : ''}.`,
     rows: rated.rows,
@@ -694,6 +698,11 @@ export async function runResearch(
       ...(byKeywords
         ? [
             `Sites in Google's organic results for ${Math.min(request.keywords.length, COMPETITOR_KEYWORDS)} keywords${request.keywords.length > COMPETITOR_KEYWORDS ? ` (the first ${COMPETITOR_KEYWORDS} of ${request.keywords.length})` : ''}, most visible first: keywords_ranked is how many of them each site ranks for, positions its best position for each, and etv DataForSEO's estimate of its monthly visits from these keywords only, not its whole traffic.`,
+            ...(emptyKeywords.length
+              ? [
+                  `No sites for ${emptyKeywords.length} of the keywords: ${emptyKeywords.map((keyword) => `"${keyword}"`).join(', ')}. DataForSEO has no results page for them, so they add nothing here; check them with serp.`,
+                ]
+              : []),
           ]
         : []),
       ...(input.related && input.action === 'keyword_ideas'

@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.35.3
+
+### Added
+
+- `seo research competitors --keywords` (DataForSEO, up to 20) lists the
+  sites ranking across those searches, with each one's best position, from
+  `serp_competitors`. About $0.025.
+- `seo research keyword_ideas --related` (DataForSEO) returns Google's
+  related searches, two steps from each seed, instead of searches that
+  contain it. Same price.
+- `seo research backlinks --history` (DataForSEO) gives a domain's
+  referring domains and backlinks at the end of each of the last 24
+  months, with those gained and lost. About $0.025.
+- `seo research ai_answers --counts` (DataForSEO) counts the answers in
+  DataForSEO's LLM mentions database that cite the site and up to 4
+  competitors (default the business context's) on ChatGPT and AI
+  Overviews, with each one's share and the sites cited beside each. About
+  $0.20.
+
+### Changed
+
+- The business context guide finds competitors from buying searches.
+- `seo next` puts comparison searches first among improve jobs, after
+  conversion pages, and says how a comparison page is structured.
+- `seo next`'s monthly AI facts check opens the pages an answer cites
+  before it suggests a fix.
+
 ## 0.35.2
 
 ### Added

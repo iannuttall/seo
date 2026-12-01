@@ -42,6 +42,8 @@ export const LINT_REVIEW_LENSES: Record<string, string> = {
   'swap-test':
     'A headline or description that could sit on a competitor’s page unchanged.',
   proof: 'A customer count or percentage that needs a source.',
+  commodity:
+    'A title shaped like a common knowledge list ("7 tips", "top 10"), or a blog draft with no line from your own testing, data, photos or customers.',
   staccato:
     'Three or more very short sentences in a row that may be a drumbeat.',
   anaphora:

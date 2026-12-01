@@ -386,7 +386,54 @@ const PROOF =
 const ABSOLUTE =
   /\b(?:(?:and|or) )?(?:almost |practically |virtually )?nothing else\b|\bthe only (?:way|route|thing|reason|factor|signal|path|source)\b|(?<!\b(?:that|which|who) )\b(?:never|always) (?:works?|helps?|ranks?|gets?|cites?|matters?|counts?|wins?|fails?)\b|(?<!\b(?:not|no|never|cannot|\w+n['\u2019]t) )\bguarantee[sd]? (?:a|an|the|you|your|that|it|rankings?|results?|traffic|citations?|clicks)\b|\bno (?:one|site|page|brand|engine) (?:can|will|ever)\b/gi
 
+// Title shapes Google's AI search guide gives as commodity content: "7
+// Tips for First-Time Homebuyers", "top 10 things to consider". A heuristic.
+const COMMODITY_TITLE =
+  /^(?:the )?(?:top )?\d+\s+(?:[\w-]+\s+){0,2}?(?:tips|things|ways|reasons|ideas|mistakes|steps|tricks|hacks|facts|examples)\b|\btop \d+\b|\b(?:ultimate|complete|definitive) guide\b|\beverything you need to know\b/i
+// A line that shows the writer's own testing, data or customers.
+const FIRST_HAND =
+  /\b(?:we|I)(?: \w+ly)? (?:\w+ed|ran|read|built|found|saw|kept|sent|wrote|spent|got|made|took|met|chose)\b|\b(?:our|my) own \w+|\b(?:our|my) (?:data|tests?|testing|customers|clients|results|numbers|survey|experience|team|users)\b|\bin our\b|\bscreenshots?\b|\bphotos?\b/i
+// Blog drafts shorter than this are notes, not articles.
+const COMMODITY_WORDS = 600
+const COMMODITY_WHY =
+  "Google's guide calls pages built on common knowledge commodity content."
+
+// Titles shaped like a common knowledge list, and blog drafts with no
+// first-hand line.
+function commodity(ctx: Context) {
+  const flagged = new Set<Block>()
+  for (const block of ctx.blocks(['title', 'heading'])) {
+    if (block.kind === 'heading' && block.level !== 1) continue
+    const found = COMMODITY_TITLE.exec(block.norm)
+    if (!found) continue
+    flagged.add(block)
+    ctx.review(
+      'commodity',
+      block,
+      found.index,
+      found.index + found[0].length,
+      `What does this page show that only you know, such as your own test, data, photos or customers? ${COMMODITY_WHY}`,
+    )
+  }
+  if (ctx.preset !== 'blog' || ctx.proseWords < COMMODITY_WORDS) return
+  const prose = ctx.blocks(PROSE)
+  if (prose.some((block) => FIRST_HAND.test(block.norm))) return
+  const h1 = ctx
+    .blocks(['heading'])
+    .find((block) => block.level === 1 && block.text)
+  const anchor = h1 ?? prose[0]
+  if (!anchor || flagged.has(anchor)) return
+  ctx.review(
+    'commodity',
+    anchor,
+    0,
+    anchor.norm.length,
+    `No line in this draft shows your own test, data, photos or customers. What can you add that only you know? ${COMMODITY_WHY}`,
+  )
+}
+
 function reviews(ctx: Context) {
+  commodity(ctx)
   const prose = ctx.blocks(PROSE)
   for (const block of prose) {
     const sentences = ctx.sentences(block)

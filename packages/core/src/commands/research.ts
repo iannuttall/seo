@@ -750,7 +750,15 @@ export async function runResearch(
             `Capped: ${provider} has ${available.toLocaleString('en-US')} rows for this; this read the first ${found.length.toLocaleString('en-US')} in its order.`,
           ]
         : []),
-      ...(!found.length && scope ? [emptyNote(provider, input.action)] : []),
+      ...(!found.length && scope
+        ? [
+            emptyNote(
+              provider,
+              input.action,
+              input.ai_overview ? 'ai_overview' : input.result,
+            ),
+          ]
+        : []),
       ...(input.action === 'serp' && provider === 'dataforseo'
         ? [
             rankFailed
@@ -890,7 +898,22 @@ const SCOPE_TEXT: Record<ResearchScope, string> = {
 
 // An empty list for a site, subfolder or page: the provider has no rows for
 // it, which is not the same as no traffic or no links.
-function emptyNote(provider: string, action: ResearchAction): string {
+// A ranked_keywords result type reads one kind of result only, which the
+// other provider does not have.
+const RESULT_ROWS: Record<string, string> = {
+  ai_overview: 'searches whose AI Overview cites',
+  featured_snippet: 'featured snippets held by',
+  local_pack: 'local pack places for',
+}
+function emptyNote(
+  provider: string,
+  action: ResearchAction,
+  result?: string,
+): string {
+  const rows = result && RESULT_ROWS[result]
+  if (rows) {
+    return `No rows: ${provider} has no ${rows} this target in its database. That does not show there are none; it records only some results pages, so check the target and scope.`
+  }
   const what =
     action === 'backlinks' || action === 'pages_by_backlinks'
       ? 'links'

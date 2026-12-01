@@ -98,6 +98,7 @@ const FLAGS: Record<string, string> = {
   ai_overview: '--ai-overview',
   history: '--history',
   anchors: '--anchors',
+  related: '--related',
   result: '--result',
   max_position: '--max-position',
   min_volume: '--min-volume',
@@ -601,6 +602,12 @@ export const researchCommand = defineCommand({
       description:
         'backlinks only, DataForSEO: the link text other sites use for the target, with referring domains. About $0.03.',
     },
+    related: {
+      type: 'boolean',
+      default: false,
+      description:
+        "keyword_ideas only, DataForSEO: Google's related searches for each seed, such as rival product names, instead of searches that contain it.",
+    },
     history: {
       type: 'boolean',
       default: false,
@@ -788,6 +795,7 @@ export const researchCommand = defineCommand({
           ai_overview: booleanArg(args['ai-overview']),
           history: booleanArg(args.history),
           anchors: booleanArg(args.anchors),
+          related: booleanArg(args.related),
           ...rankedArgs(args),
           country,
           location: stringArg(args.location),
@@ -827,6 +835,7 @@ export const researchCommand = defineCommand({
               ai_overview: booleanArg(args['ai-overview']),
               history: booleanArg(args.history),
               anchors: booleanArg(args.anchors),
+              related: booleanArg(args.related),
               brand: csvArg(args.brand)?.join(','),
               ...rankedArgs(args),
               country,

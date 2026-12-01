@@ -87,6 +87,8 @@ export type ResearchInput = {
   peopleAlsoAskDepth?: number
   // ranked_keywords: AI Overview citations instead (research-ranked.ts).
   aiOverview?: boolean
+  // keyword_ideas from DataForSEO: Google's related searches instead.
+  related?: boolean
   // ranked_keywords: result type, order and filters (research-ranked.ts).
   ranked?: Omit<RankedOptions, 'result'> & { result?: RankedResult }
   // link_gap only: the sites to compare the target with.
@@ -670,23 +672,27 @@ async function dataForSeoRows(
       input.keywords.slice(0, IDEA_SEEDS),
       spent.missed,
       async (seed) => {
+        // related: Google's related searches, two steps from the seed.
         const items = await post(
-          'v3/dataforseo_labs/google/keyword_suggestions/live',
+          `v3/dataforseo_labs/google/${input.related ? 'related_keywords' : 'keyword_suggestions'}/live`,
           {
             keyword: seed,
-            include_seed_keyword: true,
+            ...(input.related ? { depth: 2 } : { include_seed_keyword: true }),
             limit: input.limit,
-            order_by: ['keyword_info.search_volume,desc'],
+            order_by: [
+              `${input.related ? 'keyword_data.' : ''}keyword_info.search_volume,desc`,
+            ],
           },
         )
+        const at = input.related ? 'keyword_data.' : ''
         return items.map((item) => ({
           seed,
           ...pick(item, {
-            keyword: 'keyword',
-            search_volume: 'keyword_info.search_volume',
-            keyword_difficulty: 'keyword_properties.keyword_difficulty',
-            cpc: 'keyword_info.cpc',
-            main_intent: 'search_intent_info.main_intent',
+            keyword: `${at}keyword`,
+            search_volume: `${at}keyword_info.search_volume`,
+            keyword_difficulty: `${at}keyword_properties.keyword_difficulty`,
+            cpc: `${at}keyword_info.cpc`,
+            main_intent: `${at}search_intent_info.main_intent`,
           }),
         }))
       },

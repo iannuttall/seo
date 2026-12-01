@@ -3,6 +3,8 @@
 // where a target's shared keywords (competitors_domain) also pull in
 // general sites that rank for everything.
 
+import { bareDomain } from './domain-rating.js'
+
 type Row = Record<string, string | number | boolean | null>
 type Item = Record<string, unknown>
 
@@ -75,4 +77,78 @@ export function competitorRows(items: Item[], keywords: string[]): Row[] {
         .join('; '),
     }
   })
+}
+
+// Platforms that share keywords with almost every site. Competitor lists
+// leave them out, with the target itself, and say how many rows went.
+export const GENERIC_PLATFORMS = [
+  'youtube.com',
+  'facebook.com',
+  'wikipedia.org',
+  'reddit.com',
+  'quora.com',
+  'instagram.com',
+  'linkedin.com',
+  'x.com',
+  'twitter.com',
+  'pinterest.com',
+  'tiktok.com',
+  'amazon.com',
+]
+
+const within = (domain: string, parent: string) =>
+  domain === parent || domain.endsWith(`.${parent}`)
+
+// Competitor rows without the target (or its subdomains) and generic
+// platforms. The note says how many rows went, which ones and why.
+export function realCompetitors(
+  rows: Row[],
+  target: string,
+): { rows: Row[]; note: string | null } {
+  const self = bareDomain(target)
+  const domainOf = (row: Row) =>
+    bareDomain(String(row.domain ?? row.competitor_domain ?? ''))
+  const isSelf = (domain: string) => self !== '' && within(domain, self)
+  const isPlatform = (domain: string) =>
+    GENERIC_PLATFORMS.some((name) => within(domain, name))
+  const domains = rows.map(domainOf)
+  const own = domains.filter(isSelf)
+  const platforms = domains.filter((d) => !isSelf(d) && isPlatform(d))
+  const gone = own.length + platforms.length
+  if (!gone) return { rows, note: null }
+  const reasons = [
+    own.length ? `the target itself (${own.join(', ')})` : '',
+    platforms.length
+      ? `generic platforms that share keywords with most sites (${platforms.join(', ')})`
+      : '',
+  ].filter(Boolean)
+  return {
+    rows: rows.filter((row) => {
+      const domain = domainOf(row)
+      return !isSelf(domain) && !isPlatform(domain)
+    }),
+    note: `Left out ${gone} ${gone === 1 ? 'row' : 'rows'}: ${reasons.join(' and ')}. The fixed platform list is ${GENERIC_PLATFORMS.join(', ')}.`,
+  }
+}
+
+// competitors rows with the business context's competitors first, marked
+// in_context, and a note on the rest: they share keywords with the target,
+// which for a name that is also an everyday word can mean only that word.
+export function contextFirst(
+  rows: Row[],
+  saved: string[],
+): { rows: Row[]; note: string } {
+  const domainOf = (row: Row) =>
+    bareDomain(String(row.domain ?? row.competitor_domain ?? ''))
+  const listed = (row: Row) =>
+    saved.some((domain) => within(domainOf(row), domain))
+  const marked = rows.map((row) => ({ ...row, in_context: listed(row) }))
+  const found = marked.filter((row) => row.in_context)
+  const missing = saved.filter(
+    (domain) => !found.some((row) => within(domainOf(row), domain)),
+  )
+  return {
+    rows: [...found, ...marked.filter((row) => !row.in_context)],
+    note: `The business context lists ${saved.length} competitors. ${found.length} of them are in these rows, first, with in_context true.${missing.length ? ` Not returned by the provider: ${missing.join(', ')}.` : ''} The other rows share keywords with the target but may not compete with it: when the name is also an everyday word, they can share only that word. Check them against the business context before you treat them as competitors.`,
+  }
 }

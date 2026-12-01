@@ -58,7 +58,7 @@ export const COMMANDS = {
     summary: 'Crawl a site and list technical issues and affected URLs.',
   },
   'internal-links': {
-    where: 'local',
+    where: 'anywhere',
     summary: 'Pages that could link to a target page.',
   },
   lint: {

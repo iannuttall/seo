@@ -26,13 +26,22 @@ export const entries: ChangelogEntry[] = [
   },
   {
     date: '2026-12-01',
-    kind: 'Improved',
-    title: 'A weekly internal linking pass',
-    text: 'Once a week your agent suggests up to five internal links to pages just off the top of Google, at positions 4 to 15, and shows you each link with its anchor before it adds any.',
+    kind: 'New',
+    title: 'Internal links from the hosted MCP',
+    text: 'Ask your agent for the internal links your site is missing, and it crawls the site on our servers. Every four weeks it suggests up to five links to pages at positions 4 to 15 and shows you each one before it adds any.',
     points: [
       'Links go only in body text, never headings, heroes or captions, and a page gets at most three new links at a time.',
-      'You can track up to 30 AI questions instead of 10. Your agent tells you what each check costs first.',
     ],
-    link: { href: '/docs/next', label: 'How your agent picks the next job' },
+    link: { href: '/docs/internal-links', label: 'Find internal links' },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'Improved',
+    title: 'Track up to 30 AI questions',
+    text: 'Your agent can now check up to 30 buying questions in AI answers instead of 10, for a fuller picture of where you show up. It tells you what each check costs before it runs.',
+    link: {
+      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      label: 'Check AI answers',
+    },
   },
 ]

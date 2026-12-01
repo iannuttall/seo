@@ -982,9 +982,16 @@ function issuesResult(
     return { text: JSON.stringify(file), data: file }
   }
   const c = counts(issues)
-  const stillFound = issues.filter(
+  // A search check reads Search Console days before the run, so a fix
+  // counts as found again only once those days all come after it.
+  const fixedFirst = (i: StoredIssue) =>
+    !(SEARCH_CHECKS as readonly string[]).includes(i.kind) ||
+    (i.marked_at ?? '').slice(0, 10) < range.startDate
+  const fixedFound = issues.filter(
     (i) => i.mark === 'fixed' && i.seen === 'found',
   )
+  const stillFound = fixedFound.filter(fixedFirst)
+  const tooSoon = fixedFound.length - stillFound.length
   const head = [
     `Issues ${start.stored ? 'kept' : 'listed'} for ${site}: ${issues.length} (${countsText(c)}). Search checks ${range.startDate} to ${range.endDate}.`,
     start.note,
@@ -995,6 +1002,9 @@ function issuesResult(
     `New issues come from the first ${NEW_PER_SEARCH_CHECK} rows of each search check and the first ${NEW_AUDIT_FINDINGS} open crawl findings; the list keeps at most ${MAX_ISSUES}.`,
     stillFound.length
       ? `Marked fixed but found again by this check: ${stillFound.map((i) => i.id).join(', ')}.`
+      : null,
+    tooSoon
+      ? `${tooSoon} fixed ${tooSoon === 1 ? 'issue still shows' : 'issues still show'} in search data from before the fix, which is expected until the checks read only days after it.`
       : null,
   ]
   const offset = detail === 'rows' ? (input.offset ?? 0) : 0

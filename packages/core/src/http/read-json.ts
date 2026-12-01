@@ -29,6 +29,7 @@ async function readBytes(
     new SeoError(
       'PROVIDER_UNAVAILABLE',
       `${label} returned more than ${maxBytes} bytes, so it was not read.`,
+      `response over ${maxBytes} bytes`,
     )
   if (Number(response.headers.get('content-length') ?? 0) > maxBytes) {
     await response.body.cancel()
@@ -79,6 +80,7 @@ export async function readJson<T = unknown>(
     throw new SeoError(
       'PROVIDER_UNAVAILABLE',
       `${label} returned a response that is not JSON (HTTP ${response.status}, ${response.headers.get('content-type') ?? 'no content type'}, first bytes ${start || 'none'}). A proxy, VPN or security tool may be changing HTTPS traffic. Try again on another network.`,
+      `not JSON (HTTP ${response.status})`,
     )
   }
 }

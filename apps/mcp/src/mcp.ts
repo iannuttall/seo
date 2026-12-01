@@ -238,6 +238,7 @@ export async function serveMcp(
                 userId: context.userId,
                 tool: tool.name,
                 code,
+                reason: known ? error.reason : undefined,
               }).catch((failed) => console.error('failure report', failed)),
             )
           }

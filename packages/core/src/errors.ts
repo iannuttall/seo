@@ -34,11 +34,15 @@ export class SeoError extends Error {
   readonly code: SeoErrorCode
   readonly exitCode: number
   readonly retryable: boolean
+  // A short fixed reason that never names a site or URL, such as "HTTP
+  // 503", safe to put in the hosted server's automatic failure report.
+  readonly reason: string | undefined
 
-  constructor(code: SeoErrorCode, message: string) {
+  constructor(code: SeoErrorCode, message: string, reason?: string) {
     super(message)
     this.name = 'SeoError'
     this.code = code
+    this.reason = reason
     this.exitCode = errorMetadata[code].exitCode
     this.retryable = errorMetadata[code].retryable
   }

@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import { mock, test } from 'node:test'
+import { CommandError, commandErrorFrom } from '../commands/types.js'
+import { type GoogleFetch, searchAnalyticsRows } from './api.js'
+
+const options = { signIn: 'Reconnect.' }
+const body = { startDate: '2026-11-01', endDate: '2026-11-28' }
+
+// Answers each call with the next status in turn; a 200 returns one row.
+function google(statuses: number[]): GoogleFetch & { calls: number } {
+  const gfetch = Object.assign(
+    async () => {
+      const status = statuses[gfetch.calls++] ?? 200
+      return status === 200
+        ? Response.json({ rows: [{ keys: ['shoes'], clicks: 3 }] })
+        : new Response('{"error":{"message":"Backend Error"}}', { status })
+    },
+    { calls: 0 },
+  )
+  return gfetch
+}
+
+// Runs a call while moving mocked timers on, so the retry pause takes no time.
+async function settle<T>(run: Promise<T>): Promise<T> {
+  let done = false
+  const result = run.finally(() => {
+    done = true
+  })
+  result.catch(() => {})
+  while (!done) {
+    await new Promise((resolve) => setImmediate(resolve))
+    mock.timers.tick(1_000)
+  }
+  return result
+}
+
+test('a Google 5xx is tried once more and the second answer is used', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    const gfetch = google([503])
+    const result = await settle(
+      searchAnalyticsRows(gfetch, 'sc-domain:example.com', body, options),
+    )
+    assert.equal(gfetch.calls, 2)
+    assert.equal(result.rows.length, 1)
+  } finally {
+    mock.timers.reset()
+  }
+})
+
+test('a second 5xx fails as a Google error that reports its HTTP status and no site', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    const gfetch = google([500, 503])
+    const thrown = await settle(
+      searchAnalyticsRows(gfetch, 'sc-domain:example.com', body, options),
+    ).catch((error: unknown) => commandErrorFrom(error))
+    assert.equal(gfetch.calls, 2)
+    assert.ok(thrown instanceof CommandError)
+    assert.equal(thrown.code, 'GOOGLE_ERROR')
+    assert.equal(thrown.reason, 'HTTP 503')
+  } finally {
+    mock.timers.reset()
+  }
+})
+
+test('access, quota and input errors are not retried', async () => {
+  for (const status of [400, 401, 403, 404, 429]) {
+    const gfetch = google([status])
+    await assert.rejects(
+      searchAnalyticsRows(gfetch, 'sc-domain:example.com', body, options),
+    )
+    assert.equal(gfetch.calls, 1, `HTTP ${status}`)
+  }
+})

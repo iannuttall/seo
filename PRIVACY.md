@@ -310,11 +310,12 @@ send it on purpose.
 When a tool on the hosted server fails because of a bug on our side or a
 problem at Google or another provider, the server sends a short report to
 the maintainer itself, the same way, so your agent does not need to. It
-holds the tool, the error code, the version, the MCP client name, and your
-account id and Google email address. It does not hold the error message,
-what you asked for or any site. Only the first such failure each day for
-each tool and error code is sent; the tool runs above show which other
-accounts it hit.
+holds the tool, the error code, a short fixed reason such as the HTTP status
+Google answered with or a timeout, the version, the MCP client name, and
+your account id and Google email address. It does not hold the error
+message, what you asked for or any site. Only the first such failure each
+day for each tool and error code is sent; the tool runs above show which
+other accounts it hit.
 
 ## Delete your data
 

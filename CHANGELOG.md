@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.36.0
+
+### Added
+
+- `seo account` and the local MCP server's `seo_account` do what the
+  seoskill.dev account page does, once the machine is linked with
+  `seo login`: list connections, audited sites, alerts and plan usage, and
+  return a link where the person signs in or types a key, so no key goes
+  through the chat. They also add or remove audited sites and their
+  competitors, change alerts and the plan, and link to billing or to
+  deleting the account; anything that charges or removes asks first.
+- `seo research ai_answers` keeps the searches ChatGPT ran before each
+  answer (fan-out), and the notes rank the ones that recur across
+  questions and checks. `seo next` turns recurring ones into sections and
+  pages.
+
+### Changed
+
+- Internal link suggestions keep their link text inside one clause, take a
+  single word only when it is a name, and hold back a link with no phrase
+  to sit on (`no-anchor`).
+- `seo research competitors --keywords` names the keywords that returned
+  no sites.
+- The business context step asks for the pricing page URL instead of
+  prices.
+
+### Fixed
+
+- `seo next` no longer brings back a search on a page that was dismissed
+  or superseded under a different search check.
+- The issues list calls a fixed search issue "found again" only once the
+  check's Search Console days all come after the fix.
+- An empty `ranked_keywords` read with `--ai-overview`, `featured_snippet`
+  or `local_pack` says what it looked for instead of suggesting the other
+  provider.
+- `backlinks --anchors` marks niche edit sellers' anchors as likely spam,
+  and suggested competitors leave out Google, Medium and GitHub.
+- The reverse engineer brief for a domain without a Search Console
+  property no longer lists the person's own properties.
+- `ai_answers` says every answer searched the web when none answered from
+  memory.
+
 ## 0.35.5
 
 ### Fixed

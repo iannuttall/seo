@@ -119,6 +119,8 @@ export function researchCeilingUsd(input: CeilingInput): number {
     case 'pages_by_backlinks':
       // anchors: one task of up to 100 rows (research-anchors.ts).
       if (input.anchors) return P.backlinksTask + P.backlinksRow * 100
+      // history: one task plus a row per month (research-link-history.ts).
+      if (input.history) return P.backlinksTask + P.backlinksRow * 36
       return P.backlinksTask + P.backlinksRow * (input.pages ? 1000 : limit)
     case 'link_gap':
       if (input.pages) return P.backlinksTask + P.backlinksRow * 1000

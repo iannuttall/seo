@@ -612,7 +612,7 @@ export const researchCommand = defineCommand({
       type: 'boolean',
       default: false,
       description:
-        "ranked_keywords only, DataForSEO: the target's estimated traffic and ranking searches for each of the last 24 months. About $0.14.",
+        "DataForSEO, each of the last 24 months. ranked_keywords: the target's estimated traffic and ranking searches, about $0.14. backlinks: referring domains and backlinks, gained and lost, about $0.025.",
     },
     'ai-overview': {
       type: 'boolean',

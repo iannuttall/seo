@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'New',
+    title: 'See when any site started earning links',
+    text: 'Ask your agent how many sites linked to a domain each month, and it shows two years of referring domains with those gained and lost, so you can spot the month a launch or free tool started bringing links.',
+    link: {
+      href: '/docs/research#see-when-a-site-started-earning-links',
+      label: 'See link history',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'New',
     title: 'Find the other words buyers use for what you sell',
     text: 'Ask your agent for searches related to a keyword, and it finds the ones Google links to it that never contain it, such as other names for the same need and the rival products buyers look up.',
     link: {

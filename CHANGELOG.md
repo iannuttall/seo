@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.35.5
+
+### Fixed
+
+- Anonymous usage counts now include every audit: `seo next`, `seo lint`,
+  every `seo report` section and every `seo research` action, from the CLI
+  and the local MCP server. Before, only runs with an older report name
+  were counted. Listing sites, raw data rows, URL submissions and feedback
+  are still not counted. No new fields are sent.
+
 ## 0.35.4
 
 ### Added

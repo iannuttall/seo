@@ -232,8 +232,8 @@ const SKIP = new Set([
 ])
 const CHROME = new Set(['nav', 'header', 'footer', 'aside'])
 // Blocks that are never body copy wherever they sit: a page or article
-// header, a caption, someone else's quoted words.
-const NOT_BODY = new Set(['header', 'figcaption', 'blockquote'])
+// header, a caption, someone else's quoted words, a code block or prompt.
+const NOT_BODY = new Set(['header', 'figcaption', 'blockquote', 'pre'])
 // Hero, banner and call-to-action blocks, by their class or id. A heuristic.
 const HERO =
   /\b(?:class|id)\s*=\s*["'][^"']*\b(?:hero|banner|jumbotron|masthead|cta|call-to-action)\b/i
@@ -274,6 +274,8 @@ const ENTITIES: Record<string, string> = {
 const TAG_ATTRS = String.raw`(?:[^>"'=]|=\s*"[^"]*"|=\s*'[^']*'|=(?!\s*["'])|["'])*`
 // Marks anchor text inside a block, so a sentence knows it already links.
 const A_OPEN = '\u0001'
+// Marks inline code, so a sentence holding a command or prompt is left out.
+const CODE_OPEN = '\u0002'
 const UNSPACED =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
 
@@ -292,7 +294,13 @@ function decode(text: string): string {
 }
 
 const clean = (value: string) =>
-  value.split(A_OPEN).join('').replace(/\s+/g, ' ').trim()
+  value
+    .split(A_OPEN)
+    .join('')
+    .split(CODE_OPEN)
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 function splitSentences(block: string): string[] {
   return block
@@ -305,8 +313,9 @@ function splitSentences(block: string): string[] {
 // The main-content sentences of an HTML page, with the heading each sits
 // under and whether it already carries a link. Headings, navigation, page
 // and article headers, hero and banner blocks, captions, quotes, buttons,
-// and footers and asides outside the main content are left out, so a link
-// only ever goes in body copy. At most
+// code blocks and sentences with inline code, and footers and asides
+// outside the main content are left out, so a link only ever goes in body
+// copy. At most
 // MAX_PAGE_SENTENCES are kept.
 export function pageSentences(html: string): LinkSentence[] {
   const sentences: LinkSentence[] = []
@@ -331,6 +340,7 @@ export function pageSentences(html: string): LinkSentence[] {
       return
     }
     for (const part of tag === 'li' ? [raw] : splitSentences(raw)) {
+      if (part.includes(CODE_OPEN)) continue
       const sentence = clean(part)
       if (
         (sentence.length >= 25 && sentence.split(' ').length >= 4) ||
@@ -388,6 +398,7 @@ export function pageSentences(html: string): LinkSentence[] {
       continue
     }
     if (tag === 'br') buffer += ' '
+    if (tag === 'code' && main > 0 && chrome === 0) buffer += CODE_OPEN
     if (tag === 'a' && !inAnchor && /\bhref\s*=/i.test(rawAttrs)) {
       inAnchor = true
       if (main > 0 && chrome === 0) buffer += A_OPEN

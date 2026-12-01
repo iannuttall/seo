@@ -47,6 +47,13 @@ write any site copy, metadata included.
   then `seo start` for people who run it themselves. Keep hosted facts in
   step with `apps/mcp/README.md`. Credit Domain Rating as
   Domain Rating by Ahrefs with a link.
+- A tool page's prompt to run the tool from an agent, such as the full
+  check or the card under a free tool's result, is always the full setup
+  box: `SetupPrompts` with `task`, so the prompt sets up SEO Skill first
+  and then runs the task. Never a bare one-line `CodeBlock`. When the page
+  has a URL or domain box, pass `site` and `siteFrom` so the prompt names
+  what the person typed; otherwise the task says "my site", never
+  example.com.
 - Copy says what the product gives today. No "coming next", no earlier
   versions of the product, and no sections built on what other tools get
   wrong.

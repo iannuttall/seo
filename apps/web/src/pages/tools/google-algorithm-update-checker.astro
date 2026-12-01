@@ -116,7 +116,7 @@ const faq = [
                 next update that touches your site.
               </p>
             </div>
-            <CodeBlock label="Ask your agent" prompt value="Did a Google update hit example.com? Show me the pages and queries that moved." wrap />
+            <SetupPrompts id="update-checker-full" task="Check whether a Google update hit my site with SEO Skill. Call seo_report with section google-updates for the site I pick, line each update up with my Search Console clicks, and show me the pages and queries that moved." />
           </div>
         </Card>
       </div>

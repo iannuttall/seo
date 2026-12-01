@@ -36,8 +36,8 @@ const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Reverse-engineer SEO and AI answer playbooks' },
 ]
 
-// The task each setup tab's prompt starts with. The domain box swaps SITE
-// for what the person types.
+// The task each setup tab's prompt starts with. The setup box swaps SITE
+// for what the person types in the domain box.
 const SITE = 'competitor.com'
 const task = `Reverse-engineer ${SITE} with SEO Skill. Find when its Google traffic grew, which kinds of pages bring it, where its links come from, what Google's AI Overviews and AI answers quote from it, and the plays I could copy. Call seo_report with section teardown for ${SITE} and follow its brief, and tell me what the research will cost before you spend. Save a folder named after the site with the full report as report.md, with every question you asked and every call with its cost, and the raw data as CSV files. Then make the 4 share slides and the post the brief describes.`
 
@@ -244,7 +244,7 @@ const faq = [
         <div class="mx-auto max-w-3xl" data-reverse-engineer>
           <label for="re-site" class="text-sm font-medium text-foreground">Website to reverse-engineer</label>
           <FormInput id="re-site" class="mt-2 mb-4" placeholder={SITE} autocomplete="off" spellcheck="false" data-re-site />
-          <SetupPrompts id="reverse-engineer-prompt" task={task} />
+          <SetupPrompts id="reverse-engineer-prompt" task={task} site={SITE} siteFrom="[data-re-site]" />
         </div>
       </div>
     </section>
@@ -569,24 +569,3 @@ const faq = [
   }
 </script>
 
-<script define:vars={{ SITE }}>
-  // Swaps the placeholder domain in every tab's prompt for the one typed.
-  const box = document.querySelector('[data-reverse-engineer]')
-  const input = box?.querySelector('[data-re-site]')
-  if (box && input instanceof HTMLInputElement) {
-    const parts = [
-      ...[...box.querySelectorAll('[data-copy-value]')].map((el) => [el, el.dataset.copyValue ?? '', 'copy']),
-      ...[...box.querySelectorAll('[data-setup-first], [data-setup-full]')].map((el) => [el, el.textContent ?? '', 'text']),
-    ]
-    const clean = (value) =>
-      value.trim().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase()
-    input.addEventListener('input', () => {
-      const site = clean(input.value) || SITE
-      for (const [el, template, kind] of parts) {
-        const text = template.split(SITE).join(site)
-        if (kind === 'copy') el.dataset.copyValue = text
-        else el.textContent = text
-      }
-    })
-  }
-</script>

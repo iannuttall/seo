@@ -156,9 +156,9 @@ export function contextFirst(
   }
 }
 
-// The keywords asked for that no row ranks for, so the note can say which
-// came back empty: DataForSEO has no results page for them.
-export function keywordsWithoutRows(
+// A note naming the keywords asked for that no row ranks for: DataForSEO
+// has no results page for them, so they add nothing to the rows.
+export function emptyKeywordsNote(
   rows: { positions?: unknown }[],
   keywords: string[],
 ): string[] {
@@ -168,7 +168,12 @@ export function keywordsWithoutRows(
       seen.add(part.replace(/ \d+$/, ''))
     }
   }
-  return keywords
+  const empty = keywords
     .slice(0, COMPETITOR_KEYWORDS)
     .filter((keyword) => !seen.has(keyword))
+  return empty.length
+    ? [
+        `No sites for ${empty.length} of the keywords: ${empty.map((keyword) => `"${keyword}"`).join(', ')}. DataForSEO has no results page for them, so they add nothing here; check them with serp.`,
+      ]
+    : []
 }

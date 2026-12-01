@@ -43,7 +43,7 @@ import { runBusinessProfile } from './research-business-profile.js'
 import {
   COMPETITOR_KEYWORDS,
   contextFirst,
-  keywordsWithoutRows,
+  emptyKeywordsNote,
   realCompetitors,
 } from './research-competitors.js'
 import { runLinkHistory } from './research-link-history.js'
@@ -74,6 +74,7 @@ import {
 import {
   brandNote,
   checkAiOverview,
+  emptyNote,
   positionNote,
   RANKED_INPUTS,
   type RankedResult,
@@ -684,9 +685,6 @@ export async function runResearch(
           ]),
         )
       : null
-  const emptyKeywords = byKeywords
-    ? keywordsWithoutRows(rated.rows, request.keywords)
-    : []
   const table = rowsText({
     title: `${provider} ${input.action}${device && provider === 'dataforseo' ? ` (${device})` : ''}${target ? ` for ${target}` : ''}${byKeywords ? ` by ${Math.min(request.keywords.length, COMPETITOR_KEYWORDS)} keywords` : ''}${scope ? ` (${SCOPE_TEXT[scope]})` : ''}${LINK_ACTIONS.includes(input.action) ? ', all countries' : `, ${location ? locationText(location) : country}${language ? `, language ${language}` : ''}`}${location && input.action === 'keyword_metrics' ? ', Google Ads search volume (no keyword difficulty)' : ''}.`,
     rows: rated.rows,
@@ -698,11 +696,7 @@ export async function runResearch(
       ...(byKeywords
         ? [
             `Sites in Google's organic results for ${Math.min(request.keywords.length, COMPETITOR_KEYWORDS)} keywords${request.keywords.length > COMPETITOR_KEYWORDS ? ` (the first ${COMPETITOR_KEYWORDS} of ${request.keywords.length})` : ''}, most visible first: keywords_ranked is how many of them each site ranks for, positions its best position for each, and etv DataForSEO's estimate of its monthly visits from these keywords only, not its whole traffic.`,
-            ...(emptyKeywords.length
-              ? [
-                  `No sites for ${emptyKeywords.length} of the keywords: ${emptyKeywords.map((keyword) => `"${keyword}"`).join(', ')}. DataForSEO has no results page for them, so they add nothing here; check them with serp.`,
-                ]
-              : []),
+            ...emptyKeywordsNote(rated.rows, request.keywords),
           ]
         : []),
       ...(input.related && input.action === 'keyword_ideas'
@@ -903,31 +897,6 @@ const SCOPE_TEXT: Record<ResearchScope, string> = {
   domain: 'the whole site with its subdomains',
   prefix: 'every URL under this path',
   exact: 'this page only',
-}
-
-// An empty list for a site, subfolder or page: the provider has no rows for
-// it, which is not the same as no traffic or no links.
-// A ranked_keywords result type reads one kind of result only, which the
-// other provider does not have.
-const RESULT_ROWS: Record<string, string> = {
-  ai_overview: 'searches whose AI Overview cites',
-  featured_snippet: 'featured snippets held by',
-  local_pack: 'local pack places for',
-}
-function emptyNote(
-  provider: string,
-  action: ResearchAction,
-  result?: string,
-): string {
-  const rows = result && RESULT_ROWS[result]
-  if (rows) {
-    return `No rows: ${provider} has no ${rows} this target in its database. That does not show there are none; it records only some results pages, so check the target and scope.`
-  }
-  const what =
-    action === 'backlinks' || action === 'pages_by_backlinks'
-      ? 'links'
-      : 'rankings'
-  return `No rows: ${provider} has no ${what} for this target in its database. That does not show the target has none; check the target and scope, or ask the other provider.`
 }
 
 // Why some keywords have no rows: the provider has no data for them, or

@@ -11,6 +11,7 @@ import {
   SeoError,
 } from '@seo/core'
 import {
+  asksLive,
   type Caller,
   type CommandResult,
   INSPECT_LIMIT,
@@ -99,6 +100,7 @@ const FLAGS: Record<string, string> = {
   history: '--history',
   anchors: '--anchors',
   related: '--related',
+  counts: '--counts',
   result: '--result',
   max_position: '--max-position',
   min_volume: '--min-volume',
@@ -602,6 +604,12 @@ export const researchCommand = defineCommand({
       description:
         'backlinks only, DataForSEO: the link text other sites use for the target, with referring domains. About $0.03.',
     },
+    counts: {
+      type: 'boolean',
+      default: false,
+      description:
+        "ai_answers only, DataForSEO: how many answers in DataForSEO's LLM mentions database cite the target and up to 4 competitors (default: the business context's), on ChatGPT and AI Overviews. About $0.20.",
+    },
     related: {
       type: 'boolean',
       default: false,
@@ -710,7 +718,12 @@ export const researchCommand = defineCommand({
     const competitors = csvArg(args.competitors) ?? []
     const country = stringArg(args.country)
     // A site's own tracked searches or AI questions, kept as progress.
-    const own = !keywords.length && !args.tasks && !competitors.length && target
+    const own =
+      !keywords.length &&
+      !args.tasks &&
+      !competitors.length &&
+      !args.counts &&
+      target
     const tracked = own && (await property(args, target).catch(() => null))
     const plain = nodeCommandDeps({ call: cliCall })
     if (tracked && (await tracksProgress(action, tracked, plain))) {
@@ -733,7 +746,8 @@ export const researchCommand = defineCommand({
           })) as CommandResult,
       )
     }
-    if (action === 'ai_answers' && !competitors.length) {
+    const counts = booleanArg(args.counts)
+    if (asksLive({ action, competitors, counts })) {
       if (provider && provider !== 'dataforseo')
         throw new SeoError('INVALID_INPUT', 'ai_answers uses dataforseo.')
       const tasks = csvArg(args.tasks) ?? []
@@ -796,6 +810,7 @@ export const researchCommand = defineCommand({
           history: booleanArg(args.history),
           anchors: booleanArg(args.anchors),
           related: booleanArg(args.related),
+          counts: booleanArg(args.counts),
           ...rankedArgs(args),
           country,
           location: stringArg(args.location),
@@ -836,6 +851,7 @@ export const researchCommand = defineCommand({
               history: booleanArg(args.history),
               anchors: booleanArg(args.anchors),
               related: booleanArg(args.related),
+              counts: booleanArg(args.counts),
               brand: csvArg(args.brand)?.join(','),
               ...rankedArgs(args),
               country,

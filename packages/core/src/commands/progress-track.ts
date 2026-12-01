@@ -691,6 +691,8 @@ export async function researchProgress(
     tasks?: string[]
     // ai_answers with competitors reads cited pages instead.
     competitors?: string[]
+    // ai_answers with counts reads the mentions database instead.
+    counts?: boolean
     country: string
     device?: ResearchDevice
   },
@@ -700,7 +702,7 @@ export async function researchProgress(
   >,
 ): Promise<CommandResult | null> {
   const asked = [input.keywords, input.tasks, input.competitors]
-  if (!input.target || asked.some((list) => list?.length)) {
+  if (!input.target || input.counts || asked.some((list) => list?.length)) {
     return null
   }
   const site = await surface.resolveSite(input.target).catch(() => null)

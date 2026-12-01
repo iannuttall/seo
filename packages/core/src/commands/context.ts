@@ -118,7 +118,8 @@ export function contextCompetitors(text: string): string[] {
 }
 
 // The competitors saved in the business context of a research target, for
-// competitors and link_gap, when the target is one of the person's sites.
+// competitors, link_gap and ai_answers counts, when the target is one of the
+// person's sites.
 export async function savedCompetitors(
   input: { action: string; target?: string },
   from: {
@@ -128,7 +129,8 @@ export async function savedCompetitors(
 ): Promise<string[]> {
   const { action, target } = input
   const store = from.deps.context
-  if (!store || !target || !['competitors', 'link_gap'].includes(action)) {
+  const actions = ['competitors', 'link_gap', 'ai_answers']
+  if (!store || !target || !actions.includes(action)) {
     return []
   }
   const site = await from.resolveSite(target).catch(() => null)

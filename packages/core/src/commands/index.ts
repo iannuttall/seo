@@ -43,6 +43,7 @@ export * from './progress-track.js'
 export * from './redirect-chain.js'
 export * from './report.js'
 export * from './research.js'
+export { asksLive } from './research-ai-mentions.js'
 export {
   type ResearchStore,
   workersResearchStore,

@@ -28,7 +28,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
 | `link_gap` | Your domain and 2 to 5 competitors | Sites that link to two or more competitors and not to you |
 | `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that name you, and whether each site already links to you |
-| `ai_answers` | Any site (DataForSEO only) | Whether AI answers cite or mention the site, for its own AI-style questions or up to 30 of yours, and the searches ChatGPT ran |
+| `ai_answers` | Any site (DataForSEO only) | Whether AI answers cite or mention the site, for its own AI-style questions or up to 30 of yours, and the searches ChatGPT ran. It can also count how many answers cite you and your competitors |
 
 Each request is for one country, given as a two-letter country code. The default is `us`. Search results and keyword metrics can also search from one city, as [Search from a city](#search-from-a-city) shows. Link data covers every country. Every DataForSEO result says what the request cost, from DataForSEO's own numbers.
 
@@ -309,6 +309,16 @@ Check whether AI answers cite Example App for "what is example app". Its sites a
 A citation to any of the domains counts as cited, and the result names the domains and the brand names it matched. Placeholder sites in an answer, such as yourdomain.com, and images in ChatGPT's answers are never counted as citations.
 
 Treat each row as one sample. Ask the same question tomorrow and the answer can change, so a "neither" today is not proof you will never be cited.
+
+### Count how often AI answers cite you and your competitors
+
+DataForSEO keeps a database of AI answers to a large sample of questions. Your agent can count how many of those answers on ChatGPT and Google AI Overviews cite your site and up to 4 competitors, each one's share, and the sites the same answers cite beside each of you.
+
+```prompt
+How often do ChatGPT and AI Overviews cite example.com compared with my competitors?
+```
+
+Without named competitors, it uses the ones in your business context. It costs about $0.20 on DataForSEO, one request per engine. These counts come from DataForSEO's sample, so they are a separate measure from the questions your agent asks live: your agent reports them apart and never adds the two together, or the two engines. A site cited beside a competitor and not beside you is a page or site to get onto.
 
 ## Authority columns
 

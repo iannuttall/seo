@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.35.4
+
+### Added
+
+- `seo research ai_answers --counts` on one of your sites, whose business
+  context lists competitors, keeps the counts beside the site's progress,
+  one check a day, and shows the change since the first check by engine.
+  `seo next`'s monthly AI check runs it.
+
+### Changed
+
+- The reverse engineer brief reads `backlinks --history` for how many
+  sites linked to the target each month; the report's one count of
+  linking sites is the latest month. The run costs at most about $0.69 on
+  DataForSEO.
+
 ## 0.35.3
 
 ### Added

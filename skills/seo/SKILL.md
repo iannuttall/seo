@@ -57,6 +57,12 @@ Record a change made outside the loop with
 schedule, use the run prompt from `seo next --autopilot` (`autopilot`) as
 written.
 
+AI answers to the site's questions also show the searches ChatGPT ran
+before answering (fan-out); the other engines do not report theirs. Judge
+a search by how often it comes back across checks and questions, never
+by one answer, and cover it with a section or a page for a group of
+them, never one page per search.
+
 ## Issues kept between sessions
 
 `seo report --site <site> --section issues` (`section "issues"`) checks the

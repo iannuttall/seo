@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'New',
+    title: 'See what ChatGPT searches before it answers your buyers',
+    text: 'The searches ChatGPT runs before answering your AI questions are now kept with every check, so your agent shows which ones keep coming back and turns them into sections and pages to build.',
+    points: [
+      'Your weekly email lists the searches ChatGPT repeats most across your checks.',
+    ],
+    link: { href: '/docs/research', label: 'Read the research docs' },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'New',
     title: 'Ask your agent to connect your keys and accounts',
     text: 'Ask your agent to add an Ahrefs key, a DataForSEO login, Bing, Index My Site or another Google account. It gives you a link to seoskill.dev where you sign in or type the key, so nothing secret goes into the chat.',
     points: [

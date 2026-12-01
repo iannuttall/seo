@@ -22,7 +22,12 @@ import {
   takeSnapshot,
   type WeekRow,
 } from './progress-data.js'
-import { competitorGaps, type ProgressRun, runsText } from './progress-track.js'
+import {
+  competitorGaps,
+  fanOuts,
+  type ProgressRun,
+  runsText,
+} from './progress-track.js'
 import { BRAND_DATA_FROM, rowTextFilters } from './rows.js'
 import { realIsoDate } from './shared.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
@@ -404,6 +409,8 @@ export async function runProgress(
       competitor_gaps: definition.competitors?.length
         ? competitorGaps(runs)
         : null,
+      // The searches ChatGPT ran for the AI questions, across the checks.
+      fan_outs: fanOuts(runs),
     },
   }
 }

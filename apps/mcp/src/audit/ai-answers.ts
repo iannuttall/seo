@@ -4,6 +4,7 @@ import {
   answerRun,
   bareDomain,
   contextDefinition,
+  fanOuts,
   type ProgressRun,
   runAiAnswers,
   type WeekAiAnswers,
@@ -49,6 +50,8 @@ const RUN_ESTIMATE_USD = 0.2
 const WAIT_SECONDS = 120
 const READ_BACK_SECONDS = 30
 const MAX_CITED_SITES = 10
+// ChatGPT searches kept for the weekly summary.
+const MAX_FAN_OUTS = 20
 // Pages kept for each cited site in the weekly summary.
 const MAX_CITED_PAGES = 3
 // Results that say what the answer showed, so a change between two of
@@ -621,14 +624,30 @@ export async function aiWake(
   await flushUnmetered(env, meter, site.user_id)
   const state = aiState(meter)
   if (state?.checked_at || state?.blocked) {
+    const found = fanOuts(
+      await siteProgress(env, site.user_id)
+        .runs(site.property)
+        .catch(() => [] as ProgressRun[]),
+    )
+    const result: WeekAiAnswers = {
+      ...aiResult(meter, site.property),
+      fan_outs: found && {
+        checks: found.checks,
+        read: found.read,
+        searched: found.searched,
+        searches: found.searches
+          .slice(0, MAX_FAN_OUTS)
+          .map(({ query, answers, checks }) => ({
+            query,
+            answers,
+            checks,
+          })),
+      },
+    }
     await env.DB.prepare(
       'UPDATE audit_sites SET ai_answers = ? WHERE user_id = ? AND property = ?',
     )
-      .bind(
-        JSON.stringify(aiResult(meter, site.property)),
-        site.user_id,
-        site.property,
-      )
+      .bind(JSON.stringify(result), site.user_id, site.property)
       .run()
       .catch(() => null)
   }

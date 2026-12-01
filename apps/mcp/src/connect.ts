@@ -1,19 +1,41 @@
 import {
   type AccountAccess,
   type AccountSummary,
+  type AlertChange,
   CLICKY_KEY_PREFIX,
   CommandError,
-  type ConnectKind,
   clickyLogin,
   clickySites,
   isSimpleAnalyticsKey,
+  type LinkKind,
   type RemoveKind,
   SIMPLE_ANALYTICS_KEY,
   SIMPLE_ANALYTICS_SITE_PREFIX,
   simpleAnalyticsHost,
   simpleAnalyticsSites,
 } from '@seo/core/commands'
-import { KEY_FIELDS, removeLinked, SITE_HOST, sessionUser } from './account.ts'
+import {
+  deleteAccount,
+  deletedPage,
+  KEY_FIELDS,
+  removeLinked,
+  SITE_HOST,
+  sessionUser,
+} from './account.ts'
+import { ALERTS, isAlertType } from './alerts/registry.ts'
+import {
+  alertSettings,
+  saveAlertSettings,
+  webhookUrlProblem,
+} from './alerts/settings.ts'
+import { foldersSignInUrl } from './audit/properties.ts'
+import {
+  auditSites,
+  competitorList,
+  removeSite,
+  setCompetitors,
+} from './audit/schedule.ts'
+import { billingOf, billingOn, plansOn, portalUrl } from './billing.ts'
 import {
   removeClickyAccount,
   saveClickyAccount,
@@ -54,7 +76,7 @@ const STATE_TTL = 10 * 60_000
 type Row = {
   id: string
   user_id: string
-  kind: ConnectKind
+  kind: LinkKind
   site: string | null
   created_at: number
   used_at: number | null
@@ -66,10 +88,28 @@ const linkPath = (env: Env, id: string) => `${base(env)}/account/connect/${id}`
 async function createLink(
   env: Env,
   userId: string,
-  kind: ConnectKind,
+  kind: LinkKind,
   site?: string,
 ): Promise<{ url: string; minutes: number }> {
-  const host = site ? simpleAnalyticsHost(site) : null
+  if (kind === 'search_console_folders') {
+    const audited = (await auditSites(env, userId)).find(
+      (item) => item.property === site,
+    )
+    if (!audited) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `${site} is not in the weekly site audit. Call seo_account to list its sites.`,
+      )
+    }
+    if (!audited.coverage?.suggestions.some((item) => !item.added)) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `${site} has no suggested Search Console folders left to add.`,
+      )
+    }
+  }
+  const host =
+    site && kind === 'simple_analytics' ? simpleAnalyticsHost(site) : null
   if (host !== null && !SITE_HOST.test(host)) {
     throw new CommandError(
       'INVALID_INPUT',
@@ -109,7 +149,7 @@ async function createLink(
   await env.DB.prepare(
     'INSERT INTO connect_links (id, user_id, kind, site, created_at) VALUES (?, ?, ?, ?, ?)',
   )
-    .bind(id, userId, kind, host, now)
+    .bind(id, userId, kind, host ?? site ?? null, now)
     .run()
   return {
     url: `${env.PUBLIC_URL}/account/connect/${id}`,
@@ -118,12 +158,15 @@ async function createLink(
 }
 
 async function summary(env: Env, userId: string): Promise<AccountSummary> {
-  const [accounts, saved, machines, indexMySite] = await Promise.all([
-    accountsOf(env, userId),
-    keysOf(env, userId),
-    cliLinksOf(env, userId),
-    indexMySiteConnectedAt(env, userId),
-  ])
+  const [accounts, saved, machines, indexMySite, sites, alerts] =
+    await Promise.all([
+      accountsOf(env, userId),
+      keysOf(env, userId),
+      cliLinksOf(env, userId),
+      indexMySiteConnectedAt(env, userId),
+      auditSites(env, userId),
+      alertSettings(env, userId),
+    ])
   const keys = new Headers(saved)
   return {
     google: accounts
@@ -154,7 +197,131 @@ async function summary(env: Env, userId: string): Promise<AccountSummary> {
       label: machine.label,
       usedAt: machine.usedAt ? new Date(machine.usedAt).toISOString() : null,
     })),
+    sites: sites.map((site) => ({
+      property: site.property,
+      competitors: site.competitors,
+      folders:
+        site.coverage?.suggestions.filter((item) => !item.added).length ?? 0,
+    })),
+    alerts: alerts.types.length
+      ? {
+          types: alerts.types.map((type) => ({
+            id: type.id,
+            title: ALERTS[type.id].title,
+            email: type.email,
+            webhook: type.webhook,
+            sitesOff: ALERTS[type.id].perSite ? type.sitesOff : null,
+          })),
+          webhookUrl: alerts.webhookUrl,
+        }
+      : null,
   }
+}
+
+// Throws unless the property is in the account's weekly site audit.
+async function audited(env: Env, userId: string, property: string) {
+  if (!(await auditSites(env, userId)).some((s) => s.property === property)) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `${property} is not in the weekly site audit. Call seo_account to list its sites.`,
+    )
+  }
+}
+
+// One change to the alert settings: a type's email or webhook (every type
+// without one), one audited site's email of a per-site type, or the
+// webhook URL.
+async function setAlerts(
+  env: Env,
+  userId: string,
+  change: AlertChange,
+): Promise<string> {
+  const settings = await alertSettings(env, userId)
+  if (!settings.types.length) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'This account gets no alerts yet. They come with the weekly site audit, which needs a plan.',
+    )
+  }
+  const type = change.type
+  if (type !== undefined && !settings.types.some((item) => item.id === type)) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `The alert types here are ${settings.types.map((item) => item.id).join(', ')}.`,
+    )
+  }
+  const site = change.site
+  if (site) {
+    if (
+      !type ||
+      !isAlertType(type) ||
+      !ALERTS[type].perSite ||
+      change.email === undefined
+    ) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `site goes with email and one of these types: ${settings.types
+          .filter((item) => ALERTS[item.id].perSite)
+          .map((item) => item.id)
+          .join(', ')}.`,
+      )
+    }
+    await audited(env, userId, site)
+  }
+  const problem = change.webhookUrl
+    ? webhookUrlProblem(change.webhookUrl)
+    : null
+  if (problem) throw new CommandError('INVALID_INPUT', problem)
+  await saveAlertSettings(env, userId, {
+    types: settings.types.map((item) => {
+      if (type && item.id !== type) return item
+      if (site) {
+        const off = item.sitesOff.filter((p) => p !== site)
+        return {
+          ...item,
+          sitesOff: change.email ? off : [...off, site].sort(),
+        }
+      }
+      return {
+        ...item,
+        email: change.email ?? item.email,
+        webhook: change.webhook ?? item.webhook,
+      }
+    }),
+    webhookUrl:
+      change.webhookUrl === undefined ? settings.webhookUrl : change.webhookUrl,
+  })
+  const which =
+    type && isAlertType(type) ? ALERTS[type].title : 'every alert type'
+  const done = [
+    change.email === undefined
+      ? null
+      : `Alert email ${change.email ? 'on' : 'off'} for ${which}${site ? ` on ${site}` : ''}.`,
+    change.webhook === undefined || site
+      ? null
+      : `Webhook ${change.webhook ? 'on' : 'off'} for ${which}.`,
+    change.webhookUrl === undefined
+      ? null
+      : change.webhookUrl
+        ? `Webhook URL set to ${change.webhookUrl}. Its signing secret is on the account page.`
+        : 'Webhook URL removed.',
+  ].filter(Boolean)
+  return done.length
+    ? done.join(' ')
+    : 'Nothing changed: give email, webhook or webhook_url.'
+}
+
+// Stripe's billing portal, once the person has paid for something.
+async function billing(env: Env, userId: string): Promise<string> {
+  const plans = plansOn(env)
+  const paid = billingOn(env) || plans ? await billingOf(env, userId) : null
+  if (!paid?.customer) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'This account has not paid for anything yet, so Stripe has no billing page for it. To start a plan, ask the person, then call seo_account with plan.',
+    )
+  }
+  return portalUrl(env, paid.customer, plans ? 'plan' : 'sites')
 }
 
 async function remove(
@@ -250,20 +417,38 @@ export function accountAccess(env: Env, userId: string): AccountAccess {
     summary: () => summary(env, userId),
     connect: (kind, site) => createLink(env, userId, kind, site),
     remove: (kind, id) => remove(env, userId, kind, id),
+    removeSite: async (property) => {
+      await audited(env, userId, property)
+      await removeSite(env, userId, property)
+      return `Removed ${property} from the weekly site audit, with its crawl data.`
+    },
+    setCompetitors: async (property, domains) => {
+      await audited(env, userId, property)
+      const list = competitorList(property, domains)
+      await setCompetitors(env, userId, property, list)
+      return list.length
+        ? `The weekly site audit checks these competitors for ${property}: ${list.join(', ')}.`
+        : `${property} is back on the suggested competitors.`
+    },
+    setAlerts: (change) => setAlerts(env, userId, change),
+    billing: () => billing(env, userId),
   }
 }
 
 // ---- The page a connect link opens ----
 
-const NAMES: Record<ConnectKind, string> = {
-  google: 'a Google account',
-  bing: 'Bing Webmaster Tools',
-  indexmysite: 'Index My Site',
-  dataforseo: 'DataForSEO',
-  ahrefs: 'Ahrefs',
-  typesafe: 'TypeSafe',
-  clicky: 'Clicky',
-  simple_analytics: 'Simple Analytics',
+// What the person can do on the page, after "then you can".
+const ACTIONS: Record<LinkKind, string> = {
+  google: 'add a Google account',
+  bing: 'connect Bing Webmaster Tools',
+  indexmysite: 'connect Index My Site',
+  dataforseo: 'add your DataForSEO login',
+  ahrefs: 'add your Ahrefs key',
+  typesafe: 'add your TypeSafe key',
+  clicky: 'add Clicky',
+  simple_analytics: 'add your Simple Analytics key',
+  search_console_folders: 'add the Search Console folders',
+  delete: 'delete your account',
 }
 
 const field = (
@@ -278,7 +463,7 @@ const labelOf = (name: string) =>
 // The form for a link: what it connects, why, and its fields or sign-in
 // button. mode "site" is Clicky's one-site form.
 function form(
-  kind: ConnectKind,
+  kind: LinkKind,
   site: string | null,
   mode: string | null,
 ): Omit<AddView, 'action' | 'form' | 'next'> {
@@ -372,6 +557,23 @@ function form(
         fields: [field('simple-analytics-key', 'Simple Analytics API key')],
         button: 'Save Simple Analytics key',
       }
+    case 'search_console_folders':
+      return {
+        title: 'Add Search Console folders',
+        text: `Your agent asked to create the suggested folders of ${site} as their own Search Console properties. Each one brings its own 2,000 Google index checks a day, so the weekly site audit covers more of the site.`,
+        note: 'Google asks the Google account that owns the site for permission to add properties. SEO Skill adds only the suggested folders, then shows what Google said about each on your account page.',
+        fields: [],
+        button: 'Continue with Google',
+      }
+    case 'delete':
+      return {
+        title: 'Delete your SEO Skill account',
+        text: 'Your agent asked to delete your SEO Skill account. It cancels any paid plan, and SEO Skill forgets your Google and Bing sign-ins, keys, Clicky sites, linked machines and audited sites straight away, and revokes the Google sign-ins.',
+        note: "This can't be undone. Your agents will ask you to sign in again if you use SEO Skill later.",
+        fields: [],
+        button: 'Delete everything',
+        danger: true,
+      }
   }
 }
 
@@ -419,6 +621,13 @@ async function done(
           : info.simpleAnalytics.account,
         'Simple Analytics',
       )
+    case 'search_console_folders':
+      return {
+        title: 'Search Console folders',
+        text: `Your account page shows what Google said about each folder. ${back}`,
+      }
+    case 'delete':
+      return { title: 'Deleted', text: 'This account was deleted.' }
   }
 }
 
@@ -495,7 +704,7 @@ export async function connectRoute(
         action: '/account/signin',
         next: self,
         button: 'Sign in with Google',
-        note: `Sign in to SEO Skill with your Google account first, then you can connect ${NAMES[row.kind]}.`,
+        note: `Sign in to SEO Skill with your Google account first, then you can ${ACTIONS[row.kind]}.`,
         other: undefined,
       },
     })
@@ -609,6 +818,23 @@ export async function connectRoute(
         key,
       )
       return saved()
+    }
+    case 'search_console_folders': {
+      const url = await foldersSignInUrl(env, userId, row.site ?? '')
+      if (!url) {
+        return notice(
+          env,
+          'Nothing to add',
+          'This site has no suggested Search Console folders left to add.',
+        )
+      }
+      if (!(await use())) return show('This link was already used.')
+      return redirect(url)
+    }
+    case 'delete': {
+      if (!(await use())) return show('This link was already used.')
+      await deleteAccount(env, userId)
+      return deletedPage(env)
     }
   }
 }

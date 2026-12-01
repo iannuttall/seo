@@ -1,10 +1,18 @@
-import type {
-  AuditAccess,
-  IssueStore,
-  StoredIssue,
-  WeekAiAnswers,
+import {
+  type AuditAccess,
+  bareDomain,
+  type IssueStore,
+  type StoredIssue,
+  type WeekAiAnswers,
 } from '@seo/core/commands'
-import { ACTIVE_SQL, MAX_PAID_SITES, MAX_PLAN_SITES } from '../billing.ts'
+import {
+  ACTIVE_SQL,
+  billingOf,
+  billingOn,
+  MAX_PAID_SITES,
+  MAX_PLAN_SITES,
+  setPaidSites,
+} from '../billing.ts'
 import { AUDIT_USAGE_USD, MARKUP, spendable } from '../meter.ts'
 import { sha256Base64Url } from '../seal.ts'
 import type { AuditMonitor } from './checks.ts'
@@ -411,5 +419,48 @@ export function siteIssues(env: Env, userId: string): IssueStore {
         .bind(userId, property, JSON.stringify(issues), Date.now())
         .run()
     },
+  }
+}
+
+// A bound on one list, not a plan limit: the data budget decides how many
+// competitors each weekly check covers.
+const MAX_COMPETITORS = 100
+
+// The weekly audit's competitors for a site, from what a person or agent
+// typed: bare domains, not the site itself, without repeats.
+export function competitorList(property: string, raw: string[]): string[] {
+  const own = bareDomain(property)
+  return [
+    ...new Set(
+      raw
+        .map(bareDomain)
+        .filter(
+          (name) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(name) && name !== own,
+        ),
+    ),
+  ].slice(0, MAX_COMPETITORS)
+}
+
+// Takes a site out of the weekly audit. The old per-site plan follows the
+// sites: one fewer from the next bill, never below one site (cancel is in
+// Manage billing).
+export async function removeSite(
+  env: Env,
+  userId: string,
+  property: string,
+): Promise<void> {
+  await removeAuditSite(env, userId, property)
+  const paid = billingOn(env) ? await billingOf(env, userId) : null
+  if (paid?.active && paid.plan === null) {
+    const [limit, left] = await Promise.all([
+      siteLimit(env, userId),
+      auditSites(env, userId),
+    ])
+    const needed = left.length - (limit - paid.sites)
+    if (needed < paid.sites) {
+      await setPaidSites(env, userId, needed).catch((error) =>
+        console.error('billing: lowering the plan failed', error),
+      )
+    }
   }
 }

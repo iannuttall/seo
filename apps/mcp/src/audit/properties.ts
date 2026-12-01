@@ -1,6 +1,12 @@
 import { exchangeGoogleCode, readJsonOrUndefined } from '@seo/core/hosted'
+import { betaFlags } from '../beta.ts'
+import { directory } from '../google.ts'
+import { seal } from '../seal.ts'
+import { accountsOf } from '../store.ts'
 import type { AuditCoverage } from './schedule.ts'
-import { siteObject } from './schedule.ts'
+import { auditSites, siteObject } from './schedule.ts'
+
+const STATE_TTL = 10 * 60_000
 
 // "Create these in Search Console" on the Sites tab (the weekly-audit beta).
 // Search Console's sites.add needs the read and write scope, which the
@@ -123,4 +129,34 @@ export async function recordAdded(
   if (added.some((item) => item.state === 'verified')) {
     await siteObject(env, userId, site).refreshProperties()
   }
+}
+
+// Google's sign-in that lets SEO Skill create an audited site's suggested
+// folders as Search Console properties, for the Google account that owns
+// the site. null when there is nothing to add or no owner.
+export async function foldersSignInUrl(
+  env: Env,
+  userId: string,
+  property: string,
+): Promise<string | null> {
+  if (!(await betaFlags(env, userId)).has('weekly-audit')) return null
+  const site = (await auditSites(env, userId)).find(
+    (item) => item.property === property,
+  )
+  const owner = site?.coverage?.suggestions.some((item) => !item.added)
+    ? await directory(env, await accountsOf(env, userId))
+        .owner(property)
+        .catch(() => null)
+    : null
+  if (!owner) return null
+  return writeSignInUrl(
+    env,
+    await seal(env.SEAL_KEY, {
+      k: 'gsc-write',
+      userId,
+      property,
+      exp: Date.now() + STATE_TTL,
+    }),
+    owner.email,
+  )
 }

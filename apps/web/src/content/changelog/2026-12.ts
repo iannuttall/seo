@@ -14,10 +14,10 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'New',
-    title: 'Ask your agent to connect your keys and accounts',
+    title: 'Your agent can do everything your account page does',
     text: 'Ask your agent to add an Ahrefs key, a DataForSEO login, Bing, Index My Site or another Google account. It gives you a link to seoskill.dev where you sign in or type the key, so nothing secret goes into the chat.',
     points: [
-      'Your agent can also list what your account has connected and remove a connection when you ask.',
+      'It can also remove a connection, add or remove audited sites and their competitors, change your alerts, and give you a link to billing or to delete your account.',
     ],
     link: {
       href: '/docs/keys#ask-your-agent-to-add-a-key',

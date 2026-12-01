@@ -1,16 +1,19 @@
-// What seo_sites does to the account's plan, so an agent can do everything
+// What seo_account does to the account's plan, so an agent can do everything
 // the account page's Plan tab does: pick or change a plan, buy a top-up,
 // set auto-reload and cancel. The hosted server supplies the functions in
 // CommandDeps; elsewhere these say to connect it.
 import { z } from 'zod'
-import type { SharedTool } from './tools.js'
+import { AUDIT_SECTION } from './audit.js'
+import type { SharedTool, ToolSurface } from './tools.js'
 import {
   type ChoosePlan,
   type CommandDeps,
   CommandError,
   type CommandResult,
+  type StartAudit,
   type TopUp,
 } from './types.js'
+import { usageLine } from './usage.js'
 
 export const ACCOUNT_INPUTS = {
   plan: z
@@ -72,7 +75,7 @@ export async function runAccount(
   const hostedOnly = () =>
     new CommandError(
       'INVALID_INPUT',
-      'Plans and usage change on the hosted server only. Connect https://seoskill.dev/mcp and call seo_sites there, or use https://seoskill.dev/account.',
+      'Plans and usage change on the hosted server only. Connect https://seoskill.dev/mcp and call seo_account there, or use https://seoskill.dev/account.',
     )
   if (input.top_up) {
     if (!topUp) throw hostedOnly()
@@ -86,7 +89,7 @@ export async function runAccount(
         result.status === 'checkout'
           ? `Stripe needs the person to pay for this one. Give them this link for the $${input.top_up} top-up: ${result.url}${
               result.agentPay
-                ? `\nOr, if you have a Stripe wallet such as Link's agent wallet, ask it for a shared payment token for ${result.agentPay.amount} cents in USD, granted to Stripe profile ${result.agentPay.profile}, then call seo_sites with top_up ${input.top_up} and payment_token. The person approves it in their wallet.`
+                ? `\nOr, if you have a Stripe wallet such as Link's agent wallet, ask it for a shared payment token for ${result.agentPay.amount} cents in USD, granted to Stripe profile ${result.agentPay.profile}, then call seo_account with top_up ${input.top_up} and payment_token. The person approves it in their wallet.`
                 : ''
             }`
           : '',
@@ -130,7 +133,7 @@ export async function runAccount(
     if (!choose) {
       throw new CommandError(
         'INVALID_INPUT',
-        'Plans change on the hosted server only. Connect https://seoskill.dev/mcp and call seo_sites with plan there, or pick a plan at https://seoskill.dev/account.',
+        'Plans change on the hosted server only. Connect https://seoskill.dev/mcp and call seo_account with plan there, or pick a plan at https://seoskill.dev/account.',
       )
     }
     const result = await choose(input.plan)
@@ -143,17 +146,17 @@ export async function runAccount(
           : '',
       checkout:
         result.status === 'checkout'
-          ? `The first plan needs a card. Give the person this Stripe Checkout link for the $${input.plan} plan: ${result.url}\nLater plan changes need no link: call seo_sites with plan again and the saved card is charged.`
+          ? `The first plan needs a card. Give the person this Stripe Checkout link for the $${input.plan} plan: ${result.url}\nLater plan changes need no link: call seo_account with plan again and the saved card is charged.`
           : '',
       pending:
-        'The payment went through and the plan is starting. Call seo_sites in a minute to see it.',
+        'The payment went through and the plan is starting. Call seo_account in a minute to see it.',
       payment_failed:
         "Stripe couldn't take the payment, so the plan didn't change. The person can check their card under Manage billing at https://seoskill.dev/account.",
     }
     const onPlan = ['changed', 'same', 'scheduled'].includes(result.status)
     if (!input.add || !onPlan) {
       const then = input.add
-        ? `\nOnce the plan is on, call seo_sites with add ${input.add} again.`
+        ? `\nOnce the plan is on, call seo_account with add ${input.add} again.`
         : ''
       return { text: `${texts[result.status]}${then}`, data: result }
     }
@@ -162,10 +165,13 @@ export async function runAccount(
   return ''
 }
 
-// seo_account: what the person's seoskill.dev account has connected, a
-// link for the person to connect more, and removing a connection. A key or
-// password never passes through the agent: the link opens a page on
-// seoskill.dev where the person signs in with Google or types it.
+// seo_account: everything the account page does, for an agent. It lists
+// what the account has connected, its audited sites and alert settings;
+// returns a link for the person to connect more (a key or password never
+// passes through the agent: the link opens a page on seoskill.dev where the
+// person signs in or types it); removes a connection; manages the weekly
+// site audit, alerts, the plan and billing; and links to deleting the
+// account.
 
 export const CONNECT_KINDS = [
   'google',
@@ -176,10 +182,23 @@ export const CONNECT_KINDS = [
   'typesafe',
   'clicky',
   'simple_analytics',
+  'search_console_folders',
 ] as const
 export type ConnectKind = (typeof CONNECT_KINDS)[number]
+// A link kind: one of the above, or deleting the account.
+export type LinkKind = ConnectKind | 'delete'
 
-export const REMOVE_KINDS = [...CONNECT_KINDS, 'machine'] as const
+export const REMOVE_KINDS = [
+  'google',
+  'bing',
+  'indexmysite',
+  'dataforseo',
+  'ahrefs',
+  'typesafe',
+  'clicky',
+  'simple_analytics',
+  'machine',
+] as const
 export type RemoveKind = (typeof REMOVE_KINDS)[number]
 
 // What the account has connected. Never a key: only whether one is saved.
@@ -195,18 +214,49 @@ export type AccountSummary = {
   }
   simpleAnalytics: { account: boolean; sites: string[] }
   machines: { id: string; label: string; usedAt: string | null }[]
+  // The weekly site audit's sites, with their competitors and how many
+  // suggested Search Console folders are still to add.
+  sites: { property: string; competitors: string[]; folders: number }[]
+  // Alert settings, or null when the account gets no alerts. Never the
+  // webhook's signing secret.
+  alerts: {
+    types: {
+      id: string
+      title: string
+      email: boolean
+      webhook: boolean
+      // Per-site types: the audited sites whose email is off.
+      sitesOff: string[] | null
+    }[]
+    webhookUrl: string | null
+  } | null
+}
+
+// One change to the alert settings.
+export type AlertChange = {
+  type?: string
+  email?: boolean
+  webhook?: boolean
+  site?: string
+  webhookUrl?: string | null
 }
 
 export type AccountAccess = {
   summary: () => Promise<AccountSummary>
   // A link for the person to open, valid for minutes, only for this
-  // account. site: one site's Simple Analytics key.
+  // account. site: one site's Simple Analytics key, or the audited site
+  // whose Search Console folders to add.
   connect: (
-    kind: ConnectKind,
+    kind: LinkKind,
     site?: string,
   ) => Promise<{ url: string; minutes: number }>
-  // Removes the connection and returns what changed.
+  // Each returns what changed.
   remove: (kind: RemoveKind, id?: string) => Promise<string>
+  removeSite: (site: string) => Promise<string>
+  setCompetitors: (site: string, domains: string[]) => Promise<string>
+  setAlerts: (change: AlertChange) => Promise<string>
+  // Stripe's billing portal for the account: card, invoices and cancel.
+  billing: () => Promise<string>
 }
 
 export const ACCOUNT_TOOL_INPUTS = {
@@ -214,7 +264,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     .enum(CONNECT_KINDS)
     .optional()
     .describe(
-      'Optional. Returns a link for the person to open in their browser to connect this: a sign-in for google, bing and indexmysite, or a page where they type the key or password for the others. Use it to connect or reconnect. Never ask the person for a key, password or token in the chat.',
+      "Optional. Returns a link for the person to open in their browser: a sign-in for google, bing and indexmysite, a page where they type the key or password for the others, or Google permission to create an audited site's suggested folders as Search Console properties for search_console_folders (with site), so each folder gets its own daily index checks. Use it to connect or reconnect. Never ask the person for a key, password or token in the chat.",
     ),
   remove: z
     .enum(REMOVE_KINDS)
@@ -233,11 +283,76 @@ export const ACCOUNT_TOOL_INPUTS = {
   site: z
     .string()
     .min(1)
-    .max(253)
+    .max(300)
     .optional()
     .describe(
-      "Optional, simple_analytics only: a domain such as example.com, for a key that only that site uses, such as a client's. With remove, that site's key.",
+      "Optional. With simple_analytics: a domain such as example.com, for a key only that site uses, such as a client's. With search_console_folders: the audited site.",
     ),
+  add: z
+    .string()
+    .min(1)
+    .max(300)
+    .optional()
+    .describe(
+      'Optional. A site to add to the weekly site audit (a weekly crawl, daily Google index checks, a Monday email and webhook with what changed, and alerts when a page drops out of the index). Only when the person asks: it can need a plan.',
+    ),
+  remove_site: z
+    .string()
+    .min(1)
+    .max(300)
+    .optional()
+    .describe(
+      'Optional. A site to take out of the weekly site audit, with its crawl data. Only when the person asks.',
+    ),
+  competitors: z
+    .object({
+      site: z.string().min(1).max(300),
+      domains: z.array(z.string().min(1).max(253)).max(100),
+    })
+    .optional()
+    .describe(
+      'Optional. Replaces the competitors the weekly site audit checks for one audited site, as domains. An empty list goes back to the suggested ones. Only after the person agreed to the list.',
+    ),
+  alerts: z
+    .object({
+      type: z
+        .string()
+        .max(40)
+        .optional()
+        .describe(
+          'The alert type id seo_account lists; all types when left out.',
+        ),
+      email: z.boolean().optional(),
+      webhook: z.boolean().optional(),
+      site: z
+        .string()
+        .max(300)
+        .optional()
+        .describe("With type and email: only that audited site's email."),
+      webhook_url: z
+        .string()
+        .max(2000)
+        .nullable()
+        .optional()
+        .describe('An https:// URL for alert webhooks, or null for none.'),
+    })
+    .optional()
+    .describe(
+      'Optional. Turns alert email or webhooks on or off, or sets the webhook URL. Only when the person asks. The signing secret stays on the account page.',
+    ),
+  billing: z
+    .literal(true)
+    .optional()
+    .describe(
+      'Optional. Returns a Stripe link for the person to change their card, see invoices or cancel.',
+    ),
+  delete_account: z
+    .literal(true)
+    .optional()
+    .describe(
+      'Optional. Returns a link to the page where the person deletes their SEO Skill account and everything kept for it. Only when they ask; they confirm it there.',
+    ),
+  ...ACCOUNT_INPUTS,
 }
 
 type AccountToolInput = {
@@ -247,39 +362,124 @@ type AccountToolInput = {
 }
 
 const HOSTED_ONLY =
-  'seo_account runs on the hosted server. Connect https://seoskill.dev/mcp and call it there, or give the person https://seoskill.dev/account to connect it themselves.'
+  'seo_account runs on the hosted server. Connect https://seoskill.dev/mcp and call it there, or give the person https://seoskill.dev/account.'
+
+const open = (url: string) =>
+  `Open ${url} in the person's browser (with \`open <url>\`, \`xdg-open <url>\` or \`start <url>\` when you have a shell, otherwise show them the link)`
 
 export async function runAccountTool(
-  access: AccountAccess | undefined,
+  surface: ToolSurface,
   input: AccountToolInput,
 ): Promise<CommandResult> {
-  if (!access) throw new CommandError('INVALID_INPUT', HOSTED_ONLY)
-  if (input.connect && input.remove) {
-    throw new CommandError('INVALID_INPUT', 'Give connect or remove, not both.')
-  }
-  if (input.site && (input.connect ?? input.remove) !== 'simple_analytics') {
+  const actions = (
+    [
+      'connect',
+      'remove',
+      'add',
+      'remove_site',
+      'competitors',
+      'alerts',
+      'billing',
+      'delete_account',
+      'plan',
+      'top_up',
+      'auto_reload',
+      'cancel',
+    ] as const
+  ).filter((name) => input[name] !== undefined)
+  // A first plan and a site to add go together; nothing else does.
+  const together =
+    actions.length === 2 && actions.includes('plan') && actions.includes('add')
+  if (actions.length > 1 && !together) {
     throw new CommandError(
       'INVALID_INPUT',
-      'site goes with simple_analytics only.',
+      `Do one thing per call: ${actions.join(', ')}.`,
     )
   }
-  if (input.connect) {
-    const link = await access.connect(input.connect, input.site)
-    const task = TASKS[input.connect]
+  const plan = await runAccount(surface.deps, input)
+  if (typeof plan !== 'string') return plan
+  if (input.add) return addSite(surface, input.add, plan)
+  const access = surface.deps.account
+  if (!access) throw new CommandError('INVALID_INPUT', HOSTED_ONLY)
+  if (
+    input.site &&
+    input.connect !== 'simple_analytics' &&
+    input.connect !== 'search_console_folders' &&
+    input.remove !== 'simple_analytics'
+  ) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'site goes with simple_analytics or search_console_folders only.',
+    )
+  }
+  if (input.connect === 'search_console_folders' && !input.site) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Give site: the audited site whose folders to add.',
+    )
+  }
+  if (input.connect || input.delete_account) {
+    const kind = input.connect ?? 'delete'
+    const site =
+      kind === 'search_console_folders' && input.site
+        ? await surface.resolveSite(input.site)
+        : input.site
+    const link = await access.connect(kind, site)
     return {
-      text: `Open ${link.url} in the person's browser (with \`open <url>\`, \`xdg-open <url>\` or \`start <url>\` when you have a shell, otherwise show them the link) and ask them to ${task}. The link works once, for ${link.minutes} minutes, and only for someone signed in to this SEO Skill account; they sign in with Google first when they aren't. Never ask them to paste a key or password into this chat. When they say it's done, call seo_account to check.`,
-      data: { connect: input.connect, url: link.url, minutes: link.minutes },
+      text: `${open(link.url)} and ask them to ${TASKS[kind]}. The link works once, for ${link.minutes} minutes, and only for someone signed in to this SEO Skill account; they sign in with Google first when they aren't. Never ask them to paste a key or password into this chat. When they say it's done, call seo_account to check.`,
+      data: { link: kind, url: link.url, minutes: link.minutes },
     }
   }
   if (input.remove) {
     const text = await access.remove(input.remove, input.id ?? input.site)
     return { text, data: { removed: input.remove, id: input.id ?? null } }
   }
-  const summary = await access.summary()
-  return { text: summaryText(summary), data: summary }
+  if (input.remove_site) {
+    const property = await surface.resolveSite(input.remove_site)
+    const text = await access.removeSite(property)
+    return { text, data: { removedSite: property } }
+  }
+  if (input.competitors) {
+    const property = await surface.resolveSite(input.competitors.site)
+    const text = await access.setCompetitors(
+      property,
+      input.competitors.domains,
+    )
+    return { text, data: { site: property } }
+  }
+  if (input.alerts) {
+    const { webhook_url, ...rest } = input.alerts
+    const text = await access.setAlerts({
+      ...rest,
+      ...(rest.site ? { site: await surface.resolveSite(rest.site) } : {}),
+      ...(webhook_url === undefined ? {} : { webhookUrl: webhook_url }),
+    })
+    return { text, data: { alerts: input.alerts } }
+  }
+  if (input.billing) {
+    const url = await access.billing()
+    return {
+      text: `${open(url)}: it is Stripe's billing page for this account, where they change their card, see invoices or cancel. The link expires soon after it is made.`,
+      data: { url },
+    }
+  }
+  const [summary, usage] = await Promise.all([
+    access.summary(),
+    surface.deps.usage ? surface.deps.usage().catch(() => null) : undefined,
+  ])
+  return {
+    text: [
+      summaryText(summary),
+      usage === undefined ? null : usageLine(usage),
+      'To connect or reconnect any of these, call seo_account with connect: it returns a link for the person, who signs in or types the key on seoskill.dev, never in this chat. To change the rest, call seo_account with the option for it, only when the person asks.',
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+    data: { ...summary, ...(usage === undefined ? {} : { usage }) },
+  }
 }
 
-const TASKS: Record<ConnectKind, string> = {
+const TASKS: Record<LinkKind, string> = {
   google:
     'pick the Google account that can read the site in Search Console or Google Analytics',
   bing: 'sign in to Bing Webmaster Tools',
@@ -290,38 +490,74 @@ const TASKS: Record<ConnectKind, string> = {
   clicky:
     'type their Clicky username and password there, or a site ID and sitekey',
   simple_analytics: 'type their Simple Analytics API key there',
+  search_console_folders:
+    'give Google permission there to create the folders in Search Console',
+  delete: 'read what deleting removes and press Delete everything there',
+}
+
+// Starts the weekly site audit of a site, after any plan change in before.
+async function addSite(
+  surface: ToolSurface,
+  site: string,
+  before: string,
+): Promise<CommandResult> {
+  const start = surface.deps.startAudit
+  if (!start) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'The weekly site audit runs on the hosted server only. Connect https://seoskill.dev/mcp and call seo_account with add there.',
+    )
+  }
+  const property = await surface.resolveSite(site)
+  const result = await start(property)
+  const texts: Record<StartAudit['status'], string> = {
+    added: `Added ${property} to the weekly site audit. Its first crawl and index checks have started; ask ${surface.deps.call('report', { site: property, section: AUDIT_SECTION })} for the findings once the crawl is done.`,
+    exists: `${property} is already in the weekly site audit.`,
+    pending:
+      'The payment went through and the plan is starting. Call seo_account with add again in a minute.',
+    checkout:
+      result.status === 'checkout'
+        ? `${property} needs a plan: $${result.price} a month per site, cancel at any time. Give the person this Stripe Checkout link to open and pay: ${result.url}\nThe audit of ${property} starts once they pay. Call seo_account with add again afterwards to confirm.`
+        : '',
+    plan:
+      result.status === 'plan'
+        ? `${property} needs a plan. Plans start at $${result.price} a month for the whole account, with unlimited sites and research usage included. Ask the person whether to start on the $${result.price} plan. If they say yes, call seo_account with plan ${result.price} and add ${property}, and give them the Stripe link it returns. They can also pick a plan at ${result.url}.`
+        : '',
+    full:
+      result.status === 'full'
+        ? `This account already audits ${result.limit} sites, the most it can. Remove one first with seo_account remove_site.`
+        : '',
+    payment_failed: `Stripe could not take the payment for another site, so ${property} was not added. Call seo_account with billing for a link where the person can check their card.`,
+  }
+  return {
+    text: `${before}${texts[result.status]}`,
+    data: { property, ...result },
+  }
 }
 
 function summaryText(s: AccountSummary): string {
   const set = (on: boolean) => (on ? 'saved' : 'not set')
+  const list = (parts: (string | null)[]) => parts.filter(Boolean).join('; ')
   const lines = [
     `Google accounts: ${s.google.join(', ') || 'none'}.`,
     `Bing Webmaster Tools: ${s.bing.length ? s.bing.map((b) => `${b.label} (id ${b.id})`).join(', ') : 'not connected'}.`,
     `Index My Site: ${s.indexMySite ? 'connected' : 'not connected'}.`,
     `DataForSEO: ${set(s.keys.dataforseo)}. Ahrefs: ${set(s.keys.ahrefs)}. TypeSafe: ${set(s.keys.typesafe)}.`,
     `Clicky: ${
-      s.clicky.account || s.clicky.sites.length
-        ? [
-            s.clicky.account ? `account ${s.clicky.account}` : null,
-            s.clicky.sites.length
-              ? `sites ${s.clicky.sites.map((site) => `${site.id}${site.domain ? ` (${site.domain})` : ''}`).join(', ')}`
-              : null,
-          ]
-            .filter(Boolean)
-            .join('; ')
-        : 'not connected'
+      list([
+        s.clicky.account ? `account ${s.clicky.account}` : null,
+        s.clicky.sites.length
+          ? `sites ${s.clicky.sites.map((site) => `${site.id}${site.domain ? ` (${site.domain})` : ''}`).join(', ')}`
+          : null,
+      ]) || 'not connected'
     }.`,
     `Simple Analytics: ${
-      s.simpleAnalytics.account || s.simpleAnalytics.sites.length
-        ? [
-            s.simpleAnalytics.account ? 'account key saved' : null,
-            s.simpleAnalytics.sites.length
-              ? `sites with their own key: ${s.simpleAnalytics.sites.join(', ')}`
-              : null,
-          ]
-            .filter(Boolean)
-            .join('; ')
-        : 'not connected'
+      list([
+        s.simpleAnalytics.account ? 'account key saved' : null,
+        s.simpleAnalytics.sites.length
+          ? `sites with their own key: ${s.simpleAnalytics.sites.join(', ')}`
+          : null,
+      ]) || 'not connected'
     }.`,
     `Machines linked with seo login: ${
       s.machines.length
@@ -333,20 +569,36 @@ function summaryText(s: AccountSummary): string {
             .join(', ')
         : 'none'
     }.`,
-    `To connect or reconnect any of these, call seo_account with connect: it returns a link for the person, who signs in or types the key on seoskill.dev, never in this chat. To disconnect one, call seo_account with remove, only when the person asks. Sites, plans and usage: seo_sites.`,
+    `Weekly site audit: ${
+      s.sites.length
+        ? s.sites
+            .map(
+              (site) =>
+                `${site.property} (competitors: ${site.competitors.join(', ') || 'none yet'}${site.folders ? `; ${site.folders} suggested Search Console ${site.folders === 1 ? 'folder' : 'folders'} to add` : ''})`,
+            )
+            .join(', ')
+        : 'no sites'
+    }.`,
+    s.alerts
+      ? `Alerts: ${s.alerts.types
+          .map(
+            (type) =>
+              `${type.title} (type ${type.id}): email ${type.email ? 'on' : 'off'}${type.sitesOff?.length ? ` except ${type.sitesOff.join(', ')}` : ''}, webhook ${type.webhook ? 'on' : 'off'}`,
+          )
+          .join('; ')}. Webhook URL: ${s.alerts.webhookUrl ?? 'none'}.`
+      : null,
   ]
-  return lines.join('\n')
+  return lines.filter(Boolean).join('\n')
 }
 
 // The shared seo_account tool, listed in SHARED_TOOLS.
 export const ACCOUNT_TOOL: SharedTool = {
   name: 'seo_account',
   command: 'data',
-  title: 'Account connections',
+  title: 'Your SEO Skill account',
   description:
-    "The person's SEO Skill account: which Google accounts, Bing Webmaster Tools, Index My Site, DataForSEO, Ahrefs, TypeSafe, Clicky and Simple Analytics are connected, and the machines linked with seo login. With connect: returns a link for the person to open, where they sign in or type the key on seoskill.dev, so no key or password passes through this chat. Use it whenever something needs connecting or reconnecting. With remove: disconnects one, only when the person asks.",
+    "Does what the account page does. With no options: what the person's SEO Skill account has connected (Google accounts, Bing Webmaster Tools, Index My Site, DataForSEO, Ahrefs, TypeSafe, Clicky, Simple Analytics, machines linked with seo login), its weekly site audit sites, alert settings and plan usage. connect returns a link where the person signs in or types the key on seoskill.dev, so no key or password passes through this chat. Also adds or removes sites in the weekly site audit, sets a site's competitors, changes alerts, picks or changes the plan, buys a top-up, sets auto-reload, cancels, links to Stripe billing and links to deleting the account. Anything that charges, removes or deletes needs the person's yes first.",
   writes: 'destructive',
   input: z.object(ACCOUNT_TOOL_INPUTS),
-  run: (surface, input) =>
-    runAccountTool(surface.deps.account, input as AccountToolInput),
+  run: (surface, input) => runAccountTool(surface, input as AccountToolInput),
 }

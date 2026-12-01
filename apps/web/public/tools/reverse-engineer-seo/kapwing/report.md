@@ -50,6 +50,8 @@ Veed, the closest rival, runs the same tool page play. Its top pages are a gif m
 
 ## Where its links come from
 
+DataForSEO's link history counts 30,208 sites linking to kapwing.com in January 2025 and 26,048 in October 2026. In 10 of those 22 months it lost more linking sites than it gained.
+
 DataForSEO counts 12,867 different anchors pointing at kapwing.com. Of the top 100, 17 are link sellers' anchors, such as Telegram link shops and aged-domain sellers, and are left out here. The rest are mostly its name ("Kapwing" on 4,799 domains, "kapwing.com" on 648) and image links (9,210).
 
 Of 997 linking pages read, 108 are lists such as Oberlo's 32 best free video editing programs, 119 are directories such as Product Hunt and 26 are reviews. Most of the rest are articles that name Kapwing as the tool used to make something.
@@ -131,6 +133,7 @@ Questions asked of ChatGPT search, the Gemini app, Google AI Mode and Google AI 
 | Traffic history, 24 months | $0.149 |
 | Ranked keywords, top 1,000 | $0.132 |
 | Top pages | $0.024 |
+| Link history, 24 months | $0.025 |
 | Backlink anchors | $0.028 |
 | Linking pages | $0.060 |
 | AI Overview citations | $0.024 |
@@ -138,7 +141,7 @@ Questions asked of ChatGPT search, the Gemini app, Google AI Mode and Google AI 
 | Ranked keywords and top pages, clipchamp.com | $0.048 |
 | Live Google results, 5 searches | $0.054 |
 | AI answers, 10 questions on 4 engines | $0.096 |
-| Total | $0.662 |
-| On SEO Skill's usage (cost plus 30%) | $0.861 |
+| Total | $0.687 |
+| On SEO Skill's usage (cost plus 30%) | $0.893 |
 
 Calls read back from a result saved earlier the same day cost nothing then; each row shows what the call first cost.

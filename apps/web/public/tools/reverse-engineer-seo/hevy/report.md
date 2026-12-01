@@ -49,6 +49,8 @@ The home page ranks for app searches without the name. It is 4th for "free worko
 
 ## Where its links come from
 
+DataForSEO's link history counts 1,108 sites linking to hevyapp.com in January 2025 and 1,758 in October 2026, with the most new ones in a month, 288, in October 2026.
+
 DataForSEO counts 2,003 different anchors pointing at hevyapp.com. Of the top 100, 9 are link sellers' anchors, such as Telegram link shops, and are left out here. The rest are its name ("Hevy" on 393 domains, "hevyapp.com" on 155), image links (203) and one guide named directly, the gluteus minimus page (25 domains).
 
 Of 977 linking pages read, 244 are lists such as Lifehacker's best health and fitness apps and mindbodygreen's best workout apps for women, and 67 are app directories. So Hevy likely earns its links by being on the shortlist, and its content earns the searches.
@@ -127,6 +129,7 @@ Questions asked of ChatGPT search, the Gemini app, Google AI Mode and Google AI 
 | Traffic history, 24 months | $0.149 |
 | Ranked keywords, top 1,000 | $0.132 |
 | Top pages | $0.024 |
+| Link history, 24 months | $0.025 |
 | Backlink anchors | $0.028 |
 | Linking pages | $0.060 |
 | AI Overview citations | $0.024 |
@@ -134,7 +137,7 @@ Questions asked of ChatGPT search, the Gemini app, Google AI Mode and Google AI 
 | Ranked keywords and top pages, strong.app | $0.036 |
 | Live Google results, 5 searches | $0.054 |
 | AI answers, 10 questions on 4 engines | $0.096 |
-| Total | $0.650 |
-| On SEO Skill's usage (cost plus 30%) | $0.845 |
+| Total | $0.675 |
+| On SEO Skill's usage (cost plus 30%) | $0.878 |
 
 Calls read back from a result saved earlier the same day cost nothing then; each row shows what the call first cost.

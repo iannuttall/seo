@@ -47,6 +47,8 @@ Replit, a rival, gets about 8,577 visits a month from two use-case pages, its AI
 
 ## Where its links come from
 
+DataForSEO's link history counts 881 sites linking to lovable.dev in January 2025 and 55,800 in October 2026. It gained 21,135 in October 2026 alone, more than in any other month.
+
 DataForSEO counts 27,722 different anchors pointing at lovable.dev. The biggest is "Edit with" on 37,505 domains, first seen on 9 February 2025, with another 717 domains using the same anchor with extra line breaks. "Made with" adds 509 domains since 17 September 2026. These look like badges on sites people built with Lovable, linking back. Next come its name ("Lovable" on 7,520 domains, "lovable.dev" on 1,562) and image links (4,834). Of the top 100 anchors, 10 are link sellers' anchors and are left out here.
 
 Of 990 linking pages read, 957 are articles. They include Shopify's Winter '26 Editions page ("Vibe code with Lovable"), Anthropic's Claude page and Semrush's MCP docs. Only 15 are list articles. Partners and press seem to link to it more than "best tools" lists do.
@@ -130,6 +132,7 @@ Questions asked of ChatGPT search, the Gemini app, Google AI Mode and Google AI 
 | Traffic history, 24 months | $0.149 |
 | Ranked keywords, top 1,000 | $0.132 |
 | Top pages | $0.024 |
+| Link history, 24 months | $0.025 |
 | Backlink anchors | $0.028 |
 | Linking pages | $0.060 |
 | AI Overview citations | $0.024 |
@@ -137,7 +140,7 @@ Questions asked of ChatGPT search, the Gemini app, Google AI Mode and Google AI 
 | Ranked keywords and top pages, replit.com | $0.048 |
 | Live Google results, 5 searches | $0.053 |
 | AI answers, 10 questions on 4 engines | $0.096 |
-| Total | $0.662 |
-| On SEO Skill's usage (cost plus 30%) | $0.860 |
+| Total | $0.687 |
+| On SEO Skill's usage (cost plus 30%) | $0.893 |
 
 Calls read back from a result saved earlier the same day cost nothing then; each row shows what the call first cost.

@@ -10,6 +10,7 @@ import {
   type ResearchLocation,
   serpLocation,
 } from './research-location.js'
+import { AI_OVERVIEW_FIELDS, RANKED_FIELDS } from './research-ranked.js'
 import {
   type AiOverview,
   CHECKED_SERP,
@@ -76,6 +77,8 @@ export type ResearchInput = {
   // serp from DataForSEO: how many People Also Ask questions to open for
   // more questions, 0 (default) to 4. Each one opened costs a little more.
   peopleAlsoAskDepth?: number
+  // ranked_keywords: AI Overview citations instead (research-ranked.ts).
+  aiOverview?: boolean
   // link_gap only: the sites to compare the target with.
   competitors?: string[]
   country: string
@@ -247,7 +250,7 @@ export type ResearchRows = {
 // A provider's monthly organic traffic estimate for the whole target, in
 // its own metric, with the keywords it counts.
 export type SiteTotal = {
-  metric: 'etv' | 'org_traffic'
+  metric: 'etv' | 'ai_overview_reference.etv' | 'org_traffic'
   traffic: number
   keywords: number | null
 }
@@ -682,6 +685,7 @@ async function dataForSeoRows(
     const items = await post('v3/dataforseo_labs/google/ranked_keywords/live', {
       target: where.scope === 'exact' ? where.page : where.host,
       limit: input.limit,
+      ...(input.aiOverview ? { item_types: ['ai_overview_reference'] } : {}),
       order_by: ['ranked_serp_element.serp_item.etv,desc'],
       ...(where.scope === 'prefix'
         ? {
@@ -694,31 +698,19 @@ async function dataForSeoRows(
         : {}),
     })
     // The totals cover the whole target (or prefix), not only these rows.
-    const organic = get(header, 'metrics.organic')
+    const block = input.aiOverview ? 'ai_overview_reference' : 'organic'
+    const organic = get(header, `metrics.${block}`)
     const etv = get(organic, 'etv')
     if (typeof etv === 'number') {
       const count = get(organic, 'count')
       spent.siteTotal = {
-        metric: 'etv',
+        metric: input.aiOverview ? 'ai_overview_reference.etv' : 'etv',
         traffic: Math.round(etv),
         keywords: typeof count === 'number' ? count : null,
       }
     }
     return items.map((item) =>
-      pick(item, {
-        keyword: 'keyword_data.keyword',
-        // Organic links only; rank_absolute also counts AI Overviews, People
-        // Also Ask, videos and other blocks above the link.
-        position: 'ranked_serp_element.serp_item.rank_group',
-        rank_absolute: 'ranked_serp_element.serp_item.rank_absolute',
-        type: 'ranked_serp_element.serp_item.type',
-        url: 'ranked_serp_element.serp_item.url',
-        search_volume: 'keyword_data.keyword_info.search_volume',
-        etv: 'ranked_serp_element.serp_item.etv',
-        keyword_difficulty:
-          'keyword_data.keyword_properties.keyword_difficulty',
-        main_intent: 'keyword_data.search_intent_info.main_intent',
-      }),
+      pick(item, input.aiOverview ? AI_OVERVIEW_FIELDS : RANKED_FIELDS),
     )
   }
   if (input.action === 'serp') {

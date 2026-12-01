@@ -44,7 +44,7 @@ import type {
 export const TEARDOWN_SECTION = 'teardown'
 
 export const TEARDOWN_SECTION_TEXT =
-  'Only when the person asks for a teardown or a full written review of a site. The brief for writing one (what the site could win in Google and AI answers, where its search traffic lands today, and the changes in order of the growth they bring, each backed by numbers), the research calls to make in order, and the data SEO Skill has for it: clicks and impressions against the previous period, brand and non-brand clicks, clicks by folder and by page with Google Analytics key events, the conversion pages in the business context, and page-two searches with each page’s live title and main heading. Works for any domain: without a Search Console property it returns the brief and the research calls only. It spends no provider credit.'
+  'Only when the person asks to reverse-engineer a site (how it gets its search traffic, how it ranks and how AI answers cite it), or for a teardown or a full written review of one. The brief for writing it (what the site could win in Google and AI answers, where its search traffic lands today, and the changes in order of the growth they bring, each backed by numbers), the research calls to make in order, and the data SEO Skill has for it: clicks and impressions against the previous period, brand and non-brand clicks, clicks by folder and by page with Google Analytics key events, the conversion pages in the business context, and page-two searches with each page’s live title and main heading. Works for any domain, such as a competitor: without a Search Console property it returns the brief and the research calls only, with their cost, which fits in a new account’s free credit. This section spends no provider credit itself.'
 
 const DAYS = 28
 // Rows read per list, set before any call.
@@ -76,7 +76,7 @@ export function teardownBrief(
   const domain = bareDomain(site)
   return {
     text: [
-      `Teardown of ${domain}, with the brief alone. ${reason} So every number comes from the research calls below, and those are provider estimates, so say so wherever you use one. When the site is the person's own, connect its Search Console property and ask again for its clicks, pages and page-two searches.`,
+      `Reverse engineer of ${domain}, with the brief alone. ${reason} So every number comes from the research calls below, and those are provider estimates, so say so wherever you use one. When the site is the person's own, connect its Search Console property and ask again for its clicks, pages and page-two searches.`,
       brief({ domain, call, data: false, context: false }),
     ].join('\n\n'),
     data: { site: domain, searchConsole: null, reason },
@@ -260,7 +260,7 @@ export async function runTeardown(
           origin,
         )}`
       : context
-        ? 'The business context lists no conversion pages. Add them under "## Conversion pages" so the teardown can say how much search traffic reaches them.'
+        ? 'The business context lists no conversion pages. Add them under "## Conversion pages" so the reverse engineer can say how much search traffic reaches them.'
         : null,
     `Page-two searches: ${pageTwoNote}${
       pageTwoRows.length
@@ -272,7 +272,7 @@ export async function runTeardown(
 
   return {
     text: [
-      `Teardown of ${domain}. Below are the brief and the research calls to make, then the data SEO Skill has for it. You do the research and the writing.`,
+      `Reverse engineer of ${domain}. Below are the brief and the research calls to make, then the data SEO Skill has for it. You do the research and the writing.`,
       brief({ domain, call, data: true, context: Boolean(context), origin }),
       context
         ? `## Business context (saved ${context.updated_at.slice(0, 10)})\n${context.text}`
@@ -480,8 +480,10 @@ function conversionRow(
   }
 }
 
-// What the agent follows to research and write the teardown. With data,
-// the first steps point at the rows below; without, at provider calls.
+// What the agent follows to research and write the reverse engineer: how
+// a site gets found in Google and AI answers, written for someone who wants
+// to copy it. With data, the first steps point at the rows below; without,
+// at provider calls.
 function brief(input: {
   domain: string
   call: Caller
@@ -492,59 +494,103 @@ function brief(input: {
 }): string {
   const { domain, call, data } = input
   const home = input.origin ? `${input.origin}/` : `https://${domain}/`
-  const research = (action: string, args: Record<string, string> = {}) =>
-    call('research', { action, ...args })
+  const research = (
+    action: string,
+    args: Record<string, string | number | boolean> = {},
+  ) => call('research', { action, ...args })
   const steps = [
     input.context
-      ? '1. The business. Read the business context below: what it sells, who buys it, its conversion pages and its competitors. List every site the company runs, such as a parent company, sister products, subdomains and old domains.'
-      : `1. The business. Read the home page, the pricing page and the main product pages (${call('page', { url: '<url>' })} reads one live) and note what it sells, who buys it, which pages turn a visit into a customer, and who it competes with. List every site the company runs, such as a parent company, sister products, subdomains and old domains.`,
+      ? '1. The business. Read the business context below: what it sells, who buys it, its conversion pages and its competitors.'
+      : `1. The business. Read the home page and the pricing page (${call('page', { url: '<url>' })} reads one live) and note what it sells and who buys it. Pick 2 competitors from its own comparison pages or the names buyers compare it with.`,
+    `2. When search grew. Run ${research('ranked_keywords', { target: domain, history: true })} for 24 months of estimated traffic. Note the peak, the latest month and any month that rose or fell by a third or more.`,
     data
-      ? '2. Where the search traffic lands. Use the folders and pages below. Sort the pages into those that sell something, those people reach by searching the brand, guides and posts, and pages off the topic.'
-      : `2. Where the search traffic lands. Run ${research('top_pages', { target: domain })} and sort the pages into those that sell something, those people reach by searching the brand, guides and posts, and pages off the topic.`,
-    data
-      ? `3. Page-two searches. For each search below, read the page with ${call('page', { url: '<url>' })} and note where a reader would want a section, a heading or the word they used, and the page never gives it. Leave out searches that don't fit, such as dictionary lookups.`
-      : `3. Page-two searches. Run ${research('ranked_keywords', { target: `${domain}/<section>/` })} for the main sections, keep the searches at positions 11 to 20, and check whether the page names each one in its title or text. Leave out searches that don't fit, such as dictionary lookups.`,
-    `4. Each thing it sells. Find the searches its buyers make with ${research('keyword_metrics', { keywords: '<keyword>' })} and ${research('keyword_ideas', { keywords: '<seed>' })}, then who ranks with ${research('serp', { keywords: '<keyword>' })}. A keyword table always shows volume and who ranks.`,
-    `5. Competitors and new pages. Find 3 to 5 competitors with ${research('competitors', { target: domain })}, the companies its own comparison pages name and the names buyers compare it with. The competitors call matches shared searches, so drop sites that only share a word with the name. Compare ${domain}'s estimated search traffic with each one's (the traffic total ${research('ranked_keywords', { target: '<competitor>' })} returns), including smaller rivals that get more with less. Run ${research('top_pages', { target: '<competitor>' })} for each to see which kinds of page win them non-brand search, and use the ranked_keywords rows and list the searches, with volume, where a competitor ranks and ${domain} has no page. Read the ranking pages for the biggest gaps and say how ${domain} could do better with what only it has, such as its own data or a free tool. Group the gaps by topic, and give each group a proposed page with its title, its address and the searches each section answers. Also look for searches with tool intent (checker, generator, calculator, test, template) and for repeatable pages, such as one page per app, integration or use case, that ${domain} could build from what it already has.`,
-    `6. Technical checks. Crawl the site on the person's machine with \`npx -y seo crawl --url ${home} --max-pages 600\`, which also reads the robots.txt rules for AI crawlers and llms.txt. When the crawl stops at one page, the address redirects, so crawl the address it lands on. Confirm each issue on a live page before you write about it. Also check by hand the sitemap against the navigation, a made-up address (it should return a 404, not a 200 or a sign-in page), and the canonical tag on each conversion page.${data ? ` Run ${call('index', { site: domain })} for Google's own reading of each page, and lead with any conversion page Google has not indexed.` : ''}`,
-    `7. AI answers. Write 10 questions before you run anything and keep them. Mix product questions (its price, a feature, setup), category questions (what something is, how to do it) and choice questions ("best", "vs", "alternatives"). Ask them with ${research('ai_answers', { target: domain, keywords: '<q1>,<q2>' })}, then once more with the top competitor as the target (about $0.07 each). A finding is an answer that cites a third party, or the wrong page, where a page of ${domain} should answer, or a choice question where a competitor's own page is cited. The lists and videos cited for choice questions are the outreach targets.`,
-    `8. Links. Start with the company's own sites from step 1. Crawl each one with \`npx -y seo crawl --url <its home page> --max-pages 600\`, pull every link to ${domain} out of the crawl, and count them by the page they point at. Note any that point at a dead, parked or misspelled address. A backlink total cannot show this, so crawl even when the backlink data names the site. When they all go to the home page, pointing them at the conversion pages is the cheapest change in the teardown. Then run ${research('link_gap', { target: domain, competitors: '<a>,<b>,<c>' })} and group the sites by why they link to the competitors, such as a tool, a data report, a comparison or a quote in a news story. List the data only this company has and a report each could become, with a dated headline a journalist could quote.`,
+      ? '3. What it ranks for. Use the folders, pages and queries below, and the sections they fall into.'
+      : `3. What it ranks for. Run ${research('ranked_keywords', { target: domain, offset: 975, detail: 'full' })} for the top 1,000 searches and the traffic total, then ${research('ranked_keywords', { target: domain, detail: 'full' })} to read them back at no cost, and ${research('top_pages', { target: domain })}. Work out the share of traffic from searches that contain the brand.`,
+    `4. What kind of content wins. Sort every page in the rows into one type: home and brand pages, product and feature pages, programmatic pages (one template repeated across many pages, such as one per exercise, city, integration or template), glossary and definitions, blog posts and guides, comparison and alternatives pages, free tools, docs and help, and pages off the topic. The sections in the ranked_keywords JSON group pages by folder, and a folder of many pages with the same URL pattern is usually programmatic; read two pages of each type to confirm. For each type give the pages, the estimated traffic, the traffic per page and one example. Leave brand searches out of this count and say so.`,
+    `5. Where its links come from. Run ${research('backlinks', { target: domain, anchors: true })} for the link text other sites use, and ${research('backlinks', { target: domain, pages: true })} for the linking pages with a guessed reason (listicle, review, directory, forum, news). Leave out anchors marked likely_spam and say how many. Name the pages and kinds of content that earn the links, such as a badge, a free tool, a data study or a listicle.`,
+    `6. Where AI answers cite it. Run ${research('ranked_keywords', { target: domain, ai_overview: true })}: which content types Google's AI Overviews cite, the passage each quotes and how the cited pages open. Then write 10 questions before you run anything, 3 about the product, 4 about the category and 3 choices such as "best" or "alternatives", and ask them with ${research('ai_answers', { target: domain, brand: '<name>', keywords: '<q1>,<q2>' })}, with brand the name people say when it differs from the domain, such as Hevy for hevyapp.com, so answers that name it count. Note which third-party pages the answers cite instead.`,
+    `7. Competitors. Run ${research('ranked_keywords', { target: '<competitor>' })} and ${research('top_pages', { target: '<competitor>' })} for each of the 2. Compare the content types that win them search with ${domain}'s.`,
+    `8. Check the gap. Run one ${research('serp', { keywords: '<k1>,<k2>,<k3>,<k4>,<k5>' })} call for 5 non-brand searches with volume that the content types point to, to see who ranks today.`,
+    `9. Technical, briefly. Crawl the site on the person's machine with \`npx -y seo crawl --url ${home} --max-pages 300\`, which also reads robots.txt for AI crawlers and llms.txt. Report only what explains a ranking or a citation.${data ? ` Run ${call('index', { site: domain })} for Google's own reading of each page.` : ''}`,
   ]
   const sections = [
-    '1. What the company does and how it makes money.',
-    `2. Where its search traffic lands, and how much of it reaches the conversion pages.`,
-    '3. The page-two searches, and what each page should add for its reader.',
-    '4. One section for each thing it sells, with the demand, who ranks and the page it needs.',
-    '5. New pages: the topic groups, free tools and repeatable pages, each with its target search and volume, a title and its sections.',
-    '6. AI search: what AI crawlers get, and the answer findings by engine and by kind of question.',
-    '7. Links, with the link gap and the reports its own data could become. Leave this out when the link research finds nothing to act on.',
-    '8. Technical fixes, closest to revenue first. Say what each one is in plain words, then give the evidence, the fix and how to confirm it worked.',
-    '9. Every change as a numbered list in order of the growth each brings, under a heading that says what the changes get the company, then how to check the results after 28 days with the same Search Console data and the same 10 questions.',
-    '10. How it was made, in a few lines, with the data sources and their dates.',
+    '1. The short version: four or five lines, each with its number.',
+    '2. When its search grew: the traffic by month as a table, then what moved and when.',
+    '3. What kind of content wins: a table of content types with pages, estimated traffic, traffic per page and an example page, then one paragraph on the type that does most.',
+    '4. Where its links come from: the anchors and linking pages grouped by why they link, with spam left out.',
+    '5. Where AI answers cite it: the content types AI Overviews cite and the passages they quote, then the 10 questions by engine and kind of question.',
+    '6. Sites to target: the sites the AI answers cite most, leaving out the site itself and Google links, as a table with the number of answers and the page cited, then the list and review articles that already link to it, highest domain rank first. These are the pages a rival would want to be on.',
+    '7. Plays to copy: three to six, each with its evidence, why it likely works, the effort, and a prompt the reader can give their agent to do the same on their own site with SEO Skill.',
+    '8. Things to skip: what the numbers say not to copy, such as brand traffic, link spam or a content type that ranks but brings nothing.',
+    '9. Every question asked and every call made, with the cost each call reported, and the total.',
   ]
   const rules = [
-    'Lead with the upside, meaning the searches it could win, the data it already owns and what already works. Order the fixes by the growth they bring, and put cleanup such as spam last, in a short section.',
-    'Brand searches are a strength, because they show people know the company. Leave them out of keyword gap tables and say so, and frame the gap as non-brand searches, from people who need the product and do not know the brand yet.',
-    'Only findings go in. When a step finds nothing to act on, leave it out.',
-    'Open on the upside in plain sentences. Leave out a key findings box, a method section at the top and a closing lesson, and give the plan no dates or timeline, such as "this week" or "within a quarter".',
-    'Open each section with what is true. How you found it goes in a short clause or a table caption.',
-    'Give each number its source and month. Call provider numbers estimates. A small estimate is a floor, since providers miss long-tail searches, and a provider count of pages or links is a minimum. Use one provider per table and name it.',
-    'Say that a page is indexed, what a crawler gets or why a number changed only when a live check showed it. A traffic change that lines up with a date is timing, not cause.',
-    'Report AI answers from one dated run, by engine and by kind of question, never added together, and say in one sentence that answers change from run to run.',
-    'Recommend pages made for the reader who lands on them, never a stock "What is X?" opening or a block of questions added to rank. llms.txt, Markdown copies and schema help agents read the site; they are not a way to get cited.',
-    'Recommend one domain over subdomains and side sites, with a 301 from every old address, unless the evidence says otherwise.',
-    'Name each change so the company can act on it, with an example from its own site, such as the exact title a page has now and the one you propose.',
-    'Name pages in prose ("the pricing page"), not by bare path. Use tables for parallel facts, never columns lined up in a code block.',
-    'Each heading says what its section is about, never "The plan" or "Overview". Leave out judgment words such as "impressive" or "strong" and state the fact.',
-    'Say "conversion pages". Never promise rankings, traffic or citations.',
+    'Write for someone who wants to copy what works, not as advice to the company.',
+    'Give each finding the number a call showed. Word any reason you worked out from the numbers as likely, never as fact.',
+    'Give each number its source and month, and call provider numbers estimates. Use one provider per table. Never mix numbers from different runs.',
+    'Give each site one traffic total: the latest month of the step 2 history. Never print the ranked_keywords traffic total, which comes from another DataForSEO database and gives a second, different number for the same site. Compare competitors by their top pages and content types, not by totals.',
+    'A traffic change that lines up with a date is timing, not cause, unless the pages that moved show why.',
+    'Report AI answers from one run, by engine, never added together, and say in one sentence that answers change from run to run.',
+    'Only findings go in. When a step finds nothing to act on, leave it out. Leave out judgment words such as "impressive" and state the fact.',
+    'Name pages in prose ("the exercise library"), with one example address. Use tables for parallel facts.',
+    'Never promise rankings, traffic or citations.',
   ]
   return [
-    '## What the teardown is',
-    `A teardown says what ${domain} could win from Google and AI answers, and the changes that would win it, in order of the growth each brings. Each finding names the page, search or address it is about, carries the number that backs it with its source and dates, and ends in a change the company can make. Write it the way you'd explain it to someone you respect, with an opinion, not as a report.`,
-    `Before you start, ask the person who it is for (their own team, a client or a prospect). The research calls below spend their DataForSEO or Ahrefs credit, so tell them which calls you plan to make and wait for their yes.`,
+    '## What the reverse engineer is',
+    `A reverse engineer shows how ${domain} gets found in Google and AI answers: when its search grew, what kind of content wins it, where its links and citations come from, and the plays someone could copy. Every finding carries its number and source.`,
+    `Before you start, tell the person the calls and the cost below and wait for their yes, unless their request already agreed to it.`,
     `## Research, in this order\n${steps.join('\n')}`,
+    `## What the research costs\n${budget(research)}`,
     `## Write it in this order\n${sections.join('\n')}`,
     `## Rules\n${rules.map((rule) => `- ${rule}`).join('\n')}`,
-    `Before you send it, check the draft with ${call('lint', {})} and fix every error and warning. When the person wants a short version to share, use "How I'd grow <company> with SEO", one line with the biggest upside and its number, "What I found:" with four or five bullets that each carry a number from the teardown, then the link to the full version.`,
+    `Before you send it, check the draft with ${call('lint', {})} and fix every error and warning.`,
+    `## What to hand back\n${handBack(domain)}`,
   ].join('\n\n')
+}
+
+// The default calls on DataForSEO for a site that is not the person's own,
+// in US dollars at DataForSEO's prices (research-ceiling.ts). On SEO Skill's
+// plan usage each costs 30% more, and the total stays inside the $1 free
+// credit a new account gets.
+const PLAN: [string, Record<string, string | number | boolean>, number][] = [
+  ['ranked_keywords', { target: '<site>', history: true }, 0.15],
+  ['ranked_keywords', { target: '<site>', offset: 975 }, 0.132],
+  ['top_pages', { target: '<site>' }, 0.024],
+  ['backlinks', { target: '<site>', anchors: true }, 0.028],
+  ['backlinks', { target: '<site>', pages: true }, 0.06],
+  ['ranked_keywords', { target: '<site>', ai_overview: true }, 0.024],
+  ['ai_answers', { target: '<site>', keywords: '<10 questions>' }, 0.096],
+  ['ranked_keywords', { target: '<each of 2 competitors>' }, 0.048],
+  ['top_pages', { target: '<each of 2 competitors>' }, 0.048],
+  ['serp', { keywords: '<5 searches>' }, 0.05],
+]
+
+function budget(
+  research: (
+    action: string,
+    args?: Record<string, string | number | boolean>,
+  ) => string,
+): string {
+  const total = PLAN.reduce((sum, [, , cost]) => sum + cost, 0)
+  const rows = PLAN.map(
+    ([action, args, cost]) =>
+      `- ${research(action, args)}: about $${cost.toFixed(3)}`,
+  )
+  return [
+    `On DataForSEO, the calls above cost about this much each:`,
+    ...rows,
+    `About $${total.toFixed(2)} in all, or about $${(total * 1.3).toFixed(2)} on SEO Skill's plan usage, which fits in a new account's $1 free credit. Reading pages and crawling cost nothing. Each call says what it cost; keep those for the last section. Ask before any call past this list.`,
+  ].join('\n')
+}
+
+// The files the person gets at the end.
+function handBack(domain: string): string {
+  const folder = `reverse-engineer-${domain.replace(/[^a-z0-9.-]/gi, '')}`
+  return [
+    `When you can write files, save these in a folder named ${folder}; otherwise give the report in the chat.`,
+    '- report.md: the write-up above, sections 1 to 9.',
+    '- traffic-history.csv: month, etv and keywords. content-types.csv: type, pages, etv and example. keywords.csv: every ranked_keywords row read, with keyword, position, url, search_volume and etv. ai-overview-citations.csv: keyword, url, text and search_volume. anchors.csv: anchor, referring_domains and likely_spam. ai-answer-sources.csv: engine, question, result, cited_url and one source_url a row. linking-pages.csv: url, site, title, context, domain_rank and dofollow.',
+    '- slide-1.png to slide-4.png, when you can render HTML to an image, such as with a headless browser: four 1440 by 1800 slides in seoskill.dev\'s look (Inter, near-white background, soft grey rounded panels, blue #1f5cff accent, a yellow highlighter mark on the one phrase that matters). 1: one large headline sentence that states the main finding with its number, such as "89% of Hevy\'s Google traffic comes from people who never searched its name", then three supporting numbers and one closing line. Never a bare number on its own. 2: the 24-month traffic line with the peak and latest month. 3: visits by content type as bars, the type that does most in blue. 4: three plays to copy, each with its number. Footer on each: "n of 4", the domain, and "Reverse-engineered with SEO Skill · seoskill.dev". No dates. Every number from this run.',
+    '- post.txt: one X post of at most 280 characters, counting the link as 23, in three short paragraphs. The first is "I reverse-engineered <name>\'s SEO and AI answer playbook with @seoskilldev for $<cost>." That line promises a secret, so the second pays it off in one longer, flowing sentence that sounds like a person telling a friend, not clipped fragments: the most surprising thing in this site\'s own data, with its number, such as "It ranks 5th on Google for “add subtitles to video”, but ask ChatGPT the same thing and it sends you straight to Veed instead." Claim nothing the report does not show. The third is "Try with your top competitor: https://seoskill.dev/tools/reverse-engineer-seo". Check it with seo_lint and fix what it flags.',
+  ].join('\n')
 }

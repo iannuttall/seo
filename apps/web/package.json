@@ -37,6 +37,7 @@
     "astro": "^7.4.13",
     "hono": "^4.13.19",
     "lucide": "^1.77.0",
+    "robots-parser": "^3.0.1",
     "saxes": "^6.0.0"
   },
   "devDependencies": {

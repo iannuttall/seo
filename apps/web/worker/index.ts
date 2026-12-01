@@ -25,6 +25,7 @@ import { applyDailyToolQuota } from './tools/daily-tool-quota.ts'
 import { handleDomainAge } from './tools/domain-age.ts'
 import { handleFaviconCheck } from './tools/favicon-checker.ts'
 import { handleIndexChecker } from './tools/index-checker.ts'
+import { handleInternalLinks } from './tools/internal-links.ts'
 import { handleKeywordClustering } from './tools/keyword-clustering.ts'
 import { handleLlmsTxtFetch } from './tools/llms-txt.ts'
 import { handleNoindexCheck } from './tools/noindex-checker.ts'
@@ -897,6 +898,9 @@ app.all('/api/tools/noindex-checker', (context) =>
   handleNoindexCheck(context.req.raw),
 )
 app.all('/api/tools/seo-checker', (context) => handleSeoCheck(context.req.raw))
+app.all('/api/tools/internal-links', (context) =>
+  handleInternalLinks(context.req.raw),
+)
 app.all('/api/tools/redirect-map', (context) =>
   handleRedirectMap(context.req.raw),
 )

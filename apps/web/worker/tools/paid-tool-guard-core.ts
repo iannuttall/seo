@@ -54,6 +54,7 @@ export const PUBLIC_WORKER_TOOLS = [
   'redirect-map',
   'redirect-checker',
   'seo-checker',
+  'internal-links',
 ] as const
 
 export type PaidToolId = keyof typeof PAID_TOOL_PROVIDERS

@@ -3,19 +3,15 @@ import {
   type CrawledPage,
   type CrawlSkipReason,
   crawlUrl,
-  excerptOf,
   GENERIC_ANCHORS,
-  hasMetaRobotsDirective,
-  hasXRobotsDirective,
   type InternalLinksDependencies,
   internalLinksReportWith,
-  linkableSentences,
+  linkPageFacts,
   normalizePageUrl,
-  placementPage,
+  readLinkPage,
   resolveAliases,
   type SiteCrawl,
   SiteIndex,
-  termCounts,
   typesafeDecisionModel,
 } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
@@ -32,7 +28,6 @@ import { directory } from '../google.ts'
 import { charge, release } from '../meter.ts'
 import { accountsOf, keysOf } from '../store.ts'
 import { addUsage } from '../usage.ts'
-import { readLinkPage } from './read.ts'
 import { type LinksResult, resultOf } from './result.ts'
 
 // The internal linking tool on seoskill.dev, run in the cloud: one object
@@ -64,8 +59,6 @@ const CRAWL_DELAY_BUDGET_SECONDS = 900
 const REDIRECT_CHECKS = 150
 const MAX_REDIRECT_HOPS = 5
 const GENERIC_ANCHOR_LIMIT = 100
-// Terms kept per page; the shared index keeps no more than this either.
-const PAGE_TERMS = 300
 const MAX_ATTEMPTS = 3
 const MAX_THROTTLES = 10
 const MAX_PAUSE_MS = 120_000
@@ -77,10 +70,10 @@ const GSC_MAX_ROWS = 50_000
 const ASSET =
   /\.(avif|bmp|css|csv|dmg|docx?|eot|gif|gz|ico|jpe?g|js|json|map|mov|mp3|mp4|ogg|otf|pdf|png|pptx?|rss|svg|tar|ttf|txt|wav|webm|webp|woff2?|xlsx?|xml|zip)$/i
 
-export type Plan = 'free' | 'audit' | 'paid'
+export type Plan = 'paid'
 
-// Who pays for Jev on a run: SEO Skill without charging (the free tool and
-// the weekly audit), the account's usage at TypeSafe's cost plus MARKUP,
+// Who pays for Jev on a run: SEO Skill without charging (a server without
+// usage plans), the account's usage at TypeSafe's cost plus MARKUP,
 // or the person's own TypeSafe key, read again when the run is judged.
 export type Billing = 'free' | 'usage' | 'own'
 
@@ -266,8 +259,6 @@ export class InternalLinks extends DurableObject<Env> {
       )
       .toArray()
     return {
-      free: rows.find((row) => row.plan === 'free')?.n ?? 0,
-      audit: rows.find((row) => row.plan === 'audit')?.n ?? 0,
       paid: rows.find((row) => row.plan === 'paid')?.n ?? 0,
     }
   }
@@ -301,8 +292,7 @@ export class InternalLinks extends DurableObject<Env> {
   }
 
   // Starts a run unless one is running or the site's runs for the plan are
-  // used up today. The free plan's limit is per account, so its caller
-  // checks it in D1; this one counts it all the same.
+  // used up today.
   async start(input: {
     userId: string
     property: string
@@ -809,27 +799,13 @@ export class InternalLinks extends DurableObject<Env> {
         done()
         return
       }
-      const text = placementPage({
+      const facts = linkPageFacts({
         url,
-        html: page.html,
-        title: page.title,
-        metaDescription: page.metaDescription,
-        headings: page.headings,
+        page,
+        xRobotsTag: response.headers.get('x-robots-tag'),
+        inScope: (href) => inScope(site, href),
       })
-      const hasMain = /<(main|article)[\s>]|role=["']main["']/i.test(page.html)
-      const hrefs: Array<{ href: string; text: string; contextual: boolean }> =
-        []
-      for (const link of page.links) {
-        const href = crawlUrl(link.href, url)
-        if (!href || !inScope(site, href)) continue
-        hrefs.push({
-          href,
-          text: link.text,
-          contextual:
-            link.location === 'main-content' ||
-            (!hasMain && link.location === 'other'),
-        })
-      }
+      const hrefs = facts.links
       const ids = this.idsOf([...new Set(hrefs.map((link) => link.href))])
       const contextual = new Set<number>()
       const other = new Set<number>()
@@ -855,31 +831,8 @@ export class InternalLinks extends DurableObject<Env> {
           }
         } else other.add(id)
       }
-      const terms = Object.entries(termCounts(text))
-        .sort(
-          (left, right) =>
-            right[1] - left[1] ||
-            (left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0),
-        )
-        .slice(0, PAGE_TERMS)
       const record: Omit<CrawledPage, 'text'> = {
-        url,
-        title: text.title,
-        h1: text.h1,
-        description: text.description,
-        headings: text.headings,
-        excerpt: excerptOf(text.sentences),
-        words: text.sentences.reduce(
-          (sum, sentence) => sum + sentence.text.split(/\s+/).length,
-          0,
-        ),
-        lang: page.lang?.toLowerCase().split(/[-_]/)[0] || null,
-        noindex:
-          hasMetaRobotsDirective(page.robots, 'noindex') ||
-          hasXRobotsDirective(
-            response.headers.get('x-robots-tag') ?? undefined,
-            'noindex',
-          ),
+        ...facts.record,
         contextual: [...contextual],
         other: [...other],
       }
@@ -888,12 +841,9 @@ export class InternalLinks extends DurableObject<Env> {
         pageId,
         row.id,
         JSON.stringify(record),
-        JSON.stringify(Object.fromEntries(terms)),
+        JSON.stringify(facts.terms),
         JSON.stringify(
-          linkableSentences(text.sentences).map((sentence) => [
-            sentence.text,
-            sentence.section,
-          ]),
+          facts.sentences.map((sentence) => [sentence.text, sentence.section]),
         ),
       )
       this.sql.exec('UPDATE run SET pages = pages + 1')

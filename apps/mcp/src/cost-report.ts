@@ -156,11 +156,6 @@ const USAGE_LINES: [string, (row: UsageRow) => string][] = [
       `Google URL Inspection checks: ${count(row.amount)}, ${accounts(row.accounts)}`,
   ],
   [
-    'internal_links_free_runs',
-    (row) =>
-      `Internal linking tool free runs: ${count(row.amount)}, ${accounts(row.accounts)}`,
-  ],
-  [
     'internal_links_pages',
     (row) => `Internal linking tool pages fetched: ${count(row.amount)}`,
   ],

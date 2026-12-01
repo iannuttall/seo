@@ -202,26 +202,17 @@ each hour for up to a day. Spend is capped before each run at $1 a site a
 month (a run costs about $0.10), metered as `included_dataforseo_microusd`.
 The result goes to the weekly summary through `audit_sites.ai_answers`.
 
-## Internal linking tool page
+## Internal links
 
-The site's `/tools/internal-linking-tool` page runs the internal links
+`seo_internal_links` (`src/tool-internal-links.ts`) runs the internal links
 report (the same core code as `seo internal-links`) in the cloud for a
-signed-in account. The page's "Sign in with Google" form posts to
-`/account/signin` with `next`, which brings the person back with the
-account cookie. Then `GET /account/tools/internal-links?property=` returns
-the plan, runs left today, the latest run and its result, and
-`POST /account/tools/internal-links` with `{"property": ...}` starts a run.
-A POST needs a same-origin `Origin` or `Sec-Fetch-Site`, and both need a
-Search Console property one of the person's linked Google accounts can
-read (verified, not `siteUnverifiedUser`), so nobody can point the crawler
-at a site they do not control. The defaults sit in
-`INTERNAL_LINKS_LIMITS` (`src/tool-internal-links.ts`), mirrored for the
-page's copy in `apps/web/src/lib/internal-links-tool.ts`:
-
-- free, any account: up to 100 pages, 3 runs a day per account, counted
-  in D1 `usage` as `internal_links_free_runs` (UTC days),
-- a site in the account's weekly audit (within its site limit): up to
-  5,000 pages, 3 runs a day per site, counted in the site's object.
+Search Console property one of the person's linked Google accounts can read
+(verified, not `siteUnverifiedUser`), so nobody can point the crawler at a
+site they do not control. It needs a plan: up to 5,000 pages, 3 runs a day
+per site, counted in the site's object. The free check on
+`/tools/internal-linking-tool` runs in the site's Worker instead
+(`apps/web/worker/tools/internal-links.ts`): 25 pages of any public site,
+text matching only, nothing stored.
 
 Each run is one `InternalLinks` SQLite Durable Object per person and
 property (`src/internal-links/run.ts`). Alarm wakes of up to a minute
@@ -237,8 +228,7 @@ Search Console query rows for shared searches. The crawl tables are
 dropped once the result is saved; the trimmed result (up to 300 links and
 200 orphan and weak pages, with full counts) is kept 24 hours, then the
 alarm deletes the object's storage. Pages crawled and the Jev spend go to
-`usage` as `internal_links_pages` and `included_typesafe_microusd`. The
-MCP tools still send agents to the CLI for internal links.
+`usage` as `internal_links_pages` and `included_typesafe_microusd`.
 
 ## Alerts
 

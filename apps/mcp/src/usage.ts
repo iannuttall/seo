@@ -3,7 +3,6 @@ import type { Meter } from './audit/meter.ts'
 // Metered use by account (migrations/0010_usage.sql). Each kind names its
 // unit. Add a kind here, and to the migration's list, before recording it.
 // The internal linking tool's kinds (src/internal-links) need no migration:
-//   internal_links_free_runs    free runs started; read for the daily limit
 //   internal_links_pages        pages its crawls fetched
 //   included_typesafe_microusd  Jev spend on SEO Skill's own TypeSafe key
 //   included_research_microusd  seo_research spend on SEO Skill's own
@@ -16,7 +15,6 @@ export type UsageKind =
   | 'research_dataforseo_calls'
   | 'research_ahrefs_calls'
   | 'included_dataforseo_microusd'
-  | 'internal_links_free_runs'
   | 'internal_links_pages'
   | 'included_typesafe_microusd'
   | 'included_research_microusd'

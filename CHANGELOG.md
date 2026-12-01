@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.35.1
+
+### Added
+
+- The reverse engineer (`seo report --section teardown` for any site) now
+  has the agent save `share.html` next to the report: the slides embedded
+  with copy buttons, the post, and a link that opens it on X. It stays on
+  the person's machine, and the agent never posts for them.
+
+### Changed
+
+- `seo next` checks internal links every 28 days instead of weekly. It
+  offers approved links that are not live yet first, and keeps their
+  source pages free of other new links.
+
+### Fixed
+
+- `cross-spawn` updated to 7.1.2 for GHSA-ghv9-86vm-4v8m.
+
 ## 0.35.0
 
 ### Added

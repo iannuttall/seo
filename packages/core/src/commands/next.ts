@@ -1,4 +1,5 @@
 import { COMPARISON } from '../analyze/query-shape.js'
+import { registrableDomain } from '../brand.js'
 import {
   AI_ANSWER_QUESTION_USAGE_USD,
   AI_ANSWER_QUESTION_USD,
@@ -43,6 +44,10 @@ import {
   type CompetitorGaps,
   competitorGaps,
   competitorGapsText,
+  type FanOuts,
+  fanOutKey,
+  fanOuts,
+  recurs,
 } from './progress-track.js'
 import { runReport } from './report.js'
 import { OUTREACH_GUIDE } from './research-link-targets.js'
@@ -182,7 +187,8 @@ export async function runNext(
     deps.usage && !input.researchKey
       ? deps.usage().catch(() => null)
       : Promise.resolve(null),
-    // The tracked searches' checks, for the competitor gaps.
+    // The tracked searches' and AI questions' checks, for the competitor
+    // gaps and ChatGPT's searches.
     deps.siteProgress?.runs(site).catch(() => []) ?? Promise.resolve([]),
   ])
   const decided = list.issues.filter(isDecided)
@@ -268,9 +274,18 @@ export async function runNext(
         ? null
         : `## ${heading(step)}\n${fresh ? newSiteGuide(site, call, included) : stepGuide(step, site, call)}`,
       toBuild.length
-        ? buildSection(toBuild.length - drafted.length, drafted.length, call)
+        ? buildSection(
+            site,
+            toBuild.length - drafted.length,
+            drafted.length,
+            call,
+            included,
+          )
         : null,
       gaps ? gapsSection(site, gaps, call) : null,
+      step === 'unblock'
+        ? null
+        : fanOutsSection(site, fanOuts(runs), decided, call),
       step === 'unblock' ? null : linksSection(site, links, call),
       step === 'unblock' || waits || !facts.due
         ? null
@@ -571,10 +586,19 @@ const cell = (text: string) => text.replaceAll('|', '\\|').replaceAll('\n', ' ')
 
 // The pages the person approved under "## Pages to build": the next one to
 // draft, and the drafts to settle once their pull requests close.
-function buildSection(approved: number, drafted: number, call: Caller): string {
+function buildSection(
+  site: string,
+  approved: number,
+  drafted: number,
+  call: Caller,
+  included: boolean,
+): string {
+  const asked = (
+    3 * (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
+  ).toFixed(2)
   const parts = [
     approved
-      ? `${approved} approved ${approved === 1 ? 'page waits' : 'pages wait'} under "## Pages to build" in the business context. Beside the due step, build the first line without a pull request. Before you write, put together its content brief from research: size the search and its close variants with ${call('research', { action: 'keyword_metrics', keywords: '<search and variants>' })}, or find variants with ${call('research', { action: 'keyword_ideas', keywords: '<search>' })}. Decide one page or several with ${call('research', { action: 'serp_overlap', keywords: '<search and variants>' })}: variants that share most of their top pages belong on this page. Read the results page with ${call('research', { action: 'serp', keywords: '<search>' })} for the intent the top results serve, the People Also Ask questions and the sources the AI Overview cites, and get the headings and word count of the top ${OUTLINE_TOP} pages with ${call('research', { action: 'outlines', keywords: '<search>' })}, which takes a minute or two: work on the brief while it runs and call it again for the rest. The brief says which searches the page targets with their volumes, why one page, the intent, the questions to answer, the sections the top pages share and what they leave out, and their word count range as a guide rather than a target. Put it in the pull request's description as its research table, with the provider and date of each number. Write the page in the site's own templates and the voice in the business context, so it helps that searcher choose, with what only this business knows, such as its prices, features, customers and proof. Link to it from the related pages, and check its copy with ${call('lint', {})}. Open it as a draft pull request, which always waits for the person's review, then add the pull request's URL to the end of its line and save the context. Propose more new pages only once every approved page has a pull request.`
+      ? `${approved} approved ${approved === 1 ? 'page waits' : 'pages wait'} under "## Pages to build" in the business context. Beside the due step, build the first line without a pull request. Before you write, put together its content brief from research: size the search and its close variants with ${call('research', { action: 'keyword_metrics', keywords: '<search and variants>' })}, or find variants with ${call('research', { action: 'keyword_ideas', keywords: '<search>' })}. Decide one page or several with ${call('research', { action: 'serp_overlap', keywords: '<search and variants>' })}: variants that share most of their top pages belong on this page. Read the results page with ${call('research', { action: 'serp', keywords: '<search>' })} for the intent the top results serve, the People Also Ask questions and the sources the AI Overview cites, and get the headings and word count of the top ${OUTLINE_TOP} pages with ${call('research', { action: 'outlines', keywords: '<search>' })}, which takes a minute or two: work on the brief while it runs and call it again for the rest. Ask the question a buyer would put to an AI assistant for this search with ${call('research', { action: 'ai_answers', target: site, keywords: '<the buyer question>', samples: 3 })}, about $${asked}${included ? ' of usage' : ' on DataForSEO'}: the searches ChatGPT ran before answering, ranked in its notes, are what it looks up to answer that buyer, and the sites it cites are the pages the new one competes with. The brief says which searches the page targets with their volumes, why one page, the intent, the questions to answer, ChatGPT's searches for the buyer question with how many answers ran each (the ones that fit become sections or answers on the page, never pages of their own), the sections the top pages share and what they leave out, and their word count range as a guide rather than a target. Put it in the pull request's description as its research table, with the provider and date of each number. Write the page in the site's own templates and the voice in the business context, so it helps that searcher choose, with what only this business knows, such as its prices, features, customers and proof. Link to it from the related pages, and check its copy with ${call('lint', {})}. Open it as a draft pull request, which always waits for the person's review, then add the pull request's URL to the end of its line and save the context. Propose more new pages only once every approved page has a pull request.`
       : null,
     drafted
       ? `${drafted} ${drafted === 1 ? 'line has' : 'lines have'} a draft pull request. When one merged, remove its line and add its search under "## Tracked searches", if there is room, so progress follows it. When one was closed without merging, remove its line.`
@@ -648,6 +672,47 @@ function gapsSection(
   return [
     `## Competitor gaps\nFrom the check of the tracked searches on ${found.checked_at.slice(0, 10)}, without the searches dismissed or superseded for this site.${cut} For a search a competitor ranks for and the site does not, look for a page of the site that shows for it with ${call('data', { site, query: '<search>' })}. With none, it is a new page to propose to the person under "## Pages to build" when new pages are due. With one, it is a page to improve. For a search where a competitor moved ahead, compare the two pages with ${call('research', { action: 'outlines', keywords: '<search>' })} before you change anything. Check the tracked searches again with ${call('research', { action: 'serp', target: site })} no more than once a month.`,
     ...competitorGapsText(shown),
+  ].join('\n')
+}
+
+const FAN_OUTS_SHOWN = 10
+
+// ChatGPT's searches for the AI questions that came back, in two or more
+// checks or for two or more questions, without the ones decided against
+// for this site: sections to add or pages to propose. Nothing when none
+// came back.
+function fanOutsSection(
+  site: string,
+  found: FanOuts | null,
+  decided: StoredIssue[],
+  call: Caller,
+): string | null {
+  if (!found) return null
+  const skip = new Set(
+    decided.map((issue) => fanOutKey(decidedSearch(issue.subject))),
+  )
+  const back = found.searches.filter(
+    (search) => recurs(search) && !skip.has(fanOutKey(search.query)),
+  )
+  if (!back.length) return null
+  const shown = back.slice(0, FAN_OUTS_SHOWN)
+  const own = registrableDomain(site)?.domain ?? null
+  const where = (host: string | null) =>
+    !host
+      ? ''
+      : own && (host === own || host.endsWith(`.${own}`))
+        ? ' (site: search on this site)'
+        : ` (site: search on ${host})`
+  return [
+    `## Searches AI answers run\nChatGPT ran these searches before answering the site's AI questions, and each came back in more than one check or for more than one question, from ${found.from} to ${found.to}${back.length > shown.length ? `; the first ${shown.length} of ${back.length} are below, and ${call('report', { site, section: PROGRESS_SECTION })} lists them all` : ''}. They show what ChatGPT looks up before it decides which businesses to name. Its wording changes from run to run, so cover the need, not the exact words. For each one, find the page of the site that shows for it with ${call('data', { site, query: '<search>' })}. With one, make that page answer it plainly near the top, or add a section for it: it is a page to improve. A site: search on this site names the page ChatGPT reads for a fact, such as its prices: check that page says it in its HTML text, not in an image or loaded by JavaScript. A site: search on another site shows whom ChatGPT checks beside this business. With no page, it is a candidate when new pages are due: group it with the other candidates and close searches with ${call('research', { action: 'serp_overlap', keywords: '<searches>' })}, so one page covers a group and never one page per search, size them with ${call('research', { action: 'keyword_metrics', keywords: '<searches>' })}, and propose them under "## Pages to build". For one the person turns down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not shown again. Only ChatGPT reports its searches, so these are ChatGPT's alone.`,
+    [
+      '| search | answers | checks | last seen | questions |',
+      '| --- | --- | --- | --- | --- |',
+      ...shown.map(
+        (search) =>
+          `| ${cell(search.query)}${where(search.site)} | ${search.answers} | ${search.checks} | ${search.last_seen} | ${cell(search.questions.join('; '))} |`,
+      ),
+    ].join('\n'),
   ].join('\n')
 }
 
@@ -752,7 +817,7 @@ function factsSection(site: string, call: Caller, included: boolean): string {
     (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
   ).toFixed(2)
   return `## What AI says about the business
-A check is due, once a month. Write up to ${FACTS_QUESTIONS} questions a buyer asks about this business by name, from the business context and the pricing and product pages, such as "How much does <brand> cost?", "Does <brand> have <feature>?" and "Who is <brand> for?". Tell the person it costs about $${cost}${included ? ' of usage' : ' on DataForSEO'}, then ask them with ${call('research', { action: 'ai_answers', target: site, keywords: '<the questions>', detail: 'full' })}. Each row's excerpt is the start of the answer. Compare every price, plan, feature, limit and description in the excerpts with the site's own pages, read live with ${call('page', { url: '<url>' })}, and show the person a table of question, engine, what the answer says, what the site says and the page that says it. Only a claim that contradicts the site counts as wrong; an answer that leaves something out is not. For each wrong fact, open the pages the answer cites (source_urls) and find where it came from. When another site's page says it, draft a short note for the person to send its editor: the page, the wrong fact, the right one and the site's page that shows it. When the site's own page is wrong, or another page on the site still says the old fact, the fix is on the site, never a page written for AI: make the page that should answer it say it plainly near the top, in the sentence a buyer would look for, and add a line to the business context's "## Notes". When the site's pages are already right and nothing cited says the wrong fact, the engine is repeating an old copy: do not rewrite the page. Ask the person before sending the page to Bing, which some AI answers draw on, with ${call('submit', { action: 'indexnow', urls: '<page URL>' })}, and check that robots.txt lets OAI-SearchBot, Googlebot and Bingbot crawl it. Then leave it to next month's check. In the same monthly check, when the business context lists competitors, also count how often AI answers cite the site and them with ${call('research', { action: 'ai_answers', target: site, counts: true })}, about $${included ? '0.26 of usage' : '0.20 on DataForSEO'}: it keeps this month's counts beside the site's progress and shows the change since the last month, so tell the person what moved and the sites cited beside a competitor and not beside the site. Record each one with ${call('report', { site, mark: 'started', suggestion: `${FACTS_PREFIX}<what the answers get wrong>`, note: '<page URL>; <pull request URL>' })}, and mark it fixed once the change is live. When nothing is wrong, run ${call('report', { site, mark: 'dismissed', suggestion: FACTS_NONE, note: '<n> answers checked, nothing wrong' })}, so the next check is in a month. Answers change from run to run, so a fact wrong in one answer only is worth a note, not a rewrite.`
+A check is due, once a month. Write up to ${FACTS_QUESTIONS} questions a buyer asks about this business by name, from the business context and the pricing and product pages, such as "How much does <brand> cost?", "Does <brand> have <feature>?" and "Who is <brand> for?". Tell the person it costs about $${cost}${included ? ' of usage' : ' on DataForSEO'}, then ask them with ${call('research', { action: 'ai_answers', target: site, keywords: '<the questions>', detail: 'full' })}. Each row's excerpt is the start of the answer. Compare every price, plan, feature, limit and description in the excerpts with the site's own pages, read live with ${call('page', { url: '<url>' })}, and show the person a table of question, engine, what the answer says, what the site says and the page that says it. Only a claim that contradicts the site counts as wrong; an answer that leaves something out is not. For each wrong fact, open the pages the answer cites (source_urls) and find where it came from. A ChatGPT row's searches show what it looked up: a site: search on the site's own domain names the page it read for the fact, so check that page first, and that it says the fact in its HTML text, not in an image or loaded by JavaScript. When another site's page says it, draft a short note for the person to send its editor: the page, the wrong fact, the right one and the site's page that shows it. When the site's own page is wrong, or another page on the site still says the old fact, the fix is on the site, never a page written for AI: make the page that should answer it say it plainly near the top, in the sentence a buyer would look for, and add a line to the business context's "## Notes". When the site's pages are already right and nothing cited says the wrong fact, the engine is repeating an old copy: do not rewrite the page. Ask the person before sending the page to Bing, which some AI answers draw on, with ${call('submit', { action: 'indexnow', urls: '<page URL>' })}, and check that robots.txt lets OAI-SearchBot, Googlebot and Bingbot crawl it. Then leave it to next month's check. In the same monthly check, when the business context lists competitors, also count how often AI answers cite the site and them with ${call('research', { action: 'ai_answers', target: site, counts: true })}, about $${included ? '0.26 of usage' : '0.20 on DataForSEO'}: it keeps this month's counts beside the site's progress and shows the change since the last month, so tell the person what moved and the sites cited beside a competitor and not beside the site. Record each one with ${call('report', { site, mark: 'started', suggestion: `${FACTS_PREFIX}<what the answers get wrong>`, note: '<page URL>; <pull request URL>' })}, and mark it fixed once the change is live. When nothing is wrong, run ${call('report', { site, mark: 'dismissed', suggestion: FACTS_NONE, note: '<n> answers checked, nothing wrong' })}, so the next check is in a month. Answers change from run to run, so a fact wrong in one answer only is worth a note, not a rewrite.`
 }
 
 // Every step defers to the project's own rules.

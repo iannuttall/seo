@@ -180,6 +180,16 @@ export type WeekAiAnswers = {
     pages?: number
     urls?: string[]
   }[]
+  // The searches ChatGPT ran before answering, across every kept check,
+  // most checks first (fanOuts in progress-track.ts), and how many ChatGPT
+  // answers were read and searched. Missing from checks before they were
+  // kept.
+  fan_outs?: {
+    checks: number
+    read: number
+    searched: number
+    searches: { query: string; answers: number; checks: number }[]
+  } | null
 }
 
 export type WeekData = {
@@ -197,6 +207,7 @@ export type WeekData = {
 export const MAX_DROPPED_PAGES = 5
 export const MAX_MEASURED = 5
 export const MAX_WORK = 5
+const MAX_FAN_OUTS_SHOWN = 5
 
 export type WeekGoogleUpdate = {
   name: string
@@ -617,6 +628,22 @@ function aiAnswerLines(site: WeekSite): string[] {
         ? [
             `    - And ${plural(found.cited_sites.length - shown.length, 'more site')}.`,
           ]
+        : []),
+    )
+  }
+  const fan = found.fan_outs
+  if (fan?.read) {
+    const shown = fan.searches.slice(0, MAX_FAN_OUTS_SHOWN)
+    lines.push(
+      fan.searched
+        ? `  - Searches ChatGPT ran before answering, ${fan.searched} of ${plural(fan.read, 'ChatGPT answer')} across ${plural(fan.checks, 'check')}, most repeated first:`
+        : `  - ChatGPT answered all ${plural(fan.read, 'question')} without searching the web.`,
+      ...shown.map(
+        (s) =>
+          `    - ${quoted(s.query)}: ${plural(s.answers, 'answer')} in ${plural(s.checks, 'check')}.`,
+      ),
+      ...(fan.searches.length > shown.length
+        ? [`    - And ${plural(fan.searches.length - shown.length, 'more')}.`]
         : []),
     )
   }

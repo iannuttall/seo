@@ -78,6 +78,11 @@ export type AnswerRun = {
     // The pages on other sites the answer cites. Runs from before they
     // were kept lack the field.
     sources?: string[]
+    // The web searches the engine ran for the answer (ChatGPT only): []
+    // when it answered without searching, null when it was not read or
+    // the engine does not report them. Runs from before they were kept
+    // lack the field.
+    searches?: string[] | null
     // A queued answer not read yet, as an ai_answers task.
     task: string | null
   }[]
@@ -431,6 +436,7 @@ export type AnswersData = {
     cited_url: string | null
     others?: Record<string, AnswerResult>
     source_urls?: string[]
+    searches?: string[] | null
     task: string | null
   }[]
 }
@@ -449,6 +455,7 @@ export function answerRun(country: string, data: AnswersData): AnswerRun {
       cited_url: row.cited_url,
       competitors: row.others ?? {},
       sources: row.source_urls ?? [],
+      searches: row.searches ?? null,
       task: row.task,
     })),
   }
@@ -676,6 +683,8 @@ export function runsText(
           ),
       )
     }
+    const searched = fanOuts(answerRuns)
+    if (searched) lines.push('', ...fanOutsText(searched))
   }
   const mentionRuns = runs.filter(
     (run): run is ProgressRun & MentionsRun =>
@@ -724,6 +733,157 @@ function citedPages(run: AnswerRun): [string, number][] {
     }
   }
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+}
+
+// The searches ChatGPT ran before answering the AI questions (fan-out),
+// across every run that kept them.
+export type FanOut = {
+  // The latest wording.
+  query: string
+  // ChatGPT answers that ran it, and the checks it came up in.
+  answers: number
+  checks: number
+  first_seen: string
+  last_seen: string
+  // The questions whose answers ran it.
+  questions: string[]
+  // The domain a site: search looks inside, or null.
+  site: string | null
+}
+
+export type FanOuts = {
+  checks: number
+  from: string
+  to: string
+  // ChatGPT answers read with their searches kept, and how many of them
+  // searched the web at all.
+  read: number
+  searched: number
+  searches: FanOut[]
+}
+
+const YEAR = /^(19|20)\d\d$/
+
+// Searches with the same words in any order, years left out, are one
+// search: ChatGPT rewords and re-dates them from run to run. A heuristic.
+export function fanOutKey(query: string): string {
+  const words = query
+    .toLowerCase()
+    .split(/[\s"“”‘’'`,;()!?]+/)
+    .map((word) => word.replace(/^[.:-]+|[.:-]+$/g, ''))
+    .filter((word) => word && !YEAR.test(word))
+  return [...new Set(words)].sort().join(' ')
+}
+
+const siteOf = (query: string) =>
+  /(?:^|\s)site:(\S+)/i
+    .exec(query)?.[1]
+    ?.toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .split('/')[0] || null
+
+// Whether a search came back: in two or more checks, or for two or more
+// questions.
+export const recurs = (search: FanOut) =>
+  search.checks >= 2 || search.questions.length >= 2
+
+// ChatGPT's searches across the runs, most checks first, then most
+// answers. Null when no run kept them.
+export function fanOuts(runs: ProgressRun[]): FanOuts | null {
+  const kept = runs.filter(
+    (run): run is ProgressRun & AnswerRun =>
+      run.kind === 'ai_answers' &&
+      run.answers.some((a) => Array.isArray(a.searches)),
+  )
+  const first = kept[0]
+  const last = kept.at(-1)
+  if (!first || !last) return null
+  const found = new Map<
+    string,
+    Omit<FanOut, 'checks' | 'questions'> & {
+      checks: Set<string>
+      questions: Set<string>
+    }
+  >()
+  let read = 0
+  let searched = 0
+  for (const run of kept) {
+    const day = run.ran_at.slice(0, 10)
+    for (const answer of run.answers) {
+      if (!Array.isArray(answer.searches)) continue
+      read += 1
+      if (answer.searches.length) searched += 1
+      const seen = new Set<string>()
+      for (const query of answer.searches) {
+        const key = fanOutKey(query)
+        if (!key) continue
+        const item = found.get(key) ?? {
+          query,
+          answers: 0,
+          checks: new Set<string>(),
+          first_seen: day,
+          last_seen: day,
+          questions: new Set<string>(),
+          site: siteOf(query),
+        }
+        if (!seen.has(key)) item.answers += 1
+        seen.add(key)
+        item.query = query
+        item.last_seen = day
+        item.checks.add(run.id)
+        item.questions.add(answer.question)
+        found.set(key, item)
+      }
+    }
+  }
+  return {
+    checks: kept.length,
+    from: first.ran_at.slice(0, 10),
+    to: last.ran_at.slice(0, 10),
+    read,
+    searched,
+    searches: [...found.values()]
+      .map((item) => ({
+        ...item,
+        checks: item.checks.size,
+        questions: [...item.questions].sort(),
+      }))
+      .sort(
+        (a, b) =>
+          b.checks - a.checks ||
+          b.answers - a.answers ||
+          b.last_seen.localeCompare(a.last_seen) ||
+          a.query.localeCompare(b.query),
+      ),
+  }
+}
+
+const FAN_OUTS_SHOWN = 15
+
+export function fanOutsText(found: FanOuts): string[] {
+  const when =
+    found.checks > 1
+      ? `across ${found.checks} checks, ${found.from} → ${found.to}`
+      : `on ${found.to}`
+  if (!found.searched) {
+    return [
+      `Searches ChatGPT ran before answering (fan-out), ${when}: none of its ${found.read} answers searched the web; it answered from what it knew.`,
+    ]
+  }
+  const shown = found.searches.slice(0, FAN_OUTS_SHOWN)
+  const times = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+  return [
+    `Searches ChatGPT ran before answering (fan-out), ${when}: ${found.searched} of its ${found.read} answers searched the web, the rest answered from what it knew. Searches with the same words in any order, years left out, count as one, a heuristic, shown in their latest wording. Each with the ChatGPT answers that ran it, the checks it came up in and the questions behind it:`,
+    ...shown.map(
+      (s) =>
+        `- "${s.query}": ${times(s.answers, 'answer')} in ${times(s.checks, 'check')} (${s.first_seen === s.last_seen ? s.last_seen : `${s.first_seen} to ${s.last_seen}`}), for ${s.questions.map((q) => `"${q}"`).join(', ')}`,
+    ),
+    ...(found.searches.length > shown.length
+      ? [`- And ${found.searches.length - shown.length} more.`]
+      : []),
+    "Only ChatGPT reports its searches; Gemini, AI Mode and AI Overviews do not. A search that comes back across checks or questions is one to cover, with a section of a page or a page for a group of them; one seen once is a single sample. A site: search reads that one site's own pages, such as its prices.",
+  ]
 }
 
 const READ = new Set(['cited', 'mentioned', 'neither', 'no_answer'])

@@ -83,6 +83,7 @@ export function resultOf(
     links: report.items.slice(0, SHOWN_LINKS).map((item) => ({
       source: item.source,
       target: item.target,
+      targetPosition: item.targetPosition,
       tier: item.tier,
       probability: item.probability,
       role: item.role,

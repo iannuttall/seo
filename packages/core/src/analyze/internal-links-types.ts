@@ -26,6 +26,10 @@ export interface InternalLinkSuggestion {
   // Search Console queries both pages appeared for, when it was used.
   sharedQueries: number
   targetInboundLinks: number
+  // The target's average Search Console position over the report's dates,
+  // weighted by impressions across its non-brand queries, or null without
+  // Search Console data.
+  targetPosition: number | null
   sourceType: PageType | null
   targetType: PageType | null
 }

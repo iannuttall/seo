@@ -1,4 +1,8 @@
 import {
+  AI_REFERRAL_SOURCES,
+  aiReferralSourceForValue,
+} from '../analyze/ai-referrals-sources.js'
+import {
   type GoogleFetch,
   listAnalyticsAccounts,
   runAnalyticsReport,
@@ -47,8 +51,12 @@ export async function analyticsSignIn(
 export type AnalyticsRowsInput = {
   // The numeric Google Analytics property id.
   property: string
-  // The site's own search terms instead of search landing pages.
-  siteSearch?: boolean
+  // Search landing pages (the default), the site's own search terms, or
+  // visits sent by AI assistants.
+  source?:
+    | 'google_analytics'
+    | 'google_analytics_site_search'
+    | 'google_analytics_ai_referrals'
   startDate?: string
   endDate?: string
   detail?: Detail
@@ -72,8 +80,11 @@ export async function runAnalyticsRows(
   const range = dateWindow(input, 28)
   const offset = input.offset ?? 0
   const limit = Math.min(1000, offset + PAGE_SIZE)
-  if (input.siteSearch) {
+  if (input.source === 'google_analytics_site_search') {
     return siteSearchRows(input, google, options, range, offset, limit)
+  }
+  if (input.source === 'google_analytics_ai_referrals') {
+    return aiReferralRows(input, google, options, range, offset, limit)
   }
   const data = await runAnalyticsReport<ReportRows>(
     google,
@@ -131,6 +142,130 @@ export async function runAnalyticsRows(
       range,
       total: rows.length,
       offset,
+      rows: rows.slice(offset, offset + PAGE_SIZE),
+    },
+  }
+}
+
+// The session sources AI_REFERRAL_SOURCES lists, and their subdomains, as
+// one RE2 regex for Google Analytics' filter.
+const AI_SOURCE_PATTERN = `(.*\\.)?(${AI_REFERRAL_SOURCES.flatMap(
+  (source) => source.domains,
+)
+  .map((domain) => domain.replaceAll('.', '\\.'))
+  .join('|')})`
+
+// Visits that AI assistants sent, by assistant and landing page, kept apart
+// from Organic Search. Google Analytics files most of them under Referral.
+async function aiReferralRows(
+  input: AnalyticsRowsInput,
+  google: GoogleFetch,
+  options: { signIn: string; call: (offset: number) => string },
+  range: { startDate: string; endDate: string },
+  offset: number,
+  limit: number,
+): Promise<CommandResult> {
+  const data = await runAnalyticsReport<ReportRows>(
+    google,
+    input.property,
+    {
+      dateRanges: [range],
+      dimensions: [{ name: 'sessionSource' }, { name: 'landingPage' }],
+      metrics: [
+        { name: 'sessions' },
+        { name: 'totalUsers' },
+        { name: 'engagedSessions' },
+        { name: 'keyEvents' },
+      ],
+      dimensionFilter: {
+        filter: {
+          fieldName: 'sessionSource',
+          stringFilter: {
+            matchType: 'FULL_REGEXP',
+            value: AI_SOURCE_PATTERN,
+            caseSensitive: false,
+          },
+        },
+      },
+      orderBys: [
+        { metric: { metricName: 'sessions' }, desc: true },
+        { dimension: { dimensionName: 'sessionSource' } },
+        { dimension: { dimensionName: 'landingPage' } },
+      ],
+      limit,
+    },
+    options,
+  )
+  const rows = (data.rows ?? []).flatMap((row) => {
+    const source = row.dimensionValues[0]?.value ?? ''
+    const tool = aiReferralSourceForValue(source)
+    if (!tool) return []
+    return [
+      {
+        ai_tool: tool.label,
+        source,
+        page: row.dimensionValues[1]?.value ?? '',
+        sessions: Number(row.metricValues[0]?.value ?? 0),
+        users: Number(row.metricValues[1]?.value ?? 0),
+        engaged_sessions: Number(row.metricValues[2]?.value ?? 0),
+        key_events: Number(row.metricValues[3]?.value ?? 0),
+      },
+    ]
+  })
+  const capped = (data.rowCount ?? 0) > limit
+  const totals = new Map<string, { sessions: number; key_events: number }>()
+  for (const row of rows) {
+    const total = totals.get(row.ai_tool) ?? { sessions: 0, key_events: 0 }
+    total.sessions += row.sessions
+    total.key_events += row.key_events
+    totals.set(row.ai_tool, total)
+  }
+  const byTool = [...totals]
+    .sort((a, b) => b[1].sessions - a[1].sessions || a[0].localeCompare(b[0]))
+    .map(
+      ([tool, total]) =>
+        `${tool} ${total.sessions} sessions, ${total.key_events} key events`,
+    )
+  const notes = [
+    `Sessions whose source is an AI assistant (${AI_REFERRAL_SOURCES.map((source) => source.label).join(', ')}), on any channel. Google Analytics files most of them under Referral, so they are not in the Organic Search landing pages. Visits from Google's AI Overviews and AI Mode arrive as Google search and cannot be told apart here.`,
+  ]
+  if (byTool.length) {
+    notes.push(
+      `By assistant${capped ? ', from the rows read' : ''}: ${byTool.join('; ')}.`,
+    )
+  } else if (!capped) {
+    notes.push(
+      'No sessions from AI assistants in these dates. Assistants that send no referrer, such as some apps, show as direct visits instead, so this is a floor.',
+    )
+  }
+  if (data.metadata?.subjectToThresholding) {
+    notes.push(
+      'Google Analytics applied thresholding; small rows can be hidden.',
+    )
+  }
+  if (data.metadata?.dataLossFromOtherRow) {
+    notes.push('Some rows were grouped into (other) by Google Analytics.')
+  }
+  if (capped) {
+    notes.push(
+      `${data.rowCount} source and landing page rows in total; ${limit} read, so the totals by assistant are partial.`,
+    )
+  }
+  return {
+    text: rowsText({
+      title: `Google Analytics property ${input.property}: visits from AI assistants, ${range.startDate} to ${range.endDate}.`,
+      rows,
+      offset,
+      limit: PAGE_SIZE,
+      detail: input.detail ?? 'summary',
+      notes,
+      more: options.call,
+    }),
+    data: {
+      range,
+      total: rows.length,
+      offset,
+      capped,
       rows: rows.slice(offset, offset + PAGE_SIZE),
     },
   }

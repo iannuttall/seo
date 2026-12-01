@@ -1,4 +1,8 @@
-import { AI_ANSWER_QUESTIONS, AI_ANSWER_SAMPLES } from './ai-answers.js'
+import {
+  AI_ANSWER_MAX_QUESTIONS,
+  AI_ANSWER_QUESTIONS,
+  AI_ANSWER_SAMPLES,
+} from './ai-answers.js'
 import { INDEX_CHECK_PHRASES } from './index-check.js'
 import type { ResearchAction } from './research.js'
 import { PROFILE_COMPETITORS } from './research-business-profile.js'
@@ -163,7 +167,7 @@ export function researchCeilingUsd(input: CeilingInput): number {
       // Reading back tasks an earlier run paid for costs nothing.
       if (input.tasks?.length && !n) return 0
       const questions = n
-        ? Math.min(n, AI_ANSWER_QUESTIONS)
+        ? Math.min(n, AI_ANSWER_MAX_QUESTIONS)
         : AI_ANSWER_QUESTIONS
       const samples = Math.min(input.samples ?? 1, AI_ANSWER_SAMPLES)
       return questions * samples * P.aiAnswerQuestion

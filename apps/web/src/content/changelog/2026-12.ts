@@ -1,0 +1,24 @@
+import type { ChangelogEntry } from './index.ts'
+
+export const entries: ChangelogEntry[] = [
+  {
+    date: '2026-12-01',
+    kind: 'New',
+    title: 'See the visits AI assistants send you',
+    text: 'Ask your agent how many visits ChatGPT, Perplexity, Claude, Gemini or Copilot sent, and it shows them from Google Analytics as their own channel, with the pages they landed on and the key events they led to.',
+    link: {
+      href: '/docs/data#analytics-landing-pages',
+      label: 'Read analytics rows',
+    },
+  },
+  {
+    date: '2026-12-01',
+    kind: 'Improved',
+    title: 'A weekly internal linking pass',
+    text: 'Once a week your agent suggests up to five internal links to pages just off the top of Google, at positions 4 to 15, and shows you each link with its anchor before it adds any.',
+    points: [
+      'You can track up to 30 AI questions instead of 10. Your agent tells you what each check costs first.',
+    ],
+    link: { href: '/docs/next', label: 'How your agent picks the next job' },
+  },
+]

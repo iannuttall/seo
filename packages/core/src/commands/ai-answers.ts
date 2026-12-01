@@ -39,6 +39,25 @@ import { INCLUDED_NOTE, onIncludedUsage } from './usage.js'
 // first run back for free instead of paying twice.
 
 export const AI_ANSWER_QUESTIONS = 10
+// The most questions one run asks when they are given: more than the
+// default only when the person chooses to pay for them.
+export const AI_ANSWER_MAX_QUESTIONS = 30
+// DataForSEO takes at most this many tasks in one request, and each engine
+// is one request, so questions times samples stays within it.
+const ASKS_PER_ENGINE = 100
+// DataForSEO's queue price for one question across the four engines, and
+// the same on SEO Skill's usage (DataForSEO's price plus 30%).
+export const AI_ANSWER_QUESTION_USD = 0.0096
+export const AI_ANSWER_QUESTION_USAGE_USD = 0.0125
+
+// What a check of this many questions costs, once and weekly for a month,
+// for the agent to tell the person before it runs.
+export function aiAnswerCostLine(questions: number): string {
+  const usd = (n: number) => `$${n.toFixed(2)}`
+  const run = questions * AI_ANSWER_QUESTION_USD
+  const usage = questions * AI_ANSWER_QUESTION_USAGE_USD
+  return `${questions} questions cost about ${usd(run)} a check on the person's own DataForSEO key, or ${usd(usage)} of SEO Skill usage, so about ${usd(run * 4.33)} or ${usd(usage * 4.33)} a month checked weekly.`
+}
 // The most times one question is asked of each engine in a run.
 export const AI_ANSWER_SAMPLES = 5
 // The most domains one brand is checked under: the target and the rest.
@@ -571,10 +590,10 @@ export async function runAiAnswers(
   const given = [
     ...new Set((input.questions ?? []).map((q) => q.trim()).filter(Boolean)),
   ]
-  if (given.length > AI_ANSWER_QUESTIONS) {
+  if (given.length > AI_ANSWER_MAX_QUESTIONS) {
     throw new CommandError(
       'INVALID_INPUT',
-      `ai_answers takes up to ${AI_ANSWER_QUESTIONS} questions, not ${given.length}.`,
+      `ai_answers takes up to ${AI_ANSWER_MAX_QUESTIONS} questions, not ${given.length}.`,
     )
   }
   const samples = input.samples ?? 1
@@ -586,6 +605,12 @@ export async function runAiAnswers(
     throw new CommandError(
       'INVALID_INPUT',
       `ai_answers takes 1 to ${AI_ANSWER_SAMPLES} samples, not ${samples}.`,
+    )
+  }
+  if (given.length * samples > ASKS_PER_ENGINE) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `ai_answers asks at most ${ASKS_PER_ENGINE} questions times samples in one run; ${given.length} questions take up to ${Math.floor(ASKS_PER_ENGINE / given.length)} samples.`,
     )
   }
   // Tasks the person passed, to read back.

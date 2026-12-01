@@ -274,6 +274,8 @@ async function analyse(
   // --- Search Console: pages that appear for the same queries -----------------
   const range = internalLinksReportRange(input, GSC_DAYS, context.now)
   const sharedQueries = new Map<number, number>()
+  // Each page's impression-weighted average position across its queries.
+  const positionSums = new Map<number, { impressions: number; sum: number }>()
   const pairKey = (source: number, target: number) => source * count + target
   let searchConsole: InternalLinksReport['searchConsole'] = {
     status: 'not-available',
@@ -311,6 +313,10 @@ async function analyse(
         if (isBrandQuery(query, brandTerms)) continue
         const page = pageAt(url)
         if (page === undefined) continue
+        const at = positionSums.get(page) ?? { impressions: 0, sum: 0 }
+        at.impressions += row.impressions
+        at.sum += row.position * row.impressions
+        positionSums.set(page, at)
         let set = byQuery.get(query)
         if (!set) {
           set = new Set()
@@ -679,6 +685,12 @@ async function analyse(
       similarity: round(candidate.similarity),
       sharedQueries: candidate.sharedQueries,
       targetInboundLinks: inbound[candidate.target] ?? 0,
+      targetPosition: (() => {
+        const at = positionSums.get(candidate.target)
+        return at?.impressions
+          ? Math.round((at.sum / at.impressions) * 10) / 10
+          : null
+      })(),
       sourceType: types[candidate.source] ?? null,
       targetType: types[candidate.target] ?? null,
     }),

@@ -5,6 +5,7 @@ import {
   ChartLineData01Icon,
   Mail01Icon,
 } from '@hugeicons/core-free-icons'
+import Card from '@/components/Card.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import FounderBadge from '@/components/FounderBadge.astro'
@@ -104,6 +105,20 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <GoogleUpdateChecker />
+        <Card class="mt-6">
+          <div class="space-y-4 p-5 sm:p-6">
+            <div class="space-y-1">
+              <h2 class="text-lg font-medium">Run the full check with your agent</h2>
+              <p class="text-sm leading-6 text-foreground-muted">
+                Connect the hosted MCP server and Search Console, then ask your
+                agent. It lines each update up with your clicks and lists the
+                pages and queries that moved, and your weekly summary flags the
+                next update that touches your site.
+              </p>
+            </div>
+            <CodeBlock label="Ask your agent" prompt value="Did a Google update hit example.com? Show me the pages and queries that moved." wrap />
+          </div>
+        </Card>
       </div>
     </section>
 

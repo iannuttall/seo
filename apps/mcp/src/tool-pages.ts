@@ -2,7 +2,6 @@ import { CommandError, dateWindow } from '@seo/core/commands'
 import { propertyChoices } from './audit/choices.ts'
 import { directory } from './google.ts'
 import { accountsOf } from './store.ts'
-import { internalLinksRoute } from './tool-internal-links.ts'
 
 // JSON for the free tools on the seoskill.dev site, read with the account
 // page's cookie, so a tool uses the Google accounts the person already
@@ -21,10 +20,6 @@ export async function toolRoute(
   path: string,
   userId: string | null,
 ): Promise<Response> {
-  // The internal linking tool, with its own POST (tool-internal-links.ts).
-  if (path.startsWith('/account/tools/internal-links')) {
-    return internalLinksRoute(request, env, path, userId)
-  }
   if (request.method !== 'GET') return json({ error: 'not_found' }, 404)
   if (path === '/account/tools/session') {
     if (!userId) return json({ signedIn: false })

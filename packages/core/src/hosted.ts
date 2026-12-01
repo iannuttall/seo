@@ -43,6 +43,12 @@ export {
   placementPage,
   termCounts,
 } from './analyze/internal-links-placement.js'
+export {
+  type LinkLocation,
+  type LinkPage,
+  linkPageFacts,
+  readLinkPage,
+} from './analyze/internal-links-read.js'
 export type { InternalLinksReport } from './analyze/internal-links-types.js'
 export {
   collapseFragmentPageRows,

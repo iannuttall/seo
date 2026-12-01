@@ -196,6 +196,9 @@ importers:
       lucide:
         specifier: ^1.77.0
         version: 1.77.0
+      robots-parser:
+        specifier: ^3.0.1
+        version: 3.0.1
       saxes:
         specifier: ^6.0.0
         version: 6.0.0

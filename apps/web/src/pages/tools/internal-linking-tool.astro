@@ -9,12 +9,7 @@ import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
 import InternalLinksExplorer from '@/components/tools/InternalLinksExplorer.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import { ONLINE_LIMITS } from '@/lib/internal-links-tool'
 import type { SchemaBreadcrumb } from '@/lib/schema'
-
-const { freePages, freeRunsPerDay, auditPages, auditRunsPerDay } = ONLINE_LIMITS
-const words = ['no', 'one', 'two', 'three', 'four', 'five']
-const times = (count: number) => (count < words.length ? `${words[count]} times` : `${count} times`)
 
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
@@ -23,7 +18,8 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 ]
 
 const does = [
-  { title: 'Runs here for a site in your Search Console', text: 'On this page it runs on our servers. Sign in with Google, pick the site and wait a minute or two (longer for a big site).' },
+  { title: 'Checks 25 pages here for free', text: 'Enter any public site. It reads up to 25 pages from your sitemap and finds links by text matching, with no account.' },
+  { title: 'Runs the full check from your agent', text: 'With the hosted MCP server and a plan, it checks up to 5,000 pages, Jev judges every link, and the check repeats every four weeks.' },
   { title: 'Reads the HTML your server sends', text: 'It does not run JavaScript, so a site that only shows its text after JavaScript runs is better checked from your machine.' },
   { title: 'Runs on any site from your machine', text: 'seo internal-links works on any site, with no account.', href: '/docs/internal-links' },
   { title: 'Names the sentence and the link text', text: 'Each suggested link names the page to edit, the page it points to, a real sentence on that page that it fits in, and a real phrase from that sentence to use as the link text.' },
@@ -31,8 +27,8 @@ const does = [
 ]
 
 const matching = [
-  { title: 'On this page, Jev always judges the links', text: 'It runs on our key, so there is nothing to set up.' },
-  { title: 'From your machine, Jev needs your own key', text: 'Without one, links come from text matching, which finds pages that use the same words, and sentences that name the target page.' },
+  { title: 'The free check on this page uses text matching', text: 'It finds pages that use the same words, and sentences that name the target page.' },
+  { title: 'From the hosted MCP, Jev judges every link', text: 'It runs on our key and is billed from your plan, or on your own TypeSafe key at no charge from us.' },
   { title: 'Text matching finds good candidates', text: 'It cannot tell a helpful link from a forced one, so the result says Jev was not used.' },
 ]
 
@@ -40,7 +36,7 @@ const jev = [
   { title: 'It answers a fixed question with a choice and a probability', text: 'You ask it a question such as “would this link help a reader of this page?”, and it answers with a choice and a probability, such as yes at 82%.' },
   { title: 'It cannot invent a page, sentence or phrase', text: 'Because it only picks an answer and says how sure it is, it cannot invent anything that is not on your site.' },
   { title: 'It is fast and cheap enough for every link', text: 'It can judge every candidate link on a site, which a chat model cannot.' },
-  { title: 'Add your key on the Keys tab of your account', text: 'The CLI on your machine uses it once it is linked to your account, which the setup prompt does. You can also set TYPESAFE_API_KEY on your machine to keep the key there. You pay TypeSafe for the requests directly.', href: '/account#keys' },
+  { title: 'Use ours or add your own key', text: 'From the hosted MCP, Jev runs on our key and its cost comes from your plan. Add your own TypeSafe key on the Keys tab of your account and you pay TypeSafe directly instead.', href: '/account#keys' },
 ]
 
 const audit = [
@@ -83,12 +79,13 @@ const tools = [
 const faq = [
   {
     question: 'Is the internal linking tool free?',
-    answer: `Yes. On this page, sign in with Google and it crawls up to ${freePages} pages of a site in your Search Console, with Jev judging every link at no cost to you, ${times(freeRunsPerDay)} a day. A site in your weekly site audit, which is a paid plan, gets up to ${auditPages.toLocaleString('en-US')} pages, ${times(auditRunsPerDay)} a day. The command is free and open source too. There Jev needs your own TypeSafe key, and a 500-page site costs about 10 to 20 cents in requests. Without a key it uses text matching and says so.`,
+    answer:
+      'The check on this page is free: up to 25 pages of any public site, 10 checks a day, with text matching and no account. The full check runs from the hosted MCP server on a plan, with Jev judging every link and Search Console ranking them. The command is free and open source too.',
   },
   {
     question: 'What is Jev, and do I need it?',
     answer:
-      'Jev is an AI model from TypeSafe AI that answers fixed questions with a choice and a probability instead of writing text. The tool uses it to judge whether each suggested link would help a reader. On this page it runs on our key. From your machine you do not need it: without a TypeSafe key the command still finds links by text matching and says so.',
+      'Jev is an AI model from TypeSafe AI that answers fixed questions with a choice and a probability instead of writing text. The full check uses it to judge whether each suggested link would help a reader. The free check on this page does not use it, and neither does the command without a TypeSafe key: both find links by text matching and say so.',
   },
   {
     question: 'Does it add the links for me?',
@@ -107,17 +104,18 @@ const faq = [
   },
   {
     question: 'Can it crawl a large site?',
-    answer: `On this page it crawls up to ${freePages} pages, or up to ${auditPages.toLocaleString('en-US')} for a site in your weekly site audit. The command crawls 500 pages by default; add --max-pages with any number up to 5,000. The result always says how many pages it crawled and whether it hit the limit, because orphan and weak link counts only cover the pages it reached.`,
+    answer:
+      'This page checks up to 25 pages. The hosted MCP server checks up to 5,000. The command crawls 500 pages by default; add --max-pages with any number up to 5,000. The result always says how many pages it checked and whether it hit the limit, because orphan counts only cover the pages it reached.',
   },
   {
     question: 'Does it work from the hosted MCP server?',
     answer:
-      'Not as an agent tool. The hosted server points your agent to the CLI, which crawls from your own machine and sends your pages nowhere but TypeSafe when you add a key. This page is the exception: sign in with the same Google account and the crawl runs on our servers for a site in your Search Console.',
+      'Yes. Connect the hosted MCP server and Search Console, then ask your agent to find the internal links your site is missing. It needs a plan. Your agent shows you each link before it adds it, and the check comes back every four weeks in your SEO to-do list.',
   },
   {
     question: 'What happens to my site when I run it on this page?',
     answer:
-      'Our crawler, SEOSkillBot, reads your pages and follows your robots.txt rules and crawl delay. Page titles, descriptions, headings, a short opening and the sentences that could hold a link go to TypeSafe so Jev can judge them. Your Search Console queries are read to count shared searches and not kept. The crawl is deleted once the result is ready, and we keep the latest result for each site for 24 hours, then delete it too. We also count your runs for the daily limit and the pages crawled.',
+      'Our crawler, SEOSkillBot, reads up to 25 pages and follows your robots.txt rules. Nothing goes to TypeSafe and nothing is stored once the result is sent back to you. We count checks for the daily limit.',
   },
   {
     question: 'What is the difference between internal and external links?',
@@ -129,7 +127,7 @@ const faq = [
 
 <BaseLayout
   title="Free internal linking tool for SEO"
-  description="Find the internal links your site is missing, placed in sentences you already wrote. Run it here on a site in your Search Console, or from your own machine."
+  description="Find the internal links your site is missing, placed in sentences you already wrote. Check 25 pages free here, or the whole site with your agent."
   canonicalPath="/tools/internal-linking-tool"
   {breadcrumbs}
   framed={false}
@@ -143,8 +141,8 @@ const faq = [
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
           Find the internal links your site is missing, placed in sentences
-          you already wrote. Run it here on a site in your Search Console, or
-          from your own machine.
+          you already wrote. Check 25 pages free here, or the whole site with
+          your agent.
         </p>
       </div>
       <div class="site-frame mt-10 sm:mt-12">
@@ -245,9 +243,9 @@ const faq = [
       <SplitList
         id="agent-heading"
         title="How do you add internal links with your AI agent?"
-        text="Ask it to audit the site with seo internal-links, read each suggestion, open the source page and add the link where it helps a reader. The command is built for an agent to run."
+        text="Ask it to find the missing links, read each suggestion, open the source page and add the link where it helps a reader. The hosted MCP server is built for an agent to run it."
         items={[
-          { title: 'Runs from the CLI or the local MCP server', text: 'The command runs on your own machine.' },
+          { title: 'Runs from the hosted MCP server', text: 'Or from the CLI and the local MCP server on your own machine.' },
           { title: 'Checks its own work', text: 'Your agent can then check the work with a crawl.', href: '/docs/crawl' },
           { title: 'A person approves every change', text: 'Your agent shows the edit before it saves.' },
         ]}
@@ -256,7 +254,7 @@ const faq = [
           <CodeBlock
             label="Ask your agent"
             prompt
-            value="Run seo internal-links on example.com, open the strong suggestions, and add each link to the source page in the sentence it names. Show me the diff before you save."
+            value="Find the internal links example.com is missing, open the strong suggestions, and add each link to the source page in the sentence it names. Show me the diff before you save."
             wrap
           />
         </div>
@@ -288,7 +286,7 @@ const faq = [
         <SectionHeading
           id="start-heading"
           title="Add internal links across your site with your agent"
-          text="The command runs from the CLI or the local MCP server. Give your agent this prompt and it installs the CLI and adds the hosted MCP server."
+          text="Give your agent this prompt and it adds the hosted MCP server, then ask it to find the links your site is missing."
         />
         <SetupPrompts id="internal-links-setup" />
       </section>

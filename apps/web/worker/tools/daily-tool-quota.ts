@@ -33,6 +33,7 @@ const PUBLIC_TOOL_BY_PATH = new Map<string, PublicWorkerToolId>([
   ['/api/tools/redirect-map', 'redirect-map'],
   ['/api/tools/redirect-checker', 'redirect-checker'],
   ['/api/tools/seo-checker', 'seo-checker'],
+  ['/api/tools/internal-links', 'internal-links'],
 ])
 
 const JSON_HEADERS = {

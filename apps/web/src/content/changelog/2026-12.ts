@@ -36,6 +36,16 @@ export const entries: ChangelogEntry[] = [
   },
   {
     date: '2026-12-01',
+    kind: 'New',
+    title: 'Check internal links free, with no account',
+    text: 'Enter any public site on the internal linking tool and it reads up to 25 pages and shows the links to add and the pages nothing links to, ten times a day with no sign-in.',
+    link: {
+      href: '/tools/internal-linking-tool',
+      label: 'Check your internal links',
+    },
+  },
+  {
+    date: '2026-12-01',
     kind: 'Improved',
     title: 'Track up to 30 AI questions',
     text: 'Your agent can now check up to 30 buying questions in AI answers instead of 10, for a fuller picture of where you show up. It tells you what each check costs before it runs.',

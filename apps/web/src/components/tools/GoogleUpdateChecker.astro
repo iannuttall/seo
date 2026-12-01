@@ -1,6 +1,7 @@
 ---
 import Button from '@/components/Button.astro'
 import Card from '@/components/Card.astro'
+import Select from '@/components/ui/select.astro'
 import {
   RANKING_HISTORY_CHECKED,
   searchUpdatesFromIncidents,
@@ -85,7 +86,9 @@ const toggle =
             <button type="submit" class={getButtonClasses('default', 'default')}>Sign in with Google</button>
           </form>
           <div data-gsc-pick hidden class="flex min-w-0 shrink-0 flex-wrap gap-2">
-            <select data-gsc-property aria-label="Search Console property" class="h-10 min-w-0 max-w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground sm:max-w-64"></select>
+            <div class="min-w-0 max-w-full sm:w-64">
+              <Select data-gsc-property aria-label="Search Console property" fullWidth />
+            </div>
             <button data-gsc-load type="button" class={getButtonClasses('default', 'default')}>Load clicks</button>
           </div>
         </div>

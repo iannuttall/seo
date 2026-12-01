@@ -1,10 +1,27 @@
 import { Parser } from 'htmlparser2'
-import { MAX_HTML_BYTES } from '../audit/extract.ts'
+import {
+  hasMetaRobotsDirective,
+  hasXRobotsDirective,
+} from '../robots-directives.js'
+import {
+  type CrawledPage,
+  crawlUrl,
+  excerptOf,
+} from './internal-links-graph.js'
+import {
+  type LinkSentence,
+  linkableSentences,
+  placementPage,
+  termCounts,
+} from './internal-links-placement.js'
 
-// What the internal links crawl needs from one HTML response, read in one
-// pass with htmlparser2: the same facts the CLI's crawl reads with cheerio
-// (packages/core/src/analyze/internal-links-crawl.ts). The HTML is kept,
-// up to MAX_HTML_BYTES, because the shared sentence reader works on it.
+// What a crawl for internal links in a Worker needs from one HTML response,
+// read in one pass with htmlparser2: the same facts the CLI's crawl reads
+// with cheerio (internal-links-crawl.ts). The hosted crawl and the free
+// tool on seoskill.dev share it. The HTML is kept, up to maxBytes, because
+// the shared sentence reader works on it.
+
+export const MAX_HTML_BYTES = 2_000_000
 
 const MAX_LINKS = 1000
 const MAX_ANCHOR_CHARS = 200
@@ -25,7 +42,10 @@ export type LinkPage = {
 
 const clean = (value: string) => value.replace(/\s+/g, ' ').trim()
 
-export async function readLinkPage(response: Response): Promise<LinkPage> {
+export async function readLinkPage(
+  response: Response,
+  maxBytes = MAX_HTML_BYTES,
+): Promise<LinkPage> {
   let html = ''
   let title = ''
   let titleDone = false
@@ -138,7 +158,7 @@ export async function readLinkPage(response: Response): Promise<LinkPage> {
       const chunk = decoder.decode(value, { stream: true })
       html += chunk
       parser.write(chunk)
-      if (bytes >= MAX_HTML_BYTES) {
+      if (bytes >= maxBytes) {
         await reader.cancel()
         break
       }
@@ -153,6 +173,74 @@ export async function readLinkPage(response: Response): Promise<LinkPage> {
     lang,
     robots,
     headings,
+    links,
+  }
+}
+
+// Terms kept per page; the shared index keeps no more than this either.
+export const PAGE_TERMS = 300
+
+// One crawled page's record, terms and linkable sentences, and its links
+// to pages in the crawl (inScope) with whether each sits in the main
+// content. The caller turns the links into URL ids.
+export function linkPageFacts(input: {
+  url: string
+  page: LinkPage
+  xRobotsTag: string | null
+  inScope: (href: string) => boolean
+}): {
+  record: Omit<CrawledPage, 'text' | 'contextual' | 'other'>
+  terms: Record<string, number>
+  sentences: LinkSentence[]
+  links: Array<{ href: string; text: string; contextual: boolean }>
+} {
+  const { url, page } = input
+  const text = placementPage({
+    url,
+    html: page.html,
+    title: page.title,
+    metaDescription: page.metaDescription,
+    headings: page.headings,
+  })
+  const hasMain = /<(main|article)[\s>]|role=["']main["']/i.test(page.html)
+  const links: Array<{ href: string; text: string; contextual: boolean }> = []
+  for (const link of page.links) {
+    const href = crawlUrl(link.href, url)
+    if (!href || !input.inScope(href)) continue
+    links.push({
+      href,
+      text: link.text,
+      contextual:
+        link.location === 'main-content' ||
+        (!hasMain && link.location === 'other'),
+    })
+  }
+  const terms = Object.entries(termCounts(text))
+    .sort(
+      (left, right) =>
+        right[1] - left[1] ||
+        (left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0),
+    )
+    .slice(0, PAGE_TERMS)
+  return {
+    record: {
+      url,
+      title: text.title,
+      h1: text.h1,
+      description: text.description,
+      headings: text.headings,
+      excerpt: excerptOf(text.sentences),
+      words: text.sentences.reduce(
+        (sum, sentence) => sum + sentence.text.split(/\s+/).length,
+        0,
+      ),
+      lang: page.lang?.toLowerCase().split(/[-_]/)[0] || null,
+      noindex:
+        hasMetaRobotsDirective(page.robots, 'noindex') ||
+        hasXRobotsDirective(input.xRobotsTag ?? undefined, 'noindex'),
+    },
+    terms: Object.fromEntries(terms),
+    sentences: linkableSentences(text.sentences),
     links,
   }
 }

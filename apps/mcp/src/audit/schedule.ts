@@ -357,20 +357,6 @@ const withinLimit =
       AND (o.added_at < s.added_at OR (o.added_at = s.added_at AND o.property <= s.property)))
     <= ${siteLimitSql('s.user_id')}`
 
-// Whether the account's weekly audit runs on this property now.
-export async function inWeeklyAudit(
-  env: Env,
-  userId: string,
-  property: string,
-): Promise<boolean> {
-  const row = await env.DB.prepare(
-    `SELECT 1 AS n FROM audit_sites s WHERE s.user_id = ? AND s.property = ? AND ${withinLimit()}`,
-  )
-    .bind(userId, property)
-    .first()
-  return Boolean(row)
-}
-
 export async function startDue(env: Env, now = Date.now(), userId?: string) {
   const owner = userId ? 'AND s.user_id = ?' : ''
   const flagged = withinLimit()

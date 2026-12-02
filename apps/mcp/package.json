@@ -7,6 +7,7 @@
     "deploy": "wrangler deploy",
     "beta": "node scripts/beta.mjs",
     "dev": "wrangler dev",
+    "gift": "node scripts/gift.mjs",
     "signups": "node scripts/signups.mjs",
     "test": "node --test src/*.test.ts",
     "typecheck": "wrangler types src/worker-configuration.d.ts --include-runtime false --env-file .dev.vars.example --check && tsc -p tsconfig.json",

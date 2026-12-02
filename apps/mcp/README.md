@@ -139,7 +139,16 @@ preview API, granted to the `STRIPE_PROFILE_ID` that the top-up's
 Checkout reply names), `auto_reload` sets the
 reload amount and cap, and `cancel` sets or clears cancel at period end.
 The usage notices and `USAGE_LIMIT` name the next plan up for the agent to
-offer. Every on-demand tool stays free without a plan. The plans stay off, and
+offer. Every on-demand tool stays free without a plan.
+A maintainer can gift an account a plan, with no Stripe subscription
+(`pnpm --filter @seo/hosted-mcp gift grant <google email> <10|50|100|200>
+[--until YYYY-MM-DD]`, or `revoke`, or `list`; `src/gift.ts`). A gift gets
+the plan's included usage each month from the day it starts, the weekly
+audit and the plan's site limit, and shows on the Plan tab and in
+`seo_account` as gifted. It has no card, so no top-ups, auto-reload or
+plan changes; picking a plan opens Checkout, and an active paid plan
+always comes first. An account that pays for a plan can't be gifted one.
+Nothing on the account page or in the tools can gift a plan. The plans stay off, and
 everything below stays as it is, until `STRIPE_PLAN_PRICES` holds the four
 Stripe prices.
 
@@ -487,6 +496,8 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   until the account is deleted,
 - machines linked with `seo login` (a name from the host name and the date
   last used).
+- a plan gifted to the account, its start and end (`gifts`), written only
+  by a maintainer with the `gift` script.
 - beta features granted to the account, and when (`beta_flags`). Only a
   maintainer grants or revokes one, with
   `pnpm --filter @seo/hosted-mcp beta grant <google email> <flag>` (or

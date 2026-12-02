@@ -1,4 +1,5 @@
 import { ACTIVE_SQL } from './billing.ts'
+import { hasGift } from './gift.ts'
 
 // Beta features, granted one account at a time by a maintainer
 // (scripts/beta.mjs). A granted account sees the feature on its account page
@@ -24,11 +25,12 @@ export type BetaFlag = keyof typeof BETA
 const isFlag = (flag: string): flag is BetaFlag => Object.hasOwn(BETA, flag)
 
 // SQL that is true when the account in column has the weekly audit: the
-// beta flag (or unlimited-sites), or a paid subscription that is still
-// active: the per-site plan or a usage plan.
+// beta flag (or unlimited-sites), a paid subscription that is still
+// active (the per-site plan or a usage plan), or a gifted plan.
 export const hasWeeklyAudit = (column: string) =>
   `(EXISTS (SELECT 1 FROM beta_flags f WHERE f.user_id = ${column} AND f.flag IN ('weekly-audit', 'unlimited-sites'))
-    OR EXISTS (SELECT 1 FROM billing b WHERE b.user_id = ${column} AND b.status IN ${ACTIVE_SQL}))`
+    OR EXISTS (SELECT 1 FROM billing b WHERE b.user_id = ${column} AND b.status IN ${ACTIVE_SQL})
+    OR ${hasGift(column)})`
 
 // The account's beta flags, from one query. Unknown flags are ignored.
 export async function betaFlags(
@@ -38,7 +40,8 @@ export async function betaFlags(
   const rows = await env.DB.prepare(
     `SELECT flag FROM beta_flags WHERE user_id = ?1
      UNION SELECT 'weekly-audit' FROM billing WHERE user_id = ?1 AND status IN ${ACTIVE_SQL}
-     UNION SELECT 'weekly-audit' FROM beta_flags WHERE user_id = ?1 AND flag = 'unlimited-sites'`,
+     UNION SELECT 'weekly-audit' FROM beta_flags WHERE user_id = ?1 AND flag = 'unlimited-sites'
+     UNION SELECT 'weekly-audit' WHERE ${hasGift('?1')}`,
   )
     .bind(userId)
     .all<{ flag: string }>()

@@ -1059,12 +1059,15 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         options: { price: number; included: number }[]
         current: number | null
         status: string | null
+        // The current plan is a gift: when it ends, or null for no end.
+        gift: { endsAt: string | null } | null
         // On the old per-site plan, which a usage plan replaces.
         perSite: boolean
         usage: {
           plan: number | null
           percentLeft: number | null
           resetsAt: string | null
+          gift: { endsAt: string | null } | null
           topUpUsd: number
           creditPercentLeft: number | null
           creditHeld: 'card' | 'site' | null
@@ -1936,17 +1939,21 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         const usage = plans.usage
         const money = (usd: number) => `$${usd.toFixed(2)}`
         const on = plans.current !== null
+        // A paid plan, with a card for upgrades and top-ups; a gift has none.
+        const paidPlan = on && !plans.gift
         set(
           '[data-plan-lead]',
           params.has('plan') || params.has('topup')
             ? 'Payment received. It shows here once Stripe confirms it, usually within a minute.'
             : plans.status === 'past_due'
               ? 'Stripe couldn\'t take the last payment. Update your card in Manage billing to keep your plan.'
-              : on
-                ? `You're on the $${plans.current} plan: unlimited sites, the weekly audit, and research usage included each month. Each site's weekly crawl uses a little. Search Console, Google Analytics, Bing and index checks never use it.`
-                : plans.perSite
-                  ? 'You pay for the weekly audit per site. A plan covers all your sites and includes research usage, for one monthly price. It replaces your per-site plan today, and Stripe takes off what\'s left of it.'
-                  : 'Each plan covers unlimited sites, the weekly audit, and research usage each month. Each site\'s weekly crawl uses a little. Search Console, Google Analytics, Bing and index checks never use it.',
+              : plans.gift
+                ? `You're on the $${plans.current} plan as a gift${plans.gift.endsAt ? `, until ${day(Date.parse(plans.gift.endsAt))}` : ''}: unlimited sites, the weekly audit, and research usage included each month. Picking a plan below replaces the gift with a paid one.`
+                : on
+                  ? `You're on the $${plans.current} plan: unlimited sites, the weekly audit, and research usage included each month. Each site's weekly crawl uses a little. Search Console, Google Analytics, Bing and index checks never use it.`
+                  : plans.perSite
+                    ? 'You pay for the weekly audit per site. A plan covers all your sites and includes research usage, for one monthly price. It replaces your per-site plan today, and Stripe takes off what\'s left of it.'
+                    : 'Each plan covers unlimited sites, the weekly audit, and research usage each month. Each site\'s weekly crawl uses a little. Search Console, Google Analytics, Bing and index checks never use it.',
         )
         if (on && usage.percentLeft !== null) {
           show(root.querySelector('[data-usage]'))
@@ -1973,7 +1980,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           if (current) copy.querySelector('[data-plan-pick]')?.remove()
           const button = copy.querySelector('[data-plan-button]')
           if (button) {
-            button.textContent = !on
+            button.textContent = !paidPlan
               ? 'Pick this plan'
               : option.price > (plans.current ?? 0)
                 ? 'Upgrade'
@@ -1981,7 +1988,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           }
           cardList?.append(copy)
         }
-        if (on) {
+        if (paidPlan) {
           show(root.querySelector('[data-plan-switch]'))
           set(
             '[data-plan-switch]',
@@ -2006,8 +2013,8 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           show(root.querySelector('[data-credit-card]'), usage.creditHeld === 'card')
         }
 
-        // Top-ups and auto-reload, with a plan.
-        if (on) {
+        // Top-ups and auto-reload, with a paid plan.
+        if (paidPlan) {
           show(root.querySelector('[data-topups]'))
           set('[data-topup-balance]', `Top-up balance: ${money(usage.topUpUsd)}.`)
           const topUpRow = root.querySelector<HTMLTemplateElement>('[data-topup-button]')

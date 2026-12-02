@@ -21,6 +21,8 @@ export type PlanState = {
   options: { price: number; included: number }[]
   current: number | null
   status: string | null
+  // Set when the current plan is a gift (gift.ts): when it ends, or null.
+  gift: { endsAt: string | null } | null
   // An active per-site plan, which a usage plan replaces at once.
   perSite: boolean
   usage: Usage
@@ -44,14 +46,18 @@ export async function planState(
     console.error('credit: settling failed', error),
   )
   const active = Boolean(paid?.active)
+  const usage = await usageOf(env, userId, Boolean(keys['x-dataforseo-login']))
+  // Usage has a gift only without a paid usage plan.
+  const gift = usage.gift
   return {
     options: [...plans.keys()]
       .sort((a, b) => a - b)
       .map((price) => ({ price, included: PLANS[price] })),
-    current: active ? (paid?.plan ?? null) : null,
+    current: gift ? usage.plan : active ? (paid?.plan ?? null) : null,
     status: active && paid?.plan != null ? paid.status : null,
+    gift,
     perSite: active && paid?.plan === null,
-    usage: await usageOf(env, userId, Boolean(keys['x-dataforseo-login'])),
+    usage,
     topUps: [...TOP_UPS],
     autoReload: {
       amount: paid?.autoReload ?? null,

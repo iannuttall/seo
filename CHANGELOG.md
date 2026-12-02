@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.37.0
+
+### Added
+
+- `seo submit --indexmysite` sends pages to Google on a linked paid or
+  gifted seoskill.dev plan through SEO Skill's Index My Site account, at
+  $0.10 a URL from the plan's usage, with nothing else to sign up for.
+  Skipped and failed URLs cost nothing, and a page Google has not indexed
+  by the final check around day 14 gets its $0.10 back. A connected Index
+  My Site account still uses its own credits.
+- `seo next` drafts about 30 AI questions with the person and saves only
+  the approved set, shows new pages and earn links once a month beside
+  improve, asks for the business's goals, and shows what AI answers agree
+  on in the monthly AI check. Every AI answers share shows its margin of
+  error.
+- `seo page` has a Google Favorites check, and `seo next` a Favorites step.
+- Every `seo research ai_answers` check of one of your sites joins its
+  progress history, grouped by question set and country, and progress
+  compares like-for-like checks by engine.
+
+### Fixed
+
+- Search Console requests go through one queue, so parallel queries no
+  longer time out while waiting their turn, and row requests get 45
+  seconds. A Google 5xx is retried once.
+- `seo lint` treats a capitalised AI word mid-sentence, such as a company
+  name, as a name.
+
 ## 0.36.0
 
 ### Added

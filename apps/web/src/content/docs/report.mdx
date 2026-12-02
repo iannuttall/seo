@@ -165,7 +165,7 @@ seo report --site example.com --section google-updates
 seo report --site example.com --section teardown
 ```
 
-The first answer is a summary. Add `--detail rows` for the next page of rows, with `--offset` to move through them, or `--detail full` for every field. Add `--json` for structured output. For other dates, add `--start-date` and `--end-date`. For an earlier Google update, `--end-date` alone picks the latest update that started by then:
+The first answer is a summary. Add `--detail rows` for the next page of rows, with `--offset` to move through them, or `--detail full` for every field. A long list in `--detail full` comes 100 rows at a time, and `--offset` moves through it too. Add `--json` for structured output. For other dates, add `--start-date` and `--end-date`. For an earlier Google update, `--end-date` alone picks the latest update that started by then:
 
 ```sh
 seo report --site example.com --start-date 2026-09-01 --end-date 2026-09-28

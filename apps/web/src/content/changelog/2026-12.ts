@@ -4,6 +4,19 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
     kind: 'Improved',
+    title: 'Choose the AI questions you track with your agent',
+    text: 'Your agent now drafts about 30 AI questions with you from what buyers already ask in Search Console, and saves only the set you approve. The weekly check asks all of them, so the trend compares the same questions.',
+    points: [
+      "Every share of AI answers now shows its margin of error, such as ±8 points at 30 questions, so a small change isn't read as a trend.",
+    ],
+    link: {
+      href: '/docs/next#choose-the-ai-questions-to-track',
+      label: 'Choose the AI questions to track',
+    },
+  },
+  {
+    date: '2026-12-02',
+    kind: 'Improved',
     title: 'Missing pages and links come up every month',
     text: "Your agent now looks for the pages your site lacks and the sites that link to or cite your competitors once a month, beside fixing the pages that rank, instead of waiting until there's nothing left to fix.",
     points: [

@@ -947,7 +947,7 @@ async function oneSection(
       : FACTS_ONLY
   return {
     text: `${shown.text}\n\n${next}\n\n${facts}`,
-    data: detail === 'full' ? report : shown.data,
+    data: shown.data,
   }
 }
 

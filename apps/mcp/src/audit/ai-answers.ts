@@ -1,4 +1,6 @@
 import {
+  AI_ANSWER_MAX_QUESTIONS,
+  AI_ANSWER_QUESTION_USD,
   AI_ANSWER_QUESTIONS,
   type AnswersData,
   answerRun,
@@ -44,10 +46,12 @@ import type { Meter } from './meter.ts'
 const HOUR_MS = 3_600_000
 const DAY_MS = 24 * HOUR_MS
 const WEEK_MS = 7 * DAY_MS
-// DataForSEO spend per site a month (UTC), and the worst case of one run
-// of 10 questions on four engines (about $0.10 at DataForSEO's prices).
-export const AI_MONTH_BUDGET_USD = 1
-const RUN_ESTIMATE_USD = 0.2
+// DataForSEO spend per site a month (UTC), enough for five weekly runs of
+// the most questions, and the worst case of one run: DataForSEO's queue
+// price with half again for retries (about $0.29 for 30 questions).
+export const AI_MONTH_BUDGET_USD = 2
+const runEstimateUsd = (questions: number) =>
+  questions * AI_ANSWER_QUESTION_USD * 1.5
 // How long a run waits for queued answers; the rest are read back, free,
 // an hour later, for up to a day.
 const WAIT_SECONDS = 120
@@ -264,11 +268,12 @@ export async function runAiCheck(
   const definition = context
     ? contextDefinition(site.property, context).definition
     : null
-  // The weekly check asks the first AI_ANSWER_QUESTIONS, inside its monthly
-  // budget; more questions run only when the person asks for a check.
+  // The weekly check asks every pinned question the person approved, up
+  // to AI_ANSWER_MAX_QUESTIONS, inside its monthly budget.
   const pinned = definition?.questions?.length
-    ? definition.questions.slice(0, AI_ANSWER_QUESTIONS)
+    ? definition.questions.slice(0, AI_ANSWER_MAX_QUESTIONS)
     : null
+  const estimate = runEstimateUsd(pinned?.length ?? AI_ANSWER_QUESTIONS)
   const others = definition?.competitors ?? []
   const ask = async (input: {
     country: string
@@ -378,7 +383,7 @@ export async function runAiCheck(
     saveState(meter, { blocked, next_at: at, month, spent_usd: spent })
     return at
   }
-  if (spent + RUN_ESTIMATE_USD > AI_MONTH_BUDGET_USD) {
+  if (spent + estimate > AI_MONTH_BUDGET_USD) {
     return block(
       'This month’s data budget for the AI answer check is used up, so it runs again next month',
       Date.UTC(
@@ -389,10 +394,7 @@ export async function runAiCheck(
     )
   }
   // A usage plan pays for the run from its usage, inside the budget above.
-  if (
-    pays === 'usage' &&
-    (await usageLeftUsd(env, site.user_id)) < RUN_ESTIMATE_USD
-  ) {
+  if (pays === 'usage' && (await usageLeftUsd(env, site.user_id)) < estimate) {
     return block(NO_USAGE, now + DAY_MS)
   }
   const { alpha3, country } = await topCountry(search, site.property)
@@ -428,11 +430,11 @@ export async function runAiCheck(
       )
     }
     meter.transaction(() => {
-      saveState(meter, { month, spent_usd: spent + RUN_ESTIMATE_USD })
+      saveState(meter, { month, spent_usd: spent + estimate })
       addUnmetered(
         meter,
         'included_dataforseo_microusd',
-        Math.round(RUN_ESTIMATE_USD * 1_000_000),
+        Math.round(estimate * 1_000_000),
       )
     })
     throw error

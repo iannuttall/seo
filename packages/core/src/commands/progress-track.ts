@@ -1,5 +1,5 @@
 import { registrableDomain } from '../brand.js'
-import { runAiAnswers } from './ai-answers.js'
+import { MARGIN_NOTE, runAiAnswers } from './ai-answers.js'
 import { type QueueInbox, readTasks, sendTasks } from './dataforseo-queue.js'
 import { contextDefinition } from './progress.js'
 import {
@@ -666,6 +666,7 @@ export function runsText(
             `${shares.skipped} other ${shares.skipped === 1 ? 'check' : 'checks'} asked another set of questions or another country, so the comparison starts at ${a1.ran_at.slice(0, 10)}, the first check of this set.`,
           ]
         : []),
+      MARGIN_NOTE,
       'Each answer is one sample and changes from run to run, so read the trend across runs, not one answer.',
     )
     const latest = citedPages(a2)

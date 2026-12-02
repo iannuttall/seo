@@ -1,3 +1,4 @@
+import { MARGIN_NOTE, marginPoints } from './ai-answers.js'
 import type { ProgressStore } from './progress.js'
 import {
   type AnswerResult,
@@ -54,7 +55,13 @@ export function answerRun(country: string, data: AnswersData): AnswerRun {
 // One engine's answers in one run: read (cited, mentioned, neither or no
 // answer shown) and how many of them cite or name the site. Pending and
 // unavailable answers are left out, never counted as not named.
-export type EngineShare = { read: number; named: number; cited: number }
+// questions: the different questions read, which sets the margin of error.
+export type EngineShare = {
+  read: number
+  named: number
+  cited: number
+  questions: number
+}
 
 export type AnswerShares = {
   // The first check of the latest check's question set and country with an
@@ -85,7 +92,7 @@ const askKey = (run: AnswerRun) => `${run.country}|${questionSet(run)}`
 
 export const sharePct = (s: EngineShare | null) =>
   s?.read
-    ? `${Math.round((s.named / s.read) * 100)}% (${s.named} of ${s.read})`
+    ? `${Math.round((s.named / s.read) * 100)}% ±${marginPoints(s.questions)} points (${s.named} of ${s.read})`
     : 'none read'
 
 // The share of answers that cite or name the site, by engine, first check
@@ -118,6 +125,7 @@ export function answerShares(
         (a) => a.result === 'cited' || a.result === 'mentioned',
       ).length,
       cited: read.filter((a) => a.result === 'cited').length,
+      questions: new Set(read.map((a) => a.question)).size,
     }
   }
   const engines = [
@@ -226,6 +234,7 @@ export function answerKeeper(
     if (shares && shares.baseline !== shares.latest) {
       lines.push(
         `By engine, share of answers read that cite or name the site, ${shares.baseline.ran_at.slice(0, 10)} → ${shares.latest.ran_at.slice(0, 10)}: ${shares.engines.map((e) => `${e.engine} ${sharePct(e.baseline)} → ${sharePct(e.latest)}`).join('; ')}.`,
+        MARGIN_NOTE,
       )
     }
     return {

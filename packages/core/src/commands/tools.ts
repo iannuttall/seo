@@ -630,7 +630,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         .boolean()
         .default(false)
         .describe(
-          'ai_answers only: ask again and pay, instead of reading back the run of the same questions from earlier today.',
+          "ai_answers only: ask again and pay. Without it, questions asked earlier today are read back free, and the business context's AI questions are read back free from a check of the same questions and country in the last 6 days, with every answer's row.",
         ),
       country: z
         .string()
@@ -643,7 +643,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     run: async (surface, input) => {
       const more = (offset: number) =>
         `seo_research with the same input, detail "rows", offset ${offset}`
-      const tracked = await researchProgress(input, surface)
+      const tracked = await researchProgress(input, surface, more)
       if (tracked) return tracked
       if (asksLive(input)) {
         if (input.provider && input.provider !== 'dataforseo') {

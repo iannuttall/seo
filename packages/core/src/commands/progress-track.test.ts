@@ -332,3 +332,100 @@ test('every AI answer check joins the history, read-backs fill it in, and a new 
   assert.equal(shares?.latest.ran_at, '2026-11-11T09:00:00.000Z')
   assert.equal(shares?.skipped, 1)
 })
+
+test('a check of the same AI questions and country in the last 6 days is read back with its rows, never paid for again', async () => {
+  const questions = ['best crm for plumbers', 'plumbing crm pricing']
+  const runs: ProgressRun[] = [
+    {
+      id: 'ai_answers-2026-11-30T09:00:00.000Z',
+      ran_at: '2026-11-30T09:00:00.000Z',
+      kind: 'ai_answers',
+      country: 'us',
+      cost_usd: 0.02,
+      questions,
+      answers: [
+        {
+          question: 'plumbing crm pricing',
+          engine: 'chatgpt',
+          result: 'cited',
+          cited_url: 'https://example.com/pricing',
+          competitors: { 'rival.example': 'mentioned' },
+          sources: ['https://review.example/best-crm'],
+          searches: ['plumbing crm price'],
+          task: null,
+        },
+        {
+          question: 'best crm for plumbers',
+          engine: 'gemini',
+          result: 'neither',
+          cited_url: null,
+          competitors: { 'rival.example': 'cited' },
+          sources: ['https://rival.example/'],
+          searches: null,
+          task: null,
+        },
+      ],
+    },
+  ]
+  let day = '2026-12-05'
+  const deps = {
+    now: () => new Date(`${day}T12:00:00Z`),
+    siteProgress: {
+      points: async () => [],
+      addPoint: async () => true,
+      runs: async () => [...runs],
+      saveRun: async (_: string, run: ProgressRun) => {
+        runs.push(run)
+      },
+    },
+  } as unknown as CommandDeps
+  const headers = new Headers({
+    'x-dataforseo-login': 'login',
+    'x-dataforseo-password': 'password',
+  })
+  const realFetch = globalThis.fetch
+  let calls = 0
+  globalThis.fetch = (async () => {
+    calls += 1
+    return Response.json({ tasks: [] })
+  }) as unknown as typeof fetch
+  const input = {
+    site,
+    kind: 'ai_answers' as const,
+    definition: {
+      questions: [...questions].reverse(),
+      competitors: [{ domain: 'rival.example' }],
+    },
+    country: 'us',
+    detail: 'full' as const,
+  }
+  try {
+    // Five days later, the same set in another order: the stored run.
+    const reused = await trackProgress(input, deps, headers)
+    assert.equal(calls, 0)
+    assert.equal(runs.length, 1)
+    const data = reused.data as { costUsd: number; reused: boolean }
+    assert.equal(data.costUsd, 0)
+    assert.equal(data.reused, true)
+    assert.match(
+      reused.text,
+      /stored answers, not new ones: the check of these 2 AI questions in US on 2026-11-30 09:00 UTC \(5 days ago\)/,
+    )
+    assert.match(reused.text, /https:\/\/review\.example\/best-crm/)
+    assert.match(reused.text, /https:\/\/example\.com\/pricing/)
+    // Even with no usage left for a new check.
+    headers.set(READBACK_HEADER, '1')
+    await trackProgress(input, deps, headers)
+    assert.equal(calls, 0)
+    headers.delete(READBACK_HEADER)
+    // Another country is not the same check.
+    await assert.rejects(
+      trackProgress({ ...input, country: 'gb' }, deps, new Headers()),
+    )
+    // Seven days on, it is due again.
+    day = '2026-12-07'
+    await assert.rejects(trackProgress(input, deps, new Headers()))
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})

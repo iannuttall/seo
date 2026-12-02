@@ -731,17 +731,31 @@ export const researchCommand = defineCommand({
         counts,
         country: country ?? 'us',
         device,
+        refresh: booleanArg(args.refresh),
+        detail: detailArg(args),
+        offset: numberArg(args.offset) ?? 0,
       }
       return run(
         args,
         async (deps) =>
-          (await researchProgress(input, {
-            deps,
-            resolveSite: async (value) => value,
-            keys: async () => keys,
-            // No MCP client to time out, so wait for the standard queue.
-            queueWaitMs: 10 * 60_000,
-          })) as CommandResult,
+          (await researchProgress(
+            input,
+            {
+              deps,
+              resolveSite: async (value) => value,
+              keys: async () => keys,
+              // No MCP client to time out, so wait for the standard queue.
+              queueWaitMs: 10 * 60_000,
+            },
+            (offset) =>
+              cliCall('research', {
+                action,
+                target,
+                country,
+                detail: 'rows',
+                offset,
+              }),
+          )) as CommandResult,
       )
     }
     if (asksLive({ action, competitors, counts })) {

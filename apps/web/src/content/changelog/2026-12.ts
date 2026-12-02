@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
+    kind: 'Fixed',
+    title: 'Your AI questions are paid for once a week',
+    text: 'When your saved AI questions were checked in the last 6 days, by the weekly audit, a scheduled report or your agent, asking again reads that check back free, with every answer and the pages it cites. Ask to refresh to pay for a new one.',
+    link: {
+      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      label: 'Check whether AI answers cite your site',
+    },
+  },
+  {
+    date: '2026-12-02',
     kind: 'New',
     title: 'Compare SEO and AEO prices',
     text: 'Compare a monthly quote with published SEO, local SEO and AEO prices. The free calculator includes pricing charts, searchable provider sources and downloadable data, with no account needed.',

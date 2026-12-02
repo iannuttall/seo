@@ -203,10 +203,22 @@ export async function runResearch(
     )
   }
   const left = await spendable(env, context.userId)
-  // A check of the tracked searches that the usage left can't pay for still
-  // reads back the searches an earlier check queued and paid for.
+  // A check of the tracked searches or AI questions that the usage left
+  // can't pay for still reads back what an earlier check paid for: queued
+  // searches, or a check of the same AI questions from the last few days.
+  const extra = raw as {
+    counts?: unknown
+    competitors?: unknown
+    tasks?: unknown
+  }
   const tracking =
-    asked.action === 'serp' && !asked.keywords.length && Boolean(raw.target)
+    !asked.keywords.length &&
+    Boolean(raw.target) &&
+    (asked.action === 'serp' ||
+      (asked.action === 'ai_answers' &&
+        !extra.counts &&
+        !(Array.isArray(extra.competitors) && extra.competitors.length) &&
+        !(Array.isArray(extra.tasks) && extra.tasks.length)))
   if (tracking && researchCeilingUsd(asked) > left / 1_000_000 / MARKUP) {
     keys.set(READBACK_HEADER, '1')
     try {

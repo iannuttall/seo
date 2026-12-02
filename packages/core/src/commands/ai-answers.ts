@@ -57,7 +57,7 @@ export function aiAnswerCostLine(questions: number): string {
   const usd = (n: number) => `$${n.toFixed(2)}`
   const run = questions * AI_ANSWER_QUESTION_USD
   const usage = questions * AI_ANSWER_QUESTION_USAGE_USD
-  return `${questions} questions cost about ${usd(run)} a check on the person's own DataForSEO key, or ${usd(usage)} of SEO Skill usage, so about ${usd(run * 4.33)} or ${usd(usage * 4.33)} a month checked weekly.`
+  return `${questions} questions cost about ${usd(run)} a check on the person's own DataForSEO key, or ${usd(usage)} of SEO Skill usage, so about ${usd(run * 4.33)} or ${usd(usage * 4.33)} a month checked weekly. A check of the same questions and country is read back free for 6 days, so the weekly audit and a scheduled report never both pay for it.`
 }
 // The typical error, in points, of a share of answers measured on this many
 // different questions: SISTRIX's measure from 10,826 series (±9.5 points at

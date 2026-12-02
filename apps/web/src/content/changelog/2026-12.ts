@@ -7,7 +7,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Paid plans send pages to Google for indexing',
     text: "Ask your agent to send a new or updated page to Google and it goes through Index My Site for $0.10 a page from your plan's usage, with nothing else to sign up for. Pages it skips or that fail are given back.",
     points: [
-      "The charge is for sending each page, so a page Google doesn't index keeps it.",
+      "If Google doesn't index a page, you get the $0.10 back.",
       'Already have Index My Site credits? Connect your account and pages go on those instead.',
     ],
     link: {

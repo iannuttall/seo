@@ -59,6 +59,18 @@ export function aiAnswerCostLine(questions: number): string {
   const usage = questions * AI_ANSWER_QUESTION_USAGE_USD
   return `${questions} questions cost about ${usd(run)} a check on the person's own DataForSEO key, or ${usd(usage)} of SEO Skill usage, so about ${usd(run * 4.33)} or ${usd(usage * 4.33)} a month checked weekly.`
 }
+// The typical error, in points, of a share of answers measured on this many
+// different questions: SISTRIX's measure from 10,826 series (±9.5 points at
+// 20 prompts, ±4.2 at 100), about two checks in three within it. It is the
+// spread of a share near 25%, so it shrinks only with more questions, not
+// more runs of the same ones.
+export const marginPoints = (questions: number) =>
+  questions ? Math.round(43 / Math.sqrt(questions)) : null
+
+// The line under a share comparison that says what its margin means.
+export const MARGIN_NOTE =
+  '±: the typical error of a share measured on that many questions (SISTRIX: about ±10 points at 20 questions, ±8 at 30, ±5 at 70). A change smaller than it is not a trend; more questions narrow it, asking the same ones again does not.'
+
 // The most times one question is asked of each engine in a run.
 export const AI_ANSWER_SAMPLES = 5
 // The most domains one brand is checked under: the target and the rest.
@@ -689,14 +701,16 @@ export async function runAiAnswers(
         { site: input.site, ...range },
         deps.searchAnalytics,
       )
-      // Only questions that stand on their own (the report's askable rows).
+      // Only questions that stand on their own (the report's askable rows)
+      // and do not use the brand's name, which may mean something else.
       const items = (report.items ?? []) as {
         query: string
         askable: boolean
+        branded: boolean
         impressions: number
       }[]
       questions = items
-        .filter((item) => item.askable)
+        .filter((item) => item.askable && !item.branded)
         .slice(0, AI_ANSWER_QUESTIONS)
     }
   }
@@ -1029,6 +1043,11 @@ export async function runAiAnswers(
     ...(rows.length
       ? [
           `Cited ${count('cited')}, mentioned ${count('mentioned')}, neither ${count('neither')}, no answer shown ${count('no_answer')}, unavailable ${count('unavailable')}, not ready ${count('pending')}. ${included ? INCLUDED_NOTE : `DataForSEO cost: $${cost}.`}`,
+          ...(questionCount
+            ? [
+                `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}: a share of these answers that cite or name the site is accurate to about ±${marginPoints(questionCount)} points. ${MARGIN_NOTE}`,
+              ]
+            : []),
           ...(ratesNote ? [ratesNote] : []),
           ...(voiceNote ? [voiceNote] : []),
           ...(searchesNote ? [searchesNote] : []),

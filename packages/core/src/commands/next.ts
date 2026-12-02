@@ -1,10 +1,11 @@
 import { COMPARISON } from '../analyze/query-shape.js'
 import { registrableDomain } from '../brand.js'
 import {
+  AI_ANSWER_MAX_QUESTIONS,
   AI_ANSWER_QUESTION_USAGE_USD,
   AI_ANSWER_QUESTION_USD,
-  AI_ANSWER_QUESTIONS,
 } from './ai-answers.js'
+import { AI_QUESTION_MIN, aiQuestionsGuide } from './ai-questions.js'
 import {
   type OrganicPages,
   organicPages,
@@ -12,7 +13,6 @@ import {
 } from './analytics-site.js'
 import { autopilotAsk, autopilotGuide, autopilotState } from './autopilot.js'
 import {
-  BUYING_QUESTIONS,
   BUYING_SEARCHES,
   CONTEXT_DAYS,
   type ConversionPath,
@@ -426,13 +426,17 @@ function trackingNote(
   research: boolean,
 ): string | null {
   const { definition, problems } = contextDefinition(site, context)
-  const missing = [
-    definition.searches?.length ? null : 'tracked searches',
-    definition.questions?.length ? null : 'AI questions',
-  ].filter(Boolean)
+  const have = definition.questions?.length ?? 0
   const parts = [
-    missing.length
-      ? `The business context has no ${missing.join(' and no ')}, so the work can't be measured by what buyers search for and ask. Before the step below, propose them to the person under "## Tracked searches" and "## AI questions". ${BUYING_SEARCHES} ${BUYING_QUESTIONS} Check each search with ${research ? `${call('research', { action: 'keyword_metrics', keywords: '<searches>' })} and ` : ''}${call('data', { site, query: '<search>' })}. Save the context again once the person agrees.`
+    definition.searches?.length
+      ? null
+      : `The business context has no tracked searches, so the work can't be measured by what buyers search for. Before the step below, propose them to the person under "## Tracked searches". ${BUYING_SEARCHES} Check each search with ${research ? `${call('research', { action: 'keyword_metrics', keywords: '<searches>' })} and ` : ''}${call('data', { site, query: '<search>' })}. Save the context again once the person agrees.`,
+    have < AI_QUESTION_MIN
+      ? aiQuestionsGuide(site, call, {
+          research,
+          brandRegex: definition.brand_regex,
+          have,
+        })
       : null,
     ...problems,
   ].filter(Boolean)
@@ -909,13 +913,13 @@ function factsSection(site: string, call: Caller, included: boolean): string {
     (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
   ).toFixed(2)
   const consensus = (
-    AI_ANSWER_QUESTIONS *
+    AI_ANSWER_MAX_QUESTIONS *
     (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
   ).toFixed(2)
   return `## What AI says about the business
 A check is due, once a month. Write up to ${FACTS_QUESTIONS} questions a buyer asks about this business by name, from the business context and the pricing and product pages, such as "How much does <brand> cost?", "Does <brand> have <feature>?" and "Who is <brand> for?". Tell the person it costs about $${cost}${included ? ' of usage' : ' on DataForSEO'}, then ask them with ${call('research', { action: 'ai_answers', target: site, keywords: '<the questions>', detail: 'full' })}. Each row's excerpt is the start of the answer. Compare every price, plan, feature, limit and description in the excerpts with the site's own pages, read live with ${call('page', { url: '<url>' })}, and show the person a table of question, engine, what the answer says, what the site says and the page that says it. Only a claim that contradicts the site counts as wrong; an answer that leaves something out is not. For each wrong fact, open the pages the answer cites (source_urls) and find where it came from. A ChatGPT row's searches show what it looked up: a site: search on the site's own domain names the page it read for the fact, so check that page first, and that it says the fact in its HTML text, not in an image or loaded by JavaScript. When another site's page says it, draft a short note for the person to send its editor: the page, the wrong fact, the right one and the site's page that shows it. When the site's own page is wrong, or another page on the site still says the old fact, the fix is on the site, never a page written for AI: make the page that should answer it say it plainly near the top, in the sentence a buyer would look for, and add a line to the business context's "## Notes". When the site's pages are already right and nothing cited says the wrong fact, the engine is repeating an old copy: do not rewrite the page. Ask the person before sending the page to Bing, which some AI answers draw on, with ${call('submit', { action: 'indexnow', urls: '<page URL>' })}, and check that robots.txt lets OAI-SearchBot, Googlebot and Bingbot crawl it. Then leave it to next month's check. In the same monthly check, when the business context lists competitors, also count how often AI answers cite the site and them with ${call('research', { action: 'ai_answers', target: site, counts: true })}, about $${included ? '0.26 of usage' : '0.20 on DataForSEO'}: it keeps this month's counts beside the site's progress and shows the change since the last month, so tell the person what moved and the sites cited beside a competitor and not beside the site. Record each one with ${call('report', { site, mark: 'started', suggestion: `${FACTS_PREFIX}<what the answers get wrong>`, note: '<page URL>; <pull request URL>' })}, and mark it fixed once the change is live. When nothing is wrong, run ${call('report', { site, mark: 'dismissed', suggestion: FACTS_NONE, note: '<n> answers checked, nothing wrong' })}, so the next check is in a month. Answers change from run to run, so a fact wrong in one answer only is worth a note, not a rewrite.
 
-In the same monthly check, find what AI answers agree on when buyers choose. Ask the buying AI questions in the business context with ${call('research', { action: 'ai_answers', target: site, keywords: '<the AI questions>', detail: 'full' })}, about $${consensus}${included ? ' of usage' : ' on DataForSEO'} for ${AI_ANSWER_QUESTIONS} questions (the same questions asked again the same day read back at no cost), and read the pages cited most often across them, up to 5, with ${call('page', { url: '<url>' })}. From those answers and pages, show the person a consensus table: each brand they recommend, how many answers and pages name it, where it usually comes in the list, and the reasons given for it. Each excerpt is only the start of an answer, so a brand named further down can be missing: count what you can read and say so. Under the table, list the buying criteria and claims that 3 or more sources repeat, and where the business is left out of them or described differently from its "## One sentence". Use it in the work: a criterion buyers weigh that no page of the site answers is a section to add or a page to propose, a comparison page answers the criteria the sources repeat, the "One sentence" covers what they say buyers look for when it is true of the business, and each outreach note starts from what the cited page already says. A claim about a competitor goes on a page only when the competitor's own pages confirm it. Add the criteria to the business context's "## Notes" in one line, so later pages use them.
+In the same monthly check, find what AI answers agree on when buyers choose. Ask the buying AI questions in the business context with ${call('research', { action: 'ai_answers', target: site, keywords: '<the AI questions>', detail: 'full' })}, about $${consensus}${included ? ' of usage' : ' on DataForSEO'} for up to ${AI_ANSWER_MAX_QUESTIONS} questions (the same questions asked again the same day read back at no cost), and read the pages cited most often across them, up to 5, with ${call('page', { url: '<url>' })}. From those answers and pages, show the person a consensus table: each brand they recommend, how many answers and pages name it, where it usually comes in the list, and the reasons given for it. Each excerpt is only the start of an answer, so a brand named further down can be missing: count what you can read and say so. Under the table, list the buying criteria and claims that 3 or more sources repeat, and where the business is left out of them or described differently from its "## One sentence". Use it in the work: a criterion buyers weigh that no page of the site answers is a section to add or a page to propose, a comparison page answers the criteria the sources repeat, the "One sentence" covers what they say buyers look for when it is true of the business, and each outreach note starts from what the cited page already says. A claim about a competitor goes on a page only when the competitor's own pages confirm it. Add the criteria to the business context's "## Notes" in one line, so later pages use them.
 
 In the same monthly check, read Google's own AI numbers, which its API does not give: ask the person to export Search Console's Generative AI performance report (Performance, Generative AI features, web search, the last full month, with clicks, impressions and CTR on) as CSV, and, if their Insights report shows a Generative AI features card of query groups, to share it too. Read the file or the rows they give you. Set each page's AI impressions beside its web impressions for the same dates from ${call('data', { site, dimensions: 'page', start_date: '<first day>', end_date: '<last day>' })}, which gives its AI share, and show the pages with the highest AI click-through rate: they are the examples to learn from. A query group for a topic the business sells with an impression share of 0 to 20% is an improve job for the page that should answer it, and a group trending up with no page is a candidate when new pages are due, one page per group. Call every number the person's export: a zero in it can be missing data, AI impressions already sit inside web impressions so never add the two, and when the report or the card is not there, say so and move on.`
 }

@@ -229,12 +229,12 @@ test('AI answer shares compare only checks of the same questions and country, by
     {
       engine: 'chatgpt',
       baseline: null,
-      latest: { read: 1, named: 0, cited: 0 },
+      latest: { read: 1, named: 0, cited: 0, questions: 1 },
     },
     {
       engine: 'gemini',
-      baseline: { read: 2, named: 1, cited: 1 },
-      latest: { read: 2, named: 2, cited: 1 },
+      baseline: { read: 2, named: 1, cited: 1, questions: 2 },
+      latest: { read: 2, named: 2, cited: 1, questions: 2 },
     },
   ])
 })
@@ -312,7 +312,7 @@ test('every AI answer check joins the history, read-backs fill it in, and a new 
   assert.equal(second.kept?.checks, 2)
   assert.match(
     second.lines.join('\n'),
-    /2026-11-04 → 2026-11-11: gemini 50% \(1 of 2\) → 100% \(2 of 2\)/,
+    /2026-11-04 → 2026-11-11: gemini 50% ±30 points \(1 of 2\) → 100% ±30 points \(2 of 2\)/,
   )
   // Week 3: another set starts its own group and says so.
   day = '2026-11-18'

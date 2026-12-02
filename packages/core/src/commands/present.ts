@@ -270,6 +270,23 @@ function findingsFirst(report: Row): Row {
   return out
 }
 
+// Rows of a detail full answer, at most.
+export const FULL_ROWS = 100
+
+// The report with the list at a dotted path replaced by rows.
+function withRows(report: Row, path: string, rows: Row[]): Row {
+  const [key, ...rest] = path.split('.')
+  if (!key) return report
+  const child = report[key]
+  return {
+    ...report,
+    [key]:
+      rest.length && isObject(child)
+        ? withRows(child, rest.join('.'), rows)
+        : rows,
+  }
+}
+
 export function presentReport(input: {
   report: Row | null
   headline: string
@@ -286,6 +303,29 @@ export function presentReport(input: {
   if (!report) return { text: headline, data: null }
   if (input.detail === 'full') {
     const ordered = findingsFirst(report)
+    // A long main list comes in pages of FULL_ROWS, so one answer stays
+    // small enough to read; offset moves through it.
+    const long = mainList(ordered)
+    if (long && (input.offset > 0 || long.rows.length > FULL_ROWS)) {
+      const rows = long.rows.slice(input.offset, input.offset + FULL_ROWS)
+      const end = input.offset + rows.length
+      const paged = { ...withRows(ordered, long.path, rows) }
+      return {
+        text: [
+          headline,
+          `${long.path}: rows ${input.offset + 1} to ${end} of ${long.rows.length}, every field.${end < long.rows.length ? ` Next page: ${input.more('full', end)}` : ''}`,
+          JSON.stringify(paged),
+        ].join('\n\n'),
+        data: {
+          ...paged,
+          page: {
+            path: long.path,
+            offset: input.offset,
+            total: long.rows.length,
+          },
+        },
+      }
+    }
     return {
       text: `${headline}\n\n${JSON.stringify(ordered)}`,
       data: ordered,

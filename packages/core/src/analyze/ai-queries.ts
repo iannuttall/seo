@@ -72,7 +72,11 @@ export const AI_QUERY_PATTERN = RULES.map(
 // asked: letters split by spaces, text broken by a wrong encoding, and text
 // pasted from a tool or an agent's own output. They are left out and
 // counted.
-export type AiQueryNoise = 'spaced_letters' | 'broken_encoding' | 'pasted_text'
+export type AiQueryNoise =
+  | 'spaced_letters'
+  | 'broken_encoding'
+  | 'pasted_text'
+  | 'system_prompt'
 
 const NOISE: [AiQueryNoise, RegExp][] = [
   ['spaced_letters', /(^|\s)(\S\s){3,}\S(\s|$)/u],
@@ -85,6 +89,12 @@ const NOISE: [AiQueryNoise, RegExp][] = [
     // A leftover "p" from a <p> tag, an agent's own reply, a tool's status.
     /^(p [a-z]{3,} |here (are|is) (all )?the |here's the |done[,.!]? (you|here) |current state: )/u,
   ],
+  [
+    'system_prompt',
+    // A model's instructions pasted in as a search: a Markdown heading, a
+    // role or a list of output rules.
+    /^(#|you are (a|an|the|now|assigned|licensed) |act as |system:)|\b(no greeting|meta-commentary|chain-of-thought)\b/u,
+  ],
 ]
 
 export function aiQueryNoise(query: string): AiQueryNoise | null {
@@ -94,10 +104,17 @@ export function aiQueryNoise(query: string): AiQueryNoise | null {
 
 // A question that stands on its own, so an AI engine can be asked it
 // as it is: chat or long, and it opens with a question word or a request
-// such as "i need", or ends with a question mark. Statements, pasted lists
-// and tool text are not.
+// such as "i need" or "best", ends with a question mark, or is a long
+// search-shaped request such as "voice to text for meeting notes on a
+// mac". Statements, pasted lists and tool text are not.
 export const QUESTION =
   /^(how|what|what's|whats|which|why|when|where|who|is|are|can|could|does|do|should|would|will|i need|i want|i have|i'm looking|we need|we want)\b|\?$/u
+const REQUEST =
+  /^(best|top|recommend|suggest|shortlist|find|identify|list|compare|looking for|need|any)\b/u
+// A long query reads as a request when it joins its words like a sentence
+// ("for", "that", "on") and says nothing is or has been.
+const JOINED = /\b(for|with|without|that|to|on|in|who|which)\b/u
+const STATEMENT = /\b(is|are|was|were|am|has|have|had|been)\b/u
 const ASKABLE_KINDS = new Set<AiQueryKind>(['chat', 'long'])
 const PROMPT_CHARACTERS = 500
 
@@ -109,7 +126,9 @@ export function askable(query: string, kind: AiQueryKind | undefined) {
   return (
     Boolean(kind && ASKABLE_KINDS.has(kind)) &&
     text.length <= PROMPT_CHARACTERS &&
-    QUESTION.test(text)
+    (QUESTION.test(text) ||
+      REQUEST.test(text) ||
+      (kind === 'long' && JOINED.test(text) && !STATEMENT.test(text)))
   )
 }
 
@@ -538,6 +557,10 @@ export async function aiQueriesReport(
         query: first ?? '',
         page: most(group.pages)[0] ?? '',
         askable: askable(first ?? '', kind),
+        // Names the site, or uses its brand word in another sense, such as
+        // a TV "monologue" for monologue.example: not for the buying
+        // questions AI answers track.
+        branded: isBrandQuery(first ?? '', brand.terms),
         pages: group.pages.size,
         kind,
         wordings: group.queries.size,
@@ -620,8 +643,9 @@ export async function aiQueriesReport(
       'A minimum: Search Console leaves out rare queries, and these are rare by nature.',
       'pronoun: it, they, this and the like with nothing named, under ten words. Queries that name the site (its brand terms, from its own top queries) and the "it" of time, weather and distance are not counted.',
       'Rewordings of one question are grouped by their shared words; page is the page with the most impressions for it.',
-      'Left out and counted, not shown: letters split by spaces, text broken by a wrong encoding, and text pasted from a tool or an agent’s output.',
-      'askable: a chat or long question that opens with a question word or a request such as "i need", or ends with a question mark, so an AI engine can be asked it as it is. ai_answers checks the top askable questions only.',
+      'Left out and counted, not shown: letters split by spaces, text broken by a wrong encoding, text pasted from a tool or an agent’s output, and a model’s instructions pasted in as a search.',
+      'askable: a chat or long question that opens with a question word or a request such as "i need" or "best", ends with a question mark, or is a long request joined like a sentence that states nothing, so an AI engine can be asked it as it is. ai_answers checks the top askable questions that are not branded only.',
+      `branded: the question contains one of the brand terms (${brand.terms.join(', ') || 'none'}). It may name the business or use the same word in another sense; either way it is not a buying question to track.`,
       'Search Console’s Generative AI report is not in its API, so it is not here.',
       ...(capped
         ? [`Capped at the first ${MAX_ROWS} matching query and page rows.`]

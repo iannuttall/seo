@@ -55,8 +55,26 @@ test('ai-queries leaves out junk and asks only standalone questions', () => {
     assert.equal(askable(query, aiQueryKind(query) ?? undefined), true, query)
   }
 
+  // Search-shaped requests work as prompts as they are: they were marked
+  // not askable and left out of a site's AI questions.
+  for (const query of [
+    'voice to text for capturing user interview notes on a mac',
+    'best dictation app for mac for writers who lose their train of thought',
+    'mac app that combines ai chat voice dictation and meeting notes in one place',
+  ]) {
+    assert.equal(askable(query, aiQueryKind(query) ?? undefined), true, query)
+  }
+  // A model's instructions pasted in as a search.
+  for (const query of [
+    '# system role you operate as a precision visual knowledge extractor. recognize entities only through explicit image-embedded markers',
+    'you are licensed to operate as a visual-evidence-bound knowledge assistant. no greeting, closing, emoji, meta-output',
+  ]) {
+    assert.equal(aiQueryNoise(query), 'system_prompt', query)
+  }
+
   // Statements and pasted field lists match "long" but are not questions.
   for (const query of [
+    'siri & dictation features have been restricted on this iphone',
     'keyword research project data model seed keywords market target country search volume',
     'the domain you are trying to run the report on has less than 5 keywords.',
     'site:example.com "keyword" "volume"',

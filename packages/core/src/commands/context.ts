@@ -1,8 +1,4 @@
-import {
-  AI_ANSWER_MAX_QUESTIONS,
-  AI_ANSWER_QUESTIONS,
-  aiAnswerCostLine,
-} from './ai-answers.js'
+import { AI_ANSWER_MAX_QUESTIONS } from './ai-answers.js'
 import { bareDomain } from './domain-rating.js'
 import { type Caller, CommandError } from './types.js'
 
@@ -250,7 +246,7 @@ export function contextGuide(site: string, call: Caller): string {
       '## Tracked searches',
       `Up to ${PROGRESS_LIMITS.searches} buying searches to follow in Google and Search Console, one per line. ${BUYING_SEARCHES}`,
       '## AI questions',
-      `${AI_ANSWER_QUESTIONS} buying questions, one per line, asked of AI assistants to check whether the answers cite or name this business and its competitors. ${BUYING_QUESTIONS} Each check asks every question here. The person can choose more, up to ${PROGRESS_LIMITS.questions}, for a fuller picture; tell them the cost before you add them: ${aiAnswerCostLine(AI_ANSWER_QUESTIONS)} ${aiAnswerCostLine(PROGRESS_LIMITS.questions)} On SEO Skill's usage, more questions can mean a bigger plan or more credit.`,
+      `Up to ${PROGRESS_LIMITS.questions} buying questions, one per line, asked of AI assistants to check whether the answers cite or name this business and its competitors. Leave it empty in this draft: the next step drafts about ${PROGRESS_LIMITS.questions} with the person from what buyers ask in Search Console, and they approve the set before it is saved. Each check asks every question here.`,
       '## Markets',
       'Optional groups of the countries the business cares about, one group per line as a name and three-letter country codes, such as Europe: FRA, BEL, CHE. Reports and Google update results split clicks by these groups. Leave it out for a business that sells in one country.',
       '## Local business',

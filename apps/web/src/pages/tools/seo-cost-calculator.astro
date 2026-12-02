@@ -1,0 +1,115 @@
+---
+import { AiSearchIcon, Analytics02Icon, CheckListIcon, Money03Icon } from '@hugeicons/core-free-icons'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import SplitList from '@/components/SplitList.astro'
+import SeoCostCalculator from '@/components/tools/SeoCostCalculator.astro'
+import SeoPriceResearch from '@/components/tools/SeoPriceResearch.astro'
+import SeoPriceSources from '@/components/tools/SeoPriceSources.astro'
+import { seoPriceStudy as study } from '@/content/seo-prices'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+import { formatPrice, seoCostSummary } from '@/lib/seo-cost'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' }, { label: 'Tools', href: '/tools' },
+  { label: 'SEO and AEO cost calculator' },
+]
+const usd = seoCostSummary('USD', 'general', 1)
+const gbp = seoCostSummary('GBP', 'general', 1)
+const aeo = seoCostSummary('GBP', 'aeo', 1)
+const local = seoCostSummary('GBP', 'local', 1)
+const checks = [
+  { title: 'Ask for the work in numbers', text: 'Which pages will change, how much content will be written and how much specialist time is included? “Ongoing optimisation” is not a deliverable.' },
+  { title: 'For AEO, ask which questions', text: 'Ask for the buyer questions, AI engines and checking frequency. Reports should include the answers that mention or cite you.' },
+  { title: 'Check the term and exit', text: 'Ask for the first-year total, including setup, tax, tools and any minimum commitment. Check who owns the content and accounts when you leave.' },
+  { title: 'Check the work yourself', text: 'Read the changed pages, check their indexing and look at Search Console clicks. For AI search, inspect the cited answers as well.', href: '/tools/ai-visibility-checker' },
+]
+const tools = [
+  { title: 'AI visibility checker', text: 'See whether answers from ChatGPT, Gemini, AI Mode and AI Overviews name your business.', href: '/tools/ai-visibility-checker', icon: AiSearchIcon, link: 'Check AI answers' },
+  { title: 'SEO audit checklist', text: 'The checks a technical audit should cover, with a report template to compare against a proposal.', href: '/guides/seo-audit-checklist', icon: CheckListIcon, link: 'Read the checklist' },
+  { title: 'Monthly SEO report', text: 'Turn a Search Console export into a month-on-month report.', href: '/tools/monthly-seo-report', icon: Analytics02Icon, link: 'Build a report' },
+  { title: 'SEO Skill pricing', text: 'Get the data for your agent if you do the work yourself.', href: '/pricing', icon: Money03Icon, link: 'See pricing' },
+]
+const faq = [
+  { question: 'How much does SEO cost a month?', answer: `In this sample, general SEO has a median middle price of ${formatPrice('USD', usd.median)} among ${usd.providers} provider websites publishing eligible US-dollar plans, and ${formatPrice('GBP', gbp.median)} among ${gbp.providers} publishing sterling plans. These are advertised prices, not what all businesses pay. Compare the work included before choosing a budget.` },
+  { question: 'How much does AEO cost compared with SEO?', answer: `For sterling-priced services, the median middle price is ${formatPrice('GBP', aeo.median)} for AEO (${aeo.providers} websites) and ${formatPrice('GBP', gbp.median)} for general SEO (${gbp.providers}). The groups contain different providers and scopes. This does not measure what adding AEO to the same SEO contract costs.` },
+  { question: 'How much does local SEO cost?', answer: `The ${local.providers} websites with eligible sterling local SEO plans have a median middle price of ${formatPrice('GBP', local.median)} a month. Check whether the price covers one location, several locations or only Google Business Profile work.` },
+  { question: 'What is AEO, GEO or AI SEO?', answer: 'These labels describe work aimed at visibility in AI-generated answers. A service might include buyer-question research, content changes, technical fixes, mentions on other sites and monitoring. Ask for its actual deliverables: the label alone does not define the scope.' },
+  { question: 'Should I pay separately for SEO and AEO?', answer: 'Compare the task lists first. Content changes and technical work can overlap, while AI-answer monitoring adds a different reporting task. Ask the provider to identify the extra work before paying for two packages.' },
+  { question: 'Does a higher fee mean better results?', answer: 'These prices cannot tell you that. We collected published offers, not client results. Ask for relevant experience, a specific work plan and reporting tied to your business goals.' },
+  { question: 'Why are some calculator results missing?', answer: 'We show medians and quote comparisons only when a service and currency have at least 10 eligible provider websites. Smaller groups still appear in the source directory. Missing prices are not treated as zero.' },
+  { question: 'What does middle price mean?', answer: 'For each provider, we take the median of its distinct eligible monthly prices for that service and currency. If there are two central prices, we average them. It is not necessarily a named plan. The calculator then takes the median across providers.' },
+  { question: 'Can I reuse these pricing figures?', answer: 'Yes. Link to this page, name the service and currency, include the sample size and the source-check date, and describe the figures as published prices in this sample. The source directory and CSV let readers check the underlying plans.' },
+]
+---
+
+<BaseLayout title="SEO and AEO cost calculator with published prices" description="Compare SEO and AEO prices, explore interactive charts and browse the provider sources. Filter by service and currency, or compare a monthly quote." canonicalPath="/tools/seo-cost-calculator" {breadcrumbs} framed={false}>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge />
+        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">SEO and AEO cost calculator</h1>
+        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">Compare a quote with published prices. Explore the research, then see exactly which providers and plans sit behind each number.</p>
+        <nav aria-label="On this page" class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-primary"><a href="#calculator" class="underline underline-offset-4">Calculator</a><a href="#service-prices" class="underline underline-offset-4">Pricing charts</a><a href="#sources" class="underline underline-offset-4">Provider sources</a><a href="#method" class="underline underline-offset-4">Method</a></nav>
+      </div>
+      <div id="calculator" class="site-frame mt-10 scroll-mt-24 sm:mt-12"><SeoCostCalculator /></div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text={`General SEO has a median monthly middle price of ${formatPrice('USD', usd.median)} across ${usd.providers} provider websites with eligible US-dollar prices in our sample. For sterling-priced services, the medians are ${formatPrice('GBP', gbp.median)} for general SEO (${gbp.providers} websites), ${formatPrice('GBP', local.median)} for local SEO (${local.providers}) and ${formatPrice('GBP', aeo.median)} for AEO (${aeo.providers}). These are published offers, not a representative survey of what businesses pay. Scope, tax and setup costs can differ.`} />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SeoPriceResearch />
+
+      <section class="site-frame" aria-labelledby="sample-heading">
+        <div class="grid items-start gap-8 md:grid-cols-2">
+          <div>
+            <SectionHeading id="sample-heading" title="What made it into the comparisons?" text={`${study.providersWithMonthlyPrice} of ${study.providersReviewed} reviewed provider websites contribute an eligible monthly price.`} />
+            <p class="text-base/7 text-foreground-muted">The remaining sites are still in the source directory. They may quote individually, publish a different kind of service, or have prices whose currency or terms could not be confirmed.</p>
+            <p class="mt-4 text-base/7 text-foreground-muted">This is not a measure of how many agencies publish prices. We searched specifically for pricing pages, so the sample favours providers that make their fees easy to find.</p>
+          </div>
+          <CompareBars title="Provider websites in this research" rows={[{label:'Reviewed websites',value:study.providersReviewed},{label:'With eligible monthly prices',value:study.providersWithMonthlyPrice},{label:'Not in price comparisons',value:study.providersReviewed-study.providersWithMonthlyPrice}]} keepOrder highlight="With eligible monthly prices" caption="Source: SEO Skill's collected provider pages, checked 2 December 2026. Websites are counted by hostname; related brands can have separate sites." />
+        </div>
+      </section>
+
+      <SeoPriceSources />
+
+      <section class="site-frame scroll-mt-24" id="method" aria-labelledby="method-heading">
+        <SectionHeading id="method-heading" title="How we compare published prices" text="A price benchmark is useful only if you know what went into it." />
+        <div class="grid gap-x-12 gap-y-8 text-base/7 sm:grid-cols-2">
+          <div><h3 class="font-medium">The sample</h3><p class="mt-2 text-foreground-muted">We searched for SEO, local SEO, AEO and GEO pricing pages in US, UK, Canadian and Australian Google results. The source directory records provider websites, not a random sample of agencies. Search location does not establish where a provider is based.</p></div>
+          <div><h3 class="font-medium">Eligible prices</h3><p class="mt-2 text-foreground-muted">We use positive monthly service prices with a confirmed currency. One-off work, hourly fees, price ranges and identified website or mixed-marketing bundles are left out. Starting prices stay in and are labelled. Prices keep the source's tax treatment; setup fees are not added to the monthly figure.</p></div>
+          <div><h3 class="font-medium">One website, one observation</h3><p class="mt-2 text-foreground-muted">Within each service and currency, repeated prices count once per website. We take its cheapest price, median price and top price, then compare those across websites. A middle price can fall between two plans. Quartiles use linear interpolation; displayed prices show up to two decimal places.</p></div>
+          <div><h3 class="font-medium">What the numbers cannot tell you</h3><p class="mt-2 text-foreground-muted">There is no currency conversion or adjustment for scope, tax, location or results. General SEO includes broader SEO packages; AEO covers plans sold primarily for AI search. The categories can overlap in the work they offer. A higher AEO median is not proof that the same work costs more when called AEO.</p></div>
+        </div>
+        <div class="mt-10 rounded-lg bg-muted p-5 sm:p-6" id="aeo-price-finding">
+          <h3 class="font-medium">AEO prices in this sample</h3>
+          <p class="mt-3 text-base/7 text-foreground-muted">Across {aeo.providers} provider websites with eligible sterling-priced AEO plans, the median middle price is {formatPrice('GBP', aeo.median)} a month. The middle half falls between {formatPrice('GBP', aeo.low)} and {formatPrice('GBP', aeo.high)}.</p>
+          <p class="mt-3 text-sm/6 text-foreground-muted">Source: SEO Skill's review of published provider prices, checked 2 December 2026. These figures describe advertised offers; they do not measure negotiated client fees or the results delivered.</p>
+          <p class="mt-3 text-sm"><a href="#sources" class="text-primary underline underline-offset-4">Browse provider sources</a> · <a href="/tools/seo-cost-data.csv" download class="text-primary underline underline-offset-4">Download pricing data</a></p>
+        </div>
+      </section>
+
+      <SplitList id="checks-heading" title="How do you tell if a quote is fair?" text="Use the calculator as a starting point. The real comparison is the work, the contract and how you will measure it." items={checks} />
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading id="tools-heading" title="Check the work behind the quote" text="Use your site's evidence to decide what you need and assess what gets delivered." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">{tools.map((item) => <HomeCard {...item} />)}</div>
+      </section>
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] xl:text-3xl">SEO and AEO cost questions</h2>
+        <div class="mt-10"><FaqAccordion id="seo-cost-faq" items={faq} /></div>
+      </section>
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading id="start-heading" title="Find what your site needs before you pay for it" text="Ask your agent to check Search Console and AI answers, then use the findings to brief a provider or do the work yourself." />
+        <SetupPrompts id="seo-cost-setup" task="Look at my site's Search Console and AI answers and list the SEO and AEO work it needs in order, with the evidence for each recommendation" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

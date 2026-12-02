@@ -366,6 +366,15 @@ export const tools = [
       'Inspect pasted HTML for missing, invalid, multiple, relative, or cross-site canonical links.',
     kind: 'browser',
   },
+  {
+    id: 'seo-cost-calculator',
+    path: '/tools/seo-cost-calculator',
+    title: 'SEO and AEO cost calculator',
+    action: 'Open the SEO and AEO cost calculator',
+    description:
+      'Compare a quote with published SEO and AEO prices, explore pricing charts and check the provider sources by service and currency.',
+    kind: 'browser',
+  },
 ]
 
 export const toolPaths = tools.map((tool) => tool.path)

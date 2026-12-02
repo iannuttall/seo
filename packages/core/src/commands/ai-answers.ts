@@ -613,6 +613,9 @@ export async function runAiAnswers(
     // only for a caller that reads them back later, such as a scheduled
     // check. Default: high priority.
     standard?: boolean
+    // Every row in data, not one page, for a caller that keeps the whole
+    // run, such as a tracking check of up to 30 questions.
+    allRows?: boolean
   },
   headers: Headers,
   deps: Pick<CommandDeps, 'searchAnalytics' | 'context'>,
@@ -1100,9 +1103,10 @@ export async function runAiAnswers(
       searches: topSearches.map(([query, answers]) => ({ query, answers })),
       total: rows.length,
       offset: input.offset,
-      rows: rows
-        .slice(input.offset, input.offset + PAGE_SIZE)
-        .map(({ error, ...row }) => (error ? { ...row, error } : row)),
+      rows: (input.allRows
+        ? rows
+        : rows.slice(input.offset, input.offset + PAGE_SIZE)
+      ).map(({ error, ...row }) => (error ? { ...row, error } : row)),
     },
   }
 }

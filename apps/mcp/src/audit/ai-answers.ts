@@ -220,7 +220,10 @@ async function keepProgress(
       : fresh.answers
   const run = {
     ...fresh,
-    ...(earlier?.kind === 'ai_answers' ? { cost_usd: earlier.cost_usd } : {}),
+    // A read-back asks only the late answers: the run keeps its own set.
+    ...(earlier?.kind === 'ai_answers'
+      ? { cost_usd: earlier.cost_usd, questions: earlier.questions }
+      : {}),
     id: runId(checkedAt),
     ran_at: new Date(checkedAt).toISOString(),
     answers: answers.map((a) => ({ ...a, task: null })),
@@ -285,6 +288,7 @@ export async function runAiCheck(
           // A scheduled check reads late answers back hourly, so it takes
           // DataForSEO's cheaper standard queue.
           standard: true,
+          allRows: true,
           ...input,
         },
         headers,

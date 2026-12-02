@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { QueueInbox } from './dataforseo-queue.js'
-import type { ProgressRun } from './progress-track.js'
-import { trackProgress } from './progress-track.js'
+import type { AnswerRun, ProgressRun } from './progress-track.js'
+import { answerShares, trackProgress } from './progress-track.js'
 import type { DataForSeoQueued } from './research-providers.js'
 import type { CommandDeps } from './types.js'
 import { READBACK_HEADER } from './usage.js'
@@ -163,4 +163,77 @@ test('tracked searches queue on the standard queue and are read back at no cost 
   } finally {
     globalThis.fetch = realFetch
   }
+})
+
+test('AI answer shares compare only checks of the same questions and country, by engine', () => {
+  const answer = (question: string, engine: string, result: string) => ({
+    question,
+    engine,
+    result,
+    cited_url: null,
+    competitors: {},
+    task: null,
+  })
+  const run = (
+    ran_at: string,
+    questions: string[],
+    answers: ReturnType<typeof answer>[],
+    country = 'us',
+  ) =>
+    ({
+      id: `ai_answers-${ran_at}`,
+      ran_at,
+      kind: 'ai_answers',
+      country,
+      cost_usd: 0,
+      questions,
+      answers,
+    }) as ProgressRun & AnswerRun
+  const set = ['best crm for plumbers', 'plumbing crm pricing']
+  const runs = [
+    // Another set: not a baseline for the current one.
+    run(
+      '2026-10-01T00:00:00Z',
+      ['old question'],
+      [answer('old question', 'gemini', 'mentioned')],
+    ),
+    // Nothing read yet: not a baseline either.
+    run('2026-10-08T00:00:00Z', set, [
+      answer(set[0] as string, 'gemini', 'pending'),
+    ]),
+    run('2026-10-15T00:00:00Z', set, [
+      answer(set[0] as string, 'gemini', 'neither'),
+      answer(set[1] as string, 'gemini', 'cited'),
+      answer(set[0] as string, 'chatgpt', 'unavailable'),
+    ]),
+    // Same questions, another country: left out.
+    run(
+      '2026-10-22T00:00:00Z',
+      set,
+      [answer(set[0] as string, 'gemini', 'cited')],
+      'gb',
+    ),
+    run('2026-11-19T00:00:00Z', [...set].reverse(), [
+      answer(set[0] as string, 'gemini', 'mentioned'),
+      answer(set[1] as string, 'gemini', 'cited'),
+      answer(set[0] as string, 'chatgpt', 'neither'),
+      answer(set[1] as string, 'chatgpt', 'pending'),
+    ]),
+  ]
+  const shares = answerShares(runs)
+  assert.equal(shares?.baseline.ran_at, '2026-10-15T00:00:00Z')
+  assert.equal(shares?.latest.ran_at, '2026-11-19T00:00:00Z')
+  assert.equal(shares?.skipped, 2)
+  assert.deepEqual(shares?.engines, [
+    {
+      engine: 'chatgpt',
+      baseline: null,
+      latest: { read: 1, named: 0, cited: 0 },
+    },
+    {
+      engine: 'gemini',
+      baseline: { read: 2, named: 1, cited: 1 },
+      latest: { read: 2, named: 2, cited: 1 },
+    },
+  ])
 })

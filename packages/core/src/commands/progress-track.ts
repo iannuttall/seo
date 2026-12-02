@@ -68,11 +68,18 @@ export type AnswerRun = {
   kind: 'ai_answers'
   country: string
   cost_usd: number
+  // The questions asked, in order. Only runs that asked the same set in
+  // the same country are compared. Runs from before it was kept lack the
+  // field; their answers' questions are the set.
+  questions?: string[]
   answers: {
     question: string
     engine: string
     // The result for the site, then each competitor by domain.
     result: AnswerResult
+    // Whether the answer's text names the site, cited or not. Runs from
+    // before it was kept, and answers not read, lack the field.
+    named?: boolean
     cited_url: string | null
     competitors: Record<string, AnswerResult>
     // The pages on other sites the answer cites. Runs from before they
@@ -418,6 +425,7 @@ async function askAnswers(
       tasks: ask.tasks,
       brand: [],
       others: definition.competitors,
+      allRows: true,
     },
     headers,
     deps,
@@ -429,10 +437,12 @@ async function askAnswers(
 // The rows ai_answers returns with detail full, as far as a run keeps them.
 export type AnswersData = {
   costUsd: number
+  questions?: string[]
   rows: {
     question: string
     engine: string
     result: AnswerResult
+    named_at?: number | null
     cited_url: string | null
     others?: Record<string, AnswerResult>
     source_urls?: string[]
@@ -448,10 +458,12 @@ export function answerRun(country: string, data: AnswersData): AnswerRun {
     kind: 'ai_answers',
     country,
     cost_usd: data.costUsd,
+    questions: data.questions ?? [...new Set(data.rows.map((r) => r.question))],
     answers: data.rows.map((row) => ({
       question: row.question,
       engine: row.engine,
       result: row.result,
+      ...(row.named_at === undefined ? {} : { named: row.named_at !== null }),
       cited_url: row.cited_url,
       competitors: row.others ?? {},
       sources: row.source_urls ?? [],
@@ -650,22 +662,38 @@ export function runsText(
     (run): run is ProgressRun & AnswerRun =>
       run.kind === 'ai_answers' && (!only || only === 'ai_answers'),
   )
-  const a1 = answerRuns[0]
-  const a2 = answerRuns.at(-1)
-  if (a1 && a2) {
+  const shares = answerShares(answerRuns)
+  const a1 = shares?.baseline
+  const a2 = shares?.latest
+  if (shares && a1 && a2) {
     const domains = (definition.competitors ?? []).map((c) => c.domain)
     const counts = (run: AnswerRun) => appearances(run, domains)
     const before = counts(a1)
     const after = counts(a2)
+    const several = a1 !== a2
+    const pct = (s: EngineShare | null) =>
+      s?.read
+        ? `${Math.round((s.named / s.read) * 100)}% (${s.named} of ${s.read})`
+        : 'none read'
     if (lines.length) lines.push('')
     lines.push(
-      answerRuns.length > 1
+      several
         ? `AI answers citing or naming each site, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}:`
         : `AI answers citing or naming each site on ${a2.ran_at.slice(0, 10)}:`,
       ...after.map((row, i) => {
         const was = before[i]
-        return `- ${row.domain}: ${answerRuns.length > 1 && was ? `${was.appeared} of ${was.read} → ` : ''}${row.appeared} of ${row.read} (cited ${row.cited})`
+        return `- ${row.domain}: ${several && was ? `${was.appeared} of ${was.read} → ` : ''}${row.appeared} of ${row.read} (cited ${row.cited})`
       }),
+      `By engine, share of answers read that cite or name this site${several ? `, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}` : ''}:`,
+      ...shares.engines.map(
+        (e) =>
+          `- ${e.engine}: ${several ? `${pct(e.baseline)} → ` : ''}${pct(e.latest)}`,
+      ),
+      ...(shares.skipped
+        ? [
+            `${shares.skipped} other ${shares.skipped === 1 ? 'check' : 'checks'} asked another set of questions or another country, so the comparison starts at ${a1.ran_at.slice(0, 10)}, the first check of this set.`,
+          ]
+        : []),
       'Each answer is one sample and changes from run to run, so read the trend across runs, not one answer.',
     )
     const latest = citedPages(a2)
@@ -887,6 +915,71 @@ export function fanOutsText(found: FanOuts): string[] {
 }
 
 const READ = new Set(['cited', 'mentioned', 'neither', 'no_answer'])
+
+// One engine's answers in one run: read (cited, mentioned, neither or no
+// answer shown) and how many of them cite or name the site. Pending and
+// unavailable answers are left out, never counted as not named.
+export type EngineShare = { read: number; named: number; cited: number }
+
+export type AnswerShares = {
+  // The first check of the latest check's question set and country with an
+  // answer read, and the latest check.
+  baseline: ProgressRun & AnswerRun
+  latest: ProgressRun & AnswerRun
+  // Checks of another question set or country, left out of the comparison.
+  skipped: number
+  engines: {
+    engine: string
+    baseline: EngineShare | null
+    latest: EngineShare | null
+  }[]
+}
+
+const questionSet = (run: AnswerRun) =>
+  JSON.stringify(
+    [...new Set(run.questions ?? run.answers.map((a) => a.question))].sort(),
+  )
+
+// The share of answers that cite or name the site, by engine, first check
+// against the latest, for a dated before → after chart. Only checks that
+// asked the latest check's questions in its country are compared, so a
+// changed question set or country starts the comparison again.
+export function answerShares(
+  runs: (ProgressRun & AnswerRun)[],
+): AnswerShares | null {
+  const latest = runs.at(-1)
+  if (!latest) return null
+  const key = `${latest.country}|${questionSet(latest)}`
+  const same = runs.filter((r) => `${r.country}|${questionSet(r)}` === key)
+  const baseline =
+    same.find((r) => r.answers.some((a) => READ.has(a.result))) ?? latest
+  const share = (run: AnswerRun, engine: string): EngineShare | null => {
+    const read = run.answers.filter(
+      (a) => a.engine === engine && READ.has(a.result),
+    )
+    if (!read.length) return null
+    return {
+      read: read.length,
+      named: read.filter(
+        (a) => a.result === 'cited' || a.result === 'mentioned',
+      ).length,
+      cited: read.filter((a) => a.result === 'cited').length,
+    }
+  }
+  const engines = [
+    ...new Set([...baseline.answers, ...latest.answers].map((a) => a.engine)),
+  ].sort()
+  return {
+    baseline,
+    latest,
+    skipped: runs.length - same.length,
+    engines: engines.map((engine) => ({
+      engine,
+      baseline: share(baseline, engine),
+      latest: share(latest, engine),
+    })),
+  }
+}
 
 // For the site and each competitor: answers read, and how many cite or
 // name it.

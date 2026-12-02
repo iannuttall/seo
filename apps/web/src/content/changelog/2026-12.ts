@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
+    kind: 'Improved',
+    title: 'AI answer progress by engine, from a fair first check',
+    text: 'Your progress report now shows the share of AI answers that name or cite you in ChatGPT, Gemini, AI Mode and AI Overviews, first check against the latest. It compares only checks that asked the same questions in the same country.',
+    points: [
+      'Checks of more than 12 questions now keep every answer they read.',
+    ],
+    link: {
+      href: '/docs/weekly-site-audit#ai-answer-check',
+      label: 'The AI answer check',
+    },
+  },
+  {
+    date: '2026-12-02',
     kind: 'Fixed',
     title: 'Large Search Console requests time out less often',
     text: 'Search Console now gets 45 seconds to answer a big request instead of 30. When it is still too slow, your agent is told to ask again once, and to ask for fewer days or rows if that fails too.',

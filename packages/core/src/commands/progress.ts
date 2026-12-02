@@ -9,6 +9,7 @@ import {
   PROGRESS_LIMITS,
   type SiteContext,
 } from './context.js'
+import { answerShares } from './progress-answers.js'
 import {
   hostOf,
   lastSunday,
@@ -23,6 +24,7 @@ import {
   type WeekRow,
 } from './progress-data.js'
 import {
+  type AnswerRun,
   competitorGaps,
   fanOuts,
   type ProgressRun,
@@ -411,6 +413,28 @@ export async function runProgress(
         : null,
       // The searches ChatGPT ran for the AI questions, across the checks.
       fan_outs: fanOuts(runs),
+      // The share of AI answers that cite or name the site, by engine,
+      // first check of the current question set against the latest.
+      ai_shares: (() => {
+        const shares = answerShares(
+          runs.filter(
+            (run): run is ProgressRun & AnswerRun => run.kind === 'ai_answers',
+          ),
+          definition.questions,
+        )
+        return (
+          shares && {
+            baseline_at: shares.baseline.ran_at,
+            latest_at: shares.latest.ran_at,
+            country: shares.latest.country,
+            questions: shares.latest.questions ?? [
+              ...new Set(shares.latest.answers.map((a) => a.question)),
+            ],
+            skipped: shares.skipped,
+            engines: shares.engines,
+          }
+        )
+      })(),
     },
   }
 }

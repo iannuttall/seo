@@ -2,6 +2,14 @@ import { registrableDomain } from '../brand.js'
 import { runAiAnswers } from './ai-answers.js'
 import { type QueueInbox, readTasks, sendTasks } from './dataforseo-queue.js'
 import { contextDefinition } from './progress.js'
+import {
+  type AnswersData,
+  answerRun,
+  answerShares,
+  questionSet,
+  setOf,
+  sharePct,
+} from './progress-answers.js'
 import type { ProgressDefinition } from './progress-data.js'
 import {
   aiMentions,
@@ -37,7 +45,7 @@ export const TRACK_RUNS = 260
 const fail = (message: string) => new CommandError('INVALID_INPUT', message)
 const now = (deps: CommandDeps) => deps.now?.() ?? new Date()
 
-type AnswerResult = string
+export type AnswerResult = string
 
 export type KeywordRun = {
   kind: 'keywords'
@@ -68,11 +76,18 @@ export type AnswerRun = {
   kind: 'ai_answers'
   country: string
   cost_usd: number
+  // The questions asked, in order. Only runs that asked the same set in
+  // the same country are compared. Runs from before it was kept lack the
+  // field; their answers' questions are the set.
+  questions?: string[]
   answers: {
     question: string
     engine: string
     // The result for the site, then each competitor by domain.
     result: AnswerResult
+    // Whether the answer's text names the site, cited or not. Runs from
+    // before it was kept, and answers not read, lack the field.
+    named?: boolean
     cited_url: string | null
     competitors: Record<string, AnswerResult>
     // The pages on other sites the answer cites. Runs from before they
@@ -142,7 +157,14 @@ export async function trackProgress(
   const runs = await store.runs(site)
   const ranAt = now(deps).toISOString()
   const today = ranAt.slice(0, 10)
-  const mine = runs.filter((run) => run.kind === kind)
+  const all = runs.filter((run) => run.kind === kind)
+  // AI answers: only the checks of the pinned questions, so a check of
+  // other questions the agent asked today neither blocks nor is read back
+  // here.
+  const pinned = kind === 'ai_answers' ? setOf(definition.questions ?? []) : ''
+  const mine = all.filter(
+    (run) => run.kind !== 'ai_answers' || questionSet(run) === pinned,
+  )
   const last = mine.at(-1)
   // costUsd is what this call spent on DataForSEO: reading answers back or
   // a check already kept today spends nothing.
@@ -214,7 +236,7 @@ export async function trackProgress(
       'No usage left for a new check of the tracked searches or AI questions; nothing is waiting to be read back.',
     )
   }
-  if (mine.length >= TRACK_RUNS) {
+  if (all.length >= TRACK_RUNS) {
     throw fail(
       `${site} already keeps ${TRACK_RUNS} checks of this kind, the most it keeps.`,
     )
@@ -418,47 +440,13 @@ async function askAnswers(
       tasks: ask.tasks,
       brand: [],
       others: definition.competitors,
+      allRows: true,
     },
     headers,
     deps,
     () => '',
   )
   return answerRun(country, result.data as AnswersData)
-}
-
-// The rows ai_answers returns with detail full, as far as a run keeps them.
-export type AnswersData = {
-  costUsd: number
-  rows: {
-    question: string
-    engine: string
-    result: AnswerResult
-    cited_url: string | null
-    others?: Record<string, AnswerResult>
-    source_urls?: string[]
-    searches?: string[] | null
-    task: string | null
-  }[]
-}
-
-// An ai_answers result as a tracking run, so the weekly audit's answers
-// join the same trend as the ones seo research checks.
-export function answerRun(country: string, data: AnswersData): AnswerRun {
-  return {
-    kind: 'ai_answers',
-    country,
-    cost_usd: data.costUsd,
-    answers: data.rows.map((row) => ({
-      question: row.question,
-      engine: row.engine,
-      result: row.result,
-      cited_url: row.cited_url,
-      competitors: row.others ?? {},
-      sources: row.source_urls ?? [],
-      searches: row.searches ?? null,
-      task: row.task,
-    })),
-  }
 }
 
 // Where competitors beat the site on the tracked searches, from the latest
@@ -650,27 +638,39 @@ export function runsText(
     (run): run is ProgressRun & AnswerRun =>
       run.kind === 'ai_answers' && (!only || only === 'ai_answers'),
   )
-  const a1 = answerRuns[0]
-  const a2 = answerRuns.at(-1)
-  if (a1 && a2) {
+  const shares = answerShares(answerRuns, definition.questions)
+  const a1 = shares?.baseline
+  const a2 = shares?.latest
+  if (shares && a1 && a2) {
     const domains = (definition.competitors ?? []).map((c) => c.domain)
     const counts = (run: AnswerRun) => appearances(run, domains)
     const before = counts(a1)
     const after = counts(a2)
+    const several = a1 !== a2
     if (lines.length) lines.push('')
     lines.push(
-      answerRuns.length > 1
+      several
         ? `AI answers citing or naming each site, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}:`
         : `AI answers citing or naming each site on ${a2.ran_at.slice(0, 10)}:`,
       ...after.map((row, i) => {
         const was = before[i]
-        return `- ${row.domain}: ${answerRuns.length > 1 && was ? `${was.appeared} of ${was.read} → ` : ''}${row.appeared} of ${row.read} (cited ${row.cited})`
+        return `- ${row.domain}: ${several && was ? `${was.appeared} of ${was.read} → ` : ''}${row.appeared} of ${row.read} (cited ${row.cited})`
       }),
+      `By engine, share of answers read that cite or name this site${several ? `, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}` : ''}:`,
+      ...shares.engines.map(
+        (e) =>
+          `- ${e.engine}: ${several ? `${sharePct(e.baseline)} → ` : ''}${sharePct(e.latest)}`,
+      ),
+      ...(shares.skipped
+        ? [
+            `${shares.skipped} other ${shares.skipped === 1 ? 'check' : 'checks'} asked another set of questions or another country, so the comparison starts at ${a1.ran_at.slice(0, 10)}, the first check of this set.`,
+          ]
+        : []),
       'Each answer is one sample and changes from run to run, so read the trend across runs, not one answer.',
     )
     const latest = citedPages(a2)
     if (latest.length) {
-      const prior = answerRuns.at(-2)
+      const prior = shares.runs.at(-2)
       const before = prior ? new Map(citedPages(prior)) : null
       lines.push(
         '',

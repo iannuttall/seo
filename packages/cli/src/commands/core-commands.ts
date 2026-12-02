@@ -11,6 +11,7 @@ import {
   SeoError,
 } from '@seo/core'
 import {
+  answerKeeper,
   asksLive,
   type Caller,
   type CommandResult,
@@ -748,14 +749,23 @@ export const researchCommand = defineCommand({
         throw new SeoError('INVALID_INPUT', 'ai_answers uses dataforseo.')
       const tasks = csvArg(args.tasks) ?? []
       const [also, brand] = [csvArg(args.also), csvArg(args.brand)]
-      const site =
-        keywords.length || tasks.length
-          ? (target ?? '')
-          : await property(args, target)
+      const chosen = keywords.length || tasks.length
+      const site = chosen ? (target ?? '') : await property(args, target)
+      // Every check of one of the account's sites joins its history,
+      // whoever chose the questions.
+      const own = chosen
+        ? target
+          ? await property(args, target).catch(() => null)
+          : null
+        : site
       await run(args, (deps) =>
         runAiAnswers(
           {
             site,
+            keep:
+              own && deps.siteProgress
+                ? answerKeeper(own, deps.siteProgress, deps.now)
+                : undefined,
             country: country ?? 'us',
             detail: detailArg(args),
             offset: numberArg(args.offset) ?? 0,

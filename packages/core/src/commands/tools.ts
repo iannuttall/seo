@@ -25,6 +25,7 @@ import { MARK_NAMES, NOTE_MAX, SAVED_MAX } from './issues.js'
 import { type LintSource, lintInput, runLint } from './lint.js'
 import { NEXT_TEXT, runNext } from './next.js'
 import type { Detail } from './present.js'
+import { answerKeeper } from './progress-answers.js'
 import { researchProgress } from './progress-track.js'
 import {
   REPORT_SECTION_TEXTS,
@@ -648,12 +649,23 @@ export const SHARED_TOOLS: SharedTool[] = [
         if (input.provider && input.provider !== 'dataforseo') {
           throw new CommandError('INVALID_INPUT', 'ai_answers uses dataforseo.')
         }
+        const chosen = input.keywords.length || input.tasks.length
+        const site = chosen
+          ? input.target
+          : await surface.resolveSite(input.target)
+        // Every check of one of the account's sites joins its history,
+        // whoever chose the questions.
+        const own = chosen
+          ? await surface.resolveSite(input.target).catch(() => null)
+          : site
+        const history = surface.deps.siteProgress
         return runAiAnswers(
           {
-            site:
-              input.keywords.length || input.tasks.length
-                ? input.target
-                : await surface.resolveSite(input.target),
+            site,
+            keep:
+              own && history
+                ? answerKeeper(own, history, surface.deps.now)
+                : undefined,
             country: input.country,
             detail: input.detail,
             offset: input.offset,

@@ -255,7 +255,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     name: 'seo_next',
     command: 'next',
     title: 'What to do next',
-    description: `Start here when the person asks you to work on a site's SEO, to use SEO Skill, or what to do next. ${NEXT_TEXT} Do the step, then call it again. With context: saves the business context the first step asks for, replacing the old one, then returns the next step.`,
+    description: `Start here when the person asks you to work on a site's SEO, to use SEO Skill, or what to do next. ${NEXT_TEXT} Do the step, then call it again. With context: saves the business context the first step asks for, replacing the old one, then returns the next step. With questions: saves the AI questions the person approved under "## AI questions", after the ones already there, and says how many it saved.`,
     writes: 'destructive',
     input: z.object({
       site,
@@ -265,6 +265,13 @@ export const SHARED_TOOLS: SharedTool[] = [
         .optional()
         .describe(
           'Optional. The business context to save, as Markdown under the headings the context step gives. Only after the person has seen it.',
+        ),
+      questions: z
+        .array(z.string().max(500))
+        .max(AI_ANSWER_MAX_QUESTIONS)
+        .optional()
+        .describe(
+          `Optional. The AI questions the person approved, one per item, word for word. They are saved under "## AI questions" in the business context after the questions already there, which stay first; one already there is not added twice. At most ${AI_ANSWER_MAX_QUESTIONS} in the set. Only after the person has approved them.`,
         ),
       saved: marks.saved.describe(
         "Optional: an issues list saved in the person's project before, such as .seo/issues.json, to carry over its marks once. This server keeps the list from then on.",
@@ -281,6 +288,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         {
           site: await surface.resolveSite(input.site),
           context: input.context,
+          questions: input.questions,
           saved: input.saved,
           autopilot: input.autopilot,
           researchKey: await surface

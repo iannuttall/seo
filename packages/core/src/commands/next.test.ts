@@ -146,3 +146,58 @@ test('searches dismissed for a site are not suggested again by seo_next', async 
     ],
   )
 })
+
+test('approved AI questions save in one step after the ones already saved', async () => {
+  let saved = {
+    text: '## What it sells\nDictation for Mac.\n\n## AI questions\n- What is the best dictation app for Mac?\n- Is there a cheaper alternative to Rival?\n\n## Notes\nKeep it short.',
+    updated_at: '2026-11-20T12:00:00.000Z',
+  }
+  const deps = {
+    now: () => now,
+    call: (command: string) => command,
+    searchAnalytics: async () => ({ rows: [] }),
+    context: {
+      read: async () => saved,
+      write: async (_: string, context: typeof saved) => {
+        saved = context
+      },
+    },
+    issues: { read: async () => [], write: async () => undefined },
+  } as unknown as CommandDeps
+
+  // The approved set repeats a saved question in other case and spacing.
+  const result = await runNext(
+    {
+      site,
+      questions: [
+        'Which voice typing app works in every Mac app?',
+        'what is the best  dictation app for mac?',
+        'Does any dictation app work offline?',
+      ],
+    },
+    deps,
+  )
+  assert.equal(
+    saved.text,
+    '## What it sells\nDictation for Mac.\n\n## AI questions\nWhat is the best dictation app for Mac?\nIs there a cheaper alternative to Rival?\nWhich voice typing app works in every Mac app?\nDoes any dictation app work offline?\n\n## Notes\nKeep it short.',
+  )
+  assert.equal(saved.updated_at, '2026-11-20T12:00:00.000Z')
+  assert.match(
+    result.text,
+    /Saved 4 AI questions .*: the 2 already there first, then 2 new, leaving out 1 already in the set\./,
+  )
+
+  // A set that would pass 30 saves nothing.
+  const before = saved.text
+  await assert.rejects(
+    runNext(
+      {
+        site,
+        questions: Array.from({ length: 27 }, (_, i) => `Question ${i}?`),
+      },
+      deps,
+    ),
+    /4 AI questions and these add 27 new ones, 31 in all; the most is 30/,
+  )
+  assert.equal(saved.text, before)
+})

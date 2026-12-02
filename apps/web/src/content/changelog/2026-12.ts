@@ -13,6 +13,16 @@ export const entries: ChangelogEntry[] = [
   },
   {
     date: '2026-12-02',
+    kind: 'Fixed',
+    title: 'Audit competitors match what you sell',
+    text: "The weekly audit now starts from the competitors in your business context. When it suggests more, it skips searches with your brand name in them, so a brand that's also an everyday word no longer gets sites for the other meaning.",
+    link: {
+      href: '/docs/weekly-site-audit#competitor-keywords',
+      label: 'Competitor keywords',
+    },
+  },
+  {
+    date: '2026-12-02',
     kind: 'New',
     title: 'Compare SEO and AEO prices',
     text: 'Compare a monthly quote with published SEO, local SEO and AEO prices. The free calculator includes pricing charts, searchable provider sources and downloadable data, with no account needed.',
@@ -41,6 +51,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Choose the AI questions you track with your agent',
     text: 'Your agent now drafts about 30 AI questions with you from what buyers already ask in Search Console, and saves only the set you approve. The weekly check asks all of them, so the trend compares the same questions.',
     points: [
+      'Approving the set saves it in one step, after the questions you already track, and your agent tells you how many were saved.',
       "Every share of AI answers now shows its margin of error, such as ±8 points at 30 questions, so a small change isn't read as a trend.",
     ],
     link: {

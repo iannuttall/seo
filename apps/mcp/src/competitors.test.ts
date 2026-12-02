@@ -190,6 +190,9 @@ function database() {
 function siteMeter() {
   const db = new DatabaseSync(':memory:')
   db.exec(TABLES)
+  db.exec(
+    'CREATE TABLE unmetered (kind TEXT PRIMARY KEY, amount INTEGER NOT NULL)',
+  )
   const all = (sql: string, ...args: unknown[]) =>
     db.prepare(sql).all(...(args as never[]))
   return {
@@ -410,6 +413,114 @@ test('searches not back an hour after they were queued are left out and the week
     assert.equal(meter.all('SELECT * FROM opportunities').length, 0)
     assert.equal(meter.all('SELECT * FROM gap_pending').length, 0)
     assert.equal(gapState(meter)?.partial, 1)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('suggested audit competitors come from the business context, else from non-brand searches', async () => {
+  const env = {
+    DB: database(),
+    DATAFORSEO_LOGIN: 'login',
+    DATAFORSEO_PASSWORD: 'password',
+    AHREFS_DR_KEY: 'dr',
+  } as unknown as Env
+  const site = { user_id: 'u1', property: 'sc-domain:monologue.example' }
+  await env.DB.prepare(
+    `INSERT INTO beta_flags (user_id, flag, granted_at) VALUES ('u1', 'unlimited-sites', 0)`,
+  ).run()
+  await env.DB.prepare(
+    `INSERT INTO audit_sites (user_id, property, added_at, next_run_at) VALUES ('u1', ?, 0, 0)`,
+  )
+    .bind(site.property)
+    .run()
+  // The site's searches: the brand word in its theatre sense, a misspelling,
+  // and the buying searches that show who it competes with.
+  const queries = [
+    'monologue',
+    'monologue app',
+    'comedic monologue for women',
+    'monolouge',
+    'wispr flow apple watch',
+    'granola vs wispr flow',
+    'best speech to text',
+  ]
+  const google = {
+    searchAnalytics: () => async (_: string, body: { dimensions: string[] }) =>
+      body.dimensions[0] === 'country'
+        ? { rows: [{ keys: ['USA'] }] }
+        : { rows: queries.map((q) => ({ keys: [q] })) },
+  } as unknown as Parameters<typeof runGapCheck>[3]
+  const realFetch = globalThis.fetch
+  const asked: { path: string; task: Record<string, unknown> }[] = []
+  globalThis.fetch = (async (input: Request | string) => {
+    const url = typeof input === 'string' ? input : input.url
+    if (url.startsWith('https://api.ahrefs.com/')) {
+      return Response.json({ domain_rating: { domain_rating: 20 } })
+    }
+    const [task] = (await (input as Request).json()) as Record<
+      string,
+      unknown
+    >[]
+    const path = new URL(url).pathname
+    asked.push({ path, task: task ?? {} })
+    const items = path.includes('serp_competitors')
+      ? [
+          ['www.youtube.com', 8],
+          ['www.monologue.example', 3],
+          ['superwhisper.example', 3],
+          ['wisprflow.example', 4],
+          ['spokenly.example', 3],
+        ].map(([domain, keywords_count]) => ({ domain, keywords_count }))
+      : []
+    return Response.json({
+      tasks: [{ status_code: 20000, cost: 0.01, result: [{ items }] }],
+    })
+  }) as typeof fetch
+  const saved = async () =>
+    JSON.parse(
+      String(
+        (
+          await env.DB.prepare(
+            'SELECT competitors FROM audit_sites WHERE property = ?',
+          )
+            .bind(site.property)
+            .first<{ competitors: string }>()
+        )?.competitors,
+      ),
+    )
+  try {
+    await runGapCheck(env, siteMeter(), site, google)
+    const suggest = asked.find((a) => a.path.includes('serp_competitors'))
+    assert.deepEqual(suggest?.task.keywords, [
+      'wispr flow apple watch',
+      'granola vs wispr flow',
+      'best speech to text',
+    ])
+    assert.ok(!asked.some((a) => a.path.includes('competitors_domain')))
+    assert.deepEqual(await saved(), [
+      'wisprflow.example',
+      'spokenly.example',
+      'superwhisper.example',
+    ])
+
+    // Competitors named in the business context replace the suggestion,
+    // with no suggestion call.
+    await env.DB.prepare(
+      `INSERT INTO site_context (user_id, property, text, updated_at) VALUES ('u1', ?, ?, '2026-12-01T00:00:00Z')`,
+    )
+      .bind(
+        site.property,
+        '## Competitors\nsuperwhisper.example Superwhisper\nwisprflow.example Wispr Flow',
+      )
+      .run()
+    asked.length = 0
+    await runGapCheck(env, siteMeter(), site, google)
+    assert.ok(!asked.some((a) => a.path.includes('competitors')))
+    assert.deepEqual(await saved(), [
+      'superwhisper.example',
+      'wisprflow.example',
+    ])
   } finally {
     globalThis.fetch = realFetch
   }

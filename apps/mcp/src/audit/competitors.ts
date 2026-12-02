@@ -1,19 +1,29 @@
 import {
   bareDomain,
+  brandNames,
   CHECKED_SERP,
+  COMPETITOR_KEYWORDS,
+  contextDefinition,
   dataForSeoLanguage,
   dataForSeoMarket,
   dataForSeoTask,
   dateWindow,
   domainRatings,
   GENERIC_PLATFORMS,
+  type ProgressDefinition,
   readTasks,
   sendTasks,
   type WeekOpportunities,
   type WeekOpportunity,
 } from '@seo/core/commands'
-import { type DecisionModel, typesafeDecisionModel } from '@seo/core/hosted'
+import {
+  type DecisionModel,
+  deriveBrandTerms,
+  isBrandQuery,
+  typesafeDecisionModel,
+} from '@seo/core/hosted'
 import { ACTIVE_SQL, autoReload } from '../billing.ts'
+import { siteContext } from '../context.ts'
 import { planSql } from '../gift.ts'
 import { directory } from '../google.ts'
 import {
@@ -68,10 +78,10 @@ const MIN_FIT = 0.75
 // An item named before comes back only this much stronger.
 const RESURFACE = 1.5
 // Worst-case cost of one call, from DataForSEO's published prices
-// ($0.012 a task and $0.00012 a row for Labs; competitor endpoints cost
-// ten times that), so a call never starts that could pass the budget.
+// ($0.012 a task and $0.00012 a row for Labs), so a call never starts that
+// could pass the budget.
 const COST = {
-  competitors: 0.12 + 20 * 0.0012,
+  competitors: 0.012 + 20 * 0.00012,
   gap: 0.012 + GAP_ROWS * 0.00012,
   // A results page on the standard queue plus the Web-tab check against
   // poisoned results.
@@ -221,6 +231,31 @@ export function shortlist(
     (a, b) => b.strength - a.strength || a.keyword.localeCompare(b.keyword),
   )
 }
+
+// The searches the suggested competitors come from: the tracked searches in
+// the business context, then the site's own Search Console searches, most
+// clicks first. A search with the brand's name in it is left out: for a
+// brand named after an ordinary word, such as monologue.example, most of
+// those searches mean the word, and the sites that rank for them (theatres,
+// drama schools) are not competitors. One-word searches are left out too:
+// too broad to show who competes, and often the brand misspelt.
+export function suggestionSearches(
+  tracked: string[],
+  queries: string[],
+  brandTerms: string[],
+): string[] {
+  const found = new Set<string>()
+  for (const search of [...tracked, ...queries]) {
+    const words = search.toLowerCase().trim().split(/\s+/)
+    if (words.length < 2 || isBrandQuery(search, brandTerms)) continue
+    found.add(words.join(' '))
+    if (found.size >= COMPETITOR_KEYWORDS) break
+  }
+  return [...found]
+}
+
+const within = (name: string, parent: string) =>
+  name === parent || name.endsWith(`.${parent}`)
 
 const path = (url: string) => {
   try {
@@ -531,7 +566,8 @@ export async function runGapCheck(
     )
   }
 
-  // The competitors: the person's list, else DataForSEO's suggestions.
+  // The competitors: the person's list; else the ones the business context
+  // names; else the sites that rank across the site's buying searches.
   const row = await env.DB.prepare(
     'SELECT competitors, competitors_chosen FROM audit_sites WHERE user_id = ? AND property = ?',
   )
@@ -541,30 +577,83 @@ export async function runGapCheck(
   let competitors = row.competitors
     ? (JSON.parse(row.competitors) as string[])
     : []
-  if (!competitors.length && !row.competitors_chosen) {
-    const items = await paid(
-      COST.competitors,
-      'v3/dataforseo_labs/google/competitors_domain/live',
-      { ...market, target: domain, limit: 20 },
-    )
-    const within = (name: string, parent: string) =>
-      name === parent || name.endsWith(`.${parent}`)
-    competitors = (items ?? [])
-      .map((item) => ({
-        name: bareDomain(String(item.domain ?? '')),
-        shared: Number(item.intersections ?? 0),
-      }))
-      .filter(
-        ({ name }) =>
-          name &&
-          !within(name, domain) &&
-          !within(domain, name) &&
-          !GENERIC_PLATFORMS.some((platform) => within(name, platform)),
+  if (!row.competitors_chosen) {
+    const before = JSON.stringify(competitors)
+    const context = await siteContext(env, site.user_id)
+      .read(site.property)
+      .catch(() => null)
+    const definition: ProgressDefinition = context
+      ? contextDefinition(site.property, context).definition
+      : {}
+    const named = (definition.competitors ?? [])
+      .map((item) => item.domain)
+      .filter((name) => !within(name, domain) && !within(domain, name))
+    if (named.length >= MIN_COMPETITORS) {
+      competitors = named.slice(0, SUGGESTED)
+    } else if (!competitors.length) {
+      const queries = await search(site.property, {
+        ...range,
+        dimensions: ['query'],
+        type: 'web',
+        maxRows: 250,
+        ...(definition.category_regex
+          ? {
+              dimensionFilterGroups: [
+                {
+                  filters: [
+                    {
+                      dimension: 'query',
+                      operator: 'includingRegex',
+                      expression: definition.category_regex,
+                    },
+                  ],
+                },
+              ],
+            }
+          : {}),
+      })
+      const terms = [
+        ...deriveBrandTerms({ siteUrl: domain }),
+        ...brandNames(context?.text ?? '').flatMap((name) =>
+          deriveBrandTerms({ name, siteUrl: domain }),
+        ),
+      ]
+      const keywords = suggestionSearches(
+        definition.searches ?? [],
+        queries.rows.map((item) => item.keys[0] ?? ''),
+        terms,
       )
-      .sort((a, b) => b.shared - a.shared || a.name.localeCompare(b.name))
-      .slice(0, SUGGESTED)
-      .map(({ name }) => name)
-    if (competitors.length) {
+      const items = keywords.length
+        ? await paid(
+            COST.competitors,
+            'v3/dataforseo_labs/google/serp_competitors/live',
+            { ...market, keywords, item_types: ['organic'], limit: 20 },
+          )
+        : null
+      const suggested = (items ?? [])
+        .map((item) => ({
+          name: bareDomain(String(item.domain ?? '')),
+          ranked: Number(item.keywords_count ?? 0),
+          etv: Number(item.etv ?? 0),
+        }))
+        .filter(
+          ({ name }) =>
+            name &&
+            !within(name, domain) &&
+            !within(domain, name) &&
+            !named.includes(name) &&
+            !GENERIC_PLATFORMS.some((platform) => within(name, platform)),
+        )
+        .sort(
+          (a, b) =>
+            b.ranked - a.ranked ||
+            b.etv - a.etv ||
+            a.name.localeCompare(b.name),
+        )
+        .map(({ name }) => name)
+      competitors = [...new Set([...named, ...suggested])].slice(0, SUGGESTED)
+    }
+    if (competitors.length && JSON.stringify(competitors) !== before) {
       await env.DB.prepare(
         `UPDATE audit_sites SET competitors = ? WHERE user_id = ? AND property = ? AND competitors_chosen = 0`,
       )

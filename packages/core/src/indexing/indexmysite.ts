@@ -1,4 +1,5 @@
 import { CommandError } from '../commands/types.js'
+import type { Usage } from '../commands/usage.js'
 import { readJson, readJsonOrUndefined } from '../http/read-json.js'
 import { SEO_VERSION } from '../version.js'
 
@@ -257,6 +258,11 @@ export type IndexMySiteCredits = {
   hasPurchased: boolean
   hasPaymentMethod: boolean
   autoReloadEnabled: boolean
+  // Set when these are Google submissions on a seoskill.dev plan, sent
+  // through SEO Skill's own Index My Site account and charged to the
+  // plan's usage: the price of one URL in US dollars and the usage now.
+  // balance is then how many URLs the usage left can pay for.
+  included?: { usdPerUrl: number; usage: Usage }
 }
 
 export type IndexMySiteGuidance = {
@@ -285,6 +291,10 @@ export type IndexMySiteJobSummary = {
   backgroundPending: number
   creditsPerUrl: number
   options: { fast: boolean; bing: boolean }
+  // Set by seoskill.dev on a job sent on the person's plan: each sent URL
+  // was charged to the plan's usage, and nothing comes back for a page
+  // Google does not index.
+  onPlan?: true
 }
 
 export type IndexMySiteJob = IndexMySiteJobSummary & {
@@ -323,7 +333,9 @@ export class IndexMySite {
     // Called unbound: Workers reject fetch called as a method of this class.
     const fetcher = this.fetcher
     try {
-      response = await fetcher(new URL(path, this.base), {
+      // base may have a path, such as seoskill.dev's route for a plan's
+      // included submissions.
+      response = await fetcher(`${this.base.replace(/\/$/, '')}${path}`, {
         method: init.method ?? 'GET',
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -342,6 +354,11 @@ export class IndexMySite {
     }>(response, 'Index My Site')
     const said = body?.message ?? body?.error ?? ''
     const detail = said ? `: ${said}` : ''
+    // seoskill.dev's route for a plan's submissions: the account has no
+    // plan, or the server has them off.
+    if (body?.error === 'not_included') {
+      throw new CommandError('NOT_CONNECTED', said)
+    }
     switch (response.status) {
       case 403:
         if (body?.error === 'insufficient_scope') {
@@ -368,6 +385,11 @@ export class IndexMySite {
         throw new CommandError(
           'INVALID_INPUT',
           'Index My Site has no job with that id in this account.',
+        )
+      case 402:
+        throw new CommandError(
+          'USAGE_LIMIT',
+          said || 'There is not enough usage left to send these URLs.',
         )
       case 429:
         throw new CommandError(

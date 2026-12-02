@@ -204,6 +204,8 @@ export async function release(env: Env, id: string): Promise<void> {
 
 export type Charge = {
   usage: Usage
+  // False when another reader already settled the supplied receipt.
+  applied: boolean
   // A notice to add to the response, the first time this period usage
   // passed 50, 80 or 100%.
   notice: string | null
@@ -212,6 +214,13 @@ export type Charge = {
 }
 
 const RELOAD_BELOW = 2 * MICRO
+
+export type Funding = {
+  credit: number
+  plan: number
+  topup: number
+  periodEnd: number | null
+}
 
 // Charges a DataForSEO cost in US dollars, at cost plus MARKUP: the free
 // credit first, then the plan, then top-ups. Research holds its worst case
@@ -222,6 +231,7 @@ export async function charge(
   userId: string,
   costUsd: number,
   ownKey = false,
+  receipt?: (funding: Funding) => D1PreparedStatement[],
 ): Promise<Charge> {
   let amount = Math.max(0, Math.round(costUsd * MARKUP * MICRO))
   const row = await read(env, userId)
@@ -234,9 +244,9 @@ export async function charge(
   const used = planUsed(row)
   const fromPlan = Math.min(amount, Math.max(0, included - used))
   amount -= fromPlan
-  await env.DB.prepare(
+  const debit = env.DB.prepare(
     `INSERT INTO balances (user_id, period_end, plan_used, topup, credit, notified, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6)
+     SELECT ?1, ?2, ?3, ?4, ?5, 0, ?6 WHERE ${receipt ? 'changes() = 1' : '1'}
      ON CONFLICT (user_id) DO UPDATE SET
        plan_used = CASE WHEN balances.period_end IS ?2 THEN balances.plan_used + ?3 ELSE ?3 END,
        notified = CASE WHEN balances.period_end IS ?2 THEN balances.notified ELSE 0 END,
@@ -244,24 +254,37 @@ export async function charge(
        topup = balances.topup - ?7,
        credit = balances.credit - ?8,
        updated_at = ?6`,
+  ).bind(
+    userId,
+    row.plan ? row.period_end : null,
+    fromPlan,
+    -amount,
+    0,
+    Date.now(),
+    amount,
+    fromCredit,
   )
-    .bind(
-      userId,
-      row.plan ? row.period_end : null,
-      fromPlan,
-      -amount,
-      0,
-      Date.now(),
-      amount,
-      fromCredit,
-    )
-    .run()
+  const applied = receipt
+    ? Boolean(
+        (
+          await env.DB.batch([
+            ...receipt({
+              credit: fromCredit,
+              plan: fromPlan,
+              topup: amount,
+              periodEnd: row.plan ? row.period_end : null,
+            }),
+            debit,
+          ])
+        )[0]?.meta.changes,
+      )
+    : Boolean((await debit.run()).meta.changes)
   const after = await read(env, userId)
   const usage = toUsage(env, after, ownKey)
   const reached = usedThreshold(usage)
   const shown = after?.notified ?? 0
   let notice: string | null = null
-  if (reached > shown) {
+  if (applied && reached > shown) {
     const claimed = await env.DB.prepare(
       'UPDATE balances SET notified = ?2 WHERE user_id = ?1 AND notified < ?2',
     )
@@ -271,9 +294,40 @@ export async function charge(
   }
   return {
     usage,
+    applied,
     notice,
     reload: Boolean(row.plan) && (after?.topup ?? 0) < RELOAD_BELOW,
   }
+}
+
+// Restores the funding an earlier charge actually took, atomically with
+// its receipt. Plan usage from an ended period becomes a top-up rather
+// than erasing unrelated usage in the new period.
+export async function refund(
+  env: Env,
+  userId: string,
+  funding: Funding,
+  receipt: D1PreparedStatement[],
+): Promise<boolean> {
+  const [updated] = await env.DB.batch([
+    ...receipt,
+    env.DB.prepare(
+      `UPDATE balances SET
+         plan_used = CASE WHEN period_end IS ?5 THEN MAX(0, plan_used - ?2) ELSE plan_used END,
+         topup = topup + ?3 + CASE WHEN period_end IS ?5 THEN 0 ELSE ?2 END,
+         credit = credit + ?4,
+         updated_at = ?6
+       WHERE user_id = ?1 AND changes() = 1`,
+    ).bind(
+      userId,
+      funding.plan,
+      funding.topup,
+      funding.credit,
+      funding.periodEnd,
+      Date.now(),
+    ),
+  ])
+  return Boolean(updated?.meta.changes)
 }
 
 // Adds a paid top-up, in US dollars, to the account's balance.

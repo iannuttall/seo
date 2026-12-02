@@ -35,6 +35,10 @@ TYPESAFE_API_KEY=
 # INDEXMYSITE_CLIENT_ID var), for Connect Index My Site on the account page.
 # seo submit's Index My Site actions stay off on this server without it.
 INDEXMYSITE_CLIENT_SECRET=
+# Optional. An API key for SEO Skill's own Index My Site account, so usage
+# plans include Google submissions (src/submissions.ts). Without it only
+# people who connected their own Index My Site can send pages to Google.
+INDEXMYSITE_API_KEY=
 # Optional. A Google API key with the Chrome UX Report API on, for seo_page's
 # Core Web Vitals. seo_page says they were not checked without it.
 CRUX_API_KEY=

@@ -11,6 +11,11 @@ import {
 } from '@seo/core/commands'
 import { connectHint } from './google.ts'
 import { seal, unseal } from './seal.ts'
+import {
+  includedOffer,
+  includedSubmissions,
+  submissionsOn,
+} from './submissions.ts'
 
 // Index My Site on the hosted MCP: Connect Index My Site on the account
 // page is an OAuth sign-in into the person's Index My Site account, as
@@ -227,7 +232,13 @@ export async function indexNowKeysOf(
 }
 
 // seo submit's access on the hosted MCP.
-export function hostedSubmitAccess(env: Env, userId: string): SubmitAccess {
+// charged hears each change to what the call charged the account's usage,
+// in micro-USD, for its failed-run record.
+export function hostedSubmitAccess(
+  env: Env,
+  userId: string,
+  charged?: (micro: number) => void,
+): SubmitAccess {
   const connect = indexMySiteReady(env)
     ? reconnect(env)
     : 'Index My Site cannot be connected on this server yet; use the seo CLI with `seo providers indexmysite connect`.'
@@ -261,6 +272,8 @@ export function hostedSubmitAccess(env: Env, userId: string): SubmitAccess {
         return fresh.token
       })
     },
+    included: () => includedSubmissions(env, userId, charged),
+    ...(submissionsOn(env) ? { includedOffer: includedOffer(env) } : {}),
     connectIndexMySite: async () =>
       (await rowOf(env, userId))
         ? 'Index My Site is connected to this seoskill.dev account.'

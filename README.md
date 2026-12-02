@@ -152,7 +152,7 @@ ends with the command to run next, so your agent always knows where to go.
 | [`seo page`](https://seoskill.dev/docs/page) | One URL: the live page, its Google index status and its queries |
 | [`seo compare`](https://seoskill.dev/docs/compare) | Before and after a date, with Google updates |
 | [`seo index`](https://seoskill.dev/docs/indexing) | Google's indexing reasons for known URLs, labelled from live checks, and pages that lost their clicks |
-| [`seo submit`](https://seoskill.dev/docs/submit) | Ask Bing and others to crawl pages with IndexNow (free), or send them to Google with Index My Site (your own credits) |
+| [`seo submit`](https://seoskill.dev/docs/submit) | Ask Bing and others to crawl pages with IndexNow (free), or send them to Google with Index My Site ($0.10 a page on a paid plan, or your own credits) |
 | [`seo research`](https://seoskill.dev/docs/research) | Keywords, search results, competitors, backlinks and AI answer citations from your own key, or a plan's usage on the hosted server |
 | [`seo data`](https://seoskill.dev/docs/data) | Raw Search Console or Bing rows, or Clicky and Simple Analytics landing pages |
 | [`seo analytics`](https://seoskill.dev/docs/analytics) | Landing pages from Google Analytics, Clicky or Simple Analytics |

@@ -70,19 +70,19 @@ export const submitCommand = defineCommand({
       type: 'boolean',
       default: false,
       description:
-        'Send to Google with Index My Site, from your own credits. Shows the cost first.',
+        'Send to Google with Index My Site: on your seoskill.dev plan, or your own credits once connected. Shows the cost first.',
     },
     bing: {
       type: 'boolean',
       default: false,
       description:
-        'With --indexmysite: also send each URL to Bing, 1 more credit per URL, not returned.',
+        'With --indexmysite and your own Index My Site account: also send each URL to Bing, 1 more credit per URL, not returned. Not on a plan.',
     },
     fast: {
       type: 'boolean',
       default: false,
       description:
-        'With --indexmysite: faster Google indexing, 1 more credit per URL, not returned.',
+        'With --indexmysite and your own Index My Site account: faster Google indexing, 1 more credit per URL, not returned. Not on a plan.',
     },
     name: { type: 'string', description: 'With --indexmysite: a job label.' },
     key: {

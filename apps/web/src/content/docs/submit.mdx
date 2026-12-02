@@ -1,6 +1,6 @@
 ---
 title: Submit pages to Bing with IndexNow, or to Google
-description: Ask search engines to crawl new and updated pages. IndexNow is free and reaches Bing, Yandex and others. Index My Site sends pages to Google from your credits.
+description: Ask search engines to crawl new and updated pages. IndexNow is free and reaches Bing, Yandex and others. Paid plans send pages to Google for 10 cents each.
 heading: Ask search engines to crawl your pages
 lead: Ask Bing and other search engines to crawl your pages for free with IndexNow, or send them to Google with Index My Site.
 command: seo submit
@@ -14,16 +14,16 @@ There are two ways to send pages, and you can use both:
 
 | | IndexNow | Index My Site |
 |---|---|---|
-| Reaches | Bing, Yandex, Seznam, Naver and Yep | Google, and Bing if you ask |
-| Cost | Free | Credits from your own [Index My Site](https://indexmysite.app) account |
-| Setup | A key file on your site | Connect your Index My Site account once |
-| What you get back | Whether IndexNow took the URLs | Each page's status, a check after 24 hours, and a credit back for each page Google has not indexed by the final check |
+| Reaches | Bing, Yandex, Seznam, Naver and Yep | Google |
+| Cost | Free | $0.10 a page from your plan's usage, or credits from your own [Index My Site](https://indexmysite.app) account |
+| Setup | A key file on your site | Nothing on a paid plan |
+| What you get back | Whether IndexNow took the URLs | Each page's status and a check after 24 hours |
 
 Google doesn't use IndexNow.
 
 ## Send pages to Bing with IndexNow
 
-IndexNow needs proof that the site is yours: a small text file at the root of the site whose name and contents are a key. Ask your agent to make the key first:
+IndexNow needs proof that the site is yours, which is a small text file at the root of the site whose name and contents are a key. Ask your agent to make the key first:
 
 ```prompt
 Set up an IndexNow key for example.com
@@ -38,7 +38,7 @@ To add the file:
 - If your site can't serve its own file at the root (some hosted stores and site builders can't), IndexNow won't work this way. Bing Webmaster Tools' URL submission, or Index My Site's Bing option, still reach Bing.
 - If your CMS or CDN already sends IndexNow, such as Cloudflare Crawler Hints or a WordPress SEO plugin with IndexNow on, you don't need this for those pages.
 
-Each host needs its own file: `example.com` and `www.example.com` are separate. If your site already serves an IndexNow key, give your agent that key to use.
+Each host needs its own file, so `example.com` and `www.example.com` are separate. If your site already serves an IndexNow key, give your agent that key to use.
 
 Ask your agent to check the key again after you deploy. Once it says the key is live, ask it to send pages:
 
@@ -54,21 +54,27 @@ The hosted MCP makes and checks IndexNow keys but doesn't send pages to IndexNow
 
 ## Send pages to Google with Index My Site
 
-[Index My Site](https://indexmysite.app) sends pages to Google and checks each one after 24 hours. You get a credit back for each page Google has not indexed by the final check, around day 14. It uses credits from your own Index My Site account, so connect that first, once, on your [account page](https://seoskill.dev/account#indexmysite). That connects the hosted MCP and every machine linked to your seoskill.dev account. There's no API key to copy.
+[Index My Site](https://indexmysite.app) sends pages to Google and checks each one after 24 hours. On a [paid plan](/pricing) there's nothing to sign up for. SEO Skill sends pages through its own Index My Site account and takes $0.10 a page from your plan's usage, the same usage research runs on. Top-ups and auto-reload cover it too, and gifted plans work the same way.
 
-Then ask your agent to send pages:
+Ask your agent to send pages:
 
 ```prompt
 Send example.com/new-post to Google with Index My Site
 ```
 
-Your agent shows you the cost and your balance first, and asks before it spends anything. Each sent page costs 1 credit. Pages Index My Site skips, such as redirects, noindex pages and error pages, cost nothing. You can also ask to send each page to Bing for 1 more credit, or for faster Google indexing for 1 more. Only the Google credit comes back for a page that isn't indexed; the Bing and Fast credits don't. A retry of the same pages on the same day is never charged twice.
+Your agent shows you the most it can cost and the usage you have left, and asks before it sends anything. Each page sent costs $0.10. Pages Index My Site skips, such as redirects, noindex pages, error pages and pages already sent in the last few days, and pages that fail, cost nothing. They're held when you send and given back once Index My Site has checked them. A retry of the same pages on the same day is never charged twice.
 
-Pages with very little main content wait for your approval. The result lists them. Ask your agent for your balance and recent jobs, or one job's pages, and tell it which waiting pages to approve. It asks before it spends credits on those too.
+The $0.10 pays for sending the page to Google. Google decides what it indexes, and a page it still hasn't indexed after about 14 days keeps its charge. To reach Bing, use IndexNow above, which is free. Faster indexing and Index My Site's own Bing option aren't available on a plan.
+
+Pages with very little main content wait for your approval. The result lists them. Ask your agent for your usage and recent jobs, or one job's pages, and tell it which waiting pages to approve. It asks before it spends usage on those too.
+
+### Use your own Index My Site account
+
+If you already have Index My Site credits, connect your account once on your [account page](https://seoskill.dev/account#indexmysite). SEO Skill then sends pages on your own credits instead of your plan's usage. That's 1 credit a page, 1 more each for Bing and Fast, and a credit back for each page Google hasn't indexed by the final check, around day 14 (only the Google credit comes back). Faster Google indexing and Bing are options there, for 1 more credit each. That connects the hosted MCP and every machine linked to your seoskill.dev account. There's no API key to copy.
 
 ## Where submitting comes up
 
-The [indexing check](/docs/indexing) and the [page check](/docs/page) suggest it only for pages that return 200 with no redirect but that Google hasn't indexed (`Crawled - currently not indexed`, `Discovered - currently not indexed` or `URL is unknown to Google`). Pages labelled fix come first: submitting a redirect or a noindex page doesn't help.
+The [indexing check](/docs/indexing) and the [page check](/docs/page) suggest it only for pages that return 200 with no redirect but that Google hasn't indexed (`Crawled - currently not indexed`, `Discovered - currently not indexed` or `URL is unknown to Google`). Pages labelled fix come first, because submitting a redirect or a noindex page doesn't help.
 
 ## Run it in a terminal
 
@@ -85,17 +91,17 @@ seo submit https://example.com/new-post https://example.com/pricing
 seo submit --file urls.txt
 ```
 
-Connect Index My Site. This opens Index My Site in your browser. Sign in and approve SEO Skill, and the terminal says when it's connected. On a machine linked to your seoskill.dev account with `seo login`, connect it on your [account page](https://seoskill.dev/account#indexmysite) instead:
-
-```sh
-seo providers indexmysite connect
-```
-
-Send pages to Google with `--indexmysite`. `--bing` also sends each page to Bing for 1 more credit, and `--fast` asks for faster Google indexing for 1 more. Add `--yes` to send without the question, in a script:
+Send pages to Google with `--indexmysite`. On a machine linked to a paid plan with `seo login`, this uses your plan's usage. With your own Index My Site account connected, `--bing` also sends each page to Bing and `--fast` asks for faster Google indexing, for 1 more credit each. Add `--yes` to send without the question, in a script:
 
 ```sh
 seo submit https://example.com/new-post --indexmysite
 seo submit https://example.com/new-post --indexmysite --bing
+```
+
+To use your own Index My Site credits instead, connect it. This opens Index My Site in your browser; sign in and approve SEO Skill. On a machine linked with `seo login`, connect it on your [account page](https://seoskill.dev/account#indexmysite) instead:
+
+```sh
+seo providers indexmysite connect
 ```
 
 See your jobs, one job's pages with their URL ids, and approve the ones you choose:
@@ -113,6 +119,6 @@ Both MCP servers have a `seo_submit` tool with these actions, and the agent show
 | `indexnow_key` | Makes or reuses the site's IndexNow key, says which file to serve and checks it |
 | `indexnow` | Sends URLs to IndexNow, free |
 | `indexmysite` | Without `confirm`, returns the cost and sends nothing. With `confirm: true`, sends the URLs to Index My Site |
-| `indexmysite_status` | Your balance and recent jobs, or one job's pages |
+| `indexmysite_status` | Your usage or balance and recent jobs, or one job's pages |
 | `indexmysite_approve` | Approves pages waiting for review, again only with `confirm: true` |
-| `indexmysite_connect` | Connects your Index My Site account |
+| `indexmysite_connect` | Connects your own Index My Site account |

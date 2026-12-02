@@ -18,8 +18,10 @@ import {
   cliWeek,
   credentials,
   finishLogin,
+  linkOf,
   logout,
   startLogin,
+  unlinked,
 } from './cli.ts'
 import { connectRoute } from './connect.ts'
 import { checkCosts, sendCostReport } from './cost-report.ts'
@@ -47,6 +49,7 @@ import { deleteOldRuns } from './runs.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
 import { accountsOf, keysOf } from './store.ts'
+import { cliSubmissions, settleSubmissions } from './submissions.ts'
 import type { Tool } from './tools/registry.ts'
 import { sendWelcomeEmails } from './welcome.ts'
 
@@ -137,6 +140,16 @@ async function route(
   }
   if (pathname === '/account/cli/usage' && method === 'GET') {
     return cliUsage(request, env)
+  }
+  if (pathname.startsWith('/account/cli/indexmysite/')) {
+    const link = await linkOf(request, env)
+    if (!link) return unlinked()
+    return cliSubmissions(
+      request,
+      env,
+      link.userId,
+      pathname.slice('/account/cli/indexmysite'.length),
+    )
   }
   if (
     (pathname === '/account/cli/issues' ||
@@ -269,6 +282,7 @@ export default {
       ctx.waitUntil(sendIndexRoundups(env, controller.scheduledTime))
       ctx.waitUntil(sendGoogleUpdateAlerts(env, controller.scheduledTime))
       ctx.waitUntil(checkCosts(env, controller.scheduledTime))
+      ctx.waitUntil(settleSubmissions(env, controller.scheduledTime))
       ctx.waitUntil(deleteExpiredResearch(env, controller.scheduledTime))
       ctx.waitUntil(deleteOldQueueTasks(env, controller.scheduledTime))
       ctx.waitUntil(forgetCreditIps(env, controller.scheduledTime))

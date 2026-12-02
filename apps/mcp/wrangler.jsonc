@@ -111,4 +111,6 @@
   // give the cost report its balance and spend. TYPESAFE_API_KEY also
   // judges links for the internal linking tool page. Optionally
   // FEEDBACK_WEBHOOK_URL, the Amp webhook seo_feedback reports go to.
+  // Optionally INDEXMYSITE_API_KEY, SEO Skill's own Index My Site account,
+  // for Google submissions charged to a plan's usage (src/submissions.ts).
 }

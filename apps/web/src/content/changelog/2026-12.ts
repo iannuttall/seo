@@ -3,6 +3,20 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
+    kind: 'New',
+    title: 'Paid plans send pages to Google for indexing',
+    text: "Ask your agent to send a new or updated page to Google and it goes through Index My Site for $0.10 a page from your plan's usage, with nothing else to sign up for. Pages it skips or that fail are given back.",
+    points: [
+      "The charge is for sending each page, so a page Google doesn't index keeps it.",
+      'Already have Index My Site credits? Connect your account and pages go on those instead.',
+    ],
+    link: {
+      href: '/docs/submit#send-pages-to-google-with-index-my-site',
+      label: 'Send pages to Google',
+    },
+  },
+  {
+    date: '2026-12-02',
     kind: 'Improved',
     title: 'Choose the AI questions you track with your agent',
     text: 'Your agent now drafts about 30 AI questions with you from what buyers already ask in Search Console, and saves only the set you approve. The weekly check asks all of them, so the trend compares the same questions.',

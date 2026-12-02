@@ -401,7 +401,7 @@ function unknownNext(
   deps: CommandDeps,
 ): string {
   const submit = live
-    ? `, or ${deps.call('submit', { action: 'indexmysite', urls: input.url })} to send it to Google with Index My Site (paid, indexmysite.app, a credit back if Google has not indexed it by the final check); ${deps.call('submit', { action: 'indexnow', urls: input.url })} tells Bing and others for free through IndexNow, not Google`
+    ? `, or ${deps.call('submit', { action: 'indexmysite', urls: input.url })} to send it to Google with Index My Site (paid: on a seoskill.dev plan or the person's own Index My Site account); ${deps.call('submit', { action: 'indexnow', urls: input.url })} tells Bing and others for free through IndexNow, not Google`
     : ''
   return `Next for a page Google does not know: use Request indexing in Search Console's URL Inspection tool for this URL${submit}. Also ${inSitemap ? 'check that the Sitemaps report in Search Console has the sitemap that lists it, with a recent read date' : 'add the URL to a sitemap and submit that sitemap in Search Console'}. Google finds pages through links, so ${deps.call('internal-links', { url: input.url })} lists pages that could link here. To see whether other URLs on the site are unknown too, run ${deps.call('index', { site: input.site })}.`
 }

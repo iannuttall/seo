@@ -90,6 +90,40 @@ export const questionSet = (run: AnswerRun) =>
   setOf(run.questions ?? run.answers.map((a) => a.question))
 const askKey = (run: AnswerRun) => `${run.country}|${questionSet(run)}`
 
+// A check of a question set and country is read back instead of paid for
+// again for this many days, by whatever asks it next: the weekly audit, a
+// scheduled report or the agent. Under a week, so a weekly check still
+// pays once a week.
+export const AI_ANSWER_REUSE_DAYS = 6
+const DAY_MS = 86_400_000
+
+// The latest check of these questions in this country from the last
+// AI_ANSWER_REUSE_DAYS with an answer that was asked, or null.
+export function recentAnswerRun(
+  runs: ProgressRun[],
+  questions: string[],
+  country: string,
+  now: Date,
+): (ProgressRun & AnswerRun) | null {
+  const wanted = setOf(questions)
+  const since = now.getTime() - AI_ANSWER_REUSE_DAYS * DAY_MS
+  return (
+    runs
+      .filter(
+        (run): run is ProgressRun & AnswerRun =>
+          run.kind === 'ai_answers' &&
+          run.country === country &&
+          questionSet(run) === wanted &&
+          Date.parse(run.ran_at) > since &&
+          run.answers.some((a) => a.result !== 'unavailable'),
+      )
+      .sort(
+        (a, b) => a.ran_at.localeCompare(b.ran_at) || a.id.localeCompare(b.id),
+      )
+      .at(-1) ?? null
+  )
+}
+
 export const sharePct = (s: EngineShare | null) =>
   s?.read
     ? `${Math.round((s.named / s.read) * 100)}% ±${marginPoints(s.questions)} points (${s.named} of ${s.read})`

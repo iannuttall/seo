@@ -8,6 +8,7 @@ import {
   contextDefinition,
   fanOuts,
   type ProgressRun,
+  recentAnswerRun,
   runAiAnswers,
   type WeekAiAnswers,
 } from '@seo/core/commands'
@@ -383,20 +384,6 @@ export async function runAiCheck(
     saveState(meter, { blocked, next_at: at, month, spent_usd: spent })
     return at
   }
-  if (spent + estimate > AI_MONTH_BUDGET_USD) {
-    return block(
-      'This month’s data budget for the AI answer check is used up, so it runs again next month',
-      Date.UTC(
-        new Date(now).getUTCFullYear(),
-        new Date(now).getUTCMonth() + 1,
-        1,
-      ),
-    )
-  }
-  // A usage plan pays for the run from its usage, inside the budget above.
-  if (pays === 'usage' && (await usageLeftUsd(env, site.user_id)) < estimate) {
-    return block(NO_USAGE, now + DAY_MS)
-  }
   const { alpha3, country } = await topCountry(search, site.property)
   if (!country) {
     return block(
@@ -415,6 +402,86 @@ export async function runAiCheck(
       ? Boolean(state?.pinned) && sameSet(pinned, stored)
       : !state?.pinned)
   const questions = pinned ?? (keep ? (stored ?? undefined) : undefined)
+  // A check of the same questions and country from the last few days,
+  // by anything on the account (a scheduled report, an agent), is used
+  // instead of paying again, and the next check is a week after it.
+  const recent = questions?.length
+    ? recentAnswerRun(
+        await siteProgress(env, site.user_id)
+          .runs(site.property)
+          .catch(() => [] as ProgressRun[]),
+        questions,
+        country,
+        new Date(now),
+      )
+    : null
+  if (recent) {
+    const ranAt = Date.parse(recent.ran_at)
+    const weekly = ranAt + WEEK_MS
+    // The audit's own check, already in the table.
+    if (state?.checked_at && ranAt <= state.checked_at) {
+      saveState(meter, { next_at: weekly })
+      return weekly
+    }
+    meter.transaction(() => {
+      if (keep) {
+        meter.run(
+          `DELETE FROM ai_answers WHERE question NOT IN (SELECT value FROM json_each(?))`,
+          JSON.stringify(questions),
+        )
+      } else {
+        meter.run('DELETE FROM ai_answers')
+      }
+      store(
+        recent.answers.map((a) => ({
+          question: a.question,
+          engine: a.engine,
+          result: a.result,
+          cited_url: a.cited_url,
+          sources: [],
+          source_urls: a.sources ?? [],
+          others: a.competitors,
+          task: null,
+        })) as Answered[],
+        true,
+      )
+      saveState(meter, {
+        month,
+        spent_usd: spent,
+        previous_checked_at: keep ? (state?.checked_at ?? null) : null,
+        checked_at: ranAt,
+        blocked: null,
+        questions: JSON.stringify(recent.questions ?? questions),
+        pinned: pinned ? 1 : 0,
+        fixed_at: keep
+          ? (state?.fixed_at ??
+            state?.previous_checked_at ??
+            state?.checked_at ??
+            ranAt)
+          : ranAt,
+        country,
+        // Its late answers were queued on another key, so they stay
+        // pending here.
+        pending: null,
+        next_at: weekly,
+      })
+    })
+    return weekly
+  }
+  if (spent + estimate > AI_MONTH_BUDGET_USD) {
+    return block(
+      'This month’s data budget for the AI answer check is used up, so it runs again next month',
+      Date.UTC(
+        new Date(now).getUTCFullYear(),
+        new Date(now).getUTCMonth() + 1,
+        1,
+      ),
+    )
+  }
+  // A usage plan pays for the run from its usage, inside the budget above.
+  if (pays === 'usage' && (await usageLeftUsd(env, site.user_id)) < estimate) {
+    return block(NO_USAGE, now + DAY_MS)
+  }
   let data: Answers
   try {
     data = await ask({ country, questions, waitSeconds: WAIT_SECONDS })

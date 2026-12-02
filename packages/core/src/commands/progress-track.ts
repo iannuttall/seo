@@ -1,12 +1,15 @@
 import { registrableDomain } from '../brand.js'
 import { MARGIN_NOTE, runAiAnswers } from './ai-answers.js'
 import { type QueueInbox, readTasks, sendTasks } from './dataforseo-queue.js'
+import type { Detail } from './present.js'
 import { contextDefinition } from './progress.js'
 import {
+  AI_ANSWER_REUSE_DAYS,
   type AnswersData,
   answerRun,
   answerShares,
   questionSet,
+  recentAnswerRun,
   setOf,
   sharePct,
 } from './progress-answers.js'
@@ -25,6 +28,7 @@ import {
   type ResearchDevice,
 } from './research-providers.js'
 import { CHECKED_SERP, dataForSeoSerp } from './research-serp.js'
+import { PAGE_SIZE, rowsText } from './rows.js'
 import type { ToolSurface } from './tools.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 import { INCLUDED_NOTE, onIncludedUsage, READBACK_HEADER } from './usage.js'
@@ -138,7 +142,10 @@ const onDomain = (host: string, domain: string) => {
 // its progress points. seo research runs it when asked for serp or
 // ai_answers on a site whose business context lists them. Answers the last
 // run was still waiting for are read back first, at no cost, and nothing
-// new is asked until they are in. One run of each kind is kept a day.
+// new is asked until they are in. One run of each kind is kept a day; a
+// check of the AI questions in the same country from the last
+// AI_ANSWER_REUSE_DAYS, by anything on the account, is read back with its
+// answers instead of paid for again, unless refresh asks to pay.
 export async function trackProgress(
   input: {
     site: string
@@ -146,6 +153,11 @@ export async function trackProgress(
     definition: ProgressDefinition
     country: string
     device?: ResearchDevice
+    refresh?: boolean
+    // How the AI answers' rows are shown, and how to ask for the next page.
+    detail?: Detail
+    offset?: number
+    more?: (offset: number) => string
   },
   deps: CommandDeps,
   headers: Headers,
@@ -168,14 +180,32 @@ export async function trackProgress(
   const last = mine.at(-1)
   // costUsd is what this call spent on DataForSEO: reading answers back or
   // a check already kept today spends nothing.
+  // answered: the AI answer check whose rows are shown, by question and
+  // engine.
   const show = (
     lines: string[],
     all: ProgressRun[],
     saved: ProgressRun[],
     costUsd = 0,
+    answered?: ProgressRun,
   ) => ({
-    text: [...lines, '', ...runsText(definition, all, kind)].join('\n'),
-    data: { site, kind, runs: saved, costUsd },
+    text: [
+      ...lines,
+      '',
+      ...runsText(definition, all, kind),
+      ...(answered?.kind === 'ai_answers'
+        ? ['', answerRowsText(answered, definition, input)]
+        : []),
+    ].join('\n'),
+    data: {
+      site,
+      kind,
+      runs: saved,
+      costUsd,
+      ...(answered?.kind === 'ai_answers'
+        ? { reused: !saved.length, answers: answered }
+        : {}),
+    },
   })
 
   if (last?.kind === 'ai_answers' && last.answers.some((a) => a.task)) {
@@ -201,6 +231,8 @@ export async function trackProgress(
       ],
       [...runs.filter((r) => r.id !== run.id), run],
       [run],
+      0,
+      run,
     )
   }
   if (last?.kind === 'keywords' && Object.keys(last.tasks ?? {}).length) {
@@ -220,7 +252,26 @@ export async function trackProgress(
       [run],
     )
   }
-  if (last?.ran_at.slice(0, 10) === today) {
+  const recent =
+    kind === 'ai_answers' && !input.refresh
+      ? recentAnswerRun(runs, definition.questions ?? [], country, now(deps))
+      : null
+  if (recent) {
+    const days = Math.floor(
+      (Date.parse(ranAt) - Date.parse(recent.ran_at)) / 86_400_000,
+    )
+    const late = recent.answers.filter((a) => a.result === 'pending').length
+    return show(
+      [
+        `These are stored answers, not new ones: the check of these ${recent.questions?.length ?? new Set(recent.answers.map((a) => a.question)).size} AI questions in ${country.toUpperCase()} on ${recent.ran_at.slice(0, 16).replace('T', ' ')} UTC (${days ? `${days} ${days === 1 ? 'day' : 'days'} ago` : 'today'}), read back at no cost. A check of the same questions and country is reused for ${AI_ANSWER_REUSE_DAYS} days, whatever asked it (the weekly site audit, a scheduled report or an agent), so it is never paid for twice in a week. Pass refresh to ask again and pay.${late ? ` ${late} of its answers were not ready when it ran and are not in it.` : ''}`,
+      ],
+      runs,
+      [],
+      0,
+      recent,
+    )
+  }
+  if (kind !== 'ai_answers' && last?.ran_at.slice(0, 10) === today) {
     return show(
       [
         `${kind === 'keywords' ? 'Tracked searches were' : kind === 'ai_mentions' ? 'AI answer counts were' : 'AI questions were'} already checked today; one check a day is kept, so nothing was spent again.`,
@@ -258,6 +309,7 @@ export async function trackProgress(
         )
       : await askAnswers(site, definition, country, headers, deps, {
           questions: definition.questions,
+          refresh: input.refresh,
         })
   const run = { id: `${kind}-${ranAt}`, ran_at: ranAt, ...body } as ProgressRun
   await store.saveRun(site, run)
@@ -273,7 +325,52 @@ export async function trackProgress(
     [...runs, run],
     [run],
     costUsd,
+    run,
   )
+}
+
+// An AI answer check's answers, one row per question and engine, with the
+// pages each cites.
+function answerRowsText(
+  run: ProgressRun & AnswerRun,
+  definition: ProgressDefinition,
+  shown: {
+    detail?: Detail
+    offset?: number
+    more?: (offset: number) => string
+  },
+): string {
+  const detail = shown.detail ?? 'summary'
+  const rivals = (definition.competitors?.length ?? 0) > 0
+  const rows = run.answers.map((a) => ({
+    question: a.question,
+    engine: a.engine,
+    result: a.result,
+    cited_url: a.cited_url,
+    ...(rivals
+      ? {
+          competitors:
+            Object.entries(a.competitors)
+              .filter(([, r]) => r === 'cited' || r === 'mentioned')
+              .map(([domain, r]) => `${domain} ${r}`)
+              .join(', ') || null,
+        }
+      : {}),
+    sources:
+      detail === 'full' ? (a.sources ?? []) : (a.sources ?? []).join(', '),
+    searches:
+      a.searches === undefined || a.searches === null
+        ? null
+        : a.searches.join('; ') || 'none returned',
+  }))
+  return rowsText({
+    title: `Answers by question and engine, from the check of ${run.ran_at.slice(0, 10)} in ${run.country.toUpperCase()}. cited_url is the page on this site the answer cites; sources are the pages on other sites it cites.`,
+    rows,
+    offset: shown.offset ?? 0,
+    limit: PAGE_SIZE,
+    detail,
+    more: shown.more,
+  })
 }
 
 // The site and the first competitors in its business context, counted in
@@ -428,7 +525,7 @@ async function askAnswers(
   country: string,
   headers: Headers,
   deps: CommandDeps,
-  ask: { questions?: string[]; tasks?: string[] },
+  ask: { questions?: string[]; tasks?: string[]; refresh?: boolean },
 ): Promise<AnswerRun> {
   const result = await runAiAnswers(
     {
@@ -438,6 +535,7 @@ async function askAnswers(
       offset: 0,
       questions: ask.questions,
       tasks: ask.tasks,
+      refresh: ask.refresh,
       brand: [],
       others: definition.competitors,
       allRows: true,
@@ -954,11 +1052,16 @@ export async function researchProgress(
     counts?: boolean
     country: string
     device?: ResearchDevice
+    refresh?: boolean
+    detail?: Detail
+    offset?: number
   },
   surface: Pick<
     ToolSurface,
     'deps' | 'resolveSite' | 'keys' | 'queueInbox' | 'queueWaitMs'
   >,
+  // How to ask for the next page of AI answers, free.
+  more?: (offset: number) => string,
 ): Promise<CommandResult | null> {
   const asked = [input.keywords, input.tasks, input.competitors]
   if (!input.target || asked.some((list) => list?.length)) {
@@ -982,6 +1085,10 @@ export async function researchProgress(
       definition,
       country: input.country,
       device: input.device,
+      refresh: input.refresh,
+      detail: input.detail,
+      offset: input.offset,
+      more,
     },
     deps,
     headers,

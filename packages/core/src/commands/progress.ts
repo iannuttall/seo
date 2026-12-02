@@ -9,6 +9,7 @@ import {
   PROGRESS_LIMITS,
   type SiteContext,
 } from './context.js'
+import { answerShares } from './progress-answers.js'
 import {
   hostOf,
   lastSunday,
@@ -24,7 +25,6 @@ import {
 } from './progress-data.js'
 import {
   type AnswerRun,
-  answerShares,
   competitorGaps,
   fanOuts,
   type ProgressRun,
@@ -420,6 +420,7 @@ export async function runProgress(
           runs.filter(
             (run): run is ProgressRun & AnswerRun => run.kind === 'ai_answers',
           ),
+          definition.questions,
         )
         return (
           shares && {

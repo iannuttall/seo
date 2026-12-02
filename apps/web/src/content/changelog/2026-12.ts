@@ -4,14 +4,14 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
     kind: 'Improved',
-    title: 'AI answer progress by engine, from a fair first check',
-    text: 'Your progress report now shows the share of AI answers that name or cite you in ChatGPT, Gemini, AI Mode and AI Overviews, first check against the latest. It compares only checks that asked the same questions in the same country.',
+    title: 'Every AI answers check is kept, and compared by engine',
+    text: 'Each AI answers check on your own site now joins its progress with the date, even with questions your agent picked. Progress shows the share of answers that name or cite you in each engine, first check against the latest.',
     points: [
-      'Checks of more than 12 questions now keep every answer they read.',
+      'Only checks of the same questions in the same country are compared, and your agent is told when this week asked a different set.',
     ],
     link: {
-      href: '/docs/weekly-site-audit#ai-answer-check',
-      label: 'The AI answer check',
+      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      label: 'Check whether AI answers cite your site',
     },
   },
   {

@@ -1,0 +1,236 @@
+import type { ProgressStore } from './progress.js'
+import {
+  type AnswerResult,
+  type AnswerRun,
+  type ProgressRun,
+  TRACK_RUNS,
+} from './progress-track.js'
+
+// AI answer checks over time: the share of answers that cite or name the
+// site by engine, compared only within one question set and country, and
+// the keeper that adds every check to the site's history.
+
+const READ = new Set(['cited', 'mentioned', 'neither', 'no_answer'])
+
+// The rows ai_answers returns with detail full, as far as a run keeps them.
+export type AnswersData = {
+  costUsd: number
+  questions?: string[]
+  rows: {
+    question: string
+    engine: string
+    result: AnswerResult
+    named_at?: number | null
+    cited_url: string | null
+    others?: Record<string, AnswerResult>
+    source_urls?: string[]
+    searches?: string[] | null
+    task: string | null
+  }[]
+}
+
+// An ai_answers result as a tracking run, so the weekly audit's answers
+// join the same trend as the ones seo research checks.
+export function answerRun(country: string, data: AnswersData): AnswerRun {
+  return {
+    kind: 'ai_answers',
+    country,
+    cost_usd: data.costUsd,
+    questions: data.questions ?? [...new Set(data.rows.map((r) => r.question))],
+    answers: data.rows.map((row) => ({
+      question: row.question,
+      engine: row.engine,
+      result: row.result,
+      ...(row.named_at === undefined ? {} : { named: row.named_at !== null }),
+      cited_url: row.cited_url,
+      competitors: row.others ?? {},
+      sources: row.source_urls ?? [],
+      searches: row.searches ?? null,
+      task: row.task,
+    })),
+  }
+}
+
+// One engine's answers in one run: read (cited, mentioned, neither or no
+// answer shown) and how many of them cite or name the site. Pending and
+// unavailable answers are left out, never counted as not named.
+export type EngineShare = { read: number; named: number; cited: number }
+
+export type AnswerShares = {
+  // The first check of the latest check's question set and country with an
+  // answer read, and the latest check.
+  baseline: ProgressRun & AnswerRun
+  latest: ProgressRun & AnswerRun
+  // Every check of the latest check's question set and country, oldest
+  // first.
+  runs: (ProgressRun & AnswerRun)[]
+  // Checks of another question set or country, left out of the comparison.
+  skipped: number
+  engines: {
+    engine: string
+    baseline: EngineShare | null
+    latest: EngineShare | null
+  }[]
+}
+
+// A run's question set, trimmed and sorted, and the set with its country:
+// runs are compared only within one.
+export const setOf = (questions: string[]) =>
+  JSON.stringify(
+    [...new Set(questions.map((q) => q.trim()).filter(Boolean))].sort(),
+  )
+export const questionSet = (run: AnswerRun) =>
+  setOf(run.questions ?? run.answers.map((a) => a.question))
+const askKey = (run: AnswerRun) => `${run.country}|${questionSet(run)}`
+
+export const sharePct = (s: EngineShare | null) =>
+  s?.read
+    ? `${Math.round((s.named / s.read) * 100)}% (${s.named} of ${s.read})`
+    : 'none read'
+
+// The share of answers that cite or name the site, by engine, first check
+// against the latest, for a dated before → after chart. Only checks that
+// asked the latest check's questions in its country are compared, so a
+// changed question set or country starts the comparison again.
+// With prefer, the latest check is the latest that asked those questions,
+// such as the business context's pinned ones, when there is one.
+export function answerShares(
+  runs: (ProgressRun & AnswerRun)[],
+  prefer?: string[],
+): AnswerShares | null {
+  const wanted = prefer?.length ? setOf(prefer) : null
+  const latest =
+    (wanted && runs.filter((r) => questionSet(r) === wanted).at(-1)) ||
+    runs.at(-1)
+  if (!latest) return null
+  const key = askKey(latest)
+  const same = runs.filter((r) => askKey(r) === key)
+  const baseline =
+    same.find((r) => r.answers.some((a) => READ.has(a.result))) ?? latest
+  const share = (run: AnswerRun, engine: string): EngineShare | null => {
+    const read = run.answers.filter(
+      (a) => a.engine === engine && READ.has(a.result),
+    )
+    if (!read.length) return null
+    return {
+      read: read.length,
+      named: read.filter(
+        (a) => a.result === 'cited' || a.result === 'mentioned',
+      ).length,
+      cited: read.filter((a) => a.result === 'cited').length,
+    }
+  }
+  const engines = [
+    ...new Set([...baseline.answers, ...latest.answers].map((a) => a.engine)),
+  ].sort()
+  return {
+    baseline,
+    latest,
+    runs: same,
+    skipped: runs.length - same.length,
+    engines: engines.map((engine) => ({
+      engine,
+      baseline: share(baseline, engine),
+      latest: share(latest, engine),
+    })),
+  }
+}
+
+// Keeps an ai_answers check in the site's history whatever chose its
+// questions: the agent, Search Console or a read-back of tasks. Returns
+// lines for the result that say how it compares with the checks before.
+export type AnswerKeep = (check: {
+  country: string
+  // The questions asked; empty when only tasks were read back.
+  questions: string[]
+  costUsd: number
+  // Every row, with the task it was queued as (ref), read or not.
+  rows: (AnswersData['rows'][number] & { ref: string | null })[]
+  // The tasks this call read back instead of asking.
+  tasks: string[]
+}) => Promise<{
+  lines: string[]
+  kept: { id: string; ran_at: string; checks: number; since: string } | null
+}>
+
+export function answerKeeper(
+  site: string,
+  store: ProgressStore,
+  clock: () => Date = () => new Date(),
+): AnswerKeep {
+  return async (check) => {
+    const answerRuns = (await store.runs(site)).filter(
+      (run): run is ProgressRun & AnswerRun => run.kind === 'ai_answers',
+    )
+    const fresh = answerRun(check.country, {
+      costUsd: check.costUsd,
+      questions: check.questions,
+      rows: check.rows,
+    })
+    let run: ProgressRun & AnswerRun
+    if (check.tasks.length) {
+      // A read-back fills in the run that queued these answers.
+      const refs = new Set(check.tasks)
+      const earlier = [...answerRuns]
+        .reverse()
+        .find((r) => r.answers.some((a) => a.task && refs.has(a.task)))
+      if (!earlier) return { lines: [], kept: null }
+      const read = new Map(
+        check.rows.flatMap((row, i) =>
+          row.ref && row.result !== 'pending' && fresh.answers[i]
+            ? [[row.ref, fresh.answers[i]] as const]
+            : [],
+        ),
+      )
+      run = {
+        ...earlier,
+        answers: earlier.answers.map((a) => (a.task && read.get(a.task)) || a),
+      }
+    } else {
+      if (!check.questions.length) return { lines: [], kept: null }
+      const ranAt = clock().toISOString()
+      // One check of a question set and country a day: a second one
+      // replaces it.
+      const today = answerRuns.find(
+        (r) =>
+          r.ran_at.slice(0, 10) === ranAt.slice(0, 10) &&
+          askKey(r) === askKey(fresh),
+      )
+      if (!today && answerRuns.length >= TRACK_RUNS) {
+        return {
+          lines: [
+            `Not kept in ${site}'s AI answers history: it already keeps ${TRACK_RUNS} checks, the most it keeps.`,
+          ],
+          kept: null,
+        }
+      }
+      run = { ...fresh, id: today?.id ?? `ai_answers-${ranAt}`, ran_at: ranAt }
+    }
+    await store.saveRun(site, run)
+    const all = [...answerRuns.filter((r) => r.id !== run.id), run].sort(
+      (a, b) => a.ran_at.localeCompare(b.ran_at) || a.id.localeCompare(b.id),
+    )
+    const same = all.filter((r) => askKey(r) === askKey(run))
+    const since = (same[0] ?? run).ran_at
+    const count = run.questions?.length ?? 0
+    const lines = [
+      `Kept in ${site}'s AI answers history: check ${same.length} of ${count === 1 ? 'this question' : `these ${count} questions`} in ${run.country.toUpperCase()}${same.length > 1 ? `, since ${since.slice(0, 10)}` : ''}.`,
+    ]
+    const before = all.filter((r) => r.ran_at < run.ran_at).at(-1)
+    if (!check.tasks.length && before && askKey(before) !== askKey(run)) {
+      lines.push(
+        `The check before this one, on ${before.ran_at.slice(0, 10)}, asked ${questionSet(before) === questionSet(run) ? 'in another country' : 'another set of questions'}, so the two are not compared. To follow a trend, ask the same questions in the same country each time, or pin them under "## AI questions" in the site's business context.`,
+      )
+    }
+    const shares = same.length > 1 ? answerShares(same) : null
+    if (shares && shares.baseline !== shares.latest) {
+      lines.push(
+        `By engine, share of answers read that cite or name the site, ${shares.baseline.ran_at.slice(0, 10)} → ${shares.latest.ran_at.slice(0, 10)}: ${shares.engines.map((e) => `${e.engine} ${sharePct(e.baseline)} → ${sharePct(e.latest)}`).join('; ')}.`,
+      )
+    }
+    return {
+      lines,
+      kept: { id: run.id, ran_at: run.ran_at, checks: same.length, since },
+    }
+  }
+}

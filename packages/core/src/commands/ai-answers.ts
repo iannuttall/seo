@@ -2,6 +2,7 @@ import { aiQueriesReport } from '../analyze/ai-queries.js'
 import { queryShape } from '../analyze/query-shape.js'
 import { brandTerms, isBrandQuery, registrableDomain } from '../brand.js'
 import type { Detail } from './present.js'
+import type { AnswerKeep } from './progress-answers.js'
 import {
   RESEARCH_TTL_SECONDS,
   type ResearchStore,
@@ -616,6 +617,9 @@ export async function runAiAnswers(
     // Every row in data, not one page, for a caller that keeps the whole
     // run, such as a tracking check of up to 30 questions.
     allRows?: boolean
+    // Keeps the check in the site's history and returns lines that say how
+    // it compares with the checks before it (answerKeeper).
+    keep?: AnswerKeep
   },
   headers: Headers,
   deps: Pick<CommandDeps, 'searchAnalytics' | 'context'>,
@@ -895,6 +899,25 @@ export async function runAiAnswers(
     rows.filter((row) => row.result === result).length
   const left = rows.filter((row) => row.task).map((row) => row.task as string)
   const refs = rows.flatMap((row) => (row.ref ? [row.ref] : []))
+  // Every check joins the site's history, however the questions were
+  // chosen; a failed write never fails the check.
+  const kept =
+    input.keep && rows.length
+      ? await input
+          .keep({
+            country: input.country,
+            questions: questions.map((question) => question.query),
+            costUsd: cost,
+            rows,
+            tasks,
+          })
+          .catch((error: unknown) => ({
+            lines: [
+              `This check could not be kept in the site's history: ${error instanceof Error ? error.message : 'failed'}.`,
+            ],
+            kept: null,
+          }))
+      : null
   // Which other sites the answers cite, by how many answers cite each.
   const cites = new Map<string, number>()
   for (const row of rows) {
@@ -993,6 +1016,7 @@ export async function runAiAnswers(
   const questionCount = new Set(rows.map((row) => row.question)).size
   const picked = `The top ${questionCount} askable questions in Search Console’s AI-shaped queries for ${range.startDate} to ${range.endDate}, by impressions. They are picked again on each call, so they can change; to check the same questions every time, list them under "## AI questions" in the site's business context.`
   const notes = [
+    ...(kept?.lines ?? []),
     reused
       ? `${given.length ? 'These questions were' : `${picked} They were`} already asked today (UTC) with this DataForSEO key, so the ${tasks.length} answers from that run were read back at no cost. Pass refresh to ask again and pay.`
       : asked.length
@@ -1090,6 +1114,9 @@ export async function runAiAnswers(
       costUsd: cost,
       // Whether this read back today's earlier run of the same questions.
       reused,
+      // The run this check was kept as in the site's history, and how many
+      // checks of the same questions and country it has.
+      kept: kept?.kept ?? null,
       pendingTasks: left,
       // Every answer's task: pass them as tasks to page through these
       // answers again at no cost.

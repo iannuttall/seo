@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { QueueInbox } from './dataforseo-queue.js'
+import { answerKeeper, answerShares } from './progress-answers.js'
 import type { AnswerRun, ProgressRun } from './progress-track.js'
-import { answerShares, trackProgress } from './progress-track.js'
+import { trackProgress } from './progress-track.js'
 import type { DataForSeoQueued } from './research-providers.js'
 import type { CommandDeps } from './types.js'
 import { READBACK_HEADER } from './usage.js'
@@ -236,4 +237,98 @@ test('AI answer shares compare only checks of the same questions and country, by
       latest: { read: 2, named: 2, cited: 1 },
     },
   ])
+})
+
+test('every AI answer check joins the history, read-backs fill it in, and a new question set is flagged', async () => {
+  const runs: ProgressRun[] = []
+  const store = {
+    points: async () => [],
+    addPoint: async () => true,
+    runs: async () => [...runs],
+    saveRun: async (_: string, run: ProgressRun) => {
+      const at = runs.findIndex((r) => r.id === run.id)
+      if (at >= 0) runs[at] = run
+      else runs.push(run)
+    },
+  }
+  let day = '2026-11-04'
+  const keep = answerKeeper(site, store, () => new Date(`${day}T09:00:00Z`))
+  const row = (
+    question: string,
+    engine: string,
+    result: string,
+    ref: string | null = null,
+    task: string | null = null,
+  ) => ({
+    question,
+    engine,
+    result,
+    named_at: result === 'cited' || result === 'mentioned' ? 10 : null,
+    cited_url: null,
+    others: { 'rival.example': 'mentioned' },
+    task,
+    ref,
+  })
+  const set = ['best crm for plumbers', 'plumbing crm pricing']
+  // Week 1: one answer still queued.
+  await keep({
+    country: 'us',
+    questions: set,
+    costUsd: 0.02,
+    tasks: [],
+    rows: [
+      row(set[0] as string, 'gemini', 'neither', 'gemini:a'),
+      row('', 'gemini', 'pending', 'gemini:b', 'gemini:b'),
+    ],
+  })
+  // Its read-back fills in the same run instead of adding one.
+  await keep({
+    country: 'us',
+    questions: [],
+    costUsd: 0,
+    tasks: ['gemini:b'],
+    rows: [row(set[1] as string, 'gemini', 'cited', 'gemini:b')],
+  })
+  assert.equal(runs.length, 1)
+  assert.deepEqual(
+    (runs[0] as AnswerRun).answers.map((a) => [a.result, a.named, a.task]),
+    [
+      ['neither', false, null],
+      ['cited', true, null],
+    ],
+  )
+  // Week 2: the same set in another order is the same group.
+  day = '2026-11-11'
+  const second = await keep({
+    country: 'us',
+    questions: [...set].reverse(),
+    costUsd: 0.02,
+    tasks: [],
+    rows: [
+      row(set[0] as string, 'gemini', 'mentioned'),
+      row(set[1] as string, 'gemini', 'cited'),
+    ],
+  })
+  assert.equal(second.kept?.checks, 2)
+  assert.match(
+    second.lines.join('\n'),
+    /2026-11-04 → 2026-11-11: gemini 50% \(1 of 2\) → 100% \(2 of 2\)/,
+  )
+  // Week 3: another set starts its own group and says so.
+  day = '2026-11-18'
+  const third = await keep({
+    country: 'us',
+    questions: ['field service app'],
+    costUsd: 0.01,
+    tasks: [],
+    rows: [row('field service app', 'gemini', 'neither')],
+  })
+  assert.equal(runs.length, 3)
+  assert.equal(third.kept?.checks, 1)
+  assert.match(third.lines.join('\n'), /another set of questions/)
+  // The progress comparison still follows the set asked most recently by
+  // the pinned questions when it is given.
+  const shares = answerShares(runs as (ProgressRun & AnswerRun)[], set)
+  assert.equal(shares?.latest.ran_at, '2026-11-11T09:00:00.000Z')
+  assert.equal(shares?.skipped, 1)
 })

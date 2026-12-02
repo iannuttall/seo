@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
     kind: 'New',
+    title: 'Compare SEO and AEO prices',
+    text: 'Compare a monthly quote with published SEO, local SEO and AEO prices. The free calculator includes pricing charts, searchable provider sources and downloadable data, with no account needed.',
+    link: {
+      href: '/tools/seo-cost-calculator',
+      label: 'Open the SEO and AEO cost calculator',
+    },
+  },
+  {
+    date: '2026-12-02',
+    kind: 'New',
     title: 'Paid plans send pages to Google for indexing',
     text: "Ask your agent to send a new or updated page to Google and it goes through Index My Site for $0.10 a page from your plan's usage, with nothing else to sign up for. Pages it skips or that fail are given back.",
     points: [

@@ -1,0 +1,135 @@
+---
+import Button from '@/components/Button.astro'
+import FormInput from '@/components/FormInput.astro'
+import FormSelect from '@/components/FormSelect.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import { seoPriceStudy } from '@/content/seo-prices'
+import { SEO_COST_MARKETS, SEO_COST_SERVICES } from '@/lib/seo-cost'
+---
+
+<section class="site-frame scroll-mt-24" id="sources" aria-labelledby="sources-heading" data-price-sources>
+  <SectionHeading id="sources-heading" title="Read the plans behind the prices" text={`Search ${seoPriceStudy.providersWithMonthlyPrice} websites with comparable monthly prices. You can also browse the sites left out of the calculations.`} />
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4 text-sm">
+    <p class="text-foreground-muted">Source pages checked <time datetime={seoPriceStudy.checkedOn}>2 December 2026</time>. Prices can change.</p>
+    <a class="font-medium text-primary underline underline-offset-4" href="/tools/seo-cost-data.csv" download>Download the source data (CSV)</a>
+  </div>
+  <div class="rounded-lg bg-muted p-4 sm:p-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="space-y-2 text-sm font-medium"><span>Provider</span><FormInput class="placeholder:text-foreground-muted!" data-source-search type="search" placeholder="Search by domain" /></label>
+      <label class="space-y-2 text-sm font-medium"><span>Show</span><FormSelect data-source-status><option value="included">With comparable prices</option><option value="all">All researched websites</option><option value="excluded">Excluded from calculations</option></FormSelect></label>
+      <label class="space-y-2 text-sm font-medium"><span>Service</span><FormSelect data-source-service><option value="all">All services</option>{SEO_COST_SERVICES.map((s) => <option value={s.value}>{s.label}</option>)}</FormSelect></label>
+      <label class="space-y-2 text-sm font-medium"><span>Currency</span><FormSelect data-source-currency><option value="all">All currencies</option>{SEO_COST_MARKETS.map((m) => <option value={m.value}>{m.label}</option>)}</FormSelect></label>
+    </div>
+    <div class="my-5 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm text-foreground-muted" data-source-count role="status"></p>
+      <Button type="button" size="sm" variant="ghost" data-source-reset>Reset filters</Button>
+    </div>
+    <nav aria-label="Provider pages" class="mb-4 flex items-center justify-between gap-2" data-source-pagination>
+      <Button type="button" size="sm" data-source-prev aria-controls="price-source-list">Previous</Button>
+      <span class="text-sm tabular-nums text-foreground-muted" data-source-page></span>
+      <Button type="button" size="sm" data-source-next aria-controls="price-source-list">Next</Button>
+    </nav>
+    <div class="space-y-2" id="price-source-list" data-source-list></div>
+    <p class="hidden py-8 text-center text-foreground-muted" data-source-empty>No matching websites. Try a different search or reset the filters.</p>
+    <noscript><p class="py-6 text-sm">Enable JavaScript to search the providers, or <a href="/tools/seo-cost-data.csv" class="underline" download>download all source data</a>.</p></noscript>
+  </div>
+  <template data-provider-template>
+    <details name="price-provider" class="rounded-lg bg-background px-4 py-3" data-provider>
+      <summary class="cursor-pointer text-sm font-medium"><span class="break-all" data-domain></span><span class="ml-2 inline-block text-xs font-normal text-foreground-muted" data-row-label></span></summary>
+      <table class="mt-4 w-full table-fixed text-left text-sm" data-plan-table>
+        <caption class="sr-only" data-plan-caption></caption>
+        <thead><tr class="text-foreground-muted"><th class="py-2 pr-2 font-normal">Plan and source</th><th class="py-2 pl-2 text-right font-normal">Monthly price</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="mt-4 text-sm/6 text-foreground-muted" data-exclusions></p>
+      <p class="mt-4 text-xs text-foreground-muted">Source pages checked 2 December 2026</p>
+      <ul class="mt-2 space-y-2 text-sm" data-source-links></ul>
+    </details>
+  </template>
+  <template data-plan-template>
+    <tr><td class="break-words py-3 pr-2"><a target="_blank" rel="noreferrer" class="underline underline-offset-4 hover:text-primary" data-plan-link></a><span class="mt-1 block text-xs text-foreground-muted" data-plan-service></span></td><td class="py-3 pl-2 text-right tabular-nums"><span class="block text-xs text-foreground-muted" data-plan-from>From</span><span data-plan-price></span><span class="mt-1 block text-xs text-foreground-muted" data-plan-currency></span></td></tr>
+  </template>
+</section>
+
+<script>
+  import { priceProviders } from '@/content/seo-prices'
+  import { SEO_COST_SERVICES, type SeoCostMarket, formatPrice } from '@/lib/seo-cost'
+
+  for (const root of document.querySelectorAll('[data-price-sources]')) {
+    const search = root.querySelector<HTMLInputElement>('[data-source-search]')!
+    const status = root.querySelector<HTMLSelectElement>('[data-source-status]')!
+    const service = root.querySelector<HTMLSelectElement>('[data-source-service]')!
+    const currency = root.querySelector<HTMLSelectElement>('[data-source-currency]')!
+    const list = root.querySelector<HTMLElement>('[data-source-list]')!
+    const prev = root.querySelector<HTMLButtonElement>('[data-source-prev]')!
+    const next = root.querySelector<HTMLButtonElement>('[data-source-next]')!
+    const providerTemplate = root.querySelector<HTMLTemplateElement>('[data-provider-template]')!
+    const planTemplate = root.querySelector<HTMLTemplateElement>('[data-plan-template]')!
+    const pageSize = 8
+    let page = 0
+
+    const render = () => {
+      const matches = priceProviders.filter((provider) => {
+        const groupMatches = service.value === 'all' && currency.value === 'all' || provider.plans.some((plan) =>
+          (service.value === 'all' || service.value === plan.service) && (currency.value === 'all' || currency.value === plan.currency))
+        const included = provider.plans.length ? 'included' : 'excluded'
+        return provider.host.includes(search.value.trim().toLowerCase()) && (status.value === 'all' || status.value === included) && groupMatches
+      })
+      const pages = Math.ceil(matches.length / pageSize)
+      page = Math.max(0, Math.min(page, pages - 1))
+      const start = page * pageSize
+      list.replaceChildren()
+      for (const provider of matches.slice(start, start + pageSize)) {
+        const fragment = providerTemplate.content.cloneNode(true) as DocumentFragment
+        const row = fragment.querySelector<HTMLDetailsElement>('details')!
+        row.dataset.provider = provider.host
+        row.querySelector('[data-domain]')!.textContent = provider.host
+        row.querySelector('[data-row-label]')!.textContent = provider.plans.length ? 'View plans' : 'View sources'
+        row.querySelector('[data-plan-caption]')!.textContent = `Included monthly plans for ${provider.host}`
+        row.querySelector<HTMLTableElement>('[data-plan-table]')!.hidden = !provider.plans.length
+        for (const plan of provider.plans) {
+          const planRow = planTemplate.content.cloneNode(true) as DocumentFragment
+          const link = planRow.querySelector<HTMLAnchorElement>('[data-plan-link]')!
+          link.href = plan.url
+          link.textContent = plan.name
+          planRow.querySelector('[data-plan-service]')!.textContent = SEO_COST_SERVICES.find((s) => s.value === plan.service)!.label
+          planRow.querySelector<HTMLElement>('[data-plan-from]')!.hidden = !plan.from
+          planRow.querySelector('[data-plan-price]')!.textContent = formatPrice(plan.currency as SeoCostMarket, plan.price)
+          planRow.querySelector('[data-plan-currency]')!.textContent = plan.currency
+          row.querySelector('tbody')!.append(planRow)
+        }
+        const exclusions = row.querySelector<HTMLElement>('[data-exclusions]')!
+        exclusions.hidden = !provider.exclusions.length
+        exclusions.textContent = `${provider.plans.length ? 'Other prices left out' : 'Left out'}: ${provider.exclusions.join('; ').toLowerCase()}.`
+        for (const url of provider.sources) {
+          const item = document.createElement('li')
+          const link = document.createElement('a')
+          link.href = url
+          link.target = '_blank'
+          link.rel = 'noreferrer'
+          link.className = 'break-all text-primary underline underline-offset-4'
+          const path = new URL(url).pathname
+          link.textContent = path === '/' ? `${provider.host} homepage` : decodeURI(path)
+          item.append(link)
+          row.querySelector('[data-source-links]')!.append(item)
+        }
+        list.append(fragment)
+      }
+      root.querySelector('[data-source-count]')!.textContent = matches.length ? `${start + 1} to ${Math.min(start + pageSize, matches.length)} of ${matches.length} websites` : 'No matching websites'
+      root.querySelector('[data-source-page]')!.textContent = `Page ${page + 1} of ${Math.max(1, pages)}`
+      prev.disabled = page === 0
+      next.disabled = page + 1 >= pages
+      root.querySelector<HTMLElement>('[data-source-pagination]')!.hidden = matches.length === 0
+      root.querySelector('[data-source-empty]')!.classList.toggle('hidden', matches.length > 0)
+    }
+    const resetPage = () => { page = 0; render() }
+    root.addEventListener('input', resetPage)
+    prev.addEventListener('click', () => { page--; render() })
+    next.addEventListener('click', () => { page++; render() })
+    root.querySelector('[data-source-reset]')!.addEventListener('click', () => {
+      search.value = ''; status.value = 'included'; service.value = 'all'; currency.value = 'all'
+      resetPage()
+    })
+    render()
+  }
+</script>

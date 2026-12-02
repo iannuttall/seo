@@ -1,0 +1,99 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import Exhibit from '@/components/blog/Exhibit.astro'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import FormSelect from '@/components/FormSelect.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import { seoPrices } from '@/content/seo-prices'
+import { SEO_COST_MARKETS, SEO_COST_MIN_PROVIDERS, SEO_COST_SERVICES, formatPrice, seoCostSummary } from '@/lib/seo-cost'
+
+const currencies = [...SEO_COST_MARKETS].sort((a, b) => Number(b.value === 'GBP') - Number(a.value === 'GBP'))
+const coverage = SEO_COST_MARKETS.flatMap((currency) => SEO_COST_SERVICES.map((service) => {
+  const s = seoCostSummary(currency.value, service.value, 1)
+  return { group: `${currency.value} · ${service.label}`, providers: s.providers, median: s.providers >= SEO_COST_MIN_PROVIDERS ? formatPrice(currency.value, s.median) : 'Small sample' }
+}))
+---
+
+<section class="site-frame scroll-mt-24" id="service-prices" aria-labelledby="service-prices-heading" data-price-research>
+  <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+    <SectionHeading id="service-prices-heading" title="How do SEO and AEO prices compare?" text="Compare published prices within one currency. Different services cover different work, so a higher price is not a measure of quality." />
+    <label class="block w-full shrink-0 space-y-2 text-sm font-medium sm:w-52">
+      <span>Chart currency</span>
+      <FormSelect data-research-currency>
+        {currencies.map((m) => <option value={m.value}>{m.label}</option>)}
+      </FormSelect>
+    </label>
+  </div>
+  {currencies.map((currency, i) => {
+    const groups = SEO_COST_SERVICES.map((service) => ({ ...service, ...seoCostSummary(currency.value, service.value, 1) }))
+    const enough = groups.filter((s) => s.providers >= SEO_COST_MIN_PROVIDERS).sort((a, b) => b.median - a.median || a.label.localeCompare(b.label))
+    const highest = Math.max(1, ...enough.map((s) => s.high))
+    const general = groups[0]
+    return (
+      <div data-currency-panel={currency.value} hidden={i !== 0}>
+        <p class="max-w-3xl text-lg/8 text-foreground-muted" data-research-takeaway>
+          {currency.value === 'GBP'
+            ? `Among the sterling-priced services in this sample, the median middle price is ${formatPrice('GBP', groups[2].median)} for AEO (${groups[2].providers} websites), ${formatPrice('GBP', general.median)} for general SEO (${general.providers}) and ${formatPrice('GBP', groups[1].median)} for local SEO (${groups[1].providers}). These are different groups of providers, not an AEO surcharge.`
+            : `The ${currency.label.toLowerCase()} general SEO sample has ${general.providers} provider websites and a median middle price of ${formatPrice(currency.value, general.median)} a month. Smaller groups are listed below, but do not get a price comparison.`}
+        </p>
+        <div class="grid gap-x-6 md:grid-cols-2">
+          <CompareBars title="Median monthly middle price" rows={enough.map((s) => ({ label: s.label, value: s.median, note: `${s.providers} provider websites` }))} prefix={currency.symbol} highlight="AEO and AI search" caption="Source: providers' published monthly plans, checked 2 December 2026. Each website counts once within a service and currency." />
+          <Exhibit title="Where the middle half of prices fall" caption="The coloured band runs from the 25th to the 75th percentile; the dot is the median. All bands share a zero baseline within this chart.">
+            <ul class="space-y-6">
+              {enough.map((s) => (
+                <li>
+                  <div class="flex flex-wrap justify-between gap-2 text-sm"><span>{s.label}</span><span class="tabular-nums text-foreground-muted">{formatPrice(currency.value, s.low)} to {formatPrice(currency.value, s.high)}</span></div>
+                  <div class="relative mt-3 h-3 rounded-full bg-background" aria-hidden="true">
+                    <span class="absolute h-full rounded-full bg-primary/30" style={`left:${s.low / highest * 100}%;width:${(s.high - s.low) / highest * 100}%`}></span>
+                    <span class="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary" style={`left:${s.median / highest * 100}%`}></span>
+                  </div>
+                  <span class="sr-only">The median is {formatPrice(currency.value, s.median)} across {s.providers} websites.</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-4 flex justify-between text-xs tabular-nums text-foreground-soft" aria-hidden="true"><span>{formatPrice(currency.value, 0)}</span><span>{formatPrice(currency.value, highest)}</span></div>
+          </Exhibit>
+        </div>
+        {groups.some((s) => s.providers < SEO_COST_MIN_PROVIDERS) && <p class="text-sm/6 text-foreground-muted">Not charted: {groups.filter((s) => s.providers < SEO_COST_MIN_PROVIDERS).map((s) => `${s.label}, ${s.providers} websites`).join('; ')}. We require at least {SEO_COST_MIN_PROVIDERS} websites per comparison.</p>}
+        <div class="mt-12 grid items-start gap-8 md:grid-cols-2">
+          <div class="pt-8">
+            <h3 class="text-xl font-medium">An entry price and a middle price answer different questions</h3>
+            <p class="mt-4 text-base/7 text-foreground-muted">For general SEO priced in {currency.label.toLowerCase()}, the median cheapest plan is {formatPrice(currency.value, seoCostSummary(currency.value, 'general', 0).median)}. The median top plan is {formatPrice(currency.value, seoCostSummary(currency.value, 'general', 2).median)}. Both come from the same {general.providers} provider websites.</p>
+            <p class="mt-3 text-base/7 text-foreground-muted">Use the cheapest plan to compare entry budgets. Use the middle price to compare price lists without giving extra weight to a provider with dozens of packages.</p>
+          </div>
+          <CompareBars title={`General SEO · ${currency.value} per month`} rows={[
+            {label: 'Cheapest plan', value: seoCostSummary(currency.value, 'general', 0).median},
+            {label: 'Middle price', value: general.median},
+            {label: 'Top plan', value: seoCostSummary(currency.value, 'general', 2).median},
+          ]} prefix={currency.symbol} keepOrder highlight="Middle price" caption={`Medians across the same ${general.providers} websites. A provider with one eligible price contributes that price to all three measures.`} />
+        </div>
+        <div class="mt-8 grid items-start gap-8 md:grid-cols-2">
+          <CompareBars title="Providers listing a starting price" rows={enough.map((s) => {
+            const count = (seoPrices[`${s.value}|${currency.value}`] ?? []).filter((row) => row[3] === 1).length
+            return {label: s.label, value: Math.round(count / s.providers * 100), note: `${count} of ${s.providers} websites list at least one eligible plan as a starting price`}
+          })} unit="%" highlight="General SEO" caption="A starting price is a floor, not a fixed quote. The percentage counts websites, not individual plans." />
+          <div class="pt-8">
+            <h3 class="text-xl font-medium">The advertised price is not always the final bill</h3>
+            <p class="mt-4 text-base/7 text-foreground-muted">Starting prices remain in the comparisons because they are real advertised offers. Their labels stay attached to the plans in the source directory.</p>
+            <p class="mt-3 text-base/7 text-foreground-muted">Ask about setup fees, tax, minimum terms and paid tools before comparing two quotes. A monthly headline alone does not tell you the cost of the first year.</p>
+          </div>
+        </div>
+      </div>
+    )
+  })}
+  <details class="mt-10 rounded-lg bg-muted p-5 sm:p-6" id="sample-coverage">
+    <summary class="cursor-pointer font-medium">See sample sizes for every service and currency</summary>
+    <p class="mt-4 text-sm/6 text-foreground-muted">These counts describe the collected sample, not the number of agencies in a country. A website can appear in more than one service or currency.</p>
+    <KeywordTable rows={coverage} columns={[{key:'group',label:'Service and currency'},{key:'providers',label:'Websites',format:'number'},{key:'median',label:'Median middle price'}]} sortBy="providers" caption="Select a column heading to sort. Groups below 10 websites show their count but no median." />
+  </details>
+  <p class="mt-6 text-sm text-foreground-muted"><a class="underline underline-offset-4 hover:text-primary" href="#service-prices">Link to these charts</a> · <a class="underline underline-offset-4 hover:text-primary" href="#sources">Check the sources</a></p>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll('[data-price-research]')) {
+    const select = root.querySelector<HTMLSelectElement>('[data-research-currency]')
+    select?.addEventListener('change', () => {
+      for (const panel of root.querySelectorAll<HTMLElement>('[data-currency-panel]')) panel.hidden = panel.dataset.currencyPanel !== select.value
+    })
+  }
+</script>

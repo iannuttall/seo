@@ -1,0 +1,122 @@
+---
+import Card from '@/components/Card.astro'
+import FormInput from '@/components/FormInput.astro'
+import FormSelect from '@/components/FormSelect.astro'
+import { SEO_COST_BANDS, SEO_COST_MARKETS, SEO_COST_PLANS, SEO_COST_SERVICES } from '@/lib/seo-cost'
+---
+
+<section data-seo-cost class="space-y-6">
+  <Card>
+    <form data-seo-cost-form class="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+      <label class="space-y-2 text-sm font-medium">
+        <span>Published currency</span>
+        <FormSelect data-market>
+          {SEO_COST_MARKETS.map((m) => <option value={m.value}>{m.label}</option>)}
+        </FormSelect>
+      </label>
+      <label class="space-y-2 text-sm font-medium">
+        <span>Service</span>
+        <FormSelect data-service>
+          {SEO_COST_SERVICES.map((s) => <option value={s.value}>{s.label}</option>)}
+        </FormSelect>
+      </label>
+      <label class="space-y-2 text-sm font-medium">
+        <span>Which price</span>
+        <FormSelect data-plan>
+          {SEO_COST_PLANS.map((p) => <option value={p.value} selected={p.value === 1}>{p.label}</option>)}
+        </FormSelect>
+      </label>
+      <label class="space-y-2 text-sm font-medium">
+        <span>A quote you were given, a month (optional)</span>
+        <FormInput data-quote type="number" min="0" step="1" inputmode="numeric" placeholder="1500" />
+      </label>
+    </form>
+  </Card>
+
+  <Card inverted>
+    <div class="space-y-6 p-5 sm:p-6" aria-live="polite">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-lg bg-background p-4">
+          <p class="text-sm text-foreground-muted">Median a month</p>
+          <p data-median class="mt-1 text-3xl font-medium -tracking-[0.6px]"></p>
+        </div>
+        <div class="rounded-lg bg-background p-4">
+          <p class="text-sm text-foreground-muted">Middle half of providers</p>
+          <p data-range class="mt-1 text-3xl font-medium -tracking-[0.6px]"></p>
+        </div>
+      </div>
+      <p data-summary class="text-sm leading-6 text-foreground-muted"></p>
+      <p data-quote-result class="hidden rounded-lg bg-background p-4 text-sm leading-6"></p>
+      <div data-chart>
+        <p class="text-sm font-medium">How many providers charge each amount</p>
+        <ul data-bands class="mt-3 space-y-2">
+          {SEO_COST_BANDS.map((band) => (
+            <li class="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-sm">
+              <span data-band-label class="text-foreground-muted">{band.label}</span>
+              <span class="h-3 overflow-hidden rounded bg-background"><span data-band-bar class="block h-full rounded bg-primary" style="width:0%"></span></span>
+              <span data-band-count class="text-right tabular-nums"></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </Card>
+</section>
+
+<script>
+  import { SEO_COST_MARKETS, SEO_COST_MIN_PROVIDERS, SEO_COST_SERVICES, type SeoCostMarket, type SeoCostPlan, type SeoCostService, formatPrice, seoCostBands, seoCostSummary } from '@/lib/seo-cost'
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-seo-cost]')) {
+    const market = root.querySelector<HTMLSelectElement>('[data-market]')
+    const service = root.querySelector<HTMLSelectElement>('[data-service]')
+    const plan = root.querySelector<HTMLSelectElement>('[data-plan]')
+    const quote = root.querySelector<HTMLInputElement>('[data-quote]')
+    const median = root.querySelector<HTMLElement>('[data-median]')
+    const range = root.querySelector<HTMLElement>('[data-range]')
+    const summary = root.querySelector<HTMLElement>('[data-summary]')
+    const quoteResult = root.querySelector<HTMLElement>('[data-quote-result]')
+    if (!market || !service || !plan || !quote || !median || !range || !summary || !quoteResult) continue
+
+    const render = () => {
+      const m = market.value as SeoCostMarket
+      const s = seoCostSummary(m, service.value as SeoCostService, Number(plan.value) as SeoCostPlan)
+      const symbol = SEO_COST_MARKETS.find((x) => x.value === m)?.symbol ?? ''
+      const planName = plan.options[plan.selectedIndex]?.text.toLowerCase() ?? 'plan'
+      const serviceName = SEO_COST_SERVICES.find((x) => x.value === service.value)?.label ?? 'SEO'
+      const marketName = SEO_COST_MARKETS.find((x) => x.value === m)?.label ?? ''
+      const enough = s.providers >= SEO_COST_MIN_PROVIDERS
+      root.querySelector('[data-chart]')?.classList.toggle('hidden', !enough)
+      median.textContent = enough ? formatPrice(m, s.median) : 'Too few'
+      range.textContent = enough ? `${formatPrice(m, s.low)} to ${formatPrice(m, s.high)}` : 'Too few'
+      summary.textContent = enough
+        ? `From ${s.providers} provider websites with eligible ${serviceName} prices in ${marketName}. Each counts once, by its ${planName}. ${Math.round(s.fromShare * 100)}% list at least one starting price. The middle price is the median of a provider's distinct prices, not necessarily a plan you can buy.`
+        : `This sample has ${s.providers} provider websites with eligible ${serviceName} prices in ${marketName}. We show comparisons only for groups of at least ${SEO_COST_MIN_PROVIDERS}. You can still read their individual plans in the source directory below.`
+
+      const bands = seoCostBands(s.values)
+      const most = Math.max(1, ...bands.map((b) => b.count))
+      root.querySelectorAll<HTMLElement>('[data-band-label]').forEach((el, i) => {
+        el.textContent = bands[i].label.replace(/[\d,]+/g, (n) => `${symbol}${n}`)
+      })
+      root.querySelectorAll<HTMLElement>('[data-band-bar]').forEach((el, i) => {
+        el.style.width = `${(bands[i].count / most) * 100}%`
+      })
+      root.querySelectorAll<HTMLElement>('[data-band-count]').forEach((el, i) => {
+        el.textContent = String(bands[i].count)
+      })
+
+      const value = Number(quote.value)
+      if (enough && quote.value && value > 0) {
+        const cheaper = s.values.filter((v) => v < value).length
+        const share = Math.round((cheaper / Math.max(1, s.values.length)) * 100)
+        quoteResult.textContent = `${formatPrice(m, value)} a month is higher than ${share}% of the ${planName} observations in this sample. ${share >= 75 ? 'Ask what the extra pays for: more pages, specialist work or hours each month.' : share <= 25 ? 'Check what the quote includes and what costs extra.' : 'Compare the scope and contract, not just the price.'}`
+        quoteResult.classList.remove('hidden')
+      } else {
+        quoteResult.classList.add('hidden')
+      }
+    }
+
+    root.addEventListener('input', render)
+    root.addEventListener('change', render)
+    render()
+  }
+</script>

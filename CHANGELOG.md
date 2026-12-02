@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.38.0
+
+### Added
+
+- `seo next --questions` saves the AI questions the person approved in one
+  step, one per line, under "## AI questions" after the ones already
+  there, and says how many it saved.
+
+### Fixed
+
+- `seo research ai_answers` with no keywords reads back a check of the
+  business context's AI questions in the same country from the last 6
+  days for free, with every answer by question and engine and the pages
+  it cites, instead of paying again. `--refresh` pays for a new check.
+
 ## 0.37.0
 
 ### Added

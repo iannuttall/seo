@@ -20,7 +20,7 @@ const why = [
   { title: 'A Google Search Console MCP with one sign-in', text: 'Search Console, Google Analytics and URL Inspection with read-only access. No Google Cloud project, no API key.', href: '/features/search-console' },
   { title: 'Works in every client', text: 'Claude, ChatGPT and Le Chat on the web, plus Claude Code, Codex, Cursor, VS Code and Gemini CLI.' },
   { title: 'Your data is not stored', text: 'Rows are fetched when your agent asks and returned, never stored, except what the paid weekly audit keeps for its sites. Your sign-ins, saved keys and the issues lists your agent saves are kept.' },
-  { title: 'Keyword research with your own key', text: 'DataForSEO or Ahrefs results next to your own numbers, kept clearly apart from them.' },
+  { title: 'Keyword and competitor research', text: 'Research on your plan’s usage, or your own DataForSEO or Ahrefs key, next to your own numbers and kept clearly apart from them.' },
 ]
 
 const suites = competitors.filter((item) => item.kind === 'seo suite')
@@ -75,9 +75,18 @@ const faqs = [
                     text={`${item.summary} Paid plans start at ${item.priceFrom}.`}
                     icon={group.icon}
                     href={`/alternatives/${item.slug}`}
-                    link={item.kind === 'seo suite' ? `Free ${item.short} alternative` : `SEO Skill vs ${item.short}`}
+                    link={item.kind === 'seo suite' ? `Free ${item.short} alternative` : item.kind === 'agency' ? `${item.short} alternative` : `SEO Skill vs ${item.short}`}
                   />
                 ))}
+                {group.kind === 'agency' ? (
+                  <HomeCard
+                    title="AEO and GEO agency"
+                    text="The weekly work an AI visibility agency should do, what you should get from it, and how to run it with your own agent."
+                    icon={group.icon}
+                    href="/services/aeo-agency"
+                    link="See the AEO agency page"
+                  />
+                ) : null}
                 {group.kind === 'seo suite' && items.length % 2 ? (
                   <HomeCard
                     title="All free SEO tools"

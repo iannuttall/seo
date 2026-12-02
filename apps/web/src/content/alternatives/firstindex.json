@@ -1,0 +1,72 @@
+{
+  "slug": "firstindex",
+  "name": "FirstIndex",
+  "url": "https://firstindex.com/pricing",
+  "kind": "agency",
+  "checked": "2026-12-02",
+  "summary": "FirstIndex is a done-for-you AI visibility and SEO service for software companies. Its team ships changes to your site every day for $2,000 a month.",
+  "signIn": "Email or text the founder. FirstIndex writes back within one business day with a yes and what it needs, or a no. You then give it access to your site, Search Console and Analytics from a short checklist. For the one-off report you add it to Search Console as a Restricted user, which reads data and never changes it.",
+  "tools": "Each month, up to 12 in-depth articles, 50+ fixes to the pages you have, daily index checks and index requests, alternatives and vs pages, free tools such as calculators, a keyword map, 5 outreach pitches plus directory listings, social posts for each new article, competitor tracking, weekly tracking in ChatGPT, Perplexity and Google's AI answers, and a report every Monday. Each new page gets a research brief, an outline, three separate edits, a fact check and a person's review before it goes live. The one-off report asks 8 buyer questions on 5 AI engines, reads your Search Console and the searches where you sit on positions 4 to 20, and ends in a playbook of 45 to 60 changes.",
+  "dataSources": [
+    "Your Search Console",
+    "Your Google Analytics",
+    "AI answers from ChatGPT, Perplexity, Gemini, Claude and Google AI Mode",
+    "Google search results"
+  ],
+  "clients": [
+    "Software companies' marketing sites on Next.js, Astro, React Router or Rails, where changes ship straight to the site. On Sanity, Contentful and similar headless CMSs it writes through the CMS, as drafts where the CMS allows. WordPress, Webflow and Framer aren't a fit yet."
+  ],
+  "webChat": "No. It is a service, not a tool you add to Claude or ChatGPT.",
+  "free": "No free plan. The guides are free to read, with no email.",
+  "price": "Done for you is $2,000 a month, one plan: 3 months to start, then month to month, or $1,500 a month on a 12-month contract. The Search and AI report is $1,000 once, delivered within 2 business days of Search Console access, and counts toward the first month if you sign up within 12 months.",
+  "freeShort": "Free guides, no free plan",
+  "priceFrom": "$2,000 a month (done for you), or a $1,000 report",
+  "writeActions": "Yes. FirstIndex ships changes straight to your site, or writes them as CMS drafts where the CMS allows, and a person checks each one before it goes live. It asks you first only for changes to your product or a new section of your site. You keep every change it shipped if you cancel.",
+  "dataStorage": "Not stated. FirstIndex reads your Search Console every week for the monthly plan, and its pages do not say what it keeps or for how long.",
+  "history": "One AI answer run a week from the day it starts, with every run shown on its results page for clients who agreed to share, dips included.",
+  "licence": "Done-for-you service",
+  "github": null,
+  "pickIf": [
+    "you want a team to do the work and ship it to your site every day.",
+    "your marketing site runs on Next.js, Astro, React Router or Rails, and you can give a team access to it.",
+    "you want Perplexity and Claude tracked too, with 100 or more answers in each weekly run.",
+    "you want a person to check every change before it goes live, and $2,000 a month fits your budget."
+  ],
+  "answer": "SEO Skill is the alternative to FirstIndex for teams that want to do the work themselves. FirstIndex's team ships AI visibility and SEO changes to your site for $2,000 a month, or sells a $1,000 playbook. SEO Skill gives your own AI agent your Search Console, a site crawl, index checks and AI answer checks, and the agent makes the changes in your code while you review each one. Pick FirstIndex if nobody on your team has time to review the work.",
+  "title": "FirstIndex alternative you run with your own AI agent",
+  "description": "FirstIndex alternative: the same Search Console, index and AI answer work done by your own AI agent, compared with FirstIndex on price, work and data.",
+  "sources": [
+    {
+      "fact": "Done for you plan, what each month includes, contract, 12-month price, fit by platform, CMS drafts, checks before changes go live",
+      "url": "https://firstindex.com/pricing"
+    },
+    {
+      "fact": "How it starts, access to site, Search Console and Analytics, reply within one business day, engines it covers",
+      "url": "https://firstindex.com/"
+    },
+    {
+      "fact": "Search and AI report: price, 8 questions on 5 AI engines, 45 to 60 changes, Restricted Search Console user, 2 business days, credit toward the first month",
+      "url": "https://firstindex.com/report"
+    },
+    {
+      "fact": "How each change is made and checked: research brief, outline, three edits, fact check, a person's review",
+      "url": "https://firstindex.com/report"
+    },
+    {
+      "fact": "Requests indexing in Search Console for every new page once it is live, and sends IndexNow for Bing",
+      "url": "https://firstindex.com/guides/get-google-to-index-your-site"
+    },
+    {
+      "fact": "Weekly AI answer runs, answers per run, every run shown",
+      "url": "https://firstindex.com/results"
+    },
+    {
+      "fact": "Who it suits and who it does not, contract compared with an agency",
+      "url": "https://firstindex.com/compare/seo-agency"
+    },
+    {
+      "fact": "Free guides with no email",
+      "url": "https://firstindex.com/guides"
+    }
+  ]
+}

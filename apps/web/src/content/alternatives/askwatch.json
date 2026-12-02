@@ -24,7 +24,7 @@
   "freeShort": "Yes, 20 calls a minute",
   "priceFrom": "No paid plan",
   "writeActions": "It is read-only, per its page. The webmasters.readonly grant cannot submit a sitemap, request indexing, remove a URL or change a property.",
-  "dataStorage": "Partly. It stores encrypted Google tokens, the list of readable properties, Google's answers cached for 30 minutes to 30 days depending on the age of the data, and daily call counts per tool. The link is stored as a hash. Disconnecting deletes the grant and the cache.",
+  "dataStorage": "Some of it. AskWatch stores encrypted Google tokens, the list of readable properties, Google's answers cached for 30 minutes to 30 days depending on the age of the data, and daily call counts per tool. The link is stored as a hash. Disconnecting deletes the grant and the cache.",
   "history": "Not stated",
   "licence": "Hosted service. The GitHub repo holds documentation, the registry entry and the issue tracker only.",
   "github": {

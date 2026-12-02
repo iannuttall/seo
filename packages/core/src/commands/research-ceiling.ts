@@ -32,7 +32,7 @@ export const DATAFORSEO_PRICES = {
   // Google Ads search volume, live, per call of up to 1,000 keywords:
   // keyword_metrics for a place (research-location.ts).
   adsVolumeTask: 0.09,
-  // competitors_domain is billed at ten times Labs (audit/competitors.ts).
+  // competitors_domain is billed at ten times Labs.
   competitorsTask: 0.12,
   competitorsItem: 0.0012,
   // Backlinks and Content Analysis: per task plus per row.

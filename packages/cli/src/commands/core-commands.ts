@@ -257,6 +257,11 @@ export const nextCommand = defineCommand({
       type: 'string',
       description: 'Optional instead of --context: a Markdown file to save.',
     },
+    questions: {
+      type: 'string',
+      description:
+        'Optional. The AI questions the person approved, one per line, saved under "## AI questions" after the ones already there.',
+    },
     autopilot: {
       type: 'boolean',
       description:
@@ -282,7 +287,10 @@ export const nextCommand = defineCommand({
     }
     const site = await property(args, requireSite(stringArg(args.site)))
     const autopilot = booleanArg(args.autopilot)
-    await run(args, (deps) => runNext({ site, context, autopilot }, deps))
+    const questions = stringArg(args.questions)?.split('\n')
+    await run(args, (deps) =>
+      runNext({ site, context, questions, autopilot }, deps),
+    )
   },
 })
 

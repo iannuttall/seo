@@ -140,7 +140,10 @@ export const RESEARCH_ACTIONS = [
   'business_profile',
 ] as const satisfies readonly ResearchAction[]
 
-export { GENERIC_PLATFORMS } from './research-competitors.js'
+export {
+  COMPETITOR_KEYWORDS,
+  GENERIC_PLATFORMS,
+} from './research-competitors.js'
 
 export const RESEARCH_PROVIDERS = [
   'dataforseo',

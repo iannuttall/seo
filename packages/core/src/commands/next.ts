@@ -25,6 +25,7 @@ import {
   onConversionPage,
   type SiteContext,
   subjectUrl,
+  withAiQuestions,
 } from './context.js'
 import {
   DISMISS_TEXT,
@@ -101,6 +102,9 @@ export type NextInput = {
   site: string
   // The business context to save first, as Markdown.
   context?: string
+  // AI questions the person approved, saved under "## AI questions" after
+  // the ones already there.
+  questions?: string[]
   // An issues list saved in the person's project, carried over once.
   saved?: string
   // Return the autopilot setup steps instead of the due step.
@@ -161,9 +165,31 @@ export async function runNext(
     await deps.context.write(site, context)
     savedNote = `Saved the business context for ${site}. It is checked again after ${contextReviewOn(context)}.`
   }
+  if (input.questions?.length) {
+    const before = deps.context ? await deps.context.read(site) : null
+    if (!deps.context || !before) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `${site} has no business context to add AI questions to. Save the context first. Nothing was saved.`,
+      )
+    }
+    const merged = withAiQuestions(before.text, input.questions)
+    // Only the questions changed, so the context keeps its review date.
+    await deps.context.write(site, {
+      text: contextText(merged.text),
+      updated_at: before.updated_at,
+    })
+    const total = merged.kept + merged.added
+    savedNote = [
+      savedNote,
+      `Saved ${total} AI questions under "## AI questions" in the business context for ${site}: ${merged.kept ? `the ${merged.kept} already there first, then ` : ''}${merged.added} new${merged.repeated ? `, leaving out ${merged.repeated} already in the set` : ''}. Every AI answers check asks these from now on.`,
+    ]
+      .filter(Boolean)
+      .join(' ')
+  }
   const context = deps.context ? await deps.context.read(site) : null
   if (!context || contextIsStale(context, now)) {
-    return contextStep(site, context, call)
+    return contextStep(site, context, call, savedNote)
   }
   const autopilot = autopilotState(context.text)
   if (input.autopilot) {
@@ -459,12 +485,14 @@ function contextStep(
   site: string,
   context: SiteContext | null,
   call: Caller,
+  savedNote: string | null = null,
 ): CommandResult {
   const why = context
     ? `The business context was saved ${context.updated_at.slice(0, 10)}, more than ${CONTEXT_DAYS} days ago, so check it again. Read it below, look for what changed on the site, its prices and its competitors, and save it again with the changes.`
     : `There is no business context for ${site} yet.`
   return {
     text: [
+      savedNote,
       `The next step for ${site} is to ${STEP_TITLES.context}.`,
       why,
       `## ${heading('context')}\n${contextGuide(site, call)}`,

@@ -82,6 +82,60 @@ export function headingLines(text: string, heading: string): string[] {
   return found
 }
 
+// The context with the approved AI questions saved under "## AI questions":
+// the questions already there first, word for word, then each new one that
+// is not already there (compared without case or spacing). The heading is
+// added at the end when the context has none. Refused when the set would
+// pass PROGRESS_LIMITS.questions, so no question is dropped silently.
+export function withAiQuestions(
+  text: string,
+  questions: string[],
+): { text: string; kept: number; added: number; repeated: number } {
+  const key = (question: string) =>
+    question.toLowerCase().replace(/\s+/g, ' ').trim()
+  const kept = headingLines(text, 'ai questions')
+  const seen = new Set(kept.map(key))
+  const added: string[] = []
+  for (const question of questions) {
+    const line = question.replace(/\s+/g, ' ').trim()
+    if (!line || seen.has(key(line))) continue
+    seen.add(key(line))
+    added.push(line)
+  }
+  const total = kept.length + added.length
+  if (total > PROGRESS_LIMITS.questions) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `The business context has ${kept.length} AI questions and these add ${added.length} new ones, ${total} in all; the most is ${PROGRESS_LIMITS.questions}. Ask the person which to leave out, then save again. Nothing was saved.`,
+    )
+  }
+  const section = ['## AI questions', ...kept, ...added]
+  const lines = text.split('\n')
+  const start = lines.findIndex(
+    (line) =>
+      /^##\s/.test(line) &&
+      line.slice(2).trim().toLowerCase() === 'ai questions',
+  )
+  let next = lines.length
+  if (start >= 0) {
+    const end = lines.findIndex(
+      (line, index) => index > start && /^#{1,2}\s/.test(line),
+    )
+    next = end < 0 ? lines.length : end
+  }
+  const merged =
+    start < 0
+      ? [...lines, '', ...section]
+      : [...lines.slice(0, start), ...section, '', ...lines.slice(next)]
+  return {
+    text: merged.join('\n'),
+    kept: kept.length,
+    added: added.length,
+    repeated:
+      questions.filter((question) => question.trim()).length - added.length,
+  }
+}
+
 // The brand names as one RE2 regex: a search that contains any of them, as
 // the reports count brand searches.
 export const brandRegex = (names: string[]) =>

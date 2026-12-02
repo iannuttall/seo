@@ -1,7 +1,9 @@
 import type { BingCall } from '../bing/api.js'
 import {
   bearerFetch,
+  GOOGLE_AT_ONCE,
   type GoogleFetch,
+  googleQueue,
   inspectSearchConsoleUrl,
   searchAnalyticsRows,
 } from '../google/api.js'
@@ -68,6 +70,8 @@ export class LinkedAccounts {
     Promise<{ siteUrl: string; permissionLevel: string }[]>
   >()
   private owners: Promise<Map<string, Linked>> | undefined
+  // Search Console and URL Inspection requests of every linked account.
+  private readonly queue = googleQueue(GOOGLE_AT_ONCE)
 
   constructor(
     input: {
@@ -164,13 +168,14 @@ export class LinkedAccounts {
         (await this.owner(site)).google,
         site,
         { ...body, maxRows: body.maxRows ?? body.rowLimit ?? MAX_ROWS },
-        { signIn: this.hint.signIn },
+        { signIn: this.hint.signIn, queue: this.queue },
       )
   }
 
   async inspect(site: string, url: string) {
     return inspectSearchConsoleUrl((await this.owner(site)).google, site, url, {
       signIn: this.hint.signIn,
+      queue: this.queue,
       languageCode: 'en-US',
     })
   }

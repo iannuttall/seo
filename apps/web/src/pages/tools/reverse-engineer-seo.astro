@@ -45,7 +45,11 @@ const task = `Reverse-engineer ${SITE} with SEO Skill. Find when its Google traf
 // Three real runs of the brief, each with the files it saved. Every
 // number on the page comes from that run's own report and files.
 const base = '/tools/reverse-engineer-seo'
-const runs = [
+// A badge anchor whose linking pages the report shows a sample of: the link
+// text as the run's linking-pages.csv saves it, and the host where the
+// company hosts its users' sites, when it has one.
+type Sample = { anchor: string; match: RegExp; host?: string; hostNote?: string }
+const runs: { id: string; label: string; domain: string; cost: string; billed: string; sample?: Sample }[] = [
   {
     id: 'hevy',
     label: 'Hevy',
@@ -59,6 +63,7 @@ const runs = [
     domain: 'kapwing.com',
     cost: '$0.687',
     billed: '$0.893',
+    sample: { anchor: 'Video edited on Kapwing', match: /^Video edited on \[Kapwing\]/ },
   },
   {
     id: 'lovable',
@@ -66,12 +71,13 @@ const runs = [
     domain: 'lovable.dev',
     cost: '$0.687',
     billed: '$0.893',
+    sample: { anchor: 'Edit with', match: /^\[Edit with/, host: 'lovable.app', hostNote: 'where Lovable hosts the sites people build' },
   },
 ]
 
 // The saved CSVs feed the charts, so they show the same run as the report.
 const csv = (file: string) => {
-  const [head, ...lines] = readFileSync(file, 'utf8').trim().split('\n')
+  const [head, ...lines] = readFileSync(file, 'utf8').trim().split(/\r?\n/)
   const cols = head.split(',')
   return lines.map((line) => {
     const cells = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((cell) => cell.replace(/^"|"$/g, ''))
@@ -81,15 +87,77 @@ const csv = (file: string) => {
 const monthName = (month: string) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 const markdown = await createMarkdownProcessor()
+const render = async (source: string) =>
+  (await markdown.render(source)).code
+    // Wide tables scroll inside their frame instead of squeezing headers.
+    .replace(/<table>/g, '<div class="table-frame"><table>')
+    .replace(/<\/table>/g, '</table></div>')
+    // The prose styles set th to the left, which beats the align attribute.
+    .replace(/ align="right"/g, ' class="text-right"')
+// One line of a list, such as a play, with its curly quotes.
+const inline = async (source: string) => (await render(source)).replace(/^<p>|<\/p>$/g, '')
+
+// A play reads "Title. Evidence: ... Why it likely works: ... Effort: ...
+// Prompt for your agent: "..."", so each part gets its own line on the page.
+const playLabel = /\b(Evidence|Why it likely works|Effort|Prompt for your agent|Prompt)[:.] /g
+const play = async (text: string) => {
+  const marks = [...text.matchAll(playLabel)]
+  const parts = marks.map((mark, index) => ({
+    label: mark[1].startsWith('Prompt') ? 'Prompt for your agent' : mark[1],
+    text: text.slice((mark.index ?? 0) + mark[0].length, marks[index + 1]?.index ?? text.length).trim(),
+  }))
+  const prompt = parts.find((part) => part.label.startsWith('Prompt'))?.text.replace(/^"|"\.?$/g, '') ?? ''
+  return {
+    title: await inline(text.slice(0, marks[0]?.index ?? text.length).trim().replace(/\.$/, '')),
+    // Each part now starts its own line, so it starts with a capital.
+    facts: await Promise.all(
+      parts.map(async (part) => ({ label: part.label, html: await inline(part.text.charAt(0).toUpperCase() + part.text.slice(1)) })),
+    ),
+    prompt,
+  }
+}
+// A thing to skip reads "Title. The numbers behind it."
+const skip = async (text: string) => {
+  const end = text.indexOf('. ')
+  return { title: await inline(end < 0 ? text : text.slice(0, end)), html: end < 0 ? '' : await inline(text.slice(end + 2)) }
+}
+const items = (body: string) => [...body.matchAll(/^(?:\d+\.|-) (.+)$/gm)].map((match) => match[1])
+
 const reports = await Promise.all(
   runs.map(async (run) => {
     const source = readFileSync(`public${base}/${run.id}/report.md`, 'utf8')
-    const { code } = await markdown.render(source)
-    // The report sits under this page's h2, so its headings drop two levels.
-    const html = code.replace(/<(\/?)h([12])\b/g, (_, slash, level) => `<${slash}h${Number(level) + 2}`)
-      // Wide tables scroll inside their frame instead of squeezing headers.
-      .replace(/<table>/g, '<div class="table-frame"><table>')
-      .replace(/<\/table>/g, '</table></div>')
+    // Each ## section renders on its own, so the prose styles reach every
+    // paragraph, and the plays and things to skip get their own layout.
+    const [head, ...chunks] = source.split(/^## /m)
+    const title = head.match(/^# (.+)$/m)?.[1] ?? run.label
+    const lead = await render(head.replace(/^# .+$/m, ''))
+    const sections = await Promise.all(
+      chunks.map(async (chunk, index) => {
+        const [heading, ...lines] = chunk.split('\n')
+        const body = lines.join('\n')
+        return {
+          id: `re-${run.id}-${index}`,
+          heading: heading.trim(),
+          html: /^(Plays to copy|Things to skip)$/.test(heading.trim()) ? '' : await render(body),
+          plays: heading.trim() === 'Plays to copy' ? await Promise.all(items(body).map(play)) : [],
+          skips: heading.trim() === 'Things to skip' ? await Promise.all(items(body).map(skip)) : [],
+          links: heading.trim().startsWith('Where its links'),
+        }
+      }),
+    )
+    // The linking pages behind a badge anchor, from the run's own file.
+    const pages = csv(`public${base}/${run.id}/linking-pages.csv`)
+    const spec: Sample | undefined = run.sample
+    const badge = spec ? pages.filter((row) => spec.match.test(row.link_text)) : []
+    const sample = spec && {
+      ...spec,
+      count: badge.length,
+      read: pages.length,
+      hosted: spec.host ? badge.filter((row) => row.site.endsWith(spec.host ?? '')).length : 0,
+      rows: [...badge]
+        .sort((a, b) => Number(b.domain_rank) - Number(a.domain_rank) || a.url.localeCompare(b.url))
+        .slice(0, 5),
+    }
     const history = csv(`public${base}/${run.id}/traffic-history.csv`).map((row) => ({
       label: monthName(row.month),
       value: Number(row.etv),
@@ -99,12 +167,11 @@ const reports = await Promise.all(
       value: Number(row.etv),
       note: `${row.pages} ${row.pages === '1' ? 'page' : 'pages'}, ${Number(row.etv_per_page).toLocaleString('en-US')} visits a page`,
     }))
-    // The page shows the title and the short version; the rest opens on a click.
-    const cut = html.indexOf('<h4', html.indexOf('<h4') + 1)
     // The post the agent wrote for the slides, and an X link that opens it ready to send.
     const post = readFileSync(`public${base}/${run.id}/post.txt`, 'utf8').trim()
     const intent = `https://x.com/intent/post?text=${encodeURIComponent(post)}`
-    return { ...run, preview: html.slice(0, cut), rest: html.slice(cut), history, types, post, intent }
+    // The page shows the title and the short version; the rest opens on a click.
+    return { ...run, title, lead, sections, sample, history, types, post, intent }
   }),
 )
 // The three steps, drawn from the Hevy run: its traffic line and three of
@@ -421,16 +488,71 @@ const faq = [
                   ))}
                 </ul>
               </div>
-              <div class="mt-8 rounded-lg bg-muted px-6 py-8 sm:px-10 sm:py-10" data-re-fold>
-                <article class="re-report docs-prose min-w-0">
-                  <Fragment set:html={run.preview} />
-                  <div id={`re-report-${run.id}`} hidden data-re-rest set:html={run.rest} />
+              <div class="mt-16 max-w-3xl" data-re-fold>
+                <article class="re-report min-w-0">
+                  <p class="text-sm text-foreground-muted">The report, word for word</p>
+                  <h3 class="mt-2 text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground">{run.title}</h3>
+                  <div class="docs-prose docs-page mt-3" set:html={run.lead} />
+                  {run.sections.map((section, index) => (
+                    <section id={section.id} class="mt-12" aria-labelledby={`${section.id}-heading`} hidden={index > 0} data-re-rest={index > 0 ? '' : undefined}>
+                      <h4 id={`${section.id}-heading`} class="text-pretty text-xl font-medium -tracking-[0.2px] text-foreground">{section.heading}</h4>
+                      {section.html && <div class="docs-prose docs-page mt-4" set:html={section.html} />}
+                      {section.links && run.sample && (
+                        <aside class="mt-6 rounded-lg bg-muted p-5 sm:p-6" aria-labelledby={`${section.id}-sample`}>
+                          <h5 id={`${section.id}-sample`} class="text-base font-medium text-foreground">Pages behind the “{run.sample.anchor}” links</h5>
+                          <p class="mt-2 text-sm/6 text-foreground-muted">
+                            {run.sample.count.toLocaleString('en-US')} of the {run.sample.read.toLocaleString('en-US')} linking pages this run read link with “{run.sample.anchor}”{run.sample.host ? `, ${run.sample.hosted.toLocaleString('en-US')} of them on ${run.sample.host}, ${run.sample.hostNote}` : ''}. The five on the sites with the highest domain rank, from linking-pages.csv:
+                          </p>
+                          <ul class="mt-4 grid gap-2">
+                            {run.sample.rows.map((row) => (
+                              <li class="flex min-w-0 flex-col gap-1 rounded-lg bg-background px-4 py-3 sm:flex-row sm:items-start sm:gap-4">
+                                <span class="min-w-0 flex-1">
+                                  <a class="block truncate text-sm font-medium text-foreground underline-offset-4 hover:underline" href={row.url} target="_blank" rel="nofollow noopener">{row.site}</a>{' '}
+                                  <span class="block truncate text-sm text-foreground-muted">{row.title || new URL(row.url).pathname}</span>
+                                </span>{' '}
+                                <span class="shrink-0 text-sm text-foreground-muted tabular-nums">Domain rank {row.domain_rank}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </aside>
+                      )}
+                      {section.plays.length > 0 && (
+                        <ol class="mt-6 grid gap-10">
+                          {section.plays.map((item, n) => (
+                            <li>
+                              <p class="text-sm text-foreground-muted">Play {n + 1}</p>
+                              <h5 class="mt-1 text-pretty text-lg font-medium text-foreground" set:html={item.title} />
+                              <dl class="mt-3 grid gap-3">
+                                {item.facts.map((fact) => (
+                                  <div>
+                                    <dt class="text-sm font-medium text-foreground">{fact.label}</dt>
+                                    <dd class="mt-0.5 text-base/7 text-foreground-muted" set:html={fact.html} />
+                                  </div>
+                                ))}
+                              </dl>
+                              {item.prompt && <SetupPrompts class="mt-5" id={`${section.id}-play-${n + 1}`} task={item.prompt} />}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                      {section.skips.length > 0 && (
+                        <ul class="mt-6 grid gap-2">
+                          {section.skips.map((item) => (
+                            <li class="rounded-lg bg-muted p-5">
+                              <h5 class="text-base font-medium text-foreground" set:html={item.title} />
+                              {item.html && <p class="mt-1 text-base/7 text-foreground-muted" set:html={item.html} />}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  ))}
                 </article>
                 <button
                   type="button"
-                  class={cn(buttonBaseStyles, buttonVariants.size.default, 'mt-6 bg-background text-foreground hover:bg-secondary-hover')}
+                  class={cn(buttonBaseStyles, buttonVariants.size.default, 'mt-8 bg-muted text-foreground hover:bg-secondary-hover')}
                   aria-expanded="false"
-                  aria-controls={`re-report-${run.id}`}
+                  aria-controls={run.sections.slice(1).map((section) => section.id).join(' ')}
                   data-re-more
                 >
                   Show the full report
@@ -518,13 +640,13 @@ const faq = [
 <script>
   // Each report shows its short version; the button opens the rest.
   for (const fold of document.querySelectorAll('[data-re-fold]')) {
-    const rest = fold.querySelector('[data-re-rest]')
+    const rest = fold.querySelectorAll<HTMLElement>('[data-re-rest]')
     const button = fold.querySelector('[data-re-more]')
     button?.addEventListener('click', () => {
       const open = button.getAttribute('aria-expanded') !== 'true'
       button.setAttribute('aria-expanded', String(open))
       button.textContent = open ? 'Hide the full report' : 'Show the full report'
-      if (rest instanceof HTMLElement) rest.hidden = !open
+      for (const section of rest) section.hidden = !open
       if (!open) fold.scrollIntoView({ block: 'start' })
     })
   }

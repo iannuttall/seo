@@ -12,14 +12,17 @@ import {
 import { siteContext } from '../context.ts'
 import { directory } from '../google.ts'
 import { siteProgress } from '../progress.ts'
+import { BACKGROUND } from '../runs.ts'
 import { accountsOf } from '../store.ts'
 import { addUnmetered, flushUnmetered } from '../usage.ts'
 import type { Google } from './checks.ts'
 import {
+  type Bill,
   chargeCheck,
   type GapSite,
   NO_USAGE,
   payer,
+  recordFailedCheck,
   topCountry,
   usageLeftUsd,
 } from './competitors.ts'
@@ -235,11 +238,13 @@ export async function runAiCheck(
   site: GapSite,
   google: Google,
   now = Date.now(),
+  bill: Bill = { usage: false, charged: 0 },
 ): Promise<number | null> {
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) return null
   const state = aiState(meter)
   if (state?.next_at && state.next_at > now) return state.next_at
   const pays = await payer(env, site.user_id)
+  bill.usage = pays === 'usage'
   if (!pays) {
     saveState(meter, { next_at: now + DAY_MS })
     return now + DAY_MS
@@ -415,6 +420,7 @@ export async function runAiCheck(
         env,
         site.user_id,
         (error as { cost?: number }).cost ?? 0,
+        bill,
       )
     }
     meter.transaction(() => {
@@ -473,7 +479,9 @@ export async function runAiCheck(
       next_at: data.pendingTasks.length ? now + HOUR_MS : now + WEEK_MS,
     })
   })
-  if (pays === 'usage') await chargeCheck(env, site.user_id, data.costUsd)
+  if (pays === 'usage') {
+    await chargeCheck(env, site.user_id, data.costUsd, bill)
+  }
   await keepProgress(env, site, now, country, data, null)
   return data.pendingTasks.length ? now + HOUR_MS : now + WEEK_MS
 }
@@ -614,12 +622,27 @@ export async function aiWake(
   const run = meter.one<{ status: string }>('SELECT status FROM run')
   if (run?.status === 'running') return
   let at: number | null
+  const bill: Bill = { usage: false, charged: 0 }
   try {
     const accounts = await accountsOf(env, site.user_id)
-    at = await runAiCheck(env, meter, site, directory(env, accounts))
-  } catch {
+    at = await runAiCheck(
+      env,
+      meter,
+      site,
+      directory(env, accounts),
+      Date.now(),
+      bill,
+    )
+  } catch (error) {
     at = Date.now() + DAY_MS
     saveState(meter, { next_at: at })
+    await recordFailedCheck(
+      env,
+      site.user_id,
+      BACKGROUND.aiAnswers,
+      error,
+      bill,
+    )
   }
   await flushUnmetered(env, meter, site.user_id)
   const state = aiState(meter)

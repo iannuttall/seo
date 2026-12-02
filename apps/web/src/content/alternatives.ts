@@ -55,6 +55,8 @@ export type Competitor = {
   setup?: string
   /** Each item finishes the sentence "Pick {name} if". */
   pickIf: string[]
+  /** The page's question answered in two to four sentences, shown at the top as the short answer. */
+  answer: string
   sources: { fact: string; url: string }[]
   /** Title tag and meta description written for this page's own searches, in place of the shared pattern. */
   title?: string

@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import LlmsTxtGenerator from '@/components/tools/LlmsTxtGenerator.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -169,6 +170,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <LlmsTxtGenerator />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="llms.txt is a proposed Markdown file that gives AI agents a short summary of your site and a curated list of its most useful pages. Start from your sitemap or add links yourself, choose the pages an agent should read first, and the generator writes one H1 title, an optional summary and H2 sections of links, with secondary pages under Optional. Publish it at /llms.txt. Google Search ignores the file for rankings, so publish it for the agents that use it." />
       </div>
     </section>
 

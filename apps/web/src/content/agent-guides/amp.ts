@@ -11,6 +11,8 @@ export const amp: AgentGuide = {
     'Connect Amp to the SEO Skill MCP server and put your site’s SEO on a thread schedule: each run works in an orb and opens a pull request per change.',
   h1: 'Amp SEO on a schedule',
   lead: 'Amp threads can set their own schedules and wake themselves up. Connect SEO Skill as a remote MCP server, and a thread in your site’s project runs the SEO work every week in an orb, with a pull request per change.',
+  answer:
+    'Connect SEO Skill to Amp as a remote MCP server, then give a thread in your site’s project the setup prompt and it sets its own schedule. Each run wakes in an orb, SEO Skill picks the due jobs from your Search Console data, and the thread opens a pull request per change. Puck can start that thread for you.',
   card: 'Agent threads that schedule themselves and run in orbs, with remote MCP servers saved on your account.',
   glance: {
     runs: 'An orb for the thread, resumed when it is due',

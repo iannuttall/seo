@@ -8,6 +8,8 @@ import { pairs as googleSearchConsole } from './pairs/google-search-console'
 export type PairPage = {
   description: string
   lead: string
+  /** The page's question answered in two to four sentences, shown at the top. */
+  answer: string
   asks: Ask[]
   sections: { title: string; paragraphs: string[] }[]
   faq: Faq[]

@@ -36,6 +36,7 @@
     "You want your agent to submit and delete sitemaps and send Indexing API notifications.",
     "You want the tool code to be public on GitHub."
   ],
+  "answer": "SEO Skill fits if you want a server built for SEO questions. Pipedream puts Search Console among thousands of APIs as a handful of actions, while SEO Skill gives your agent reports such as quick wins, low CTR, content decay and traffic drops, plus Google Analytics, free with no usage cap. Pick Pipedream if you already build on it, or want your agent to submit and delete sitemaps and send Indexing API notifications.",
   "sources": [
     {
       "fact": "8 tools, tool descriptions, server URL",

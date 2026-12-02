@@ -15,6 +15,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import CanonicalChecker from '@/components/tools/CanonicalChecker.astro'
 import { getButtonClasses } from '@/components/ui/button'
@@ -163,6 +164,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 max-w-3xl sm:mt-12">
         <CanonicalChecker />
+      </div>
+      <div class="site-frame mt-10 max-w-3xl sm:mt-12">
+        <ShortAnswer text="Paste a page URL and its HTML, and the checker lists every rel=canonical link, resolves each one to a full URL and says whether it points to the page itself, another page or another site. A canonical that points to itself is the normal case for a unique page. More than one canonical, or a tag outside the head, can make Google ignore it. Google weighs the tag against redirects, the sitemap and internal links, so make them all name the same URL." />
       </div>
     </section>
 

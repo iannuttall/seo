@@ -11,6 +11,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import AiHumanizer from '@/components/tools/AiHumanizer.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -114,6 +115,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <AiHumanizer />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="This AI humanizer makes AI-assisted writing clear and direct for the reader, without adding facts. Paste a draft and it marks the patterns that get in the way, such as forced lists of three, “not X but Y” lines and one-line closers, each with a fix that uses only what your text already says. A line marked as a fix almost always reads as AI, while a line marked as your call needs a reader to judge. It makes no promise about AI detector scores." />
       </div>
     </section>
 

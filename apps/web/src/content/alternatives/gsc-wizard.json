@@ -45,6 +45,7 @@
     "You want your agent to submit sitemaps and send IndexNow pings as well as read data.",
     "You want ready-made reports such as change point detection and content decay computed for you."
   ],
+  "answer": "SEO Skill fits if you want Search Console in your agent for free. GSC Wizard is a paid app with no free plan, and its MCP tools stop answering when the trial ends. Every SEO Skill tool your agent calls is free with no usage cap, behind a read-only Google sign-in. Pick GSC Wizard if you need more than Google's 16 months of history, Bing and Merchant Center data in the same connector, or an agent that submits sitemaps.",
   "sources": [
     {
       "fact": "Product, clients, ClickHouse backend, trial requirement",

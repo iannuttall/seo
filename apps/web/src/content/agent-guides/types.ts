@@ -37,6 +37,8 @@ export type AgentGuide = {
   description: string
   h1: string
   lead: string
+  /** The page's question answered in two to four sentences, shown at the top. */
+  answer: string
   /** One sentence for the hub's card and table. */
   card: string
   glance: {

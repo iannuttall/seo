@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import LlmsTxtValidator from '@/components/tools/LlmsTxtValidator.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -99,6 +100,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <LlmsTxtValidator />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Enter the URL of an llms.txt file or paste its Markdown, and the validator checks it against the llms.txt proposal: one H1 project name, an optional blockquote summary and H2 sections of full, unique links. Fix the errors first, because they break the format, then read the suggestions for a thin file. Each finding gives its line. A valid file does not prove its links work, and it does not mean an AI tool will read it or cite you." />
       </div>
     </section>
 

@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import SerpPreview from '@/components/tools/SerpPreview.astro'
 import { getButtonClasses } from '@/components/ui/button'
@@ -114,6 +115,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <SerpPreview checks={false} />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="A SERP preview shows how a page's title, address and description will look in Google on desktop and mobile, and where Google cuts them off. Enter a URL to load its tags or write them yourself. Google cuts titles by pixel width, not characters: about 600 pixels shows in full on desktop, often 50 to 60 characters. The preview is close, not exact, because Google can rewrite titles and snippets." />
       </div>
     </section>
 

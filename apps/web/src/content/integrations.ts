@@ -23,6 +23,13 @@ export type Source = {
   metaTitle: string
   description: string
   lead: string
+  /** The page's question answered in two to four sentences, shown at the top. */
+  answer: string
+  /**
+   * Hosted sources only: the short answer on this source's page in each AI
+   * client without its own pair copy, with {client} for the client's name.
+   */
+  pairAnswer?: string
   /** How the data reaches the hosted MCP. */
   connect: 'google' | 'key' | 'clicky' | 'cli'
   /** What a person needs before they start. */
@@ -45,6 +52,8 @@ export type Client = {
   /** Where it runs, for the client page lead. */
   where: string
   card: string
+  /** The client page's question answered in two to four sentences, shown at the top. */
+  answer: string
   steps: Step[]
   /** What happens at the first request. */
   signIn: string
@@ -63,6 +72,10 @@ export const sources: Source[] = [
     description:
       'Connect Google Search Console to Claude, ChatGPT, Codex or Cursor with a free hosted MCP server. Sign in with Google, with no Cloud project.',
     lead: 'Ask your agent about your own search performance. It reads your clicks, impressions, CTR, positions, queries, pages and index status straight from Search Console.',
+    answer:
+      "Add the SEO Skill MCP server to your agent and sign in with Google. You don't need a Google Cloud project or API key, and the access is read only. Your agent then reads clicks, impressions, CTR, positions, queries, pages and URL Inspection results from the official Search Console API, so the numbers match Search Console. Every tool it calls on demand is free.",
+    pairAnswer:
+      'Add the SEO Skill server to {client} and sign in with Google, with read-only access and no Google Cloud project. {client} can then read your clicks, impressions, CTR, positions, queries, pages and URL Inspection results from your own Search Console on each request. Every tool it calls on demand is free.',
     connect: 'google',
     needs:
       'A Google account that can see at least one Search Console property.',
@@ -164,6 +177,10 @@ export const sources: Source[] = [
     description:
       'Connect Google Analytics to Claude, ChatGPT or Codex with a free hosted MCP server. Sign in with Google and ask about your search sessions.',
     lead: 'Your agent sees what happens after the click: sessions from search, the pages people land on, and visits from AI assistants, for the same dates as your Search Console data.',
+    answer:
+      "Add the SEO Skill MCP server to your agent and sign in with a Google account that has Viewer access to the property. Your agent then reads sessions from search, landing pages and visits from AI assistants, beside your Search Console clicks for the same dates. You don't pick the property, because the server finds the one whose web stream matches the site. Access is read only and free.",
+    pairAnswer:
+      'Add the SEO Skill server to {client} and sign in with a Google account that has Viewer access to your Google Analytics property. {client} can then read sessions from search, landing pages with engaged sessions and key events, and visits from AI assistants, beside your Search Console clicks. Access is read only and free.',
     connect: 'google',
     needs:
       'Viewer access to a Google Analytics property for the site, on the same Google account you sign in with.',
@@ -237,6 +254,10 @@ export const sources: Source[] = [
     description:
       'Use your own DataForSEO account in Claude, ChatGPT, Codex or Cursor through a free hosted MCP. Keyword metrics, SERPs, backlinks and AI answer checks.',
     lead: 'Bring your DataForSEO login and your agent can pull search volume, rankings, SERPs, competitors and backlinks next to your own Search Console data.',
+    answer:
+      'SEO Skill is a free hosted MCP server that uses your own DataForSEO login for keyword research in your AI agent. Save the login under Keys on your account page, and your agent can pull search volume, keyword difficulty, ranked keywords, SERPs, competitors, backlinks and AI answer checks. DataForSEO bills your account for each request, and its estimates stay separate from your Search Console data.',
+    pairAnswer:
+      'Add the SEO Skill server to {client}, sign in with Google and save your DataForSEO login under Keys on your account page. {client} can then pull search volume, SERPs, ranked keywords, competitors, backlinks and AI answer checks from your own DataForSEO account, next to your Search Console data. SEO Skill is free, and DataForSEO bills your account for each request.',
     connect: 'key',
     needs:
       'A DataForSEO account with API credit. DataForSEO bills you directly for each request.',
@@ -297,6 +318,10 @@ export const sources: Source[] = [
     description:
       'Use your own Ahrefs API key in Claude, ChatGPT, Codex or Cursor through a free hosted MCP. Keywords, SERPs, competitors and backlinks.',
     lead: 'Add your Ahrefs API key and your agent can check keywords, competitors and backlinks next to your own clicks and impressions.',
+    answer:
+      'SEO Skill is a free hosted MCP server that uses your own Ahrefs API key for keyword and competitor research in your AI agent. Save the key under Keys on your account page, and your agent can check keyword metrics, ranked keywords, SERPs, competitors and backlinks next to your own clicks and impressions. You need an Ahrefs plan with API access, and Ahrefs counts each request against your units.',
+    pairAnswer:
+      'Add the SEO Skill server to {client}, sign in with Google and save your Ahrefs API key under Keys on your account page. {client} can then check keyword metrics, ranked keywords, SERPs, competitors and backlinks next to your own Search Console data. SEO Skill is free, and Ahrefs counts each request against your units.',
     connect: 'key',
     needs:
       'An Ahrefs API key from a plan that includes API access. Ahrefs counts each request against your units.',
@@ -357,6 +382,10 @@ export const sources: Source[] = [
     description:
       'Connect Clicky web analytics to Claude, ChatGPT, Codex or any AI agent with a free hosted MCP. Visits by landing page, traffic sources and search engines.',
     lead: 'Ask your agent which pages people land on and where they came from, straight from your Clicky account.',
+    answer:
+      'SEO Skill is a free hosted MCP server that lets your AI agent read your Clicky visits by landing page, with the traffic sources and search engines that sent them. Add your whole Clicky account, or one site with its site ID and sitekey, under Keys on your account page. It has no usage cap, and Clicky reads at most 31 days at a time.',
+    pairAnswer:
+      'Add the SEO Skill server to {client}, sign in with Google and add your Clicky account, or one site with its site ID and sitekey, under Keys on your account page. {client} can then read visits by landing page, with the traffic sources and search engines that sent them. It is free with no usage cap, and Clicky reads at most 31 days at a time.',
     connect: 'clicky',
     needs: 'A Clicky account, or a Clicky site ID and sitekey.',
     card: 'Visits by landing page, with the traffic sources and search engines that sent them.',
@@ -409,6 +438,8 @@ export const sources: Source[] = [
     description:
       'Put Bing Webmaster Tools clicks, queries and pages beside Search Console in Claude Code, Codex or Cursor with the free seo CLI and local MCP server.',
     lead: "See Bing's clicks, impressions, queries and pages next to Google's for the same site and dates.",
+    answer:
+      "The Bing Webmaster Tools MCP in SEO Skill runs in the free seo CLI and local MCP server on your own machine, because Bing blocks requests from the hosted server's network. Install the CLI, then choose Connect Bing on your account page for a site verified in Bing Webmaster Tools. Your agent then sees Bing's clicks, impressions, queries and pages beside Google's for the same site and dates.",
     connect: 'cli',
     needs:
       'A site verified in Bing Webmaster Tools, and the seo CLI on your machine.',
@@ -451,6 +482,8 @@ export const clients: Client[] = [
     name: 'Claude Code',
     where: "Anthropic's coding agent in your terminal",
     card: 'One prompt, and Claude Code sets it up for every project.',
+    answer:
+      'SEO Skill is a free hosted MCP server that gives Claude Code your Search Console, Google Analytics and keyword data. Add it with one command at user scope so it works in every project. Then type /mcp in Claude Code, choose seoskill and sign in with Google. Claude Code keeps the token, so you sign in once.',
     steps: [
       {
         text: 'Run this in a terminal. The user scope makes it available in every project:',
@@ -469,6 +502,8 @@ export const clients: Client[] = [
     name: 'Claude',
     where: 'claude.ai, the Claude desktop app and Claude on your phone',
     card: 'A custom connector, added once for web, desktop and mobile.',
+    answer:
+      'SEO Skill is a free hosted MCP server you add to Claude as a custom connector, under Customize, then Connectors. Enter the server URL, sign in with Google, and turn it on in a chat from the + menu. The connector belongs to your Claude account, so it also works in the desktop and mobile apps. Every Claude plan can add custom connectors, and the free plan allows one.',
     steps: [
       {
         text: 'Open Customize, then Connectors. Choose Add, then Add custom connector.',
@@ -493,6 +528,8 @@ export const clients: Client[] = [
     name: 'ChatGPT',
     where: 'ChatGPT on the web',
     card: 'A custom MCP server added from Plugins.',
+    answer:
+      'SEO Skill is a free hosted MCP server you add to ChatGPT from Plugins as a custom MCP server, with OAuth. Sign in with Google while ChatGPT creates the plugin, then type @ in a chat and pick seoskill to ask about your Search Console, Google Analytics and keyword data. Custom MCP servers depend on your plan: OpenAI lists Business, Enterprise and Edu workspaces, and Pro accounts for read-only servers like this one.',
     steps: [
       { text: 'Open Plugins, choose +, then Add custom MCP server.' },
       {
@@ -516,6 +553,8 @@ export const clients: Client[] = [
     where:
       "OpenAI's coding agent in the terminal, the IDE extension and the desktop app",
     card: 'One prompt, and Codex sets it up in the CLI, IDE extension and app.',
+    answer:
+      'SEO Skill is a free hosted MCP server that gives Codex your Search Console, Google Analytics and keyword data. Add it with codex mcp add, then run codex mcp login to sign in with Google. The CLI, IDE extension and desktop app share that config, so one setup covers all three, and Codex keeps the token for later sessions.',
     steps: [
       {
         text: 'Add the server, then sign in. The CLI, IDE extension and desktop app share this config:',
@@ -532,6 +571,8 @@ export const clients: Client[] = [
     name: 'Cursor',
     where: 'the Cursor editor and its agent',
     card: 'One prompt, and Cursor sets it up for every project.',
+    answer:
+      "SEO Skill is a free hosted MCP server that gives Cursor's agent your Search Console, Google Analytics and keyword data. Add the server URL to Cursor's MCP config, for every project or just one. Then open the MCP section of Cursor's settings and sign in with Google, and Cursor keeps the token. On Enterprise teams an admin can limit which MCP servers are allowed.",
     steps: [
       {
         text: 'Add the server to ~/.cursor/mcp.json for every project, or .cursor/mcp.json for one:',
@@ -551,6 +592,8 @@ export const clients: Client[] = [
     name: 'VS Code',
     where: 'VS Code with GitHub Copilot',
     card: 'One prompt, and Copilot walks you through adding it.',
+    answer:
+      'SEO Skill is a free hosted MCP server that gives GitHub Copilot in VS Code your Search Console, Google Analytics and keyword data. Run MCP: Add Server from the Command Palette, choose HTTP and enter the server URL, then sign in with Google when VS Code opens the browser. You need a Copilot plan, and on Business and Enterprise an admin has to turn on MCP servers in Copilot policy first.',
     steps: [
       {
         text: 'Open the Command Palette, run MCP: Add Server and choose HTTP. Enter the server URL and the name seoskill:',
@@ -573,6 +616,8 @@ export const clients: Client[] = [
     name: 'Gemini CLI',
     where: "Google's coding agent in your terminal",
     card: 'One prompt, and Gemini CLI sets it up for every project.',
+    answer:
+      'SEO Skill is a free hosted MCP server that gives Gemini CLI your Search Console, Google Analytics and keyword data. Add it with one command at user scope so it works in every project. Then start Gemini CLI and sign in with Google when it asks, or run /mcp auth seoskill if it does not. Gemini CLI keeps the token.',
     steps: [
       {
         text: 'Run this in a terminal. The user scope makes it available in every project:',
@@ -591,6 +636,8 @@ export const clients: Client[] = [
     name: 'Windsurf',
     where: 'Devin Desktop, the editor that was called Windsurf',
     card: 'One prompt, and Devin Desktop sets it up for every project.',
+    answer:
+      'SEO Skill is a free hosted MCP server that gives Devin Desktop, the editor that was called Windsurf, your Search Console, Google Analytics and keyword data. Add it for Devin Local with one command and sign in with Google, or add the server URL to the Cascade MCP config file. When the sign-in expires, the app shows a button to sign in again. On Enterprise teams MCP has to be turned on, and an admin allowlist blocks servers that are not on it.',
     steps: [
       {
         text: 'Add the server for Devin Local, the default agent, then sign in:',
@@ -611,6 +658,8 @@ export const clients: Client[] = [
     name: 'Le Chat',
     where: "Mistral's assistant on the web",
     card: 'A custom MCP connector.',
+    answer:
+      'SEO Skill is a free hosted MCP server you add to Le Chat as a custom MCP connector. Open Connectors, choose Add Connector and switch to Custom MCP Connector, then enter the server URL, choose Connect and sign in with Google. Only an administrator can add connectors, and on Free, Pro and Student plans that is the account owner.',
     steps: [
       {
         text: 'Open Connectors, choose Add Connector and switch to Custom MCP Connector.',

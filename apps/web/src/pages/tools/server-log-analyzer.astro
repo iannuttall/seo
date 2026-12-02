@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import ServerLogAnalyzer from '@/components/tools/ServerLogAnalyzer.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -207,6 +208,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <ServerLogAnalyzer />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="SEO log file analysis means reading your server access logs to see which search and AI crawlers request your pages, how often, and what status your server returned. Load an Apache, NGINX or JSON log and the analyzer groups crawler requests by crawler, path and status code in your browser, without uploading the file. Start with the status codes, then the paths. A user agent can be faked, so verify a crawler with reverse and forward DNS lookups before you block or allow it." />
       </div>
     </section>
 

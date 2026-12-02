@@ -14,6 +14,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import FaviconChecker from '@/components/tools/FaviconChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -189,6 +190,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <FaviconChecker />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="The favicon checker reads your home page's icon links, the /favicon.ico fallback, Apple touch icons and the web app manifest, then fetches each file and reports its size, type and response. Google needs a square icon of at least 8 by 8 pixels, ideally larger than 48 by 48, declared on the home page at a stable URL that Googlebot and Googlebot-Image can crawl. A new or changed favicon can take days or weeks to show in Google." />
       </div>
     </section>
 

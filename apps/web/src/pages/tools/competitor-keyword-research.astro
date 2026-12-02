@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import ResearchLookup from '@/components/tools/ResearchLookup.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -112,6 +113,9 @@ const faq = [
           heading="Look up a competitor"
           description="Choose what to look up, enter a domain and pick the country you care about."
         />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Enter a competitor's domain to see the 50 keywords that bring it the most estimated traffic, with its position, monthly searches and the page that ranks for each. Read the page column first, because it shows which pages earn its traffic. Enter your own domain instead to find the sites that rank for the most of the same keywords, often publishers or forums rather than rival businesses. The numbers are estimates, so check any gap against your own Search Console data." />
       </div>
     </section>
 

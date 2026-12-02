@@ -11,6 +11,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import AiOverviewChecker from '@/components/tools/AiOverviewChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -137,6 +138,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <AiOverviewChecker />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="The AI Overview checker searches Google live for each keyword and tells you whether Google showed an AI Overview, what it says and which pages it cites. Each cited source is matched to its position in the first 20 organic results, so you can see whether Google cites pages that already rank or reaches past them. An unknown result is never counted as a no, and a not shown keyword is worth checking again, because overviews change by search, location and device." />
       </div>
     </section>
 

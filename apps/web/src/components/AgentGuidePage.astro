@@ -55,7 +55,7 @@ const related = [
 
 <BaseLayout title={guide.metaTitle} description={guide.description} canonicalPath={guide.path} {breadcrumbs} framed={false}>
   <main data-agent-content>
-    <LandingHero title={guide.h1} lead={guide.lead} setupId={`${slug}-setup`} setupClients={[guide.prompt]} author />
+    <LandingHero title={guide.h1} lead={guide.lead} answer={guide.answer} setupId={`${slug}-setup`} setupClients={[guide.prompt]} author />
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       <section class="site-frame" aria-labelledby="glance-heading">

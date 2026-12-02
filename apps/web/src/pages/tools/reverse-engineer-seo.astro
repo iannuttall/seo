@@ -21,6 +21,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HugeIcon from '@/components/HugeIcon.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import { freeCreditLine } from '@/content/setup-prompts'
 import { buttonBaseStyles, buttonVariants } from '@/components/ui/button'
@@ -248,6 +249,9 @@ const faq = [
           <FormInput id="re-site" class="mt-2 mb-4" placeholder={SITE} autocomplete="off" spellcheck="false" data-re-site />
           <SetupPrompts id="reverse-engineer-prompt" task={task} site={SITE} siteFrom="[data-re-site]" />
         </div>
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="To reverse-engineer a site's SEO, enter its domain and give the prompt to your agent. SEO Skill pulls the search data and your agent writes a report: when the site's Google traffic grew, which kinds of pages bring it, where its links come from, which pages AI answers cite, and the plays you can copy. The traffic numbers are estimates for one country, and the report words any reason a site ranks as likely, not proven." />
       </div>
     </section>
 

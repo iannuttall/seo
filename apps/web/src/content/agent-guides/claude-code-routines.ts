@@ -11,6 +11,8 @@ export const claudeCodeRoutines: AgentGuide = {
     'Run your site’s SEO as a Claude Code routine (now scheduled tasks): a weekly cloud run with the SEO Skill connector that opens a pull request per fix.',
   h1: 'Claude Code routines for SEO',
   lead: 'A Claude Code routine, now called a cloud scheduled task, runs in Anthropic’s cloud on your site’s repository. With SEO Skill as a connector, each run picks the due SEO work and opens a pull request per change.',
+  answer:
+    'A Claude Code routine, now called a cloud scheduled task, can run your site’s SEO in Anthropic’s cloud on your repository. Add SEO Skill as a custom connector on claude.ai, because cloud tasks use your claude.ai connectors. Each run picks the due SEO work and opens a pull request per change. Weekly suits most sites, and it runs with your laptop closed.',
   card: 'Cloud scheduled tasks, formerly routines: Claude Code on a cron in Anthropic’s cloud, with your connectors.',
   glance: {
     runs: 'Anthropic’s cloud, on a fresh clone',

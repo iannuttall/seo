@@ -37,6 +37,7 @@
     "You want the same tools as CLI commands with JSON, CSV or table output.",
     "You want Google and Bing performance compared side by side."
   ],
+  "answer": "SEO Skill fits if you want Search Console in your agent with nothing to install. search-console-mcp is free and open source but runs on your own machine, while SEO Skill needs one URL and a Google sign-in and works in claude.ai, ChatGPT and Le Chat on the web. Both read Search Console and Google Analytics. Pick search-console-mcp if you want Bing and AdSense data next to Search Console on your own machine, or the same tools as CLI commands.",
   "sources": [
     {
       "fact": "README, tools, data sources, security",

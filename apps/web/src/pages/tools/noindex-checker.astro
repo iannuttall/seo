@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import NoindexChecker from '@/components/tools/NoindexChecker.astro'
 import { getButtonClasses } from '@/components/ui/button'
@@ -122,6 +123,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 max-w-3xl sm:mt-12">
         <NoindexChecker />
+      </div>
+      <div class="site-frame mt-10 max-w-3xl sm:mt-12">
+        <ShortAnswer text="A page is noindex when a robots or googlebot meta tag, or the X-Robots-Tag header the server sends, tells Google not to list it. Enter a URL above to see which rule applies. robots.txt does not keep a page out of Google, and Google only drops a noindex page after it recrawls it, which can take months for a page it rarely visits." />
       </div>
     </section>
 

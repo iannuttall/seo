@@ -40,6 +40,7 @@ const description = source
 const lead = source
   ? source.lead
   : `Give ${name}, ${client?.where}, your real Search Console, Google Analytics and keyword data. Add one server, sign in with Google, and ask.`
+const answer = source?.answer ?? client?.answer ?? ''
 const hosted = source ? source.connect !== 'cli' : true
 
 // How the source's data reaches your agent, step by step.
@@ -94,7 +95,7 @@ const clientFaq = client
     {
       source ? (
         hosted ? (
-          <LandingHero {title} {lead} setupId="integration-setup" setupSteps={sourceSetupSteps(source)} author>
+          <LandingHero {title} {lead} {answer} setupId="integration-setup" setupSteps={sourceSetupSteps(source)} author>
             {featureLink ? (
               <p slot="note" class="mt-4 max-w-2xl text-pretty text-base leading-7 text-foreground-muted">
                 {featureLink.before}
@@ -104,13 +105,13 @@ const clientFaq = client
             ) : null}
           </LandingHero>
         ) : (
-          <LandingHero {title} {lead} setupId="integration-setup" setupSteps={sourceSetupSteps(source)} author />
+          <LandingHero {title} {lead} {answer} setupId="integration-setup" setupSteps={sourceSetupSteps(source)} author />
         )
       ) : (
         client && setupPromptFor(client.id) ? (
-          <LandingHero {title} {lead} setupId="integration-setup" setupClient={client.id} author />
+          <LandingHero {title} {lead} {answer} setupId="integration-setup" setupClient={client.id} author />
         ) : (
-          <LandingHero {title} {lead} setupId="integration-setup" author>
+          <LandingHero {title} {lead} {answer} setupId="integration-setup" author>
             <p slot="note" class="mt-4 max-w-2xl text-pretty text-base leading-7 text-foreground-muted">
             {name} adds connectors in its own settings, not from a prompt. Give this prompt to a coding agent, or follow the steps below in {name}.
           </p>

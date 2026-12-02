@@ -13,6 +13,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import RobotsTxtValidator from '@/components/tools/RobotsTxtValidator.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -160,6 +161,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <RobotsTxtValidator />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Load a site's robots.txt or paste a draft, add the URLs you care about and pick a crawler. Each URL comes back allowed or blocked, with the group and the exact line that decided it, matched the way Google's parser does. A robots.txt block only stops crawling, and Google can still index a blocked URL. To keep a page out of Google, use a noindex on a page it can crawl, and let search and AI answer crawlers in." />
       </div>
     </section>
 

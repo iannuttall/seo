@@ -50,6 +50,7 @@
     "You want Search Console next to over 400 other sources, queried with SQL on Coupler.io's side.",
     "You want saved business context that later conversations reuse."
   ],
+  "answer": "SEO Skill fits if you want to ask about Search Console without setting up a data flow first. Coupler.io's MCP reads data its flows have imported and needs a paid plan, while SEO Skill reads Search Console and Google Analytics live after one Google sign-in, free for every on-demand tool. Pick Coupler.io if you already move marketing data through it, or want Search Console next to over 400 other sources.",
   "sources": [
     {
       "fact": "GSC MCP data, token sign in, Professional plan requirement",

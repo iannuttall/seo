@@ -41,6 +41,7 @@
     "You want Search Console next to over 170 marketing sources in one connection.",
     "You need SOC 2 Type II, ISO 27001 and SSO."
   ],
+  "answer": "SEO Skill fits if you want a free server built for SEO questions. Supermetrics is a paid marketing data platform with a trial and no free plan, where Search Console is one of many sources. SEO Skill gives your agent reports such as quick wins, low CTR and content decay, plus Google Analytics, free with no usage cap. Pick Supermetrics if your team already reports through it, or needs SOC 2 Type II, ISO 27001 and SSO.",
   "sources": [
     {
       "fact": "GSC connector, metrics, 16 month history, no URL inspection",

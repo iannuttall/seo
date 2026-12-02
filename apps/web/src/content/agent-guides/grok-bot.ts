@@ -11,6 +11,8 @@ export const grokBot: AgentGuide = {
     'Connect Grok Bot to the SEO Skill MCP server and give your Bot a weekly SEO routine. It finds the work, hands code changes to Cursor and reports back.',
   h1: 'Grok Bot SEO routines',
   lead: 'Give your Bot the setup prompt and it adds SEO Skill as a custom connector, writes your site’s business context with you, then owns a weekly SEO routine on its cloud computer. Code changes go to a Cursor Cloud Agent as pull requests.',
+  answer:
+    'Grok Bot can run your site’s SEO as a weekly routine once SEO Skill is a custom connector. SEO Skill reads your Search Console and Google Analytics data and picks the due work, and the Bot runs it on its cloud computer, so it keeps going with your laptop closed. Code changes go to a Cursor Cloud Agent as pull requests for you to review.',
   card: 'Always-on Bots with their own cloud computer, routines, Slack and X Chat, signed in with a Cursor account.',
   glance: {
     runs: 'The Bot’s cloud computer',

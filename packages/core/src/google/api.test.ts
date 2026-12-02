@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { CommandError, commandErrorFrom } from '../commands/types.js'
-import { type GoogleFetch, searchAnalyticsRows } from './api.js'
+import { type GoogleFetch, googleQueue, searchAnalyticsRows } from './api.js'
 
 const options = { signIn: 'Reconnect.' }
 const body = { startDate: '2026-11-01', endDate: '2026-11-28' }
@@ -74,5 +74,43 @@ test('access, quota and input errors are not retried', async () => {
       searchAnalyticsRows(gfetch, 'sc-domain:example.com', body, options),
     )
     assert.equal(gfetch.calls, 1, `HTTP ${status}`)
+  }
+})
+
+test('a queue sends at most its size at once, and a queued request gets its full timeout from when it is sent', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    // Google takes 44 seconds for the first two requests and 10 for the
+    // third, which waits 44 seconds for a slot: 54 seconds in all, more
+    // than the 45-second timeout if it counted the wait.
+    const delays = [44_000, 44_000, 10_000]
+    let open = 0
+    let most = 0
+    const gfetch: GoogleFetch = () => {
+      const delay = delays.shift() ?? 0
+      open += 1
+      most = Math.max(most, open)
+      return new Promise((resolve) =>
+        setTimeout(() => {
+          open -= 1
+          resolve(Response.json({ rows: [{ keys: ['shoes'], clicks: 3 }] }))
+        }, delay),
+      )
+    }
+    const queued = { ...options, queue: googleQueue(2) }
+    const results = await settle(
+      Promise.all(
+        [1, 2, 3].map(() =>
+          searchAnalyticsRows(gfetch, 'sc-domain:example.com', body, queued),
+        ),
+      ),
+    )
+    assert.equal(most, 2)
+    assert.deepEqual(
+      results.map((result) => result.rows.length),
+      [1, 1, 1],
+    )
+  } finally {
+    mock.timers.reset()
   }
 })

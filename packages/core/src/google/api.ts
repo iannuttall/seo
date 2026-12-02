@@ -19,6 +19,35 @@ export type GoogleCallOptions = {
   // What to do when Google rejects the sign-in, such as "Run `seo auth
   // login` again." or "Reconnect the MCP server."
   signIn: string
+  // Shared by one run's Google requests, so they wait here, before their
+  // timeout starts, rather than in the runtime's connection queue.
+  queue?: GoogleQueue | undefined
+}
+
+// Runs a request when fewer than its size are running, else queues it in
+// order.
+export type GoogleQueue = <T>(send: () => Promise<T>) => Promise<T>
+
+// A Cloudflare Worker has at most six fetches waiting for an answer at
+// once and queues the rest, with their timeouts running. Four leaves room
+// for the page, sitemap and CrUX fetches a report makes beside Google.
+export const GOOGLE_AT_ONCE = 4
+
+export function googleQueue(size: number): GoogleQueue {
+  let running = 0
+  const waiting: (() => void)[] = []
+  return async (send) => {
+    if (running < size) running += 1
+    else await new Promise<void>((resolve) => waiting.push(resolve))
+    try {
+      return await send()
+    } finally {
+      // The slot passes straight to the next request in line.
+      const next = waiting.shift()
+      if (next) next()
+      else running -= 1
+    }
+  }
 }
 
 export class GoogleApiError extends SeoError {
@@ -208,22 +237,26 @@ function googleJsonOnce<T>(
   url: string,
   input: Parameters<typeof googleJson>[2],
 ): Promise<T> {
-  return withinGoogleTimeout(
-    input.subject ? `${input.label} for ${input.subject}` : input.label,
-    input.timeoutMs ?? GOOGLE_TIMEOUT_MS,
-    undefined,
-    async (signal) => {
-      const response = await gfetch(url, {
-        method: input.body === undefined ? 'GET' : 'POST',
-        body: input.body === undefined ? undefined : JSON.stringify(input.body),
-        signal,
-      })
-      if (!response.ok) {
-        throw await failure(response, input.label, input.subject, input)
-      }
-      return readJson<T>(response, input.label, { maxBytes: input.maxBytes })
-    },
-  )
+  // The timeout starts when the request is sent, not while it is queued.
+  const send = () =>
+    withinGoogleTimeout(
+      input.subject ? `${input.label} for ${input.subject}` : input.label,
+      input.timeoutMs ?? GOOGLE_TIMEOUT_MS,
+      undefined,
+      async (signal) => {
+        const response = await gfetch(url, {
+          method: input.body === undefined ? 'GET' : 'POST',
+          body:
+            input.body === undefined ? undefined : JSON.stringify(input.body),
+          signal,
+        })
+        if (!response.ok) {
+          throw await failure(response, input.label, input.subject, input)
+        }
+        return readJson<T>(response, input.label, { maxBytes: input.maxBytes })
+      },
+    )
+  return input.queue ? input.queue(send) : send()
 }
 
 const GSC = 'https://www.googleapis.com/webmasters/v3'

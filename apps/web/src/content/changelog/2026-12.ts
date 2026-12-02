@@ -19,6 +19,9 @@ export const entries: ChangelogEntry[] = [
     kind: 'Fixed',
     title: 'Large Search Console requests time out less often',
     text: 'Search Console now gets 45 seconds to answer a big request instead of 30. When it is still too slow, your agent is told to ask again once, and to ask for fewer days or rows if that fails too.',
+    points: [
+      'Reports that need many Search Console numbers, such as weekly progress, ask for a few at a time, and each request gets its full 45 seconds once it is sent.',
+    ],
     link: { href: '/privacy#feedback', label: 'What a failure report holds' },
   },
   {

@@ -267,6 +267,7 @@ export async function serveMcp(
                 reason,
                 shape,
                 charged,
+                repeat: repeat && isTimeout(reason),
               }).catch((failed) => console.error('failure report', failed)),
             )
           }

@@ -101,13 +101,18 @@ const FAILED_PER_DAY = 50
 // A second timeout of the same tool for the same account within this long
 // is a repeat, not Google being slow once.
 const REPEAT_MS = 15 * 60_000
+// A retry starts after the first timeout and waits at least 30 seconds
+// (GOOGLE_TIMEOUT_MS) for its own, so a timeout sooner after the first
+// came from a call that ran beside it, not a retry.
+const RETRY_GAP_MS = 25_000
 export const isTimeout = (reason: string | undefined): boolean =>
   Boolean(reason?.startsWith('timed out'))
 
 // Records a run that failed on our side or a provider's
 // (migrations/0033_failed_runs.sql), with what it asked for and what it
 // charged. Returns true when it timed out and an earlier run of the same
-// tool for the account timed out within REPEAT_MS.
+// tool for the account timed out within REPEAT_MS, early enough for this
+// run to be its retry.
 export async function recordFailedRun(
   env: Env,
   input: {
@@ -125,8 +130,9 @@ export async function recordFailedRun(
   const [earlier] = await env.DB.batch<{ n: number }>([
     env.DB.prepare(
       `SELECT COUNT(*) AS n FROM failed_runs
-       WHERE user_id = ?1 AND tool = ?2 AND reason LIKE 'timed out%' AND at > ?3`,
-    ).bind(input.userId, input.tool, now - REPEAT_MS),
+       WHERE user_id = ?1 AND tool = ?2 AND reason LIKE 'timed out%'
+         AND at > ?3 AND at <= ?4`,
+    ).bind(input.userId, input.tool, now - REPEAT_MS, now - RETRY_GAP_MS),
     env.DB.prepare(
       `INSERT INTO failed_runs (user_id, at, tool, error, reason, shape, charged)
        SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7

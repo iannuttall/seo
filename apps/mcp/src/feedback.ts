@@ -127,6 +127,8 @@ export async function reportFailure(
     // what it charged in micro-USD.
     shape: string
     charged: number
+    // A timeout that came on the retry of an earlier one.
+    repeat: boolean
   },
 ): Promise<void> {
   const today = day()
@@ -145,7 +147,7 @@ export async function reportFailure(
     env,
     {
       summary: `Automatic report: ${input.tool} failed with ${input.code}`,
-      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} Asked for: ${input.shape || 'no input'}. Charged: ${input.charged ? `$${(input.charged / 1_000_000).toFixed(4)}` : 'nothing'}. This is the first such failure today; the weekly message lists every account it hit.`,
+      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} Asked for: ${input.shape || 'no input'}. Charged: ${input.charged ? `$${(input.charged / 1_000_000).toFixed(4)}` : 'nothing'}. ${input.repeat ? 'It timed out again when the agent retried a timeout from the last 15 minutes; first timeouts are not reported. ' : ''}This is the first automatic report of ${input.tool} with ${input.code} on this version today, from any account; later ones today are counted but not sent, and the weekly message lists every account it hit.`,
       tool: input.tool,
     },
     {

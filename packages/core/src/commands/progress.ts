@@ -274,6 +274,7 @@ export async function runProgress(
       `${site} has no business context, which says what progress measures. Write it first: ${deps.call('next', { site })}.`,
     )
   }
+  const started = now(deps).toISOString()
   const saved = await recordWeek(site, deps)
   const points = await store.points(site)
   const baseline = points[0]
@@ -303,8 +304,16 @@ export async function runProgress(
   const keptFrom = mondayOf(shiftIsoDate(latestDay, 7 - KEPT_DAYS))
   const firstLive = shiftIsoDate(then.weeks.at(-1)?.week ?? baseline.week, 7)
   const liveFrom = [firstLive, keptFrom].sort()[1] as string
+  // A point this call just saved, measured the same way, is reused rather
+  // than read from Google twice.
+  const fresh = points.at(-1)
   const [snapshot, live, runs] = await Promise.all([
-    takeSnapshot(site, definition, endDate, deps),
+    fresh &&
+    fresh.saved_at >= started &&
+    fresh.end_date === endDate &&
+    JSON.stringify(fresh.definition) === JSON.stringify(definition)
+      ? fresh.snapshot
+      : takeSnapshot(site, definition, endDate, deps),
     readWeeks(
       site,
       definition,

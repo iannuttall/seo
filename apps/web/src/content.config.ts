@@ -28,6 +28,8 @@ export const collections = {
       description: z.string(),
       heading: z.string(),
       lead: z.string(),
+      // The page's question answered in two to four sentences, shown at the top.
+      answer: z.string(),
       checked: z.string(),
       framework: z.string(),
       prompts: z.array(z.object({ title: z.string(), text: z.string() })),

@@ -5,13 +5,15 @@
 // a slot to replace the setup box, such as the clicks a web chat client
 // needs, and a "note" slot for one line under the lead. `author` shows the
 // blog's "Written by AI and Ian Nuttall" badge above the title, for pages
-// that state Ian's own opinions.
+// that state Ian's own opinions. `answer` shows the page's short answer
+// between the lead and the setup box.
 import FounderBadge from './FounderBadge.astro'
 import SetupPrompts from './SetupPrompts.astro'
+import ShortAnswer from './ShortAnswer.astro'
 
-type Props = { title: string; lead: string; setupId: string; setupClient?: string; setupSteps?: string[]; setupClients?: string[]; author?: boolean }
+type Props = { title: string; lead: string; setupId: string; setupClient?: string; setupSteps?: string[]; setupClients?: string[]; author?: boolean; answer?: string }
 
-const { title, lead, setupId, setupClient, setupSteps, setupClients, author = false } = Astro.props
+const { title, lead, setupId, setupClient, setupSteps, setupClients, author = false, answer } = Astro.props
 const hasSetup = Astro.slots.has('default')
 ---
 
@@ -25,6 +27,7 @@ const hasSetup = Astro.slots.has('default')
       {lead}
     </p>
     <slot name="note" />
+    {answer ? <ShortAnswer text={answer} class="mt-10 sm:mt-12" /> : null}
   </div>
 
   <div class="site-frame mt-10 sm:mt-12">

@@ -12,6 +12,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import GoogleUpdateChecker from '@/components/tools/GoogleUpdateChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -25,7 +26,7 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 
 const exportSteps = [
   { title: 'Open Performance in Search Console', text: 'Then Search results, and set the date to the last 3 months. For an older update, pick a longer range.' },
-  { title: 'Export the report', text: 'Choose Export, then Download CSV.' },
+  { title: 'Export the report', text: 'Choose Export, then Download CSV to save the report as a zip file.' },
   { title: 'Drop the zip on the timeline', text: 'The change check runs in this tab and the file is not uploaded anywhere.' },
 ]
 
@@ -119,6 +120,9 @@ const faq = [
             <SetupPrompts id="update-checker-full" task="Check whether a Google update hit my site with SEO Skill. Call seo_report with section google-updates for the site I pick, line each update up with my Search Console clicks, and show me the pages and queries that moved." />
           </div>
         </Card>
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Lay your Search Console clicks over Google's ranking updates to see whether a drop lines up with one. Sign in with Google or drop a Search Console export on the timeline, and the change check finds the day your traffic moved to a new level and lists any update that ran within 3 days of it. A match shows the timing lines up, not that the update caused the drop, so rule out releases, tracking changes and seasons too." />
       </div>
     </section>
 

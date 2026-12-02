@@ -16,6 +16,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import SeoContentChecker from '@/components/tools/SeoContentChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -161,6 +162,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <SeoContentChecker />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Paste a draft or a page's HTML and the checker lists what to fix before it goes live: a second H1 or skipped heading levels, title and meta description length, vague link text such as “click here”, buzzwords, unsupported claims and AI writing patterns. Each finding gives its line and a fix, labelled Fix, Likely fix or Your call. Pick the preset closest to your page. Fixing every finding improves how the page reads, but does not make it rank." />
       </div>
     </section>
 

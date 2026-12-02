@@ -42,6 +42,7 @@
     "You want audit reports saved as Markdown, PDF and JSON files.",
     "You want to start without any Google sign-in or API keys."
   ],
+  "answer": "SEO Skill fits if you want your Google data in your agent with no setup. Claude SEO is a free Claude Code plugin that audits sites, but reading Search Console or Google Analytics needs a Google Cloud service account key. SEO Skill needs one URL and a Google sign-in, and also works in claude.ai, ChatGPT and Le Chat on the web. Pick Claude SEO if you work only in Claude Code and want full site audits saved as files.",
   "sources": [
     {
       "fact": "README, pricing, privacy, install, counts",

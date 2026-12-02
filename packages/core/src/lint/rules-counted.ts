@@ -55,10 +55,33 @@ const TIER2 =
   /\b(?:crucial(?:ly)?|pivotal|vibrant|comprehensive|enhanc(?:e|es|ed|ing|ement)|foster(?:s|ed|ing)?|harness(?:es|ed|ing)?|navigat(?:e|es|ed|ing)|streamlin(?:e|es|ed|ing)|empower(?:s|ed|ing|ment)?|elevat(?:e|es|ed|ing)|unleash(?:es|ed|ing)?|transformative|nuanced?|myriad|plethora|encompass(?:es|ed|ing)?|cultivat(?:e|es|ed|ing)|resonat(?:e|es|ed|ing)|cornerstone|poised|burgeoning|nascent|quintessential|overarching|actionable|impactful|landscape|ecosystem|journey|additionally|notably|moreover|furthermore|profound(?:ly)?|quietly|fundamentally|remarkabl[ey]|arguably|invaluable|deeply (?:rooted|committed|integrated|personal|meaningful))\b/gi
 const TECHNICAL = /^(?:comprehensive|ecosystem|streamlin|navigat)/i
 
+// Text before a word that starts a sentence, a heading or a quote, where a
+// capital letter says nothing about whether the word is a name.
+const SENTENCE_START = /(?:^|[.!?:;"\u201c'\u2018([\u2013\u2014-])$/
+
+// Words from the list that the document's prose capitalises mid-sentence,
+// such as the company Profound. They are names there, so they are names
+// everywhere in the document, including in a heading or title. Headings are
+// not read for names, because Title Case capitalises every word.
+function namesIn(blocks: Block[]): Set<string> {
+  const names = new Set<string>()
+  for (const block of blocks) {
+    if (!['paragraph', 'list', 'quote', 'prop'].includes(block.kind)) continue
+    for (const found of block.norm.matchAll(TIER2)) {
+      const first = found[0][0] ?? ''
+      if (first === first.toLowerCase()) continue
+      const raw = block.norm.slice(0, found.index ?? 0)
+      if (/\n\s*$/.test(raw) || SENTENCE_START.test(raw.trimEnd())) continue
+      names.add(found[0].toLowerCase())
+    }
+  }
+  return names
+}
+
 export function vocabularyCluster(ctx: Context) {
   const rule = COUNTED_RULES.vocabularyCluster as RuleInfo
   if (ctx.level(rule) === 'off') return
-  for (const block of ctx.blocks([
+  const blocks = ctx.blocks([
     'paragraph',
     'list',
     'quote',
@@ -66,11 +89,14 @@ export function vocabularyCluster(ctx: Context) {
     'heading',
     'description',
     'title',
-  ])) {
+  ])
+  const names = namesIn(blocks)
+  for (const block of blocks) {
     const seen = new Map<string, number>()
     TIER2.lastIndex = 0
     for (const found of block.norm.matchAll(TIER2)) {
       const word = found[0].toLowerCase()
+      if (names.has(word)) continue
       if (ctx.preset === 'docs' && TECHNICAL.test(word)) continue
       const stem = word.slice(0, 6)
       const start = found.index ?? 0

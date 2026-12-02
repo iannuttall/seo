@@ -37,6 +37,7 @@
     "You want to sign in with a Google service account.",
     "You want to inspect up to 10 URLs in one request."
   ],
+  "answer": "SEO Skill fits if you want Search Console in your agent without running a server. mcp-gsc is free and open source, but it runs on your own machine with your own Google Cloud project and does not work in web chat. SEO Skill needs one URL and a Google sign-in, works in claude.ai, ChatGPT and Le Chat, and is free for every on-demand tool. Pick mcp-gsc if you want everything on your own machine or want to sign in with a service account.",
   "sources": [
     {
       "fact": "README, tools, setup, clients, web app limit",

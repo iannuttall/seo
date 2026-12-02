@@ -38,6 +38,7 @@
     "you want one fixed yearly price per user, with no monthly subscription.",
     "you want an AI client on your desktop to start crawls and work with the crawl data through its MCP server."
   ],
+  "answer": "SEO Skill is a free Screaming Frog alternative for quick technical checks. Its web tools check robots.txt, sitemaps, canonicals and internal links with nothing to download, the SEO Skill CLI adds a site crawler, and your AI agent reads your own Search Console and Google Analytics data at no cost. Pick Screaming Frog if you want a full technical crawl from your own computer with no account, or your site is small enough for its free version.",
   "sources": [
     {
       "fact": "Features, free 500 URL limit, licence prices, bulk discounts, downloads for Windows, macOS and Linux",

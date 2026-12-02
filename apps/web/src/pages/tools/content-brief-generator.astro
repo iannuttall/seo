@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import ContentBriefGenerator from '@/components/tools/ContentBriefGenerator.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -94,6 +95,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <ContentBriefGenerator />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="The content brief generator searches Google live for one search and builds a brief from what ranks. It reads the first 5 readable pages in the top 10 for their headings and length, and lists the People Also Ask questions, the AI Overview sources and the searches around it. Read the headings more than the word count. It does not write the article: what your page adds, its title and its sections are left for you to decide." />
       </div>
     </section>
 

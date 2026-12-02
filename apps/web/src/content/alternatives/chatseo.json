@@ -38,6 +38,7 @@
     "You want Google Business Profile and local pack tracking for a local business.",
     "You work in French: the app and its guidance are available in English and French."
   ],
+  "answer": "SEO Skill fits if you want your own agent to do the analysis. It gives Claude, ChatGPT or another MCP client your Search Console, Google Analytics and keyword data, free for every on-demand tool, while ChatSEO is a paid chat app with no free plan and its MCP server on Pro and above. Pick ChatSEO if you want an app that does the analysis for you and writes and publishes articles to WordPress, Shopify or Webflow.",
   "sources": [
     {
       "fact": "Product, data sources, CMS publishing, FAQ",

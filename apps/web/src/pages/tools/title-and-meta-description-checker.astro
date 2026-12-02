@@ -16,6 +16,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import SerpPreview from '@/components/tools/SerpPreview.astro'
 import { getButtonClasses } from '@/components/ui/button'
@@ -180,6 +181,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <SerpPreview />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="The checker measures a page's title and meta description in pixels on desktop and mobile, shows them as a Google result, and flags the problems that make Google rewrite them, such as a missing, half empty or keyword stuffed title, or one that shares no words with the H1. Aim for a title of about 600 pixels on desktop, usually 50 to 60 characters, and a description of about 920 pixels, roughly 150 to 160. Google cuts by width and sets no character limit." />
       </div>
     </section>
 

@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import MonthlyReportBuilder from '@/components/tools/MonthlyReportBuilder.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -102,6 +103,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <MonthlyReportBuilder />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="A monthly SEO report should show clicks, impressions, click-through rate and average position against the previous period, the pages and queries that moved most, and short notes on what changed and what comes next. Drop in a Search Console Performance export that compares two periods, and this tool builds that report in your browser, ready to download as HTML or Markdown. Read clicks and impressions together: which one moved tells you whether fewer people saw you or fewer clicked." />
       </div>
     </section>
 

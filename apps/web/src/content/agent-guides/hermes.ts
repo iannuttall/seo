@@ -11,6 +11,8 @@ export const hermes: AgentGuide = {
     'Connect Hermes Agent to the SEO Skill MCP server, then run your site’s SEO as a Hermes cron job in your repository, with a pull request for each change.',
   h1: 'Hermes Agent SEO on a schedule',
   lead: 'Give Hermes the setup prompt and it adds SEO Skill to its config, writes your site’s business context with you, then runs the SEO work as a cron job inside your site’s repository. Results come back to the chat you use with Hermes.',
+  answer:
+    'Hermes Agent can run your site’s SEO as a cron job once SEO Skill is in its config. Give it the setup prompt and it connects SEO Skill, writes your business context with you, then runs the work inside your site’s repository and opens a pull request per change. New pages, redirects, deletions and template changes wait for you. The Hermes gateway must be running, on a laptop, a VPS or a sandbox.',
   card: 'Nous Research’s open source agent, on a laptop, a small server or serverless sandboxes, with built-in cron.',
   glance: {
     runs: 'Your laptop, a VPS, Docker, Modal or Daytona',

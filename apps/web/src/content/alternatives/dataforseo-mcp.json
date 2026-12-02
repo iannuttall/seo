@@ -39,6 +39,7 @@
     "You want to set spending limits per account, API or endpoint.",
     "You want to run the server yourself from npx or Docker."
   ],
+  "answer": "SEO Skill fits if you want your own Search Console and Google Analytics data next to keyword research. DataForSEO MCP gives your agent DataForSEO's paid APIs, billed by use, with no Search Console access. SEO Skill reads your Google data for free and can run research on your own DataForSEO key. Pick DataForSEO MCP if you want the whole DataForSEO API in your agent, from SERPs and keywords to backlinks and on-page data.",
   "sources": [
     {
       "fact": "Hosted URL, sign in, clients, APIs covered",

@@ -31,6 +31,7 @@
     "You want a tool that re-queries Search Console to double-check a number.",
     "You want a one-click bundle for Claude Desktop."
   ],
+  "answer": "SEO Skill fits if you want Search Console in your agent without your own Google Cloud client. Suganthan's GSC MCP is free and open source but runs on your machine for Claude Desktop and Claude Code. SEO Skill needs one URL and a Google sign-in, works in claude.ai, ChatGPT and Le Chat, and adds Google Analytics and keyword research with your own key. Pick Suganthan's GSC MCP if you want image search tools with an on-page image audit, or a one-click bundle for Claude Desktop.",
   "sources": [
     {
       "fact": "README, tools, sign in, storage, licence",

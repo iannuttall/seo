@@ -42,6 +42,8 @@ const canRunSetup = Boolean(setupPromptFor(client.id))
 const description = pair?.description ?? `Connect ${source.name} to ${client.name} with the free SEO Skill MCP server. ${source.card}`
 const lead = pair?.lead ?? `Ask ${client.name} about your ${source.name} data in plain words. Add one server, sign in with Google, and it reads your own numbers on each request.`
 
+const answer = pair?.answer ?? source.pairAnswer?.replaceAll('{client}', client.name)
+
 const keyStep =
   source.connect === 'key'
     ? {
@@ -82,9 +84,9 @@ const otherSources = hostedSources.filter((item) => item.id !== source.id)
   <main data-agent-content>
     {
       canRunSetup ? (
-        <LandingHero {title} {lead} setupId="pair-setup" setupClient={client.id} setupSteps={sourceSetupSteps(source)} author />
+        <LandingHero {title} {lead} {answer} setupId="pair-setup" setupClient={client.id} setupSteps={sourceSetupSteps(source)} author />
       ) : (
-        <LandingHero {title} {lead} setupId="pair-setup" setupSteps={sourceSetupSteps(source)} author>
+        <LandingHero {title} {lead} {answer} setupId="pair-setup" setupSteps={sourceSetupSteps(source)} author>
           <p slot="note" class="mt-4 max-w-2xl text-pretty text-base leading-7 text-foreground-muted">
             {client.name} adds connectors in its own settings, not from a prompt. Give this prompt to a coding agent, or follow the steps below in {client.name}.
           </p>

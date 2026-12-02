@@ -126,3 +126,22 @@ test('the meta preset checks each labelled line of text, with its width', async 
     })),
   )
 })
+
+test('a company named like an AI word is a name, and the word itself still counts', () => {
+  const vocabulary = (text: string) =>
+    lintText(text, { format: 'md', preset: 'landing' })
+      .findings.filter((finding) => finding.rule === 'ai-vocabulary-cluster')
+      .map((finding) => finding.excerpt)
+  assert.deepEqual(
+    vocabulary(
+      '# Profound alternative\n\nPeec AI and Profound both track AI answers. Profound adds bot logs.',
+    ),
+    [],
+  )
+  assert.deepEqual(
+    vocabulary(
+      '# Our tools\n\nProfound changes follow. The effect was profound.',
+    ),
+    ['Profound', 'profound'],
+  )
+})

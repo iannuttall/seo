@@ -15,6 +15,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import WebsiteTrafficChecker from '@/components/tools/WebsiteTrafficChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -66,7 +67,7 @@ const drop = [
 
 const tools = [
   { title: 'Domain overview', text: 'A site\u2019s estimated traffic, top pages, competitors and links in one answer from your agent.', href: '/features/domain-overview', icon: Analytics01Icon, link: 'See the domain overview' },
-  { title: 'Competitor keyword research', text: 'The keywords any domain ranks for, with positions and estimated visits. Free, with no account.', href: '/tools/competitor-keyword-research', icon: SearchList01Icon, link: 'Research a competitor' },
+  { title: 'Competitor keyword research', text: 'The keywords any domain ranks for, with positions and estimated visits. It is free and needs no account.', href: '/tools/competitor-keyword-research', icon: SearchList01Icon, link: 'Research a competitor' },
   { title: 'Google algorithm update checker', text: 'Line a traffic drop up with the Google updates that ran on the same dates.', href: '/tools/google-algorithm-update-checker', icon: Alert02Icon, link: 'Check the updates' },
   { title: 'SEO report', text: 'Your own Search Console clicks and Google Analytics sessions for the same dates.', href: '/docs/report', icon: CheckListIcon, link: 'SEO report docs' },
 ]
@@ -112,7 +113,7 @@ const faq = [
 
 <BaseLayout
   title="Free website traffic checker for any domain"
-  description="Check any website's estimated monthly Google organic traffic, its twelve-month trend, and the top pages and keywords that bring it. It's free and needs no account."
+  description="Check any website's estimated monthly Google organic traffic, its twelve-month trend and the top pages and keywords behind it, free and with no account."
   canonicalPath="/tools/website-traffic-checker"
   {breadcrumbs}
   framed={false}
@@ -132,6 +133,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 max-w-3xl sm:mt-12">
         <WebsiteTrafficChecker />
+      </div>
+      <div class="site-frame mt-10 max-w-3xl sm:mt-12">
+        <ShortAnswer text="For a site you do not own, you can only estimate its traffic. Enter a domain and pick a country to see its estimated monthly Google organic traffic, a year of history, and the top pages and keywords behind it. The estimate is built from rankings, search volumes and typical click rates, so it misses other channels and long, rare searches. Use it to compare sites checked the same way and to see a trend, and read Search Console and Google Analytics for your own site." />
       </div>
     </section>
 

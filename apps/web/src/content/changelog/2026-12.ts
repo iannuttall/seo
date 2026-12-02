@@ -17,6 +17,13 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
     kind: 'Fixed',
+    title: 'The copy check no longer flags company names as AI words',
+    text: 'A name such as Profound, written with a capital in the middle of a sentence, now counts as a name everywhere on the page. The same word in lower case still counts as filler.',
+    link: { href: '/docs/lint', label: 'How the copy check works' },
+  },
+  {
+    date: '2026-12-02',
+    kind: 'Fixed',
     title: 'Large Search Console requests time out less often',
     text: 'Search Console now gets 45 seconds to answer a big request instead of 30. When it is still too slow, your agent is told to ask again once, and to ask for fewer days or rows if that fails too.',
     points: [

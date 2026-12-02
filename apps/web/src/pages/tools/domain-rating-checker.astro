@@ -11,6 +11,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import ProtectedMetricChecker from '@/components/tools/ProtectedMetricChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -131,6 +132,9 @@ const faq = [
           description="Enter a domain."
           buttonLabel="Check Domain Rating"
         />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Domain Rating, or DR, is a 0 to 100 score from Ahrefs for the strength of a website's backlink profile. It counts the unique websites that send the domain followed links, and how strong those sites are themselves. The scale is logarithmic, so each step up is harder than the last, and a good score depends on your market. Google does not use DR, and it is not the same as Moz Domain Authority, so compare sites on one score only." />
       </div>
     </section>
 

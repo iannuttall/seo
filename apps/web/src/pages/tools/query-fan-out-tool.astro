@@ -11,6 +11,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import QueryFanOutTool from '@/components/tools/QueryFanOutTool.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -123,6 +124,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <QueryFanOutTool />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Query fan-out is an AI search engine turning one prompt into web searches of its own, then citing pages from those results. This tool asks ChatGPT search your prompt live 3 times and shows the searches it reported for each answer, recorded rather than predicted, with the sites it cited. Searches that turn up in 2 or 3 runs matter most, so see which pages rank for them. Nothing guarantees a citation." />
       </div>
     </section>
 

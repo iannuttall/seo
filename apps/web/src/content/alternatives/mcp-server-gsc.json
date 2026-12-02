@@ -31,6 +31,7 @@
     "You want to tune your own quick wins thresholds for position, impressions and CTR.",
     "You need image, video, news or Discover search types."
   ],
+  "answer": "SEO Skill fits if you want Search Console in your agent with no Google Cloud setup. mcp-server-gsc is a free open source server that needs a service account key and documents one search analytics tool. SEO Skill needs one URL and a Google sign-in, adds Google Analytics, URL Inspection and reports such as quick wins and content decay, and is free for every on-demand tool. Pick mcp-server-gsc if you want up to 25,000 rows in one request, your own quick wins thresholds, or image, video, news and Discover data.",
   "sources": [
     {
       "fact": "README, tools, setup, licence",

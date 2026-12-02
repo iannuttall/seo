@@ -11,6 +11,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import ResearchLookup from '@/components/tools/ResearchLookup.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -115,6 +116,9 @@ const faq = [
           heading="Check the live results"
           description="Enter a keyword and pick a country. Add your domain to find its position."
         />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="A SERP checker fetches the Google results page for a keyword and lists what ranks. This one asks Google live in the country you pick and lists the organic results with their positions, the Domain Rating by Ahrefs of the first 25 sites, and where your domain ranks if you add it. Positions count every block on the page, so the first link can be position 3. Treat one check as a snapshot, not your average position." />
       </div>
     </section>
 

@@ -16,6 +16,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import SitemapValidator from '@/components/tools/SitemapValidator.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -150,6 +151,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <SitemapValidator />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Enter a sitemap URL, paste the XML or open a local file, and the validator checks the XML, the namespace, each URL, the dates and the protocol limits of 50,000 entries and 50 MB, listing every problem with its line. List only full, final, indexable URLs on the sitemap's own host. Google uses each location and an honest last modified date, and ignores change frequency and priority. A valid file does not check the listed pages or get them indexed." />
       </div>
     </section>
 

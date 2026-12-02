@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import AiVisibilityChecker from '@/components/tools/AiVisibilityChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -111,6 +112,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <AiVisibilityChecker />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="An AI visibility checker asks AI search engines the questions your customers ask and reads each answer for your brand. This one asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, names your brand without a link, or does neither, and which competitors it picks instead. Answers change from run to run, so read one check as a snapshot. An answer that never came back is not a no." />
       </div>
     </section>
 

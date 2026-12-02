@@ -6,6 +6,7 @@ import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
 import GoogleIndexChecker from '@/components/tools/GoogleIndexChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
@@ -139,6 +140,9 @@ const faq = [
       </div>
       <div class="site-frame mt-10 sm:mt-12">
         <GoogleIndexChecker />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Enter a URL and the checker runs live Google searches for the page address and for exact phrases from the page, on desktop and mobile, and says whether Google returned the page itself. Found is strong evidence that the page is indexed. Not found is weaker, because Google can index a page and still leave it out of these searches, and not known means a search failed. The result also shows any noindex, robots.txt rule or canonical that could keep the page out." />
       </div>
     </section>
 

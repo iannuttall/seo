@@ -11,6 +11,8 @@ export const chatgptDots: AgentGuide = {
     'Set up your ChatGPT dot to run your site’s SEO with SEO Skill: a scheduled task that finds the work and opens pull requests through Codex cloud.',
   h1: 'ChatGPT dots SEO on a schedule',
   lead: 'Give your dot the setup prompt and it connects SEO Skill, writes your site’s business context with you, then saves the SEO work as a scheduled task. Code changes run as Codex cloud tasks that open pull requests.',
+  answer:
+    'A ChatGPT dot can run your site’s SEO as a scheduled task once SEO Skill is connected. Give it the setup prompt and it connects SEO Skill, writes your business context with you and saves the task. SEO Skill picks the due jobs from your Search Console data, and Codex cloud opens a pull request per code change for you to review. Your computer does not need to be on.',
   card: 'OpenAI’s always-on agents in ChatGPT, with their own cloud computer, scheduled tasks and Codex.',
   glance: {
     runs: 'The dot’s cloud computer and Codex cloud',

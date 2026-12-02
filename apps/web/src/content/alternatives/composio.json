@@ -44,6 +44,7 @@
     "You want your agent to add and delete Search Console sites and submit sitemaps.",
     "You need SOC 2 Type II compliance from the platform."
   ],
+  "answer": "SEO Skill fits if you want a server built for SEO questions rather than a platform for building agents. Composio hosts Search Console as one of many toolkits for developers, with a free tier that pauses at its cap. SEO Skill gives your agent reports such as quick wins, low CTR and content decay, free with no usage cap, after one URL and a Google sign-in. Pick Composio if you are building your own agent and want Search Console next to Slack, Gmail or your CRM.",
   "sources": [
     {
       "fact": "9 tools, OAuth, clients, free tier wording, security",

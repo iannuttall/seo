@@ -150,7 +150,7 @@ const faq = [
         <SectionHeading
           id="loop-heading"
           title="What does an autonomous SEO run do?"
-          text="Each run calls seo_next, which returns the step that is due. A step is due only when the one before it has nothing left, so the agent fixes what blocks pages before it writes new ones."
+          text="Each run calls seo_next, which returns the step that is due. The agent fixes what blocks pages first, then improves the pages that rank, and once a month it also looks for missing pages and links beside that work."
         />
         <div class="max-w-3xl">
           <PlanSteps steps={loop} />

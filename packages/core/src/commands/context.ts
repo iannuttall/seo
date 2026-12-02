@@ -237,6 +237,8 @@ export function contextGuide(site: string, call: Caller): string {
       '## Who buys it',
       '## What counts as a conversion',
       'Name the Google Analytics key events that count, such as sign_up, where the site has them.',
+      '## Goals',
+      'What the business wants from search, in its own numbers: the outcome, such as demo requests, trials or sales, and how many a month; roughly what one customer is worth, such as the average order or a year of the main plan; and the products, services or customers to grow first, such as one with spare capacity or the best margin. New pages are ordered by these before search volume or CPC. Write "not given" for any the person does not answer, and never guess a number.',
       '## Conversion pages',
       'The pages whose main job is to get a visitor to sign up, start a trial, book a demo or buy, and the pricing page. A docs page counts when it is the sign-up or install step itself. Jobs on these pages come first, so name single pages rather than whole sections. One path or URL per line, such as /pricing or /demo. A path ending in / covers every page under it, such as /features/, but / on its own is the home page. Use a section path only when every page there does that job.',
       '## Brand names',
@@ -256,6 +258,6 @@ export function contextGuide(site: string, call: Caller): string {
       '## Voice',
       '## Notes',
     ].join('\n'),
-    `Send the person the draft in one message, with up to three questions on what your research left unsure, such as what counts as a conversion, which customers they want more of, or who they lose deals to. Wait for their reply before you save, even when the site or its code seems to answer everything, because only the person can confirm which customers they want. Change what they correct, then save it with ${call('next', { site, context: '<the Markdown>' })}, which replaces any earlier version and returns the next step.`,
+    `Send the person the draft in one message, with up to three questions on what your research left unsure. One of them is always the goals: what they want more of from search, roughly what a customer is worth, and what to grow first. The others can be what counts as a conversion, which customers they want more of, or who they lose deals to. Wait for their reply before you save, even when the site or its code seems to answer everything, because only the person can confirm which customers they want. Change what they correct, then save it with ${call('next', { site, context: '<the Markdown>' })}, which replaces any earlier version and returns the next step.`,
   ].join('\n\n')
 }

@@ -3,6 +3,7 @@ import { registrableDomain } from '../brand.js'
 import {
   AI_ANSWER_QUESTION_USAGE_USD,
   AI_ANSWER_QUESTION_USD,
+  AI_ANSWER_QUESTIONS,
 } from './ai-answers.js'
 import {
   type OrganicPages,
@@ -64,11 +65,12 @@ import { usageNextSteps } from './usage.js'
 // seo next: where a site is in the SEO loop and the one step that is due.
 // The loop is know the business, unblock pages, improve the pages that
 // rank, then find new pages; each step is due only when the one before has
-// nothing left. It reads the business context, the issues list and the
-// Google Analytics key events from Organic Search by landing page, runs the
-// issues checks when the list is more than a day old, and returns the due
-// step's instructions and its first jobs: pages with key events first, then
-// conversion pages.
+// nothing left. New pages and earning links also come once a month beside
+// improve, so money pages and mentions don't wait for an empty list. It
+// reads the business context, the issues list and the Google Analytics key
+// events from Organic Search by landing page, runs the issues checks when
+// the list is more than a day old, and returns the due step's instructions
+// and its first jobs: pages with key events first, then conversion pages.
 
 export const NEXT_STEPS = [
   'context',
@@ -79,7 +81,7 @@ export const NEXT_STEPS = [
 export type NextStep = (typeof NEXT_STEPS)[number]
 
 export const NEXT_TEXT =
-  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context, then comparison searches such as vs and alternatives) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance; jobs on a page changed in the last 28 days come last, with the day it changed), then find new pages for buying searches and earn links. It runs the issues checks when the list is more than a day old.'
+  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context, then comparison searches such as vs and alternatives) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance; jobs on a page changed in the last 28 days come last, with the day it changed), then find new pages for buying searches and earn links, which also come once a month beside improving the pages that rank, ordered by the goals in the business context. It runs the issues checks when the list is more than a day old.'
 
 // Jobs shown for the due step.
 const JOBS_SHOWN = 5
@@ -257,6 +259,18 @@ export async function runNext(
   const due = (id: NextStep) => (id === step ? ' (due now)' : '')
   const links = internalLinks(list.issues, now)
   const facts = brandFacts(list.issues, now)
+  const grow = nextCheck(list.issues, GROW_PREFIX, GROW_DAYS, now)
+  // New pages and earn links beside improve, once a month, when research
+  // can run.
+  const growing = step === 'improve' && grow.due && !waits
+  const growState =
+    step === 'unblock'
+      ? 'after the step above'
+      : growing
+        ? 'due now, beside improve'
+        : grow.due
+          ? 'due beside improve once research has usage'
+          : `beside improve, next check ${grow.nextOn}`
   const favorites = favoritesMark(list.issues)
 
   const loop = [
@@ -265,11 +279,11 @@ export async function runNext(
     `- Issues list: ${list.ranChecks ? 'checked just now' : `last checked ${checked?.slice(0, 10) ?? 'never'}`}, ${open.length} open, ${started.length} started, ${fixed.length} fixed, ${decided.length} dismissed or superseded.`,
     `- Unblock pages: ${unblock.length} open${due('unblock')}.`,
     `- Improve the pages that rank: ${improve.length} open${settling ? `, ${settling} on pages changed in the last ${SETTLE_DAYS} days` : ''}${due('improve')}.`,
-    `- New pages: ${step === 'new-pages' ? 'due now' : 'after the steps above'}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
+    `- New pages: ${step === 'new-pages' ? 'due now' : growState}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
     `- Internal links: ${links.due ? 'due now' : `next check ${links.nextOn}`}${links.waiting.length ? `, ${links.waiting.length} suggested and waiting` : ''}.`,
     `- What AI says about the business: ${facts.due ? 'due now' : `next check ${facts.nextOn}`}${facts.wrong ? `, ${facts.wrong} wrong ${facts.wrong === 1 ? 'fact' : 'facts'} being fixed` : ''}.`,
     `- Google Favorites: ${favorites ? FAVORITES_STATE[favorites] : step === 'unblock' ? 'after the step above' : 'due now, once'}.`,
-    `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : 'after the steps above, unless the person asks for links now'}.`,
+    `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : `${growState}${growing ? '' : ', or sooner when the person asks for links'}`}.`,
     `- Autopilot: ${autopilot === 'on' ? 'on, with the rules under "## Autopilot" in the business context' : autopilot === 'off' ? 'off' : 'not set up'}.`,
     `- Results: ${measured.length} fixed ${measured.length === 1 ? 'issue' : 'issues'} measured, ${fixed.length - measured.length} waiting for 28 days of Search Console data${measured.length ? `; ${call('report', { site, section: ISSUES_SECTION })} shows them` : ''}.`,
   ]
@@ -289,6 +303,9 @@ export async function runNext(
       waits && step === 'new-pages'
         ? null
         : `## ${heading(step)}\n${fresh ? newSiteGuide(site, call, included) : stepGuide(step, site, call)}`,
+      growing
+        ? growSection(site, call, included, toBuild.length - drafted.length > 0)
+        : null,
       toBuild.length
         ? buildSection(
             site,
@@ -478,10 +495,17 @@ function stepGuide(step: NextStep, site: string, call: Caller): string {
     case 'improve':
       return `These pages already rank for a search but get fewer clicks than they could. For each job, first judge from the business context whether the search fits what the business sells and how close the searcher is to buying. List the real searches that do not fit for the person, with why, and mark them "dismissed" with that reason once they agree. For the rest, rewrite the title and description for that searcher and make the page answer what they came for, with what only this business knows. Before you write, check where each title and description comes from. When several jobs' pages get theirs from one shared template, such as every city or product page, change the template once instead of each page, and say how many pages it touches. Ask the person before you change a template that many pages share, because it moves all their clicks at once. Once it is live, mark every job it covers fixed together, so their results are measured from the same day, and compare the pages with ${call('compare', { site, date: '<the day it went live>', pages: '<the shared path>' })} 28 days later. Open one pull request for each change, and check the new copy with ${call('lint', {})}. Make every job on one page in the same change. ${COMPARISON_PAGE} A page changed in the last ${SETTLE_DAYS} days shows the day under "page changed", and its jobs come last. Its search results haven't had time to show what that change did, and this week's numbers for it may still be moving, so it is usually better to do the other jobs first and leave that page's title, description, content and target search until its ${SETTLE_DAYS}-day result is in. This is a recommendation, not a rule: when you have a good reason to change it sooner, such as a change that broke something or the person asking, go ahead and say why in the pull request. When a page changed outside these jobs, record it with ${call('report', { site, mark: 'fixed', suggestion: '<page URL>', fixed_on: '<the day it went live>' })}, so later runs know.`
     case 'new-pages':
-      return `Nothing open is blocking or holding back the pages that rank, so look for buying searches the site has no page for. Run ${call('research', { action: 'ranked_keywords', target: '<competitor>', non_brand: true })} for the competitors in the business context, so their own brand searches don't fill the rows, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Add the comparison searches people make before they buy: for each competitor, "<brand> vs <competitor>", "<competitor> alternatives" and "<competitor> pricing", with the brand names in the business context. Get the volume and CPC of every candidate in one ${call('research', { action: 'keyword_metrics', keywords: '<k1>,<k2>' })} call and rank them by click value, volume × CPC: a small search advertisers pay a lot for usually beats a big one they don't. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, highest click value first, each with the search, its volume, its CPC and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts. ${COMPARISON_PAGE} For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
+      return `Nothing open is blocking or holding back the pages that rank. ${newPagesGuide(site, call)}`
     default:
       return contextGuide(site, call)
   }
+}
+
+// Finding new pages for buying searches, as the due step or once a month
+// beside improve. Money pages the business context names come before
+// research, and the goals order the candidates before click value.
+function newPagesGuide(site: string, call: Caller): string {
+  return `Look for buying searches the site has no page for. Start with the money pages it lacks: for each product, plan, service, use case and main competitor in the business context, check the site has a page that sells it, and a missing one is a candidate before any research. Then run ${call('research', { action: 'ranked_keywords', target: '<competitor>', non_brand: true })} for the competitors in the business context, so their own brand searches don't fill the rows, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Add the comparison searches people make before they buy: for each competitor, "<brand> vs <competitor>", "<competitor> alternatives" and "<competitor> pricing", with the brand names in the business context. Get the volume and CPC of every candidate in one ${call('research', { action: 'keyword_metrics', keywords: '<k1>,<k2>' })} call and rank them by "## Goals" in the business context first: searches for the products, services or customers it says to grow come first. Then rank by click value, volume × CPC: a small search advertisers pay a lot for usually beats a big one they don't. When the context has no "## Goals", ask the person what they want more of from search, roughly what a customer is worth and what to grow first, add their answer under that heading and save it. Show what a customer is worth beside each candidate when the person gave it, as their number, not an estimate of the page's revenue. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, in that order, each with the search, its volume, its CPC and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts. ${COMPARISON_PAGE} For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
 }
 
 // Below this many Search Console impressions in 28 days a site is new, or
@@ -516,6 +540,47 @@ function newSiteGuide(site: string, call: Caller, included: boolean): string {
 function linksGuide(site: string, call: Caller, included: boolean): string {
   const target = new URL(originOf(site)).hostname.replace(/^www\./, '')
   return `Find the pages that already send links and AI answers to the competitors in the business context. ${included ? "Tell the person first: it uses this account's research usage." : 'Tell the person the cost first, about $0.40 a competitor.'} Run ${call('research', { action: 'ai_answers', target, competitors: '<up to 3 competitors>' })} for the pages AI answers cite beside them, ${call('research', { action: 'link_gap', target, competitors: '<2 to 5 competitors>', pages: true })} for pages that link to two or more of them, and ${call('research', { action: 'mentions', target })} for pages that name the site without a link. ${OUTREACH_GUIDE} For each page the person turns down, run ${call('report', { site, mark: 'dismissed', suggestion: '<page URL>', note: '<their reason>' })} so it is not proposed again.`
+}
+
+// New pages and earn links beside improve, checked every GROW_DAYS. A
+// finished check marks GROW_DONE dismissed, so one row records it.
+const GROW_PREFIX = 'New pages and links: '
+const GROW_DONE = `${GROW_PREFIX}checked`
+const GROW_DAYS = 30
+
+function growSection(
+  site: string,
+  call: Caller,
+  included: boolean,
+  approvedWaiting: boolean,
+): string {
+  return `## New pages and links this month
+Once a month, beside improving the pages that rank, look for the money pages the site lacks and the pages that send links and AI answers to its competitors, so neither waits for the improve list to empty. Do this before the improve jobs that are neither on a conversion page nor on a page with key events.
+${approvedWaiting ? 'Approved pages still wait for a pull request, so propose no new pages this month: build them first, under "Build approved pages".' : newPagesGuide(site, call)}
+Earn links: ${linksGuide(site, call, included)}
+Once the person has seen both, run ${call('report', { site, mark: 'dismissed', suggestion: GROW_DONE, note: '<n> pages proposed, <n> link targets shown' })}, so the next check is in a month.`
+}
+
+// When a check kept as suggestions under prefix is next due: days after
+// its newest mark, or today when it has none.
+function nextCheck(
+  issues: StoredIssue[],
+  prefix: string,
+  days: number,
+  now: Date,
+): { due: boolean; nextOn: string } {
+  const last = issues
+    .filter(
+      (issue) =>
+        issue.kind === SUGGESTION_KIND && issue.subject.startsWith(prefix),
+    )
+    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
+    .filter(Boolean)
+    .sort()
+    .at(-1)
+  const today = now.toISOString().slice(0, 10)
+  const nextOn = last ? plusDays(last, days) : today
+  return { due: nextOn <= today, nextOn }
 }
 
 // The search in a job's subject, "<search>" on <url>, or null.
@@ -757,17 +822,8 @@ function internalLinks(issues: StoredIssue[], now: Date): LinkState {
     (issue) =>
       issue.kind === SUGGESTION_KIND && issue.subject.startsWith(LINK_PREFIX),
   )
-  const last = marked
-    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
-    .filter(Boolean)
-    .sort()
-    .at(-1)
-  const nextOn = last
-    ? plusDays(last, LINK_DAYS)
-    : now.toISOString().slice(0, 10)
   return {
-    due: nextOn <= now.toISOString().slice(0, 10),
-    nextOn,
+    ...nextCheck(marked, LINK_PREFIX, LINK_DAYS, now),
     waiting: marked
       .filter((issue) => issue.mark === 'started')
       .sort(
@@ -841,17 +897,8 @@ function brandFacts(
     (issue) =>
       issue.kind === SUGGESTION_KIND && issue.subject.startsWith(FACTS_PREFIX),
   )
-  const last = marked
-    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
-    .filter(Boolean)
-    .sort()
-    .at(-1)
-  const nextOn = last
-    ? plusDays(last, FACTS_DAYS)
-    : now.toISOString().slice(0, 10)
   return {
-    due: nextOn <= now.toISOString().slice(0, 10),
-    nextOn,
+    ...nextCheck(marked, FACTS_PREFIX, FACTS_DAYS, now),
     wrong: marked.filter((issue) => issue.mark === 'started').length,
   }
 }
@@ -861,8 +908,14 @@ function factsSection(site: string, call: Caller, included: boolean): string {
     FACTS_QUESTIONS *
     (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
   ).toFixed(2)
+  const consensus = (
+    AI_ANSWER_QUESTIONS *
+    (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
+  ).toFixed(2)
   return `## What AI says about the business
 A check is due, once a month. Write up to ${FACTS_QUESTIONS} questions a buyer asks about this business by name, from the business context and the pricing and product pages, such as "How much does <brand> cost?", "Does <brand> have <feature>?" and "Who is <brand> for?". Tell the person it costs about $${cost}${included ? ' of usage' : ' on DataForSEO'}, then ask them with ${call('research', { action: 'ai_answers', target: site, keywords: '<the questions>', detail: 'full' })}. Each row's excerpt is the start of the answer. Compare every price, plan, feature, limit and description in the excerpts with the site's own pages, read live with ${call('page', { url: '<url>' })}, and show the person a table of question, engine, what the answer says, what the site says and the page that says it. Only a claim that contradicts the site counts as wrong; an answer that leaves something out is not. For each wrong fact, open the pages the answer cites (source_urls) and find where it came from. A ChatGPT row's searches show what it looked up: a site: search on the site's own domain names the page it read for the fact, so check that page first, and that it says the fact in its HTML text, not in an image or loaded by JavaScript. When another site's page says it, draft a short note for the person to send its editor: the page, the wrong fact, the right one and the site's page that shows it. When the site's own page is wrong, or another page on the site still says the old fact, the fix is on the site, never a page written for AI: make the page that should answer it say it plainly near the top, in the sentence a buyer would look for, and add a line to the business context's "## Notes". When the site's pages are already right and nothing cited says the wrong fact, the engine is repeating an old copy: do not rewrite the page. Ask the person before sending the page to Bing, which some AI answers draw on, with ${call('submit', { action: 'indexnow', urls: '<page URL>' })}, and check that robots.txt lets OAI-SearchBot, Googlebot and Bingbot crawl it. Then leave it to next month's check. In the same monthly check, when the business context lists competitors, also count how often AI answers cite the site and them with ${call('research', { action: 'ai_answers', target: site, counts: true })}, about $${included ? '0.26 of usage' : '0.20 on DataForSEO'}: it keeps this month's counts beside the site's progress and shows the change since the last month, so tell the person what moved and the sites cited beside a competitor and not beside the site. Record each one with ${call('report', { site, mark: 'started', suggestion: `${FACTS_PREFIX}<what the answers get wrong>`, note: '<page URL>; <pull request URL>' })}, and mark it fixed once the change is live. When nothing is wrong, run ${call('report', { site, mark: 'dismissed', suggestion: FACTS_NONE, note: '<n> answers checked, nothing wrong' })}, so the next check is in a month. Answers change from run to run, so a fact wrong in one answer only is worth a note, not a rewrite.
+
+In the same monthly check, find what AI answers agree on when buyers choose. Ask the buying AI questions in the business context with ${call('research', { action: 'ai_answers', target: site, keywords: '<the AI questions>', detail: 'full' })}, about $${consensus}${included ? ' of usage' : ' on DataForSEO'} for ${AI_ANSWER_QUESTIONS} questions (the same questions asked again the same day read back at no cost), and read the pages cited most often across them, up to 5, with ${call('page', { url: '<url>' })}. From those answers and pages, show the person a consensus table: each brand they recommend, how many answers and pages name it, where it usually comes in the list, and the reasons given for it. Each excerpt is only the start of an answer, so a brand named further down can be missing: count what you can read and say so. Under the table, list the buying criteria and claims that 3 or more sources repeat, and where the business is left out of them or described differently from its "## One sentence". Use it in the work: a criterion buyers weigh that no page of the site answers is a section to add or a page to propose, a comparison page answers the criteria the sources repeat, the "One sentence" covers what they say buyers look for when it is true of the business, and each outreach note starts from what the cited page already says. A claim about a competitor goes on a page only when the competitor's own pages confirm it. Add the criteria to the business context's "## Notes" in one line, so later pages use them.
 
 In the same monthly check, read Google's own AI numbers, which its API does not give: ask the person to export Search Console's Generative AI performance report (Performance, Generative AI features, web search, the last full month, with clicks, impressions and CTR on) as CSV, and, if their Insights report shows a Generative AI features card of query groups, to share it too. Read the file or the rows they give you. Set each page's AI impressions beside its web impressions for the same dates from ${call('data', { site, dimensions: 'page', start_date: '<first day>', end_date: '<last day>' })}, which gives its AI share, and show the pages with the highest AI click-through rate: they are the examples to learn from. A query group for a topic the business sells with an impression share of 0 to 20% is an improve job for the page that should answer it, and a group trending up with no page is a candidate when new pages are due, one page per group. Call every number the person's export: a zero in it can be missing data, AI impressions already sit inside web impressions so never add the two, and when the report or the card is not there, say so and move on.`
 }

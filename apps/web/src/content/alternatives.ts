@@ -6,6 +6,7 @@ import {
   GithubIcon,
   PlugSocketIcon,
   Robot01Icon,
+  UserGroupIcon,
 } from '@hugeicons/core-free-icons'
 
 // The comparison pages under /alternatives. Each competitor's facts live in
@@ -27,6 +28,7 @@ export type Competitor = {
     | 'data provider'
     | 'skill'
     | 'seo suite'
+    | 'agency'
   checked: string
   summary: string
   signIn: string
@@ -86,6 +88,12 @@ export const groups = [
     title: 'SEO tools and suites',
     text: 'Keyword research, backlinks, rank tracking, crawling and traffic estimates. Free tools for the everyday jobs, and your own Search Console data in your AI agent.',
     icon: Analytics02Icon,
+  },
+  {
+    kind: 'agency',
+    title: 'Done-for-you SEO and AI visibility services',
+    text: 'A team that does the work on your site for a monthly fee, compared with running the same work through your own AI agent.',
+    icon: UserGroupIcon,
   },
   {
     kind: 'hosted',
@@ -214,6 +222,12 @@ export const suiteTools: Record<string, string[]> = {
     'backlink-checker',
     'domain-rating-checker',
   ],
+  firstindex: [
+    'ai-visibility-checker',
+    'google-index-checker',
+    'robots-txt-validator',
+    'content-brief-generator',
+  ],
   'seo-powersuite': [
     'serp-checker',
     'backlink-checker',
@@ -247,7 +261,7 @@ export const seoSkill = {
   tools:
     'Seven hosted tools (seo_sites, seo_report, seo_page, seo_compare, seo_index, seo_research and seo_data). The CLI adds the site crawl, internal links and Bing.',
   dataSources:
-    'Google Search Console, Google Analytics, URL Inspection, Clicky, and DataForSEO or Ahrefs with your own key. Bing Webmaster Tools in the CLI. Free Domain Rating by Ahrefs on research rows.',
+    'Google Search Console, Google Analytics, URL Inspection, Clicky, and DataForSEO research on your plan’s usage, or your own DataForSEO or Ahrefs key. Bing Webmaster Tools in the CLI. Free Domain Rating by Ahrefs on research rows.',
   clients:
     'Claude Code, Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI, Windsurf, Le Chat and any remote MCP client',
   webChat: 'Yes',
@@ -273,7 +287,7 @@ export const seoSkillAsTool = {
   signIn:
     'Use the free web tools with no account. For your own data, add https://seoskill.dev/mcp to your AI agent and sign in with Google (read only).',
   tools:
-    'Free web tools for backlinks, Domain Rating, competitor keywords, SERPs, traffic estimates, robots.txt, sitemaps, schema and more. In your AI agent, Search Console reports (quick wins, low CTR, striking distance, content decay, cannibalization, traffic drops), page checks, index checks, before and after comparisons, and keyword research with your own key. A site crawler and internal links in the CLI.',
+    'Free web tools for backlinks, Domain Rating, competitor keywords, SERPs, traffic estimates, robots.txt, sitemaps, schema and more. In your AI agent, Search Console reports (quick wins, low CTR, striking distance, content decay, cannibalization, traffic drops), page checks, index checks, before and after comparisons, and keyword research. A site crawler and internal links in the CLI.',
   clients:
     'Your browser for the web tools. Claude Code, Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI, Windsurf, Le Chat and any remote MCP client for your own data.',
 } as const
@@ -293,6 +307,20 @@ export const compareRows = [
   ['Licence', 'licence', 'licence'],
 ] as const
 
+/**
+ * SEO Skill's column next to a done-for-you service, where the reader is
+ * comparing who does the work and where it can reach.
+ */
+export const seoSkillAsService = {
+  ...seoSkillAsTool,
+  tools:
+    'In your AI agent, Search Console reports (quick wins, low CTR, striking distance, content decay, cannibalization, traffic drops), page checks, index checks, page submissions to Bing with IndexNow and to Google through Index My Site, AI answer checks on ChatGPT, Gemini, AI Mode and AI Overviews, a site crawl, keyword research and seo lint to check new copy. Your agent writes and fixes the pages, and you approve each change.',
+  clients:
+    'Any site your agent can reach. In Astro and Next.js projects it edits the code directly, seo lint reads .astro, MDX and HTML files, and seo site builds new Astro sites. On WordPress, Shopify and Webflow, the agent makes changes through each platform’s own MCP server or connector. The agent can be Claude Code, Codex, Cursor, Claude, ChatGPT or any remote MCP client.',
+  writeActions:
+    'Your agent edits your site in your codebase or CMS, and nothing ships until you approve it. SEO Skill itself signs in to Google with read-only access.',
+} as const
+
 /** The side by side rows for an SEO tool or suite. */
 export const suiteRows = [
   ['Get started', 'signIn', 'signIn'],
@@ -311,12 +339,27 @@ export const suiteRows = [
 export const cell = (value: string | string[]) =>
   Array.isArray(value) ? value.join(', ') || 'Not stated' : value
 
+/** The side by side rows for a done-for-you service. */
+export const agencyRows = [
+  ['Get started', 'signIn', 'signIn'],
+  ['What it does', 'tools', 'tools'],
+  ['Data', 'dataSources', 'dataSources'],
+  ['Where it works', 'clients', 'clients'],
+  ['In Claude or ChatGPT on the web', 'webChat', 'webChat'],
+  ['Free', 'free', 'free'],
+  ['Paid plans', 'price', 'price'],
+  ['Can it change your site', 'writeActions', 'writeActions'],
+  ['Your data', 'dataStorage', 'dataStorage'],
+  ['History', 'history', 'history'],
+  ['Licence', 'licence', 'licence'],
+] as const
+
 /** Why a reader might pick SEO Skill. Each item finishes "Pick SEO Skill if". */
 export const reasonsFor = (item: Competitor): string[] => {
   const free =
     'You want every tool your agent calls to be free, with no usage cap and no trial that ends.'
   const sources =
-    'You want Search Console, Google Analytics, URL Inspection and Clicky behind one Google sign-in, plus keyword research with your own DataForSEO or Ahrefs key.'
+    'You want Search Console, Google Analytics, URL Inspection and Clicky behind one Google sign-in, plus keyword and competitor research on your plan’s usage.'
   switch (item.kind) {
     case 'self-hosted':
     case 'skill':
@@ -337,8 +380,15 @@ export const reasonsFor = (item: Competitor): string[] => {
       return [
         'You want free backlink, Domain Rating, competitor keyword, SERP and traffic lookups, with no account.',
         'You want your AI agent to answer from your own Search Console and Google Analytics data, not only from an index estimate.',
-        'You already pay for keyword data. SEO Skill uses your own DataForSEO or Ahrefs key, so you pay that provider and nothing on top.',
+        'You already pay for keyword data. SEO Skill can use your own DataForSEO or Ahrefs key, so you pay that provider and nothing on top.',
         'You want a weekly crawl, daily index checks and drop alerts from $10 a month, with unlimited sites and no seats to buy.',
+      ]
+    case 'agency':
+      return [
+        'You want your own AI agent to make the changes in your code, with you reviewing each one before it ships.',
+        'You want Search Console reports, page checks, index checks and keyword research free on demand, with no contract.',
+        'You want a weekly crawl, daily index checks and a weekly AI answer check from $10 a month, with unlimited sites.',
+        'Your site runs on WordPress, Webflow, Framer or anything else, because SEO Skill reads Search Console for any site.',
       ]
     default:
       return [

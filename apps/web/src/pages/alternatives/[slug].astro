@@ -10,8 +10,10 @@ import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import {
   type CompetitorEntry,
+  agencyRows,
   cell,
   compareRows,
+  seoSkillAsService,
   seoSkillAsTool,
   suiteRows,
   competitors,
@@ -42,6 +44,8 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 // SEO suites are found by "free {name} alternative", so their pages lead
 // with that phrase and the free web tools that do the same everyday jobs.
 const suite = item.kind === 'seo suite'
+// Done-for-you services are compared with running the same work yourself.
+const agency = item.kind === 'agency'
 const freeTools = (suiteTools[item.slug] ?? []).flatMap((id) => tools.filter((tool) => tool.id === id))
 const description = item.description ?? (suite
   ? `A free ${item.short} alternative with backlink, keyword and traffic tools, plus your own Search Console data in your AI agent, compared on features and price.`
@@ -58,6 +62,7 @@ const featureLinks: Record<string, { anchor: string; href: string }> = {
   'claude-seo': { anchor: 'Claude SEO skill', href: '/features/claude-seo' },
   'search-console-mcp': { anchor: 'Google Search Console MCP', href: '/features/search-console' },
   'google-analytics-mcp': { anchor: 'Google Analytics MCP server', href: '/features/google-analytics' },
+  firstindex: { anchor: 'AI visibility checker', href: '/features/ai-visibility-checker' },
 }
 const featureLink = featureLinks[item.slug]
 
@@ -72,14 +77,16 @@ const glance = [
   { label: 'Free use', ours: 'Every on-demand tool, no usage cap', theirs: item.freeShort },
   { label: 'Paid', ours: 'From $10 a month, with unlimited sites', theirs: item.priceFrom },
   { label: 'Works in web chat', ours: seoSkill.webChat, theirs: item.webChat },
-  { label: suite ? 'Get started' : 'Connect', ours: suite ? 'Free web tools with no account, or one URL in your AI agent' : 'One URL and a Google sign-in', theirs: item.kind === 'self-hosted' ? 'Run it on your own machine' : item.kind === 'skill' ? 'Install it in your agent' : suite ? 'Create an account' : 'Through its own account' },
+  { label: suite || agency ? 'Get started' : 'Connect', ours: suite || agency ? 'Free web tools with no account, or one URL in your AI agent' : 'One URL and a Google sign-in', theirs: item.kind === 'self-hosted' ? 'Run it on your own machine' : item.kind === 'skill' ? 'Install it in your agent' : suite ? 'Create an account' : agency ? 'Get in touch, then give the team access to your site and data' : 'Through its own account' },
 ]
 
 const switchSteps = [
   { title: 'Add SEO Skill to your agent', body: 'Give your agent the setup prompt at the top of this page. It adds the server, and you sign in with Google.' },
   { title: 'Check your access', body: 'Ask "list my Search Console properties". Every Google account you link shows up.' },
-  { title: 'Add your research key', body: 'Save a DataForSEO or Ahrefs key on your account page if you use keyword research.' },
-  suite
+  { title: 'Ask a research question', body: 'Ask for search volumes or a competitor’s keywords. Research runs on your account’s usage, and new accounts get $1 of it free once a Search Console site is connected, with no card.' },
+  agency
+    ? { title: 'Keep what was shipped', body: `Pages and fixes ${item.short} shipped stay on your site. Ask your agent for your quick wins to see what to work on next.` }
+    : suite
     ? { title: 'Keep what you still need', body: `Projects and history you built in ${item.short} stay there. SEO Skill reads Search Console live, so you can run both while you decide.` }
     : { title: 'Carry your prompts over', body: `Prompts in plain words work as they are. Prompts that name ${item.short}'s own tools need rewording.` },
 ]
@@ -92,10 +99,24 @@ const fits = [
 const faq = [
   { question: `Is SEO Skill a free alternative to ${item.short}?`, answer: `Yes. Every SEO Skill tool your agent calls on demand is free with no usage cap. ${item.short}: ${item.free}` },
   { question: `Does ${item.short} store my data?`, answer: `${item.dataStorage} SEO Skill fetches your Search Console and analytics rows on each request and does not keep them, apart from the issues list and business context your agent saves. For sites in its paid weekly audit it also keeps the crawls and index checks with each page's clicks and impressions.` },
-  { question: `Can ${item.short} change anything?`, answer: `${item.writeActions} SEO Skill signs in to Google with read-only access.` },
+  { question: `Can ${item.short} change anything?`, answer: agency ? `${item.writeActions} With SEO Skill, your own agent makes the changes and nothing ships until you approve it. SEO Skill signs in to Google with read-only access.` : `${item.writeActions} SEO Skill signs in to Google with read-only access.` },
+  ...(agency
+    ? [
+        {
+          question: `Does ${item.short} write content for you?`,
+          answer: `Yes. ${item.short}'s team writes up to 12 in-depth articles a month, plus alternatives and vs pages. Each new page gets a research brief, an outline, three separate edits, a fact check and a person's review before it goes live. With SEO Skill, your own agent writes from a brief built on your Search Console, seo lint checks the draft, and you read and approve it.`,
+        },
+        {
+          question: `Does ${item.short} request indexing for new pages?`,
+          answer: `Yes. Its plan includes daily index checks and index requests, and its own guide says it requests indexing in Search Console for every new page once it is live. With SEO Skill, your agent checks whether Google has indexed a page and submits new pages to Bing with IndexNow for free, or to Google through your Index My Site account.`,
+        },
+      ]
+    : []),
   {
     question: `Can I use SEO Skill and ${item.short} together?`,
-    answer: suite
+    answer: agency
+      ? `Yes. SEO Skill reads your Search Console live, so you can check the changes ${item.short} ships against your own clicks and impressions.`
+      : suite
       ? `Yes. SEO Skill reads your own Search Console and Google Analytics data, which sits fine next to ${item.short}'s index.`
       : 'Yes. Your agent can have several MCP servers connected at once and uses whichever one fits the question.',
   },
@@ -105,9 +126,11 @@ const faq = [
 <BaseLayout title={item.title ?? (suite ? `Free ${item.short} alternative` : `${item.short} alternative for your AI agent`)} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} framed={false}>
   <main data-agent-content>
     <LandingHero
-      title={suite ? `Free ${item.short} alternative` : `SEO Skill vs ${item.short}`}
+      title={suite ? `Free ${item.short} alternative` : agency ? `${item.short} alternative` : `SEO Skill vs ${item.short}`}
       lead={
-        suite
+        agency
+          ? `${item.summary} SEO Skill gives your own AI agent the same Search Console, index and AI answer data, free on demand, and the agent makes the changes you approve.`
+          : suite
           ? `${item.summary} SEO Skill is free, with web tools for the everyday lookups and your own Search Console, Google Analytics and keyword data in your AI agent.`
           : `${item.summary} SEO Skill gives your agent your own Search Console, Google Analytics and keyword data for free, with nothing to install.`
       }
@@ -154,7 +177,9 @@ const faq = [
         <SectionHeading
           id="brief-heading"
           title="What does your agent work from?"
-          text={suite
+          text={agency
+            ? `Your own Search Console, read on each request. SEO Skill turns your clicks and impressions into a brief with the page to change, the searches it shows for and how to check the fix, so your agent can make the change.`
+            : suite
             ? `Your own Search Console, next to ${item.short}'s index. SEO Skill turns your clicks and impressions into a brief with the page to change, the searches it shows for and how to check the fix.`
             : 'SEO Skill reads the Search Console API, then hands your agent a brief with the page to change, the searches it shows for and how to check the fix.'}
         />
@@ -189,7 +214,9 @@ const faq = [
         <SectionHeading
           id="fit-heading"
           title={`Which one fits your job, ${item.short} or SEO Skill?`}
-          text={suite
+          text={agency
+            ? `${item.short} if you want a team to do the work. SEO Skill if you want your own agent to do it, with you reviewing each change.`
+            : suite
             ? `${item.short} if you work from its index and projects. SEO Skill if you want free lookups in your browser and your own search data in your AI agent.`
             : `${item.short} if one of its reasons fits you. SEO Skill if you want one hosted MCP server for your own search data.`}
         />
@@ -223,12 +250,12 @@ const faq = [
             <span></span><span>SEO Skill</span><span>{item.short}</span>
           </div>
           {
-            (suite ? suiteRows : compareRows).map(([label, ours, theirs]) => (
+            (agency ? agencyRows : suite ? suiteRows : compareRows).map(([label, ours, theirs]) => (
               <div class="grid gap-2 border-b border-border py-4 last:border-b-0 sm:grid-cols-[8rem_1fr_1fr] sm:gap-6">
                 <span class="text-sm leading-6 font-medium text-foreground">{label}</span>
                 <div class="text-sm leading-6 text-foreground-muted">
                   <div class="font-medium text-foreground sm:hidden">SEO Skill</div>
-                  <p>{(suite ? seoSkillAsTool : seoSkill)[ours]}</p>
+                  <p>{(agency ? seoSkillAsService : suite ? seoSkillAsTool : seoSkill)[ours]}</p>
                 </div>
                 <div class="text-sm leading-6 text-foreground-muted">
                   <div class="font-medium text-foreground sm:hidden">{item.short}</div>
@@ -264,7 +291,9 @@ const faq = [
         <SectionHeading
           id="switch-heading"
           title={`How do you switch from ${item.short}?`}
-          text={`There is nothing to migrate, because SEO Skill reads your accounts live. When you are done, remove ${item.short} from your agent and revoke its access.`}
+          text={agency
+            ? `There is nothing to migrate, because SEO Skill reads your accounts live. When you are done, remove ${item.short}'s access to your Search Console, Analytics and site.`
+            : `There is nothing to migrate, because SEO Skill reads your accounts live. When you are done, remove ${item.short} from your agent and revoke its access.`}
         />
         <div class="max-w-3xl">
           <PlanSteps steps={switchSteps} />
@@ -281,7 +310,7 @@ const faq = [
                 text={`${other.summary} Paid plans start at ${other.priceFrom}.`}
                 icon={kindIcon(other.kind)}
                 href={`/alternatives/${other.slug}`}
-                link={other.kind === 'seo suite' ? `Free ${other.short} alternative` : `SEO Skill vs ${other.short}`}
+                link={other.kind === 'seo suite' ? `Free ${other.short} alternative` : other.kind === 'agency' ? `${other.short} alternative` : `SEO Skill vs ${other.short}`}
               />
             ))
           }

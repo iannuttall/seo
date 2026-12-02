@@ -4,6 +4,17 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-02',
     kind: 'Improved',
+    title: 'Missing pages and links come up every month',
+    text: "Your agent now looks for the pages your site lacks and the sites that link to or cite your competitors once a month, beside fixing the pages that rank, instead of waiting until there's nothing left to fix.",
+    points: [
+      'The business context asks what you want from search, what a customer is worth and what to grow first, and new pages follow that.',
+      'The monthly AI check shows which brands AI answers recommend, the reasons they give and where you are left out.',
+    ],
+    link: { href: '/docs/next#the-four-steps', label: 'How the loop works' },
+  },
+  {
+    date: '2026-12-02',
+    kind: 'Improved',
     title: 'Every AI answers check is kept, and compared by engine',
     text: 'Each AI answers check on your own site now joins its progress with the date, even with questions your agent picked. Progress shows the share of answers that name or cite you in each engine, first check against the latest.',
     points: [

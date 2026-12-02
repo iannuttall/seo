@@ -27,7 +27,8 @@ import { SUBMISSION_USD, usageLine, usageNextSteps } from './usage.js'
 // paid service that sends URLs to Google and checks each one: through the
 // person's own account, connected with OAuth, which gives a credit back for
 // pages Google has not indexed by its final check, or else through SEO
-// Skill's account on the person's seoskill.dev plan, charged to its usage.
+// Skill's account on the person's seoskill.dev plan, charged to its usage
+// and given back the same way.
 // Worker-safe.
 
 export const SUBMIT_ACTIONS = [
@@ -41,7 +42,7 @@ export const SUBMIT_ACTIONS = [
 
 export type SubmitAction = (typeof SUBMIT_ACTIONS)[number]
 
-export const SUBMIT_HELP = `indexnow_key (site: makes or reuses this site's IndexNow key, says which file to serve and checks whether it is live; key: use a key the site already serves), indexnow (urls on one host: checks the key file, then sends them to IndexNow, free; reaches Bing, Yandex, Seznam, Naver and Yep, not Google), indexmysite (urls, up to ${INDEXMYSITE_MAX_URLS.toLocaleString('en-US')}: Index My Site sends them to Google and checks each after 24 hours. With the person's own Index My Site connected it uses their credits and gives one back for each page Google has not indexed by the final check around day 14; otherwise a paid seoskill.dev plan sends them through SEO Skill's account at $${SUBMISSION_USD.toFixed(2)} a URL from the plan's usage, with nothing to sign up for and no usage back for pages Google does not index (fast and bing are not available on a plan). Without confirm it only returns the cost and the balance and sends nothing; show the person that cost, then call again with confirm true. bing also sends each URL to Bing for 1 more credit, fast asks for faster Google indexing for 1 more; neither extra credit comes back. Use them only when the person asks), indexmysite_status (credits and recent jobs; with job_id every URL's status and what happens next), indexmysite_approve (job_id and url_ids or all: approves URLs held for review because little main content was found; costs credits, so confirm works as for indexmysite), indexmysite_connect (connects the person's Index My Site account with a browser sign-in).`
+export const SUBMIT_HELP = `indexnow_key (site: makes or reuses this site's IndexNow key, says which file to serve and checks whether it is live; key: use a key the site already serves), indexnow (urls on one host: checks the key file, then sends them to IndexNow, free; reaches Bing, Yandex, Seznam, Naver and Yep, not Google), indexmysite (urls, up to ${INDEXMYSITE_MAX_URLS.toLocaleString('en-US')}: Index My Site sends them to Google and checks each after 24 hours. With the person's own Index My Site connected it uses their credits and gives one back for each page Google has not indexed by the final check around day 14; otherwise a paid seoskill.dev plan sends them through SEO Skill's account at $${SUBMISSION_USD.toFixed(2)} a URL from the plan's usage, with nothing to sign up for, and the $${SUBMISSION_USD.toFixed(2)} comes back for each page Google has not indexed by the final check around day 14 (fast and bing are not available on a plan). Without confirm it only returns the cost and the balance and sends nothing; show the person that cost, then call again with confirm true. bing also sends each URL to Bing for 1 more credit, fast asks for faster Google indexing for 1 more; neither extra credit comes back. Use them only when the person asks), indexmysite_status (credits and recent jobs; with job_id every URL's status and what happens next), indexmysite_approve (job_id and url_ids or all: approves URLs held for review because little main content was found; costs credits, so confirm works as for indexmysite), indexmysite_connect (connects the person's Index My Site account with a browser sign-in).`
 
 export type SubmitInput = {
   action: SubmitAction
@@ -362,7 +363,7 @@ async function indexMySite(
           ? 'Index My Site checks each URL first, and only the ones it sends are charged. Redirects, noindex pages, error pages, robots.txt blocks, canonicals that point elsewhere, URLs already in progress and URLs that fail are given back. Pages with little main content wait for approval and are not charged unless approved.'
           : 'Index My Site checks each URL first and charges only the ones it sends. Redirects, noindex pages, error pages, robots.txt blocks, canonicals that point elsewhere and URLs already in progress in the account are skipped free. Pages with little main content wait for approval.',
         plan
-          ? 'The charge is for sending each URL to Google, not for indexing: Google decides whether to index a page, and a page it has not indexed by the final check, around day 14, keeps its charge.'
+          ? `Usage back: $${SUBMISSION_USD.toFixed(2)} for each URL Google has not indexed by the final check, around day 14.`
           : `Credit back: 1 credit for each URL Google has not indexed by the final check, around day 14.${fast || bing ? ` Only the Google credit comes back; the ${[fast ? 'Fast' : null, bing ? 'Bing' : null].filter(Boolean).join(' and ')} credit does not.` : ''}${bing ? ' Bing results are not checked or reported.' : ''}`,
         `Show the person this cost. To send, run ${deps.call('submit', { action: 'indexmysite', confirm: 'true', ...(fast ? { fast: 'true' } : {}), ...(bing ? { bing: 'true' } : {}) })}.`,
       ].join('\n'),
@@ -445,7 +446,7 @@ function jobText(job: IndexMySiteJob, call: Caller, created: boolean): string {
   ].filter(Boolean)
   return [
     job.onPlan
-      ? `${created ? "Sent to Index My Site on this account's plan as job" : "Index My Site job on this account's plan"} ${job.id}${job.name ? ` (${job.name})` : ''}: ${plural(job.total, 'URL')}, $${SUBMISSION_USD.toFixed(2)} of usage per URL sent; skipped and failed URLs are given back, and a page Google does not index keeps its charge. ${counted(job.counts)}.`
+      ? `${created ? "Sent to Index My Site on this account's plan as job" : "Index My Site job on this account's plan"} ${job.id}${job.name ? ` (${job.name})` : ''}: ${plural(job.total, 'URL')}, $${SUBMISSION_USD.toFixed(2)} of usage per URL sent; skipped and failed URLs, and pages Google has not indexed by the final check around day 14, are given back. ${counted(job.counts)}.`
       : `${created ? 'Sent to Index My Site as job' : 'Index My Site job'} ${job.id}${job.name ? ` (${job.name})` : ''}: ${plural(job.total, 'URL')}, ${job.creditsPerUrl} credit${job.creditsPerUrl === 1 ? '' : 's'} per sent URL${options.length ? ` with ${options.join(' and ')}` : ''}. ${counted(job.counts)}.`,
     job.guidance?.message ?? '',
     review.length

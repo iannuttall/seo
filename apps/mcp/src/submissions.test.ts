@@ -192,7 +192,7 @@ test('another account cannot read the job, and no plan means no submissions', as
   await assert.rejects(gifted.job(job.id), /sent no Index My Site job/)
 })
 
-test('a plan charges per URL, refuses Fast and Bing, and keeps the charge for unindexed pages', async () => {
+test('a plan charges per URL, refuses Fast and Bing, and refunds pages Google did not index', async () => {
   const ims = indexMySite()
   const { env } = account(10)
   const plan = await includedSubmissions(env, 'u1')
@@ -206,16 +206,48 @@ test('a plan charges per URL, refuses Fast and Bing, and keeps the charge for un
   assert.equal(ims.created(), 0)
   assert.equal(await spendable(env, 'u1'), 10_000_000)
   const job = await plan.createJob({ urls: urls(2) }, 'key-00000006')
-  // Index My Site refunded its credit for a page Google did not index; the
-  // account keeps paying for the submission and sees it as not indexed.
+  assert.equal(await spendable(env, 'u1'), 9_800_000)
+  // not_indexed is not final, so it keeps its charge until the last check.
+  ims.jobs.set(job.id, [{ status: 'indexed' }, { status: 'not_indexed' }])
+  await plan.job(job.id)
+  assert.equal(await spendable(env, 'u1'), 9_800_000)
+  // Index My Site refunded its credit after the final check: so do we, once.
   ims.jobs.set(job.id, [{ status: 'indexed' }, { status: 'refunded' }])
   const read = await plan.job(job.id)
-  assert.equal(await spendable(env, 'u1'), 9_800_000)
+  assert.equal(await spendable(env, 'u1'), 9_900_000)
+  await plan.job(job.id)
+  await settleSubmissions(env, Date.now() + 3_600_000)
+  assert.equal(await spendable(env, 'u1'), 9_900_000)
   assert.deepEqual(
     read.urls.map((url) => url.status),
-    ['indexed', 'not_indexed'],
+    ['indexed', 'refunded'],
   )
   assert.equal(read.onPlan, true)
+})
+
+test('the hourly settle refunds a page that ends not indexed', async () => {
+  const ims = indexMySite()
+  const { env } = account(10)
+  const plan = await includedSubmissions(env, 'u1')
+  const job = await (plan as NonNullable<typeof plan>).createJob(
+    { urls: urls(3) },
+    'key-00000009',
+  )
+  ims.jobs.set(job.id, [
+    { status: 'indexed' },
+    { status: 'not_indexed' },
+    { status: 'not_indexed' },
+  ])
+  await settleSubmissions(env, Date.now() + 3_600_000)
+  assert.equal(await spendable(env, 'u1'), 9_700_000)
+  ims.jobs.set(job.id, [
+    { status: 'indexed' },
+    { status: 'refunded' },
+    { status: 'refunded' },
+  ])
+  await settleSubmissions(env, Date.now() + 7_200_000)
+  await settleSubmissions(env, Date.now() + 10_800_000)
+  assert.equal(await spendable(env, 'u1'), 9_900_000)
 })
 
 test('a send larger than the usage left sends nothing', async () => {

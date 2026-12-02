@@ -34,12 +34,11 @@ import { fixedReason, OUR_SIDE, recordFailedRun, recordRun } from './runs.ts'
 // in migrations/0035_included_submissions.sql.
 //
 // A new job is charged for every URL it may send; each time it is read
-// back, and each hour until every URL is sent or failed, the charge moves
+// back, and each hour until every URL has a final result, the charge moves
 // to the URLs Index My Site sent or is still checking, so skipped (such as
 // a duplicate already in progress), failed and unapproved URLs are given
-// back. The charge is for the submission, not for indexing: a page Google
-// has not indexed by the final check keeps its charge, although Index My
-// Site's supplier credit for it comes back to SEO Skill.
+// back, and so is a page Google has not indexed by the final check around
+// day 14 (Index My Site's refunded status, when it returns its credit).
 
 export const submissionsOn = (env: Env): boolean =>
   Boolean(env.INDEXMYSITE_API_KEY)
@@ -60,7 +59,8 @@ function standardOnly(options: { fast?: boolean; bing?: boolean }): void {
 }
 
 // URL statuses before Index My Site has sent the URL or said it failed: a
-// job is recounted until none is left.
+// job is recounted until none is left. not_indexed is not final: checks
+// continue until day 14, when the URL becomes indexed or refunded.
 const SENDING = new Set([
   'checking_page',
   'queued',
@@ -72,29 +72,23 @@ const SENDING = new Set([
   'not_indexed',
 ])
 
-// URL statuses that are not charged: never sent, or waiting for approval.
-const FREE = new Set(['skipped', 'failed', 'needs_review'])
+// URL statuses that are not charged: never sent, waiting for approval, or
+// not indexed by the final check (refunded).
+const FREE = new Set(['skipped', 'failed', 'needs_review', 'refunded'])
 
-// The URLs a job is charged for: sent, or still being checked or sent.
+// The URLs a job is charged for: sent and not refunded, or still being
+// checked or sent.
 const chargedUrls = (job: IndexMySiteJob) =>
   job.urls.filter((url) => !FREE.has(url.status)).length
 
-// A job as the account sees it on a plan. Index My Site's own wording is
-// about its credits, which SEO Skill pays: a URL it refunded is a page
-// Google has not indexed, and its guidance names credits and top-ups.
+// A job as the account sees it on a plan. Index My Site's guidance names
+// its credits and top-ups, which SEO Skill pays, so it is left out. A
+// refunded URL's charge went back to the plan's usage too.
 function onPlan(job: IndexMySiteJob): IndexMySiteJob {
-  const status = (value: string) =>
-    value === 'refunded' ? 'not_indexed' : value
-  const counts: Record<string, number> = {}
-  for (const [key, count] of Object.entries(job.counts ?? {})) {
-    counts[status(key)] = (counts[status(key)] ?? 0) + count
-  }
   return {
     ...job,
     onPlan: true,
     creditsPerUrl: 1,
-    counts,
-    urls: job.urls.map((url) => ({ ...url, status: status(url.status) })),
     guidance: { phase: job.guidance?.phase ?? '', message: '' },
   }
 }

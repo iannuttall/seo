@@ -27,7 +27,7 @@ Each page also gets one of four labels, with the reason for it:
 | Label | What it means | Examples |
 |---|---|---|
 | fix | The evidence shows a fault on the site | A temporary redirect on the same site, a missing page your sitemap or your own pages still link to, a sitemap page Google will not index |
-| check | A person should look | "[Crawled - currently not indexed](/guides/crawled-currently-not-indexed)", "[Discovered - currently not indexed](/guides/discovered-currently-not-indexed)", Google choosing a different canonical, a noindex Google saw that the page no longer has |
+| check | A person should look | [`Crawled - currently not indexed`](/guides/crawled-currently-not-indexed), [`Discovered - currently not indexed`](/guides/discovered-currently-not-indexed), Google choosing a different canonical, a noindex Google saw that the page no longer has |
 | expected | The site works as built | An http:// page that permanently redirects to the https:// page, a sign-in page that answers 401 |
 | indexed | Google indexes it and nothing looks wrong | |
 
@@ -37,7 +37,7 @@ The live check sees what your server sends. A browser can show "307 Internal Red
 
 ## Ask for a crawl of pages Google hasn't indexed
 
-When pages return 200 with no redirect but Google hasn't indexed them (`Crawled - currently not indexed`, `Discovered - currently not indexed` or `URL is unknown to Google`), the result ends with a line about [submitting pages](/docs/submit). It can ask Bing and others to crawl them for free with IndexNow, or send them to Google with Index My Site from your own credits. Fix the pages labelled fix first: submitting a redirect or a noindex page doesn't help.
+When pages return 200 with no redirect but Google hasn't indexed them (`Crawled - currently not indexed`, `Discovered - currently not indexed` or `URL is unknown to Google`), the result ends with a line about [submitting pages](/docs/submit). It can ask Bing and others to crawl them for free with IndexNow, or send them to Google for $0.10 per URL sent from your paid plan's usage. If you've connected your own Index My Site account, submissions use its credits instead. Fix the pages labelled fix first: submitting a redirect or a noindex page doesn't help.
 
 ## Run it each week
 

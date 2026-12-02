@@ -75,7 +75,7 @@ test('a Google call that never answers stops at its timeout', async (t) => {
       return Response.json({ siteEntry: SITES['Bearer two'] })
     }
     stopped = init?.signal ?? undefined
-    t.mock.timers.tick(30_000)
+    t.mock.timers.tick(45_000)
     return new Promise<Response>(() => {})
   }) as typeof fetch
 
@@ -91,7 +91,7 @@ test('a Google call that never answers stops at its timeout', async (t) => {
     {
       code: 'PROVIDER_UNAVAILABLE',
       message:
-        /^Search Console for sc-domain:example\.org did not answer within 30 seconds/,
+        /^Search Console for sc-domain:example\.org did not answer within 45 seconds/,
     },
   )
   assert.equal(stopped?.aborted, true)

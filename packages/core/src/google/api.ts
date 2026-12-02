@@ -35,6 +35,10 @@ export class GoogleApiError extends SeoError {
 // URL Inspection gets longer because Google itself often takes a minute.
 export const GOOGLE_TIMEOUT_MS = 30_000
 export const URL_INSPECTION_TIMEOUT_MS = 60_000
+// A page of 10,000 to 25,000 Search Console rows can take Google 15 to 45
+// seconds. Most MCP clients wait 60 seconds for a tool, so this still
+// leaves time to answer.
+export const SEARCH_ANALYTICS_TIMEOUT_MS = 45_000
 
 // Runs one Google API request within timeoutMs, so a stuck call cannot hang
 // a whole run. The caller's signal still stops it sooner. The timer races
@@ -54,7 +58,7 @@ export async function withinGoogleTimeout<T>(
     timer = setTimeout(() => {
       const error = new SeoError(
         'PROVIDER_UNAVAILABLE',
-        `${what} did not answer within ${timeoutMs / 1000} seconds, so the request was stopped. Try again later.`,
+        `${what} did not answer within ${timeoutMs / 1000} seconds, so the request was stopped. Google is sometimes slow, so try the same request once more; if it times out again, ask for less data or try later.`,
         `timed out after ${timeoutMs / 1000} seconds`,
       )
       reject(error)
@@ -145,8 +149,8 @@ async function failure(
 
 // Google sometimes answers one request with a 5xx that the next one does not
 // get, so a 5xx is tried once more after this pause. Every call here only
-// reads. Timeouts are not retried: a second wait would run past what MCP
-// clients allow.
+// reads. Timeouts are not retried here: most MCP clients stop waiting
+// after 60 seconds, so the error asks the agent to call again instead.
 const GOOGLE_RETRY_PAUSE_MS = 1_000
 
 export async function googleJson<T>(
@@ -158,15 +162,45 @@ export async function googleJson<T>(
     subject?: string
     maxBytes?: number
     timeoutMs?: number
+    // What was asked, without a site, URL or filter value, added to a
+    // failure's reason so a failure report shows it.
+    shape?: string
   } & GoogleCallOptions,
 ): Promise<T> {
   try {
-    return await googleJsonOnce<T>(gfetch, url, input)
+    try {
+      return await googleJsonOnce<T>(gfetch, url, input)
+    } catch (error) {
+      if (!(error instanceof GoogleApiError && error.status >= 500)) throw error
+      await new Promise((resolve) => setTimeout(resolve, GOOGLE_RETRY_PAUSE_MS))
+      return await googleJsonOnce<T>(gfetch, url, input)
+    }
   } catch (error) {
-    if (!(error instanceof GoogleApiError && error.status >= 500)) throw error
-    await new Promise((resolve) => setTimeout(resolve, GOOGLE_RETRY_PAUSE_MS))
-    return googleJsonOnce<T>(gfetch, url, input)
+    if (input.shape && error instanceof SeoError) {
+      error.reason = `${error.reason ?? 'no reason'}; ${input.shape}`
+    }
+    throw error
   }
+}
+
+// A Search Console query's shape: dimensions, days, search type, row cap
+// and how many filters, never the site or a filter's value.
+function queryShape(body: SearchAnalyticsRequest, maxRows: number | undefined) {
+  const days =
+    Math.round(
+      (Date.parse(body.endDate) - Date.parse(body.startDate)) / 86_400_000,
+    ) + 1
+  const filters = (body.dimensionFilterGroups ?? []).reduce(
+    (n, group) =>
+      n + (group.filters?.length ?? 0) + (group.filterLists?.length ?? 0),
+    0,
+  )
+  return [
+    `Search Console ${body.type ?? 'web'} by ${(body.dimensions ?? ['query', 'page']).join(',') || 'total'}`,
+    `${Number.isFinite(days) ? days : '?'} days`,
+    maxRows === undefined ? 'all rows' : `up to ${maxRows} rows`,
+    `${filters} filters`,
+  ].join(', ')
 }
 
 function googleJsonOnce<T>(
@@ -208,6 +242,7 @@ export async function searchAnalyticsRows(
   const url = `${GSC}/sites/${encodeURIComponent(site)}/searchAnalytics/query`
   let startRow = 0
   let calls = 0
+  const shape = queryShape(body, maxRows)
   while (true) {
     const remaining =
       typeof maxRows === 'number' ? maxRows - rows.length : undefined
@@ -221,6 +256,8 @@ export async function searchAnalyticsRows(
       ...options,
       label: 'Search Console',
       subject: site,
+      shape,
+      timeoutMs: SEARCH_ANALYTICS_TIMEOUT_MS,
       body: {
         ...apiBody,
         rowLimit,

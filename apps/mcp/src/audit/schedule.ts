@@ -13,6 +13,7 @@ import {
   MAX_PLAN_SITES,
   setPaidSites,
 } from '../billing.ts'
+import { planSql } from '../gift.ts'
 import { AUDIT_USAGE_USD, MARKUP, spendable } from '../meter.ts'
 import { sha256Base64Url } from '../seal.ts'
 import type { AuditMonitor } from './checks.ts'
@@ -33,12 +34,12 @@ const STALE_MS = 6 * 3_600_000
 export const MAX_SITES = 5
 
 // SQL for how many sites the account in column may audit: MAX_PLAN_SITES
-// with an active usage plan; otherwise MAX_PAID_SITES free with
+// with an active usage plan, paid or gifted; otherwise MAX_PAID_SITES free with
 // unlimited-sites, plus the sites an active per-site plan pays for. The
 // beta flag's MAX_SITES free sites apply only without an active plan, so a
 // plan never adds free sites to what it pays for.
 const siteLimitSql = (column: string) =>
-  `(CASE WHEN EXISTS (SELECT 1 FROM billing b WHERE b.user_id = ${column} AND b.status IN ${ACTIVE_SQL} AND b.plan IS NOT NULL)
+  `(CASE WHEN ${planSql(column)} IS NOT NULL
       THEN ${MAX_PLAN_SITES}
     ELSE (CASE WHEN EXISTS (SELECT 1 FROM beta_flags f WHERE f.user_id = ${column} AND f.flag = 'unlimited-sites')
         THEN ${MAX_PAID_SITES}

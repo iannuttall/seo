@@ -1,9 +1,11 @@
 import type { Usage } from '@seo/core/commands'
 import { usageNotice, usedThreshold } from '@seo/core/commands'
 import { ACTIVE_SQL } from './billing.ts'
+import { giftPeriodEnd } from './gift.ts'
 import { accountUrl } from './google.ts'
 
-// The usage plans' balances (migrations/0026_plans.sql). Only DataForSEO
+// The usage plans' balances (migrations/0026_plans.sql). A gifted plan
+// (gift.ts) counts as the plan when there is no active paid one. Only DataForSEO
 // calls on SEO Skill's own account use them, charged at what DataForSEO
 // says they cost plus MARKUP. Spending takes the free credit first, then
 // the plan's included usage, then top-ups. People only ever see a share
@@ -37,21 +39,40 @@ type Row = {
   notified: number | null
   balance_period: number | null
   credit_state: string | null
+  // Set when the plan is a gift: when it ends, or 0 for no end.
+  gift_ends: number | null
 }
 
+// The account's balances and plan: its active paid plan, else a gift that
+// has not ended, whose period is the current month from its start.
 async function read(env: Env, userId: string): Promise<Row | null> {
-  return env.DB.prepare(
+  const now = Date.now()
+  const row = await env.DB.prepare(
     `SELECT b.plan, b.period_end, b.status,
        x.plan_used, x.topup, x.credit, x.notified, x.period_end AS balance_period,
-       c.state AS credit_state
+       c.state AS credit_state,
+       g.plan AS gift_plan, g.starts_at AS gift_start, g.ends_at AS gift_ends
      FROM users u
      LEFT JOIN billing b ON b.user_id = u.id AND b.status IN ${ACTIVE_SQL} AND b.plan IS NOT NULL
+     LEFT JOIN gifts g ON g.user_id = u.id AND (g.ends_at IS NULL OR g.ends_at > ?2)
      LEFT JOIN balances x ON x.user_id = u.id
      LEFT JOIN credits c ON c.user_id = u.id
      WHERE u.id = ?1`,
   )
-    .bind(userId)
-    .first<Row>()
+    .bind(userId, now)
+    .first<Row & { gift_plan: number | null; gift_start: number | null }>()
+  if (!row) return null
+  const { gift_plan, gift_start, ...rest } = row
+  if (rest.plan || !isPlan(gift_plan) || gift_start === null) {
+    return { ...rest, gift_ends: null }
+  }
+  return {
+    ...rest,
+    plan: gift_plan,
+    period_end: giftPeriodEnd(gift_start, now),
+    status: 'gift',
+    gift_ends: rest.gift_ends ?? 0,
+  }
 }
 
 // The plan's used amount, reset when Stripe started a new period.
@@ -69,12 +90,25 @@ function toUsage(env: Env, row: Row | null, ownKey: boolean): Usage {
   return {
     plan,
     percentLeft: plan ? Math.floor((planLeft / included) * 100) : null,
+    // A gift that ends before the next period has no reset.
     resetsAt:
-      plan && row?.period_end ? new Date(row.period_end).toISOString() : null,
+      plan &&
+      row?.period_end &&
+      !(row.gift_ends && row.gift_ends <= row.period_end)
+        ? new Date(row.period_end).toISOString()
+        : null,
     topUpUsd: Math.floor(topup / 10_000) / 100,
     creditPercentLeft: granted
       ? Math.floor((credit / (FREE_CREDIT_USD * MICRO)) * 100)
       : null,
+    gift:
+      plan && row?.gift_ends !== null && row?.gift_ends !== undefined
+        ? {
+            endsAt: row.gift_ends
+              ? new Date(row.gift_ends).toISOString()
+              : null,
+          }
+        : null,
     creditHeld:
       row?.credit_state === 'held_card'
         ? 'card'

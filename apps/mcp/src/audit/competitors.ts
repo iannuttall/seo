@@ -14,6 +14,7 @@ import {
 } from '@seo/core/commands'
 import { type DecisionModel, typesafeDecisionModel } from '@seo/core/hosted'
 import { ACTIVE_SQL, autoReload } from '../billing.ts'
+import { planSql } from '../gift.ts'
 import { directory } from '../google.ts'
 import { charge, MARKUP, spendable } from '../meter.ts'
 import { queueInbox } from '../queue-inbox.ts'
@@ -311,15 +312,16 @@ export async function topCountry(
 
 // Who pays for this account's checks on SEO Skill's DataForSEO account:
 // 'included' in the per-site plan's price or the maintainer's
-// unlimited-sites flag, never charged; 'usage' for a usage plan, charged to
-// the account's usage (meter.ts); null for free beta sites, which do not
-// get the checks.
+// unlimited-sites flag, never charged; 'usage' for a usage plan, paid or
+// gifted, charged to the account's usage (meter.ts); null for free beta
+// sites, which do not get the checks.
 export type Payer = 'included' | 'usage' | null
 
 export async function payer(env: Env, userId: string): Promise<Payer> {
   const row = await env.DB.prepare(
     `SELECT EXISTS (SELECT 1 FROM beta_flags WHERE user_id = ?1 AND flag = 'unlimited-sites') AS unlimited,
-       (SELECT plan IS NOT NULL FROM billing WHERE user_id = ?1 AND status IN ${ACTIVE_SQL}) AS usage`,
+       CASE WHEN ${planSql('?1')} IS NOT NULL THEN 1
+         WHEN EXISTS (SELECT 1 FROM billing WHERE user_id = ?1 AND status IN ${ACTIVE_SQL}) THEN 0 END AS usage`,
   )
     .bind(userId)
     .first<{ unlimited: number; usage: number | null }>()

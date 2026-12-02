@@ -12,6 +12,9 @@ export type Usage = {
   percentLeft: number | null
   // When the plan's usage resets, as an ISO date, or null without a plan.
   resetsAt: string | null
+  // Set when the plan is a gift, with no payment: when it ends, as an ISO
+  // date, or null when it has no end.
+  gift: { endsAt: string | null } | null
   // Top-up balance in US dollars. Used after the plan's usage.
   topUpUsd: number
   // Share of the one-off free credit left, 0 to 100, or null when the
@@ -45,8 +48,11 @@ export function usageLine(usage: Usage | null): string {
   }
   const parts: string[] = []
   if (usage.plan !== null && usage.percentLeft !== null) {
+    const gift = usage.gift
+      ? ` (gifted${usage.gift.endsAt ? `, until ${date(usage.gift.endsAt)}` : ''})`
+      : ''
     parts.push(
-      `Plan $${usage.plan}: ${usage.percentLeft}% of usage left${usage.resetsAt ? `, resets ${date(usage.resetsAt)}` : ''}.`,
+      `Plan $${usage.plan}${gift}: ${usage.percentLeft}% of usage left${usage.resetsAt ? `, resets ${date(usage.resetsAt)}` : ''}.`,
     )
   } else {
     parts.push('No plan.')
@@ -83,6 +89,9 @@ export function usageNextSteps(usage: Usage, research = true): string {
     research && !usage.ownKey
       ? ' Or, with their own DataForSEO account, call seo_account with connect "dataforseo" for a link where they type its login, and research runs on it instead.'
       : ''
+  if (usage.gift) {
+    return `Next: the $${usage.plan} plan is a gift, so it has no card for top-ups or upgrades. Ask the person whether to pay for a plan instead, which replaces the gift. If they say yes, call seo_account with the plan they pick and give them the Stripe link it returns${reset}.${key}`
+  }
   if (usage.plan === null) {
     return `Next: ask the person whether to pick the $${PLAN_PRICES[0]} plan, with unlimited sites, the weekly site audit and research usage each month. If they say yes, call seo_account with plan ${PLAN_PRICES[0]} and give them the Stripe link it returns.${key}`
   }

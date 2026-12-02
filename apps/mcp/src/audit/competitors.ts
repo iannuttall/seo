@@ -15,8 +15,15 @@ import {
 import { type DecisionModel, typesafeDecisionModel } from '@seo/core/hosted'
 import { ACTIVE_SQL, autoReload } from '../billing.ts'
 import { directory } from '../google.ts'
-import { charge, MARKUP, spendable } from '../meter.ts'
+import {
+  AUDIT_USAGE_USD,
+  charge,
+  MARKUP,
+  MAX_PAGES,
+  spendable,
+} from '../meter.ts'
 import { queueInbox } from '../queue-inbox.ts'
+import { BACKGROUND, fixedReason, recordFailedRun } from '../runs.ts'
 import { accountsOf } from '../store.ts'
 import { addUnmetered, flushUnmetered } from '../usage.ts'
 import type { Google } from './checks.ts'
@@ -334,19 +341,79 @@ export async function usageLeftUsd(env: Env, userId: string): Promise<number> {
   return (await spendable(env, userId)) / 1_000_000 / MARKUP
 }
 
-// Charges a usage plan's account for what a check spent. Never throws: the
-// data is already paid for.
+// What one check's run was billed: whether it is on the account's usage,
+// and what it charged so far in micro-USD, so a failed run records it
+// (runs.ts BACKGROUND) and can be credited.
+export type Bill = { usage: boolean; charged: number }
+
+// Charges a usage plan's account for what a check spent, and adds it to
+// the run's bill. Never throws: the data is already paid for.
 export async function chargeCheck(
   env: Env,
   userId: string,
   costUsd: number,
+  bill?: Bill,
 ): Promise<void> {
   if (!(costUsd > 0)) return
   try {
     const { reload } = await charge(env, userId, costUsd)
+    if (bill) bill.charged += Math.round(costUsd * MARKUP * 1_000_000)
     if (reload) await autoReload(env, userId)
   } catch (error) {
     console.error('weekly check charge', error)
+  }
+}
+
+// Keeps a check that failed after it was billed to usage, with what it
+// charged. Never throws.
+export async function recordFailedCheck(
+  env: Env,
+  userId: string,
+  tool: string,
+  error: unknown,
+  bill: Bill,
+): Promise<void> {
+  if (!bill.usage) return
+  await recordFailedRun(env, {
+    userId,
+    tool,
+    error: 'FAILED',
+    reason: fixedReason(error),
+    shape: '',
+    charged: bill.charged,
+  }).catch((failed) => console.error('failed check', failed))
+}
+
+// Keeps a weekly crawl that failed, or stopped short of MAX_PAGES at the
+// URL cap, after schedule.ts charged a usage plan AUDIT_USAGE_USD for it, so the
+// account can be credited. The charge is fixed, so it is worked out again
+// from who pays now. Never throws.
+export async function recordBrokenCrawl(
+  env: Env,
+  userId: string,
+  run: { error: string | null; wakes: number; dropped_urls: number },
+  summary: { status: string; complete: boolean; pages: { fetched: number } },
+): Promise<void> {
+  const failed = summary.status === 'failed'
+  // Reaching MAX_PAGES is the crawl's normal limit for a big site, not a
+  // run to credit.
+  const urlCap =
+    !summary.complete &&
+    run.dropped_urls > 0 &&
+    summary.pages.fetched < MAX_PAGES
+  if (!failed && !urlCap) return
+  try {
+    if ((await payer(env, userId)) !== 'usage') return
+    await recordFailedRun(env, {
+      userId,
+      tool: BACKGROUND.crawl,
+      error: failed ? 'FAILED' : 'CAPPED',
+      reason: failed ? fixedReason(run.error) : 'URL cap',
+      shape: `pages=${summary.pages.fetched} wakes=${run.wakes}`,
+      charged: Math.round(AUDIT_USAGE_USD * 1_000_000),
+    })
+  } catch (error) {
+    console.error('failed crawl', error)
   }
 }
 
@@ -362,6 +429,7 @@ export async function runGapCheck(
   site: GapSite,
   google: Google,
   now = Date.now(),
+  bill: Bill = { usage: false, charged: 0 },
 ): Promise<number | null> {
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) return null
   const state = gapState(meter)
@@ -370,6 +438,7 @@ export async function runGapCheck(
     return readPending(env, meter, site, now)
   }
   const pays = await payer(env, site.user_id)
+  bill.usage = pays === 'usage'
   if (!pays) {
     saveState(meter, { next_at: now + DAY_MS })
     return now + DAY_MS
@@ -416,7 +485,7 @@ export async function runGapCheck(
           Math.round(cost * 1_000_000),
         )
       })
-      if (pays === 'usage') await chargeCheck(env, site.user_id, charged)
+      if (pays === 'usage') await chargeCheck(env, site.user_id, charged, bill)
     }
     try {
       const done = await dataForSeoTask(keys, path, task)
@@ -721,7 +790,7 @@ export async function runGapCheck(
       blocked: outOfUsage ? NO_USAGE : null,
     })
   })
-  if (pays === 'usage') await chargeCheck(env, site.user_id, sent.cost)
+  if (pays === 'usage') await chargeCheck(env, site.user_id, sent.cost, bill)
   return now + READ_AFTER_MS
 }
 
@@ -839,12 +908,43 @@ export async function gapWake<S extends GapSite>(
   const run = meter.one<{ status: string }>('SELECT status FROM run')
   if (!site || run?.status === 'running') return site
   let at: number | null
+  const bill: Bill = { usage: false, charged: 0 }
   try {
     const accounts = await accountsOf(env, site.user_id)
-    at = await runGapCheck(env, meter, site, directory(env, accounts))
-  } catch {
+    at = await runGapCheck(
+      env,
+      meter,
+      site,
+      directory(env, accounts),
+      Date.now(),
+      bill,
+    )
+  } catch (error) {
     at = Date.now() + DAY_MS
     saveState(meter, { next_at: at })
+    await recordFailedCheck(
+      env,
+      site.user_id,
+      BACKGROUND.competitors,
+      error,
+      bill,
+    )
+  }
+  // A check that charged this wake and stopped at its run budget, its
+  // judging limit or the account's usage, kept so it can be credited.
+  const checked = gapState(meter)
+  if (bill.usage && bill.charged > 0 && checked?.partial === 1) {
+    await recordFailedRun(env, {
+      userId: site.user_id,
+      tool: BACKGROUND.competitors,
+      error: 'CAPPED',
+      reason:
+        checked.blocked === NO_USAGE
+          ? 'usage ran out'
+          : 'run budget or judging limit',
+      shape: '',
+      charged: bill.charged,
+    }).catch((failed) => console.error('capped check', failed))
   }
   await flushUnmetered(env, meter, site.user_id)
   // Pushed on every wake after the first check, so a failed push is

@@ -25,7 +25,8 @@ import {
 import { readSitemap } from '../audit/sitemap.ts'
 import { autoReload } from '../billing.ts'
 import { directory } from '../google.ts'
-import { charge, release } from '../meter.ts'
+import { charge, MARKUP, release } from '../meter.ts'
+import { BACKGROUND, fixedReason, recordFailedRun } from '../runs.ts'
 import { accountsOf, keysOf } from '../store.ts'
 import { addUsage } from '../usage.ts'
 import { type LinksResult, resultOf } from './result.ts'
@@ -435,11 +436,42 @@ export class InternalLinks extends DurableObject<Env> {
         () => true,
         () => false,
       )
-      if (metered) this.sql.exec('UPDATE run SET metered = 1')
+      if (metered) {
+        this.sql.exec('UPDATE run SET metered = 1')
+        await this.recordIfBroken(saved)
+      }
     }
     await this.ctx.storage.setAlarm(
       metered ? keepUntil : Math.min(Date.now() + RETRY_MS, keepUntil),
     )
+  }
+
+  // A run on usage that failed, whose Jev judging failed partway so some
+  // links fell back to heuristics, or whose crawl stopped at its page limit,
+  // is kept with what it charged so the account can be credited. Once,
+  // after the charge. Never throws.
+  private async recordIfBroken(run: Run): Promise<void> {
+    if (run.billing !== 'usage') return
+    const result = run.result ? (JSON.parse(run.result) as LinksResult) : null
+    const judge = result?.judge.status
+    const failed = run.status === 'failed'
+    const partial = judge === 'partial' || judge === 'failed'
+    const capped = Boolean(result?.crawl.capReached)
+    if (!failed && !partial && !capped) return
+    await recordFailedRun(this.env, {
+      userId: run.user_id,
+      tool: BACKGROUND.internalLinks,
+      error: failed ? 'FAILED' : partial ? 'PARTIAL' : 'CAPPED',
+      reason: failed
+        ? fixedReason(run.error)
+        : partial
+          ? `Jev ${judge}`
+          : run.page_limit < run.max_pages
+            ? 'page limit from robots.txt crawl delay'
+            : 'page limit',
+      shape: `max_pages=${run.max_pages} pages=${run.pages}`,
+      charged: Math.round(run.cost_usd * MARKUP * 1_000_000),
+    }).catch((error) => console.error('broken links run', error))
   }
 
   // The start URL's redirects (for the origin), robots.txt and its crawl

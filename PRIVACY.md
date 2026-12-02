@@ -71,7 +71,11 @@ encrypted before they are written.
 - **Failed runs.** For a run that failed on our side or a provider's: the
   time, tool, error code and fixed reason, the shape of what was asked
   (see [Feedback](#feedback)) and what it took from your usage, so we can
-  credit it. No site, URL, keyword or result. Kept for 400 days.
+  credit it. The same for a weekly crawl, competitor check, AI answer
+  check or internal links run paid from your usage that failed, stopped
+  partway or stopped at a URL, page, budget or usage limit, with how many
+  pages it read. No site, URL, keyword or result. At most 50 a day; kept
+  for 400 days.
 - **Beta features** the maintainer turned on for your account.
 - **Research results for a day.** What `seo_research` got from DataForSEO
   or Ahrefs, with your key or on our DataForSEO account, and the AI answer
@@ -326,9 +330,16 @@ minutes is sent. Only the first such failure each day for each tool and
 error code is sent.
 
 The server also keeps each such failed run, with the same shape, reason
-and amount taken from your usage, so we can find it and credit you. At
-most 50 a day are kept for an account. They are deleted with your account
-and after 400 days.
+and amount taken from your usage, so we can find it and credit you. It
+does the same for a weekly crawl, competitor check, AI answer check or
+internal links run paid from your usage that failed, whose link judging
+failed partway, or that stopped at a URL, page, budget or usage limit.
+For each it keeps the kind of run, a fixed reason such as a timeout, a
+robots.txt status or which limit, how many pages it read and what it took
+from your usage, never the site or a URL. These are not sent to the
+maintainer one by one; the weekly message lists them. At most 50 a day
+are kept for an account. They are deleted with your account and after
+400 days.
 
 ## Delete your data
 

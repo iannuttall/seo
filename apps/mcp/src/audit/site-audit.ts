@@ -11,6 +11,7 @@ import { hasXRobotsDirective } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
 import { betaFlags } from '../beta.ts'
 import { directory } from '../google.ts'
+import { MAX_PAGES } from '../meter.ts'
 import { accountsOf } from '../store.ts'
 import { flushUnmetered } from '../usage.ts'
 import { aiWake } from './ai-answers.ts'
@@ -29,7 +30,7 @@ import {
   syncKnown,
   unalertedChanges,
 } from './checks.ts'
-import { gapWake } from './competitors.ts'
+import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
 import { fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
@@ -49,7 +50,6 @@ import { readSitemap } from './sitemap.ts'
 export const USER_AGENT =
   'Mozilla/5.0 (compatible; SEOSkillBot/1.0; +https://seoskill.dev)'
 export const PRODUCT_TOKEN = 'SEOSkillBot'
-const MAX_PAGES = 5000
 const MAX_CONCURRENCY = 4
 const MAX_RPS = 4
 const BATCH_PAGES = 200
@@ -173,8 +173,7 @@ export class SiteAudit extends DurableObject<Env> {
     ctx.blockConcurrencyWhile(async () => migrate(ctx.storage.sql))
   }
 
-  // Starts a run unless one is running. Starting again while one runs only
-  // makes sure its alarm is set, so the scheduler can call this safely.
+  // Starts a run, or only re-arms a running one's alarm: safe to repeat.
   async start(
     userId: string,
     property: string,
@@ -879,6 +878,7 @@ export class SiteAudit extends DurableObject<Env> {
     )
     const finished = this.run(meter)
     if (finished) await this.pushSummary(site, finished)
+    await recordBrokenCrawl(this.env, site.user_id, run, summary)
   }
 
   // seo_index: coverage, the queue and the time left, from the store.

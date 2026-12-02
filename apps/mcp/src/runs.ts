@@ -151,6 +151,56 @@ export async function recordFailedRun(
 export const OUR_SIDE: string[] = ['INTERNAL', 'GOOGLE_ERROR', 'PROVIDER_ERROR']
 const TOP = 10
 
+// Runs billed to an account's usage outside a tool call. One that fails
+// (error FAILED), stops partway (PARTIAL) or stops at a page, list, budget
+// or usage cap (CAPPED) is kept in failed_runs under these names with what
+// it charged, the same way and with the same caps as a failed tool run, so
+// the account can be credited.
+export const BACKGROUND = {
+  crawl: 'weekly crawl',
+  competitors: 'competitor check',
+  aiAnswers: 'AI answer check',
+  internalLinks: 'internal links run',
+} as const
+const BACKGROUND_SQL = Object.values(BACKGROUND)
+  .map((name) => `'${name}'`)
+  .join(', ')
+
+// A background run's error, or its saved message, as a fixed reason that
+// names no site or URL: the error's own reason when it has one (Search
+// Console and provider errors), a robots.txt status, a timeout, or else
+// only the kind of error. The message itself is never kept.
+export function fixedReason(error: unknown): string {
+  const known = (error as { reason?: unknown } | null)?.reason
+  if (typeof known === 'string' && known) return known
+  const text =
+    typeof error === 'string'
+      ? error
+      : error instanceof Error
+        ? error.message
+        : ''
+  const robots = /^robots\.txt (?:returned|answered with HTTP) (\d{3})/.exec(
+    text,
+  )
+  if (robots) return `robots.txt HTTP ${robots[1]}`
+  if (/ redirects to .* outside /.test(text)) {
+    return 'the start URL redirects outside the property'
+  }
+  const name = (error as { name?: unknown } | null)?.name
+  if (name === 'TimeoutError' || /timed? ?out|timeout/i.test(text)) {
+    return 'timed out'
+  }
+  return typeof name === 'string' && name ? name : 'unknown error'
+}
+
+type BackgroundRow = {
+  user_id: string
+  email: string | null
+  runs: number
+  charged: number | null
+  kinds: string
+}
+
 type AccountRow = {
   user_id: string
   email: string | null
@@ -161,24 +211,29 @@ type AccountRow = {
 }
 
 // The weekly message's list of hosted accounts whose runs failed on our
-// side, most failures first, to reach out to and make good.
+// side, most failures first, then the accounts whose background runs on
+// usage failed, stopped partway or hit a cap, most charged first, to reach out to and
+// make good.
 export async function failedAccountLines(
   db: D1Database,
   from: string,
   to: string,
 ): Promise<string[]> {
   const codes = OUR_SIDE.map((code) => `'${code}'`).join(', ')
-  const [{ results }, totals] = await Promise.all([
-    db
-      .prepare(
-        `SELECT r.user_id,
-           (SELECT label FROM accounts a
-            WHERE a.user_id = r.user_id AND a.provider = 'google'
-            ORDER BY a.created_at, a.subject LIMIT 1) AS email,
+  const email = (column: string) =>
+    `(SELECT label FROM accounts a
+      WHERE a.user_id = ${column} AND a.provider = 'google'
+      ORDER BY a.created_at, a.subject LIMIT 1)`
+  const [{ results }, totals, background, backgroundTotals] = await Promise.all(
+    [
+      db
+        .prepare(
+          `SELECT r.user_id, ${email('r.user_id')} AS email,
            SUM(CASE WHEN r.error IN (${codes}) THEN r.runs ELSE 0 END) AS failed,
            SUM(r.runs) AS runs,
            (SELECT SUM(f.charged) FROM failed_runs f
-            WHERE f.user_id = r.user_id AND f.at >= ?3 AND f.at < ?4) AS charged,
+            WHERE f.user_id = r.user_id AND f.at >= ?3 AND f.at < ?4
+              AND f.tool NOT IN (${BACKGROUND_SQL})) AS charged,
            GROUP_CONCAT(DISTINCT CASE WHEN r.error IN (${codes})
              THEN r.tool || ' ' || r.error END) AS tools
          FROM tool_runs r
@@ -187,23 +242,50 @@ export async function failedAccountLines(
          HAVING failed > 0
          ORDER BY failed DESC, r.user_id
          LIMIT ${TOP}`,
-      )
-      .bind(from, to, Date.parse(from), Date.parse(to))
-      .all<AccountRow>(),
-    db
-      .prepare(
-        `SELECT COUNT(DISTINCT user_id) AS active,
+        )
+        .bind(from, to, Date.parse(from), Date.parse(to))
+        .all<AccountRow>(),
+      db
+        .prepare(
+          `SELECT COUNT(DISTINCT user_id) AS active,
            COUNT(DISTINCT CASE WHEN error IN (${codes}) THEN user_id END)
              AS hit,
            SUM(runs) AS runs,
            SUM(CASE WHEN error IN (${codes}) THEN runs ELSE 0 END) AS failed
          FROM tool_runs WHERE day >= ?1 AND day < ?2`,
-      )
-      .bind(from, to)
-      .first<{ active: number; hit: number; runs: number; failed: number }>(),
-  ])
+        )
+        .bind(from, to)
+        .first<{ active: number; hit: number; runs: number; failed: number }>(),
+      db
+        .prepare(
+          `SELECT g.user_id, ${email('g.user_id')} AS email, SUM(g.n) AS runs,
+           SUM(g.charged) AS charged,
+           GROUP_CONCAT(g.tool || ' ' || lower(g.error) || ' x' || g.n) AS kinds
+         FROM (SELECT user_id, tool, error, COUNT(*) AS n, SUM(charged) AS charged
+           FROM failed_runs
+           WHERE at >= ?1 AND at < ?2 AND tool IN (${BACKGROUND_SQL})
+           GROUP BY user_id, tool, error) g
+         GROUP BY g.user_id
+         ORDER BY charged DESC, runs DESC, g.user_id
+         LIMIT ${TOP}`,
+        )
+        .bind(Date.parse(from), Date.parse(to))
+        .all<BackgroundRow>(),
+      db
+        .prepare(
+          `SELECT COUNT(DISTINCT user_id) AS accounts, COUNT(*) AS runs,
+           SUM(charged) AS charged
+         FROM failed_runs
+         WHERE at >= ?1 AND at < ?2 AND tool IN (${BACKGROUND_SQL})`,
+        )
+        .bind(Date.parse(from), Date.parse(to))
+        .first<{ accounts: number; runs: number; charged: number | null }>(),
+    ],
+  )
   const count = (value: number | null | undefined) =>
     (value ?? 0).toLocaleString('en-GB')
+  const usd = (micro: number | null | undefined) =>
+    `$${((micro ?? 0) / 1_000_000).toFixed(2)}`
   return [
     `Hosted accounts: ${count(totals?.active)} ran tools (${count(totals?.runs)} runs); ${count(totals?.hit)} hit errors on our side or a provider's (${count(totals?.failed)} runs).`,
     ...(results.length
@@ -212,6 +294,16 @@ export async function failedAccountLines(
           ...results.map(
             (row) =>
               `- ${row.email ?? row.user_id}: ${count(row.failed)} of ${count(row.runs)} runs failed (${(row.tools ?? '').split(',').sort().join(', ')})${row.charged ? `, $${(row.charged / 1_000_000).toFixed(2)} charged on failed runs` : ''}`,
+          ),
+        ]
+      : []),
+    ...(backgroundTotals?.runs
+      ? [
+          `Weekly crawls, checks and internal links runs on usage: ${count(backgroundTotals.runs)} failed, stopped partway or hit a cap for ${count(backgroundTotals.accounts)} accounts, ${usd(backgroundTotals.charged)} charged on them.`,
+          `Most charged${backgroundTotals.accounts > TOP ? `, top ${TOP}` : ''}:`,
+          ...background.results.map(
+            (row) =>
+              `- ${row.email ?? row.user_id}: ${(row.kinds ?? '').split(',').sort().join(', ')}, ${usd(row.charged)} charged`,
           ),
         ]
       : []),

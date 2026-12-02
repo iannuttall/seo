@@ -20,6 +20,8 @@ export const PLANS: Readonly<Record<number, number>> = {
 // Usage, in US dollars, a usage plan pays for each site's weekly audit
 // run, which covers its Cloudflare crawl, rendering and storage.
 export const AUDIT_USAGE_USD = 0.1
+// Pages one weekly crawl fetches at most (audit/site-audit.ts).
+export const MAX_PAGES = 5000
 export const TOP_UPS = [10, 25, 50] as const
 export const FREE_CREDIT_USD = 1
 const MICRO = 1_000_000

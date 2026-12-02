@@ -104,6 +104,10 @@ export function usageNextSteps(usage: Usage, research = true): string {
 // The usage plans' monthly prices in US dollars, lowest first.
 export const PLAN_PRICES = [10, 50, 100, 200] as const
 
+// What one Google submission through SEO Skill's Index My Site account
+// takes from a plan's usage, in US dollars a URL sent.
+export const SUBMISSION_USD = 0.1
+
 export const USAGE_THRESHOLDS = [50, 80, 100] as const
 
 // The highest threshold of used share that usage has reached, or 0.

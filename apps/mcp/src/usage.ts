@@ -7,6 +7,8 @@ import type { Meter } from './audit/meter.ts'
 //   included_typesafe_microusd  Jev spend on SEO Skill's own TypeSafe key
 //   included_research_microusd  seo_research spend on SEO Skill's own
 //                               DataForSEO account, at DataForSEO's cost
+//   included_indexmysite_credits  Index My Site credits sent on SEO Skill's
+//                               own account for Google submissions on a plan
 
 export type UsageKind =
   | 'browser_run_ms'
@@ -18,6 +20,7 @@ export type UsageKind =
   | 'internal_links_pages'
   | 'included_typesafe_microusd'
   | 'included_research_microusd'
+  | 'included_indexmysite_credits'
 
 // Adds amounts to the account's rows for today (UTC), all or none, in one
 // D1 batch. Zero and negative amounts are skipped.

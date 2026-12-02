@@ -23,7 +23,7 @@ import { siteContext } from '../context.ts'
 import { settleCredit } from '../credit.ts'
 import { hostedFeedback } from '../feedback.ts'
 import { connectHint, signInHint } from '../google.ts'
-import { includedOn, ownKey } from '../included.ts'
+import { addCharged, includedOn, ownKey } from '../included.ts'
 import { hostedSubmitAccess } from '../indexmysite.ts'
 import { usageOf } from '../meter.ts'
 import { clientNameOf } from '../oauth.ts'
@@ -41,17 +41,13 @@ import type { ToolContext } from './registry.ts'
 // The account store, Bing sign-in and routing stay ready for that.
 export const HOSTED_BING = false
 
-export function deps({
-  env,
-  userId,
-  directory,
-  beta,
-  waitUntil,
-  headers,
-}: Pick<
-  ToolContext,
-  'env' | 'userId' | 'directory' | 'beta' | 'waitUntil' | 'headers'
->): CommandDeps {
+export function deps(
+  context: Pick<
+    ToolContext,
+    'env' | 'userId' | 'directory' | 'beta' | 'waitUntil' | 'headers'
+  >,
+): CommandDeps {
+  const { env, userId, directory, beta, waitUntil, headers } = context
   const audit = beta.has('weekly-audit') ? auditAccess(env, userId) : null
   return {
     searchAnalytics: directory.searchAnalytics(),
@@ -86,7 +82,11 @@ export function deps({
     context: siteContext(env, userId),
     siteProgress: siteProgress(env, userId),
     updateLog: updateLog(env, userId),
-    submit: hostedSubmitAccess(env, userId),
+    // What Google submissions on a plan charge counts in the call's
+    // failed-run record, like research.
+    submit: hostedSubmitAccess(env, userId, (micro) =>
+      addCharged(context, micro),
+    ),
     account: accountAccess(env, userId),
     feedback: async (report) =>
       hostedFeedback(

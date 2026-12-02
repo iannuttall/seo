@@ -546,7 +546,7 @@ function summaryText(s: AccountSummary): string {
   const lines = [
     `Google accounts: ${s.google.join(', ') || 'none'}.`,
     `Bing Webmaster Tools: ${s.bing.length ? s.bing.map((b) => `${b.label} (id ${b.id})`).join(', ') : 'not connected'}.`,
-    `Index My Site: ${s.indexMySite ? 'connected' : 'not connected'}.`,
+    `Your own Index My Site: ${s.indexMySite ? 'connected' : 'not connected (optional on a paid plan)'}.`,
     `DataForSEO: ${set(s.keys.dataforseo)}. Ahrefs: ${set(s.keys.ahrefs)}. TypeSafe: ${set(s.keys.typesafe)}.`,
     `Clicky: ${
       list([

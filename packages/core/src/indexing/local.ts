@@ -7,6 +7,7 @@ import {
   cloudIndexMySiteToken,
   cloudIndexNowKeys,
   cloudLinked,
+  cloudSubmissions,
 } from '../cloud.js'
 import type { SubmitAccess } from '../commands/submit.js'
 import { CommandError } from '../commands/types.js'
@@ -346,12 +347,22 @@ async function mcpConnect(): Promise<string> {
   return `${failed ? `The last sign-in did not finish (${failed}). ` : ''}The Index My Site sign-in opened in this machine's browser. If it did not, show the person this link: ${started.url}\nAsk them to sign in to Index My Site and approve SEO Skill, then call indexmysite_connect again to confirm.`
 }
 
+// Google submissions on the linked account's plan, through the hosted
+// server. The server says when the account has no plan.
+function linkedPlan(): IndexMySite | null {
+  const linked = cloudSubmissions()
+  return linked
+    ? new IndexMySite(async () => linked.token, fetch, linked.base)
+    : null
+}
+
 // seo submit's access on this machine, for the CLI and the local MCP.
 export function localSubmitAccess(): SubmitAccess {
   return {
     indexNowKey: localIndexNowKey,
     saveIndexNowKey: saveLocalIndexNowKey,
     indexMySite: localIndexMySite,
+    included: async () => linkedPlan(),
     connectIndexMySite: mcpConnect,
     indexMySiteConnect: cloudLinked()
       ? ACCOUNT_CONNECT()

@@ -67,7 +67,7 @@ export const commands = [
     tool: 'seo_submit',
     path: '/docs/submit',
     icon: SentIcon,
-    text: 'Ask Bing and others to crawl pages for free with IndexNow, or send them to Google with Index My Site from your own credits.',
+    text: 'Ask Bing and others to crawl pages for free with IndexNow, or send them to Google for $0.10 a page on a paid plan.',
   },
   {
     id: 'research',

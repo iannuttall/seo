@@ -363,6 +363,14 @@ export async function cloudIndexNowKeys(): Promise<Record<string, string>> {
 
 export const cloudAccountUrl = () => `${CLOUD_URL}/account`
 
+// Google submissions on the linked account's plan: the hosted server's
+// route that answers as Index My Site's API does, and this machine's
+// token for it, or null when the machine is not linked.
+export function cloudSubmissions(): { base: string; token: string } | null {
+  const token = cloudToken()
+  return token ? { base: `${CLOUD_URL}/account/cli/indexmysite`, token } : null
+}
+
 // seo feedback from the CLI or the local MCP: one POST to the hosted
 // server, which forwards it to the maintainer. A linked machine sends its
 // token so the report names the account; otherwise it is anonymous.

@@ -89,6 +89,15 @@ const costOf = (value: unknown): number => {
 const chargedIn = new WeakMap<ToolContext, number>()
 export const chargedBy = (context: ToolContext): number =>
   chargedIn.get(context) ?? 0
+// Adds to what the call charged, for a charge made outside research, such
+// as Google submissions (submissions.ts). A refund in the same call lowers
+// it.
+export const addCharged = (context: object, micro: number): void => {
+  chargedIn.set(
+    context as ToolContext,
+    Math.max(0, chargedBy(context as ToolContext) + Math.round(micro)),
+  )
+}
 
 // Charges what a call spent, and records SEO Skill's cost.
 async function spend(context: ToolContext, costUsd: number, ceiling: number) {

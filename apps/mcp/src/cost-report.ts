@@ -137,6 +137,11 @@ const USAGE_LINES: [string, (row: UsageRow) => string][] = [
       `seo_research on SEO Skill's DataForSEO, on usage plans and free credits (DataForSEO's cost): ${usd(row.amount / 1e6)}, ${accounts(row.accounts)}`,
   ],
   [
+    'included_indexmysite_credits',
+    (row) =>
+      `Google submissions on SEO Skill's Index My Site account: ${count(row.amount)} credits, ${accounts(row.accounts)}`,
+  ],
+  [
     'included_typesafe_microusd',
     (row) =>
       `Internal linking tool on SEO Skill's TypeSafe key: ${usd(row.amount / 1e6)}, ${accounts(row.accounts)}`,

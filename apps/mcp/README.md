@@ -433,7 +433,7 @@ repository.
 | `seo_page` | One URL: live page facts, Google index status, its queries against the previous period, and Core Web Vitals from Chrome UX Report (phones, the URL or else its origin) once `CRUX_API_KEY` is set. The page's main content as Markdown is CLI and local server only; with detail `full` this server says how to get it. |
 | `seo_compare` | Equal periods before and after a date, for the site or URLs that contain some text, with Google updates |
 | `seo_index` | Google's indexing reasons for 100 known URLs a run, checked live and labelled, and pages that lost most of their clicks |
-| `seo_submit` | Sends URLs to Google through the person's own Index My Site account, with Bing as an option. Index My Site calls return the cost and send nothing until `confirm` is true. It makes and checks IndexNow keys, but IndexNow limits requests from Cloudflare's network, so sending to IndexNow points to `seo submit` in the CLI. Not read-only. |
+| `seo_submit` | Sends URLs to Google through the person's own Index My Site account when connected, otherwise on a usage plan (paid or gifted) through SEO Skill's own (`INDEXMYSITE_API_KEY`, `src/submissions.ts`) at $0.10 a URL sent from the plan's usage, like research, standard Google submissions only (Fast and the Bing option are refused on a plan); skipped, failed and unapproved URLs are given back when the job is read or by the hourly cron, and a page Google does not index keeps its charge while Index My Site's supplier credit for it returns to SEO Skill. With the person's own account, Bing is an option. Index My Site calls return the cost and send nothing until `confirm` is true. It makes and checks IndexNow keys, but IndexNow limits requests from Cloudflare's network, so sending to IndexNow points to `seo submit` in the CLI. Not read-only. |
 | `seo_research` | Keyword metrics and ideas, ranked keywords, top pages, SERPs and SERP overlap, index checks, competitors, backlinks, pages by backlinks, link gaps, unlinked mentions and AI answer citations for a site, subfolder or page, from whichever DataForSEO or Ahrefs key is saved (DataForSEO when both are), with a free Ahrefs Domain Rating column |
 | `seo_data` | Raw Search Console rows (web, image, video, news, Discover or Google News), search landing pages or site search terms from Google Analytics, Clicky visits by landing page with traffic sources and search engines, or Simple Analytics visitors by landing page with referrers and AI tools. |
 | `seo_feedback` | Sends a bug or idea about SEO Skill, with the agent's proposed fix, to the maintainer, with the account's email. Up to 10 a day per account. Keys and tokens are removed first. Not read-only. |
@@ -487,6 +487,9 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
 - a daily count of each tool you ran, with its usage-stats report id and
   the fixed error code when it failed (`tool_runs`, `src/runs.ts`); no site,
   URL, input or result, deleted after 400 days,
+- the Index My Site jobs `seo_submit` sent on your plan through SEO Skill's
+  account (`included_submissions`): the job id, the URL count, the credits
+  it used and what your usage was charged; no URL,
 - IndexNow keys that `seo_submit` made, by host (`indexnow_keys`); a key is
   public once the site serves it,
 - each site's issues list (`site_issues`) and business context
@@ -631,7 +634,9 @@ Web Vitals were not checked. Connect Index My Site
 uses SEO Skill's confidential client at Index My Site, `seo-skill` (the
 `INDEXMYSITE_CLIENT_ID` var in `wrangler.jsonc`), with the redirect
 `<PUBLIC_URL>/oauth/indexmysite/callback`; it stays off until
-`INDEXMYSITE_CLIENT_SECRET` is set. Set or change one with
+`INDEXMYSITE_CLIENT_SECRET` is set. Google submissions on a plan through
+SEO Skill's own Index My Site account stay off until `INDEXMYSITE_API_KEY`
+(an API key from that account) is set. Set or change one with
 `pnpm --filter @seo/hosted-mcp exec wrangler secret put <NAME>`. A new
 `SEAL_KEY` signs everyone out and makes every stored token and key
 unreadable. Set `PUBLIC_URL` in `wrangler.jsonc` to move the server,

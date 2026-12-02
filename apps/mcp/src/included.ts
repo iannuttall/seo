@@ -84,6 +84,12 @@ const costOf = (value: unknown): number => {
   return typeof usd === 'number' && Number.isFinite(usd) && usd > 0 ? usd : 0
 }
 
+// What each tool call charged the account, in micro-USD, so a failed run
+// records it (mcp.ts) and can be credited.
+const chargedIn = new WeakMap<ToolContext, number>()
+export const chargedBy = (context: ToolContext): number =>
+  chargedIn.get(context) ?? 0
+
 // Charges what a call spent, and records SEO Skill's cost.
 async function spend(context: ToolContext, costUsd: number, ceiling: number) {
   const { env, userId } = context
@@ -93,6 +99,10 @@ async function spend(context: ToolContext, costUsd: number, ceiling: number) {
     console.error('research cost past its ceiling', { costUsd, ceiling })
   }
   const result = await charge(env, userId, costUsd)
+  chargedIn.set(
+    context,
+    chargedBy(context) + Math.round(costUsd * MARKUP * 1_000_000),
+  )
   context.waitUntil(
     addUsage(env, userId, {
       included_research_microusd: Math.round(costUsd * 1_000_000),

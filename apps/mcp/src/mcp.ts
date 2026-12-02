@@ -22,10 +22,16 @@ import skill from '../../../skills/seo/SKILL.md'
 import { refreshClicky } from './clicky.ts'
 import { reportFailure } from './feedback.ts'
 import { signInHint } from './google.ts'
-import { includedOn, ownKey, runResearch } from './included.ts'
+import { chargedBy, includedOn, ownKey, runResearch } from './included.ts'
 import { queueInbox } from './queue-inbox.ts'
 import { researchStore } from './research-store.ts'
-import { OUR_SIDE, type RunFailure } from './runs.ts'
+import {
+  inputShape,
+  isTimeout,
+  OUR_SIDE,
+  type RunFailure,
+  recordFailedRun,
+} from './runs.ts'
 import { claimStarAsk } from './store.ts'
 import { countRun } from './telemetry.ts'
 import { internalLinksTool } from './tool-internal-links.ts'
@@ -231,14 +237,36 @@ export async function serveMcp(
           const code = known ? error.code : 'INTERNAL'
           count(code)
           if (!known) console.error(tool.name, error)
-          const reported = OUR_SIDE.includes(code)
+          const ourSide = OUR_SIDE.includes(code)
+          const reason = known ? error.reason : undefined
+          const shape = inputShape(input)
+          const charged = chargedBy(context)
+          // A first timeout is Google being slow: the agent calls again, and
+          // only a repeat within minutes is reported.
+          const repeat = ourSide
+            ? await recordFailedRun(context.env, {
+                userId: context.userId,
+                tool: tool.name,
+                error: code,
+                reason,
+                shape,
+                charged,
+              }).catch((failed) => {
+                console.error('failed run', failed)
+                return true
+              })
+            : false
+          const retry = ourSide && isTimeout(reason) && !repeat
+          const reported = ourSide && !retry
           if (reported) {
             context.waitUntil(
               reportFailure(context.env, context.headers, {
                 userId: context.userId,
                 tool: tool.name,
                 code,
-                reason: known ? error.reason : undefined,
+                reason,
+                shape,
+                charged,
               }).catch((failed) => console.error('failure report', failed)),
             )
           }
@@ -254,6 +282,10 @@ export async function serveMcp(
                           : ''
                       }`
                     : 'Error INTERNAL: the tool failed on our side.'
+                }${
+                  retry
+                    ? ' Call this tool again now, as the error says, and do not send seo_feedback: a second timeout is reported automatically.'
+                    : ''
                 }${
                   reported
                     ? ' This failed on our side or a provider’s, not because of anything the person did. It has been reported to the maintainer automatically, so do not send seo_feedback about it. Tell the person, then try again once; if it fails again, try later.'

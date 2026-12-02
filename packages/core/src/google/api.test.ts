@@ -58,7 +58,10 @@ test('a second 5xx fails as a Google error that reports its HTTP status and no s
     assert.equal(gfetch.calls, 2)
     assert.ok(thrown instanceof CommandError)
     assert.equal(thrown.code, 'GOOGLE_ERROR')
-    assert.equal(thrown.reason, 'HTTP 503')
+    assert.equal(
+      thrown.reason,
+      'HTTP 503; Search Console web by query,page, 28 days, all rows, 0 filters',
+    )
   } finally {
     mock.timers.reset()
   }

@@ -111,9 +111,10 @@ async function forward(
 // runs.ts), reported by the server itself so the agent need not send
 // seo_feedback. Once a day per tool, error code and version, counted apart
 // from people's own reports. Only the tool, the code, the error's fixed
-// reason (such as "HTTP 503") and the account: never the error message,
-// input or site, since provider errors can name a site. The server keeps no
-// logs, so the reason is all there is to go on.
+// reason (such as "HTTP 503"), the input's shape, what the run charged and
+// the account: never the error message, the site or anything typed in,
+// since provider errors can name a site. The server keeps no logs; each
+// failed run is also kept in failed_runs (runs.ts).
 export async function reportFailure(
   env: Env,
   headers: Headers,
@@ -122,6 +123,10 @@ export async function reportFailure(
     tool: string
     code: string
     reason?: string | undefined
+    // What the run asked for, without a site (runs.ts inputShape), and
+    // what it charged in micro-USD.
+    shape: string
+    charged: number
   },
 ): Promise<void> {
   const today = day()
@@ -140,7 +145,7 @@ export async function reportFailure(
     env,
     {
       summary: `Automatic report: ${input.tool} failed with ${input.code}`,
-      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} This is the first such failure today; the weekly message lists every account it hit.`,
+      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} Asked for: ${input.shape || 'no input'}. Charged: ${input.charged ? `$${(input.charged / 1_000_000).toFixed(4)}` : 'nothing'}. This is the first such failure today; the weekly message lists every account it hit.`,
       tool: input.tool,
     },
     {

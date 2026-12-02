@@ -36,7 +36,8 @@ export class SeoError extends Error {
   readonly retryable: boolean
   // A short fixed reason that never names a site or URL, such as "HTTP
   // 503", safe to put in the hosted server's automatic failure report.
-  readonly reason: string | undefined
+  // Search Console calls add the request's shape (googleJson).
+  reason: string | undefined
 
   constructor(code: SeoErrorCode, message: string, reason?: string) {
     super(message)

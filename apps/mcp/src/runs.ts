@@ -49,7 +49,101 @@ export async function recordRun(
 
 export async function deleteOldRuns(env: Env, now: number): Promise<void> {
   const day = new Date(now - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10)
-  await env.DB.prepare('DELETE FROM tool_runs WHERE day < ?1').bind(day).run()
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM tool_runs WHERE day < ?1').bind(day),
+    env.DB.prepare('DELETE FROM failed_runs WHERE at < ?1').bind(
+      now - KEEP_DAYS * 86_400_000,
+    ),
+  ])
+}
+
+// Inputs that are a choice from a fixed list, a date or a number, kept as
+// they are. Every other string (a site, URL, keyword, query or regex) is
+// left out, and other lists keep only their length.
+const PLAIN = new Set([
+  'source',
+  'action',
+  'section',
+  'provider',
+  'search_type',
+  'sort',
+  'brand',
+  'detail',
+  'device',
+  'start_date',
+  'end_date',
+])
+const LISTED = new Set(['dimensions', 'device', 'country'])
+
+// What a run asked for without naming a site or anything typed in.
+export function inputShape(input: unknown): string {
+  const parts: string[] = []
+  const entries = Object.entries((input ?? {}) as Record<string, unknown>)
+  for (const [key, value] of entries.sort(([a], [b]) => a.localeCompare(b))) {
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      parts.push(`${key}=${value}`)
+    } else if (typeof value === 'string' && PLAIN.has(key)) {
+      parts.push(`${key}=${value.slice(0, 40)}`)
+    } else if (Array.isArray(value)) {
+      parts.push(
+        LISTED.has(key)
+          ? `${key}=${value.map((item) => String(item).slice(0, 20)).join(',')}`
+          : `${key}=${value.length} items`,
+      )
+    } else if (value !== undefined && value !== null) {
+      parts.push(`${key} given`)
+    }
+  }
+  return parts.join(' ').slice(0, 500)
+}
+
+const FAILED_PER_DAY = 50
+// A second timeout of the same tool for the same account within this long
+// is a repeat, not Google being slow once.
+const REPEAT_MS = 15 * 60_000
+export const isTimeout = (reason: string | undefined): boolean =>
+  Boolean(reason?.startsWith('timed out'))
+
+// Records a run that failed on our side or a provider's
+// (migrations/0033_failed_runs.sql), with what it asked for and what it
+// charged. Returns true when it timed out and an earlier run of the same
+// tool for the account timed out within REPEAT_MS.
+export async function recordFailedRun(
+  env: Env,
+  input: {
+    userId: string
+    tool: string
+    error: string
+    reason: string | undefined
+    shape: string
+    charged: number
+    now?: number
+  },
+): Promise<boolean> {
+  const now = input.now ?? Date.now()
+  const timeout = isTimeout(input.reason)
+  const [earlier] = await env.DB.batch<{ n: number }>([
+    env.DB.prepare(
+      `SELECT COUNT(*) AS n FROM failed_runs
+       WHERE user_id = ?1 AND tool = ?2 AND reason LIKE 'timed out%' AND at > ?3`,
+    ).bind(input.userId, input.tool, now - REPEAT_MS),
+    env.DB.prepare(
+      `INSERT INTO failed_runs (user_id, at, tool, error, reason, shape, charged)
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
+       WHERE (SELECT COUNT(*) FROM failed_runs WHERE user_id = ?1 AND at > ?8) < ?9`,
+    ).bind(
+      input.userId,
+      now,
+      input.tool,
+      input.error,
+      input.reason?.slice(0, 300) ?? null,
+      input.shape,
+      Math.max(0, Math.round(input.charged)),
+      now - 86_400_000,
+      FAILED_PER_DAY,
+    ),
+  ])
+  return timeout && (earlier?.results[0]?.n ?? 0) > 0
 }
 
 // Errors on our side or a provider's, not the person's setup. Expected
@@ -62,6 +156,7 @@ type AccountRow = {
   email: string | null
   failed: number
   runs: number
+  charged: number | null
   tools: string
 }
 
@@ -82,6 +177,8 @@ export async function failedAccountLines(
             ORDER BY a.created_at, a.subject LIMIT 1) AS email,
            SUM(CASE WHEN r.error IN (${codes}) THEN r.runs ELSE 0 END) AS failed,
            SUM(r.runs) AS runs,
+           (SELECT SUM(f.charged) FROM failed_runs f
+            WHERE f.user_id = r.user_id AND f.at >= ?3 AND f.at < ?4) AS charged,
            GROUP_CONCAT(DISTINCT CASE WHEN r.error IN (${codes})
              THEN r.tool || ' ' || r.error END) AS tools
          FROM tool_runs r
@@ -91,7 +188,7 @@ export async function failedAccountLines(
          ORDER BY failed DESC, r.user_id
          LIMIT ${TOP}`,
       )
-      .bind(from, to)
+      .bind(from, to, Date.parse(from), Date.parse(to))
       .all<AccountRow>(),
     db
       .prepare(
@@ -114,7 +211,7 @@ export async function failedAccountLines(
           `Most hit${totals && totals.hit > TOP ? `, top ${TOP}` : ''}:`,
           ...results.map(
             (row) =>
-              `- ${row.email ?? row.user_id}: ${count(row.failed)} of ${count(row.runs)} runs failed (${(row.tools ?? '').split(',').sort().join(', ')})`,
+              `- ${row.email ?? row.user_id}: ${count(row.failed)} of ${count(row.runs)} runs failed (${(row.tools ?? '').split(',').sort().join(', ')})${row.charged ? `, $${(row.charged / 1_000_000).toFixed(2)} charged on failed runs` : ''}`,
           ),
         ]
       : []),

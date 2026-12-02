@@ -68,6 +68,10 @@ encrypted before they are written.
   each run ended: worked, or the fixed error code it failed with. No site,
   URL, input or result. We use it to find failures, tell the people they
   hit and make it good, such as with extra credit. Kept for 400 days.
+- **Failed runs.** For a run that failed on our side or a provider's: the
+  time, tool, error code and fixed reason, the shape of what was asked
+  (see [Feedback](#feedback)) and what it took from your usage, so we can
+  credit it. No site, URL, keyword or result. Kept for 400 days.
 - **Beta features** the maintainer turned on for your account.
 - **Research results for a day.** What `seo_research` got from DataForSEO
   or Ahrefs, with your key or on our DataForSEO account, and the AI answer
@@ -312,10 +316,19 @@ problem at Google or another provider, the server sends a short report to
 the maintainer itself, the same way, so your agent does not need to. It
 holds the tool, the error code, a short fixed reason such as the HTTP status
 Google answered with or a timeout, the version, the MCP client name, and
-your account id and Google email address. It does not hold the error
-message, what you asked for or any site. Only the first such failure each
-day for each tool and error code is sent; the tool runs above show which
-other accounts it hit.
+your account id and Google email address, the shape of what you asked
+for (the tool's options, such as dimensions, dates, row cap and search
+type, and how many keywords or filters, never the site, URL, keywords,
+queries or filters themselves) and what the run took from your usage. It
+does not hold the error message or any site. A first Google timeout is not
+sent: your agent is asked to try again, and only a second one within 15
+minutes is sent. Only the first such failure each day for each tool and
+error code is sent.
+
+The server also keeps each such failed run, with the same shape, reason
+and amount taken from your usage, so we can find it and credit you. At
+most 50 a day are kept for an account. They are deleted with your account
+and after 400 days.
 
 ## Delete your data
 

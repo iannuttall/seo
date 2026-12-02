@@ -2,6 +2,13 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-02',
+    kind: 'Fixed',
+    title: 'Large Search Console requests time out less often',
+    text: 'Search Console now gets 45 seconds to answer a big request instead of 30. When it is still too slow, your agent is told to ask again once, and to ask for fewer days or rows if that fails too.',
+    link: { href: '/privacy#feedback', label: 'What a failure report holds' },
+  },
+  {
     date: '2026-12-01',
     kind: 'New',
     title: "Add Google's Favorites button with your agent",

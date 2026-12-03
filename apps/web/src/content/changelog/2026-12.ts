@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
     kind: 'Improved',
+    title: 'New page ideas name the kind of page to build',
+    text: 'When your agent plans new pages, each idea now says which kind fits the searches, such as a tool, comparison, pricing page, case study or data study, and its brief says what a good one has, so you build landing pages instead of generic posts.',
+    link: {
+      href: '/docs/next#write-each-new-page',
+      label: 'Write each new page',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'Improved',
     title: 'The copy check catches social post hooks',
     text: 'When your agent checks a draft post or page, it now flags the hooks that make writing read as AI on social media, such as "It\'s amazing what this can do", "insanely helpful", "Hot take:" and "Link below ↓".',
     link: { href: '/docs/lint', label: 'Read the copy check docs' },

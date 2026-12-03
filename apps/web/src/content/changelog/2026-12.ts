@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
+    kind: 'Fixed',
+    title: 'Index checks no longer add a site to the weekly audit',
+    text: "Asking your agent for a site's indexing used to add the site to your weekly site audit when you had a plan. Now it checks a sample of pages and keeps nothing, and a site joins the audit only when you ask.",
+    link: {
+      href: '/docs/indexing#sites-in-the-weekly-site-audit',
+      label: 'Sites in the weekly site audit',
+    },
+  },
+  {
+    date: '2026-12-03',
     kind: 'Improved',
     title: 'Repeat a search within an hour at no cost',
     text: 'When your agent runs the same search, index check or keyword lookup again within an hour, it gets the answer it already paid for, and your usage is not charged twice. The free tools on this site do the same.',

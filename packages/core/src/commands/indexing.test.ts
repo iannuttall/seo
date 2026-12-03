@@ -4,6 +4,12 @@ import { SeoError } from '../errors.js'
 import { indexingRow, labelOf, sortRows } from './indexing.js'
 import type { LiveCheck } from './page-facts.js'
 import { indexStatusFrom, runPage } from './site.js'
+import {
+  AUDIT_TOOLS,
+  mcpCall,
+  runSharedTool,
+  type ToolSurface,
+} from './tools.js'
 import type { PageFacts } from './types.js'
 
 // URL Inspection responses shaped like the API's, with the live responses
@@ -316,4 +322,75 @@ test('seo page reuses a saved inspection instead of asking Google again', async 
   assert.equal(asked, 0)
   assert.deepEqual(data.index, status)
   assert.equal(data.indexInspectedAt, '2026-10-20T08:00:00.000Z')
+})
+
+// A site outside the weekly site audit once joined it, and started its paid
+// crawl and checks, the first time seo_index named it. It gets the usual
+// bounded run now, with each sampled URL's redirect and Google canonical.
+test('seo_index on a site outside the weekly site audit checks a sample and adds nothing', async () => {
+  const tool = AUDIT_TOOLS.find((item) => item.name === 'seo_index')
+  assert.ok(tool)
+  let added = 0
+  const audit = {
+    snapshot: async () => null,
+    checks: async () => null,
+    add: async () => {
+      added += 1
+      return 'added' as const
+    },
+  }
+  const old = 'https://example.com/old'
+  const kept = 'https://example.com/kept'
+  const fetchBefore = globalThis.fetch
+  globalThis.fetch = (async () => new Response('', { status: 404 })) as never
+  try {
+    const result = await runSharedTool(
+      tool,
+      {
+        deps: {
+          audit,
+          call: mcpCall,
+          searchAnalytics: async () => ({
+            rows: [
+              { keys: [old], clicks: 4, impressions: 90, ctr: 0, position: 8 },
+              { keys: [kept], clicks: 3, impressions: 70, ctr: 0, position: 9 },
+            ],
+          }),
+          checkPages: async (urls: string[]) => urls.map((url) => page(url)),
+          liveCheck: async (url: string) =>
+            url === old
+              ? redirect(old, 302, 'https://example.com/new')
+              : still(page(url)),
+          inspect: async (_site: string, url: string) =>
+            inspection(
+              url === old
+                ? {
+                    verdict: 'NEUTRAL',
+                    coverageState: 'Page with redirect',
+                    googleCanonical: 'https://example.com/new',
+                  }
+                : {
+                    verdict: 'NEUTRAL',
+                    coverageState:
+                      'Duplicate, Google chose different canonical than user',
+                    googleCanonical: 'https://example.com/other',
+                    userCanonical: kept,
+                  },
+            ),
+        },
+        resolveSite: async () => 'sc-domain:example.com',
+      } as unknown as ToolSurface,
+      { site: 'example.com' },
+    )
+    assert.equal(added, 0)
+    assert.doesNotMatch(result.text, /is in the weekly site audit/)
+    assert.match(result.text, /is not in the weekly site audit/)
+    assert.match(result.text, /302 > 200/)
+    assert.match(
+      result.text,
+      /Google chose https:\/\/example\.com\/other as canonical/,
+    )
+  } finally {
+    globalThis.fetch = fetchBefore
+  }
 })

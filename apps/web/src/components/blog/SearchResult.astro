@@ -42,7 +42,7 @@ function crumb(url: string) {
 }
 
 function html(result: Result) {
-  const counts = `Title ${result.title.length} characters. Description ${result.description.length} characters.`
+  const counts = `The title has ${result.title.length} characters and the description has ${result.description.length}.`
   return `<div class="serp-result">
   <div class="serp-site">
     <span class="serp-icon" aria-hidden="true">${escape(result.site.slice(0, 1))}</span>

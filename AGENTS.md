@@ -107,6 +107,9 @@ The thread that ships a PR writes its entry for seoskill.dev/changelog
 (`apps/web/src/content/changelog/`, one file per month) in the same PR,
 before it merges.
 Entries are written by hand, never generated from commits.
+Never submit `/changelog` or a `/changelog/<month>` page to Index My Site:
+they get no search traffic, so it wastes credits. Other new live URLs
+still go.
 
 - Add an entry only for a change a person would notice: something new they
   can do, something that works better, or a fix for a problem they could

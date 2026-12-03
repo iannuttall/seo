@@ -34,6 +34,8 @@ type CrawlerExtractionEvidence = {
     targetUrl: string
     delaySeconds: number
   }
+  // Set only when the HTML loads a Universal Analytics ID.
+  analyticsTags?: AnalyticsTags
   softAuthenticationGate?: {
     kind: 'login-form'
     indicators: string[]
@@ -49,6 +51,53 @@ type CrawlerExtractionEvidence = {
       sketch: ContentSketch
     }>
   }
+}
+
+export type AnalyticsTags = {
+  universal: string[]
+  ga4: string[]
+  tagManager: boolean
+}
+
+const UA_ID = /\bUA-\d{4,10}-\d{1,4}\b/g
+const GA4_SRC =
+  /googletagmanager\.com\/gtag\/js\?(?:[^"'\s]*&)?id=(G-[A-Z0-9]{4,15})/i
+const GA4_CONFIG = /gtag\(\s*['"]config['"]\s*,\s*['"](G-[A-Z0-9]{4,15})['"]/gi
+const TAG_MANAGER = /googletagmanager\.com\/gtm\.js|\bGTM-[A-Z0-9]{4,10}\b/
+
+// Google Analytics tags in the HTML's scripts, only when one is a
+// Universal Analytics ID, which Google shut down (2023 to 2024). A tag
+// that JavaScript adds later is not seen.
+function analyticsTags($: CheerioAPI): AnalyticsTags | undefined {
+  const scripts = $('script')
+    .toArray()
+    .map((element) => `${$(element).attr('src') ?? ''}\n${$(element).text()}`)
+    .join('\n')
+  const universal = [...new Set(scripts.match(UA_ID) ?? [])].sort()
+  if (!universal.length) return undefined
+  const ga4 = new Set<string>()
+  for (const source of $('script[src]').toArray()) {
+    const id = GA4_SRC.exec($(source).attr('src') ?? '')?.[1]
+    if (id) ga4.add(id.toUpperCase())
+  }
+  for (const match of scripts.matchAll(GA4_CONFIG)) {
+    ga4.add((match[1] as string).toUpperCase())
+  }
+  return {
+    universal: universal.slice(0, 5),
+    ga4: [...ga4].sort().slice(0, 5),
+    tagManager: TAG_MANAGER.test(scripts),
+  }
+}
+
+// The crawl finding's text for a page's Universal Analytics tags.
+export function analyticsTagsDetail(tags: AnalyticsTags): string {
+  const also = tags.ga4.length
+    ? `It also loads GA4 ${tags.ga4.join(', ')}.`
+    : tags.tagManager
+      ? 'It also loads Google Tag Manager, which may load GA4; no GA4 ID is in the HTML.'
+      : 'No GA4 ID or Google Tag Manager is in the HTML, so GA4 gets visits from this page only through a connected site tag set in Google Analytics, if at all.'
+  return `The HTML loads Universal Analytics ${tags.universal.join(', ')}. ${also}`
 }
 
 function metaRefresh(
@@ -716,6 +765,7 @@ export async function extractPage(
             socialProfileLinks: [...socialProfileLinks],
             contentSketch: contentSketch(text),
             metaRefresh: crawlerMetaRefresh,
+            analyticsTags: analyticsTags($),
             softAuthenticationGate: softAuthenticationGate(
               $,
               fetchResult.finalUrl,

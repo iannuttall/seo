@@ -464,6 +464,13 @@ export const crawlPageSnapshotSchema = z.object({
       delaySeconds: z.number().nonnegative(),
     })
     .optional(),
+  analyticsTags: z
+    .object({
+      universal: z.array(z.string()),
+      ga4: z.array(z.string()),
+      tagManager: z.boolean(),
+    })
+    .optional(),
   tabbedContent: z
     .object({
       groups: z.number().int().positive(),

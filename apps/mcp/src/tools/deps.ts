@@ -5,6 +5,7 @@ import {
   indexStatusFrom,
   liveCheck,
   mcpCall,
+  readPageMarkdown,
 } from '@seo/core/commands'
 import { auditAccess, siteIssues } from '../audit/schedule.ts'
 import { weekData } from '../audit/week.ts'
@@ -53,6 +54,9 @@ export function deps(
     searchAnalytics: directory.searchAnalytics(),
     checkPages,
     liveCheck,
+    // seo lint with a url and seo page detail full read the page's main
+    // content here too, with a lighter extraction than the CLI's.
+    pageMarkdown: (url, limit = 20_000) => readPageMarkdown(url, limit),
     // An audited site's URLs go through its store of results, so a fresh
     // one is never inspected again. A property with no checks left today
     // stops the run like Google's own quota does.

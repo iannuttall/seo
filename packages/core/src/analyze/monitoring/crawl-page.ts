@@ -427,6 +427,7 @@ export async function snapshotFetchedPage(
       contentSketch: crawlerEvidence.contentSketch,
       softAuthenticationGate: crawlerEvidence.softAuthenticationGate,
       metaRefresh: crawlerEvidence.metaRefresh,
+      analyticsTags: crawlerEvidence.analyticsTags,
       tabbedContent: crawlerEvidence.tabbedContent,
       lang: extracted.lang,
       hasViewport: extracted.hasViewport,

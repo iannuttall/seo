@@ -32,7 +32,7 @@ export const lintInput = {
     .url()
     .optional()
     .describe(
-      'Optional instead of text: a live page. Its main content is extracted as Markdown (as seo_page with detail full shows it) and checked with the blog preset. Only the CLI and the local MCP server read pages.',
+      'Optional instead of text: a live page. Its main content is extracted as Markdown (as seo_page with detail full shows it) and checked with the blog preset.',
     ),
   format: z
     .enum(LINT_FORMATS)
@@ -140,7 +140,7 @@ export async function runLint(
   input: LintInput,
   // Reads files on this machine. Only the CLI and the local MCP have it.
   readFiles?: (paths: string[]) => Promise<LintSource[]>,
-  // Reads a live page's main content. Only the CLI and the local MCP have it.
+  // Reads a live page's main content.
   readPage?: (url: string) => Promise<PageMarkdown>,
 ): Promise<CommandResult> {
   if (input.rules) {

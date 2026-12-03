@@ -37,6 +37,8 @@ const AGENT = {
 }
 
 const PAGE_ONLY = {
+  '/account/audit/order':
+    'orders the one-off $500 audit: the person writes the brief and pays for it themselves; an agent gives them the seoskill.dev/audit link',
   '/account/alerts/secret':
     'shows a new webhook signing secret, which must not pass through a chat',
   '/account/cli/new':

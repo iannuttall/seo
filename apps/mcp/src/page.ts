@@ -50,8 +50,8 @@ button:hover { background: var(--primary-hover); }
 details { margin: 1rem 0; padding: 0.75rem 1rem; background: var(--subtle); border-radius: var(--radius); }
 summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; }
 label { display: block; margin: 0.75rem 0; font-size: 0.875rem; color: var(--muted); }
-input { display: block; width: 100%; margin-top: 0.25rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); background: var(--card); color: var(--foreground); font: inherit; }
-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+input, select, textarea { display: block; width: 100%; margin-top: 0.25rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); background: var(--card); color: var(--foreground); font: inherit; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
 ul { list-style: none; margin: 0 0 0.5rem; padding: 0; }
 li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 form.inline { display: inline; }
@@ -71,7 +71,7 @@ button.danger { background: oklch(57.7% 0.215 27.325); color: oklch(98.5% 0 0); 
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       'content-security-policy':
-        "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self' https://accounts.google.com https://www.bing.com https://indexmysite.app; frame-ancestors 'none'; base-uri 'none'",
+        "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self' https://checkout.stripe.com https://accounts.google.com https://www.bing.com https://indexmysite.app; frame-ancestors 'none'; base-uri 'none'",
       'referrer-policy': 'no-referrer',
       'x-frame-options': 'DENY',
     },

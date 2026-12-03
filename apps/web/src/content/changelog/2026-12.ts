@@ -2,6 +2,13 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-03',
+    kind: 'Improved',
+    title: 'The copy check catches social post hooks',
+    text: 'When your agent checks a draft post or page, it now flags the hooks that make writing read as AI on social media, such as "It\'s amazing what this can do", "insanely helpful", "Hot take:" and "Link below ↓".',
+    link: { href: '/docs/lint', label: 'Read the copy check docs' },
+  },
+  {
     date: '2026-12-02',
     kind: 'Fixed',
     title: 'Your AI questions are paid for once a week',

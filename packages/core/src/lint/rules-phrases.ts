@@ -436,6 +436,7 @@ export const PHRASE_RULES: PhraseRule[] = [
       /(?:^|[.!?]\s)Meet [A-Z][\w'-]{1,29}\s*,\s*(?:your new|the new)\b/g,
       /(?:^|[.!?]\s)Think [A-Z][\w'-]{1,29} meets [A-Z][\w'-]{1,29}\b/g,
       /\b(?:let's face it|picture this|ever wondered)\b/gi,
+      /(?:^|[.!?:]\s+)Let's talk about\b/g,
     ],
     message: 'A generic opener that could start any article.',
     fix: 'Open with the specific problem, number or result this page is about.',
@@ -639,6 +640,27 @@ export const PHRASE_RULES: PhraseRule[] = [
     ],
     message: 'It answers a doubt the reader did not raise.',
     fix: 'Cut it, or state the limit or the point plainly as a fact.',
+  },
+  {
+    id: 'social-hype',
+    family: 'ai',
+    level: 'error',
+    description:
+      'Social post hooks and gushing: "It\'s amazing what X can do", "insanely helpful", "Hot take:", "Link below ↓", "bookmark this".',
+    patterns: [
+      /\bit's (?:amazing|incredible|insane|wild|crazy|mind-blowing) (?:what|how)\b/gi,
+      /\b(?:insanely|ridiculously|stupidly|absurdly) (?:helpful|useful|good|powerful|fast|simple|easy|effective)\b/gi,
+      /(?:^|[.!?]\s+)(?:Hot take|Unpopular opinion|PSA)\b\s*(?:[:🌶]|$)/gimu,
+      /\b(?:links?|repo|prompt) (?:is |are )?(?:below\s*[↓👇:]|in (?:the )?(?:replies|comments|bio|first reply)\b)/giu,
+      /\s[↓👇]\s*$/gmu,
+      /\b(?:you'll )?(?:def(?:initely)? )?(?:want to )?bookmark this\b/gi,
+    ],
+    message:
+      'A social media hook that sells the post instead of giving its point.',
+    fix: (match) =>
+      /[↓👇]|link|repo|prompt/iu.test(match.text)
+        ? 'Put the link or the thing itself in the post.'
+        : 'Cut it and give the specific result: what it does, by how much, for whom.',
   },
   {
     id: 'cta-question',

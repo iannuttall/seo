@@ -160,6 +160,25 @@ Search Console has no sessions, so a trail can join two different people who ask
 
 It is a pattern match on the query text, not a label from Google. Search Console does not mark which searches came from AI Mode. Its [Generative AI report](/blog/search-console-generative-ai-report) has AI impressions and clicks by page, but no searches, and it is not in the API. Some of these queries were typed by people, and rare ones are left out, so the counts are a minimum.
 
+## Impressions that look automated
+
+Sometimes a site's impressions jump tenfold or more and the clicks barely move. When that happens in one device or one country, that often means a rank tracker or scraper is loading Google's results, not people. The report checks for this every time, so those impressions don't skew your totals or the click-through rate checks.
+
+```prompt
+Are any of example.com's impressions automated?
+```
+
+A device, or a country, counts as likely not human when it has a large share of the site's impressions at page-one positions but gets under a tenth of the click-through rate of everything else. Google counts an impression whenever your link is on the [results page that loaded](https://support.google.com/webmasters/answer/7042828?hl=en), even if nobody scrolled to it. So a program that loads results pages can add impressions that no person saw. Google doesn't say whether it filters these out, so this check is a heuristic.
+
+When it finds one, the report changes in four places:
+
+- **The overview** names each device or country, with its impressions and clicks against the previous period, then gives the totals without it. Clicks are never removed, so real growth still shows.
+- **`quick-wins`, `low-ctr`, `high-ctr` and `striking-distance`** leave those segments out of their rows, and out of your site's click-through rate curve, and say which ones they left out.
+- **`traffic-drop`** says when an impressions spike is mostly in those segments and doesn't match it to Google updates. The clicks row is still checked on its own.
+- **The [issues list](#keep-a-list-of-issues)** says what the checks left out. An issue built on those impressions reads as not found from then on. It's never counted as fixed.
+
+Ask for [raw data](/docs/data) by device or country to see the rows yourself. Growth where clicks rise with impressions is never flagged, however big the jump.
+
 ## Read it carefully
 
 The click-through rate curve is built from your own site's data. It is a useful yardstick, not a Google rule. The [keyword opportunities](/features/keyword-opportunities) page shows how rows are scored against it. In `traffic-drop`, a Google update that overlaps a change only shows the timing matched. It does not prove the update caused it.

@@ -1,3 +1,4 @@
+import { analyticsTagsDetail } from '../../extract/page-extractor.js'
 import {
   effectiveSnippetControl,
   hasMetaRobotsDirective,
@@ -552,6 +553,12 @@ export function auditCrawlPages(
           'A password form and login-specific page signals were observed.',
           page.softAuthenticationGate,
         ),
+      )
+    }
+    if (page.analyticsTags) {
+      const detail = analyticsTagsDetail(page.analyticsTags)
+      issues.push(
+        issue('universal_analytics_tag', page, detail, page.analyticsTags),
       )
     }
     const renderedContent = clientRenderedContentEvidence(page)

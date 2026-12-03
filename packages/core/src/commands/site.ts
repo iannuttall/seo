@@ -417,8 +417,8 @@ function unknownNext(
   return `Next for a page Google does not know: use Request indexing in Search Console's URL Inspection tool for this URL${submit}. Also ${inSitemap ? 'check that the Sitemaps report in Search Console has the sitemap that lists it, with a recent read date' : 'add the URL to a sitemap and submit that sitemap in Search Console'}. Google finds pages through links, so ${deps.call('internal-links', { url: input.url })} lists pages that could link here. To see whether other URLs on the site are unknown too, run ${deps.call('index', { site: input.site })}.`
 }
 
-// The page's main content, or why it is missing. A surface without the
-// extraction packages (the hosted server) sends agents to the CLI.
+// The page's main content, or why it is missing. A surface that cannot
+// read pages sends agents to the CLI.
 function markdownText(markdown: PageMarkdown | null, url: string): string {
   if (!markdown) {
     return `Main content as Markdown: not on this server; it runs in the CLI and the local MCP server. ${CLI_LINK} Then run \`npx -y seo page --url ${url} --detail full\`.`

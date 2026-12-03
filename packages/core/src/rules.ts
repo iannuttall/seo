@@ -378,6 +378,32 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'universal_analytics_tag',
+    title: 'Universal Analytics tag still loaded',
+    category: 'response',
+    defaultSeverity: 'low',
+    whyItMatters:
+      'Google shut down Universal Analytics: standard properties stopped processing data on 1 July 2023, and from July 2024 no Universal Analytics property can be opened. The UA- ID itself now records nothing. But a gtag.js or analytics.js tag with a UA- ID can still send visits to GA4 through a connected site tag set in Google Analytics, which Google set up for many sites when it created their GA4 properties, so this tag may be what feeds GA4.',
+    howToFix:
+      "Do not delete the tag first. Find the GA4 web stream's measurement ID (G-...) in Google Analytics, load and configure that ID in the gtag.js snippet (or add a GA4 tag in Google Tag Manager), check that the Realtime report shows visits, then remove the UA- ID.",
+    impactIfIgnored:
+      'The page keeps a tag tied to a retired product. If GA4 data reaches Google Analytics only through a connected site tag, it depends on a setting no longer shown in the Universal Analytics interface.',
+    howToVerify:
+      'Re-run the crawl and confirm no script on the page has a UA- ID, and that the GA4 Realtime report shows a visit to the page.',
+    review: {
+      question:
+        'Does Google Analytics 4 get visits from this page, and through which tag?',
+      changeOnlyIf:
+        'Put the GA4 measurement ID on the page and confirm Realtime shows visits before removing the UA- ID.',
+      ifNotNeeded:
+        'Record that the page is measured with another tool and the UA- tag can go.',
+    },
+    agentHints: {
+      evidenceFields: ['page.analyticsTags'],
+      suggestedCommands: ['seo crawl <url> --max-pages 1 --json'],
+    },
+  },
+  {
     id: 'client_rendered_content',
     title: 'Important content requires JavaScript rendering',
     category: 'response',
@@ -1452,6 +1478,7 @@ const RULE_RECOMMENDATIONS: Partial<Record<RuleId, RuleRecommendation>> = {
   nofollow: 'review',
   x_robots_noindex: 'review',
   snippet_blocked: 'review',
+  universal_analytics_tag: 'review',
   robots_blocked: 'review',
   crawler_access_blocked: 'review',
   soft_authentication_gate: 'review',

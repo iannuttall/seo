@@ -46,6 +46,12 @@ The crawl also asks for a few made-up URLs. When they return 200, or redirect to
 
 The crawl flags a URL that redirects to a page whose canonical tag names that URL again, such as `/page` redirecting to `/page/` while `/page/` names `/page` as its canonical. The redirect says to keep one URL and the canonical says to keep the other. Google's guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#best-practices) says not to name different URLs for the same page with different methods. Pick one URL, then make the redirect, the canonical, internal links and the sitemap all name it. The [weekly site audit](/docs/weekly-site-audit) checks for the same thing.
 
+### Old Universal Analytics tags
+
+The crawl reports a page whose HTML still loads a Universal Analytics ID, one that starts with `UA-`. Google [shut Universal Analytics down](https://support.google.com/analytics/answer/11583528): standard properties stopped processing data on 1 July 2023, and from July 2024 none can be opened. The finding says whether the page also loads a GA4 tag (an ID that starts with `G-`) or Google Tag Manager.
+
+Don't delete the old tag straight away. When Google [created GA4 properties for sites](https://support.google.com/analytics/answer/12938611), it often reused the existing tag through a connected site tag, so a page with only a `UA-` ID can still be what sends visits to GA4. Put your GA4 measurement ID on the page, check the Realtime report in Google Analytics shows visits, then remove the `UA-` ID. A tag that a script adds after the page loads doesn't show in the crawl.
+
 ### Hreflang and duplicate hosts
 
 On a site with language or country versions, the crawl checks each page's hreflang tags: values Google can't read, a missing link to the page itself, a missing `x-default`, and an alternate that doesn't link back. Google ignores a pair of [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) unless each page names the other.

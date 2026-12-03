@@ -26,7 +26,7 @@ Check https://example.com/pricing with SEO Skill for 1 to 28 September 2026 and 
 - [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals), which are Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift from the Chrome UX Report: real Chrome users on phones over the last 28 days, at the 75th percentile, each rated good, needs improvement or poor. When the page has too few visits of its own, the numbers are for the whole site's origin and the result says so. With too few visits for either, it says there's no field data, which is missing data, not a pass.
 - The main content as Markdown, when you ask for every field. This is the page's main text, without the menus, sidebars and footer, read live. It stops at 20,000 characters and says so when it cuts. Your agent can read or rewrite the page from it without fetching the page again.
 
-The hosted MCP does not return the Markdown, because the extraction code runs only on your own machine. It tells your agent to use the CLI, or the local MCP server, for it.
+The hosted MCP returns it too, with a simpler extraction that keeps the headings, paragraphs, lists and quotes in the page's main area. The CLI and the local MCP server read more of a page that is built mostly from other elements.
 
 In the CLI and the local MCP server, Core Web Vitals need a Chrome UX Report API key from Google Cloud. Without one, the result says they weren't checked. These are field numbers from real visits, not a lab test, so a fix shows up gradually as the 28 days roll forward.
 

@@ -32,7 +32,7 @@ The check reads Markdown, MDX, HTML, Astro and plain text. Code blocks, inline c
 Check https://example.com/blog/launch-post for AI writing patterns
 ```
 
-It reads the page's main content, the same text the [page check](/docs/page) shows with every field, with navigation, scripts and footers left out, and checks it with the `blog` preset. It works in the CLI and the local MCP server. The hosted MCP can't fetch pages, so send it the copy as text instead.
+It reads the page's main content, the same text the [page check](/docs/page) shows with every field, with navigation, scripts and footers left out, and checks it with the `blog` preset. It works in the CLI, the local MCP server and the hosted MCP. The hosted MCP uses a simpler extraction, which keeps headings, paragraphs, lists and quotes from the page's main area, so a page built mostly from other elements can come back shorter there.
 
 ## Read the result
 

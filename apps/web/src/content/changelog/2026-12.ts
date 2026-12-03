@@ -3,6 +3,26 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
+    kind: 'New',
+    title: 'Crawls find old Universal Analytics tags',
+    text: 'A crawl now flags pages that still load a Universal Analytics tag, which Google shut down, and says whether a GA4 tag is there too. It asks you to move the page to your GA4 ID first, because the old tag can still be what feeds GA4.',
+    link: {
+      href: '/docs/crawl#old-universal-analytics-tags',
+      label: 'Old Universal Analytics tags',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'Improved',
+    title: 'Check a live page from the hosted MCP',
+    text: 'Ask your agent to check a live page for AI writing patterns and weak copy, and the hosted MCP now reads the page itself. The page check can return its main content too.',
+    link: {
+      href: '/docs/lint#check-a-live-page',
+      label: 'Check a live page',
+    },
+  },
+  {
+    date: '2026-12-03',
     kind: 'Fixed',
     title: 'Reports and page checks flag redirects that point back',
     text: 'When a page in a report, or a URL you check, redirects to one that points back with a canonical tag or a redirect of its own, the answer now opens with it as the first thing to fix. Reports no longer count the two URLs as one page.',

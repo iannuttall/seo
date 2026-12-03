@@ -74,10 +74,21 @@ Each request uses the linked Google account that can read the site. If none can,
 | `seo_research` | [Keyword and competitor data](/docs/research) with your plan's usage, or from your own provider key. |
 | `seo_data` | [Raw rows](/docs/data) from Search Console, or Google Analytics, Clicky and Simple Analytics landing pages. |
 | `seo_lint` | [Lines in your copy](/docs/lint) that read as AI-written, each with a fix. |
+| `seo_feedback` | Sends a bug or an idea about SEO Skill to us, with your agent's proposed fix, once you've read it and said yes. See [send feedback](#send-feedback). |
 
 Most tools take a site or URL and optional dates. Results start as a short summary, and your agent can ask for more rows when it needs them. Every result names the tool to run next.
 
 The site crawl, internal links, [Bing Webmaster Tools](/docs/bing), and analytics tools other than Google Analytics, Clicky and Simple Analytics run on your own machine, so they are only in the [CLI](/docs/cli). The hosted server tells your agent to use the CLI for them.
+
+## Send feedback
+
+When something in SEO Skill is wrong or missing, tell your agent. It writes the report with a proposed fix, shows it to you, and sends it only once you agree:
+
+```prompt
+Send feedback to SEO Skill: the page check for https://example.com/pricing shows no canonical tag, but the page has one
+```
+
+Anything shaped like a key, token or password is removed before it's sent, but read the text first, since it can name a site. When a tool fails because of a bug on our side or a problem at Google, we're told on our own, so you don't need to send it. [What a report holds](/privacy#feedback) lists every field.
 
 ## What the server keeps
 

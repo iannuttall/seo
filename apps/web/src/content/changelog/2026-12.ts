@@ -7,8 +7,8 @@ export const entries: ChangelogEntry[] = [
     title: 'Repeat a search within an hour at no cost',
     text: 'When your agent runs the same search, index check or keyword lookup again within an hour, it gets the answer it already paid for, and your usage is not charged twice. The free tools on this site do the same.',
     link: {
-      href: '/docs/research',
-      label: 'Keyword and competitor research',
+      href: '/docs/research#repeat-a-request-without-paying-again',
+      label: 'Repeat a request without paying again',
     },
   },
   {
@@ -27,8 +27,8 @@ export const entries: ChangelogEntry[] = [
       'Competitors you confirm with your agent are now the one list every check uses.',
     ],
     link: {
-      href: '/docs/weekly-site-audit#ai-answer-check',
-      label: 'Read about the AI answer check',
+      href: '/docs/report#see-which-pages-ai-answers-cite',
+      label: 'See which pages AI answers cite',
     },
   },
   {
@@ -37,8 +37,8 @@ export const entries: ChangelogEntry[] = [
     title: 'Learn from your pages that get the most clicks',
     text: 'Ask your agent for the pages that get more clicks than their position in Google predicts. Before it rewrites a page with few clicks, it reads those first and uses what works on your own site.',
     link: {
-      href: '/docs/report#ask-for-one-section',
-      label: 'Report sections',
+      href: '/docs/report#learn-from-your-pages-that-get-the-most-clicks',
+      label: 'Learn from your best pages',
     },
   },
   {
@@ -47,8 +47,8 @@ export const entries: ChangelogEntry[] = [
     title: 'Find pages kept out of Google AI answers',
     text: "Crawls and page checks now flag a page whose robots tag blocks Google's snippet, which keeps it out of AI Overviews and AI Mode.",
     link: {
-      href: '/docs/crawl#what-comes-back',
-      label: 'What the crawl finds',
+      href: '/docs/crawl#pages-kept-out-of-google-ai-answers',
+      label: 'Pages kept out of Google AI answers',
     },
   },
   {
@@ -57,8 +57,8 @@ export const entries: ChangelogEntry[] = [
     title: 'Research works in every country DataForSEO lists',
     text: "Searches and keyword data for countries such as Turkey and Hong Kong no longer fail. If DataForSEO doesn't cover a country, your agent hears so before anything is charged, with the nearest countries it does cover.",
     link: {
-      href: '/docs/research',
-      label: 'Keyword and competitor research',
+      href: '/docs/research#what-you-can-ask-for',
+      label: 'Countries research covers',
     },
   },
   {
@@ -244,7 +244,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'Suggested competitors for the weekly site audit leave out Google, Medium and GitHub, which share searches with almost every site.',
     ],
-    link: { href: '/docs/next', label: 'How your agent picks the next job' },
+    link: {
+      href: '/docs/next#say-no-to-a-suggestion',
+      label: 'Say no to a suggestion',
+    },
   },
   {
     date: '2026-12-01',
@@ -261,7 +264,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'Your weekly email lists the searches ChatGPT repeats most across your checks.',
     ],
-    link: { href: '/docs/research', label: 'Read the research docs' },
+    link: {
+      href: '/docs/research#see-the-searches-chatgpt-runs',
+      label: 'See the searches ChatGPT runs',
+    },
   },
   {
     date: '2026-12-01',

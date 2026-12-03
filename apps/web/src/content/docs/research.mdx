@@ -158,7 +158,7 @@ A search results check reads 20 results per keyword unless you ask for another n
 
 Each search results row has two positions. `position` is the organic position: the page is the nth organic link. DataForSEO's `rank_absolute` counts every block from the top of the page, including AI Overviews, People Also Ask, videos and images, so a third organic link can have a `rank_absolute` of 7. Quote `position` when you say where a page ranks. Ranked keywords rows carry both numbers too.
 
-Google ranks pages differently on phones. Ask for the mobile results to read them (DataForSEO only). When a results page shows an AI Overview, the notes list the sites it cites and the JSON has the full list as `aiOverviews`. DataForSEO retries a search that fails on Google's side up to three times before it lists the keyword as failed.
+Google ranks pages differently on phones. Ask for the mobile results to read them (DataForSEO only). When a results page shows an AI Overview, the notes list the sites it cites and the JSON has the full list as `aiOverviews`. DataForSEO retries a search that fails on Google's side up to three times before it lists the keyword as failed. Google sometimes answers automated searches with a normal-looking page of unrelated sites. On DataForSEO, every search results check also reads Google's Web tab and uses its results when the two differ, so positions come from the real results. AI Overviews and People Also Ask stay as Google sent them.
 
 ```prompt
 Show the mobile Google results for feature flags
@@ -248,9 +248,11 @@ The answer is `indexed` when Google returns the page and `not found` when it doe
 A page can be indexed and still not show for a `site:` search, so `not found` is evidence, not proof. For a site you own, the [page check](/docs/page) and [indexing](/docs/indexing) read Google's URL Inspection instead.
 </Callout>
 
-## Page through results without paying again
+## Repeat a request without paying again
 
 A research result is kept for a day. The next page, and the same rows in full, are read from it at no new cost, and the result says so. Asking for the full detail gives every row that was read. In a terminal you can also ask the provider again instead of reading the kept result.
+
+A DataForSEO request that matches one from the last hour, such as the same search results, index check, keyword lookup or backlinks call, gets that answer again at no cost instead of paying twice, and so does a request sent while the same one is still running. An empty, partial or failed answer is never reused, so asking again after one of those pays for a fresh answer. AI answer checks have their own rules, [below](#check-whether-ai-answers-cite-your-site). The free tools on this site reuse a result for the same input for an hour too.
 
 ## Read search volumes in the provider's own terms
 
@@ -294,13 +296,15 @@ Every share comes with its margin of error, such as "13% ±8 points" for 30 ques
 
 ### See the searches ChatGPT runs
 
-ChatGPT turns a question into its own web searches before it answers. Each ChatGPT row lists the searches it ran, and the notes rank the searches that came up most across the answers. To see the searches for questions of your own, give them with any target. In an agent, ask this and give it the questions:
+ChatGPT turns a question into its own web searches before it answers. Google calls this [query fan-out](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#is-seo-still-relevant), and AI Mode does it too. Each ChatGPT row lists the searches it ran, and the notes rank the searches that came up most across the answers. To see the searches for questions of your own, give them with any target. In an agent, ask this and give it the questions:
 
 ```prompt
 Show me the searches ChatGPT runs for these questions
 ```
 
 ChatGPT is asked the way a person asks it, so it can answer from memory without searching. Then its row says "none returned". Google AI Mode and AI Overviews don't report their searches, so their rows say "not available".
+
+A search that keeps coming back across answers is a part of the question your page should cover, usually as a section of the page that answers it. Don't build a page for every one: Google warns that [making pages for each fan-out search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#create-valuable-content) to manipulate its results breaks its scaled content abuse policy.
 
 To see more rows, ask for the next page. Your agent uses the next-page call the result gives it, which passes every answer's task, so the answers are read back at no cost instead of asked again.
 

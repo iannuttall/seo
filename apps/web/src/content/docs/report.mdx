@@ -22,7 +22,7 @@ If [Bing is connected](/docs/bing) in the CLI or the local MCP server, the overv
 
 The overview also lists clicks and impressions from image search, video search, the News tab, Discover, Google News and Google Lens and Circle to Search, each counted apart from web search. When one of them has at least a tenth as many impressions as web search, the report says how it compares, and your agent asks whether that traffic matters to you. For image search, it then opens the `image-search` section; for the others, the pages from [raw data](/docs/data).
 
-The overview also splits clicks into brand and not brand two ways, side by side: by the brand names in the site's business context, and by Google's own classification when Google gives one for the site. When the two differ a lot, the report says so, since that often means a brand name is missing. If the business context lists market groups under `## Markets`, such as `Europe: FRA, BEL, CHE`, the overview gives each group's clicks too. The [compare report](/docs/compare) adds the same lines.
+The overview also splits clicks into brand and not brand two ways, side by side: by the brand names in the site's business context, and by Google's own [branded queries classification](https://developers.google.com/search/blog/2025/11/search-console-branded-filter) when Google gives one for the site. When the two differ a lot, the report says so, since that often means a brand name is missing. If the business context lists market groups under `## Markets`, such as `Europe: FRA, BEL, CHE`, the overview gives each group's clicks too. The [compare report](/docs/compare) adds the same lines.
 
 The overview also shows your Google Analytics sessions for the same dates. You do not pick the property: the report finds the one whose web stream matches the site, names it, and shows:
 
@@ -44,7 +44,7 @@ The quick wins, low CTR, striking distance and content decay sections are covere
 | `overview` | Site totals against the previous period, by device, with the top pages and queries and Google Analytics sessions. |
 | `quick-wins` | Query and page pairs at positions 4 to 10 with a click-through rate below your site's own curve for that position. |
 | `low-ctr` | Query and page pairs at positions 1 to 4 with a click-through rate below your site's own curve. These are titles and snippets to review. |
-| `high-ctr` | Pages whose searches on page one get at least 1.25 times the clicks your site's own curve expects at their positions, with the search that brings each the most clicks. All of a page's searches count together, and a page with too few clicks to judge is left out, as are brand searches. These are your own examples to learn from: read their titles and how they answer related questions before you rewrite a low CTR page. |
+| `high-ctr` | Pages whose searches on page one get at least 1.25 times the clicks your site's own curve expects at their positions, with the search that brings each the most clicks. These are your own examples to learn from before you rewrite a low CTR page. [How to learn from these pages](#learn-from-your-pages-that-get-the-most-clicks). |
 | `striking-distance` | Queries just outside the top positions, with impressions, for pages that already rank. |
 | `second-page` | Pages with an average position of 11 to 20, and their queries. |
 | `content-decay` | Query and page pairs that lost clicks against the previous period. |
@@ -56,7 +56,9 @@ The quick wins, low CTR, striking distance and content decay sections are covere
 | `teardown` | A brief for your agent to reverse-engineer any site, or write a full teardown of your own, in the shape of our [How I'd grow posts](/blog). It lists the research to run, with its cost, and adds your clicks by folder and page, brand and non-brand clicks, conversion pages and page-two searches when the site is yours. |
 | `bing` | Bing's top queries and pages with Google's numbers for the same rows beside them, how many queries each engine lists, and pages that one engine shows and the other doesn't. Needs [Bing connected](/docs/bing) in the CLI or the local MCP server. |
 | `issues` | A list of what the quick wins, low CTR and striking distance checks found, kept between sessions, with what you marked each one. See [keep a list of issues](#keep-a-list-of-issues). |
-| `cited-pages` | Every page on another site that your latest [AI answer check](/docs/weekly-site-audit#ai-answer-check) cites, most cited first, against the check before. Each row says what kind of page it is (a list, a review, an app store listing, a thread, a video, a competitor's page), whether it already mentions you, and what to do next. The most cited pages are read live; a page that can't be read says unknown, never that it leaves you out. |
+| `cited-pages` | Every page on another site that your latest [AI answer check](/docs/weekly-site-audit#ai-answer-check) cites, most cited first, with what kind of page it is, whether it already mentions you and what to do next. [How to work through the cited pages](#see-which-pages-ai-answers-cite). |
+| `progress` | How far the site has come since its baseline, week by week, with your tracked searches and AI answers. [How to read your progress](#follow-progress-since-your-baseline). |
+| `weekly-audit` | What the [weekly site audit](/docs/weekly-site-audit#read-the-results)'s latest crawl found, with what is new, back or resolved since the crawl before. Only for sites in the audit. |
 
 Ask for a section by name:
 
@@ -67,6 +69,46 @@ Show me the low-ctr section for example.com
 The first answer is a summary. Ask for more rows, or every field, when you need them.
 
 Sections that list pages also check their top 20 URLs live, so you can see a page that now redirects or returns an error before you spend time on it.
+
+## Learn from your pages that get the most clicks
+
+The `high-ctr` section lists your own pages that get more clicks than their position in Google predicts. Read them before you rewrite a title or description from `low-ctr` or `quick-wins`. They show what already works on your site, for your buyers, in your voice.
+
+```prompt
+Which pages on example.com get more clicks than their position in Google predicts?
+```
+
+For each page, the section adds up its searches on page one of Google and compares their clicks with what your site's own click-through rate curve expects at those positions. A page makes the list when it gets at least 1.25 times the expected clicks, with the search that brings it the most. Brand searches are left out, because people who search your name click you whatever the title says, and so is a page with too few clicks to judge.
+
+Your agent then runs the [page check](/docs/page) on the top pages and reads their titles, descriptions and how they answer the related questions people ask. That is what Google suggests in its [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#searchconsole): look at pages with a high click-through rate to see what might help you improve other pages, such as how they answer related questions. [The SEO loop](/docs/next#the-four-steps) does this on its own before it rewrites a title.
+
+Look for what several pages share, such as a number in the title or a direct answer near the top. One page can beat the curve for reasons you can't copy (a search that only it answers, for example). Google's own advice on [title links](https://developers.google.com/search/docs/appearance/title-link) and [snippets](https://developers.google.com/search/docs/appearance/snippet) says what it reads from a page when it writes the result.
+
+## See which pages AI answers cite
+
+The `cited-pages` section turns your latest [AI answer check](/docs/research#check-whether-ai-answers-cite-your-site) into a list of pages to work through. It lists every page on another site that the answers cite, most cited first, with how many answers cite it now against the check before.
+
+```prompt
+Which pages do AI answers cite for example.com's questions, and what should I do about each?
+```
+
+Each row says:
+
+- What kind of page it is, such as a list, a review, a directory, an app store listing, a forum thread, a video or a competitor's own page. This is a guess from the URL and title.
+- Whether it already mentions you. The 20 most cited pages are read live. A page that can't be read says unknown, never that it leaves you out.
+- The next step: pitch a list's editor, keep a list that mentions you accurate, answer a thread as yourself, or build your own page when the answers cite a competitor's.
+
+It reads the check your site already has, so it spends no usage. It needs AI questions in the business context and one check of them, which the [weekly site audit](/docs/weekly-site-audit#ai-answer-check) runs each week. Google's post on [the AI search conversation](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation) says why these pages matter: its AI answers show what people say about a product across web pages, forums, videos and social posts. It also asks you to take part openly, so answer a thread as yourself and never pay people to praise you in secret.
+
+## Follow progress since your baseline
+
+The `progress` section shows how far the site has come since its baseline. The baseline is the first weekly point SEO Skill saves after the business context is written. A point is saved every week after that.
+
+```prompt
+How far has example.com come since its baseline?
+```
+
+Each point has Search Console clicks for brand searches, searches not about the brand and category searches, read the way the business context defines them, plus the Google index status of your conversion pages. Your tracked searches show their Google positions, and your AI questions show how often each engine cites or mentions you, first check against the latest. The section also lists the searches where a competitor ranks and you don't. Brand, not brand and category only count the searches Search Console shows, so they add up to less than all your clicks. To compare up to an earlier day, give an end date. The [guide to tracking SEO progress](/guides/how-to-track-seo-progress) explains how to read the trend.
 
 ## Keep a list of issues
 
@@ -124,7 +166,7 @@ The click-through rate curve is built from your own site's data. It is a useful 
 
 ## Did a Google update hit the site?
 
-The `google-updates` section answers it from your own data. It compares the days of the latest core, spam or similar update with the same days of the week just before it, then checks that change against your site's own movement in the eight comparisons before. A quiet result is a real answer, because most updates leave most sites alone.
+The `google-updates` section answers it from your own data. It compares the days of the latest core, spam or similar update with the same days of the week just before it, then checks that change against your site's own movement in the eight comparisons before. A quiet result is a real answer, because most updates leave most sites alone. The update dates come from Google's [Search status dashboard](https://status.search.google.com/), and Google's page on [core updates](https://developers.google.com/search/docs/appearance/core-updates) explains what to check if a page dropped.
 
 ```prompt
 Did the latest Google update hit example.com?

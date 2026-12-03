@@ -87,6 +87,20 @@ Tests make no network calls and do not sleep.
 - Never commit secrets, tokens, `.dev.vars*`, local config, cache files or a
   populated generated credential module.
 
+## Docs
+
+A change a person would notice ships with its docs in the same PR, on
+seoskill.dev under `apps/web/src/content/docs/`.
+
+- Put it on the page that owns the feature: a report section on
+  `/docs/report`, a crawl rule on `/docs/crawl`, a research action on
+  `/docs/research`, a loop step on `/docs/next`. When no page fits, add one
+  and list it in `docs-nav.mjs`.
+- Give it a heading of its own with what to ask the agent, what comes back
+  and how to read it. A table row alone doesn't count.
+- When the feature follows Google's guidance, or another primary source,
+  link the page that says so, and claim only what that page says.
+
 ## Changelog
 
 The thread that ships a PR writes its entry for seoskill.dev/changelog
@@ -110,6 +124,10 @@ Entries are written by hand, never generated from commits.
   220 characters, at most two points for separate things they notice, and a
   link to the page that explains it. No file names, field names, internals,
   PR numbers or version numbers.
+- The link goes to the heading that explains the feature, such as
+  `/docs/report#follow-progress-since-your-baseline`, or to the tool's own
+  page for a free tool. Never link a page that doesn't explain it, and
+  check the anchor is in the built page.
 - `kind` is New, Improved or Fixed, and `date` is the day it merges.
   Several PRs for one feature share one entry: update it instead of adding
   another.

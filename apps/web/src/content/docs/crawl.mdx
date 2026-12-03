@@ -28,11 +28,25 @@ Do a quick health check of the pages in https://example.com/sitemap.xml
 
 The crawl fetches your pages and lists what it finds, such as pages that return errors, redirects, missing or duplicate titles and descriptions, canonical and robots tags, and broken internal links. To trace one redirect hop by hop, use the [redirect checker](/tools/redirect-checker). Nothing is saved. The result comes back in full, and your agent keeps what it needs (or writes it to a file when you ask).
 
-Googlebot reads only the first 2 MB of a page's HTML and indexes it as if the file ended there. For a page over that size, the crawl shows where the main content starts (the first `<h1>` or `<main>`) and how much of the page sits past the cut. It flags the page as high priority when the main content starts after the cut or just before it, or when most of the visible text comes after it.
+[Googlebot reads only the first 2 MB](https://developers.google.com/search/docs/crawling-indexing/googlebot) of a page's HTML and indexes it as if the file ended there. For a page over that size, the crawl shows where the main content starts (the first `<h1>` or `<main>`) and how much of the page sits past the cut. It flags the page as high priority when the main content starts after the cut or just before it, or when most of the visible text comes after it.
 
 A `noindex` tag or a canonical pointing elsewhere is reported as what the page says. It is only a problem if you did not mean it.
 
-The crawl also reports a page whose robots tag or `X-Robots-Tag` header says `nosnippet` or `max-snippet:0`. Google only shows pages in AI Overviews and AI Mode when they can appear in Search with a snippet, so that page is left out of them. To keep one part of a page out of snippets, use `data-nosnippet` on that part instead.
+### Pages kept out of Google AI answers
+
+The crawl reports a page whose robots tag or `X-Robots-Tag` header says `nosnippet` or `max-snippet:0`. Google's [guide to its AI features](https://developers.google.com/search/docs/appearance/ai-features) says a page has to be indexed and able to show in Search with a snippet before it can be a link in AI Overviews or AI Mode, so that page is left out of them. If you meant it, leave it. To keep one part of a page out of snippets and AI answers, put [`data-nosnippet`](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag#data-nosnippet-attr) on that part instead. The [page check](/docs/page) flags the same thing for one URL.
+
+### Missing pages and soft 404s
+
+A 404 or 410 on a page you removed on purpose is how a removed page should answer, and the crawl doesn't ask you to fix it. Google [drops a URL that returns a 4xx code from its index and crawls it less often](https://developers.google.com/search/docs/crawling-indexing/http-network-errors#4xx-client-errors), which is what you want for a page that's gone. The crawl flags a missing page when your own links or sitemap still point to it, and asks you to update those links, restore the page if it went by mistake, or redirect it to the one page that replaced it. It never suggests sending it to the home page or blocking it in robots.txt.
+
+The crawl also asks for a few made-up URLs. When they return 200, or redirect to a page that does, your site answers missing pages as if they exist, which Google treats as a [soft 404](https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors#soft-404-errors). A page that looks like a sign-in wall is reported apart, so it isn't mistaken for real content.
+
+### Hreflang and duplicate hosts
+
+On a site with language or country versions, the crawl checks each page's hreflang tags: values Google can't read, a missing link to the page itself, a missing `x-default`, and an alternate that doesn't link back. Google ignores a pair of [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) unless each page names the other.
+
+It also loads the home page on both `www` and the bare domain. When both answer with a page instead of one redirecting to the other, every page can be reached at two URLs. Pick one, redirect the other to it, and keep canonicals and the sitemap on the one you picked, as Google's guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) suggests.
 
 ## What AI agents can read
 
@@ -43,7 +57,7 @@ The crawl also checks how AI agents get to your site:
 - Whether `/llms.txt` exists and its links load.
 - Agent files under `/.well-known/`, such as an agent skills index or an MCP server card, plus the `Content-Signal` and `Link` headers.
 
-None of these change your Google rankings. They decide how easily ChatGPT, Claude and other agents can read and quote you. If a file could not be fetched, the crawl says so instead of calling it missing.
+None of these change your Google rankings: Google says [its Search doesn't use llms.txt or Markdown files](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#mythbusting), AI features included. They decide how easily ChatGPT, Claude and other agents can read and quote you. If a file could not be fetched, the crawl says so instead of calling it missing.
 
 ## Check many sites at once
 

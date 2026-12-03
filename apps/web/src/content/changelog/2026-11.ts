@@ -19,7 +19,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'Every copy change in an autopilot run shows the old and new text side by side, so you can judge it before it merges.',
     ],
-    link: { href: '/docs/next', label: 'How your agent picks the next job' },
+    link: {
+      href: '/docs/next#give-a-changed-page-time',
+      label: 'Give a changed page time',
+    },
   },
   {
     date: '2026-11-30',
@@ -30,7 +33,10 @@ export const entries: ChangelogEntry[] = [
       'Your agent can track ideas of its own too, such as a new page or a site to ask for a link.',
       'A link target you turned down stays out of link gap, backlink, mention and AI answer research for that site.',
     ],
-    link: { href: '/docs/next', label: 'How your agent picks the next job' },
+    link: {
+      href: '/docs/next#say-no-to-a-suggestion',
+      label: 'Say no to a suggestion',
+    },
   },
   {
     date: '2026-11-30',
@@ -76,14 +82,20 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Core Web Vitals in a page check',
     text: "Checking a page shows its Core Web Vitals from real Chrome users on phones. When the page has too few visits, you get the whole site's numbers, labelled as such.",
-    link: { href: '/docs/page', label: 'Read the page check docs' },
+    link: {
+      href: '/docs/page#what-comes-back',
+      label: 'What a page check shows',
+    },
   },
   {
     date: '2026-11-29',
     kind: 'New',
     title: "Page ideas from your site's own search box",
     text: 'Your agent can read what people type into your site search from Google Analytics, and looks at those searches first when it plans new pages.',
-    link: { href: '/docs/data', label: 'Read the data docs' },
+    link: {
+      href: '/docs/data#analytics-landing-pages',
+      label: 'Read your site search terms',
+    },
   },
   {
     date: '2026-11-29',
@@ -91,8 +103,8 @@ export const entries: ChangelogEntry[] = [
     title: 'Four more checks in the weekly site audit',
     text: "The weekly audit finds redirect chains and loops, pages whose HTML takes over 2 seconds to load, structured data that isn't valid JSON, and meta descriptions shared by more than one page.",
     link: {
-      href: '/docs/weekly-site-audit',
-      label: 'Read the weekly audit docs',
+      href: '/docs/weekly-site-audit#the-weekly-crawl',
+      label: 'What the weekly crawl checks',
     },
   },
   {
@@ -100,7 +112,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'Improved',
     title: 'A Simple Analytics key for each client site',
     text: "A site in someone else's Simple Analytics login, such as a client's own account, can have its own key on the account page. Your other sites keep using the account key.",
-    link: { href: '/docs/analytics', label: 'Read the analytics docs' },
+    link: {
+      href: '/docs/analytics#simple-analytics',
+      label: 'Connect Simple Analytics',
+    },
   },
   {
     date: '2026-11-29',
@@ -128,7 +143,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'Index checks flag a 404 that robots.txt blocks, because Google has to crawl a removed page to drop it.',
     ],
-    link: { href: '/docs/indexing', label: 'Read the index check docs' },
+    link: {
+      href: '/docs/crawl#missing-pages-and-soft-404s',
+      label: 'Missing pages and soft 404s',
+    },
   },
   {
     date: '2026-11-28',
@@ -184,20 +202,30 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Your agent drafts the pages you approve',
     text: "Approved pages go on a list in your business context. Your agent drafts the next one in a pull request, in your site's own templates and voice, and checks the copy before you see it.",
-    link: { href: '/docs/next', label: 'How your agent picks the next job' },
+    link: {
+      href: '/docs/next#write-each-new-page',
+      label: 'How new pages are written',
+    },
   },
   {
     date: '2026-11-23',
     kind: 'Improved',
     title: 'Crawls check hreflang and www',
     text: 'A crawl flags hreflang pages that are not named back by their alternate, and a site where both www and the bare domain load instead of one redirecting to the other.',
-    link: { href: '/docs/crawl', label: 'Read the crawl docs' },
+    link: {
+      href: '/docs/crawl#hreflang-and-duplicate-hosts',
+      label: 'Hreflang and duplicate hosts',
+    },
   },
   {
     date: '2026-11-23',
     kind: 'Fixed',
     title: 'Big weekly audits finish their crawl',
     text: 'Weekly audits at the 5,000 page limit finish again. When results could not be read, the Monday email says so instead of showing nothing.',
+    link: {
+      href: '/docs/weekly-site-audit#the-weekly-crawl',
+      label: 'What the weekly crawl checks',
+    },
   },
   {
     date: '2026-11-21',
@@ -218,14 +246,20 @@ export const entries: ChangelogEntry[] = [
       'Searches made with Google Lens and Circle to Search show beside web search.',
       "Group countries into markets, such as Europe, and see each group's clicks.",
     ],
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#what-comes-back',
+      label: 'What the report shows',
+    },
   },
   {
     date: '2026-11-19',
     kind: 'Fixed',
     title: 'Search results checked for poisoned pages',
     text: "Google often shows automated searches a page of unrelated sites. Search results, tracked searches, index checks and the weekly audit now compare each page with Google's Web tab and use it when they differ.",
-    link: { href: '/docs/research', label: 'Read the research docs' },
+    link: {
+      href: '/docs/research#read-serps-and-check-overlap',
+      label: 'Read search results',
+    },
   },
   {
     date: '2026-11-19',
@@ -244,8 +278,8 @@ export const entries: ChangelogEntry[] = [
       'The Monday email shows your share of voice and visits from AI assistants.',
     ],
     link: {
-      href: '/features/ai-visibility-checker',
-      label: 'AI visibility checker',
+      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      label: 'Check whether AI answers cite your site',
     },
   },
   {
@@ -253,19 +287,24 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Sort Search Console data your way',
     text: 'Sort rows by impressions, click-through rate, position or the biggest gains and losses, and leave out rows seen too rarely to judge.',
-    link: { href: '/docs/data', label: 'Read the data docs' },
+    link: { href: '/docs/data#sort-the-rows', label: 'Sort the rows' },
   },
   {
     date: '2026-11-18',
     kind: 'New',
     title: 'Send feedback from your agent',
     text: 'Your agent can send a bug or idea about SEO Skill, with its proposed fix, once you agree. Keys and tokens are removed before it is sent.',
+    link: { href: '/docs/mcp#send-feedback', label: 'Send feedback' },
   },
   {
     date: '2026-11-18',
     kind: 'Fixed',
     title: 'Asking the same AI questions again is free',
     text: 'Asking the same questions again on the same day reads the first answers back at no cost, unless you ask for fresh ones.',
+    link: {
+      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      label: 'Check whether AI answers cite your site',
+    },
   },
   {
     date: '2026-11-17',
@@ -283,8 +322,8 @@ export const entries: ChangelogEntry[] = [
     title: 'Weekly progress against your baseline',
     text: 'SEO Skill saves a progress point each week with brand and non-brand clicks, the index status of your conversion pages and the searches you track. The first one is your baseline.',
     link: {
-      href: '/guides/how-to-track-seo-progress',
-      label: 'How to track SEO progress',
+      href: '/docs/report#follow-progress-since-your-baseline',
+      label: 'Follow progress since your baseline',
     },
   },
   {
@@ -295,6 +334,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'A name that is also the generic search, which would hide nearly every search, is left out.',
     ],
+    link: {
+      href: '/docs/next#write-the-business-context',
+      label: 'Write the business context',
+    },
   },
   {
     date: '2026-11-17',
@@ -316,7 +359,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Image, video, News and Discover traffic',
     text: 'Your agent can read image search, video search, the News tab, Discover and Google News from Search Console, and checks your top image pages live for missing alt text.',
-    link: { href: '/docs/data', label: 'Read the data docs' },
+    link: {
+      href: '/docs/data#image-video-news-and-discover',
+      label: 'Image, video, News and Discover',
+    },
   },
   {
     date: '2026-11-13',
@@ -340,14 +386,17 @@ export const entries: ChangelogEntry[] = [
     points: [
       'Before and after comparisons show Clicky and Simple Analytics visits beside Search Console and Google Analytics.',
     ],
-    link: { href: '/docs/analytics', label: 'Read the analytics docs' },
+    link: {
+      href: '/docs/analytics#simple-analytics',
+      label: 'Connect Simple Analytics',
+    },
   },
   {
     date: '2026-11-13',
     kind: 'New',
     title: 'AI Mode follow-ups and zero-volume keywords',
     text: 'Reports find the follow-up questions AI Mode leaves in Search Console, such as "how much is it". Keyword research finds your top searches that tools rate at zero volume.',
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: { href: '/docs/report#follow-up-trails', label: 'Follow-up trails' },
   },
   {
     date: '2026-11-13',
@@ -364,7 +413,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Filter Search Console data with patterns',
     text: 'Keep or leave out queries and pages with regular expressions. Reports also label questions and comparisons on their own, so you can see which searches they are.',
-    link: { href: '/docs/data', label: 'Read the data docs' },
+    link: {
+      href: '/docs/data#filter-with-regular-expressions',
+      label: 'Filter with regular expressions',
+    },
   },
   {
     date: '2026-11-11',
@@ -388,7 +440,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'Crawls of sites with very large pages finish instead of running out of memory.',
     ],
-    link: { href: '/docs/research', label: 'Read the research docs' },
+    link: {
+      href: '/docs/research#read-serps-and-check-overlap',
+      label: 'Read search results',
+    },
   },
   {
     date: '2026-11-07',
@@ -402,7 +457,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Research a subfolder or a single page',
     text: "Keyword and backlink research works on a whole site, a subfolder such as a blog, or one page. It can also list a site's top pages by traffic or by links.",
-    link: { href: '/docs/research', label: 'Read the research docs' },
+    link: {
+      href: '/docs/research#pick-a-site-a-subfolder-or-one-page',
+      label: 'Pick a site, a subfolder or one page',
+    },
   },
   {
     date: '2026-11-06',
@@ -468,7 +526,10 @@ export const entries: ChangelogEntry[] = [
     title: 'A fix list your agent remembers',
     text: 'Each site keeps a list of the issues found between sessions, with what the latest check saw and what you decided, so your agent picks up where it left off.',
     points: ['Pages with Google Analytics key events come first.'],
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#keep-a-list-of-issues',
+      label: 'Keep a list of issues',
+    },
   },
   {
     date: '2026-11-03',
@@ -476,8 +537,8 @@ export const entries: ChangelogEntry[] = [
     title: 'Competitor opportunities in the weekly audit',
     text: "Each week the audit checks what your competitors rank for. It names a keyword only when two of them rank for it, buyers search it and it looks winnable for you. Some weeks that's nothing (which is the point).",
     link: {
-      href: '/docs/weekly-site-audit',
-      label: 'Read the weekly audit docs',
+      href: '/docs/weekly-site-audit#competitor-keywords',
+      label: 'Competitor keywords',
     },
   },
   {
@@ -496,8 +557,8 @@ export const entries: ChangelogEntry[] = [
     title: 'The weekly audit reads JavaScript pages',
     text: 'The weekly audit renders pages that build their content with JavaScript, so it judges the title, links and text a browser shows.',
     link: {
-      href: '/docs/weekly-site-audit',
-      label: 'Read the weekly audit docs',
+      href: '/docs/weekly-site-audit#the-weekly-crawl',
+      label: 'What the weekly crawl checks',
     },
   },
 ]

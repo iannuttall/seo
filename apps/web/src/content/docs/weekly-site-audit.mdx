@@ -30,18 +30,18 @@ A site needs a plan. Without one, your agent asks which plan you want and gives 
 The crawl starts from your sitemaps and follows links inside the property. It looks for:
 
 - Internal links to errors, redirects and pages that could not be fetched.
-- Redirect chains and loops: a redirect that leads to another redirect.
+- Redirect chains and loops: a redirect that leads to another redirect. Point links and the first redirect straight at the final URL. Google's [guide to redirects](https://developers.google.com/search/docs/crawling-indexing/301-redirects) covers which kind to use.
 - Missing, empty or duplicate titles and descriptions, and missing H1s.
 - Pages that ask not to be indexed, and canonicals that point to another URL.
 - Sitemap URLs that do not return 200.
 - Thin pages under 100 words (a heuristic, not a Google rule).
 - Pages whose HTML takes over 2 seconds to load (server time, not Core Web Vitals).
-- JSON-LD blocks that aren't valid JSON, so search engines can't read them.
+- JSON-LD blocks that aren't valid JSON, so search engines can't read the [structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) in them.
 - Pages where JavaScript changes the title, canonical or robots tag.
 - A missing `/llms.txt`, links in it that return an error, and conversion pages from your business context that it doesn't list.
 - Markdown copies of pages (linked with `rel="alternate"`) that return an error or an HTML page.
 
-Sections of the site that need JavaScript are rendered in a real browser, so the crawl sees what Google sees. Each finding is compared with the crawl before, which makes a release that broke something stand out from problems you already knew about.
+Sections of the site that need JavaScript are rendered in a real browser, much as [Google renders JavaScript pages](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), so the crawl judges what a browser shows. Each finding is compared with the crawl before, which makes a release that broke something stand out from problems you already knew about.
 
 The crawler identifies itself as `SEOSkillBot` and follows your robots.txt, including any crawl delay. If your firewall blocks unknown bots, allow it, or the crawl stops early and says so.
 

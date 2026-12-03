@@ -10,8 +10,8 @@ export const entries: ChangelogEntry[] = [
       'A summary also comes by email every Monday, with a prompt to paste into your agent.',
     ],
     link: {
-      href: '/docs/weekly-site-audit',
-      label: 'Read the weekly audit docs',
+      href: '/docs/weekly-site-audit#read-the-results',
+      label: 'Read the results',
     },
   },
   {
@@ -20,8 +20,8 @@ export const entries: ChangelogEntry[] = [
     title: 'A Sites tab on the account page',
     text: 'Add a site to the weekly audit by picking it from the Search Console properties your Google accounts can read. Each site gets a card with its health and a page with its crawl, index checks, coverage and alerts.',
     link: {
-      href: '/docs/weekly-site-audit',
-      label: 'Read the weekly audit docs',
+      href: '/docs/weekly-site-audit#start-the-audit',
+      label: 'Start the audit',
     },
   },
   {
@@ -30,8 +30,8 @@ export const entries: ChangelogEntry[] = [
     title: 'More Google index checks with subfolder properties',
     text: 'When a big site has more pages than 2,000 checks a day can cover, the audit lists the folders to add as their own Search Console properties, and can create them in Search Console for you.',
     link: {
-      href: '/docs/weekly-site-audit',
-      label: 'Read the weekly audit docs',
+      href: '/docs/weekly-site-audit#daily-google-index-checks',
+      label: 'Daily Google index checks',
     },
   },
   {
@@ -39,7 +39,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Alerts when a page drops out of Google',
     text: "Audited sites get an email when a page drops out of Google's index or comes back, and can send the same alert to a webhook. A top page's drop is sent only after a second check agrees.",
-    link: { href: '/docs/alerts', label: 'Read the alerts docs' },
+    link: {
+      href: '/docs/alerts#google-index-alerts',
+      label: 'Google index alerts',
+    },
   },
   {
     date: '2026-10-22',
@@ -116,7 +119,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'AI conversations in your Search Console data',
     text: 'The report finds searches that look like AI Mode and agent searches, such as a bare "yes", "what about…" or a whole prompt, groups the rewordings and shows which page Google showed for each.',
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#questions-people-ask-ai',
+      label: 'Questions people ask AI',
+    },
   },
   {
     date: '2026-10-20',
@@ -127,21 +133,30 @@ export const entries: ChangelogEntry[] = [
       'Visits from ChatGPT, Perplexity, Claude and other AI assistants, with the pages they land on.',
       'Search visits by engine, so Bing and DuckDuckGo show up even on the hosted server.',
     ],
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#what-comes-back',
+      label: 'What the report shows',
+    },
   },
   {
     date: '2026-10-20',
     kind: 'New',
     title: 'Crawls read llms.txt and Markdown copies',
     text: 'A crawl checks which AI search and training bots your robots.txt lets in, your llms.txt and its links, and the Markdown copies of your pages. A file it could not fetch is unknown, not missing.',
-    link: { href: '/docs/crawl', label: 'Read the crawl docs' },
+    link: {
+      href: '/docs/crawl#what-ai-agents-can-read',
+      label: 'What AI agents can read',
+    },
   },
   {
     date: '2026-10-18',
     kind: 'Fixed',
     title: 'Keyword research outside English-speaking countries',
     text: 'Research now asks for each country in its own language, Spanish for Mexico and German for Germany, and names it. Before, countries with no English data failed.',
-    link: { href: '/docs/research', label: 'Read the research docs' },
+    link: {
+      href: '/docs/research#what-you-can-ask-for',
+      label: 'Countries research covers',
+    },
   },
   {
     date: '2026-10-17',
@@ -161,7 +176,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'When Bing has no data for a site, the report says why: not verified, not in your Bing account, or nothing yet.',
     ],
-    link: { href: '/docs/research', label: 'Read the research docs' },
+    link: {
+      href: '/docs/research#find-competitors-from-your-keywords',
+      label: 'Find competitors from your keywords',
+    },
   },
   {
     date: '2026-10-16',
@@ -171,7 +189,7 @@ export const entries: ChangelogEntry[] = [
     points: [
       'With the whole account saved, a site you add to Clicky later shows up the first time your agent asks for it.',
     ],
-    link: { href: '/docs/analytics', label: 'Read the analytics docs' },
+    link: { href: '/docs/analytics#clicky', label: 'Connect Clicky' },
   },
   {
     date: '2026-10-15',
@@ -192,7 +210,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Bing beside Google',
     text: "Connect Bing Webmaster Tools and the report shows Google and Bing clicks for the same dates, never added together, with Bing's top searches and pages next to Google's numbers for them.",
-    link: { href: '/docs/bing', label: 'Read the Bing docs' },
+    link: {
+      href: '/docs/bing#what-bing-adds-to-the-report',
+      label: 'What Bing adds to the report',
+    },
   },
   {
     date: '2026-10-15',
@@ -202,14 +223,20 @@ export const entries: ChangelogEntry[] = [
     points: [
       'When a key or a Google account is missing, your agent tells you which part of the page to open.',
     ],
-    link: { href: '/docs/mcp', label: 'Read the hosted MCP docs' },
+    link: {
+      href: '/docs/mcp#manage-your-account',
+      label: 'Manage your account',
+    },
   },
   {
     date: '2026-10-14',
     kind: 'New',
     title: 'Keyword and backlink research with Domain Rating',
     text: "Ask for a site's ranked keywords, the results for a search, its competitors or its backlinks. Every row with a domain gets Ahrefs' Domain Rating for free.",
-    link: { href: '/docs/research', label: 'Read the research docs' },
+    link: {
+      href: '/docs/research#authority-columns',
+      label: 'Authority columns',
+    },
   },
   {
     date: '2026-10-14',

@@ -58,7 +58,7 @@ cookbook.bensbites.com/any-made-up-address
   301 → www.bensbites.com/</pre>`
 
 
-[Ben's Bites](https://www.bensbites.com/) is Ben Tossell's AI newsletter. It goes out on Tuesdays and Thursdays to more than 118,000 subscribers, and it makes money from sponsors: one main ad and one tool placement in each send. Its sponsor page prices the main ad at about a $48 CPM, so each new subscriber adds revenue to every send for as long as they stay.
+[Ben's Bites](https://www.bensbites.com/) is Ben Tossell's AI newsletter. It goes out on Tuesdays and Thursdays to more than 118,000 subscribers, and it makes money from sponsors, with one main ad and one tool placement in each send. Its sponsor page prices the main ad at about a $48 CPM, so each new subscriber adds revenue to every send for as long as they stay.
 
 For a newsletter, that's the job search has to do: bring in readers who haven't heard of it yet. Ben is also changing the newsletter right now. In [Finding my thing](https://www.bensbites.com/p/if-you-feel-behind-right-now-dont) he says the format, topics and posting days will all vary until the end of the year ("I'm in experimental mode"). Search is the channel that keeps bringing in new readers whatever the format, as long as the pages they land on still exist.
 
@@ -107,7 +107,7 @@ These are Ahrefs' estimates of this month's Google traffic for the AI newsletter
   rows={[{"label": "therundown.ai", "value": 159650, "note": "About 93% on its AI tools directory"}, {"label": "tldr.tech", "value": 39585, "note": "Mostly people searching for \"tldr\""}, {"label": "latent.space", "value": 5453}, {"label": "superhuman.ai", "value": 3985}, {"label": "bensbites.com", "value": 885}, {"label": "alphasignal.ai", "value": 866}, {"label": "theneurondaily.com", "value": 816}]}
 />
 
-The Rundown's lead isn't its daily issue. About 148,000 of its 160,000 visits land on its AI tools directory, one page per tool. Ben's Bites had the same kind of asset: 122 tool pages in the catalog, one of which ranked second for "chatbot arena". They all return a 404 now.
+The Rundown's lead isn't its daily issue. About 148,000 of its 160,000 visits land on its AI tools directory, one page per tool. Ben's Bites had the same kind of asset in 122 tool pages in the catalog, and one of them ranked second for "chatbot arena". They all return a 404 now.
 
 I wouldn't copy The Rundown's directory. Most of its traffic is people typing "claude ai" into Google, who wanted Claude, not a newsletter. The part worth copying is that each evergreen page brings in readers every day without an issue going out.
 
@@ -408,7 +408,7 @@ Substack can't host an interactive page, so the tools stay on his personal site.
   ]}
 />
 
-"what is codex" is the easiest of these: 7,000 searches a month at a difficulty of 1, with a small Swedish AI news site and a tools directory on page one. Ben's "What makes a good AGENTS.md?" post is 198 words. A version with his own file, ready to copy, answers "agents.md" and its "template" and "example" searches in one page.
+"what is codex" is the easiest of these. It gets 7,000 searches a month at a difficulty of 1, with a small Swedish AI news site and a tools directory on page one. Ben's "What makes a good AGENTS.md?" post is 198 words. A version with his own file, ready to copy, answers "agents.md" and its "template" and "example" searches in one page.
 
 ## AI search: the crawlers get every post, the answers go elsewhere
 
@@ -456,7 +456,7 @@ Across 30 answers from ChatGPT search, Google AI Mode and Google's AI Overviews,
 
 On the four how-to questions, neither newsletter appears. The answers draw on Anthropic's and OpenAI's help pages, Zapier, Builder.io and Reddit. For "how to use claude code if i can't code", Google AI Mode cites a free course site called CC for Everyone, written for exactly the readers Ben writes for.
 
-The AI crawlers already get every word Ben writes, so the missing citations come from missing pages. The pages in New content are the fix: each one starts with a direct answer, compares tools by name and says when Ben last tested them. For the newsletter questions, the lists are the way in again. AI Mode's sources for "what is the best ai newsletter" were The Rundown, Superhuman, TLDR, Medium, GitHub, Quora, Reddit and YouTube, and the GitHub list is already on the outreach list.
+The AI crawlers already get every word Ben writes, so the missing citations come from missing pages. The pages in New content are the fix. Each one starts with a direct answer, compares tools by name and says when Ben last tested them. For the newsletter questions, the lists are the way in again. AI Mode's sources for "what is the best ai newsletter" were The Rundown, Superhuman, TLDR, Medium, GitHub, Quora, Reddit and YouTube, and the GitHub list is already on the outreach list.
 
 ## Technical fixes, closest to revenue first
 
@@ -480,7 +480,7 @@ Some of the work is already done. 95 of the catalog's 201 articles were republis
   ]}
 />
 
-**The fix:** one list of old and new addresses, applied as a Cloudflare bulk redirect, since the catalog's hostname already runs through Cloudflare. Each old address gets a permanent (301) redirect to the page that replaces it, or a 410 when nothing does. I'd restore the 32 catalog pages that still had search traffic in Ahrefs' November data as posts on bensbites.com, starting with the ChatGPT getting started tutorial and Chatbot Arena. Then crawl the old list again with `seo crawl --mode list`: every address should answer in one hop.
+**The fix:** one list of old and new addresses, applied as a Cloudflare bulk redirect, since the catalog's hostname already runs through Cloudflare. Each old address gets a permanent (301) redirect to the page that replaces it, or a 410 when nothing does. I'd restore the 32 catalog pages that still had search traffic in Ahrefs' November data as posts on bensbites.com, starting with the ChatGPT getting started tutorial and Chatbot Arena. Then crawl the old list again with `seo crawl --mode list`, and every address should answer in one hop.
 
 ### 2. The old domains send every address to the homepage
 
@@ -519,7 +519,7 @@ The cookbook holds Ben's best guide, and it's set up worse than the newsletter. 
   after={{ label: "After the fix", html: afterCookbook }}
 />
 
-**The fix:** I wouldn't repair the cookbook as its own site. I'd republish its guides and glossary pages as posts on bensbites.com, starting with "Become Technical in 1 Day" and the questions in the table above. Then I'd redirect each cookbook page to its copy with a permanent (301) redirect, and send any other cookbook address to the homepage. "How I code with agents" already has a copy on the newsletter, so it only needs the redirect. After that, crawl the old cookbook addresses with `seo crawl --mode list`: each should answer with one 301 to a post.
+**The fix:** I wouldn't repair the cookbook as its own site. I'd republish its guides and glossary pages as posts on bensbites.com, starting with "Become Technical in 1 Day" and the questions in the table above. Then I'd redirect each cookbook page to its copy with a permanent (301) redirect, and send any other cookbook address to the homepage. "How I code with agents" already has a copy on the newsletter, so it only needs the redirect. After that, crawl the old cookbook addresses with `seo crawl --mode list`. Each should answer with one 301 to a post.
 
 ### 4. Most posts get no links from other posts
 
@@ -536,7 +536,7 @@ A post with no links from other pages depends on the sitemap to be found, and ge
 
 For a daily news issue, that's fine. It matters for the posts that answer a question someone will still search next year, such as "ChatGPT vs OpenAI API: Differences explained", which ranks second for "chatgpt api vs chatgpt plus" without a single link from another post.
 
-**The fix:** Substack doesn't let you change its templates, so the links have to go in the posts. I'd tag the evergreen posts (Substack already has a reviews tag page), write one "start here" post that links to the best of them, and link each new issue to one or two older posts on the same subject. Then rerun the check: the evergreen posts should all have at least one link.
+**The fix:** Substack doesn't let you change its templates, so the links have to go in the posts. I'd tag the evergreen posts (Substack already has a reviews tag page), write one "start here" post that links to the best of them, and link each new issue to one or two older posts on the same subject. Then rerun the check, and the evergreen posts should all have at least one link.
 
 ### 5. Old issues link to addresses that don't exist
 

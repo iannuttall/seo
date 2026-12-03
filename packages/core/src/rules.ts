@@ -841,6 +841,31 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'snippet_blocked',
+    title: 'Snippets blocked',
+    category: 'indexability',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      "nosnippet or max-snippet:0 in the robots meta tag or X-Robots-Tag header stops Google showing a snippet for the page. Google's AI features only show pages that can appear in Search with a snippet, so the page cannot be a link in AI Overviews or AI Mode.",
+    howToFix:
+      'Remove nosnippet and max-snippet:0 if the page should appear in Google with a snippet and in its AI answers. To keep one part out of snippets, put data-nosnippet on that element instead.',
+    impactIfIgnored:
+      'The page shows in Google with no description and is left out of Google AI Overviews and AI Mode.',
+    howToVerify:
+      'Re-run the crawl and confirm neither the robots meta tag nor the X-Robots-Tag header has nosnippet or max-snippet:0.',
+    review: {
+      question:
+        'Is the page meant to stay out of search snippets and Google AI answers?',
+      changeOnlyIf:
+        'Remove the directive when the person wants the page in Google AI answers.',
+      ifNotNeeded:
+        'Record that blocking snippets on this page is a deliberate choice.',
+    },
+    agentHints: {
+      evidenceFields: ['page.metaRobots', 'page.xRobotsTag'],
+    },
+  },
+  {
     id: 'robots_blocked',
     title: 'Blocked by robots.txt',
     category: 'indexability',
@@ -1404,6 +1429,7 @@ const RULE_RECOMMENDATIONS: Partial<Record<RuleId, RuleRecommendation>> = {
   noindex: 'review',
   nofollow: 'review',
   x_robots_noindex: 'review',
+  snippet_blocked: 'review',
   robots_blocked: 'review',
   crawler_access_blocked: 'review',
   soft_authentication_gate: 'review',

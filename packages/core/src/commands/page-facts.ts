@@ -1,6 +1,7 @@
 import { Parser } from 'htmlparser2'
 import { SEO_CRAWLER_USER_AGENT } from '../fetch/crawler-identity.js'
 import {
+  effectiveSnippetControl,
   hasMetaRobotsDirective,
   hasXRobotsDirective,
 } from '../robots-directives.js'
@@ -58,7 +59,13 @@ export function headFacts(
   url: string,
 ): Pick<
   PageFacts,
-  'title' | 'description' | 'h1' | 'canonical' | 'robots' | 'google_noindex'
+  | 'title'
+  | 'description'
+  | 'h1'
+  | 'canonical'
+  | 'robots'
+  | 'google_noindex'
+  | 'google_nosnippet'
 > & { images: ImageFacts; favorites?: FavoritesFacts } {
   const favorites: FavoritesFacts = {
     button: false,
@@ -168,6 +175,9 @@ export function headFacts(
     canonical,
     robots: robots.length ? robots.join(', ') : null,
     google_noindex: hasMetaRobotsDirective(google, 'noindex'),
+    ...(effectiveSnippetControl({ metaRobots: google }).status === 'blocked'
+      ? { google_nosnippet: true as const }
+      : {}),
     images,
     ...(favorites.button || favorites.link || favorites.old_wording
       ? { favorites }
@@ -256,6 +266,12 @@ async function facts(
       headerRobots ?? undefined,
       'noindex',
     )
+    if (
+      effectiveSnippetControl({ xRobotsTag: headerRobots ?? undefined })
+        .status === 'blocked'
+    ) {
+      out.google_nosnippet = true
+    }
     const auth = response.headers.get('www-authenticate')
     if (auth) out.www_authenticate = auth.slice(0, 200)
     if (

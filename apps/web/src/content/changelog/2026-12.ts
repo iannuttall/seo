@@ -3,6 +3,26 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
+    kind: 'New',
+    title: 'Learn from your pages that get the most clicks',
+    text: 'Ask your agent for the pages that get more clicks than their position in Google predicts. Before it rewrites a page with few clicks, it reads those first and uses what works on your own site.',
+    link: {
+      href: '/docs/report#ask-for-one-section',
+      label: 'Report sections',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'New',
+    title: 'Find pages kept out of Google AI answers',
+    text: "Crawls and page checks now flag a page whose robots tag blocks Google's snippet, which keeps it out of AI Overviews and AI Mode.",
+    link: {
+      href: '/docs/crawl#what-comes-back',
+      label: 'What the crawl finds',
+    },
+  },
+  {
+    date: '2026-12-03',
     kind: 'Fixed',
     title: 'Research works in every country DataForSEO lists',
     text: "Searches and keyword data for countries such as Turkey and Hong Kong no longer fail. If DataForSEO doesn't cover a country, your agent hears so before anything is charged, with the nearest countries it does cover.",

@@ -99,6 +99,7 @@ export const commandRunIds = {
   'copy-lint': 'lint',
   'ai-queries': 'report',
   'image-search': 'report',
+  'high-ctr': 'report',
   'bing-comparison': 'report',
   'site-issues': 'report',
   'google-updates': 'report',

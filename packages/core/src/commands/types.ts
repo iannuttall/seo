@@ -108,6 +108,10 @@ export type PageFacts = {
   // when the status is not 200 or the body is not HTML. Null when the fetch
   // failed.
   google_noindex: boolean | null
+  // True when the robots or googlebot meta tag, or the X-Robots-Tag header
+  // for Google, says nosnippet or max-snippet:0, which keeps the page out of
+  // Google's AI features. Left out otherwise.
+  google_nosnippet?: true
   // The WWW-Authenticate header, sent when the server asks for sign-in.
   www_authenticate?: string
   // Image facts from the HTML as served, when asked for.

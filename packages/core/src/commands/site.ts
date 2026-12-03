@@ -245,6 +245,9 @@ export async function runPage(
     notes: [
       `Live page (fetched now):\n${pageFactsTable([facts], null)}${live.hops.length ? `\nRedirects: ${live.hops.map((hop) => `${hop.status} to ${hop.to}`).join(', ')}${live.last ? `, which returns ${live.last.status ?? live.last.error}` : ', then loop or pass 5 hops'}.` : ''}`,
       favoritesLine(facts.favorites),
+      facts.google_nosnippet && !facts.google_noindex
+        ? 'Snippets blocked: the robots tag or X-Robots-Tag header says nosnippet or max-snippet:0, so Google shows the page with no snippet and leaves it out of AI Overviews and AI Mode. Ask the person whether that is deliberate before removing it; data-nosnippet on one element keeps just that part out.'
+        : '',
       indexed
         ? `Google index status${savedAt ? ` (from the inspection saved at ${savedAt}, within the last 7 days, so no quota was used; in the CLI, add --refresh to ask Google again)` : ''}:\n${table([indexed], Object.keys(indexed), null)}`
         : indexErrorText(indexError, input, deps),

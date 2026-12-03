@@ -32,6 +32,8 @@ Googlebot reads only the first 2 MB of a page's HTML and indexes it as if the fi
 
 A `noindex` tag or a canonical pointing elsewhere is reported as what the page says. It is only a problem if you did not mean it.
 
+The crawl also reports a page whose robots tag or `X-Robots-Tag` header says `nosnippet` or `max-snippet:0`. Google only shows pages in AI Overviews and AI Mode when they can appear in Search with a snippet, so that page is left out of them. To keep one part of a page out of snippets, use `data-nosnippet` on that part instead.
+
 ## What AI agents can read
 
 The crawl also checks how AI agents get to your site:

@@ -51,6 +51,7 @@ export const CRAWLER_RULES: Record<string, SiteCheckRule> = {
     'Remove noindex. Improve a thin page, merge it with a 301, or do not build it.',
   ),
   x_robots_noindex: page('fail', 'Remove the noindex header.'),
+  snippet_blocked: page('fail', 'Remove nosnippet and max-snippet:0.'),
   nofollow: page('fail', 'Remove nofollow from the robots meta tag.'),
   client_rendered_content: page(
     'fail',

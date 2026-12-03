@@ -11,6 +11,7 @@ const SECTION_REPORTS: Record<string, string> = {
   overview: 'search-performance-overview',
   'quick-wins': 'quick-wins',
   'low-ctr': 'ctr-underperformers',
+  'high-ctr': 'high-ctr',
   'striking-distance': 'striking-distance',
   'second-page': 'second-page',
   'content-decay': 'decaying-pages',

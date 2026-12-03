@@ -99,6 +99,7 @@ export const TELEMETRY_REPORTS = [
   'copy-lint',
   'ai-queries',
   'image-search',
+  'high-ctr',
   'bing-comparison',
   'site-issues',
   'google-updates',

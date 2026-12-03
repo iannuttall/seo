@@ -244,7 +244,8 @@ export async function cliUsage(request: Request, env: Env): Promise<Response> {
 // with room for the property.
 const STORE_BODY_MAX = SAVED_MAX + 1_000
 
-// GET ?property= reads the site's issues list or business context; PUT with
+// GET ?property= reads the site's issues list or business context, and
+// with &versions=1 the context's kept versions; PUT with
 // {property, issues} or {property, context} replaces it. Both are kept per
 // account and property, like the hosted MCP's, and checked as strictly.
 export async function cliStore(
@@ -257,13 +258,18 @@ export async function cliStore(
   const validProperty = (value: unknown): value is string =>
     typeof value === 'string' && value.length > 0 && value.length <= 300
   if (request.method === 'GET') {
-    const property = new URL(request.url).searchParams.get('property')
+    const params = new URL(request.url).searchParams
+    const property = params.get('property')
     if (!validProperty(property)) {
       return error('invalid_input', 'property is missing or too long.')
     }
-    return kind === 'issues'
-      ? json({ issues: await siteIssues(env, link.userId).read(property) })
-      : json({ context: await siteContext(env, link.userId).read(property) })
+    if (kind === 'issues') {
+      return json({ issues: await siteIssues(env, link.userId).read(property) })
+    }
+    const store = siteContext(env, link.userId)
+    return params.get('versions')
+      ? json({ versions: await store.versions(property) })
+      : json({ context: await store.read(property) })
   }
   const text = await request.text()
   if (text.length > STORE_BODY_MAX) {

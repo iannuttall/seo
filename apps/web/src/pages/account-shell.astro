@@ -632,7 +632,12 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
               <button type="submit" class:list={[outline, 'self-start']}>Save competitors</button>
             </form>
           </section>
-          <form method="post" data-action="/account/audit/remove" class="mt-8">
+          <form
+            method="post"
+            data-action="/account/audit/remove"
+            class="mt-8"
+            data-confirm="Remove this site from the weekly site audit? Its crawls, Google index check history and weekly summaries are deleted for good. Its business context, issues list and progress stay."
+          >
             <input type="hidden" name="form" />
             <input type="hidden" name="property" data-page-input />
             <button type="submit" class={quiet}>Remove from audit</button>
@@ -2250,6 +2255,12 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       if (!trigger.id) item.dataset.state = 'open'
       else if (trigger.getAttribute('aria-expanded') !== 'true') trigger.click()
       return true
+    }
+    // A form that deletes what can't be brought back asks first.
+    for (const form of all<HTMLFormElement>('form[data-confirm]')) {
+      form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirm ?? '')) event.preventDefault()
+      })
     }
     // A form in a row remembers its row, so the message after it (an error
     // such as a wrong Clicky sitekey) shows with that row open.

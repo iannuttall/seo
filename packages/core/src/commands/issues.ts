@@ -90,6 +90,9 @@ export type StoredIssue = {
   last_found: string | null
   seen: IssueSeen
   checked_at: string | null
+  // The marks this one replaced, newest first, at most EARLIER_MARKS, so a
+  // mark changed by mistake can be put back.
+  earlier?: EarlierMark[]
   // Search Console before and after the day the issue was marked fixed,
   // once final data covers the days after. Only for a fixed issue whose
   // subject is a page, or a query on a page.
@@ -162,6 +165,14 @@ const MEASURED_SHOWN = 20
 export const SUBJECT_MAX = 300
 const EVIDENCE_MAX = 200
 export const NOTE_MAX = 300
+// Earlier marks kept on each issue.
+export const EARLIER_MARKS = 3
+
+export type EarlierMark = {
+  mark: IssueMark
+  marked_at: string | null
+  note: string | null
+}
 const PAGE_SIZE = 50
 const SUMMARY_ROWS = 20
 
@@ -723,9 +734,15 @@ export function issuesTable(rows: StoredIssue[], origin: string): string {
     ...rows.map((issue) =>
       [
         issue.id,
-        issue.mark === 'open'
-          ? 'open'
-          : `${issue.mark} ${day(issue.marked_at)}${issue.note ? ` (${issue.note})` : ''}`,
+        [
+          issue.mark === 'open'
+            ? 'open'
+            : `${issue.mark} ${day(issue.marked_at)}${issue.note ? ` (${issue.note})` : ''}`,
+          ...(issue.earlier ?? []).map(
+            (mark) =>
+              `before: ${mark.mark} ${day(mark.marked_at)}${mark.note ? ` (${mark.note})` : ''}`,
+          ),
+        ].join('; '),
         issue.seen === 'not-checked'
           ? `not checked${issue.checked_at ? `, last ${day(issue.checked_at)}` : ''}`
           : `${issue.seen === 'found' ? 'found' : 'not found'} ${day(issue.checked_at)}`,
@@ -813,6 +830,10 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
         (key) => optionalText(issue[key]),
       ) &&
       (issue.seen === undefined || SEEN.has(issue.seen as string)) &&
+      (issue.earlier === undefined ||
+        (Array.isArray(issue.earlier) &&
+          issue.earlier.length <= EARLIER_MARKS &&
+          issue.earlier.every(savedEarlier))) &&
       (issue.measures === undefined ||
         (Array.isArray(issue.measures) &&
           issue.measures.length <= MEASURE_DAYS.length &&
@@ -830,11 +851,30 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
       last_found: (issue.last_found as string | null) ?? null,
       seen: (issue.seen as IssueSeen | undefined) ?? 'not-checked',
       checked_at: (issue.checked_at as string | null) ?? null,
+      ...(Array.isArray(issue.earlier) && issue.earlier.length
+        ? {
+            earlier: (issue.earlier as EarlierMark[]).map((mark) => ({
+              mark: issueMark(mark.mark) as IssueMark,
+              marked_at: mark.marked_at ?? null,
+              note: mark.note ? clip(mark.note, NOTE_MAX) : null,
+            })),
+          }
+        : {}),
       ...(Array.isArray(issue.measures) && issue.measures.length
         ? { measures: issue.measures as IssueMeasure[] }
         : {}),
     }
   })
+}
+
+function savedEarlier(value: unknown): boolean {
+  const m = (value ?? {}) as Record<string, unknown>
+  return (
+    typeof m.mark === 'string' &&
+    issueMark(m.mark) !== null &&
+    optionalText(m.marked_at) &&
+    optionalText(m.note)
+  )
 }
 
 const savedPeriod = (value: unknown) => {

@@ -1,6 +1,10 @@
 import { join } from 'node:path'
 import { cloudContext } from '../cloud.js'
-import type { ContextFile, ContextStore } from '../commands/context.js'
+import {
+  type ContextFile,
+  type ContextStore,
+  withVersion,
+} from '../commands/context.js'
 import { getSeoCliPaths } from '../paths.js'
 import { readJsonFile, writeJsonAtomic } from './files.js'
 
@@ -20,9 +24,21 @@ export const localContext: ContextStore = {
   read: async (site) => readFile().sites[site] ?? null,
   write: async (site, context) => {
     const file = readFile()
+    const before = file.sites[site]
+    if (before && before.text !== context.text) {
+      file.history = {
+        ...file.history,
+        [site]: withVersion(
+          file.history?.[site] ?? [],
+          before,
+          new Date().toISOString(),
+        ),
+      }
+    }
     file.sites[site] = context
     writeJsonAtomic(contextFile(), file, 0o600)
   },
+  versions: async (site) => readFile().history?.[site] ?? [],
 }
 
 // The linked account's context. The first time the account has none for a
@@ -41,4 +57,5 @@ export const linkedContext: ContextStore = {
     return local
   },
   write: cloudContext.write,
+  versions: cloudContext.versions,
 }

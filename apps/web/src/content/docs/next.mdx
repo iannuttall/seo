@@ -39,13 +39,28 @@ Each step comes with its instructions and its first five jobs. Pages with Google
 
 The first time, SEO Skill asks your agent to research the business: the home, pricing and product pages, the pages and queries that already get clicks, the competitors and what customers say in reviews. It then drafts the context in Markdown under fixed headings, such as what it sells, one plain sentence about the product, who buys it, what counts as a conversion, your goals and the conversion pages, one path per line. Your goals say, in your own numbers, what you want more of from search, roughly what a customer is worth and what to grow first. A number you don't give stays blank, never a guess. Your agent checks that your home page, about page and description say the same thing as that sentence, and tells you which ones don't. It also proposes the brand names people search for, each with its evidence. Once you confirm them, every report section counts searches with those names as brand searches.
 
-Your agent sends you the draft with up to three questions, one of them always about your goals, and waits for your answer before it saves anything. Only you can say which customers you want more of. Once you've corrected it, your agent saves it, which replaces the old context and returns the next step.
+Your agent sends you the draft with up to three questions, one of them always about your goals, and waits for your answer before it saves anything. Only you can say which customers you want more of. Once you've corrected it, your agent saves it, which replaces the old context and returns the next step. The old one isn't lost, as the next section shows.
+
+## Undo a change to the business context
+
+Every time your agent saves the business context, SEO Skill keeps the one it replaced, up to the last 20 versions for each site. Ask your agent to show the earlier versions of your business context, or to put one back. It lists each version with the day it was saved, its length and its headings, shows you any one in full and restores the one you choose. The version it replaces is kept too, so a restore can be undone as well.
+
+Your agent can also read the saved context without changing anything. Saving and reading are separate, so a word such as "read" in place of the context is refused, and nothing is saved.
+
+Before a save that looks like a mistake, your agent has to ask you first:
+
+- The new context is less than half as long as the saved one.
+- It leaves out a heading the saved one fills, such as the AI questions you approved.
+
+Your agent shows you what the save would lose, and saves it only once you agree. When it checks an older context again, it starts from the saved one and keeps the parts you approved word for word.
 
 ## Mark jobs as you go
 
 Jobs come from the site's issues list, the same list the `issues` section of the [SEO report](/docs/report#keep-a-list-of-issues) keeps. Your agent asks you before anything goes live. Once a change is live, it marks the job fixed, and the loop moves on.
 
 A page marked fixed later shows its Search Console clicks for the 28 and 56 days after the fix against the same days before, once Search Console's final data covers them.
+
+When your agent changes a mark, SEO Skill keeps the old one, with its day and reason, up to the last three for each job. The issues list shows them as "before", and the reply to your agent gives the exact call that puts the old mark back, so ask your agent to undo a mark changed by mistake. A suggestion of your agent's own that's marked open leaves the list, so that reply is the only record of its old mark.
 
 <Callout title="Change is not cause">
 These numbers show what changed after the fix. On their own, they don't show that the fix caused it.
@@ -164,7 +179,7 @@ For a site in the [weekly site audit](/docs/weekly-site-audit), an [alert](/docs
 
 ## Where the context and list are kept
 
-The hosted MCP keeps the business context and the issues list with your account, for any site you use it on, until you replace them or delete your account. A CLI or local MCP server linked to your account with `seo login` uses the same ones, and the first time it runs for a site it moves any list or context it kept on your machine to the account. Without an account, the CLI keeps both on your machine. [What is stored](/docs/privacy) has the details.
+The hosted MCP keeps the business context and the issues list with your account, for any site you use it on, until you delete your account, with the last 20 versions of the business context. A CLI or local MCP server linked to your account with `seo login` uses the same ones, and the first time it runs for a site it moves any list or context it kept on your machine to the account. Without an account, the CLI keeps both on your machine. [What is stored](/docs/privacy) has the details.
 
 For a question about one part of the data, go straight to the [SEO report](/docs/report) or the [page check](/docs/page).
 
@@ -181,6 +196,15 @@ Save the business context from a Markdown file, or see the autopilot steps:
 ```sh
 seo next --site example.com --context-file context.md
 seo next --site example.com --autopilot
+```
+
+Read the saved context and its earlier versions, show one version in full, or put one back. `--confirm` saves a context that is much shorter than the saved one or leaves out one of its headings, once you agree:
+
+```sh
+seo next --site example.com --history
+seo next --site example.com --history 3
+seo next --site example.com --restore 3
+seo next --site example.com --context-file context.md --confirm
 ```
 
 Jobs are marked with `seo report`. Mark them started with the pull request, fixed (with `--fixed-on` for a day before today), dismissed or superseded with a reason, or open to undo. A page changed outside the loop is marked fixed by its URL:

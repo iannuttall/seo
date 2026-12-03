@@ -14,6 +14,20 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
     kind: 'Improved',
+    title: 'Put back a business context saved by mistake',
+    text: 'Your agent now keeps the last 20 versions of each business context and can put any of them back. It asks you before a save that would lose part of it, and it can read the context without saving anything.',
+    points: [
+      'Your agent says what would go and waits for your yes before it removes a connection or a site from the weekly site audit.',
+      'Changing how a job is marked keeps the old mark and its reason, so your agent can put it back.',
+    ],
+    link: {
+      href: '/docs/next#undo-a-change-to-the-business-context',
+      label: 'Undo a change to the business context',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'Improved',
     title: 'Repeat a search within an hour at no cost',
     text: 'When your agent runs the same search, index check or keyword lookup again within an hour, it gets the answer it already paid for, and your usage is not charged twice. The free tools on this site do the same.',
     link: {

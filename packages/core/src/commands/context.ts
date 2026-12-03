@@ -1,6 +1,11 @@
 import { AI_ANSWER_MAX_QUESTIONS } from './ai-answers.js'
 import { bareDomain } from './domain-rating.js'
-import { type Caller, CommandError } from './types.js'
+import {
+  type Caller,
+  type CommandDeps,
+  CommandError,
+  type CommandResult,
+} from './types.js'
 
 // The business context of a site: what the business sells, to whom, which
 // pages turn a visit into a customer and who it competes with. The person's
@@ -11,15 +16,85 @@ import { type Caller, CommandError } from './types.js'
 
 export type SiteContext = { text: string; updated_at: string }
 
+// A context that a later save replaced, kept so it can be put back. id
+// counts up per store, so the newest has the highest.
+export type ContextVersion = SiteContext & { id: number; replaced_at: string }
+
 export type ContextStore = {
   read: (site: string) => Promise<SiteContext | null>
-  // Replaces the site's context.
+  // Replaces the site's context. When the text changes, the one it replaces
+  // is kept as a version, and only the newest CONTEXT_VERSIONS stay.
   write: (site: string, context: SiteContext) => Promise<void>
+  // The kept versions, newest first.
+  versions: (site: string) => Promise<ContextVersion[]>
 }
 
-export type ContextFile = { version: 1; sites: Record<string, SiteContext> }
+export type ContextFile = {
+  version: 1
+  sites: Record<string, SiteContext>
+  history?: Record<string, ContextVersion[]>
+}
 
 export const CONTEXT_MAX = 8_000
+// Earlier versions of each site's context kept.
+export const CONTEXT_VERSIONS = 20
+
+// The "## " headings of a context, as written.
+export function contextHeadings(text: string): string[] {
+  return text
+    .split('\n')
+    .filter((line) => /^##\s+\S/.test(line))
+    .map((line) => line.slice(2).trim())
+}
+
+// Refuses a value that is not a business context at all, such as "read" or
+// "show", which an agent can pass meaning to read it: a context is Markdown
+// under "## " headings, as contextGuide writes it.
+export function contextShape(text: string, read: string): void {
+  if (contextHeadings(text).length) return
+  const word = text.trim()
+  throw new CommandError(
+    'INVALID_INPUT',
+    `${/^\S{1,20}$/.test(word) ? `"${word}" is` : 'This is'} not a business context: it has no "## " headings, so it was not saved and the saved context is unchanged. context only saves. To read the saved context, ${read}. Nothing was saved.`,
+  )
+}
+
+// Why saving after over before looks like a mistake: much shorter, or
+// without a section the saved one fills, such as approved AI questions.
+// Empty when it looks like an edit.
+export function contextLosses(before: string, after: string): string[] {
+  const losses: string[] = []
+  if (after.length * 2 < before.length) {
+    losses.push(
+      `it is ${after.length.toLocaleString('en-US')} characters where the saved one is ${before.length.toLocaleString('en-US')}`,
+    )
+  }
+  const dropped = contextHeadings(before).filter(
+    (heading) =>
+      headingLines(before, heading.toLowerCase()).length &&
+      !headingLines(after, heading.toLowerCase()).length,
+  )
+  if (dropped.length) {
+    losses.push(
+      `it leaves out what the saved one has under ${dropped.map((heading) => `"## ${heading}"`).join(', ')}`,
+    )
+  }
+  return losses
+}
+
+// Keeps before as the newest version of a list kept in a file, for the
+// stores without a database.
+export function withVersion(
+  versions: ContextVersion[],
+  before: SiteContext,
+  replacedAt: string,
+): ContextVersion[] {
+  const id = Math.max(0, ...versions.map((version) => version.id)) + 1
+  return [{ ...before, id, replaced_at: replacedAt }, ...versions].slice(
+    0,
+    CONTEXT_VERSIONS,
+  )
+}
 // How much of the context progress reads (progress.ts).
 export const PROGRESS_LIMITS = {
   pages: 25,
@@ -328,7 +403,7 @@ export function contextGuide(site: string, call: Caller): string {
       '## Tracked searches',
       `Up to ${PROGRESS_LIMITS.searches} buying searches to follow in Google and Search Console, one per line. ${BUYING_SEARCHES}`,
       '## AI questions',
-      `Up to ${PROGRESS_LIMITS.questions} buying questions, one per line, asked of AI assistants to check whether the answers cite or mention this business and its competitors. Leave it empty in this draft: the next step drafts about ${PROGRESS_LIMITS.questions} with the person from what buyers ask in Search Console, and they approve the set before it is saved. Each check asks every question here.`,
+      `Up to ${PROGRESS_LIMITS.questions} buying questions, one per line, asked of AI assistants to check whether the answers cite or mention this business and its competitors. Leave it empty in a first draft, and keep the saved ones word for word when you check an older context again: the next step drafts about ${PROGRESS_LIMITS.questions} with the person from what buyers ask in Search Console, and they approve the set before it is saved. Each check asks every question here.`,
       '## Markets',
       'Optional groups of the countries the business cares about, one group per line as a name and three-letter country codes, such as Europe: FRA, BEL, CHE. Reports and Google update results split clicks by these groups. Leave it out for a business that sells in one country.',
       '## Local business',
@@ -336,6 +411,142 @@ export function contextGuide(site: string, call: Caller): string {
       '## Voice',
       '## Notes',
     ].join('\n'),
-    `Send the person the draft in one message, with up to three questions on what your research left unsure. One of them is always the goals: what they want more of from search, roughly what a customer is worth, and what to grow first. The others can be what counts as a conversion, which customers they want more of, or who they lose deals to. Wait for their reply before you save, even when the site or its code seems to answer everything, because only the person can confirm which customers they want. Change what they correct, then save it with ${call('next', { site, context: '<the Markdown>' })}, which replaces any earlier version and returns the next step.`,
+    `Send the person the draft in one message, with up to three questions on what your research left unsure. One of them is always the goals: what they want more of from search, roughly what a customer is worth, and what to grow first. The others can be what counts as a conversion, which customers they want more of, or who they lose deals to. Wait for their reply before you save, even when the site or its code seems to answer everything, because only the person can confirm which customers they want. Change what they correct, then save it with ${call('next', { site, context: '<the Markdown>' })}, which replaces the saved one and returns the next step. When a context is already saved, start from it and keep every section the person approved, such as "## AI questions" and "## Pages to build", word for word. The replaced one is kept: ${call('next', { site, history: true })} lists the earlier versions and restore puts one back.`,
   ].join('\n\n')
+}
+
+// Saves input.context, or puts back version input.restore, keeping the one
+// it replaces as a version. Refuses a value that is not a context, and a
+// save that loses part of the saved one unless input.confirm. Returns the
+// note for the result.
+export async function saveContext(
+  site: string,
+  input: { context?: string; restore?: number; confirm?: boolean },
+  deps: CommandDeps,
+  now: Date,
+): Promise<string> {
+  const call = deps.call
+  const store = deps.context
+  if (!store) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'This surface does not keep a business context. Nothing was saved.',
+    )
+  }
+  if (input.restore !== undefined && input.context !== undefined) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Pass context or restore, not both. Nothing was saved.',
+    )
+  }
+  const before = await store.read(site)
+  let context: SiteContext
+  if (input.restore !== undefined) {
+    const version = (await store.versions(site)).find(
+      (item) => item.id === input.restore,
+    )
+    if (!version) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `No version ${input.restore} of the business context for ${site}. ${call('next', { site, history: true })} lists them. Nothing was restored.`,
+      )
+    }
+    context = { text: version.text, updated_at: version.updated_at }
+  } else {
+    context = {
+      text: contextText(input.context ?? ''),
+      updated_at: now.toISOString(),
+    }
+    contextShape(
+      context.text,
+      `call ${call('next', { site, history: true })}, which only reads`,
+    )
+    const losses = before ? contextLosses(before.text, context.text) : []
+    if (before && losses.length && !input.confirm) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `This would replace the business context saved ${before.updated_at.slice(0, 10)} for ${site}, and ${losses.join('; ')}. Read the saved one with ${call('next', { site, history: true })} and keep what the person approved. When the person agrees to lose it, call again with confirm true. Nothing was saved.`,
+      )
+    }
+  }
+  await store.write(site, context)
+  const kept =
+    before && before.text !== context.text
+      ? (await store.versions(site))[0]
+      : undefined
+  return [
+    input.restore === undefined
+      ? `Saved the business context for ${site}. It is checked again after ${contextReviewOn(context)}.`
+      : `Restored version ${input.restore} of the business context for ${site}, saved ${context.updated_at.slice(0, 10)}.`,
+    kept
+      ? `The one it replaced, saved ${kept.updated_at.slice(0, 10)}, is kept as version ${kept.id}: ${call('next', { site, restore: kept.id })} puts it back.`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
+// Reads the saved business context and its kept versions, or one version in
+// full. Writes nothing and runs no checks.
+export async function contextHistory(
+  site: string,
+  history: true | number,
+  deps: CommandDeps,
+): Promise<CommandResult> {
+  const call = deps.call
+  const store = deps.context
+  if (!store) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'This surface does not keep a business context.',
+    )
+  }
+  const [current, versions] = await Promise.all([
+    store.read(site),
+    store.versions(site),
+  ])
+  const sizes = (text: string) =>
+    `${text.length.toLocaleString('en-US')} characters, sections: ${contextHeadings(text).join(', ') || 'none'}`
+  if (history !== true) {
+    const version = versions.find((item) => item.id === history)
+    if (!version) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        `No version ${history} of the business context for ${site}. ${call('next', { site, history: true })} lists them.`,
+      )
+    }
+    return {
+      text: [
+        `Version ${version.id} of the business context for ${site}, saved ${version.updated_at.slice(0, 10)} and replaced ${version.replaced_at.slice(0, 10)} (${sizes(version.text)}). ${call('next', { site, restore: version.id })} puts it back; the saved one is kept as a version.`,
+        version.text,
+      ].join('\n\n'),
+      data: { site, version },
+    }
+  }
+  return {
+    text: [
+      current
+        ? `## Business context (saved ${current.updated_at.slice(0, 10)}, ${sizes(current.text)})\n${current.text}`
+        : `${site} has no business context saved.`,
+      versions.length
+        ? `## Earlier versions, newest first\n${versions
+            .map(
+              (version) =>
+                `- Version ${version.id}: saved ${version.updated_at.slice(0, 10)}, replaced ${version.replaced_at.slice(0, 10)}, ${sizes(version.text)}`,
+            )
+            .join(
+              '\n',
+            )}\n\n${call('next', { site, history: '<id>' })} shows one in full and ${call('next', { site, restore: '<id>' })} puts it back, keeping the saved one as a version. Show the person what changes before you restore.`
+        : `No earlier versions are kept for ${site}: the business context has not been replaced since versions were first kept.`,
+    ].join('\n\n'),
+    data: {
+      site,
+      context: current,
+      versions: versions.map(({ text, ...version }) => ({
+        ...version,
+        characters: text.length,
+        sections: contextHeadings(text),
+      })),
+    },
+  }
 }

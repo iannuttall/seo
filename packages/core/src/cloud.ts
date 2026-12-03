@@ -2,7 +2,11 @@ import { hostname } from 'node:os'
 import { join } from 'node:path'
 import open from 'open'
 import { type BingCall, bingCall } from './bing/api.js'
-import type { ContextStore, SiteContext } from './commands/context.js'
+import type {
+  ContextStore,
+  ContextVersion,
+  SiteContext,
+} from './commands/context.js'
 import type { FeedbackReport } from './commands/feedback.js'
 import type { IssueStore, StoredIssue } from './commands/issues.js'
 import { bingRouter, LinkedAccounts } from './commands/linked.js'
@@ -170,12 +174,12 @@ export async function cloudUsage(): Promise<Usage | null | undefined> {
 // the same answers to an unlinked or failing account as the other calls.
 async function storeCall<T>(
   kind: 'issues' | 'context' | 'progress',
-  init: RequestInit & { property?: string } = {},
+  init: RequestInit & { property?: string; versions?: boolean } = {},
 ): Promise<T> {
   const token = cloudToken()
   if (!token) throw new SeoError('AUTH_REQUIRED', notSignedIn())
   const query = init.property
-    ? `?property=${encodeURIComponent(init.property)}`
+    ? `?property=${encodeURIComponent(init.property)}${init.versions ? '&versions=1' : ''}`
     : ''
   const result = await call<T & { message?: string }>(
     `/account/cli/${kind}${query}`,
@@ -229,6 +233,13 @@ export const cloudContext: ContextStore = {
       body: JSON.stringify({ property: site, context }),
     })
   },
+  versions: async (site) =>
+    (
+      await storeCall<{ versions?: ContextVersion[] }>('context', {
+        property: site,
+        versions: true,
+      })
+    ).versions ?? [],
 }
 
 // Each site's weekly progress points and tracking runs, kept with the

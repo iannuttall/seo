@@ -6,6 +6,7 @@ import {
   CommandError,
   clickyLogin,
   clickySites,
+  contextCompetitors,
   isSimpleAnalyticsKey,
   type LinkKind,
   type RemoveKind,
@@ -41,6 +42,7 @@ import {
   saveClickyAccount,
   saveClickySite,
 } from './clicky.ts'
+import { siteContext } from './context.ts'
 import { creditCardCheckout } from './credit.ts'
 import {
   indexMySiteConnectedAt,
@@ -306,6 +308,11 @@ async function setAlerts(
       : change.webhookUrl
         ? `Webhook URL set to ${change.webhookUrl}. Its signing secret is on the account page.`
         : 'Webhook URL removed.',
+    change.webhookUrl !== undefined &&
+    settings.webhookUrl &&
+    settings.webhookUrl !== change.webhookUrl
+      ? `It replaced ${settings.webhookUrl}; set webhook_url to it again to put it back.`
+      : null,
   ].filter(Boolean)
   return done.length
     ? done.join(' ')
@@ -436,10 +443,20 @@ export function accountAccess(env: Env, userId: string): AccountAccess {
     setCompetitors: async (property, domains) => {
       await audited(env, userId, property)
       const list = competitorList(property, domains)
+      const saved = await siteContext(env, userId).read(property)
+      const before = saved ? contextCompetitors(saved.text) : []
       await setCompetitors(env, userId, property, list)
-      return list.length
-        ? `Saved these competitors for ${property} in its business context, which the weekly site audit and AI answer checks read: ${list.join(', ')}.`
-        : `Took the competitors out of ${property}'s business context. The weekly site audit suggests some again at its next check.`
+      const gone = before.filter((domain) => !list.includes(domain))
+      return [
+        list.length
+          ? `Saved these competitors for ${property} in its business context, which the weekly site audit and AI answer checks read: ${list.join(', ')}.`
+          : `Took the competitors out of ${property}'s business context. The weekly site audit suggests some again at its next check.`,
+        gone.length
+          ? `It took out ${gone.join(', ')}. The business context from before is kept: seo_next with history true lists its versions and restore puts one back.`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' ')
     },
     setAlerts: (change) => setAlerts(env, userId, change),
     billing: () => billing(env, userId),

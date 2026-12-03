@@ -3,7 +3,6 @@ import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
 import type { GscRow } from '../types.js'
 import {
   CTR_MIN_IMPRESSIONS_SCALE,
-  minImpressionsCaveat,
   resolveMinImpressionsPolicy,
 } from './min-impressions-policy.js'
 import {
@@ -21,6 +20,8 @@ import {
 
 /** A page is listed when its clicks are at least this many times expected. */
 export const HIGH_CTR_RATIO = 1.25
+/** Fewer expected clicks than this is too few to tell a high CTR from luck. */
+export const HIGH_CTR_MIN_EXPECTED_CLICKS = 10
 const MAX_GSC_ROWS = 100_000
 const MAX_LIMIT = 100
 
@@ -80,13 +81,11 @@ export function analyzeHighCtrFromRows(input: {
     minimum: 1,
     maximum: Number.MAX_SAFE_INTEGER,
   })
+  // Every page-one row counts toward its page, however small: most of a
+  // page's searches are seen a few times each. The minimums apply to the
+  // page's totals.
   const pages = new Map<string, PageTotals>()
-  let belowMinimumRows = 0
   for (const row of curveRows.rows) {
-    if (row.impressions < policy.effective) {
-      belowMinimumRows++
-      continue
-    }
     const url = row.keys[1] ?? ''
     const page = pages.get(url) ?? {
       url,
@@ -103,12 +102,13 @@ export function analyzeHighCtrFromRows(input: {
     page.weightedPosition += row.position * row.impressions
     pages.set(url, page)
   }
-  const above = [...pages.values()]
-    .filter(
-      (page) =>
-        page.expectedClicks > 0 &&
-        page.clicks >= page.expectedClicks * HIGH_CTR_RATIO,
-    )
+  const judged = [...pages.values()].filter(
+    (page) =>
+      page.impressions >= policy.effective &&
+      page.expectedClicks >= HIGH_CTR_MIN_EXPECTED_CLICKS,
+  )
+  const above = judged
+    .filter((page) => page.clicks >= page.expectedClicks * HIGH_CTR_RATIO)
     .map((page): HighCtrPage => {
       const top = [...page.rows].sort(
         (a, b) =>
@@ -138,10 +138,10 @@ export function analyzeHighCtrFromRows(input: {
     )
   return {
     items: above.slice(0, limit),
-    pagesChecked: pages.size,
+    pagesChecked: judged.length,
+    pagesTooSmall: pages.size - judged.length,
     pagesAbove: above.length,
-    rowsChecked: curveRows.rows.length - belowMinimumRows,
-    belowMinimumRows,
+    rowsChecked: curveRows.rows.length,
     brandRows: curveRows.brandRows,
     invalidRows: prepared.invalidRows,
     minImpressionsPolicy: policy,
@@ -196,10 +196,7 @@ export async function highCtrReport(
     caveats: [
       `Date window: ${range.startDate} to ${range.endDate}, final Search Console data, web search.`,
       'Only query rows at average position 1 to 10 count, with brand and low-actionability searches left out. Expected clicks use the same site CTR curve as low-ctr and quick-wins, built without the page itself.',
-      minImpressionsCaveat({
-        policy: result.minImpressionsPolicy,
-        belowMinimumRows: result.belowMinimumRows,
-      }),
+      `A page is checked when its page-one rows add up to at least ${result.minImpressionsPolicy.effective} impressions and ${HIGH_CTR_MIN_EXPECTED_CLICKS} expected clicks; ${result.pagesTooSmall} ${result.pagesTooSmall === 1 ? 'page was' : 'pages were'} smaller. The impressions minimum scales with the site and is a heuristic.`,
       'A high CTR shows what searchers chose, not why. Rich results, brand familiarity and the other results on the page can all raise it.',
       ...(capped
         ? [

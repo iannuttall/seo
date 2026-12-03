@@ -8,11 +8,12 @@ const row = (
   path: string,
   clicks: number,
   position: number,
+  impressions = 1000,
 ): GscRow => ({
   keys: [query, `https://example.com${path}`],
   clicks,
-  impressions: 1000,
-  ctr: clicks / 1000,
+  impressions,
+  ctr: clicks / impressions,
   position,
 })
 
@@ -34,13 +35,23 @@ test('high-ctr sums a page’s non-brand page-one rows against the site curve', 
       row('invoice templates', '/templates', 140, 3),
       // Page two is outside the curve: not listed however high.
       row('invoice guide', '/guide', 500, 12),
+      // 20 searches of 25 impressions, each under the row minimum of 30, add
+      // up to 100 clicks against 75 expected at position 2: listed.
+      ...Array.from({ length: 20 }, (_, index) =>
+        row(`invoice for freelancer ${index}`, '/freelancers', 5, 2, 25),
+      ),
+      // 20 clicks against 9 expected is too few clicks to judge: not listed.
+      row('invoice number format', '/numbers', 20, 2, 60),
     ],
   })
 
   assert.deepEqual(
     result.items.map((item) => item.url),
-    ['https://example.com/pricing'],
+    ['https://example.com/pricing', 'https://example.com/freelancers'],
   )
+  const freelancers = result.items[1]
+  assert.equal(freelancers?.queries, 20)
+  assert.ok(Math.abs((freelancers?.expectedClicks ?? 0) - 75) < 1e-6)
   const [pricing] = result.items
   assert.equal(pricing?.clicks, 360)
   assert.equal(pricing?.impressions, 2000)

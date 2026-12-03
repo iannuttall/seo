@@ -2,6 +2,7 @@ import {
   asFile,
   clip,
   DECIDED_MARKS,
+  EARLIER_MARKS,
   ISSUES_SECTION,
   type IssueMark,
   issueId,
@@ -12,6 +13,7 @@ import {
   MAX_ISSUES,
   type MarkName,
   NOTE_MAX,
+  type StoredIssue,
   SUBJECT_MAX,
   SUGGESTION_KIND,
   sortIssues,
@@ -22,6 +24,9 @@ import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
 // Marking the issues list: what the person decided about issues, or about
 // a suggestion of the agent's own, kept with the list in issues.ts.
+
+// Earlier marks shown with the call that puts each back; data has all.
+const REPLACED_SHOWN = 10
 
 // Records the person's decision on some issues, or on one suggestion of the
 // agent's own, which it adds to the list. Runs no checks.
@@ -120,9 +125,32 @@ export async function markIssues(
       `No issue with id ${unknown.join(', ')} is in the list for ${site}. ${deps.call('report', { site, section: ISSUES_SECTION })} lists the ids. Nothing was marked.`,
     )
   }
+  // What the new mark replaces, so it can be put back: a decided mark's
+  // date and note are not kept anywhere else.
+  const before = new Map(start.issues.map((issue) => [issue.id, issue]))
+  const replaced = ids
+    .map((id) => before.get(id))
+    .filter(
+      (issue): issue is StoredIssue =>
+        issue !== undefined && issue.mark !== 'open',
+    )
+    .map((issue) => ({
+      id: issue.id,
+      subject: issue.subject,
+      mark: issue.mark,
+      marked_at: issue.marked_at,
+      note: issue.note,
+    }))
   for (const id of ids) {
     const issue = byId.get(id)
     if (!issue) continue
+    // A decided mark is kept as an earlier one before the new mark replaces it.
+    if (issue.mark !== 'open') {
+      issue.earlier = [
+        { mark: issue.mark, marked_at: issue.marked_at, note: issue.note },
+        ...(issue.earlier ?? []),
+      ].slice(0, EARLIER_MARKS)
+    }
     issue.mark = mark
     issue.marked_at = mark === 'open' ? null : now
     issue.note = mark === 'open' ? null : note
@@ -143,6 +171,31 @@ export async function markIssues(
       DECIDED_MARKS.includes(mark)
         ? `It is not suggested again for ${site}. Mark it "open" only when the person asks for it back.`
         : null,
+      replaced.length
+        ? `${suggestion && mark === 'open' ? 'This replaced, and the suggestion leaves the list, so this is the only record of it' : `This replaced, kept with the issue as an earlier mark (up to ${EARLIER_MARKS}, shown as "before" in the issues section)`}:\n${replaced
+            .slice(0, REPLACED_SHOWN)
+            .map(
+              (issue) =>
+                `- ${issue.id} was ${issue.mark}${issue.marked_at ? ` on ${issue.marked_at.slice(0, 10)}` : ''}${issue.note ? ` (${issue.note})` : ''}. To put it back: ${deps.call(
+                  'report',
+                  {
+                    site,
+                    mark: issue.mark,
+                    ...(suggestion
+                      ? { suggestion: issue.subject }
+                      : { issues: issue.id }),
+                    note: issue.note ?? undefined,
+                    fixed_on:
+                      issue.mark === 'fixed' && issue.marked_at
+                        ? issue.marked_at.slice(0, 10)
+                        : undefined,
+                  },
+                )}`,
+            )
+            .join(
+              '\n',
+            )}${replaced.length > REPLACED_SHOWN ? `\nAnd ${replaced.length - REPLACED_SHOWN} more, in data.replaced.` : ''}`
+        : null,
       changed.length ? issuesTable(changed, originOf(site)) : null,
       `${deps.call('report', { site, section: ISSUES_SECTION })} checks again and shows whether each is still found.`,
       start.stored ? null : issuesSaveText(site, sorted, deps.call),
@@ -153,6 +206,7 @@ export async function markIssues(
       site,
       mark,
       issues: changed,
+      replaced,
       stored: start.stored,
       ...(start.stored ? {} : { save: asFile(site, sorted) }),
     },

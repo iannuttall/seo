@@ -150,7 +150,7 @@ const marks = {
     .enum(MARK_NAMES)
     .optional()
     .describe(
-      "Optional, with site and issues or suggestion: started when a pull request with the change waits for review (note: its URL), fixed (or done) once the change is live, dismissed when the person decides against it or it conflicts with the project's own rules or plan documents, superseded when the person chose another way to do it, or open to undo. dismissed and superseded need note, and are not suggested again for the site. ignored is the old name for dismissed.",
+      'Optional, with site and issues or suggestion: started when a pull request with the change waits for review (note: its URL), fixed (or done) once the change is live, dismissed when the person decides against it or it conflicts with the project\'s own rules or plan documents, superseded when the person chose another way to do it, or open to undo. The mark it replaces is kept as an earlier mark, shown as "before" in the issues section, with the call that puts it back. dismissed and superseded need note, and are not suggested again for the site. ignored is the old name for dismissed.',
     ),
   issues: z
     .string()
@@ -255,7 +255,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     name: 'seo_next',
     command: 'next',
     title: 'What to do next',
-    description: `Start here when the person asks you to work on a site's SEO, to use SEO Skill, or what to do next. ${NEXT_TEXT} Do the step, then call it again. With context: saves the business context the first step asks for, replacing the old one, then returns the next step. With questions: saves the AI questions the person approved under "## AI questions", after the ones already there, and says how many it saved.`,
+    description: `Start here when the person asks you to work on a site's SEO, to use SEO Skill, or what to do next. ${NEXT_TEXT} Do the step, then call it again. To read the saved business context without changing anything, call it with history true. With context: saves the business context the first step asks for, replacing the saved one, which is kept as a version that restore puts back, then returns the next step. With questions: saves the AI questions the person approved under "## AI questions", after the ones already there, and says how many it saved.`,
     writes: 'destructive',
     input: z.object({
       site,
@@ -264,7 +264,27 @@ export const SHARED_TOOLS: SharedTool[] = [
         .max(CONTEXT_MAX)
         .optional()
         .describe(
-          'Optional. The business context to save, as Markdown under the headings the context step gives. Only after the person has seen it.',
+          'Optional. Saves this as the business context, replacing the saved one: Markdown under the headings the context step gives, only after the person has seen it. Never a word such as "read": it only saves. To read, use history.',
+        ),
+      confirm: z
+        .boolean()
+        .optional()
+        .describe(
+          'Optional, with context. true saves a context much shorter than the saved one, or without a section the saved one fills. Only after the person agreed to lose what it leaves out.',
+        ),
+      history: z
+        .union([z.literal(true), z.number().int().min(1)])
+        .optional()
+        .describe(
+          'Optional. Only reads: true returns the saved business context in full and the earlier versions kept, a version id returns that version in full. Nothing else runs.',
+        ),
+      restore: z
+        .number()
+        .int()
+        .min(1)
+        .optional()
+        .describe(
+          'Optional. Puts back the earlier version with this id, as history lists it, keeping the saved one as a version. Only after the person agreed.',
         ),
       questions: z
         .array(z.string().max(500))
@@ -288,6 +308,9 @@ export const SHARED_TOOLS: SharedTool[] = [
         {
           site: await surface.resolveSite(input.site),
           context: input.context,
+          confirm: input.confirm,
+          history: input.history,
+          restore: input.restore,
           questions: input.questions,
           saved: input.saved,
           autopilot: input.autopilot,

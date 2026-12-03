@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import {
   cloudLinked,
   installedProviderSerp,
@@ -46,7 +46,6 @@ import {
   runCompare,
   runLint,
   runLostPages,
-  runNext,
   runPage,
   runReport,
   runResearch,
@@ -235,64 +234,6 @@ export async function run(
     throw localError(error)
   }
 }
-
-export const nextCommand = defineCommand({
-  meta: {
-    name: 'next',
-    description:
-      'Start here to work on a site: where it is in the SEO loop and the one step to do next',
-  },
-  args: {
-    site: {
-      type: 'string',
-      description: 'Site, URL or Search Console property.',
-      required: true,
-    },
-    context: {
-      type: 'string',
-      description:
-        'Optional. The business context to save, as Markdown, replacing the old one.',
-    },
-    'context-file': {
-      type: 'string',
-      description: 'Optional instead of --context: a Markdown file to save.',
-    },
-    questions: {
-      type: 'string',
-      description:
-        'Optional. The AI questions the person approved, one per line, saved under "## AI questions" after the ones already there.',
-    },
-    autopilot: {
-      type: 'boolean',
-      description:
-        'Optional. The steps to put the site on autopilot, a scheduled run of your agent, instead of the due step.',
-    },
-    ...common,
-  },
-  run: async ({ args }) => {
-    const file = stringArg(args['context-file'])
-    if (file && stringArg(args.context) !== undefined) {
-      throw new SeoError(
-        'INVALID_INPUT',
-        'Pass --context or --context-file, not both.',
-      )
-    }
-    let context = stringArg(args.context)
-    if (file) {
-      try {
-        context = readFileSync(file, 'utf8')
-      } catch {
-        throw new SeoError('INVALID_INPUT', `Could not read ${file}.`)
-      }
-    }
-    const site = await property(args, requireSite(stringArg(args.site)))
-    const autopilot = booleanArg(args.autopilot)
-    const questions = stringArg(args.questions)?.split('\n')
-    await run(args, (deps) =>
-      runNext({ site, context, questions, autopilot }, deps),
-    )
-  },
-})
 
 export const reportCommand = defineCommand({
   meta: {

@@ -45,7 +45,9 @@ When the person asks you to use `seo` or improve a site's SEO without a
 narrower question, run `seo next`. It keeps the site's business context
 (what it sells, who buys, conversion pages) and its issues list, and returns one
 step, such as research the business context, unblock pages, improve pages that rank,
-or plan new pages and earn links. Do the step's jobs, ask the person before anything goes
+or plan new pages and earn links. `--history` (`history`) reads the
+saved context and its earlier versions without changing anything;
+`--context` only saves. Do the step's jobs, ask the person before anything goes
 live, mark each job, then run `seo next` again. The project's own rules come first, so a job that breaks one is
 dismissed with the rule as the reason.
 

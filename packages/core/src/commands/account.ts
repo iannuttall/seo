@@ -272,7 +272,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     .enum(REMOVE_KINDS)
     .optional()
     .describe(
-      'Optional. Disconnects this from the account. Only when the person asks.',
+      'Optional. Disconnects this from the account. Only when the person asks. The first call removes nothing and says what would go; call again with confirm true once the person agrees.',
     ),
   id: z
     .string()
@@ -304,7 +304,13 @@ export const ACCOUNT_TOOL_INPUTS = {
     .max(300)
     .optional()
     .describe(
-      'Optional. A site to take out of the weekly site audit, with its crawl data. Only when the person asks.',
+      'Optional. A site to take out of the weekly site audit, deleting its crawls, index check history and weekly summaries for good. Only when the person asks. The first call removes nothing and says what would go; call again with confirm true once the person agrees.',
+    ),
+  confirm: z
+    .literal(true)
+    .optional()
+    .describe(
+      'With remove or remove_site: does it. Only after the person saw what goes and said yes.',
     ),
   competitors: z
     .object({
@@ -433,6 +439,9 @@ export async function runAccountTool(
       data: { link: kind, url: link.url, minutes: link.minutes },
     }
   }
+  if ((input.remove || input.remove_site) && !input.confirm) {
+    return removePreview(surface, input)
+  }
   if (input.remove) {
     const text = await access.remove(input.remove, input.id ?? input.site)
     return { text, data: { removed: input.remove, id: input.id ?? null } }
@@ -481,6 +490,34 @@ export async function runAccountTool(
       .filter(Boolean)
       .join('\n\n'),
     data: { ...summary, ...(usage === undefined ? {} : { usage }) },
+  }
+}
+
+// What remove or remove_site would take away, before the person agrees.
+// Nothing is removed until the call comes again with confirm.
+async function removePreview(
+  surface: ToolSurface,
+  input: AccountToolInput,
+): Promise<CommandResult> {
+  const site = input.remove_site
+    ? await surface.resolveSite(input.remove_site)
+    : undefined
+  const which = input.id ?? input.site
+  const what = site
+    ? `This takes ${site} out of the weekly site audit and deletes its crawls, its Google index check history and its weekly summaries for good: adding it again starts from nothing. Its business context, issues list and progress stay.`
+    : input.remove === 'machine'
+      ? `This unlinks the machine${which ? ` ${which}` : ''}: the seo CLI there needs \`seo login\` to use this account again.`
+      : input.remove === 'google'
+        ? `This removes the Google account${which ? ` ${which}` : ''} and revokes SEO Skill's access to it: sites only it can read stop getting reports and audits until it is connected again with seo_account connect google.`
+        : `This removes ${input.remove}${which ? ` ${which}` : ''} from the account. The key or sign-in is deleted, so bringing it back means the person signs in or types it again on a link from seo_account connect.`
+  return {
+    text: `${what}\n\nNothing was removed. Tell the person what goes and ask them. If they say yes, call seo_account again with the same options and confirm true.`,
+    data: {
+      confirm_needed: true,
+      ...(site
+        ? { remove_site: site }
+        : { remove: input.remove, id: which ?? null }),
+    },
   }
 }
 

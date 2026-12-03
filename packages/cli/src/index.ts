@@ -29,7 +29,6 @@ import {
   compareCommand,
   indexCommand,
   lintCommand,
-  nextCommand,
   pageCommand,
   reportCommand,
   researchCommand,
@@ -55,6 +54,7 @@ import {
   linkRecoverCommand,
   redirectTraceCommand,
 } from './commands/monitoring.js'
+import { nextCommand } from './commands/next.js'
 import {
   aiReferralsCommand,
   cannibalCommand,

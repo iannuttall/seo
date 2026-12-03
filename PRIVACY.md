@@ -55,7 +55,9 @@ encrypted before they are written.
 - **Business context.** The notes your agent saves for a site with
   `seo next`: what the business sells, who buys it, its conversion pages and
   competitors, and when they were saved. Kept for any site, audited or
-  not, until your agent replaces them or you delete your account.
+  not, until you delete your account. When your agent replaces them, the
+  last 20 earlier versions are kept too, so a save made by mistake can be
+  put back.
 - **Google update results.** For any site you ask about, and each audited
   site, what moved in Search Console during each Google ranking update:
   clicks and impressions before and after, brand and not brand, and the

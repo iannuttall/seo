@@ -174,7 +174,7 @@ const unused = async (): Promise<never> => {
 }
 const NO_DEPS = {
   searchAnalytics: unused,
-  context: { read: unused, write: unused },
+  context: { read: unused, write: unused, versions: unused },
 }
 
 const text = (value: unknown) =>

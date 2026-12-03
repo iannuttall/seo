@@ -18,6 +18,7 @@ import {
   CONTEXT_DAYS,
   type ConversionPath,
   contextGuide,
+  contextHistory,
   contextIsStale,
   contextReviewOn,
   contextText,
@@ -25,6 +26,7 @@ import {
   headingLines,
   onConversionPage,
   type SiteContext,
+  saveContext,
   subjectUrl,
   withAiQuestions,
 } from './context.js'
@@ -103,6 +105,14 @@ export type NextInput = {
   site: string
   // The business context to save first, as Markdown.
   context?: string
+  // With context: the person agreed to a save that loses part of the
+  // saved context (contextLosses).
+  confirm?: boolean
+  // Reads instead: true for the saved context and its kept versions, or a
+  // version's id for its full text.
+  history?: true | number
+  // Puts a kept version back, keeping the one it replaces.
+  restore?: number
   // AI questions the person approved, saved under "## AI questions" after
   // the ones already there.
   questions?: string[]
@@ -151,20 +161,12 @@ export async function runNext(
   const { site, saved } = input
   const call = deps.call
   const now = (deps.now ?? (() => new Date()))()
+  if (input.history !== undefined) {
+    return contextHistory(site, input.history, deps)
+  }
   let savedNote: string | null = null
-  if (input.context !== undefined) {
-    if (!deps.context) {
-      throw new CommandError(
-        'INVALID_INPUT',
-        'This surface does not keep a business context. Nothing was saved.',
-      )
-    }
-    const context = {
-      text: contextText(input.context),
-      updated_at: now.toISOString(),
-    }
-    await deps.context.write(site, context)
-    savedNote = `Saved the business context for ${site}. It is checked again after ${contextReviewOn(context)}.`
+  if (input.restore !== undefined || input.context !== undefined) {
+    savedNote = await saveContext(site, input, deps, now)
   }
   if (input.questions?.length) {
     const before = deps.context ? await deps.context.read(site) : null
@@ -494,7 +496,7 @@ function contextStep(
   savedNote: string | null = null,
 ): CommandResult {
   const why = context
-    ? `The business context was saved ${context.updated_at.slice(0, 10)}, more than ${CONTEXT_DAYS} days ago, so check it again. Read it below, look for what changed on the site, its prices and its competitors, and save it again with the changes.`
+    ? `The business context was saved ${context.updated_at.slice(0, 10)}, more than ${CONTEXT_DAYS} days ago, so check it again. Read it below, look for what changed on the site, its prices and its competitors, and save it again with the changes, keeping the sections the person approved, such as the AI questions, word for word.`
     : `There is no business context for ${site} yet.`
   return {
     text: [

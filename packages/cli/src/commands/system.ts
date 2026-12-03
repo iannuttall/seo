@@ -188,6 +188,11 @@ export const accountCommand = defineCommand({
       type: 'string',
       description: 'Take a site out of the weekly site audit.',
     },
+    confirm: {
+      type: 'boolean',
+      description:
+        'With --remove or --remove-site: do it. Without it they only say what would go.',
+    },
     competitors: {
       type: 'string',
       description:
@@ -283,6 +288,7 @@ export const accountCommand = defineCommand({
         site: competitors === undefined && !alerting ? site : undefined,
         add: stringArg(args.add),
         remove_site: stringArg(args['remove-site']),
+        confirm: booleanArg(args.confirm) || undefined,
         competitors:
           competitors === undefined
             ? undefined

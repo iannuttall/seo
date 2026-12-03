@@ -251,7 +251,7 @@ export async function queryFanOut(
     }),
     {
       searchAnalytics: refuse,
-      context: { read: refuse, write: refuse },
+      context: { read: refuse, write: refuse, versions: refuse },
     },
     () => '',
   )

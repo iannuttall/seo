@@ -1,5 +1,5 @@
 import { ALL, type Context, PROSE, type RuleInfo } from './engine.js'
-import { sentenceAt } from './text.js'
+import { sentenceAt, words } from './text.js'
 import type { Block, BlockKind, LintLevel } from './types.js'
 
 // Fixed phrases: one match is enough. Many patterns are adapted from MIT and
@@ -20,6 +20,18 @@ export type PhraseRule = RuleInfo & {
   levelFor?: (match: Match) => LintLevel | undefined
   skip?: (match: Match) => boolean
 }
+
+// Words that read as tacked on when they end a clause after a comma:
+// participles, a few adjectives, frequency words, -ly adverbs and short
+// stock tails. -ed words that are not participles, and -ly words that are
+// not adverbs or are needed there ("respectively"), are left out.
+const TACKED = [
+  '(?!(?:indeed|embed|speed|need|feed|seed|proceed|exceed|succeed|hundred|bed|red|shed|bleed|breed|greed|deed|weed|sacred|naked|wicked)\\b)[a-z]{2,}ed',
+  'done|built|written|shown|sent|made|given|drawn|chosen|hidden|broken|paid|kept',
+  'free|live|ready|unlimited|automatic|instant|guaranteed|complete|built-in|private|offline',
+  '(?!(?:only|family|reply|supply|apply|rely|anomaly|assembly|butterfly|ally|rally|belly|jelly|holy|ugly|friendly|costly|lovely|silly|fly|imply|comply|multiply|respectively|accordingly|early|likely|unlikely|elderly|lonely|orderly|deadly|lively|timely|kindly)\\b)[a-z]{3,}ly',
+  'for free|in seconds|in minutes|at once|on autopilot|out of the box|every (?:day|week|month|year|time)|each (?:day|week|month)',
+].join('|')
 
 const cut = (match: Match) =>
   `Cut "${match.text.trim()}" and start with the point itself.`
@@ -274,6 +286,41 @@ export const PHRASE_RULES: PhraseRule[] = [
     message:
       'The ", highlighting ..." tail comments on the sentence instead of adding a fact.',
     fix: 'End the sentence at the comma. If the tail holds a real fact, give it its own sentence with a subject and verb.',
+  },
+  {
+    id: 'tacked-on-word',
+    family: 'ai',
+    level: 'error',
+    description:
+      'A clause with one word or a short fragment tacked on after a comma: "Thirty articles a month, published", "Every report in one place, free", "One check per site, monthly", "Pricing, explained".',
+    patterns: [
+      // A clause of two or more words, a comma, then a bare participle,
+      // adjective or frequency word that ends the sentence or heading.
+      new RegExp(
+        `(?:^|(?<=[.!?:;(]\\s?|,\\s))[^,.!?:;()\\n]*?\\S\\s+[^,.!?:;()\\n]*?,\\s(?:${TACKED})(?=[.!?]["')]?(?:\\s|$)|["')]?$|[.!?]?\\s+\\|)`,
+        'g',
+      ),
+      // "Pricing, explained": a label with a reveal word tacked on.
+      /(?:^|(?<=[.!?:]\s))[A-Z][^,.!?:;\n]{0,60},\s(?:explained|decoded|demystified|unpacked|simplified)(?=[.!?](?:\s|$)|$)/g,
+    ],
+    levelFor: (match) =>
+      /,\s[a-z]+ly$/.test(match.text) &&
+      !/,\s(?:daily|weekly|monthly|yearly|hourly|nightly|quarterly|annually)$/.test(
+        match.text,
+      )
+        ? 'warning'
+        : undefined,
+    // A list of short items ("Fast, cheap, free.") is a list, not a tail.
+    skip: (match) => {
+      const parts = match.sentence.split(/,\s/)
+      return (
+        parts.length >= 3 &&
+        parts.slice(0, -1).every((part) => words(part).length <= 3)
+      )
+    },
+    message:
+      'The word after the comma is tacked on, so the line reads as a list of fragments instead of a sentence.',
+    fix: 'Write one plain sentence with the word in it. For example, "Thirty articles a month, published" becomes "30 articles published every month".',
   },
   {
     id: 'ai-vocabulary',

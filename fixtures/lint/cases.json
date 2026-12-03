@@ -2958,6 +2958,111 @@
       "id": "control-536",
       "text": "The link in the footer points at the old domain, so fix that first.",
       "expect": null
+    },
+    {
+      "id": "tell-332",
+      "text": "### Thirty articles a month, published",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-333",
+      "text": "Every report in one place, free.",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-334",
+      "text": "One check per site, monthly.",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-335",
+      "text": "## Pricing, explained",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-336",
+      "text": "It keeps your linked Google accounts and any keys you save, encrypted.",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-337",
+      "text": "Your rankings, clicks and conversions in one dashboard, combined.",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-338",
+      "text": "Each prompt runs on every engine you pick, every day.",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-339",
+      "text": "The fix is a heading that names this month's top model, dated.",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "tell-340",
+      "text": "Run it on your own machine, offline.",
+      "expect": ["tacked-on-word"]
+    },
+    {
+      "id": "control-537",
+      "text": "It works on Bing, too.",
+      "expect": null
+    },
+    {
+      "id": "control-538",
+      "text": "Ahrefs, Semrush and Moz all sell this data.",
+      "expect": null
+    },
+    {
+      "id": "control-539",
+      "text": "Fast, cheap, free.",
+      "expect": null
+    },
+    {
+      "id": "control-540",
+      "text": "In March 2026, Google changed the report.",
+      "expect": null
+    },
+    {
+      "id": "control-541",
+      "text": "If the page is blocked, check robots.txt first.",
+      "expect": null
+    },
+    {
+      "id": "control-542",
+      "text": "The two scores are 12 and 40, respectively.",
+      "expect": null
+    },
+    {
+      "id": "control-543",
+      "text": "It costs $29 a month, billed yearly.",
+      "expect": null
+    },
+    {
+      "id": "control-544",
+      "text": "See the table, shown below.",
+      "expect": null
+    },
+    {
+      "id": "control-545",
+      "text": "Keywords, pages and links, sorted by clicks.",
+      "expect": null
+    },
+    {
+      "id": "control-546",
+      "text": "Run it once, then check the report.",
+      "expect": null
+    },
+    {
+      "id": "control-547",
+      "text": "The page is indexed, and the sitemap is fine.",
+      "expect": null
+    },
+    {
+      "id": "control-548",
+      "text": "Up to 30 articles published every month.",
+      "expect": null
     }
   ]
 }

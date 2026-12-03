@@ -271,7 +271,7 @@ export const seoSkill = {
   writeActions:
     'Read-only Google sign-in. Your agent can pick or change your plan, buy top-ups and add sites to the weekly audit, after it asks you.',
   dataStorage:
-    'Search Console and analytics rows are fetched on each request and never stored, except what the paid weekly audit keeps for its sites. Your linked accounts and saved keys are kept, encrypted, with the issues list and business context your agent saves.',
+    'Search Console and analytics rows are fetched on each request and never stored, except what the paid weekly audit keeps for its sites. Your linked accounts and saved keys are encrypted and kept, along with the issues list and business context your agent saves.',
   history:
     "Google's 16 months, read live. With the weekly audit, crawl and index history for the sites you audit.",
   licence:

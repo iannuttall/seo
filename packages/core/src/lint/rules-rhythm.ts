@@ -218,7 +218,7 @@ function fragmentRuns(ctx: Context, rule: RuleInfo) {
         kicker
           ? `"${sentence.text}" is a kicker added for rhythm after a short line.`
           : 'Two verbless fragments in a row read as a slogan, not a sentence.',
-        'Join them into one plain sentence with a verb, such as "Books close within 48 hours of month end, every month," or cut the kicker.',
+        'Join them into one plain sentence with a verb, such as "Books close within 48 hours of the end of every month," or cut the kicker.',
       )
       i++
     }

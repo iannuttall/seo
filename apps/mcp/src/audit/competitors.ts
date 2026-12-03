@@ -558,7 +558,7 @@ export async function runGapCheck(
       `DataForSEO has no keyword data for the country most of the site's clicks come from (${alpha3.toUpperCase()})`,
     )
   }
-  const market = dataForSeoMarket(country, language)
+  const market = await dataForSeoMarket(keys, country, language)
   const siteDr = (await domainRatings([domain], env.AHREFS_DR_KEY)).get(domain)
   if (siteDr == null) {
     return finish(

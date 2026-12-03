@@ -259,7 +259,8 @@ async function liveSerps(
   env: Cloudflare.Env,
   input: AiOverviewInput,
 ): Promise<ResearchRows> {
-  const market = dataForSeoMarket(
+  const market = await dataForSeoMarket(
+    [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD],
     input.country,
     dataForSeoLanguage(input.country),
   )

@@ -8,7 +8,7 @@ import {
 } from './research-cache.js'
 import {
   dataForSeoLanguage,
-  dataForSeoMarket,
+  marketLanguage,
   parseLocation,
   type ResearchLocation,
 } from './research-location.js'
@@ -236,8 +236,7 @@ export async function mapsGridRunKept(
     })
     const key = await gridRunKey(credential, scope, {
       ...run,
-      language: dataForSeoMarket(country, dataForSeoLanguage(country))
-        .language_code,
+      language: marketLanguage(country, dataForSeoLanguage(country)),
     })
     return Boolean(await store.get(key).catch(() => null))
   } catch {

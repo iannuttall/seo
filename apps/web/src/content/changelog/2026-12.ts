@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
+    kind: 'Fixed',
+    title: 'Research works in every country DataForSEO lists',
+    text: "Searches and keyword data for countries such as Turkey and Hong Kong no longer fail. If DataForSEO doesn't cover a country, your agent hears so before anything is charged, with the nearest countries it does cover.",
+    link: {
+      href: '/docs/research',
+      label: 'Keyword and competitor research',
+    },
+  },
+  {
+    date: '2026-12-03',
     kind: 'Improved',
     title: 'New page ideas name the kind of page to build',
     text: 'When your agent plans new pages, each idea now says which kind fits the searches, such as a tool, comparison, pricing page, case study or data study, and its brief says what a good one has, so you build landing pages instead of generic posts.',

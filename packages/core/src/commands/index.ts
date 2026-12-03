@@ -71,6 +71,7 @@ export {
   queueOutlines,
   runOutlines,
 } from './research-outlines.js'
+export { keepCountriesIn } from './research-place.js'
 export {
   type DataForSeoQueued,
   dataForSeoLanguage,

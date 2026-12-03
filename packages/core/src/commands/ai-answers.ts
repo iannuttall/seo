@@ -9,6 +9,8 @@ import {
   researchKey,
   workersResearchStore,
 } from './research-cache.js'
+import { marketLanguage } from './research-location.js'
+import { dataForSeoCountry } from './research-place.js'
 import {
   DATAFORSEO_NO_RESULTS,
   DATAFORSEO_NOT_READY,
@@ -17,7 +19,6 @@ import {
   dataForSeoKeys,
   dataForSeoLanguage,
   dataForSeoList,
-  dataForSeoMarket,
   dataForSeoPost,
 } from './research-providers.js'
 import { PAGE_SIZE, rowsText } from './rows.js'
@@ -87,12 +88,9 @@ type Shown = {
   searches: string[] | null
 }
 
-// Where and in which language an engine is asked. location is the code
-// from DataForSEO's own list when it has the country, else its name.
-type Market = { language_code: string } & (
-  | { location_code: number }
-  | { location_name: string }
-)
+// Where and in which language an engine is asked: the location code from
+// DataForSEO's own list.
+type Market = { language_code: string; location_code: number }
 
 type Engine = {
   name: string
@@ -500,8 +498,16 @@ async function marketsFor(
   country: string,
 ): Promise<Map<string, Market | string>> {
   const code = country.toUpperCase()
-  const language =
-    dataForSeoLanguage(country) ?? dataForSeoMarket(country, null).language_code
+  const language = marketLanguage(country, dataForSeoLanguage(country))
+  // Engines without their own list use Google's, read here only when
+  // ChatGPT's list lacks the country.
+  const google = async () =>
+    dataForSeoCountry(keys, country).catch((error: unknown) => {
+      if (error instanceof CommandError && error.code === 'INVALID_INPUT') {
+        return null
+      }
+      throw error
+    })
   const [locations, languages] = await Promise.all([
     Promise.all(
       ENGINES.map((engine) =>
@@ -517,19 +523,19 @@ async function marketsFor(
       (row) => row.location_type === 'Country' && row.country_iso_code === code,
     )
   // Google's engines use ChatGPT's location code when it has the country.
-  const shared = placeIn(locations[0])
+  const shared =
+    placeIn(locations[0]) ??
+    (ENGINES.some((engine) => !engine.locations) ? await google() : null)
   return new Map(
     ENGINES.map((engine, index) => {
       const place = engine.locations ? placeIn(locations[index]) : shared
-      if (engine.locations && !place) {
+      if (!place) {
         return [
           engine.name,
           `DataForSEO's ${engine.means.replace(/, read by DataForSEO$/, '')} has no data for country "${country}".`,
         ]
       }
-      const where = place
-        ? { location_code: Number(place.location_code) }
-        : { location_name: dataForSeoMarket(country, null).location_name }
+      const where = { location_code: Number(place.location_code) }
       const known = (languages[index] ?? []).some(
         (row) => row.language_code === language,
       )

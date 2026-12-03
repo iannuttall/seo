@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { gzipSync } from 'node:zlib'
-import { sendTasks } from '@seo/core/commands'
+import { keepCountriesIn, sendTasks } from '@seo/core/commands'
 import {
   type GapRow,
   gapState,
@@ -13,6 +13,16 @@ import {
 } from './audit/competitors.ts'
 import type { Meter } from './audit/meter.ts'
 import { postback, queueInbox } from './queue-inbox.ts'
+
+// DataForSEO's country list, already read.
+keepCountriesIn({
+  get: async () =>
+    JSON.stringify({
+      savedAt: Date.now(),
+      countries: [{ code: 'us', location_code: 2840, name: 'United States' }],
+    }),
+  put: async () => undefined,
+})
 
 const row = (
   fields: Partial<GapRow> & Pick<GapRow, 'competitor' | 'keyword'>,

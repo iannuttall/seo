@@ -51,15 +51,19 @@ import {
   LOCATION_ACTIONS,
   LOCATION_INPUT,
   locationText,
+  marketLanguage,
   parseLocation,
 } from './research-location.js'
 import { GRID_INPUT, runMapsGrid } from './research-maps-grid.js'
 import { runMentions } from './research-mentions.js'
-import { placeCountry, resolvePlace } from './research-place.js'
+import {
+  dataForSeoCountry,
+  placeCountry,
+  resolvePlace,
+} from './research-place.js'
 import {
   dataForSeoKeys,
   dataForSeoLanguage,
-  dataForSeoMarket,
   GAP_COMPETITORS,
   OVERLAP_KEYWORDS,
   type ResearchAction as ProviderAction,
@@ -290,7 +294,14 @@ export async function runResearch(
   // A place name that ends with its country, such as Leeds,West
   // Yorkshire,England,United Kingdom, sets the country, which otherwise
   // defaults to us.
-  const country = placeCountry(input.location) ?? input.country ?? 'us'
+  // The place's country is read from DataForSEO's list, which needs a
+  // DataForSEO key; without one, the action says what it needs.
+  const country =
+    (await Promise.resolve()
+      .then(() => placeCountry(dataForSeoKeys(keys), input.location))
+      .catch(() => null)) ??
+    input.country ??
+    'us'
   const target = input.target ?? ''
   const offset = input.offset ?? 0
   if (input.action === 'ai_answers' && input.counts) {
@@ -464,7 +475,6 @@ export async function runResearch(
         'business_profile uses DataForSEO: Ahrefs has no Business Profile data.',
       )
     }
-    const market = dataForSeoMarket(country, dataForSeoLanguage(country))
     return runBusinessProfile(
       {
         target,
@@ -477,8 +487,8 @@ export async function runResearch(
               options.store ?? workersResearchStore(),
             )
           : null,
-        countryName: market.location_name,
-        language: market.language_code,
+        country: await dataForSeoCountry(dataForSeoKeys(keys), country),
+        language: marketLanguage(country, dataForSeoLanguage(country)),
       },
       keys,
       { store: options.store ?? workersResearchStore() },
@@ -499,8 +509,7 @@ export async function runResearch(
         grid: input.grid,
         spacingKm: input.spacing_km,
         device: input.device,
-        language: dataForSeoMarket(country, dataForSeoLanguage(country))
-          .language_code,
+        language: marketLanguage(country, dataForSeoLanguage(country)),
       },
       keys,
       {

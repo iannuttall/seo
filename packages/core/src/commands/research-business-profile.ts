@@ -9,6 +9,7 @@ import {
   type ResearchLocation,
   serpLocation,
 } from './research-location.js'
+import type { DataForSeoCountry } from './research-place.js'
 import { dataForSeoKeys, dataForSeoTask } from './research-providers.js'
 import { CommandError, type CommandResult } from './types.js'
 import { INCLUDED_NOTE, onIncludedUsage } from './usage.js'
@@ -176,8 +177,8 @@ export async function runBusinessProfile(
     target: string
     competitors: string[]
     location: ResearchLocation | null
-    // Google's name for the country, the default place to look.
-    countryName: string
+    // DataForSEO's country, the default place to look.
+    country: DataForSeoCountry
     language: string
   },
   headers: Headers,
@@ -198,7 +199,7 @@ export async function runBusinessProfile(
   const asked = [input.target, ...input.competitors].map(identifier)
   const where = input.location
     ? serpLocation(input.location)
-    : { location_name: input.countryName }
+    : { location_code: input.country.location_code }
   const keys = dataForSeoKeys(headers)
   const store = options.store ?? null
   const key = await researchKey([
@@ -252,7 +253,7 @@ export async function runBusinessProfile(
       : `DataForSEO cost: $${Math.round(cost * 10_000) / 10_000}.`
   return {
     text: [
-      `dataforseo business_profile for ${asked[0]}${input.location ? `, near ${locationText(input.location)}` : `, ${input.countryName}`}.`,
+      `dataforseo business_profile for ${asked[0]}${input.location ? `, near ${locationText(input.location)}` : `, ${input.country.name}`}.`,
       profiles.map(line).join('\n'),
       own.found
         ? gaps.length

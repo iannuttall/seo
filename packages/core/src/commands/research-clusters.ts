@@ -237,7 +237,8 @@ export async function runClusters(
     kept && !fresh ? kept : { refs: {}, tops: {}, failed: [] }
   let cost = 0
   if (fresh) {
-    const market = dataForSeoMarket(
+    const market = await dataForSeoMarket(
+      keys,
       input.country,
       dataForSeoLanguage(input.country),
     )

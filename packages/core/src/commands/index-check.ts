@@ -88,7 +88,11 @@ export async function runIndexCheck(
   }
   const keys = dataForSeoKeys(headers)
   const country = input.country ?? 'us'
-  const market = dataForSeoMarket(country, dataForSeoLanguage(country))
+  const market = await dataForSeoMarket(
+    keys,
+    country,
+    dataForSeoLanguage(country),
+  )
   const page = key(target.href)
   const host = bare(target.hostname)
   let phrases = (input.phrases ?? []).slice(0, INDEX_CHECK_PHRASES)

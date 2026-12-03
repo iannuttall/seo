@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { StoredIssue } from './issues.js'
 import { runResearch } from './research.js'
+import { keepCountriesIn } from './research-place.js'
+import { savedCountries } from './research-place-test-fixtures.js'
 import { runSharedTool, SHARED_TOOLS, type ToolSurface } from './tools.js'
+
+keepCountriesIn(savedCountries())
 
 const dataForSeo = new Headers({
   'x-dataforseo-login': 'login',

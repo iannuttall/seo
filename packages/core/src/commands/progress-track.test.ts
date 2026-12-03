@@ -4,9 +4,13 @@ import type { QueueInbox } from './dataforseo-queue.js'
 import { answerKeeper, answerShares } from './progress-answers.js'
 import type { AnswerRun, ProgressRun } from './progress-track.js'
 import { trackProgress } from './progress-track.js'
+import { keepCountriesIn } from './research-place.js'
+import { savedCountries } from './research-place-test-fixtures.js'
 import type { DataForSeoQueued } from './research-providers.js'
 import type { CommandDeps } from './types.js'
 import { READBACK_HEADER } from './usage.js'
+
+keepCountriesIn(savedCountries())
 
 const site = 'sc-domain:example.com'
 const definition = {

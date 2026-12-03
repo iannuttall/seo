@@ -8,6 +8,7 @@ import {
   dataForSeoMarket,
   locationError,
   locationVolume,
+  marketLanguage,
   type ResearchLocation,
   serpLocation,
 } from './research-location.js'
@@ -152,13 +153,15 @@ export async function call(
         await wait(RETRY_DELAY_MS)
         continue
       }
+      // Never "timed out...": the hosted server retries those as Google's.
       const timedOut = (error as { name?: string }).name === 'TimeoutError'
-      throw new CommandError(
-        'PROVIDER_ERROR',
-        timedOut
-          ? `${provider} did not answer within ${timeoutMs / 1000} seconds.`
-          : `${provider} could not be reached: ${(error as Error).message}`,
-      )
+      const reason = timedOut
+        ? `${provider} did not answer within ${timeoutMs / 1000} seconds`
+        : `${provider} could not be reached`
+      const message = timedOut
+        ? reason
+        : `${reason}: ${(error as Error).message}`
+      throw new CommandError('PROVIDER_ERROR', `${message}.`, reason)
     }
     if (response.ok) return response
     if (retryStatus(response.status) && !last) {
@@ -174,6 +177,7 @@ export async function call(
           ? 'RATE_LIMITED'
           : 'PROVIDER_ERROR',
       `${provider} answered ${response.status}. ${text}`,
+      `${provider} HTTP ${response.status}`,
     )
   }
 }
@@ -317,7 +321,8 @@ export async function dataForSeoList(
   }
   const task = data.tasks?.[0]
   if (!task || task.status_code >= 40000) {
-    throw new CommandError('PROVIDER_ERROR', `dataforseo: no list at ${path}`)
+    const reason = `dataforseo list ${task?.status_code ?? 'missing'}`
+    throw new CommandError('PROVIDER_ERROR', `${reason} at ${path}`, reason)
   }
   return task.result ?? []
 }
@@ -403,6 +408,7 @@ async function dataForSeoTaskOnce(
       new CommandError(
         'PROVIDER_ERROR',
         `dataforseo: ${result?.status_message ?? 'no task result'}`,
+        `dataforseo ${result?.status_code ?? 'sent no task'} ${result?.status_message ?? ''}`.trim(),
       ),
       { cost: result?.cost ?? 0, status: result?.status_code ?? 0 },
     )
@@ -490,7 +496,8 @@ export async function dataForSeoGet(
   }
   const task = data.tasks?.[0]
   if (!task) {
-    throw new CommandError('PROVIDER_ERROR', `dataforseo: no task at ${path}`)
+    const reason = 'dataforseo sent no task'
+    throw new CommandError('PROVIDER_ERROR', `${reason} at ${path}`, reason)
   }
   return queued(task)
 }
@@ -578,15 +585,15 @@ async function dataForSeoRows(
       `DataForSEO has no ${input.action} data for country "${input.country}".`,
     )
   }
-  const country = dataForSeoMarket(input.country, language)
-  // A place replaces the country for a live SERP; the language stays.
+  // A place replaces the country for a live SERP and for search volume, and
+  // link data has no country, so only the rest send the country's location.
+  const language_code = marketLanguage(input.country, language)
   const market =
     input.location && input.action === 'serp'
-      ? {
-          language_code: country.language_code,
-          ...serpLocation(input.location),
-        }
-      : country
+      ? { language_code, ...serpLocation(input.location) }
+      : byPlace || ['backlinks', 'pages_by_backlinks'].includes(input.action)
+        ? { language_code }
+        : await dataForSeoMarket(keys, input.country, language)
   const where = targetParts(input)
   // The last task's result without its items, for totals.
   let header: Record<string, unknown> | null = null

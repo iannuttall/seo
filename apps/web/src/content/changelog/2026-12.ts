@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
+    kind: 'Fixed',
+    title: 'Long keyword lists keep the searches DataForSEO took',
+    text: 'When you cluster more than 100 keywords and DataForSEO fails partway, the searches it already took are kept and read back at no cost, instead of the whole call failing and paying again. The answer names the keywords whose searches failed.',
+    link: {
+      href: '/docs/research#cluster-a-keyword-list-into-pages',
+      label: 'Cluster a keyword list into pages',
+    },
+  },
+  {
+    date: '2026-12-03',
     kind: 'New',
     title: 'Crawls find old Universal Analytics tags',
     text: 'A crawl now flags pages that still load a Universal Analytics tag, which Google shut down, and says whether a GA4 tag is there too. It asks you to move the page to your GA4 ID first, because the old tag can still be what feeds GA4.',

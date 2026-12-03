@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.39.0
+
+### Added
+
+- `seo next` names a content type for each new page it proposes and for
+  its brief, such as a tool, comparison, buying guide or FAQ answer, from
+  a library that says which signals call for each type and what a good
+  one has.
+- `seo lint` flags social post hooks that read as AI, such as "It's
+  amazing what X can do", "insanely helpful", "Hot take:", "Link below ↓"
+  and "bookmark this", and "Let's talk about" as a stock opener.
+
+### Fixed
+
+- `seo research` sends DataForSEO the location code from DataForSEO's own
+  list of Google locations, so searches and keyword data for countries
+  such as Turkey and Hong Kong no longer fail. The list is cached on this
+  machine for 6 hours, and its last copy is used when DataForSEO can't be
+  reached. A country DataForSEO doesn't list stops before anything is
+  charged and names the nearest codes it does list.
+- DataForSEO errors now give DataForSEO's status code and message in the
+  error reason.
+
 ## 0.38.0
 
 ### Added

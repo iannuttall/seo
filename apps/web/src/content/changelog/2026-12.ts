@@ -4,6 +4,19 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
     kind: 'New',
+    title: 'See which pages AI answers cite, and what to do about each',
+    text: 'Ask your agent which pages AI answers cite for your questions. It lists every one, says whether it already mentions you, and gives the next step, such as pitching a list that leaves you out or building your own page.',
+    points: [
+      'Competitors you confirm with your agent are now the one list every check uses.',
+    ],
+    link: {
+      href: '/docs/weekly-site-audit#ai-answer-check',
+      label: 'Read about the AI answer check',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'New',
     title: 'Learn from your pages that get the most clicks',
     text: 'Ask your agent for the pages that get more clicks than their position in Google predicts. Before it rewrites a page with few clicks, it reads those first and uses what works on your own site.',
     link: {

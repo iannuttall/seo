@@ -194,6 +194,8 @@ export type LinkContext =
   | 'app_store'
   | 'github_list'
   | 'github'
+  | 'video'
+  | 'social'
   | 'forum'
   | 'podcast'
   | 'listicle'
@@ -212,6 +214,14 @@ const CLASSES: [Exclude<LinkContext, 'article'>, RegExp][] = [
   ],
   ['github_list', /github\.com\/[^/]+\/[^/]*awesome|awesome[- ]/],
   ['github', /(^|\/\/)(www\.)?(github\.com|gitlab\.com)\//],
+  [
+    'video',
+    /(^|\/\/)(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com|loom\.com)\//,
+  ],
+  [
+    'social',
+    /(^|\/\/)(www\.|[a-z]{2}\.)?(linkedin\.com|x\.com|twitter\.com|facebook\.com|instagram\.com|tiktok\.com|threads\.net|bsky\.app)\//,
+  ],
   [
     'forum',
     /(reddit\.com|news\.ycombinator\.com|quora\.com|stackexchange\.com|stackoverflow\.com|discourse\.|community\.|forum|\/t\/|\/threads?\/)/,
@@ -240,7 +250,9 @@ const RANK_ORDER: LinkContext[] = [
   'github_list',
   'directory',
   'podcast',
+  'video',
   'forum',
+  'social',
   'github',
   'app_store',
 ]
@@ -499,7 +511,7 @@ export async function runLinkPages(
       : []),
     `${rows.length} sites from ${found.keptPages} pages, one row per site with its best page (English first) and pages, the count of its pages here. Sites with ${BULK_PAGES} or more come after one-off pages: they publish lists in bulk, most often a rival app's alternatives pages or a directory. By context: ${found.counts.map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}. Left out ${found.spam} spam pages and ${found.ownPages} pages on the sites themselves.`,
     ...shown.note,
-    'context is a guess from the URL and title: listicle (best, top, alternatives, vs), review, article, github_list (awesome lists), directory, podcast, forum, github or app_store. Many lists are on a competing app’s own site; only reading the page tells them apart.',
+    'context is a guess from the URL and title: listicle (best, top, alternatives, vs), review, article, github_list (awesome lists), directory, podcast, video, forum, social, github or app_store. Many lists are on a competing app’s own site; only reading the page tells them apart.',
     'link_text is the words around one link on the page, with the anchor in [brackets]. Read the page before you pitch: the index can be weeks old.',
     "domain_rank is DataForSEO's own authority score, 0 to 100, not Ahrefs' Domain Rating.",
     OUTREACH_GUIDE,

@@ -23,6 +23,7 @@ const SECTION_REPORTS: Record<string, string> = {
   issues: 'site-issues',
   'google-updates': 'google-updates',
   progress: 'seo-progress',
+  'cited-pages': 'cited-pages',
   teardown: 'teardown',
   'weekly-audit': 'weekly-audit',
 }

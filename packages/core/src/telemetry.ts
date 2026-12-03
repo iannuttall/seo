@@ -104,6 +104,7 @@ export const TELEMETRY_REPORTS = [
   'site-issues',
   'google-updates',
   'seo-progress',
+  'cited-pages',
   'teardown',
   'weekly-audit',
   'link-gap',

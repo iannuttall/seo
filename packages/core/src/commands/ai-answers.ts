@@ -347,11 +347,11 @@ function excerptOf(text: string): string | null {
 
 // The site an answer is judged for: every domain a citation can be on, and
 // the domains and brand names its text can mention it by.
-type Site = { domains: string[]; names: string[]; terms: string[] }
+export type Site = { domains: string[]; names: string[]; terms: string[] }
 
 // The site an answer is judged for, from its domain, its other domains and
 // the brand names that count as a mention (default: each domain's name).
-function siteFor(target: string, also: string[], brand: string[]): Site {
+export function siteFor(target: string, also: string[], brand: string[]): Site {
   const domain = registrableDomain(target)?.domain
   if (!domain) {
     throw new CommandError(
@@ -475,7 +475,7 @@ function judge(engine: Engine, task: DataForSeoQueued, site: Site): Answer {
 // Where the text first mentions the site: a domain, or a brand term as a
 // word of its own. A name the brand check finds only another way, such as
 // a plural, counts as mentioned at the end.
-function firstMentioned(
+export function firstMentioned(
   text: string,
   lower: string,
   site: Site,

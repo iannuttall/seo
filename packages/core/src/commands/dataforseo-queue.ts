@@ -148,7 +148,18 @@ export async function sendTasks(
         ? { postback_url: back.url, postback_data: 'advanced', tag: back.tag }
         : {}),
     }))
-    const set = await dataForSeoPost(keys, endpoint.post, batch)
+    // A later batch that fails leaves the earlier ones, already paid for,
+    // to be read back; its tasks and the rest count as failed.
+    const set = await dataForSeoPost(keys, endpoint.post, batch).catch(
+      (error) => {
+        if (start === 0) throw error
+        return null
+      },
+    )
+    if (!set) {
+      while (refs.length < tasks.length) refs.push(null)
+      break
+    }
     batch.forEach((_, index) => {
       const task = set[index]
       cost += task?.cost ?? 0

@@ -313,7 +313,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     })
     .optional()
     .describe(
-      'Optional. Replaces the competitors the weekly site audit checks for one audited site, as domains. An empty list goes back to the suggested ones. Only after the person agreed to the list.',
+      'Optional. Replaces a site\'s competitors, as domains, under "## Competitors" in its business context, the one list the weekly site audit, AI answer checks and cited pages read. Names already written beside a domain are kept. An empty list takes them out, and the weekly site audit suggests some again. Only after the person agreed to the list: research the competitors, show them, and save the ones they confirm.',
     ),
   alerts: z
     .object({

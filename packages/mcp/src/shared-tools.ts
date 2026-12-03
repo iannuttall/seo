@@ -25,6 +25,7 @@ import {
   type CommandId,
   internalLinksText,
   keepCountriesIn,
+  keepTasksIn,
   mcpCall,
   runSharedTool,
   SHARED_TOOLS,
@@ -105,6 +106,7 @@ export function registerSharedTools(
   options: { telemetry?: () => TelemetryOptions } = {},
 ): void {
   keepCountriesIn(localResearchStore())
+  keepTasksIn(localResearchStore())
   const surface = {
     deps: nodeCommandDeps({ call: mcpCall }),
     resolveSite: (site: string) => resolveLocalSite(site),

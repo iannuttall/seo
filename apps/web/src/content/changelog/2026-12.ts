@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
     kind: 'Improved',
+    title: 'Repeat a search within an hour at no cost',
+    text: 'When your agent runs the same search, index check or keyword lookup again within an hour, it gets the answer it already paid for, and your usage is not charged twice. The free tools on this site do the same.',
+    link: {
+      href: '/docs/research',
+      label: 'Keyword and competitor research',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'Improved',
     title: 'The copy check catches words tacked on after a comma',
     text: 'When your agent checks a draft or a page, it now flags a line that ends on a stray word after a comma, such as "Thirty articles a month, published", and asks for one plain sentence instead.',
     link: { href: '/docs/lint', label: 'Read the copy check docs' },

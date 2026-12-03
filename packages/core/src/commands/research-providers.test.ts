@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { runIndexCheck } from './index-check.js'
 import { runResearch } from './research.js'
+import { keepTasksIn } from './research-cache.js'
 import { keepCountriesIn } from './research-place.js'
 import { savedCountries } from './research-place-test-fixtures.js'
-import { research } from './research-providers.js'
+import { dataForSeoTask, research } from './research-providers.js'
 import { zeroVolumeRows } from './research-zero-volume.js'
 
 keepCountriesIn(savedCountries())
@@ -588,4 +589,62 @@ test('mentions lists sites naming the domain first and marks which link', async 
       ['loud.example', 'example', 'not_found'],
     ],
   )
+})
+
+// DataForSEO counted 145 identical tasks in a day: agents calling a tool
+// again within minutes paid for the same live search each time.
+test('an identical live task within an hour is reused at no cost, and an empty answer is asked again', async () => {
+  const saved = new Map<string, string>()
+  keepTasksIn({
+    get: async (key) => saved.get(key) ?? null,
+    put: async (key, value) => {
+      saved.set(key, value)
+    },
+  })
+  const asked: string[] = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async (input: Request) => {
+    const [task] = (await input.json()) as { keyword: string }[]
+    asked.push(task?.keyword ?? '')
+    const empty = task?.keyword === 'empty search'
+    return Response.json({
+      tasks: [
+        {
+          status_code: empty ? 40102 : 20000,
+          status_message: empty ? 'No Search Results.' : 'Ok.',
+          cost: 0.002,
+          result: empty ? null : [{ items: [{ type: 'organic' }] }],
+        },
+      ],
+    })
+  }) as typeof fetch
+  const path = 'v3/serp/google/organic/live/advanced'
+  const keys = ['login', 'password']
+  try {
+    // Two at once share one request; the first carries the cost.
+    const [first, second] = await Promise.all([
+      dataForSeoTask(keys, path, { keyword: 'seo tools' }),
+      dataForSeoTask(keys, path, { keyword: 'seo tools' }),
+    ])
+    const later = await dataForSeoTask(keys, path, { keyword: 'seo tools' })
+    assert.deepEqual(asked, ['seo tools'])
+    assert.deepEqual([first.cost, second.cost, later.cost], [0.002, 0, 0])
+    assert.deepEqual(later.result, first.result)
+    // Another login, or another task, pays for its own.
+    await dataForSeoTask(['other', 'password'], path, { keyword: 'seo tools' })
+    await dataForSeoTask(keys, path, { keyword: 'seo tools', depth: 20 })
+    // No results are never kept.
+    await dataForSeoTask(keys, path, { keyword: 'empty search' })
+    await dataForSeoTask(keys, path, { keyword: 'empty search' })
+    assert.deepEqual(asked, [
+      'seo tools',
+      'seo tools',
+      'seo tools',
+      'empty search',
+      'empty search',
+    ])
+  } finally {
+    globalThis.fetch = realFetch
+    keepTasksIn(null)
+  }
 })

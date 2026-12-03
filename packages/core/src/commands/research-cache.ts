@@ -44,6 +44,53 @@ export function workersResearchStore(): ResearchStore | null {
   }
 }
 
+// A paid answer identical to one given within this long is reused instead
+// of paying again: agents call a tool again after a timeout or with an
+// overlapping list, and people run a free tool twice. Short enough that the
+// results are still current.
+export const TASK_REUSE_SECONDS = 60 * 60
+
+// Where DataForSEO's answers are kept for reuse: the store on this machine
+// (the CLI and the local MCP), else the Workers cache, which is per data
+// centre and costs nothing to read.
+let tasksOnMachine: ResearchStore | null = null
+export function keepTasksIn(store: ResearchStore | null): void {
+  tasksOnMachine = store
+}
+export const taskStore = () => tasksOnMachine ?? workersResearchStore()
+
+// Work running in this process, by key, so callers asking for the same at
+// once share one request.
+const running = new Map<string, Promise<unknown>>()
+
+// The answer kept under key within TASK_REUSE_SECONDS, else the same work
+// already running here, else run's answer, kept when keep says so. reused
+// is true when this caller did not pay for it.
+export async function shareRecent<T>(
+  store: ResearchStore | null,
+  key: string,
+  run: () => Promise<T>,
+  keep: (value: T) => boolean = () => true,
+): Promise<{ value: T; reused: boolean }> {
+  const saved = await store?.get(key).catch(() => null)
+  if (saved) return { value: JSON.parse(saved) as T, reused: true }
+  const same = running.get(key) as Promise<T> | undefined
+  if (same) return { value: await same, reused: true }
+  const asked = run()
+  running.set(key, asked)
+  try {
+    const value = await asked
+    if (store && keep(value)) {
+      await store
+        .put(key, JSON.stringify(value), TASK_REUSE_SECONDS)
+        .catch(() => undefined)
+    }
+    return { value, reused: false }
+  } finally {
+    running.delete(key)
+  }
+}
+
 export async function researchKey(parts: unknown[]): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(parts))
   const digest = await crypto.subtle.digest('SHA-256', bytes)

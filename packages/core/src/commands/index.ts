@@ -47,7 +47,10 @@ export * from './report.js'
 export * from './research.js'
 export { asksLive } from './research-ai-mentions.js'
 export {
+  keepTasksIn,
   type ResearchStore,
+  researchKey,
+  shareRecent,
   workersResearchStore,
 } from './research-cache.js'
 export {

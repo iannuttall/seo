@@ -16,6 +16,7 @@ import {
   COMMANDS,
   type CommandId,
   keepCountriesIn,
+  keepTasksIn,
   telemetryReportFor,
 } from '@seo/core/commands'
 import { listReports } from '@seo/mcp'
@@ -366,9 +367,10 @@ function telemetryReportId(args: string[]): string | undefined {
   )
 }
 
-// DataForSEO's country list is kept in this machine's research cache, so
-// each run does not read it again.
+// DataForSEO's country list and its recent answers are kept in this
+// machine's research cache, so a run does not read or pay for them again.
 keepCountriesIn(localResearchStore())
+keepTasksIn(localResearchStore())
 
 const given = process.argv.slice(2)
 // Agents also mistype the report catalog: `seo reports` lists it, `seo

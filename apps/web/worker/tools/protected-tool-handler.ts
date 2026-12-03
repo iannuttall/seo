@@ -1,3 +1,8 @@
+import {
+  researchKey,
+  shareRecent,
+  workersResearchStore,
+} from '@seo/core/commands'
 import type {
   PaidToolReservation,
   PaidToolReservationInput,
@@ -303,7 +308,15 @@ export async function handleProtectedTool<TInput, TResult>(
   }
 
   try {
-    const result = await options.provider(parsed.providerInput)
+    // The same input within an hour gets the answer already given, from this
+    // data centre's Workers cache, or shares the check still running, so
+    // running a tool twice does not pay the provider twice. A failed check is
+    // never kept.
+    const { value: result } = await shareRecent(
+      workersResearchStore(),
+      await researchKey(['free_tool', options.tool, parsed.providerInput]),
+      () => options.provider(parsed.providerInput),
+    )
     return jsonResponse({ schema: 1, result }, 200)
   } catch {
     return jsonResponse(

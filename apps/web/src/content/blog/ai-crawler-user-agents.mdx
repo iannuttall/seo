@@ -60,9 +60,9 @@ Every fact below comes from the company's own crawler page, read on 19 November 
     { bot: 'Claude-User', company: 'Anthropic', purpose: 'User fetch', robots: 'Yes', ips: 'bots.json' },
     { bot: 'PerplexityBot', company: 'Perplexity', purpose: 'Search index', robots: 'Yes', ips: 'perplexitybot.json' },
     { bot: 'Perplexity-User', company: 'Perplexity', purpose: 'User fetch', robots: 'Generally ignores', ips: 'perplexity-user.json' },
-    { bot: 'Google-Extended', company: 'Google', purpose: 'Training and Gemini grounding (token)', robots: 'Token', ips: 'None, no crawler' },
+    { bot: 'Google-Extended', company: 'Google', purpose: 'Training and Gemini grounding (token)', robots: 'Token', ips: 'No IPs because there is no crawler' },
     { bot: 'Google-Agent', company: 'Google', purpose: 'Agent acting for a user', robots: 'Generally ignores', ips: 'user-triggered-agents.json' },
-    { bot: 'Applebot-Extended', company: 'Apple', purpose: 'Training (token)', robots: 'Token', ips: 'None, no crawler' },
+    { bot: 'Applebot-Extended', company: 'Apple', purpose: 'Training (token)', robots: 'Token', ips: 'No IPs because there is no crawler' },
     { bot: 'Meta-ExternalAgent', company: 'Meta', purpose: 'Training and product indexing', robots: 'Yes', ips: 'Not published' },
     { bot: 'CCBot', company: 'Common Crawl', purpose: 'Public web dataset', robots: 'Yes', ips: 'ccbot.json' },
     { bot: 'Bytespider', company: 'ByteDance', purpose: 'Search index (Toutiao); SEO Skill counts it as training', robots: 'Not stated', ips: 'Ten ranges on its docs page' },
@@ -79,7 +79,7 @@ This robots.txt lets the AI search crawlers and user fetchers in and keeps the t
   title="Block the main AI bots, or only training"
   caption="Robots.txt tokens from OpenAI, Anthropic, Perplexity, Google and Apple's crawler pages, 19 November 2026. Several User-agent lines can share one group of rules."
   before={{ label: 'Blocks the main AI bots', code: blockAll, note: 'OpenAI says a site that blocks OAI-SearchBot won\'t be shown in ChatGPT search answers, and Anthropic says blocking Claude-SearchBot may reduce your visibility in Claude. Blocking Google-Extended can keep you out of Gemini answers too.' }}
-  after={{ label: 'Allows search, blocks training', code: searchNotTraining, note: 'Googlebot, Bingbot and Applebot fall under the last group. Leaving Google-Extended out of the file allows it.' }}
+  after={{ label: 'Allow search and block training', code: searchNotTraining, note: 'Googlebot, Bingbot and Applebot fall under the last group. Leaving Google-Extended out of the file allows it.' }}
 />
 
 You only need the Allow group if a `User-agent: *` group disallows those pages. I'd keep it anyway, so a catch-all rule added later doesn't shut them out.

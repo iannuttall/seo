@@ -102,7 +102,7 @@ const head = 'py-2 pr-3 font-normal'
           <div class="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
             <table class="w-full min-w-[28rem] text-left text-sm">
               <thead class="text-xs text-foreground-muted">
-                <tr><th scope="col" class={head}>Site</th><th scope="col" class={head}>Cited</th><th scope="col" class={head}>Mentioned, no link</th><th scope="col" class={head}>Answers checked</th></tr>
+                <tr><th scope="col" class={head}>Site</th><th scope="col" class={head}>Cited</th><th scope="col" class={head}>Mentioned without a link</th><th scope="col" class={head}>Answers checked</th></tr>
               </thead>
               <tbody data-voice></tbody>
             </table>
@@ -210,7 +210,7 @@ const head = 'py-2 pr-3 font-normal'
   }
   const LABELS: Record<AnswerResult, string> = {
     cited: 'Cited',
-    mentioned: 'Mentioned, no link',
+    mentioned: 'Mentioned without a link',
     neither: 'Not cited or mentioned',
     no_answer: 'No AI answer shown',
     unavailable: 'Could not check',
@@ -389,7 +389,7 @@ const head = 'py-2 pr-3 font-normal'
 
       const names = result.brands.length ? result.brands : result.brandTerms
       notes.replaceChildren(
-        `Cited means the answer lists or links a page on ${result.domain} or one of its subdomains. Mentioned, no link means the answer text says ${names.length ? names.map((name) => `“${name}”`).join(' or ') : result.domain} but gives no link to the site; it is a text match, so a common word as a brand can match by chance. `,
+        `Cited means the answer lists or links a page on ${result.domain} or one of its subdomains. Mentioned without a link means the answer text says ${names.length ? names.map((name) => `“${name}”`).join(' or ') : result.domain} but gives no link to the site; it is a text match, so a common word as a brand can match by chance. `,
         'Could not check means the engine could not be asked in that country or the request failed, and not ready means the answer did not come back within the time limit; neither counts as a no. ',
         `Answers asked live through DataForSEO, one sample each.${typeof result.costUsd === 'number' ? ` This check cost $${result.costUsd.toFixed(4)} in provider fees.` : ''}`,
       )

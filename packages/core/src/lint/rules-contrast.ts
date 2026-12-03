@@ -230,6 +230,31 @@ export function contrastReframe(ctx: Context) {
         if (/\bor$/i.test(left.trim()) || /\bwhether\b/i.test(left)) continue
         const leftWords = words(left)
         const rightWords = words(right)
+        // A verbless "X, not a Y" headline or tagline, however short: "A
+        // playbook, not a list of problems." It sets the product against a
+        // straw man instead of saying what it does.
+        if (
+          !rather &&
+          verbless(text) &&
+          // A noun phrase first, so a sentence whose verb the list misses
+          // ("People search for the model, not the review") is left alone.
+          /^(?:an?|the|your|our)\s/i.test(left.trim()) &&
+          /^(?:an?|the|another|one|just|more|some)\s/i.test(right.trim()) &&
+          rightWords.length >= 2 &&
+          // A tagline is short; a longer line with a verb the list misses
+          // ("The directory records websites, not a sample") is a sentence.
+          words(text).length <= 9
+        ) {
+          ctx.hit(
+            rule,
+            block,
+            sentence.start,
+            sentence.end,
+            'A verbless "X, not a Y" line sets the thing against a straw man instead of saying what it does.',
+            'Say what it is or does in a plain sentence with a verb, and drop the "not a ..." half.',
+          )
+          break
+        }
         if (leftWords.length < 3 || !rightWords.length) continue
         // Two-beat fragments are their own rule.
         if (leftWords.length + rightWords.length <= 5 && verbless(text)) {

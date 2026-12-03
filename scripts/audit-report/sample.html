@@ -1,0 +1,356 @@
+<!doctype html>
+<!--
+  The sample playbook on seoskill.dev/audit: a real audit of seoskill.dev
+  from its own Search Console, the weekly crawl and the weekly AI answer
+  check. It is also the layout for buyers' playbooks: copy it, swap the
+  content, and run `node scripts/audit-report/render.mjs <file>`.
+  Each <section class="page"> is one A4 page. No dates in the copy.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search and AI audit: seoskill.dev</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<!-- 1 -->
+<section class="page cover">
+  <div class="top"><svg viewBox="116 70 730 694" aria-hidden="true"><path d="M350.963 300 L569.873 300 L569.873 301.646 L607.572 301.646 A223.005 222.797 0 0 1 830.577 524.443 A223.005 223.562 0 0 1 607.572 748.005 L432.5 748.005 C419.146 748.005 402.821 730.609 402.821 716.5 L402.821 525.14 L350.963 525.14 Z"/><path d="M351.663 78.757 L540 78.757 C554.614 78.757 570.373 95.892 570.373 110.5 L570.373 301.599 L351.663 301.599 L351.663 524.54 A222.919 222.919 0 0 1 128.744 301.621 A222.919 222.864 0 0 1 351.663 78.757 Z"/><path d="M615.373 78.657 L814.008 78.657 C833.382 78.657 845.678 101.744 837.508 115.896 L737.067 289.633 C727.659 305.929 702.019 306.871 691.587 288.802 L591.873 115.896 C583.703 101.744 595.999 78.657 615.373 78.657 Z"/><path d="M353.141 748.251 L154.906 748.251 C135.532 748.251 123.236 725.164 131.406 711.012 L225.797 545.373 C240.447 519.998 264.091 515.719 280.567 544.257 L376.641 711.012 C384.812 725.164 372.515 748.251 353.141 748.251 Z"/></svg>SEO Skill</div>
+  <div class="middle">
+    <div class="kicker">Search and AI audit</div>
+    <h1><span>seoskill.dev</span></h1>
+    <p>Where SEO Skill stands in Google and in AI answers. It lists the changes I would make, starting with the one that matters most.</p>
+  </div>
+  <div class="foot">
+    <div class="by">Prepared by Ian Nuttall</div>
+    <p>This is a real audit of SEO Skill's own site, published as a sample. Every number comes from seoskill.dev's Search Console, a crawl of the whole site and the AI answers to 30 buyer questions.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Summary</div>
+  <h2>Where you stand</h2>
+  <p class="lead">Google traffic doubled in the last 28 days, but most of it is people searching for SEO Skill by name. <mark>AI answers almost never mention SEO Skill when buyers ask about SEO tools for agents.</mark></p>
+  <div class="stats">
+    <div class="stat"><div class="num">713</div><span>Clicks from Google in the last 28 days, up from 361 the 28 days before</span></div>
+    <div class="stat"><div class="num">515</div><span>Of those clicks land on the home page, mostly from searches for “seo skill”</span></div>
+    <div class="stat"><div class="num">6 of 120</div><span>AI answers to buyer questions that mention SEO Skill. Semrush is in 78 of them.</span></div>
+  </div>
+  <h3>The three changes that matter most</h3>
+  <div class="finding"><div><p class="ft">Get into the places AI answers already cite</p><p><mark>GitHub pages are cited in 11 of the 120 answers and Zapier pages in 10.</mark> SEO Skill is in none of them. Getting into them needs no new pages.</p></div></div>
+  <div class="finding"><div><p class="ft">Give each search one page</p><p>“google search console mcp”, “seo mcp” and eleven other searches are split across two to four SEO Skill pages. None of them gets a click. One clear page for each should move up.</p></div></div>
+  <div class="finding"><div><p class="ft">Answer the question on the traffic checker</p><p><mark>The page is shown 63,062 times a month but gets 27 clicks.</mark> Many of those searches are full questions, such as “how much traffic does this website get”, and the page does not answer them in words.</p></div></div>
+  <div class="callout">
+    <p class="ct">How this audit was made</p><p>SEO Skill gathered the data from Search Console, a crawl of all 601 pages and the AI answers. I read all of it, checked each finding against the live site, dropped the ones that don't matter and wrote the changes. The 15 crawl warnings about canonicals, for example, are intended, so they are not in the playbook.</p>
+  </div>
+  <h3>In this audit</h3>
+  <div class="toc">
+    <div>When buyers ask AI <span>3</span></div>
+    <div>Who AI answers cite instead <span>4</span></div>
+    <div>What your Search Console shows <span>5</span></div>
+    <div>Pages people see but don't click <span>6</span></div>
+    <div>Close to page one <span>7</span></div>
+    <div>Pages that compete <span>8</span></div>
+    <div>What the crawl found <span>9</span></div>
+    <div>Your playbook <span>10</span></div>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 3 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">AI answers</div>
+  <h2>When buyers ask AI</h2>
+  <p class="lead">I asked 30 questions a buyer of SEO Skill would ask on ChatGPT search, Gemini, Google AI Mode and Google's AI Overviews. That is 120 answers. This is how often each site was mentioned or cited.</p>
+  <div class="legend"><span><i style="background:var(--ink)"></i>Cited (linked to the site)</span><span><i style="background:oklch(70% 0 0)"></i>Mentioned without a link</span></div>
+  <div class="bars">
+    <div class="bar"><span class="label">semrush.com</span><div class="track"><div class="cited" style="width:19.2%"></div><div class="ment" style="width:45.8%"></div></div><span class="val">78 of 120, 23 cited</span></div>
+    <div class="bar"><span class="label">ahrefs.com</span><div class="track"><div class="cited" style="width:20.8%"></div><div class="ment" style="width:41.7%"></div></div><span class="val">75 of 120, 25 cited</span></div>
+    <div class="bar"><span class="label">seranking.com</span><div class="track"><div class="cited" style="width:6.7%"></div><div class="ment" style="width:18.3%"></div></div><span class="val">30 of 120, 8 cited</span></div>
+    <div class="bar"><span class="label">suganthan.com</span><div class="track"><div class="ment" style="width:0.8%"></div></div><span class="val">1 of 120, 0 cited</span></div>
+    <div class="bar"><span class="label">composio.dev</span><div class="track"><div class="ment" style="width:0.8%"></div></div><span class="val">1 of 120, 0 cited</span></div>
+    <div class="bar you"><span class="label">seoskill.dev</span><div class="track"><div class="ment" style="width:5%"></div></div><span class="val">6 of 120, 0 cited</span></div>
+  </div>
+  <h3>What this means</h3>
+  <div class="finding"><div><p class="ft">The answers recommend the big SEO suites</p><p>Ahrefs, Semrush and SE Ranking appear because they are on every “best SEO tools” list and have MCP servers of their own. The answers treat “SEO for AI agents” as a feature of those suites.</p></div></div>
+  <div class="finding"><div><p class="ft">SEO Skill is mentioned when the question says “SEO skill”</p><p>All four engines mention it for “What is the best SEO skill for Codex?”, and they find it through GitHub. <mark>For the other 29 questions it is mentioned twice.</mark> Buyers who don't know the name yet don't hear about it.</p></div></div>
+  <div class="finding"><div><p class="ft">One answer is one sample</p><p>Answers change from run to run. A change in one week is not a trend, so the playbook asks the same 30 questions again each month and compares.</p></div></div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 4 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">AI answers</div>
+  <h2>Who AI answers cite instead</h2>
+  <p class="lead">These are the sites the 120 answers cited most, with the questions they were cited for. Each one is a place SEO Skill could be mentioned.</p>
+  <table>
+    <thead><tr><th>Site</th><th class="n">Answers citing it</th><th>Cited for</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>google.com</td><td class="n">28</td><td>Links from AI Overviews back to Google results<span class="sub">Follows the Google rankings in this audit</span></td><td><span class="tag ok">Covered by Google work</span></td></tr>
+      <tr><td>github.com</td><td class="n">11</td><td>“What is the best MCP server for SEO?” and “What is the best SEO skill for Codex?”<span class="sub">Repositories of MCP servers and agent skills</span></td><td><span class="tag fix">Get listed</span></td></tr>
+      <tr><td>zapier.com</td><td class="n">10</td><td>“What is the best tool for a GEO audit?” and “What is the best free competitor keyword research tool?”</td><td><span class="tag fix">Get listed</span></td></tr>
+      <tr><td>reddit.com</td><td class="n">8</td><td>Free SERP checkers, SEO tools for Claude Code and tracking AI Overview citations</td><td><span class="tag fix">Join in</span></td></tr>
+      <tr><td>otterly.ai</td><td class="n">7</td><td>“What tool tracks whether ChatGPT cites my website?” and other AI visibility questions</td><td><span class="tag check">Compare against</span></td></tr>
+    </tbody>
+  </table>
+  <h3>Searches ChatGPT ran before it answered</h3>
+  <p>ChatGPT search looks things up before it answers. For these questions it mostly searched for lists that compare tools:</p>
+  <table>
+    <tbody>
+      <tr><td>best google search console mcp server github mcp server</td></tr>
+      <tr><td>cheaper Ahrefs alternatives API pricing DataForSEO SE Ranking Mangools SEO API AI agents</td></tr>
+      <tr><td>best free AI visibility tools free tier AI search visibility monitoring ChatGPT Perplexity</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><mark>ChatGPT goes looking for lists that compare tools.</mark> A list that includes SEO Skill, or a fair comparison page on seoskill.dev, is something it can find. Years are left out of the searches above.</p>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 5 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Search Console</div>
+  <h2>What your Search Console shows</h2>
+  <p class="lead">The last 28 days against the 28 days before, from seoskill.dev's own Search Console.</p>
+  <div class="stats">
+    <div class="stat"><div class="num">713</div><span>Clicks, up from 361</span></div>
+    <div class="stat"><div class="num">173,108</div><span>Times Google showed your pages, up from 68,594</span></div>
+    <div class="stat"><div class="num">0.41%</div><span>Click-through rate, down from 0.53%, because new impressions are on page five</span></div>
+  </div>
+  <div class="finding"><div><p class="ft">The free tools are seen a lot but rarely clicked</p><p>The traffic checker, SERP checker and robots.txt validator <mark>were shown 115,653 times between them and got 34 clicks.</mark> They sit around position 50, so Google tests them but does not rank them yet.</p></div></div>
+  <div class="finding"><div><p class="ft">People find SEO Skill by name</p><p>“seo skill” and “seo skills” brought 305 clicks, up from 199. Brand searches grow as more people hear of it, but they don't bring new buyers on their own.</p></div></div>
+  <div class="finding"><div><p class="ft">Some feature pages are close to page one</p><p>Keyword opportunities, the keyword report and the domain age checker rank between 11 and 20 for searches with clear intent. Small changes to their titles and opening lines can move them onto page one.</p></div></div>
+  <div class="finding"><div><p class="ft">People ask the traffic checker questions in full sentences</p><p>24 times in a month, a follow-up question such as “how many visits does this website get” reached the traffic checker on the same day as the first. These searches look like people, or agents, asking in chat.</p></div></div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 6 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Search Console</div>
+  <h2>Pages people see but don't click</h2>
+  <p class="lead">The pages Google showed most in the last 28 days and how few clicks they got. Position is Google's average for the page.</p>
+  <table>
+    <thead><tr><th>Page</th><th class="n">Shown</th><th class="n">Clicks</th><th class="n">Position</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">/tools/website-traffic-checker</td><td class="n">63,062</td><td class="n">27</td><td class="n">48.5</td><td><span class="tag fix">Fix first</span></td></tr>
+      <tr><td class="mono">/tools/serp-checker</td><td class="n">35,580</td><td class="n">4</td><td class="n">56.5</td><td><span class="tag check">Decide</span></td></tr>
+      <tr><td class="mono">/tools/robots-txt-validator</td><td class="n">17,011</td><td class="n">3</td><td class="n">57.8</td><td><span class="tag check">Decide</span></td></tr>
+      <tr><td class="mono">/tools/competitor-keyword-research</td><td class="n">9,430</td><td class="n">2</td><td class="n">57.3</td><td><span class="tag check">Decide</span></td></tr>
+      <tr><td class="mono">/features/keyword-report</td><td class="n">7,293</td><td class="n">2</td><td class="n">49.1</td><td><span class="tag fix">Fix</span></td></tr>
+    </tbody>
+  </table>
+  <h3>A page that ranks first and still gets no clicks</h3>
+  <table>
+    <thead><tr><th>Search</th><th>Page</th><th class="n">Position</th><th class="n">Shown</th><th class="n">Clicks</th></tr></thead>
+    <tbody>
+      <tr><td>suganthan mohanadasan alternatives</td><td class="mono">/alternatives/suganthan-gsc-mcp</td><td class="n">1.3</td><td class="n">41</td><td class="n">0</td></tr>
+    </tbody>
+  </table>
+  <p class="note">At position 1, pages on this site usually get about 27% of clicks. <mark>The title says “Suganthan's GSC MCP alternative”, which does not match what people search for.</mark> People search for his full name.</p>
+  <h3>The questions people ask the traffic checker</h3>
+  <table>
+    <thead><tr><th>Search</th><th class="n">Shown</th><th class="n">Position</th></tr></thead>
+    <tbody>
+      <tr><td>how much traffic does this website get</td><td class="n">811</td><td class="n">44.2</td></tr>
+      <tr><td>how many hits does this website get</td><td class="n">64</td><td class="n">81.6</td></tr>
+      <tr><td>how many visits does this website get</td><td class="n">62</td><td class="n">59.6</td></tr>
+      <tr><td>how many views does this website get</td><td class="n">33</td><td class="n">63.8</td></tr>
+    </tbody>
+  </table>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 7 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Google</div>
+  <h2>Close to page one</h2>
+  <p class="lead">Searches where a page already ranks between 10 and 20. These usually move first, because Google already thinks the page is relevant. Searches for SEO Skill by name are left out.</p>
+  <table>
+    <thead><tr><th>Search</th><th class="n">Position</th><th class="n">Shown</th><th>Your page</th></tr></thead>
+    <tbody>
+      <tr><td>keyword opportunities</td><td class="n">18.0</td><td class="n">484</td><td class="mono">/features/keyword-opportunities</td></tr>
+      <tr><td>keyword opportunity</td><td class="n">18.2</td><td class="n">242</td><td class="mono">/features/keyword-opportunities</td></tr>
+      <tr><td>domain age checker regalseo</td><td class="n">11.3</td><td class="n">171</td><td class="mono">/tools/domain-age-checker</td></tr>
+      <tr><td>seo skills</td><td class="n">10.7</td><td class="n">91</td><td class="mono">/docs</td></tr>
+      <tr><td>json-ld schema markup generator</td><td class="n">18.2</td><td class="n">52</td><td class="mono">/tools/schema-markup-generator</td></tr>
+      <tr><td>check domain seo</td><td class="n">18.5</td><td class="n">40</td><td class="mono">/tools/domain-rating-checker</td></tr>
+      <tr><td>keyword reporting tool</td><td class="n">15.5</td><td class="n">39</td><td class="mono">/features/keyword-report</td></tr>
+      <tr><td>keyword ranking report google</td><td class="n">19.9</td><td class="n">38</td><td class="mono">/features/keyword-report</td></tr>
+      <tr><td>google update ranking</td><td class="n">19.3</td><td class="n">37</td><td class="mono">/tools/google-algorithm-update-checker</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Shown is the number of times Google showed the page for that search in the last 28 days. Positions are Search Console's averages.</p>
+  <div class="callout">
+    <p class="ct">Why “keyword opportunities” comes first.</p><p>It is shown more than the rest put together, and the page is about exactly that. Its copy is already good: the first sentence says what a keyword opportunity is. <mark>So the gap is more likely links</mark>, which is why the playbook links to it from the pages that mention it.</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 8 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Google</div>
+  <h2>Pages that compete for one search</h2>
+  <p class="lead">For these searches Google shows two or more SEO Skill pages and can't decide between them. <mark>None of them gets a click.</mark> The share is how often Google showed each page.</p>
+  <table>
+    <thead><tr><th>Search</th><th>Pages Google shows</th><th class="n">Shown</th><th>Keep</th></tr></thead>
+    <tbody>
+      <tr><td>google search console mcp</td><td class="mono">/features/search-console 70%<br>/integrations/google-search-console<br>and 1 more</td><td class="n">742</td><td class="mono">/features/search-console</td></tr>
+      <tr><td>seo mcp</td><td class="mono">/integrations 52%<br>/integrations/chatgpt 33%<br>and 1 more</td><td class="n">471</td><td class="mono">/integrations</td></tr>
+      <tr><td>seo mcp server</td><td class="mono">/integrations 72%<br>/integrations/dataforseo 28%</td><td class="n">351</td><td class="mono">/integrations</td></tr>
+      <tr><td>google search console mcp server</td><td class="mono">4 pages, none above 30%</td><td class="n">147</td><td class="mono">/features/search-console</td></tr>
+      <tr><td>seo tools mcp</td><td class="mono">/integrations 45%<br>/docs 42%</td><td class="n">134</td><td class="mono">/integrations</td></tr>
+      <tr><td>dataforseo mcp</td><td class="mono">/integrations/dataforseo 37%<br>and 2 more</td><td class="n">112</td><td class="mono">/integrations/dataforseo</td></tr>
+      <tr><td>ahrefs mcp</td><td class="mono">/integrations/ahrefs/chatgpt 47%<br>and 2 more</td><td class="n">154</td><td class="mono">/integrations/ahrefs</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Keep is my choice of the page that should own each search. The others stay live, link to it with the search as the link text, and stop using the search in their title.</p>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 9 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Crawl</div>
+  <h2>What the crawl found</h2>
+  <p class="lead">SEO Skill crawled all 601 pages it could reach, and loaded 33 of them in a browser to see what JavaScript changes. It flagged 21 things. Most of them need no work.</p>
+  <table>
+    <thead><tr><th>Check</th><th class="n">Pages</th><th>What I found</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Canonical points to another page</td><td class="n">15</td><td>The schema generator's type pages, such as <span class="mono">?type=faq</span>, point to the main generator. That is what they should do.</td><td><span class="tag ok">Leave alone</span></td></tr>
+      <tr><td>Marked noindex</td><td class="n">3</td><td>Check each one is meant to stay out of Google.</td><td><span class="tag check">Check</span></td></tr>
+      <tr><td>Duplicate title</td><td class="n">1</td><td>Two pages share a title. Give each its own.</td><td><span class="tag fix">Fix</span></td></tr>
+      <tr><td>Duplicate description</td><td class="n">1</td><td>The same two pages share a description.</td><td><span class="tag fix">Fix</span></td></tr>
+      <tr><td>In the sitemap but not linked</td><td class="n">1</td><td>Google can find it, but no page on the site links to it.</td><td><span class="tag fix">Link it</span></td></tr>
+      <tr><td>Broken links and redirect chains</td><td class="n">0</td><td>None found.</td><td><span class="tag ok">Good</span></td></tr>
+      <tr><td>Pages that need JavaScript</td><td class="n">0</td><td>Titles, canonicals and links are the same with and without JavaScript, so AI crawlers that don't run it see the full page.</td><td><span class="tag ok">Good</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <p class="ct">Why the list is short.</p><p>A crawler flags anything unusual. An audit that passed all 21 flags on to you <mark>would have you “fixing” 15 canonicals that already work.</mark> I checked each one against the live page and kept only the ones worth your time.</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 10 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Playbook</div>
+  <h2>Your SEO playbook at a glance</h2>
+  <p class="lead">Twelve changes in the order I would make them. Tick each one off as it ships. The next pages explain the first six in full, and the Markdown copy of this playbook has all of them for your agent.</p>
+  <table class="compact">
+    <thead><tr><th>Change</th><th>Where</th><th class="n">Time</th><th>Helps</th></tr></thead>
+    <tbody>
+      <tr class="period"><td colspan="4">Week 1</td></tr>
+      <tr><td><span class="box"></span>Answer “how much traffic does this website get” on the traffic checker</td><td class="mono">/tools/website-traffic-checker</td><td class="n">An hour</td><td><span class="tag g">Both</span></td></tr>
+      <tr><td><span class="box"></span>Use Suganthan Mohanadasan's full name in the title</td><td class="mono">/alternatives/suganthan-gsc-mcp</td><td class="n">10 minutes</td><td><span class="tag g">Google</span></td></tr>
+      <tr><td><span class="box"></span>Link to the keyword opportunities page from the pages that mention it</td><td class="mono">/features/keyword-opportunities</td><td class="n">An hour</td><td><span class="tag g">Google</span></td></tr>
+      <tr><td><span class="box"></span>Give “google search console mcp” one page</td><td class="mono">/features/search-console</td><td class="n">Half a day</td><td><span class="tag g">Both</span></td></tr>
+      <tr><td><span class="box"></span>Give “seo mcp” and “seo mcp server” one page</td><td class="mono">/integrations</td><td class="n">Half a day</td><td><span class="tag g">Both</span></td></tr>
+      <tr><td><span class="box"></span>Fix the duplicate title and the unlinked sitemap page</td><td class="mono">2 pages</td><td class="n">30 minutes</td><td><span class="tag g">Google</span></td></tr>
+      <tr class="period"><td colspan="4">Weeks 2 to 4</td></tr>
+      <tr><td><span class="box"></span>Get SEO Skill onto the GitHub lists AI answers cite</td><td>github.com</td><td class="n">Half a day</td><td><span class="tag g">AI</span></td></tr>
+      <tr><td><span class="box"></span>Answer the Reddit threads AI answers cite, as yourself</td><td>reddit.com</td><td class="n">An hour a week</td><td><span class="tag g">AI</span></td></tr>
+      <tr><td><span class="box"></span>Open each docs page with the answer in one sentence</td><td class="mono">/docs</td><td class="n">A day</td><td><span class="tag g">AI</span></td></tr>
+      <tr><td><span class="box"></span>Decide what to do with the SERP and robots.txt tools</td><td class="mono">/tools</td><td class="n">Half a day</td><td><span class="tag g">Google</span></td></tr>
+      <tr class="period"><td colspan="4">Month 2</td></tr>
+      <tr><td><span class="box"></span>Publish one piece of original data that SEO lists can cite</td><td>A new page</td><td class="n">A week</td><td><span class="tag g">Both</span></td></tr>
+      <tr class="period"><td colspan="4">Every month</td></tr>
+      <tr><td><span class="box"></span>Ask the same 30 AI questions again and compare</td><td>Your agent</td><td class="n">10 minutes</td><td><span class="tag g">AI</span></td></tr>
+    </tbody>
+  </table>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 11 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Playbook · Week 1</div>
+  <h2>The first three changes</h2>
+  <div class="change">
+    <div class="meta"><span class="mono">/tools/website-traffic-checker</span><span>An hour</span><span>Google and AI</span></div>
+    <h3><span class="box"></span>Answer “how much traffic does this website get” on the traffic checker</h3>
+    <div class="lbl">Why</div><p>The page is shown 63,062 times a month and clicked 27 times. Its biggest search is a full question, shown 811 times, and three rewordings follow it. <mark>The page explains how to use the checker but never answers the question in words.</mark></p>
+    <div class="lbl">What to do</div><p>Under the H1, add one sentence that answers it: what the checker estimates, where the estimate comes from and how close it usually is. Add an H2 for each of “hits”, “visits” and “views” that says how they differ.</p>
+    <div class="lbl">How to check</div><p>In four weeks, the page's average position for the question should be under 30 and its clicks above 27.</p>
+  </div>
+  <div class="change">
+    <div class="meta"><span class="mono">/alternatives/suganthan-gsc-mcp</span><span>10 minutes</span><span>Google</span></div>
+    <h3><span class="box"></span>Use Suganthan Mohanadasan's full name in the title</h3>
+    <div class="lbl">Why</div><p>The page ranks first for “suganthan mohanadasan alternatives” and gets no clicks. The title only says “Suganthan's GSC MCP”, so searchers can't tell it is about him.</p>
+    <div class="lbl">What to do</div><p>Change the title to “Suganthan Mohanadasan's GSC MCP: a free alternative for your agent”, and use his full name in the first sentence.</p>
+    <div class="lbl">How to check</div><p>Clicks for the search should go from 0 to about 10 a month.</p>
+  </div>
+  <div class="change">
+    <div class="meta"><span class="mono">/features/keyword-opportunities</span><span>An hour</span><span>Google</span></div>
+    <h3><span class="box"></span>Link to the keyword opportunities page from the pages that mention it</h3>
+    <div class="lbl">Why</div><p>“keyword opportunities” and “keyword opportunity” were shown 726 times at position 18. The page already answers the search in its first sentence, so the copy is not what holds it back.</p>
+    <div class="lbl">What to do</div><p>Find every page that mentions keyword opportunities, such as the keyword research and striking distance pages, and link the words to this page. Add a real example from the tool under the first paragraph.</p>
+    <div class="lbl">How to check</div><p>The average position for both searches should be under 10 within six weeks.</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 12 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">Playbook · Week 1 to week 4</div>
+  <h2>The next three changes</h2>
+  <div class="change">
+    <div class="meta"><span class="mono">/features/search-console</span><span>Half a day</span><span>Google and AI</span></div>
+    <h3><span class="box"></span>Give “google search console mcp” one page</h3>
+    <div class="lbl">Why</div><p>Three pages share 742 impressions for this search and none of them gets a click. <mark>Google splits its trust between them, so none ranks as well as one page would.</mark></p>
+    <div class="lbl">What to do</div><p>Make /features/search-console the page for it, with the search in its title and H1. On the integration pages, take it out of the titles and link to /features/search-console with “Google Search Console MCP” as the link text.</p>
+    <div class="lbl">How to check</div><p>In Search Console, one page should get 90% of the impressions for the search within a month.</p>
+  </div>
+  <div class="change">
+    <div class="meta"><span>github.com</span><span>Half a day</span><span>AI</span></div>
+    <h3><span class="box"></span>Get SEO Skill onto the GitHub lists AI answers cite</h3>
+    <div class="lbl">Why</div><p>GitHub was cited in 11 of the 120 answers, for questions about MCP servers and SEO skills. AI answers find small tools through GitHub more often than through the tools' own sites.</p>
+    <div class="lbl">What to do</div><p>Find the lists of MCP servers and agent skills on GitHub and open a pull request to add SEO Skill, with one line on what it does. Check that the first line of the SEO Skill README says what it is in the words buyers use, such as “an SEO MCP server for Claude, ChatGPT and Codex”.</p>
+    <div class="lbl">How to check</div><p>Ask the same 30 questions next month and look for GitHub citations that mention SEO Skill.</p>
+  </div>
+  <div class="change">
+    <div class="meta"><span>reddit.com</span><span>An hour a week</span><span>AI</span></div>
+    <h3><span class="box"></span>Answer the Reddit threads AI answers cite, as yourself</h3>
+    <div class="lbl">Why</div><p>Reddit was cited in 8 of the 120 answers, for free SERP checkers, SEO tools for Claude Code and tracking AI Overview citations. A useful reply in those threads can be quoted in the next answer.</p>
+    <div class="lbl">What to do</div><p>Reply to the cited threads with what you have seen in your own data, and say you build SEO Skill. Don't post a link without an answer.</p>
+    <div class="lbl">How to check</div><p>Ask the 30 questions again in a month and see whether SEO Skill is mentioned.</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+<!-- 13 -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>seoskill.dev</span></header>
+  <div class="kicker">After the audit</div>
+  <h2>Keep the work going with your agent</h2>
+  <p class="lead">Give the Markdown copy of this playbook to Claude Code, Codex, Cursor or whichever agent works on your site. With SEO Skill on the $10 plan, it can make the changes and run the same checks each month.</p>
+  <h3>To start on the changes</h3>
+  <pre class="prompt">Read seo-playbook.md. Start with the first change that is not ticked. Show me the edit before you make it, then mark it done in the playbook.</pre>
+  <h3>Each month</h3>
+  <pre class="prompt">Read seo-playbook.md. Check what changed in Search Console since last month for the pages in it, ask the same 30 AI questions again, and tell me which change to make next.</pre>
+  <h3>What the $10 plan adds</h3>
+  <table>
+    <tbody>
+      <tr><td>A crawl of your site every week</td><td>Catches a broken link, a noindex or a lost canonical the week it ships.</td></tr>
+      <tr><td>Daily Google index checks</td><td>Emails you when a page drops out of Google.</td></tr>
+      <tr><td>Research usage</td><td>Lets your agent ask AI answers your questions and look up search volumes.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <p class="ct">Questions about this audit?</p><p>Reply to the email it came with. I read every reply.</p>
+    <p>Ian Nuttall</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of seoskill.dev</span><span data-page></span></footer>
+</section>
+
+</body>
+</html>

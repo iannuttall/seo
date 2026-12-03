@@ -9,6 +9,7 @@ import { sendGoogleUpdateAlerts } from './audit/google-updates.ts'
 import { sendIndexRoundups } from './audit/index-roundup.ts'
 import { startDue } from './audit/schedule.ts'
 import { sendFirstSummaries, sendWeeklySummaries } from './audit/week.ts'
+import { sendAuditOrders } from './audit-order.ts'
 import { betaFlags } from './beta.ts'
 import { stripeWebhook } from './billing.ts'
 import {
@@ -288,6 +289,7 @@ export default {
       ctx.waitUntil(forgetCreditIps(env, controller.scheduledTime))
       ctx.waitUntil(sendWelcomeEmails(env, controller.scheduledTime))
       ctx.waitUntil(deleteOldRuns(env, controller.scheduledTime))
+      ctx.waitUntil(sendAuditOrders(env))
       return
     }
     const now = new Date(controller.scheduledTime)

@@ -26,8 +26,8 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 const answers = [
   { title: 'Shown', text: 'Google put an AI Overview on the page.' },
   { title: 'Not shown', text: 'The page came back without one.' },
-  { title: 'Unknown, check failed', text: 'The search failed, so the checker cannot say either way (and it never counts those as a no).' },
-  { title: 'Unknown, no results', text: 'The search returned no results, so the checker cannot say either way.' },
+  { title: 'The check failed', text: 'The search failed, so the checker cannot say either way (and it never counts those as a no).' },
+  { title: 'No results to check', text: 'The search returned no results, so the checker cannot say either way.' },
   {
     title: 'Check a not shown keyword again',
     text: 'Not shown is weaker evidence than shown. The checker waits for the overviews Google builds after the page loads, but Google does not show one for every search every time, so a keyword that shows nothing today is worth checking again before you write it off.',

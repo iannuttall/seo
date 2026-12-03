@@ -34,9 +34,11 @@ import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
 import { fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
+import * as orders from './order.ts'
 import { type RenderState, renderForRun, saveRendering } from './render.ts'
 import { analyse, type RunSummary } from './rules.ts'
 import { DISPOSABLE, migrate } from './schema.ts'
+import { scopeOf, startOf } from './scope.ts'
 import { readSitemap } from './sitemap.ts'
 
 // One object per person and Search Console property (the weekly-audit
@@ -124,36 +126,6 @@ function get(url: string, redirect: 'manual' | 'follow'): Promise<Response> {
   })
 }
 
-// Where a property's crawl starts: the URL prefix itself, or the home page
-// of a domain property's host.
-export function startOf(property: string): URL {
-  const domain = /^sc-domain:(.+)$/.exec(property)?.[1]
-  const url = new URL(domain ? `https://${domain}/` : property)
-  url.hash = ''
-  url.search = ''
-  return url
-}
-
-// The crawl's origin and path scope once the start URL's redirects are
-// followed: a domain property may live on www or another subdomain, never
-// outside the domain; a URL-prefix property keeps its own origin and path.
-export function scopeOf(
-  property: string,
-  finalUrl: string,
-): { origin: string; scope: string } | null {
-  const final = URL.parse(finalUrl)
-  if (!final) return null
-  const domain = /^sc-domain:(.+)$/.exec(property)?.[1]
-  if (domain) {
-    const host = final.hostname
-    return host === domain || host.endsWith(`.${domain}`)
-      ? { origin: final.origin, scope: '/' }
-      : null
-  }
-  const start = startOf(property)
-  return { origin: start.origin, scope: start.pathname }
-}
-
 // Counters for one wake, added to the run row as each page is written.
 type Wake = {
   meter: Meter
@@ -174,9 +146,11 @@ export class SiteAudit extends DurableObject<Env> {
   }
 
   // Starts a run, or only re-arms a running one's alarm: safe to repeat.
+  // A weekly start (not oneOff) turns the background checks on (order.ts).
   async start(
     userId: string,
     property: string,
+    oneOff = false,
   ): Promise<{ created: boolean; runId: string }> {
     const meter = new Meter(this.ctx.storage)
     meter.run(
@@ -185,6 +159,7 @@ export class SiteAudit extends DurableObject<Env> {
       userId,
       property,
     )
+    if (!oneOff) meter.run('UPDATE audit_order SET one_off = 0')
     const current = this.run(meter)
     if (current?.status === 'running') {
       if ((await this.ctx.storage.getAlarm()) === null) {
@@ -220,6 +195,24 @@ export class SiteAudit extends DurableObject<Env> {
       meter.rowsRead,
     )
     return { created: true, runId: id }
+  }
+
+  // A one-off paid audit (audit-order.ts, order.ts): the order and a crawl,
+  // whose alarm saves the Search Console copy first; the copy and the crawl
+  // for the drafting agent; and deleting the order's data.
+  async startOrder(userId: string, property: string, order: string) {
+    orders.addOrder(new Meter(this.ctx.storage), order)
+    await this.start(userId, property, true)
+  }
+  async orderExport(order: string) {
+    const meter = new Meter(this.ctx.storage)
+    const copy = orders.orderCopy(meter, order)
+    const status = this.run(meter)?.status ?? null
+    return copy && { ...copy, crawl: { status, ...this.snapshot() } }
+  }
+  async forgetOrder(order: string): Promise<void> {
+    if (orders.dropOrder(new Meter(this.ctx.storage), order))
+      await this.destroy()
   }
 
   // Everything this object holds, gone: used when the site is removed or
@@ -298,6 +291,8 @@ export class SiteAudit extends DurableObject<Env> {
     const meter = new Meter(this.ctx.storage)
     const run = this.run(meter)
     const site = meter.one<Site>('SELECT * FROM site')
+    if (site)
+      await orders.captureOrders(this.env, meter, this.ctx.storage, site)
     if (!run || !site) return
     if (run.status !== 'running') {
       await this.pushSummary(site, run)
@@ -1011,6 +1006,7 @@ export class SiteAudit extends DurableObject<Env> {
   // sets it to its next wake only when sooner.
   private async checkWake(): Promise<void> {
     const meter = new Meter(this.ctx.storage)
+    if (orders.oneOff(meter)) return
     const site = await gapWake<Site>(this.env, meter, this.ctx.storage)
     if (!site) return
     await aiWake(this.env, meter, this.ctx.storage, site)

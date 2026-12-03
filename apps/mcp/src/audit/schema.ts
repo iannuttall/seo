@@ -175,6 +175,26 @@ CREATE TABLE IF NOT EXISTS check_state (
   next_at INTEGER,
   updated_at INTEGER
 );
+
+-- A one-off paid audit (src/audit-order.ts). one_off is 1 while the object
+-- exists only for the order, so it runs no background checks; the weekly
+-- audit starting here sets it to 0. gsc_rows is the saved copy of the
+-- property's Search Console data, deleted with the order's data.
+CREATE TABLE IF NOT EXISTS audit_order (
+  id TEXT PRIMARY KEY,
+  one_off INTEGER NOT NULL,
+  captured_at INTEGER,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  error TEXT,
+  meta TEXT
+);
+
+CREATE TABLE IF NOT EXISTS gsc_rows (
+  dataset TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  row TEXT NOT NULL,
+  PRIMARY KEY (dataset, n)
+);
 `
 
 export const DISPOSABLE = `

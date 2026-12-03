@@ -121,6 +121,7 @@
   --primary-hover: oklch(48% 0.24 262);
   --primary-active: oklch(43% 0.22 262);
   --primary-foreground: oklch(98.5% 0 0);
+  --selection: oklch(88% 0.075 262);
 
   --secondary: oklch(96% 0 0);
   --secondary-soft: oklch(98% 0 0);
@@ -173,6 +174,7 @@
     --primary-hover: oklch(72% 0.16 211.53);
     --primary-active: oklch(65% 0.17 211.53);
     --primary-foreground: oklch(15% 0.05 211.53);
+    --selection: oklch(42% 0.09 211.53);
 
     --secondary: oklch(28% 0 0);
     --secondary-soft: oklch(24% 0 0);
@@ -218,6 +220,7 @@
   --primary-hover: oklch(72% 0.16 211.53);
   --primary-active: oklch(65% 0.17 211.53);
   --primary-foreground: oklch(15% 0.05 211.53);
+  --selection: oklch(42% 0.09 211.53);
 
   --secondary: oklch(28% 0 0);
   --secondary-soft: oklch(24% 0 0);
@@ -651,4 +654,10 @@
    Unlayered so it wins over the bg-muted utility. */
 .tool-form-panel .bg-muted:not([role]) {
   background-color: var(--card);
+}
+
+/* Selected text in the brand colour instead of the browser default. */
+::selection {
+  background: var(--selection);
+  color: var(--foreground);
 }

@@ -16,12 +16,8 @@ import {
 } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
 import { resolveUrl } from '../audit/extract.ts'
-import {
-  PRODUCT_TOKEN,
-  scopeOf,
-  startOf,
-  USER_AGENT,
-} from '../audit/site-audit.ts'
+import { scopeOf, startOf } from '../audit/scope.ts'
+import { PRODUCT_TOKEN, USER_AGENT } from '../audit/site-audit.ts'
 import { readSitemap } from '../audit/sitemap.ts'
 import { autoReload } from '../billing.ts'
 import { directory } from '../google.ts'

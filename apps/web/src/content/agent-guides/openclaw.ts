@@ -116,7 +116,7 @@ export const openclaw: AgentGuide = {
       text: 'Cron runs inside the Gateway, so the job only fires while it is running. A small server that stays on is the safer home for a weekly job.',
     },
     {
-      title: 'Your model, your bill',
+      title: 'Runs use your own model provider',
       text: 'Each run uses the model provider you set up in OpenClaw. SEO Skill caps a run at five jobs to keep that bounded.',
     },
     {

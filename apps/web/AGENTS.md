@@ -18,7 +18,7 @@ write any site copy, metadata included.
   `src/styles/globals.css`, soft `bg-muted` panels, no borders or shadows.
   Do not bring back the old brutalist look. Never use uppercase text: no all-caps eyebrows,
   kickers, labels or headings, and no letter-spaced small caps. Use sentence
-  case. Card grids have two columns at most. Linked cards end with a label
+  case. Linked cards end with a label
   that says where they go. Reuse the components in
   `src/components` (and `docs-prose` for docs) before writing new markup.
   `src/components/ui` is ilo's Kiwa UI kit (checkbox, input, select,
@@ -60,9 +60,10 @@ write any site copy, metadata included.
 - Keep implementation terms (field names, limits, registry words) out of
   public copy.
 - All internal links are relative.
-- Card and panel grids have at most two columns. Three columns squash the
-  text and make cards too tall. Inside a column that is already half the
-  page, stack the cards in one column.
+- Two columns at most, in every grid, at every width: cards, panels, steps
+  and lists alike. Never `grid-cols-3` or more, including `lg:grid-cols-3`.
+  Three columns squash the text and make cards too tall. Inside a column
+  that is already half the page, stack the cards in one column.
 - After a visual change, look at the rendered page on desktop, phone width
   and dark mode. A passing build does not prove the layout.
 

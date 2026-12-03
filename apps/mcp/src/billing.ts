@@ -1,6 +1,7 @@
 import type { ChoosePlan, StartAudit, TopUp } from '@seo/core/commands'
 import { readJsonOrUndefined } from '@seo/core/hosted'
 import { addAuditSite, siteLimit } from './audit/schedule.ts'
+import { type AuditSession, auditPaid, isAuditSession } from './audit-order.ts'
 import { betaFlags } from './beta.ts'
 import { unlockCreditWithCard } from './credit.ts'
 import { accountUrl } from './google.ts'
@@ -955,6 +956,10 @@ async function checkoutCompleted(
 ): Promise<void> {
   const userId = session.metadata?.user_id
   if (!userId) return
+  if (isAuditSession(session as AuditSession)) {
+    await auditPaid(env, session as AuditSession)
+    return
+  }
   if (session.mode === 'payment' && session.metadata?.purpose === 'topup') {
     const usd = Number(session.metadata.usd)
     // Only a paid top-up of one of the amounts sold, for what it cost.

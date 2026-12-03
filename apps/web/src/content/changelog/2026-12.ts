@@ -494,7 +494,7 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-01',
     kind: 'New',
-    title: 'Check internal links free, with no account',
+    title: 'Check internal links free without an account',
     text: 'Enter any public site on the internal linking tool and it reads up to 25 pages and shows the links to add and the pages nothing links to, ten times a day with no sign-in.',
     link: {
       href: '/tools/internal-linking-tool',

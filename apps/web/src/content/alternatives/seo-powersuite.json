@@ -18,7 +18,7 @@
   "webChat": "No. No MCP server or chat connector is stated.",
   "free": "Free version with no time limit: 1 project with no saving, rank checks with no saving, crawl and audit 500 URLs, 1,100 backlinks per project, 1 competitor per project, 1,000 link prospects per project and Google AI Overviews tracking. A 7-day trial of paid features is available on request from support.",
   "price": "Professional $349 a year ($29.10 a month), $558 every 2 years or $717 every 3 years. Enterprise $599 a year ($49.95 a month), $1,118 every 2 years or $1,377 every 3 years, adds white-label reports, saved and scheduled reports and data export. Max $899 a year ($74.95 a month), $1,498 every 2 years or $1,947 every 3 years. Billed upfront for the term, with no monthly plan. No refunds for partial use. Prices in USD. Single apps are also sold on their own, from $129 a year (SEO SpyGlass or LinkAssistant Professional). Backlink API $149, $349 or $899 a month.",
-  "freeShort": "Free version, no time limit",
+  "freeShort": "Free version with no time limit",
   "priceFrom": "$349 a year (Professional)",
   "writeActions": "No direct changes stated. WebSite Auditor exports optimized pages for you to upload yourself, and LinkAssistant sends outreach email from its built-in email client. No Search Console write actions stated.",
   "dataStorage": "The software stores projects and settings locally on your hard drive by default. Paid users can also save projects to SEO PowerSuite Cloud (20 projects on Professional, 400 on Enterprise). It does not say separately what it keeps from Search Console or Google Analytics.",

@@ -118,7 +118,7 @@ export const hermes: AgentGuide = {
       text: 'Before a job starts, Hermes checks the provider key, attached skills and delivery target, and records a failed run instead of a silent one.',
     },
     {
-      title: 'Your model, your bill',
+      title: 'Runs use your own model provider',
       text: 'Runs use the provider you set in hermes model. SEO Skill caps each run at five jobs.',
     },
   ],

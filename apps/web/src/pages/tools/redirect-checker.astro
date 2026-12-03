@@ -66,9 +66,9 @@ const checks = [
 
 const codes = [
   { title: 'Moved for good', code: '301', text: 'The default for a page that moved. Google shows the new URL. Browsers may turn a form POST into a GET.' },
-  { title: 'Moved for good, method kept', code: '308', text: 'Google treats it like a 301. Browsers must repeat the same request, so a POST stays a POST.' },
+  { title: 'Permanent move that keeps the method', code: '308', text: 'Google treats it like a 301. Browsers must repeat the same request, so a POST stays a POST.' },
   { title: 'Moved for now', code: '302', text: 'Google usually keeps showing the old URL. Use it when the old page will come back.' },
-  { title: 'Moved for now, method kept', code: '307', text: 'Google treats it like a 302. Chrome also shows it for an HSTS upgrade that never left the browser.' },
+  { title: 'Temporary move that keeps the method', code: '307', text: 'Google treats it like a 302. Chrome also shows it for an HSTS upgrade that never left the browser.' },
   { title: 'See another page', code: '303', text: 'Sends the browser to a different page with a GET, usually after a form. Temporary to Google.' },
   { title: 'Meta refresh', code: 'meta', text: 'A redirect in the page HTML. Google reads an instant one as permanent and a delayed one as temporary.' },
 ]

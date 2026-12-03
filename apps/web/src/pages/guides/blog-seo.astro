@@ -230,8 +230,8 @@ const cmsTabs = [
 const steps = [
   { title: 'Find the posts closest to page one', body: 'Your agent reads your Search Console for posts at positions 8 to 20, posts with many impressions and few clicks, and searches with impressions but no post that answers them.' },
   { title: 'Check demand and who ranks', body: 'With your DataForSEO or Ahrefs key it adds volumes, difficulty and the pages that rank now, and it can ask ChatGPT, Gemini and Google’s AI answers which sites they cite.' },
-  { title: 'Write the brief, then the post', body: 'The brief names the post, the searches it shows for and what to change. The agent writes in your CMS through its MCP server, or in your codebase.' },
-  { title: 'Lint it, then read it', body: '`seo lint` flags titles that are too long, missing descriptions and lines that read as AI-written, with a fix for each. You approve the result.' },
+  { title: 'Write the brief before the post', body: 'The brief names the post, the searches it shows for and what to change. The agent writes in your CMS through its MCP server, or in your codebase.' },
+  { title: 'Lint the draft before you read it', body: '`seo lint` flags titles that are too long, missing descriptions and lines that read as AI-written, with a fix for each. You approve the result.' },
   { title: 'Mark it fixed and compare', body: 'The issue is marked fixed, and its clicks 28 and 56 days later sit next to the days before.' },
 ]
 
@@ -334,7 +334,7 @@ const tools = [
         <div class="max-w-3xl">
           <KeywordTable
             rows={demand}
-            title="Searches around blog SEO, sorted by volume"
+            title="Searches around blog SEO sorted by volume"
             caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
           />
         </div>

@@ -406,13 +406,24 @@ function extractHtml(source: string, astro: boolean): Extracted {
   let built = new Builder()
   let links: LinkSpan[] = []
   let linkStart = -1
-  const flush = (next: BlockKind = 'paragraph', nextLevel?: number) => {
-    const block = makeBlock(kind, built, { level, links })
+  // Table cells keep their kind but are marked, for rules that read titles.
+  let cell = false
+  const flush = (
+    next: BlockKind = 'paragraph',
+    nextLevel?: number,
+    nextCell = false,
+  ) => {
+    const block = makeBlock(kind, built, {
+      level,
+      links,
+      field: cell ? 'cell' : undefined,
+    })
     if (block) blocks.push(block)
     built = new Builder()
     links = []
     kind = next
     level = nextLevel
+    cell = nextCell
   }
   let i = x.frontmatter(astro)
   while (i < n) {
@@ -498,6 +509,7 @@ function extractHtml(source: string, astro: boolean): Extracted {
                   ? 'quote'
                   : 'paragraph',
             heading ? Number(heading[1]) : undefined,
+            lower === 'td' || lower === 'th',
           )
         }
       }

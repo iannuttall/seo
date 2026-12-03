@@ -21,3 +21,4 @@ coverage
 
 # Amp orb portal registrations
 .amp/portals/*
+scripts/audit-report/orders/

@@ -21,7 +21,7 @@
   "webChat": "No. No MCP server or chat connector is stated.",
   "free": "Free account. Majestic says free accounts are designed to give you a taste and regular users will hit usage limits. It offers a limited Site Explorer Preview and the Majestic Million list. Exact free limits are not stated. No free trial. Lite and Pro have a 7-day money-back guarantee for new customers.",
   "price": "Lite $49.99 a month, or $499.99 every 12 months ($41.67 a month), 1 user, 1 million analysis units, no API. Pro $99.99 a month, or $999.99 every 12 months ($83.33 a month), 1 user, 20 million analysis units, no API. API $399.99 a month, or $3,999.90 every 12 months ($333.33 a month), 5 users, 100 million analysis units, with 300 million, 1,000 million and custom options. Prices in USD and exclude VAT. The page also shows prices in GBP and EUR.",
-  "freeShort": "Free account, limits not stated",
+  "freeShort": "Free account with unstated limits",
   "priceFrom": "$49.99 a month (Lite)",
   "writeActions": "None stated. It reads link data and Search Console data. Verifying a domain means you add a meta tag or a text file to your site yourself.",
   "dataStorage": "Its Rank Tracker regularly imports your Google ranking data from Search Console into Majestic and combines it with Majestic data to build a long-term view. How long it keeps that data is not stated.",

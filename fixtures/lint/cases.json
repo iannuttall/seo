@@ -3063,6 +3063,56 @@
       "id": "control-548",
       "text": "Up to 30 articles published every month.",
       "expect": null
+    },
+    {
+      "id": "tell-341",
+      "text": "## A playbook, not a list of problems\n\nEach change names the page and what to do.",
+      "expect": ["contrast-reframe"]
+    },
+    {
+      "id": "tell-342",
+      "text": "A report for your team, not a dashboard.",
+      "expect": ["contrast-reframe"]
+    },
+    {
+      "id": "control-549",
+      "text": "## Search Console, not Analytics\n\nThe clicks here come from Search Console.",
+      "expect": null
+    },
+    {
+      "id": "control-550",
+      "text": "Pick the domain property, not the URL prefix, when you have both.",
+      "expect": null
+    },
+    {
+      "id": "control-551",
+      "text": "The source directory records provider websites, not a random sample of agencies.",
+      "expect": null
+    },
+    {
+      "id": "tell-343",
+      "text": "## The changes, in order\n\nEach change names the page and what to do.",
+      "expect": ["pithy-fragment"]
+    },
+    {
+      "id": "tell-344",
+      "text": "## Your model, your bill\n\nYou pay the provider for what your agent uses.",
+      "expect": ["pithy-fragment"]
+    },
+    {
+      "id": "control-552",
+      "text": "## Keep, fix or cut\n\nEach finding stays, changes or goes.",
+      "expect": null
+    },
+    {
+      "id": "control-553",
+      "text": "## Crawled, currently not indexed\n\nGoogle visited the page and left it out.",
+      "expect": null
+    },
+    {
+      "id": "control-554",
+      "text": "## 2 cited, 1 mentioned\n\nThree answers in total.",
+      "expect": null
     }
   ]
 }

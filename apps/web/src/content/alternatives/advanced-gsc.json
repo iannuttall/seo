@@ -30,7 +30,7 @@
   "webChat": "Yes",
   "free": "A limited free version with no credit card, per its MCP page. The free limits are not stated.",
   "price": "Starter $15 a month (up to 3 properties, 1 seat). Pro $40 a month (up to 10 GSC and 10 GA4 properties, 3 seats). Max $105 a month (unlimited properties under fair use, 5 seats, up to 3 Google accounts). Quarterly billing saves 15%, and prices exclude tax. The page says these are round two rates held while you stay subscribed.",
-  "freeShort": "Limited free version, limits not stated",
+  "freeShort": "Free version with unstated limits",
   "priceFrom": "$15 a month",
   "writeActions": "Read-only, per its privacy policy: it requests webmasters.readonly and analytics.readonly and says it cannot modify Search Console or Analytics. The optional Google Ads scope has write permission, but the policy says the service only reads Ads data.",
   "dataStorage": "No, per its privacy policy. Search Console, GA4 and Google Ads results are fetched live and not stored beyond the request. It stores an encrypted OAuth refresh token, briefly caches Google Ads account details, and stores saved backlink sample datasets until you delete them.",

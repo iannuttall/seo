@@ -35,6 +35,12 @@ import {
   siteId,
   siteLimit,
 } from './audit/schedule.ts'
+import {
+  auditData,
+  forgetAuditOrders,
+  orderPage,
+  startOrder,
+} from './audit-order.ts'
 import { BETA, betaFlags } from './beta.ts'
 import {
   billingOf,
@@ -159,13 +165,20 @@ export const isConnectPath = (value: string) =>
 // A site tool page, or an agent's connect link (connect.ts), to come back
 // to after signing in there.
 const toolPage = (value: string | null) =>
-  value && (/^\/tools\/[a-z0-9-]{1,80}$/.test(value) || isConnectPath(value))
+  value &&
+  (/^\/tools\/[a-z0-9-]{1,80}$/.test(value) ||
+    isConnectPath(value) ||
+    value === '/account/audit/order')
     ? value
     : undefined
 
 // A `seo login` code from the link the CLI printed, if it looks like one.
 const linkCode = (value: string | null) =>
   value && /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(value) ? value : undefined
+
+// The sealed form value every signed-in POST carries.
+const formToken = (env: Env, userId: string) =>
+  seal(env.SEAL_KEY, { k: 'form', userId, exp: Date.now() + FORM_TTL })
 
 async function accountPage(
   env: Env,
@@ -230,11 +243,7 @@ async function accountPage(
       Boolean(missing || message || (extra.link && !login)) &&
       !(extra.ok && !missing),
     account: {
-      form: await seal(env.SEAL_KEY, {
-        k: 'form',
-        userId,
-        exp: Date.now() + FORM_TTL,
-      }),
+      form: await formToken(env, userId),
       google: accounts
         .filter((account) => account.provider === 'google')
         .map((account) => ({ email: account.label, subject: account.subject })),
@@ -410,6 +419,21 @@ export async function account(
       { headers: { 'cache-control': 'no-store' } },
     )
   }
+  // The one-off audit's order page (audit-order.ts), signed in or not.
+  if (request.method === 'GET' && path === '/account/audit/order') {
+    const userId = await sessionUser(request, env)
+    return orderPage(
+      env,
+      userId,
+      userId ? await formToken(env, userId) : '',
+      '',
+      new URL(request.url).searchParams.has('paid'),
+    )
+  }
+  // The audit's order and Search Console data, for the drafting agent.
+  if (request.method === 'GET' && path === '/account/audit/data') {
+    return auditData(request, env)
+  }
   // One audited site's page, by its opaque id.
   const sitePage = /^\/account\/sites\/([\w-]{16})$/.exec(path)
   if (request.method === 'GET' && sitePage) {
@@ -456,6 +480,12 @@ export async function account(
   }
   const field = (name: string) => String(data?.get(name) ?? '').trim()
   switch (path) {
+    case '/account/audit/order': {
+      const started = await startOrder(env, userId, data)
+      return 'url' in started
+        ? redirect(started.url)
+        : orderPage(env, userId, await formToken(env, userId), started.error)
+    }
     case '/account/google':
       return redirect(
         googleSignInUrl(
@@ -780,6 +810,7 @@ export async function account(
 export async function deleteAccount(env: Env, userId: string): Promise<void> {
   if (billingOn(env) || plansOn(env)) await cancelBilling(env, userId)
   await removeAllAuditSites(env, userId)
+  await forgetAuditOrders(env, userId)
   await forgetInternalLinks(env, userId)
   const accounts = await accountsOf(env, userId)
   await Promise.all(

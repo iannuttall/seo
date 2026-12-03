@@ -48,3 +48,9 @@ FEEDBACK_WEBHOOK_URL=
 # Optional. Cloudflare Turnstile secret for the sign-in pages (the
 # TURNSTILE_SITE_KEY var), checked before the one-off free credit is given.
 TURNSTILE_SECRET=
+# Optional. The one-off paid audit (src/audit-order.ts): the support
+# intake's contact form URL that paid orders go to, and a random token of
+# 32 or more characters for /account/audit/data, which the drafting agent
+# reads the order and the buyer's Search Console data from.
+AUDIT_INTAKE_URL=
+AUDIT_ADMIN_TOKEN=

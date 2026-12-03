@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 1 December 2026
+Last updated: 3 December 2026
 
 This policy covers SEO Skill: the `seo` command-line tool and library, the
 local and hosted MCP servers, your account at seoskill.dev, its paid plans
@@ -18,6 +18,8 @@ and weekly site audit, and the seoskill.dev website and its free tools.
   good.
 - The paid weekly site audit is the exception. For the sites you add, it
   keeps what the audit needs, listed below, until you remove the site.
+- The one-off paid audit is the other exception. For the site you order it
+  for, we keep a copy of its Search Console data and one crawl for 90 days.
 - We do not sell data or use it for advertising.
 - **Delete everything** on the [account page](https://seoskill.dev/account)
   removes everything the hosted server keeps about you.
@@ -170,6 +172,22 @@ Google asks for permission to add properties. We use it once, to add the
 listed folders, and do not keep it.
 
 Remove a site and all of its data is deleted at once.
+
+## The one-off audit
+
+If you buy the one-off SEO and AI search audit, Stripe takes the payment.
+We keep your order. That is the Search Console property you chose, the
+brief you wrote, your name and email from Stripe, the amount, and when it
+was paid, sent on and delivered. The brief, your name and email go to Ian Nuttall,
+who writes the audit.
+
+When you pay, we save a copy of the property's Search Console data. It
+holds daily clicks and impressions for the last 16 months, and the last 3
+months by search, by page, and by search and page. We also crawl the site once, as
+`SEOSkillBot`, the way the weekly site audit does, and keep what that
+section lists for one crawl. Both are deleted 90 days after you pay, or at
+once if you delete your account. The order itself stays as a record of the
+purchase until you delete your account.
 
 ## The free tools on the website
 

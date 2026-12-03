@@ -58,7 +58,7 @@ You can only add a site that one of your Google accounts can read in
 Search Console. The audit crawls it each week as `SEOSkillBot` and follows
 its `robots.txt`.
 
-## Reports are evidence, not promises
+## Reports show evidence and promise no results
 
 Reports, alerts and keyword suggestions can be wrong or incomplete. Data
 from Google and other providers can be late, capped or missing. Nothing we

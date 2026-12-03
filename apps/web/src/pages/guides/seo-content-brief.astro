@@ -140,7 +140,7 @@ const steps = [
   { title: 'Size the search and its variants', body: 'It gets the volume and difficulty of the main search and the variants around it on your plan\'s usage or your own DataForSEO or Ahrefs key.' },
   { title: 'Decide one page or several', body: 'SERP overlap counts how many top 10 results each pair of searches shares. Searches that share most of their results go on one page.' },
   { title: 'Read the first page of Google', body: 'It reads the headings and word counts of the top pages, the People Also Ask questions and the sources the AI Overview cites.' },
-  { title: 'Write the brief, then the page', body: 'Your agent fills in the template, you add what only your business knows, and the agent writes the page in your CMS or codebase.' },
+  { title: 'Write the brief before the page', body: 'Your agent fills in the template, you add what only your business knows, and the agent writes the page in your CMS or codebase.' },
   { title: 'Check it with seo lint', body: 'It flags long titles, missing descriptions and lines that read as AI-written, with a fix for each. You read the page before it ships.' },
 ]
 
@@ -262,7 +262,7 @@ const tools = [
         <div class="max-w-3xl">
           <KeywordTable
             rows={demand}
-            title="Related searches, by US volume"
+            title="Related searches sorted by US volume"
             caption="Ahrefs, US monthly searches and Keyword Difficulty (0 to 100). Click a heading to sort."
           />
         </div>

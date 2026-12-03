@@ -452,6 +452,28 @@ function engineText(rows: (AiRow & { source?: unknown })[]): string {
     .join(', ')}.`
 }
 
+// Engines that show Bing's results: Bing itself, and DuckDuckGo and Yahoo,
+// which draw their results largely from Bing.
+const BING_FAMILY = new Set(['bing', 'duckduckgo', 'yahoo'])
+
+// A line to open the report with when Bing's engines send more Organic
+// Search sessions than Google, so the Google-only sections read as a part.
+export function bingFamilyLead(
+  rows: (AiRow & { source?: unknown })[],
+): string | null {
+  const google = rows.find((row) => row.source === 'google')?.sessions ?? 0
+  const family = rows.filter((row) =>
+    BING_FAMILY.has(String(row.source).toLowerCase()),
+  )
+  const sessions = family.reduce((total, row) => total + row.sessions, 0)
+  if (sessions <= google) return null
+  const named = family
+    .filter((row) => row.sessions > 0)
+    .map((row) => `${row.source} ${row.sessions}`)
+    .join(', ')
+  return `Most of this site's search visits come through Bing's results, not Google's: Google Analytics counts ${sessions} Organic Search sessions from Bing, DuckDuckGo and Yahoo (${named}) against ${google} from Google, for the same dates. DuckDuckGo and Yahoo draw their results largely from Bing. The Search Console numbers and sections below cover Google only, so they describe the smaller share. Bing Webmaster Tools has Bing's own queries and pages.`
+}
+
 // Visits from AI assistants, by source and landing page.
 function aiText(ai: {
   sessions: number
@@ -644,7 +666,7 @@ export async function analyticsBeside(
   range: DateRange,
   before: DateRange,
   pages?: string,
-): Promise<{ text: string; data: unknown } | null> {
+): Promise<{ text: string; data: unknown; lead?: string } | null> {
   if (!access) return null
   try {
     const found = await findProperty(access, site)
@@ -672,6 +694,7 @@ export async function analyticsBeside(
     const others = found
       .filter((item) => item.property !== data.property)
       .map((item) => `${item.name} (${item.property})`)
+    const lead = bingFamilyLead(data.organicSearchByEngine)
     const google = data.organicSearchFromGoogle
     const organic = data.organicSearch
     const all = data.allChannels
@@ -694,7 +717,12 @@ export async function analyticsBeside(
         .filter(Boolean)
         .join(' ')
         .concat('\n\n', aiText(data.aiAssistants)),
-      data: { ...data, ...(others.length ? { otherMatches: others } : {}) },
+      data: {
+        ...data,
+        ...(lead ? { bingFamilyLead: lead } : {}),
+        ...(others.length ? { otherMatches: others } : {}),
+      },
+      ...(lead ? { lead } : {}),
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

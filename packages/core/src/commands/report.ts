@@ -498,7 +498,10 @@ async function allSections(
   if (!overview || overview instanceof Error) {
     throw overview ?? new Error('The overview did not run.')
   }
+  const ga = await analytics
   const parts = [overviewText(overview, `Report on ${input.site}`, origin, 5)]
+  // A site that lives on Bing's results hears that before Google's numbers.
+  if (ga?.lead) parts.unshift(ga.lead)
   parts.push(deps.bing ? await enginesLine(overview, bing) : NO_BING_HERE)
   const surfaces = await surfacesLine(read, input.site, overview, deps.call)
   parts.push(surfaces.text)
@@ -515,7 +518,6 @@ async function allSections(
   if (splits.text) parts.push(splits.text)
   const bingFirst = deps.bing ? await bingLead(overview, bing, origin, 5) : null
   if (bingFirst) parts.push(bingFirst.text)
-  const ga = await analytics
   if (ga) parts.push(ga.text)
   const audit = deps.audit
     ? auditPreview(await deps.audit.snapshot(input.site))
@@ -662,6 +664,7 @@ async function oneSection(
     if (detail !== 'full') {
       return {
         text: [
+          ga?.lead,
           overviewText(report, `overview of ${site}`, origin, 10),
           deps.bing ? await enginesLine(report, bing) : NO_BING_HERE,
           surfaces.text,

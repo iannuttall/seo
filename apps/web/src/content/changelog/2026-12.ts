@@ -3,6 +3,13 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
+    kind: 'Improved',
+    title: 'The copy check catches words tacked on after a comma',
+    text: 'When your agent checks a draft or a page, it now flags a line that ends on a stray word after a comma, such as "Thirty articles a month, published", and asks for one plain sentence instead.',
+    link: { href: '/docs/lint', label: 'Read the copy check docs' },
+  },
+  {
+    date: '2026-12-03',
     kind: 'New',
     title: 'See which pages AI answers cite, and what to do about each',
     text: 'Ask your agent which pages AI answers cite for your questions. It lists every one, says whether it already mentions you, and gives the next step, such as pitching a list that leaves you out or building your own page.',

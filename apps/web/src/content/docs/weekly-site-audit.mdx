@@ -31,6 +31,7 @@ The crawl starts from your sitemaps and follows links inside the property. It lo
 
 - Internal links to errors, redirects and pages that could not be fetched.
 - Redirect chains and loops: a redirect that leads to another redirect. Point links and the first redirect straight at the final URL. Google's [guide to redirects](https://developers.google.com/search/docs/crawling-indexing/301-redirects) covers which kind to use.
+- Redirects whose target names the redirecting URL as its canonical, such as `/page` to `/page/` with a canonical back to `/page`. The redirect and the canonical ask Google to keep different URLs, which Google's guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#best-practices) says not to do. Pick one URL and make both name it.
 - Missing, empty or duplicate titles and descriptions, and missing H1s.
 - Pages that ask not to be indexed, and canonicals that point to another URL.
 - Sitemap URLs that do not return 200.

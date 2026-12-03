@@ -34,6 +34,16 @@ The page has to belong to a Search Console property you can read. URL Inspection
 
 When Google doesn't know the page yet, the result gives the next step: use Request indexing in Search Console's URL Inspection tool, check the sitemap that lists the page has been read, and find pages that could link to it with [internal links](/docs/internal-links). When the page returns 200 with no redirect, it also offers to [submit the page](/docs/submit), which can send it to Google for $0.10 per URL sent from your paid plan's usage, or ask Bing and others to crawl it for free. If you've connected your own Index My Site account, Google submissions use its credits instead. If your whole site is missing, read [website not showing up on Google](/features/website-not-showing-up-on-google) for Google's reason for every page.
 
+### Redirects that point back
+
+When the URL redirects, the check follows each hop. If a hop leads back to the URL, or the page it lands on names the URL as its canonical, the result opens with that as the first thing to fix. Ask for it like this.
+
+```prompt
+Does example.com/page redirect in a loop?
+```
+
+A common cause is a trailing slash rule, where `/page` redirects to `/page/` and `/page/` redirects back or names `/page` as its canonical. Google's guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#best-practices) says not to name different URLs for the same page with different methods. Pick one URL, then make the redirect, the canonical, internal links and the sitemap all name it. The [report](/docs/report#redirects-that-point-back) runs the same check on the top pages in each section.
+
 To check many pages that lost clicks at once, use the [indexing check](/docs/indexing).
 
 ## Run it in a terminal

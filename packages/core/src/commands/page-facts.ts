@@ -373,6 +373,115 @@ export async function liveCheck(url: string): Promise<LiveCheck> {
   return { first: first as PageFacts, hops, last: lastPage }
 }
 
+export type RedirectLoop = {
+  url: string
+  status: number | null
+  redirects_to: string
+  // How the target points back: its canonical, or a redirect of its own.
+  back: 'canonical' | 'redirect'
+  target_status: number | null
+  canonical: string | null
+}
+
+const withoutHash = (value: string) => {
+  try {
+    const url = new URL(value)
+    url.hash = ''
+    return url.href
+  } catch {
+    return value
+  }
+}
+
+const same = (value: string | null, url: string) =>
+  value !== null && withoutHash(value) === withoutHash(url)
+
+// The same fault in one URL's followed redirects: a hop that leads back to
+// the URL, or a final page whose canonical names it. No extra request.
+export function liveCheckLoop(live: LiveCheck): RedirectLoop | null {
+  const first = live.hops[0]
+  if (!first) return null
+  const loop = { url: first.from, status: first.status, redirects_to: first.to }
+  if (!live.last && live.hops.some((hop) => same(hop.to, first.from))) {
+    return {
+      ...loop,
+      back: 'redirect',
+      target_status: live.hops[1]?.status ?? null,
+      canonical: null,
+    }
+  }
+  if (live.last?.status === 200 && same(live.last.canonical, first.from)) {
+    return {
+      ...loop,
+      redirects_to: live.last.url,
+      back: 'canonical',
+      target_status: 200,
+      canonical: live.last.canonical,
+    }
+  }
+  return null
+}
+
+// Checked URLs that redirect on the same host to a page that points back,
+// such as /page to /page/ with a canonical, or a redirect, back to /page.
+// One more request per redirect target, at most MAX_PAGES.
+export async function redirectLoops(
+  checked: PageFacts[],
+  check: (urls: string[]) => Promise<PageFacts[]>,
+): Promise<RedirectLoop[]> {
+  const redirecting = checked.filter(
+    (page) =>
+      page.redirects_to !== null &&
+      new URL(page.redirects_to).host === new URL(page.url).host,
+  )
+  if (!redirecting.length) return []
+  const targets = [
+    ...new Set(redirecting.map((page) => withoutHash(page.redirects_to ?? ''))),
+  ]
+  const landed = new Map(
+    (await check(targets)).map((page) => [page.url, page] as const),
+  )
+  return redirecting.flatMap((page) => {
+    const target = landed.get(withoutHash(page.redirects_to ?? ''))
+    if (!target) return []
+    const back =
+      target.status === 200 && same(target.canonical, page.url)
+        ? 'canonical'
+        : same(target.redirects_to, page.url)
+          ? 'redirect'
+          : null
+    if (!back) return []
+    const loop: RedirectLoop = {
+      url: page.url,
+      status: page.status,
+      redirects_to: target.url,
+      back,
+      target_status: target.status,
+      canonical: target.canonical,
+    }
+    return [loop]
+  })
+}
+
+export function redirectLoopText(
+  loops: RedirectLoop[],
+  origin: string | null,
+): string {
+  if (!loops.length) return ''
+  const short = (value: string) =>
+    origin && value.startsWith(origin)
+      ? value.slice(origin.length) || '/'
+      : value
+  const shown = loops
+    .slice(0, 5)
+    .map(
+      (loop) =>
+        `${short(loop.url)} (${loop.status} to ${short(loop.redirects_to)}, ${loop.back === 'canonical' ? `whose canonical is ${short(loop.canonical ?? '')}` : `which redirects back with a ${loop.target_status}`})`,
+    )
+    .join('; ')
+  return `Fix first: ${loops.length === 1 ? 'a URL checked live redirects' : `${loops.length} URLs checked live redirect`} to a page that points back, with a canonical or a redirect of its own, so search engines are sent both ways and may keep neither: ${shown}${loops.length > 5 ? '; more in redirectLoops' : ''}. When many pages do this it is a site-wide rule, such as a trailing slash redirect. Pick one URL per page and make the redirect, canonical, internal links and sitemap all name it.`
+}
+
 // A note, not a defect: same-site 302 and 307 redirects are temporary, and a
 // permanent move (such as adding a trailing slash) usually uses 301 or 308.
 export function temporaryRedirectNote(

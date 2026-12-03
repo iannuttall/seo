@@ -323,8 +323,14 @@ function queryCoverage(page: CrawlPageSnapshot):
 
 export function auditCrawlRequests(
   requests: CrawlRequestObservation[],
+  pages: CrawlPageSnapshot[] = [],
 ): CrawlIssue[] {
   const issues: CrawlIssue[] = []
+  const canonicals = new Map<string, string>()
+  for (const page of pages) {
+    const key = urlKey(page.finalUrl)
+    if (key && page.canonical) canonicals.set(key, page.canonical)
+  }
   for (const request of requests) {
     if (request.outcome === 'failure') {
       if (request.failureKind === 'aborted') continue
@@ -365,7 +371,26 @@ export function auditCrawlRequests(
     const redirected =
       redirectChain.length > 0 ||
       !sameUrl(request.requestedUrl, request.finalUrl)
-    if (redirected) {
+    // The page this redirect lands on names the redirecting URL as its
+    // canonical: each URL sends crawlers to the other.
+    const landed = redirected
+      ? canonicals.get(urlKey(request.finalUrl) ?? '')
+      : undefined
+    if (landed && sameUrl(landed, request.requestedUrl)) {
+      issues.push(
+        requestIssue(
+          'redirect_canonical_loop',
+          request,
+          `Redirects to ${request.finalUrl}, whose canonical points back here`,
+          {
+            requestedUrl: request.requestedUrl,
+            finalUrl: request.finalUrl,
+            status: redirectChain[0]?.status,
+            canonical: landed,
+          },
+        ),
+      )
+    } else if (redirected) {
       issues.push(
         requestIssue(
           'redirected_url',

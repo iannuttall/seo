@@ -534,6 +534,28 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'redirect_canonical_loop',
+    title: 'Redirect and canonical point at each other',
+    category: 'canonical',
+    defaultSeverity: 'high',
+    whyItMatters:
+      'This URL redirects to a page whose canonical names this URL again. The redirect tells search engines the page lives at the target, and the canonical says it lives here, so neither URL is a clear choice. When it is a site-wide pattern, such as a trailing slash redirect, it affects every page.',
+    howToFix:
+      'Pick one URL for each page. Then make the redirect, the canonical, internal links and sitemap entries all name that URL, and use a permanent (301 or 308) redirect for the other one.',
+    impactIfIgnored:
+      'Search engines may choose either URL, spread signals across both, or drop pages they cannot resolve.',
+    howToVerify:
+      'Re-run the crawl and confirm the URL either returns 200 with a self-referencing canonical, or redirects to a page whose canonical is that page.',
+    agentHints: {
+      evidenceFields: [
+        'issue.evidence.requestedUrl',
+        'issue.evidence.finalUrl',
+        'issue.evidence.canonical',
+      ],
+      suggestedCommands: ['seo redirect-trace --url <url> --json'],
+    },
+  },
+  {
     id: 'redirect_chain',
     title: 'Redirect chain',
     category: 'response',

@@ -33,6 +33,16 @@ The overview also shows your Google Analytics sessions for the same dates. You d
 
 Sessions are Google Analytics' own count, so they never equal clicks. If no web stream matches, the report says so and carries on without it.
 
+### When most search visits come from Bing
+
+Some sites get most of their search visits from Bing, and from DuckDuckGo and Yahoo, which draw their results largely from Bing. When those three send more Organic Search sessions in Google Analytics than Google does, the report opens with that, before Google's numbers:
+
+```prompt
+Where does example.com's search traffic come from?
+```
+
+The line gives the sessions from each of the three engines against Google's. Search Console only covers Google, so on a site like this its numbers and sections describe the smaller share of search visits. [Connect Bing](/docs/bing) to see Bing's own queries and pages.
+
 For every query with its page, clicks, impressions and position, ask for an [SEO keyword report](/features/keyword-report).
 
 ## Ask for one section
@@ -69,6 +79,18 @@ Show me the low-ctr section for example.com
 The first answer is a summary. Ask for more rows, or every field, when you need them.
 
 Sections that list pages also check their top 20 URLs live, so you can see a page that now redirects or returns an error before you spend time on it.
+
+### Redirects that point back
+
+When a page from Search Console redirects to another page on the same site, the live check fetches that page too. If it points back, through a canonical tag that names the first URL or a redirect of its own, the section opens with it as the first thing to fix. A common cause is a trailing slash rule: `/page` redirects to `/page/`, and `/page/` names `/page` as its canonical.
+
+```prompt
+Do any of the pages in the striking-distance section for example.com redirect in a loop?
+```
+
+Google treats a redirect and a canonical tag as strong signals of which URL to keep, and its guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#best-practices) says not to name different URLs for the same page with different methods. Pick one URL for each page, then make the redirect, the canonical, internal links and the sitemap all name it. Use a permanent redirect for the other URL.
+
+Any other redirect on the same site is counted with the page it lands on, and the section names each pair it merged.
 
 ## Learn from your pages that get the most clicks
 

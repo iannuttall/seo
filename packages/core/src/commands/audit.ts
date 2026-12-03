@@ -126,6 +126,8 @@ export const AUDIT_RULES: Record<string, string> = {
   description_duplicate: 'Meta descriptions used by more than one page',
   redirect_chain:
     'Redirects that lead to another redirect (two or more hops, or a loop)',
+  redirect_canonical_loop:
+    'Redirects to a page whose canonical points back to the redirecting URL',
   slow_response:
     'Pages whose HTML took over 2 seconds to load (server time, not Core Web Vitals)',
   jsonld_invalid: 'Pages with a JSON-LD block that is not valid JSON',

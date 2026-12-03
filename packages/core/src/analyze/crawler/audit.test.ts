@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { listRules } from '../../rules.js'
+import type { CrawlRequestObservation } from '../monitoring/types.js'
 import { auditCrawlPages, auditCrawlRequests } from './audit.js'
 import { crawlPage as page } from './audit.test-fixtures.js'
 import { googlebotCutEvidence } from './html-size.js'
@@ -541,4 +542,38 @@ test('large_html places the main content against the 2MB Googlebot cut', () => {
   ]).filter((item) => item.ruleId === 'large_html')
   assert.equal(issue?.severity, 'high')
   assert.equal(issue?.evidence?.indexingRisk, 'main-content-past-limit')
+})
+
+test('auditCrawlRequests flags a redirect whose target canonical points back', () => {
+  const redirect = (from: string, to: string): CrawlRequestObservation => ({
+    requestedUrl: from,
+    outcome: 'response',
+    finalUrl: to,
+    status: 200,
+    redirectChain: [{ url: from, status: 307, location: to }],
+    extraction: 'complete',
+  })
+  const issues = auditCrawlRequests(
+    [
+      redirect('https://example.com/a', 'https://example.com/a/'),
+      redirect('https://example.com/b', 'https://example.com/b/'),
+    ],
+    [
+      page({
+        url: 'https://example.com/a/',
+        canonical: 'https://example.com/a',
+      }),
+      page({
+        url: 'https://example.com/b/',
+        canonical: 'https://example.com/b/',
+      }),
+    ],
+  )
+  assert.deepEqual(
+    issues.map((issue) => [issue.ruleId, issue.url]),
+    [
+      ['redirect_canonical_loop', 'https://example.com/a'],
+      ['redirected_url', 'https://example.com/b'],
+    ],
+  )
 })

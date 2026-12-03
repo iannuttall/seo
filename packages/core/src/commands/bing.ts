@@ -282,6 +282,9 @@ export async function bingSection(
   const q = sumWeeks(queries.rows, range)
   const p = sumWeeks(pages.rows, range)
   const invalid = queries.invalidRows + pages.invalidRows
+  const moreClicks = [...q.rows, ...p.rows].filter(
+    (row) => row.clicks > row.impressions,
+  ).length
   const empty = !queries.rows.length && !pages.rows.length && !invalid
   const gap =
     googleQueries && googlePages && googleTotal && !empty
@@ -312,6 +315,11 @@ export async function bingSection(
       `Bing weeks counted: ${q.weeks.join(', ') || 'none'} (each date names a week). Google numbers cover ${range.startDate} to ${range.endDate} exactly.`,
       'Google numbers are for the same query text or page URL. 0 means Google showed no row for it in these dates.',
       ...BING_LIMITS,
+      ...(moreClicks
+        ? [
+            `${moreClicks} of Bing's rows here have more clicks than impressions. Bing Webmaster Tools reports them that way (one weekly row can already show it), so they are Bing's own numbers, not a sum made here. Read clicks and impressions on those rows as Bing's counts, not as a click-through rate.`,
+          ]
+        : []),
       ...(invalid
         ? [`${invalid} Bing rows were not valid and were left out.`]
         : []),

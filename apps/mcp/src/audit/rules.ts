@@ -84,11 +84,11 @@ async function findingId(rule: string, subject: string): Promise<string> {
 
 // When the site needs JavaScript, a page whose rendering failed holds raw
 // HTML facts, which say nothing reliable about its tags or text.
-function htmlOk(rendering: Run['render']): string {
-  const base =
-    "state = 'fetched' AND status = 200 AND content_type LIKE 'text/html%'"
+function htmlOk(rendering: Run['render'], table = ''): string {
+  const t = table ? `${table}.` : ''
+  const base = `${t}state = 'fetched' AND ${t}status = 200 AND ${t}content_type LIKE 'text/html%'`
   return rendering === 'on'
-    ? `${base} AND coalesce(render, '') != 'failed'`
+    ? `${base} AND coalesce(${t}render, '') != 'failed'`
     : base
 }
 
@@ -160,6 +160,18 @@ function rules(
         FROM pages p CROSS JOIN pages t ON t.url = p.location
         WHERE p.state = 'fetched' AND p.status BETWEEN 300 AND 399
           AND t.state = 'fetched' AND t.status BETWEEN 300 AND 399
+        ORDER BY p.url`,
+    },
+    {
+      // A redirect to a page whose canonical names the redirecting URL, such
+      // as /page to /page/ with a canonical back to /page.
+      rule: 'redirect_canonical_loop',
+      sql: `SELECT p.url AS subject, json_object('status', p.status,
+          'location', p.location, 'canonical', t.canonical) AS details
+        FROM pages p CROSS JOIN pages t ON t.url = p.location
+        WHERE p.state = 'fetched' AND p.status BETWEEN 300 AND 399
+          AND ${htmlOk(rendering, 't')}
+          AND t.canonical = p.url
         ORDER BY p.url`,
     },
     {

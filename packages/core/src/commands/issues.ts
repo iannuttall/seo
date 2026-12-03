@@ -278,12 +278,15 @@ function searchRun(
       },
     }))
   const short = searchComplete(report)
+  // The CTR checks leave out segments whose impressions look automated, so
+  // an issue built on them reads not found from then on.
+  const left = (report.likelyNotHuman as { label?: string } | undefined)?.label
   return {
     ...base,
     found,
     complete: !short,
     addLimit: NEW_PER_SEARCH_CHECK,
-    status: `${kind}: ${found.length} ${found.length === 1 ? 'row' : 'rows'}${short ? ` (${short}, so an issue it did not return is not checked)` : ''}`,
+    status: `${kind}: ${found.length} ${found.length === 1 ? 'row' : 'rows'}${left ? `, leaving out ${left}, whose impressions look automated` : ''}${short ? ` (${short}, so an issue it did not return is not checked)` : ''}`,
   }
 }
 

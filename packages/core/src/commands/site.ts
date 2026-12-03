@@ -13,10 +13,11 @@ import {
   inspectKnown,
   knownUrls,
 } from './indexing.js'
+import { overviewText, siteOverview } from './overview.js'
 import { temporaryRedirectNote } from './page-facts.js'
 import type { Detail } from './present.js'
 import { table } from './present.js'
-import { overviewText, pageFactsTable, siteOverview } from './report.js'
+import { pageFactsTable } from './report.js'
 import { PAGE_SIZE, rowsText } from './rows.js'
 import {
   type DateInput,

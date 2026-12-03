@@ -28,6 +28,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
     kind: 'Improved',
+    title: 'Your report spots impressions that look automated',
+    text: 'When a device or country gets a flood of impressions and almost no clicks, the report names it and shows your totals without it. Quick wins, low CTR pages, striking distance and the issues list leave it out.',
+    link: {
+      href: '/docs/report#impressions-that-look-automated',
+      label: 'Impressions that look automated',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'Improved',
     title: 'Repeat a search within an hour at no cost',
     text: 'When your agent runs the same search, index check or keyword lookup again within an hour, it gets the answer it already paid for, and your usage is not charged twice. The free tools on this site do the same.',
     link: {

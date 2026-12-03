@@ -25,6 +25,7 @@ const LIST_KEYS = [
   'links',
 ]
 const SKIP_KEYS = new Set([
+  'likelyNotHuman',
   'caveats',
   'warnings',
   'recommendations',

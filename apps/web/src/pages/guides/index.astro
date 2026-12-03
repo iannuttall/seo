@@ -5,6 +5,7 @@ import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import { agentGuides } from '@/content/agent-guides'
+import { integrationIcon } from '@/content/integration-icons'
 import { statusGuides } from '@/content/status-guides'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
@@ -13,7 +14,7 @@ const guides = (await getCollection('guides')).sort((a, b) => a.id.localeCompare
 
 <BaseLayout
   title="SEO guides: indexing reasons, frameworks and progress"
-  description="What each Search Console indexing reason means and how to check every URL it covers, plus SEO setups for Astro and Next.js and how to track SEO progress."
+  description="What each Search Console indexing reason means, SEO setups for Astro, Next.js, React, Lovable and WordPress, and how to track SEO progress."
   canonicalPath="/guides"
   schemaType="CollectionPage"
   framed={false}
@@ -42,7 +43,7 @@ const guides = (await getCollection('guides')).sort((a, b) => a.id.localeCompare
       </section>
 
       <section class="site-frame" aria-labelledby="guides-frameworks">
-        <SectionHeading id="guides-frameworks" title="Framework guides" text="The head tags, sitemaps, redirects and build checks for each framework, with the code to copy." />
+        <SectionHeading id="guides-frameworks" title="Framework guides" text="The head tags, sitemaps, redirects and checks for each framework and site builder, and how your agent fixes them." />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {
             guides.map((guide) => (
@@ -55,6 +56,13 @@ const guides = (await getCollection('guides')).sort((a, b) => a.id.localeCompare
               />
             ))
           }
+          <HomeCard
+            title="WordPress MCP server for SEO"
+            text="Pick the WordPress MCP server for your site, then let your agent fix the posts SEO Skill finds in your Search Console, as drafts."
+            icon={integrationIcon('wordpress')}
+            href="/integrations/wordpress"
+            link="WordPress MCP guide"
+          />
           <HomeCard
             title="SEO for developers"
             text="Crawl local and staging builds, give your agent your Search Console, and call the same checks from TypeScript."

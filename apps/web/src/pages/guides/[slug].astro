@@ -23,7 +23,7 @@ type Props = { entry: CollectionEntry<'guides'> }
 
 const { entry } = Astro.props
 const { Content, headings } = await render(entry)
-const { framework, prompts, faq } = entry.data
+const { framework, covers, setupSteps, start, prompts, faq } = entry.data
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
   { label: 'Guides', href: '/guides' },
@@ -44,13 +44,13 @@ const sections = headings
   framed={false}
 >
   <main data-agent-content>
-    <LandingHero title={entry.data.heading} lead={entry.data.lead} answer={entry.data.answer} setupId={`${entry.id}-setup`} author />
+    <LandingHero title={entry.data.heading} lead={entry.data.lead} answer={entry.data.answer} setupId={`${entry.id}-setup`} {setupSteps} author />
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       <SplitList
         id="covers-heading"
         title={`What does the ${framework} SEO setup cover?`}
-        text="Every part of the setup that a search engine or AI agent reads, in the order you build it, each with the code to copy."
+        text={covers ?? 'Every part of the setup that a search engine or AI agent reads, in the order you build it, each with the code to copy.'}
         items={sections}
       />
 
@@ -80,9 +80,9 @@ const sections = headings
         <SectionHeading
           id="start-heading"
           title={`Check your ${framework} site with your agent`}
-          text="Add SEO Skill to your agent, sign in with the Google account that can read your Search Console, and ask it to crawl your build."
+          text={start ?? 'Add SEO Skill to your agent, sign in with the Google account that can read your Search Console, and ask it to crawl your build.'}
         />
-        <SetupPrompts id={`${entry.id}-setup-end`} />
+        <SetupPrompts id={`${entry.id}-setup-end`} extraSteps={setupSteps} />
       </section>
     </div>
   </main>

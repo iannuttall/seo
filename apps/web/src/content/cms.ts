@@ -27,6 +27,8 @@ export type Cms = {
   canChange: { title: string; text: string }[]
   /** What it cannot change, or where results vary. */
   limit: string
+  /** The MCP servers a person can choose between, when there is more than one. */
+  options?: { title: string; text: string }[]
   asks: Ask[]
   faq: Faq[]
   checked: string
@@ -37,14 +39,28 @@ export const cmsList: Cms[] = [
   {
     id: 'wordpress',
     name: 'WordPress',
-    title: 'WordPress MCP for SEO fixes',
-    metaTitle: 'WordPress MCP for SEO, with Search Console data',
+    title: 'WordPress MCP server for SEO',
+    metaTitle: 'WordPress MCP server for SEO, with Search Console data',
     description:
-      'Find SEO fixes in your Search Console data with SEO Skill, then let the WordPress.com MCP rewrite titles, content and drafts.',
-    lead: 'SEO Skill tells your agent which posts need work, from your own Search Console. The WordPress MCP lets it make the change. Together they close the loop without copy and paste.',
+      'Which WordPress MCP server to use, how to connect it, and how SEO Skill finds the fixes in your Search Console for it to make as drafts.',
+    lead: 'SEO Skill tells your agent which posts need work, from your own Search Console. A WordPress MCP server lets it make the change. Together they close the loop without copy and paste.',
     answer:
-      'Use SEO Skill with the WordPress.com MCP server. SEO Skill finds the posts that need work in your own Search Console, and the WordPress MCP rewrites their titles, content or a single section, as drafts if you ask for them. It works on WordPress.com sites on any plan, and on self-hosted sites through Jetpack with Jetpack AI or the free MCP Adapter plugin. SEO Skill itself never changes your site.',
+      'There are two official WordPress MCP servers: the WordPress.com MCP server for WordPress.com and Jetpack sites, and the free MCP Adapter plugin for self-hosted sites. Use SEO Skill with either. SEO Skill finds the posts that need work in your own Search Console, and the WordPress MCP rewrites their titles, content or a single section, as drafts if you ask for them. It works on WordPress.com sites on any plan, and on self-hosted sites through Jetpack with Jetpack AI or the free MCP Adapter plugin. SEO Skill itself never changes your site.',
     mcp: 'WordPress.com MCP server',
+    options: [
+      {
+        title: 'WordPress.com MCP server',
+        text: 'For WordPress.com sites on any plan, and self-hosted sites through Jetpack on a plan with Jetpack AI. You sign in with OAuth, so it works in Claude and ChatGPT on the web as well as coding agents. This is the one the setup prompt adds.',
+      },
+      {
+        title: 'MCP Adapter plugin',
+        text: 'Free from WordPress.org, for self-hosted sites on WordPress 6.9 or newer. Desktop and coding agents connect with an Application Password. It offers only the abilities your plugins make public, such as Yoast SEO Abilities.',
+      },
+      {
+        title: "Automattic's wordpress-mcp plugin",
+        text: 'Archived and no longer maintained. Its own page says not to use it for new sites, so pick one of the two above.',
+      },
+    ],
     setupSteps: [
       'If my site is self-hosted, check with me that it runs Jetpack, connected to WordPress.com, on a Jetpack plan that includes Jetpack AI. Without that plan, stop and tell me the free route is the MCP Adapter plugin from WordPress.org.',
       'Add the WordPress.com MCP server, https://public-api.wordpress.com/wpcom/v2/mcp/v1, next to seoskill, and wait while I sign in to WordPress.com and choose Full access. If you cannot add servers yourself, such as in Claude or ChatGPT on the web, tell me to add the WordPress.com connector from its directory instead.',
@@ -94,6 +110,11 @@ export const cmsList: Cms[] = [
     ],
     faq: [
       {
+        question: 'What is the WordPress MCP server?',
+        answer:
+          'A connection that lets an AI agent work on a WordPress site, such as reading posts and saving drafts. WordPress.com runs one for WordPress.com and Jetpack sites, and the MCP Adapter plugin adds one to a self-hosted site.',
+      },
+      {
         question: 'Does SEO Skill change my WordPress site?',
         answer:
           'No. SEO Skill only reads Search Console, Google Analytics and your keyword data. The WordPress.com MCP makes the edits, with the access you grant it.',
@@ -130,6 +151,10 @@ export const cmsList: Cms[] = [
       {
         fact: 'Yoast SEO Abilities',
         url: 'https://yoast.com/help/how-to-setup-yoast-seo-abilities',
+      },
+      {
+        fact: 'wordpress-mcp archived',
+        url: 'https://github.com/Automattic/wordpress-mcp',
       },
       {
         fact: 'MCP Adapter setup',

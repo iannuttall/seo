@@ -43,7 +43,10 @@ export const entries: ChangelogEntry[] = [
     points: [
       'It also flags pages whose main content only appears after JavaScript runs.',
     ],
-    link: { href: '/docs/crawl', label: 'Read the crawl docs' },
+    link: {
+      href: '/docs/crawl#missing-pages-and-soft-404s',
+      label: 'Missing pages and soft 404s',
+    },
   },
   {
     date: '2026-07-19',
@@ -67,7 +70,7 @@ export const entries: ChangelogEntry[] = [
     points: [
       'When a firewall such as Cloudflare blocks the crawler, the result says so and how to let it in.',
     ],
-    link: { href: '/docs/crawl', label: 'Read the crawl docs' },
+    link: { href: '/docs/crawl#run-a-crawl', label: 'Run a crawl' },
   },
   {
     date: '2026-07-11',
@@ -115,13 +118,16 @@ export const entries: ChangelogEntry[] = [
     kind: 'Fixed',
     title: "Search Console dates match Google's",
     text: "Date ranges follow Search Console's own Pacific time calendar and stop at the last day of final data, so your numbers match what Search Console shows.",
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: { href: '/docs/report#dates', label: 'Dates' },
   },
   {
     date: '2026-07-09',
     kind: 'Improved',
     title: 'Quick wins judged against your own click rates',
     text: "Quick wins and low click-through pages compare each search with your site's own click rate at that position, instead of one curve for every site.",
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#read-it-carefully',
+      label: 'How quick wins are judged',
+    },
   },
 ]

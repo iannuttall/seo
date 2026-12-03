@@ -6,7 +6,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Use more than one Google account',
     text: "Link a second Google account, such as a client's or a work one, and your agent reads each site with the account that has access to it.",
-    link: { href: '/docs/mcp', label: 'Read the hosted MCP docs' },
+    link: {
+      href: '/docs/mcp#sign-in-with-google',
+      label: 'Sign in with Google',
+    },
   },
   {
     date: '2026-08-10',

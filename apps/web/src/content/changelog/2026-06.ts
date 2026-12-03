@@ -6,7 +6,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'See what AI agents can read on your site',
     text: 'A crawl now checks which AI bots, such as GPTBot and ClaudeBot, your robots.txt lets in, and whether your site has an llms.txt. These decide how easily AI assistants can read and quote your pages.',
-    link: { href: '/docs/crawl', label: 'Read the crawl docs' },
+    link: {
+      href: '/docs/crawl#what-ai-agents-can-read',
+      label: 'What AI agents can read',
+    },
   },
   {
     date: '2026-06-19',
@@ -24,7 +27,10 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'Visits from AI assistants',
     text: 'Your agent can count Google Analytics sessions from ChatGPT, Perplexity, Claude, Gemini and Copilot, and show the pages those visits land on.',
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#what-comes-back',
+      label: 'What the report shows',
+    },
   },
   {
     date: '2026-06-02',
@@ -38,14 +44,20 @@ export const entries: ChangelogEntry[] = [
     kind: 'Improved',
     title: 'Brand searches kept apart',
     text: 'Your agent finds your brand names in your search data and leaves those searches out of quick wins, low click-through rates and page two, so the lists show searches you still have to win.',
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#what-comes-back',
+      label: 'What the report shows',
+    },
   },
   {
     date: '2026-06-02',
     kind: 'Improved',
     title: 'Report pages are checked live',
     text: 'Pages in quick wins, striking distance and page two are fetched live, so your agent sees a page that now redirects or errors, and whether its title and text already use the search.',
-    link: { href: '/docs/report', label: 'Read the report docs' },
+    link: {
+      href: '/docs/report#ask-for-one-section',
+      label: 'Report sections',
+    },
   },
   {
     date: '2026-06-02',

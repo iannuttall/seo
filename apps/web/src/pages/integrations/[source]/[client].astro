@@ -39,7 +39,9 @@ const pair = pairPages[`${source.id}/${client.id}`]
 // Agent clients get the setup box on their own tab, with the source's steps
 // added to the prompt. Web chat clients keep their clicks, then the key step.
 const canRunSetup = Boolean(setupPromptFor(client.id))
-const description = pair?.description ?? `Connect ${source.name} to ${client.name} with the free SEO Skill MCP server. ${source.card}`
+// The source's card is a short list, so it joins the sentence in lower case
+// unless it starts with a name, such as Bing.
+const description = pair?.description ?? `Connect ${source.name} to ${client.name} with the free SEO Skill MCP to read ${source.card.replace(/^(?!Bing|Google)[A-Z](?=[a-z])/, (letter) => letter.toLowerCase())}`
 const lead = pair?.lead ?? `Ask ${client.name} about your ${source.name} data in plain words. Add one server, sign in with Google, and it reads your own numbers on each request.`
 
 const answer = pair?.answer ?? source.pairAnswer?.replaceAll('{client}', client.name)
@@ -65,7 +67,7 @@ const faq = [
           : `SEO Skill is free with no usage cap. ${source.name} bills your own account for the requests it serves.`
         : 'Yes. Every tool your agent calls on demand is free with no usage cap. Plans from $10 a month add the weekly site audit, which runs in the background, and research usage.',
   },
-  { question: 'Does the server keep my data?', answer: 'It keeps your linked Google accounts and any keys you save, encrypted. The rows your agent asks for are fetched on each request and not kept, except for sites in the paid weekly audit, where it keeps the crawls, index checks with each page\'s clicks and impressions, and the issues list.' },
+  { question: 'Does the server keep my data?', answer: 'It encrypts and keeps your linked Google accounts and any keys you save. The rows your agent asks for are fetched on each request and not kept, except for sites in the paid weekly audit, where it keeps the crawls, index checks with each page\'s clicks and impressions, and the issues list.' },
   ...(client.note ? [{ question: `Which ${client.name} plans can add it?`, answer: client.note }] : []),
   ...source.faq.filter((item) => !/free|store|where do i put/i.test(item.question)).slice(0, 2),
 ]

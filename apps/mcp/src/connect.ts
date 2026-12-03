@@ -485,7 +485,7 @@ function form(
       return {
         title: 'Add a Google account',
         text: 'Your agent asked to add a Google account to SEO Skill. Pick the one that can read the site in Search Console or Google Analytics.',
-        note: 'SEO Skill keeps the Google sign-in, encrypted, so every agent you connect can use it. Each Google account that can read a site also adds its own daily allowance of Google index checks.',
+        note: 'SEO Skill encrypts and keeps the Google sign-in so every agent you connect can use it. Each Google account that can read a site also adds its own daily allowance of Google index checks.',
         fields: [],
         button: 'Continue with Google',
       }

@@ -150,7 +150,7 @@ export const sources: Source[] = [
       {
         question: 'Does it store my Search Console data?',
         answer:
-          "Not for on-demand requests. The server fetches what your agent asks for and returns it, and keeps only your linked Google accounts and any keys you save, encrypted. For sites in the paid weekly audit it keeps what the audit needs: index check results with each page's clicks and impressions, the last two crawls and the issues list.",
+          "Not for on-demand requests. The server fetches what your agent asks for and returns it, and it encrypts and keeps only your linked Google accounts and any keys you save. For sites in the paid weekly audit it keeps what the audit needs: index check results with each page's clicks and impressions, the last two crawls and the issues list.",
       },
       {
         question: 'Can it change anything in Search Console?',

@@ -84,7 +84,7 @@ To have your agent fix what an alert found, put the site on autopilot first. Ask
 Requests are signed the [Standard Webhooks](https://www.standardwebhooks.com/) way, so most webhook libraries can check them:
 
 - `webhook-id` is the alert's id. It stays the same on every retry, so you can drop repeats.
-- `webhook-timestamp` is the time it was sent, in seconds.
+- `webhook-timestamp` is the Unix time in seconds when it was sent.
 - `webhook-signature` is `v1,` followed by the base64 HMAC-SHA256 of `<id>.<timestamp>.<body>`, keyed with the signing secret shown on your account page (the base64 bytes after its `whsec_` prefix).
 
 Answer with any 2xx status within 10 seconds. A timeout, 408, 429 or 5xx is tried again up to 6 times over about a day. Redirects are not followed, and any other answer stops that alert. Your account page shows the result of the last call.

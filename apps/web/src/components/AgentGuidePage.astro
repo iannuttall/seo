@@ -62,7 +62,7 @@ const related = [
         <SectionHeading
           id="glance-heading"
           title={`What does ${guide.name} need to run SEO Skill on a schedule?`}
-          text={`${guide.name}, from ${guide.maker}, needs the SEO Skill MCP server, its own scheduler and access to your site's repository. ${guide.card}`}
+          text={`${guide.name}${guide.name.includes(guide.maker) ? '' : `, from ${guide.maker},`} needs the SEO Skill MCP server, its own scheduler and access to your site's repository.`}
         />
         <div class="docs-prose max-w-4xl">
           <table>

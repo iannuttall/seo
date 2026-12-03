@@ -45,8 +45,8 @@ const servers = [
 
 const stored = [
   {
-    title: 'Your Google accounts and keys, encrypted',
-    text: 'Only your linked Google accounts and any API keys you save are kept, encrypted, so it can fetch your own data when your agent asks.',
+    title: 'Your Google accounts and keys are encrypted',
+    text: 'It keeps only your linked Google accounts and any API keys you save, and encrypts both. They let it fetch your own data when your agent asks.',
   },
   {
     title: 'Search data, reports and requests are never stored',
@@ -84,7 +84,7 @@ const faq = [
   {
     question: 'Does the hosted MCP server store my search data?',
     answer:
-      'No. It keeps only your linked Google accounts and any API keys you save, encrypted. Your search data, reports and requests are never stored, except the issues list and business context your agent saves and what the paid weekly audit keeps.',
+      'No. It encrypts and keeps only your linked Google accounts and any API keys you save. Your search data, reports and requests are never stored, except the issues list and business context your agent saves and what the paid weekly audit keeps.',
   },
   {
     question: 'Can I delete what the hosted server keeps?',
@@ -158,7 +158,7 @@ const faq = [
       <SplitList
         id="stored-heading"
         title="What does the hosted SEO MCP server keep?"
-        text="Only your linked Google accounts and any API keys you save, encrypted, so it can fetch your own data when your agent asks."
+        text="It encrypts and keeps only your linked Google accounts and any API keys you save, so it can fetch your own data when your agent asks."
         items={stored}
       >
         <p class="mt-4 text-base leading-7 text-foreground-muted">

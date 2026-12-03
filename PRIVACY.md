@@ -11,8 +11,8 @@ and weekly site audit, and the seoskill.dev website and its free tools.
 - The command-line tool runs on your machine. Your tokens, settings and
   cache stay there. We only receive anonymous usage counts, and feedback
   you choose to send.
-- The hosted server keeps your sign-ins and keys, encrypted, so it can fetch
-  your own data when you ask. It does not keep your Search Console or
+- The hosted server encrypts and keeps your sign-ins and keys so it can
+  fetch your own data when you ask. It does not keep your Search Console or
   analytics data, your reports or what you asked for. It counts which tools
   you run and whether they worked, so we can spot failures and make them
   good.
@@ -36,10 +36,10 @@ encrypted before they are written.
   or a numbered name when Bing doesn't list them.
 - **Keys you save.** DataForSEO, Ahrefs and TypeSafe keys.
 - **Clicky, if you save it.** Each site's ID, sitekey and domain. If you save
-  your Clicky login, we keep your username and password, encrypted, and use
+  your Clicky login, we keep your username and password encrypted and use
   them only to read your list of Clicky sites. The password never leaves
   the server.
-- **Simple Analytics, if you save it.** Your API key, encrypted.
+- **Simple Analytics, if you save it.** Your encrypted API key.
 - **Machines you link with `seo login`.** A name made from the machine's
   host name, and when it was last used.
 - **How you signed up.** Written once: whether you came from an AI agent,

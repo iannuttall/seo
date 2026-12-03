@@ -97,7 +97,8 @@ const fits = [
 ]
 
 const faq = [
-  { question: `Is SEO Skill a free alternative to ${item.short}?`, answer: `Yes. Every SEO Skill tool your agent calls on demand is free with no usage cap. ${item.short}: ${item.free}` },
+  { question: `Is SEO Skill a free alternative to ${item.short}?`, answer: 'Yes. Every SEO Skill tool your agent calls on demand is free with no usage cap.' },
+  { question: `Is ${item.short} free?`, answer: item.free },
   { question: `Does ${item.short} store my data?`, answer: `${item.dataStorage} SEO Skill fetches your Search Console and analytics rows on each request and does not keep them, apart from the issues list and business context your agent saves. For sites in its paid weekly audit it also keeps the crawls and index checks with each page's clicks and impressions.` },
   { question: `Can ${item.short} change anything?`, answer: agency ? `${item.writeActions} With SEO Skill, your own agent makes the changes and nothing ships until you approve it. SEO Skill signs in to Google with read-only access.` : `${item.writeActions} SEO Skill signs in to Google with read-only access.` },
   ...(agency

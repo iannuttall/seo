@@ -191,9 +191,9 @@ input checks.
 
 ## What it keeps
 
-As little as possible. The hosted server keeps your linked Google accounts
-and any keys you save, encrypted, plus the issues list and business context
-your agent saves for a site. It doesn't keep your reports, Search Console
+As little as possible. The hosted server encrypts and keeps your linked
+Google accounts and any keys you save. It also keeps the issues list and
+business context your agent saves for a site. It doesn't keep your reports, Search Console
 rows or request logs, except what the paid
 [weekly site audit](https://seoskill.dev/docs/weekly-site-audit) keeps. The CLI keeps your sign-in in your system
 keychain. The [privacy policy](https://seoskill.dev/privacy) has the details.

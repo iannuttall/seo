@@ -89,8 +89,10 @@ export type AnswerRun = {
     engine: string
     // The result for the site, then each competitor by domain.
     result: AnswerResult
-    // Whether the answer's text names the site, cited or not. Runs from
-    // before it was kept, and answers not read, lack the field.
+    // Whether the answer's text mentions the site, cited or not. Runs
+    // from before it was kept, and answers not read, lack the field.
+    mentioned?: boolean
+    // The old name of mentioned, kept with the same value until 1.0.0.
     named?: boolean
     cited_url: string | null
     competitors: Record<string, AnswerResult>
@@ -753,13 +755,13 @@ export function runsText(
     if (lines.length) lines.push('')
     lines.push(
       several
-        ? `AI answers citing or naming each site, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}:`
-        : `AI answers citing or naming each site on ${a2.ran_at.slice(0, 10)}:`,
+        ? `AI answers citing or mentioning each site, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}:`
+        : `AI answers citing or mentioning each site on ${a2.ran_at.slice(0, 10)}:`,
       ...after.map((row, i) => {
         const was = before[i]
         return `- ${row.domain}: ${several && was ? `${was.appeared} of ${was.read} → ` : ''}${row.appeared} of ${row.read} (cited ${row.cited})`
       }),
-      `By engine, share of answers read that cite or name this site${several ? `, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}` : ''}:`,
+      `By engine, share of answers read that cite or mention this site${several ? `, ${a1.ran_at.slice(0, 10)} → ${a2.ran_at.slice(0, 10)}` : ''}:`,
       ...shares.engines.map(
         (e) =>
           `- ${e.engine}: ${several ? `${sharePct(e.baseline)} → ` : ''}${sharePct(e.latest)}`,

@@ -632,7 +632,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         .max(AI_ANSWER_SAMPLES)
         .optional()
         .describe(
-          'ai_answers only: how many times to ask each question, to report how often answers cite or name the site. Each sample costs a full run.',
+          'ai_answers only: how many times to ask each question, to report how often answers cite or mention the site. Each sample costs a full run.',
         ),
       refresh: z
         .boolean()

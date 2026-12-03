@@ -7,7 +7,7 @@ import {
   TRACK_RUNS,
 } from './progress-track.js'
 
-// AI answer checks over time: the share of answers that cite or name the
+// AI answer checks over time: the share of answers that cite or mention the
 // site by engine, compared only within one question set and country, and
 // the keeper that adds every check to the site's history.
 
@@ -21,7 +21,7 @@ export type AnswersData = {
     question: string
     engine: string
     result: AnswerResult
-    named_at?: number | null
+    mentioned_at?: number | null
     cited_url: string | null
     others?: Record<string, AnswerResult>
     source_urls?: string[]
@@ -42,7 +42,12 @@ export function answerRun(country: string, data: AnswersData): AnswerRun {
       question: row.question,
       engine: row.engine,
       result: row.result,
-      ...(row.named_at === undefined ? {} : { named: row.named_at !== null }),
+      ...(row.mentioned_at === undefined
+        ? {}
+        : {
+            mentioned: row.mentioned_at !== null,
+            named: row.mentioned_at !== null,
+          }),
       cited_url: row.cited_url,
       competitors: row.others ?? {},
       sources: row.source_urls ?? [],
@@ -52,12 +57,27 @@ export function answerRun(country: string, data: AnswersData): AnswerRun {
   }
 }
 
+// A kept run as read back. Answers kept before mentioned was added say
+// only named; until 1.0.0 each answer that has either carries both.
+export function withMentioned(run: ProgressRun): ProgressRun {
+  if (run.kind !== 'ai_answers') return run
+  return {
+    ...run,
+    answers: run.answers.map((a) => {
+      const mentioned = a.mentioned ?? a.named
+      return mentioned === undefined ? a : { ...a, mentioned, named: mentioned }
+    }),
+  }
+}
+
 // One engine's answers in one run: read (cited, mentioned, neither or no
-// answer shown) and how many of them cite or name the site. Pending and
-// unavailable answers are left out, never counted as not named.
+// answer shown) and how many of them cite or mention the site. Pending and
+// unavailable answers are left out, never counted as not mentioned.
 // questions: the different questions read, which sets the margin of error.
 export type EngineShare = {
   read: number
+  cited_or_mentioned: number
+  // The old name of cited_or_mentioned, kept with the same value until 1.0.0.
   named: number
   cited: number
   questions: number
@@ -126,10 +146,10 @@ export function recentAnswerRun(
 
 export const sharePct = (s: EngineShare | null) =>
   s?.read
-    ? `${Math.round((s.named / s.read) * 100)}% ±${marginPoints(s.questions)} points (${s.named} of ${s.read})`
+    ? `${Math.round((s.cited_or_mentioned / s.read) * 100)}% ±${marginPoints(s.questions)} points (${s.cited_or_mentioned} of ${s.read})`
     : 'none read'
 
-// The share of answers that cite or name the site, by engine, first check
+// The share of answers that cite or mention the site, by engine, first check
 // against the latest, for a dated before → after chart. Only checks that
 // asked the latest check's questions in its country are compared, so a
 // changed question set or country starts the comparison again.
@@ -153,11 +173,13 @@ export function answerShares(
       (a) => a.engine === engine && READ.has(a.result),
     )
     if (!read.length) return null
+    const citedOrMentioned = read.filter(
+      (a) => a.result === 'cited' || a.result === 'mentioned',
+    ).length
     return {
       read: read.length,
-      named: read.filter(
-        (a) => a.result === 'cited' || a.result === 'mentioned',
-      ).length,
+      cited_or_mentioned: citedOrMentioned,
+      named: citedOrMentioned,
       cited: read.filter((a) => a.result === 'cited').length,
       questions: new Set(read.map((a) => a.question)).size,
     }
@@ -267,7 +289,7 @@ export function answerKeeper(
     const shares = same.length > 1 ? answerShares(same) : null
     if (shares && shares.baseline !== shares.latest) {
       lines.push(
-        `By engine, share of answers read that cite or name the site, ${shares.baseline.ran_at.slice(0, 10)} → ${shares.latest.ran_at.slice(0, 10)}: ${shares.engines.map((e) => `${e.engine} ${sharePct(e.baseline)} → ${sharePct(e.latest)}`).join('; ')}.`,
+        `By engine, share of answers read that cite or mention the site, ${shares.baseline.ran_at.slice(0, 10)} → ${shares.latest.ran_at.slice(0, 10)}: ${shares.engines.map((e) => `${e.engine} ${sharePct(e.baseline)} → ${sharePct(e.latest)}`).join('; ')}.`,
         MARGIN_NOTE,
       )
     }

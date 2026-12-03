@@ -27,7 +27,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | `backlinks` | A site, subfolder or page | Referring domains. On DataForSEO it can instead return the link text other sites use for it, or a domain's referring domains month by month |
 | `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
 | `link_gap` | Your domain and 2 to 5 competitors | Sites that link to two or more competitors and not to you |
-| `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that name you, and whether each site already links to you |
+| `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that mention you, and whether each site already links to you |
 | `ai_answers` | Any site (DataForSEO only) | Whether AI answers cite or mention the site, for its own AI-style questions or up to 30 of yours, and the searches ChatGPT ran. It can also count how many answers cite you and your competitors |
 
 Each request is for one country, given as a two-letter country code. The default is `us`. DataForSEO requests use the country from DataForSEO's own list of Google locations. If DataForSEO doesn't list a country, the request stops before anything is charged and names the nearest codes that it does list. Search results and keyword metrics can also search from one city, as [Search from a city](#search-from-a-city) shows. Link data covers every country. Every DataForSEO result says what the request cost, from DataForSEO's own numbers.
@@ -136,13 +136,13 @@ It reads the top 1,000 referring domains of each site, one backlinks request per
 
 ## Find unlinked mentions
 
-This finds pages on other sites that name your domain, one page per site, and checks whether each site already links to you. Sites with no link come first. A site that writes about you without linking already knows you, so a short note asking for the link is a reasonable ask.
+This finds pages on other sites that mention your domain, one page per site, and checks whether each site already links to you. Sites with no link come first. A site that writes about you without linking already knows you, so a short note asking for the link is a reasonable ask.
 
 ```prompt
 Find pages that mention example.com or Example App without linking to it
 ```
 
-Pages that name the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run costs about $0.03 a search term plus one backlinks request, under $0.10.
+Pages that mention the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run costs about $0.03 a search term plus one backlinks request, under $0.10.
 
 ## Leave out targets you turned down
 
@@ -284,11 +284,11 @@ Each question goes to ChatGPT search, the Gemini app, Google AI Mode and Google 
 
 Answers come from DataForSEO's queue and usually take about 15 seconds. Through your agent, any answers not ready after about 40 seconds come back as tasks that are already paid for. Your agent asks again with the same target and those tasks to read them at no cost. In a terminal the command waits longer. Asking the same questions again the same day (UTC) reads that first run back at no cost too, instead of paying twice. The questions saved under `## AI questions` in your business context go further: a check of them in the same country is read back for 6 days, whatever asked it, so the weekly site audit, a scheduled report and your agent never pay twice for them in a week. The result says it's a stored check and when it ran, and still gives every answer by question and engine with the pages each one cites. To ask again and pay, tell your agent to refresh the answers.
 
-Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or name you, ask for more samples, from 1 to 5: each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
+Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or mention you, ask for more samples, from 1 to 5: each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
 
-When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or names, and the notes give the share of voice: how many answers cite or name you and each competitor, and how often each is named first. Each row also gives your place among those sites in that answer, such as 2 of 3, by where the answer first names each one. It counts only you and your competitors, not every brand the answer names.
+When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or mentions, and the notes give the share of voice: how many answers cite or mention you and each competitor, and how often each is mentioned first. Each row also gives your place among those sites in that answer, such as 2 of 3, by where the answer first mentions each one. It counts only you and your competitors, not every brand the answer mentions.
 
-When the target is one of your sites, every check is kept in its progress with the date, whoever picked the questions, so you can follow how often each engine cites or names you over time. Checks are compared only with earlier checks of the same questions in the same country. When this week's questions differ from last week's, the result says so. Ask the same questions each time, or list them under `## AI questions` in the business context, to keep the trend comparable.
+When the target is one of your sites, every check is kept in its progress with the date, whoever picked the questions, so you can follow how often each engine cites or mentions you over time. Checks are compared only with earlier checks of the same questions in the same country. When this week's questions differ from last week's, the result says so. Ask the same questions each time, or list them under `## AI questions` in the business context, to keep the trend comparable.
 
 Every share comes with its margin of error, such as "13% ±8 points" for 30 questions. It comes from [SISTRIX's study of AI visibility](https://www.sistrix.com/blog/measuring-ai-visibility/): about ±10 points at 20 questions and ±5 at 70. A change smaller than the margin isn't a trend yet. More questions narrow it, and asking the same questions again doesn't.
 

@@ -34,7 +34,7 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 
 const kinds = [
   { title: 'Share of voice in Google', text: 'The share of the clicks on a set of searches that goes to each site, estimated from where each one ranks and how often people click that position.', icon: SearchList01Icon },
-  { title: 'Share of voice in AI answers', text: 'The share of AI answers to a set of buyer questions that cite or name each brand, read from ChatGPT, Gemini, Google AI Mode and AI Overviews.', icon: AiChat02Icon },
+  { title: 'Share of voice in AI answers', text: 'The share of AI answers to a set of buyer questions that cite or mention each brand, read from ChatGPT, Gemini, Google AI Mode and AI Overviews.', icon: AiChat02Icon },
   { title: 'The searches decide the number', text: 'Share of voice is only as useful as the list you measure it on. Pick the searches and questions your buyers make, and leave out keywords you rank for that nobody buys from.', icon: Target02Icon },
   { title: 'Read it against the same rivals', text: 'Measure the same competitors every time. A new name in the list changes everyone’s share without anyone moving.', icon: UserGroupIcon },
 ]
@@ -58,7 +58,7 @@ const formulas = `Google share of voice for a site
   ÷ sum over the searches of (monthly searches × click rate of every position read)
 
 AI share of voice for a brand
-  = answers that cite or name the brand
+  = answers that cite or mention the brand
   ÷ answers read`
 
 // Share of estimated clicks over the top 10 of eight email marketing
@@ -85,17 +85,17 @@ const emailSearches = [
 ]
 
 const aiShare = [
-  { label: 'ahrefs.com', value: 9, note: 'Cited in 4, named in 5' },
-  { label: 'semrush.com', value: 9, note: 'Cited in 4, named in 5' },
-  { label: 'seranking.com', value: 3, note: 'Cited in 1, named in 2' },
-  { label: 'seoskill.dev', value: 1, note: 'Named in 1, cited in none' },
+  { label: 'ahrefs.com', value: 9, note: 'Cited in 4, mentioned in 5' },
+  { label: 'semrush.com', value: 9, note: 'Cited in 4, mentioned in 5' },
+  { label: 'seranking.com', value: 3, note: 'Cited in 1, mentioned in 2' },
+  { label: 'seoskill.dev', value: 1, note: 'Mentioned in 1, cited in none' },
 ]
 
 const steps = [
   { title: 'Pick the searches and questions', body: 'Up to 30 buying searches for Google and a handful of questions buyers ask AI assistants. Save them in your business context so every check uses the same list.' },
   { title: 'Pick the competitors', body: 'Two to five sites buyers compare you with. SEO Skill judges them on the same results and answers as your site, at no extra cost.' },
   { title: 'Check where everyone ranks', body: 'Your agent checks the tracked searches in Google and records your position and each competitor’s position for every one. It works out click share from those positions, the volumes and a click curve.' },
-  { title: 'Ask the AI assistants', body: 'The same questions go to ChatGPT, Gemini, Google AI Mode and AI Overviews, and each answer is read for citations and names.' },
+  { title: 'Ask the AI assistants', body: 'The same questions go to ChatGPT, Gemini, Google AI Mode and AI Overviews, and each answer is read for citations and mentions.' },
   { title: 'Compare with where you started', body: 'Progress compares the latest check with the first on the same list, and names the competitors that moved ahead of you since the check before.' },
 ]
 
@@ -104,7 +104,7 @@ const traps = [
   { title: 'A click curve is an average', text: 'Real click rates vary by site, by industry and by what else is on the results page. On my own sites positions 2 to 4 got about half the clicks the published study predicts.', href: '/blog/search-ctr-by-position' },
   { title: 'Results pages you could not read', text: 'Google links some results through its own redirect, so the site is unknown. Leave them as unknown and say how many, rather than sharing their clicks out.' },
   { title: 'One AI answer is one sample', text: 'AI answers change from run to run. Ask each question more than once before you trust a rate, and read the trend across checks.' },
-  { title: 'Mentions are not citations', text: 'An answer can name a brand without linking it, or link a page without naming the brand. Count both, and keep them apart.' },
+  { title: 'Mentions are not citations', text: 'An answer can mention a brand without linking it, or link a page without mentioning the brand. Count both, and keep them apart.' },
 ]
 
 const faq = [
@@ -121,7 +121,7 @@ const faq = [
   {
     question: 'What is AI share of voice?',
     answer:
-      'It is the share of AI answers to your buyers’ questions that cite or name your brand, beside the same count for your competitors. Semrush defines it as your AI mentions divided by all mentions across the brands in your category.',
+      'It is the share of AI answers to your buyers’ questions that cite or mention your brand, beside the same count for your competitors. Semrush defines it as your AI mentions divided by all mentions across the brands in your category.',
   },
   {
     question: 'What is a good share of voice?',
@@ -136,14 +136,14 @@ const faq = [
   {
     question: 'Can I track share of voice in ChatGPT?',
     answer:
-      'Yes. SEO Skill asks ChatGPT search your questions through DataForSEO and records whether each answer cites or names your site and each competitor. Each run costs about $0.10 for ten questions across four AI engines.',
+      'Yes. SEO Skill asks ChatGPT search your questions through DataForSEO and records whether each answer cites or mentions your site and each competitor. Each run costs about $0.10 for ten questions across four AI engines.',
     links: [{ text: 'SEO Skill', href: '/features/ai-visibility-checker' }],
   },
 ]
 
 const tools = [
   { title: 'SEO competitor analysis', text: 'Who your search competitors are, what their pages earn and where they rank for your tracked searches.', href: '/features/seo-competitor-analysis', icon: UserGroupIcon, link: 'Competitor analysis' },
-  { title: 'AI visibility checker', text: 'Ask the AI assistants your own questions and see which brands each answer cites or names.', href: '/tools/ai-visibility-checker', icon: AiChat02Icon, link: 'Check AI visibility' },
+  { title: 'AI visibility checker', text: 'Ask the AI assistants your own questions and see which brands each answer cites or mentions.', href: '/tools/ai-visibility-checker', icon: AiChat02Icon, link: 'Check AI visibility' },
   { title: 'How to track SEO progress', text: 'Save a baseline and compare the same numbers after each change.', href: '/guides/how-to-track-seo-progress', icon: ChartIncreaseIcon, link: 'Read the guide' },
   { title: 'Keyword gap analysis', text: 'The searches your competitors rank for and you don’t.', href: '/features/keyword-gap', icon: GitCompareIcon, link: 'Keyword gap analysis' },
 ]
@@ -161,7 +161,7 @@ const tools = [
       author
       title="SEO share of voice in Google and AI answers"
       lead="Share of voice says how much of the attention on the searches you care about goes to you instead of your competitors. Here is how to calculate it for Google and for AI answers, a worked example from live results, and how your agent tracks it on the same list each week."
-      answer="SEO share of voice is how much of the attention on the searches you care about goes to you instead of your competitors. In Google, multiply each search’s monthly searches by the click rate at each site’s position, add those up per site and divide by the total. In AI answers, count the share of answers to your buyers’ questions that cite or name you. Track the same list against the same rivals, because a rising share is the signal that matters."
+      answer="SEO share of voice is how much of the attention on the searches you care about goes to you instead of your competitors. In Google, multiply each search’s monthly searches by the click rate at each site’s position, add those up per site and divide by the total. In AI answers, count the share of answers to your buyers’ questions that cite or mention you. Track the same list against the same rivals, because a rising share is the signal that matters."
       setupId="seo-share-of-voice-setup"
     />
 
@@ -170,7 +170,7 @@ const tools = [
         <SectionHeading
           id="kinds-heading"
           title="What share of voice measures"
-          text="Share of voice measures how many of the people searching for what you sell end up seeing you instead of a competitor. In Google you count estimated clicks, and in AI answers you count the answers that cite or name you."
+          text="Share of voice measures how many of the people searching for what you sell end up seeing you instead of a competitor. In Google you count estimated clicks, and in AI answers you count the answers that cite or mention you."
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {kinds.map((item) => <HomeCard {...item} />)}
@@ -193,7 +193,7 @@ const tools = [
             searches. Semrush defines AI share of voice as your AI mentions
             divided by all mentions across the brands in your category, so
             the brands add up to 100%. The version above counts the answers
-            that cite or name each brand, so a brand named in every answer
+            that cite or mention each brand, so a brand mentioned in every answer
             scores 100% whatever the others do. That is the number SEO Skill
             reports.
           </p>
@@ -251,15 +251,15 @@ const tools = [
       <section class="site-frame" aria-labelledby="ai-heading">
         <SectionHeading
           id="ai-heading"
-          title="Who AI answers cite and name"
-          text="Count the answers to your buyers' questions that cite or name each brand. For SEO Skill's own questions, Ahrefs and Semrush appeared in 9 of 17 answers each, and SEO Skill in 1."
+          title="Who AI answers cite and mention"
+          text="Count the answers to your buyers' questions that cite or mention each brand. For SEO Skill's own questions, Ahrefs and Semrush appeared in 9 of 17 answers each, and SEO Skill in 1."
         />
         <div class="max-w-3xl">
           <CompareBars
             rows={aiShare}
             unit="of 17 answers"
             highlight="seoskill.dev"
-            title="AI answers citing or naming each site, five SEO tool questions"
+            title="AI answers citing or mentioning each site, five SEO tool questions"
             caption="SEO Skill ai_answers for seoskill.dev, US, five questions on ChatGPT search, Gemini, Google AI Mode and AI Overviews. 17 answers were read; 3 were not ready in time."
           />
         </div>

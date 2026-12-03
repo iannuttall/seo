@@ -11,7 +11,7 @@ import {
 
 // The query fan-out tool asks ChatGPT search one prompt 3 times through
 // DataForSEO and shows the web searches it reported running, the sites it
-// cited, and, when a domain is given, whether each answer cited or named
+// cited, and, when a domain is given, whether each answer cited or mentioned
 // it. Gemini, AI Mode and AI Overviews do not report their searches, so
 // only ChatGPT is asked.
 
@@ -20,7 +20,7 @@ const PROMPT_CHARACTERS = 300
 const DOMAIN_CHARACTERS = 253
 const WAIT_SECONDS = 120
 // Stands in for the site when no domain is given. A placeholder domain is
-// never cited or named, and no per-site result is returned for it.
+// never cited or mentioned, and no per-site result is returned for it.
 const NO_SITE = 'example.com'
 
 type FanOutInput = { prompt: string; domain: string | null; country: string }
@@ -36,10 +36,10 @@ type RunStatus =
   | 'pending'
   | 'unavailable'
 
-// For the given domain only, and only on runs that were read: cited, named
+// For the given domain only, and only on runs that were read: cited, mentioned
 // in the text without a citation, or neither. null when the run was not
 // read, so a failed run is never shown as "not found".
-type DomainResult = 'cited' | 'named' | 'not-found' | null
+type DomainResult = 'cited' | 'mentioned' | 'not-found' | null
 
 type FanOutRun = {
   run: number
@@ -48,7 +48,7 @@ type FanOutRun = {
   sites: string[]
   domainResult: DomainResult
   citedUrl: string | null
-  namedAs: string | null
+  mentionedAs: string | null
   answeredAt: string | null
 }
 
@@ -181,7 +181,7 @@ function toRun(row: AnswerRow, index: number, hasDomain: boolean): FanOutRun {
       ...strings(row.sources).map((host) => host.toLowerCase()),
     ]),
   ]
-  const namedAs = hasDomain && read ? text(row.mentioned_as) : null
+  const mentionedAs = hasDomain && read ? text(row.mentioned_as) : null
   return {
     run: index + 1,
     status,
@@ -192,11 +192,11 @@ function toRun(row: AnswerRow, index: number, hasDomain: boolean): FanOutRun {
         ? row.result === 'cited'
           ? 'cited'
           : row.result === 'mentioned'
-            ? 'named'
+            ? 'mentioned'
             : 'not-found'
         : null,
     citedUrl,
-    namedAs,
+    mentionedAs,
     answeredAt: read ? text(row.answered_at) : null,
   }
 }

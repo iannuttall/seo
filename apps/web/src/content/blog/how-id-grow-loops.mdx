@@ -250,7 +250,7 @@ The DNS checker checks SPF, DKIM, DMARC and MX records in one go, and it's title
 
 Loops already has an SPF checker on its own page, which counts DNS lookups against the limit of 10 and shows every include. It doesn't rank for "spf checker" yet, and only two pages link to it. Sequenzy has built the same set of checkers, and its MX lookup ranks 31st, so a tool alone doesn't win these. I'd add an MX lookup, a DMARC checker and a DKIM checker the same way, and give each one something the combined checker doesn't do: a selector lookup for DKIM, and the policy explained in plain words for DMARC. Keep the DNS checker as the page that checks everything at once, and link all four from it.
 
-The results for these are mostly small tool sites and the email security companies, and with difficulty between 31 and 57 they're harder than the comparison searches. I'd treat them as a bet that pays off once the glossary links and outreach are in place. The people running these checks are setting up a domain to send email from, which is the moment they pick an email tool. In both AI runs, none of the answers to "How do I set up SPF, DKIM and DMARC for my domain?" named Loops; they cited MxToolbox, dmarcian and Google's help pages, among others.
+The results for these are mostly small tool sites and the email security companies, and with difficulty between 31 and 57 they're harder than the comparison searches. I'd treat them as a bet that pays off once the glossary links and outreach are in place. The people running these checks are setting up a domain to send email from, which is the moment they pick an email tool. In both AI runs, none of the answers to "How do I set up SPF, DKIM and DMARC for my domain?" mentioned Loops; they cited MxToolbox, dmarcian and Google's help pages, among others.
 
 ### Treat every tool page as a landing page
 
@@ -308,7 +308,7 @@ The template and example libraries can grow into a few searches Loops already ha
 
 ## A guide to SaaS email marketing that links the rest
 
-The biggest searches in Loops' market are "email marketing software" (165,000 US searches a month) and "email marketing platforms" (33,100), and both have a difficulty over 60. Lists rank there. Mailtrap's "email marketing platforms for startups" list ranks seventh for both and gets about 1,400 estimated visits a month. It names more than 20 products, and Loops isn't one of them.
+The biggest searches in Loops' market are "email marketing software" (165,000 US searches a month) and "email marketing platforms" (33,100), and both have a difficulty over 60. Lists rank there. Mailtrap's "email marketing platforms for startups" list ranks seventh for both and gets about 1,400 estimated visits a month. It mentions more than 20 products, and Loops isn't one of them.
 
 I wouldn't try to rank a Loops page for those. I'd get Loops onto the lists (below), and go after the smaller searches where Loops is the answer:
 
@@ -335,20 +335,20 @@ The results for "email marketing for saas" are agency posts and strategy lists. 
 I asked ChatGPT search, Google AI Mode and Google's AI Overviews the same ten questions for Loops and for Resend (`seo research ai_answers`, DataForSEO, US, 14 November 2026). Three were about Loops' product, four asked how to do something Loops helps with, and three asked which tool to choose.
 
 <KeywordTable
-  caption="Answers that cite (link to) or name each company, by kind of question and engine, one run each (DataForSEO, US, 14 November 2026). The product questions were about Loops, so Resend's low counts there are expected."
+  caption="Answers that cite (link to) or mention each company, by kind of question and engine, one run each (DataForSEO, US, 14 November 2026). The product questions were about Loops, so Resend's low counts there are expected."
   sortBy="kind"
   columns={[{ key: 'kind', label: 'Questions', format: 'text' }, { key: 'chatgpt', label: 'ChatGPT', format: 'text', short: 'GPT' }, { key: 'mode', label: 'AI Mode', format: 'text', short: 'Mode' }, { key: 'overview', label: 'AI Overview', format: 'text', short: 'AIO' }]}
   rows={[
     { kind: '1. Product (3): Loops', chatgpt: '3 cited', mode: '3 cited', overview: '3 cited' },
-    { kind: '1. Product (3): Resend', chatgpt: '1 named', mode: '1 named', overview: 'None' },
+    { kind: '1. Product (3): Resend', chatgpt: '1 mentioned', mode: '1 mentioned', overview: 'None' },
     { kind: '2. How-to (4): Loops', chatgpt: 'None', mode: 'None', overview: 'None' },
-    { kind: '2. How-to (4): Resend', chatgpt: '1 named', mode: '1 cited', overview: '1 named' },
-    { kind: '3. Choice (3): Loops', chatgpt: '2 cited, 1 named', mode: '1 cited, 2 named', overview: '1 cited, 1 named' },
-    { kind: '3. Choice (3): Resend', chatgpt: '2 cited', mode: '2 named', overview: '3 named' },
+    { kind: '2. How-to (4): Resend', chatgpt: '1 mentioned', mode: '1 cited', overview: '1 mentioned' },
+    { kind: '3. Choice (3): Loops', chatgpt: '2 cited, 1 mentioned', mode: '1 cited, 2 mentioned', overview: '1 cited, 1 mentioned' },
+    { kind: '3. Choice (3): Resend', chatgpt: '2 cited', mode: '2 mentioned', overview: '3 mentioned' },
   ]}
 />
 
-Google's two engines answer Loops' product questions from the right pages, which are pricing, the transactional email docs and the Stripe integration docs. ChatGPT cites older addresses for two of them, a changelog post for the price and an old app docs address for transactional email (see the technical fixes). The choice questions name Loops on every engine, which is normal for that kind of question.
+Google's two engines answer Loops' product questions from the right pages, which are pricing, the transactional email docs and the Stripe integration docs. ChatGPT cites older addresses for two of them, a changelog post for the price and an old app docs address for transactional email (see the technical fixes). The choice questions mention Loops on every engine, which is normal for that kind of question.
 
 The how-to questions are the gap. Resend's three hits there all came from one question, "How do I send a welcome email after signup in Next.js?", and AI Mode linked resend.com for it in both runs. Loops has two pages near it, a welcome email guide built around its JavaScript SDK and a Next.js transactional email guide, and no engine cited either in either run. For "What is lifecycle email marketing?", no answer cited either company. The one how-to answer that touched Loops was for the waitlist question, where AI Mode listed loops.so among its sources in the Resend run.
 

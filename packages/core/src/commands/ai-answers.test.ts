@@ -193,6 +193,13 @@ test('ai_answers counts the brand’s other domains and names', async () => {
       },
     ],
   )
+  // named_at is the old name of mentioned_at, kept until 1.0.0.
+  const rows = data.rows as unknown as Record<string, unknown>[]
+  assert.equal(typeof rows[1]?.mentioned_at, 'number')
+  for (const row of rows) {
+    assert.ok('mentioned_at' in row)
+    assert.equal(row.named_at, row.mentioned_at)
+  }
 })
 
 // ChatGPT's fan-out searches: listed per answer and ranked across answers.
@@ -475,11 +482,11 @@ test('ai_answers counts the business context competitors in each answer', async 
   ])
   assert.match(
     out.text,
-    /Share of voice, in 2 answers read: example\.com in 0 \(cited 0, named 0, named first 0\), wisprflow\.example in 2 \(cited 0, named 2, named first 2\)/,
+    /Share of voice, in 2 answers read: example\.com in 0 \(cited 0, mentioned 0, mentioned first 0\), wisprflow\.example in 2 \(cited 0, mentioned 2, mentioned first 2\)/,
   )
 })
 
-// Three runs the same day named the site in different answers. samples
+// Three runs the same day mentioned the site in different answers. samples
 // asks each question n times and reports how often the answers name it.
 test('ai_answers with samples asks each question n times and reports a rate', async () => {
   const bodies: unknown[][] = []
@@ -569,7 +576,7 @@ test('ai_answers with samples asks each question n times and reports a rate', as
       cited: 0,
     },
   ])
-  assert.match(out.text, /cited or named in 2 of 3 answers read \(67%\)/)
+  assert.match(out.text, /cited or mentioned in 2 of 3 answers read \(67%\)/)
 })
 
 // Gemini app answers are read like ChatGPT's: the Markdown and the sources

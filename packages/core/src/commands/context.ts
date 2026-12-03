@@ -300,7 +300,7 @@ export function contextGuide(site: string, call: Caller): string {
       '## Tracked searches',
       `Up to ${PROGRESS_LIMITS.searches} buying searches to follow in Google and Search Console, one per line. ${BUYING_SEARCHES}`,
       '## AI questions',
-      `Up to ${PROGRESS_LIMITS.questions} buying questions, one per line, asked of AI assistants to check whether the answers cite or name this business and its competitors. Leave it empty in this draft: the next step drafts about ${PROGRESS_LIMITS.questions} with the person from what buyers ask in Search Console, and they approve the set before it is saved. Each check asks every question here.`,
+      `Up to ${PROGRESS_LIMITS.questions} buying questions, one per line, asked of AI assistants to check whether the answers cite or mention this business and its competitors. Leave it empty in this draft: the next step drafts about ${PROGRESS_LIMITS.questions} with the person from what buyers ask in Search Console, and they approve the set before it is saved. Each check asks every question here.`,
       '## Markets',
       'Optional groups of the countries the business cares about, one group per line as a name and three-letter country codes, such as Europe: FRA, BEL, CHE. Reports and Google update results split clicks by these groups. Leave it out for a business that sells in one country.',
       '## Local business',

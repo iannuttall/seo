@@ -416,7 +416,7 @@ export async function runProgress(
         : null,
       // The searches ChatGPT ran for the AI questions, across the checks.
       fan_outs: fanOuts(runs),
-      // The share of AI answers that cite or name the site, by engine,
+      // The share of AI answers that cite or mention the site, by engine,
       // first check of the current question set against the latest.
       ai_shares: (() => {
         const shares = answerShares(

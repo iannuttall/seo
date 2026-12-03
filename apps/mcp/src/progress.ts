@@ -1,7 +1,8 @@
-import type {
-  ProgressPoint,
-  ProgressRun,
-  ProgressStore,
+import {
+  type ProgressPoint,
+  type ProgressRun,
+  type ProgressStore,
+  withMentioned,
 } from '@seo/core/commands'
 import { linkOf, unlinked } from './cli.ts'
 
@@ -35,7 +36,7 @@ export function siteProgress(env: Env, userId: string): ProgressStore {
         )
           .bind(userId, property)
           .all<{ run: string }>()
-      ).results.map((row) => JSON.parse(row.run) as ProgressRun),
+      ).results.map((row) => withMentioned(JSON.parse(row.run) as ProgressRun)),
     saveRun: async (property, run) => {
       await env.DB.prepare(
         `INSERT INTO progress_runs (user_id, property, id, ran_at, run)

@@ -148,7 +148,7 @@ export type WeekAiAnswers = {
   pinned?: boolean
   fixed_at?: number | null
   // The site, then each business context competitor judged on the same
-  // answers: answers read, and how many cite or name it. Empty with no
+  // answers: answers read, and how many cite or mention it. Empty with no
   // competitors; missing from checks before it was kept.
   share_of_voice?: {
     domain: string
@@ -607,7 +607,7 @@ function aiAnswerLines(site: WeekSite): string[] {
   }
   if (found.share_of_voice?.length) {
     lines.push(
-      `  - Share of voice (answers that cite or name each): ${found.share_of_voice
+      `  - Share of voice (answers that cite or mention each): ${found.share_of_voice
         .map(
           (v) =>
             `${v.domain} in ${count(v.cited + v.mentioned)} of ${count(v.read)} (cited ${count(v.cited)})`,

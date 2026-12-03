@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { QueueInbox } from './dataforseo-queue.js'
-import { answerKeeper, answerShares } from './progress-answers.js'
+import {
+  answerKeeper,
+  answerShares,
+  withMentioned,
+} from './progress-answers.js'
 import type { AnswerRun, ProgressRun } from './progress-track.js'
 import { trackProgress } from './progress-track.js'
 import { keepCountriesIn } from './research-place.js'
@@ -233,12 +237,30 @@ test('AI answer shares compare only checks of the same questions and country, by
     {
       engine: 'chatgpt',
       baseline: null,
-      latest: { read: 1, named: 0, cited: 0, questions: 1 },
+      latest: {
+        read: 1,
+        cited_or_mentioned: 0,
+        named: 0,
+        cited: 0,
+        questions: 1,
+      },
     },
     {
       engine: 'gemini',
-      baseline: { read: 2, named: 1, cited: 1, questions: 2 },
-      latest: { read: 2, named: 2, cited: 1, questions: 2 },
+      baseline: {
+        read: 2,
+        cited_or_mentioned: 1,
+        named: 1,
+        cited: 1,
+        questions: 2,
+      },
+      latest: {
+        read: 2,
+        cited_or_mentioned: 2,
+        named: 2,
+        cited: 1,
+        questions: 2,
+      },
     },
   ])
 })
@@ -267,7 +289,7 @@ test('every AI answer check joins the history, read-backs fill it in, and a new 
     question,
     engine,
     result,
-    named_at: result === 'cited' || result === 'mentioned' ? 10 : null,
+    mentioned_at: result === 'cited' || result === 'mentioned' ? 10 : null,
     cited_url: null,
     others: { 'rival.example': 'mentioned' },
     task,
@@ -295,10 +317,26 @@ test('every AI answer check joins the history, read-backs fill it in, and a new 
   })
   assert.equal(runs.length, 1)
   assert.deepEqual(
-    (runs[0] as AnswerRun).answers.map((a) => [a.result, a.named, a.task]),
+    (runs[0] as AnswerRun).answers.map((a) => [a.result, a.mentioned, a.task]),
     [
       ['neither', false, null],
       ['cited', true, null],
+    ],
+  )
+  // A run kept before mentioned existed reads back with both names.
+  const old = runs[0] as ProgressRun & AnswerRun
+  const kept = withMentioned({
+    ...old,
+    answers: old.answers.map(({ mentioned: _, ...a }) => ({
+      ...a,
+      named: true,
+    })),
+  }) as AnswerRun
+  assert.deepEqual(
+    kept.answers.map((a) => [a.mentioned, a.named]),
+    [
+      [true, true],
+      [true, true],
     ],
   )
   // Week 2: the same set in another order is the same group.

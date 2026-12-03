@@ -561,7 +561,7 @@ export async function runAiCheck(
 
 // The latest check for D1, in the weekly summary's shape.
 // For the site and each competitor judged on the same answers: answers
-// read, and how many cite or name each, the site first, then the most
+// read, and how many cite or mention each, the site first, then the most
 // named.
 function shareOfVoice(
   property: string,

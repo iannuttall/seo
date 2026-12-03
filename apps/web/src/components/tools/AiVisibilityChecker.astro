@@ -102,7 +102,7 @@ const head = 'py-2 pr-3 font-normal'
           <div class="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
             <table class="w-full min-w-[28rem] text-left text-sm">
               <thead class="text-xs text-foreground-muted">
-                <tr><th scope="col" class={head}>Site</th><th scope="col" class={head}>Cited</th><th scope="col" class={head}>Named, no link</th><th scope="col" class={head}>Answers checked</th></tr>
+                <tr><th scope="col" class={head}>Site</th><th scope="col" class={head}>Cited</th><th scope="col" class={head}>Mentioned, no link</th><th scope="col" class={head}>Answers checked</th></tr>
               </thead>
               <tbody data-voice></tbody>
             </table>
@@ -114,7 +114,7 @@ const head = 'py-2 pr-3 font-normal'
           <div class="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
             <table class="w-full min-w-[44rem] text-left text-sm">
               <thead class="text-xs text-foreground-muted">
-                <tr><th scope="col" class={head}>Question</th><th scope="col" class={head}>Engine</th><th scope="col" class={head}>Your site</th><th scope="col" class={head}>Competitors cited or named</th><th scope="col" class={head}>Other sites cited</th></tr>
+                <tr><th scope="col" class={head}>Question</th><th scope="col" class={head}>Engine</th><th scope="col" class={head}>Your site</th><th scope="col" class={head}>Competitors cited or mentioned</th><th scope="col" class={head}>Other sites cited</th></tr>
               </thead>
               <tbody data-body></tbody>
             </table>
@@ -149,7 +149,7 @@ const head = 'py-2 pr-3 font-normal'
       </div>
     </Card>
 
-    <AgentKeyCard text='This page gives you 3 checks a day of up to 3 questions. With SEO Skill connected, on your plan’s usage or your own DataForSEO key, your agent asks up to 10 questions a run, several times each if you want a rate instead of one snapshot, and can pick the questions from the AI-style searches your site already gets in Search Console.' task='Ask ChatGPT, Gemini, AI Mode and AI Overviews the questions people ask before they buy what my site sells, and tell me which answers cite or name my site and which competitors they name instead.' />
+    <AgentKeyCard text='This page gives you 3 checks a day of up to 3 questions. With SEO Skill connected, on your plan’s usage or your own DataForSEO key, your agent asks up to 10 questions a run, several times each if you want a rate instead of one snapshot, and can pick the questions from the AI-style searches your site already gets in Search Console.' task='Ask ChatGPT, Gemini, AI Mode and AI Overviews the questions people ask before they buy what my site sells, and tell me which answers cite or mention my site and which competitors they name instead.' />
   </div>
 </section>
 
@@ -210,8 +210,8 @@ const head = 'py-2 pr-3 font-normal'
   }
   const LABELS: Record<AnswerResult, string> = {
     cited: 'Cited',
-    mentioned: 'Named, no link',
-    neither: 'Not cited or named',
+    mentioned: 'Mentioned, no link',
+    neither: 'Not cited or mentioned',
     no_answer: 'No AI answer shown',
     unavailable: 'Could not check',
     pending: 'Not ready',
@@ -291,7 +291,7 @@ const head = 'py-2 pr-3 font-normal'
       const read = site?.read ?? 0
       title.textContent = `AI visibility for ${result.domain}`
       summary.textContent = read
-        ? `Cited in ${site?.cited ?? 0} and named without a link in ${site?.mentioned ?? 0} of the ${read} answers that came back, asked in ${where} on ${when}. AI answers change from run to run, so this is one snapshot.`
+        ? `Cited in ${site?.cited ?? 0} and mentioned without a link in ${site?.mentioned ?? 0} of the ${read} answers that came back, asked in ${where} on ${when}. AI answers change from run to run, so this is one snapshot.`
         : `None of the ${result.rows.length} answers came back in time, asked in ${where} on ${when}. That says nothing about whether they cite you.`
       const waiting = result.counts.pending
       pending.hidden = !waiting
@@ -347,7 +347,7 @@ const head = 'py-2 pr-3 font-normal'
           ? ''
           : !answered
             ? 'n/a'
-            : row.competitors.map((item) => `${item.domain} (${item.result === 'cited' ? 'cited' : 'named'})`).join(', ') || 'None'
+            : row.competitors.map((item) => `${item.domain} (${item.result === 'cited' ? 'cited' : 'mentioned'})`).join(', ') || 'None'
         tr.append(
           cell(row.question, 'max-w-[16rem] py-2 pr-3 align-top text-foreground'),
           cell(ENGINES[row.engine] ?? row.engine, 'whitespace-nowrap py-2 pr-3 align-top text-foreground-muted'),
@@ -389,7 +389,7 @@ const head = 'py-2 pr-3 font-normal'
 
       const names = result.brands.length ? result.brands : result.brandTerms
       notes.replaceChildren(
-        `Cited means the answer lists or links a page on ${result.domain} or one of its subdomains. Named, no link means the answer text says ${names.length ? names.map((name) => `“${name}”`).join(' or ') : result.domain} but gives no link to the site; it is a text match, so a common word as a brand can match by chance. `,
+        `Cited means the answer lists or links a page on ${result.domain} or one of its subdomains. Mentioned, no link means the answer text says ${names.length ? names.map((name) => `“${name}”`).join(' or ') : result.domain} but gives no link to the site; it is a text match, so a common word as a brand can match by chance. `,
         'Could not check means the engine could not be asked in that country or the request failed, and not ready means the answer did not come back within the time limit; neither counts as a no. ',
         `Answers asked live through DataForSEO, one sample each.${typeof result.costUsd === 'number' ? ` This check cost $${result.costUsd.toFixed(4)} in provider fees.` : ''}`,
       )
@@ -401,14 +401,14 @@ const head = 'py-2 pr-3 font-normal'
     $<HTMLButtonElement>('[data-download]')?.addEventListener('click', () => {
       if (!current) return
       const rows: Array<Array<string | number | null>> = [
-        ['question', 'engine', 'result', 'cited_url', 'named_as', 'competitors_cited_or_named', 'other_sites_cited', 'chatgpt_searches', 'country', 'checked_at'],
+        ['question', 'engine', 'result', 'cited_url', 'mentioned_as', 'competitors_cited_or_mentioned', 'other_sites_cited', 'chatgpt_searches', 'country', 'checked_at'],
         ...current.rows.map((row) => [
           row.question,
           ENGINES[row.engine] ?? row.engine,
           LABELS[row.result],
           row.citedUrl,
           row.mentionedAs,
-          row.competitors.map((item) => `${item.domain} ${item.result === 'cited' ? 'cited' : 'named'}`).join('; '),
+          row.competitors.map((item) => `${item.domain} ${item.result === 'cited' ? 'cited' : 'mentioned'}`).join('; '),
           row.otherSites.join('; '),
           row.searches === null ? null : row.searches.join('; '),
           current?.country ?? '',

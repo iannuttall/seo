@@ -33,7 +33,7 @@ const { peec, profound, otterly, brandRadar } = trackers
 const peecDoes = [
   { title: 'Six engines on every plan', text: 'ChatGPT, Perplexity, Gemini, AI Overviews, AI Mode and Bing AI Mode, with Claude, Grok and others as add-ons.', icon: AiChat02Icon },
   { title: 'Every prompt, every day', text: 'Each prompt runs once a day on each engine you pick, so the trend lines compare like with like.', icon: Clock01Icon },
-  { title: 'Scores for you and each competitor', text: 'How often each answer names you, where in the answer and in what tone, with the sources it used, by engine, country and tag.', icon: ChartLineData01Icon },
+  { title: 'Scores for you and each competitor', text: 'How often each answer mentions you, where in the answer and in what tone, with the sources it used, by engine, country and tag.', icon: ChartLineData01Icon },
   { title: 'An MCP server and Looker Studio', text: 'Ask about your Peec data from Claude, ChatGPT or Cursor, or pull it into client dashboards.', icon: PlugSocketIcon },
 ]
 
@@ -56,7 +56,7 @@ const steps = [
   { title: 'Start from real questions', body: 'Your agent pulls the chat-style questions people already searched from your Search Console, then adds the ones your buyers ask you.' },
   { title: 'Ask each engine more than once', body: 'Each question goes to ChatGPT, Gemini, AI Mode and AI Overviews up to five times, so you get a rate instead of one lucky answer.' },
   { title: 'Read who gets cited instead', body: 'Every answer lists the sites it cited, and your competitors are judged on the same answers at no extra cost.' },
-  { title: 'Fix the page that should win', body: 'Your agent edits the page in your codebase, or finds the cited pages that name competitors and not you.' },
+  { title: 'Fix the page that should win', body: 'Your agent edits the page in your codebase, or finds the cited pages that mention competitors and not you.' },
   { title: 'Ask again', body: 'The next run is kept beside the first, so you can see whether the change moved the rate.' },
 ]
 
@@ -64,7 +64,7 @@ const faq = [
   {
     question: 'What is Peec AI?',
     answer:
-      'Peec AI is an AI search analytics tool for marketing teams. It runs a set of prompts on ChatGPT, Perplexity, Gemini and Google’s AI answers every day, and shows how often each one names your brand, in what position and in what tone.',
+      'Peec AI is an AI search analytics tool for marketing teams. It runs a set of prompts on ChatGPT, Perplexity, Gemini and Google’s AI answers every day, and shows how often each one mentions your brand, in what position and in what tone.',
   },
   {
     question: 'What is the best Peec AI alternative?',
@@ -99,8 +99,8 @@ const faq = [
   <main data-agent-content>
     <LandingHero
       title="Peec AI alternatives"
-      lead="Peec AI tracks how often AI answers name your brand, every day, in a dashboard. Here is what it does well, the alternatives for each job, and how to check and fix your AI visibility with your own agent."
-      answer="The best Peec AI alternative depends on the job. Profound suits a bigger team that wants content drafted and bot logs read, and Otterly.AI is a simple daily tracker with Copilot and Claude. To check AI answers and then fix the pages with your own agent, use SEO Skill: it starts from the questions in your Search Console and runs when you ask, not every day. Stay with Peec AI for a daily dashboard of how AI answers name you and your competitors."
+      lead="Peec AI tracks how often AI answers mention your brand, every day, in a dashboard. Here is what it does well, the alternatives for each job, and how to check and fix your AI visibility with your own agent."
+      answer="The best Peec AI alternative depends on the job. Profound suits a bigger team that wants content drafted and bot logs read, and Otterly.AI is a simple daily tracker with Copilot and Claude. To check AI answers and then fix the pages with your own agent, use SEO Skill: it starts from the questions in your Search Console and runs when you ask, not every day. Stay with Peec AI for a daily dashboard of how AI answers mention you and your competitors."
       setupId="peec-alternatives-setup"
       author
     />
@@ -208,7 +208,7 @@ const faq = [
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <HomeCard title="Profound alternatives" text="Profound compared with Peec AI and SEO Skill, and the alternatives for each job." icon={CloudServerIcon} href="/alternatives/profound" link="Profound alternatives" />
-          <HomeCard title="AEO and GEO agency" text="The weekly work that gets a business named in AI answers, and how to judge it." icon={SearchList01Icon} href="/services/aeo-agency" link="See the weekly work" />
+          <HomeCard title="AEO and GEO agency" text="The weekly work that gets a business mentioned in AI answers, and how to judge it." icon={SearchList01Icon} href="/services/aeo-agency" link="See the weekly work" />
         </div>
       </section>
 

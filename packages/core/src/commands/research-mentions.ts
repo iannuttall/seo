@@ -151,7 +151,7 @@ export async function runMentions(
   const notes = [
     `Searched DataForSEO's content index for ${terms.map((t) => `"${t}"`).join(', ')}, one page per site, leaving out ${target} and its subdomains. ${onIncludedUsage(headers) ? INCLUDED_NOTE : `DataForSEO cost: $${spent}.`}`,
     rows.length
-      ? `${named.length} sites name ${target}, and ${named.filter((row) => row.links !== 'yes').length} of them have no link to it in DataForSEO's backlink index.${rows.length > named.length ? ` ${rows.length - named.length} more match only a brand name, ${unlinked - named.filter((row) => row.links !== 'yes').length} of them with no link found.` : ''}`
+      ? `${named.length} sites mention ${target}, and ${named.filter((row) => row.links !== 'yes').length} of them have no link to it in DataForSEO's backlink index.${rows.length > named.length ? ` ${rows.length - named.length} more match only a brand name, ${unlinked - named.filter((row) => row.links !== 'yes').length} of them with no link found.` : ''}`
       : `No pages in DataForSEO's content index mention ${terms.join(' or ')}. That index is a sample of the web, so a mention it hasn't crawled won't show.`,
     ...(terms.length > 1
       ? [

@@ -2,7 +2,7 @@
 title: How I'd grow Stripe with SEO and AI answers
 description: Stripe is hiring a Head of AEO and SEO. What I'd do in the job, from US searches that land on another country's copy to AI answers that skip stripe.com.
 heading: How I'd grow Stripe
-lead: "Every one of 59 AI answers to ten payment questions named Stripe across two runs, and Google AI Mode cited a stripe.com page in 1 of 10 each time. Stripe is hiring someone to close that gap. This is what I would do in the job, starting with US searches that land on another country's copy of a Stripe page."
+lead: "Every one of 59 AI answers to ten payment questions mentioned Stripe across two runs, and Google AI Mode cited a stripe.com page in 1 of 10 each time. Stripe is hiring someone to close that gap. This is what I would do in the job, starting with US searches that land on another country's copy of a Stripe page."
 date: '2026-11-06'
 topic: teardowns
 company: Stripe
@@ -100,7 +100,7 @@ export const afterSchema = `{
   "dateModified": "2026-05-08"
 }`
 
-Stripe is named in every AI answer about payments I checked, and cited far less often. On 6 November 2026 I asked ChatGPT search, Google AI Mode and Google's AI Overviews ten questions a buyer asks before choosing a payment provider. I ran them twice. All 59 answers that appeared named Stripe. Only 11, then 13, linked to a stripe.com page, and Google AI Mode linked to one in 1 of its 10 both times.
+Stripe is mentioned in every AI answer about payments I checked, and cited far less often. On 6 November 2026 I asked ChatGPT search, Google AI Mode and Google's AI Overviews ten questions a buyer asks before choosing a payment provider. I ran them twice. All 59 answers that appeared mentioned Stripe. Only 11, then 13, linked to a stripe.com page, and Google AI Mode linked to one in 1 of its 10 both times.
 
 Stripe is hiring someone to fix that. Its listing for a [Head of AEO & SEO](https://stripe.com/jobs/search?gh_jid=8128634) was posted on 13 August 2026 and was still open on 6 November 2026. A second listing, for an [AEO and GEO Marketing Manager](https://stripe.com/jobs/search?gh_jid=7844214), has been open since 23 April 2026.
 
@@ -108,7 +108,7 @@ This is what I'd do in that job. It's built only from what anyone can see from o
 
 Key findings:
 
-- Across two runs, 59 of 59 AI answers named Stripe, and 24 cited it. ChatGPT cited stripe.com in 8 of 10 answers both times, AI Overviews in 2 of 9 and then 4 of 10, and AI Mode in 1 of 10 both times (DataForSEO, US, 6 November 2026).
+- Across two runs, 59 of 59 AI answers mentioned Stripe, and 24 cited it. ChatGPT cited stripe.com in 8 of 10 answers both times, AI Overviews in 2 of 9 and then 4 of 10, and AI Mode in 1 of 10 both times (DataForSEO, US, 6 November 2026).
 - In live US Google results on 6 November 2026, another country's English copy of stripe.com showed for 12 of the 40 searches I checked, from the ACH and CVV guides to Stripe's phone number. DataForSEO's database lists 8,454 such US searches, but live results matched its page for only 3 of the 40, so treat 8,454 as an upper bound.
 - Seven US searches for Stripe's phone number, about 11,000 a month between them, show the New Zealand or Singapore sales form in Google's top four (live, 6 November 2026). Neither form has a phone number. The US contact page does.
 - YouTube was cited in 11 of 17 AI Overviews in one run and 11 of 18 in the next, more than stripe.com (7, then 8). None of the videos came from Stripe's two YouTube channels.
@@ -122,7 +122,7 @@ The Head of AEO & SEO listing reads like a brief. These are the lines that map t
 
 | The listing asks for | Where it is below |
 | --- | --- |
-| "visibility in general purpose assistants (ChatGPT, Google AI Overviews, Gemini, Perplexity, etc.) and coding assistants (e.g. Claude, Codex, etc.)" | AI answers name Stripe and cite others; docs for AI crawlers |
+| "visibility in general purpose assistants (ChatGPT, Google AI Overviews, Gemini, Perplexity, etc.) and coding assistants (e.g. Claude, Codex, etc.)" | AI answers mention Stripe and cite others; docs for AI crawlers |
 | "Background in international SEO strategy, including managing organic growth across multiple markets and languages" | Other countries' copies show in US results |
 | "Stripe's web properties, documentation, and product surfaces" | docs.stripe.com and the Markdown it serves agents |
 | "content quality, website architecture, and structured data" | Technical fixes |
@@ -247,29 +247,29 @@ For the capitals, one rule at the edge does it. Redirect any path with an upperc
 
 To confirm it worked, re-run the same 40 searches live from a US location after 30 days. The 12 that showed a non-US copy should fall toward the pricing and contact pages that really differ.
 
-## AI answers named Stripe in 59 of 59 answers, and AI Mode cited it in 2 of 20
+## AI answers mentioned Stripe in 59 of 59 answers, and AI Mode cited it in 2 of 20
 
 I asked ten questions a buyer asks before choosing a payment provider. Each went to ChatGPT search, Google AI Mode and Google's AI Overviews, through `seo research ai_answers` on 6 November 2026. One AI Overview didn't appear in the first run, so the table below has 29 answers. A second run the same day had all 30.
 
 <KeywordTable
-  caption="Ten payment questions and three AI engines, first run (DataForSEO, US, 6 November 2026). Cited means the answer links a stripe.com page. Named means it mentions Stripe without a link; for the two questions with Stripe in them, that's automatic."
+  caption="Ten payment questions and three AI engines, first run (DataForSEO, US, 6 November 2026). Cited means the answer links a stripe.com page. Mentioned means the answer says Stripe without a link; for the two questions with Stripe in them, that's automatic."
   sortBy="question"
   columns={[{ key: 'question', label: 'Question', format: 'text' }, { key: 'chatgpt', label: 'ChatGPT', format: 'text', short: 'GPT' }, { key: 'mode', label: 'AI Mode', format: 'text', short: 'Mode' }, { key: 'overview', label: 'AI Overview', format: 'text', short: 'AIO' }]}
   rows={[
-    { question: 'Best payment processor for SaaS startups', chatgpt: 'Cited', mode: 'Named', overview: 'None' },
-    { question: 'How do I accept payments on my website?', chatgpt: 'Cited', mode: 'Named', overview: 'Cited' },
-    { question: 'Best payment gateway for developers', chatgpt: 'Cited', mode: 'Named', overview: 'Named' },
-    { question: 'Best way to add subscription billing to my app', chatgpt: 'Cited', mode: 'Named', overview: 'Named' },
-    { question: 'Setting up a merchant of record for software', chatgpt: 'Named', mode: 'Named', overview: 'Named' },
-    { question: 'Stripe vs PayPal for small business', chatgpt: 'Cited', mode: 'Named', overview: 'Named' },
-    { question: 'Best Stripe alternatives', chatgpt: 'Named', mode: 'Named', overview: 'Named' },
+    { question: 'Best payment processor for SaaS startups', chatgpt: 'Cited', mode: 'Mentioned', overview: 'None' },
+    { question: 'How do I accept payments on my website?', chatgpt: 'Cited', mode: 'Mentioned', overview: 'Cited' },
+    { question: 'Best payment gateway for developers', chatgpt: 'Cited', mode: 'Mentioned', overview: 'Mentioned' },
+    { question: 'Best way to add subscription billing to my app', chatgpt: 'Cited', mode: 'Mentioned', overview: 'Mentioned' },
+    { question: 'Setting up a merchant of record for software', chatgpt: 'Mentioned', mode: 'Mentioned', overview: 'Mentioned' },
+    { question: 'Stripe vs PayPal for small business', chatgpt: 'Cited', mode: 'Mentioned', overview: 'Mentioned' },
+    { question: 'Best Stripe alternatives', chatgpt: 'Mentioned', mode: 'Mentioned', overview: 'Mentioned' },
     { question: 'How to accept ACH payments online', chatgpt: 'Cited', mode: 'Cited', overview: 'Cited' },
-    { question: 'Best payment processor for online marketplaces', chatgpt: 'Cited', mode: 'Named', overview: 'Named' },
-    { question: 'Collecting sales tax on SaaS subscriptions', chatgpt: 'Cited', mode: 'Named', overview: 'Named' },
+    { question: 'Best payment processor for online marketplaces', chatgpt: 'Cited', mode: 'Mentioned', overview: 'Mentioned' },
+    { question: 'Collecting sales tax on SaaS subscriptions', chatgpt: 'Cited', mode: 'Mentioned', overview: 'Mentioned' },
   ]}
 />
 
-ChatGPT links Stripe's product pages. These are the homepage, pricing, Billing, Tax, and Connect for marketplaces. Google's two engines name Stripe first and then link someone else's page about Stripe. In AI Mode that was ConnectPay in 3 answers, Reddit in 2, and NerdWallet, Numeral, Gartner and Postman's blog once each. The one AI Overview that cited Stripe for accepting payments on a website linked the Indian copy of the guide.
+ChatGPT links Stripe's product pages. These are the homepage, pricing, Billing, Tax, and Connect for marketplaces. Google's two engines mention Stripe first and then link someone else's page about Stripe. In AI Mode that was ConnectPay in 3 answers, Reddit in 2, and NerdWallet, Numeral, Gartner and Postman's blog once each. The one AI Overview that cited Stripe for accepting payments on a website linked the Indian copy of the guide.
 
 Each answer is one sample, and the next run can differ. In the second run, ChatGPT cited stripe.com for the same 8 questions. AI Mode again cited it in 1 of 10, this time for the merchant of record question, with a link to the homepage. The AI Overviews cited stripe.com in 4 of 10, adding Stripe guides for the merchant of record question and the question about collecting tax on SaaS subscriptions; that second guide was the Indian copy. A separate AI Mode run of eight of the questions also cited stripe.com once, for the SaaS tax question, with Stripe's guide to nexus.
 

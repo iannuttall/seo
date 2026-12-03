@@ -253,11 +253,13 @@ type Answer = {
   cited_url: string | null
   // For a mentioned answer, the domain or brand name its text names.
   mentioned_as: string | null
-  // Where the answer's text first names the site, as a character offset,
-  // to order it among the other sites judged on the same answer.
+  // Where the answer's text first mentions the site, as a character
+  // offset, to order it among the other sites judged on the same answer.
+  mentioned_at?: number | null
+  // The old name of mentioned_at, kept with the same value until 1.0.0.
   named_at?: number | null
-  // The sites judged on this answer that its text names, first named
-  // first, by domain.
+  // The sites judged on this answer that its text mentions, first
+  // mentioned first, by domain.
   order?: string[]
   // The other sites the answer cites, by host, up to MAX_SOURCES, and the
   // first page it cites on each, in the same order.
@@ -455,8 +457,9 @@ function judge(engine: Engine, task: DataForSeoQueued, site: Site): Answer {
     answered_at,
   }
   const lower = text.toLowerCase()
-  const named_at = firstNamed(text, lower, site)
-  if (cited) return { result: 'cited', ...base, named_at }
+  const mentioned_at = firstMentioned(text, lower, site)
+  const at = { mentioned_at, named_at: mentioned_at }
+  if (cited) return { result: 'cited', ...base, ...at }
   const mentioned_as =
     site.names.find((name) => lower.includes(name)) ??
     site.terms.find((term) => isBrandQuery(text, [term])) ??
@@ -465,14 +468,18 @@ function judge(engine: Engine, task: DataForSeoQueued, site: Site): Answer {
     result: mentioned_as ? 'mentioned' : 'neither',
     ...base,
     mentioned_as,
-    named_at,
+    ...at,
   }
 }
 
-// Where the text first names the site: a domain, or a brand term as a word
-// of its own. A name the brand check finds only another way, such as a
-// plural, counts as named at the end.
-function firstNamed(text: string, lower: string, site: Site): number | null {
+// Where the text first mentions the site: a domain, or a brand term as a
+// word of its own. A name the brand check finds only another way, such as
+// a plural, counts as mentioned at the end.
+function firstMentioned(
+  text: string,
+  lower: string,
+  site: Site,
+): number | null {
   const found = [
     ...site.names.map((name) => lower.indexOf(name)),
     ...site.terms.map((term) =>
@@ -624,7 +631,7 @@ export async function runAiAnswers(
     // Ask again and pay, even when the same questions were asked today.
     refresh?: boolean
     // How many times each question is asked of each engine, to report how
-    // often an answer cites or names the site. Default 1; each costs a run.
+    // often an answer cites or mentions the site. Default 1; each costs a run.
     samples?: number
     // Only these engines, by name, such as ['chatgpt']. Default: all four.
     engines?: string[]
@@ -884,11 +891,13 @@ export async function runAiAnswers(
                     judged.map(([domain, answer]) => [domain, answer.result]),
                   ),
                   order: [[domains[0] as string, own] as const, ...judged]
-                    .filter(([, answer]) => typeof answer.named_at === 'number')
+                    .filter(
+                      ([, answer]) => typeof answer.mentioned_at === 'number',
+                    )
                     .sort(
                       ([a, x], [b, y]) =>
-                        (x.named_at as number) - (y.named_at as number) ||
-                        a.localeCompare(b),
+                        (x.mentioned_at as number) -
+                          (y.mentioned_at as number) || a.localeCompare(b),
                     )
                     .map(([domain]) => domain),
                 }
@@ -996,7 +1005,7 @@ export async function runAiAnswers(
       ]
     : []
   // With several samples of a question, how often each question and
-  // engine's answers cite or name the site: a rate, not one sample.
+  // engine's answers cite or mention the site: a rate, not one sample.
   const groups = new Map<string, Row[]>()
   for (const row of read) {
     const key = `${row.question}|${row.engine}`
@@ -1016,7 +1025,7 @@ export async function runAiAnswers(
   const mixed = rates.filter((r) => r.appeared > 0 && r.appeared < r.read)
   const appeared = read.filter(appears).length
   const ratesNote = rates.length
-    ? `Rate over the samples: cited or named in ${appeared} of ${read.length} answers read (${Math.round((appeared / read.length) * 100)}%). ${
+    ? `Rate over the samples: cited or mentioned in ${appeared} of ${read.length} answers read (${Math.round((appeared / read.length) * 100)}%). ${
         mixed.length
           ? `The samples disagreed for ${mixed.length} of ${rates.length} question and engine pairs: ${mixed
               .slice(0, 10)
@@ -1031,7 +1040,7 @@ export async function runAiAnswers(
       }`
     : null
   const voiceNote = shareOfVoice.length
-    ? `Share of voice, in ${read.length} ${read.length === 1 ? 'answer' : 'answers'} read: ${shareOfVoice.map((v) => `${v.domain} in ${named(v)} (cited ${v.cited}, named ${v.mentioned}, named first ${v.first})`).join(', ')}. place in each row is where the answer's text first names ${domains[0]} among these sites, such as 2 of 3; it counts only these sites, not every brand the answer names, and it is empty when the text doesn't name ${domains[0]}. Competitors are judged on the same answers at no extra cost, by domain and the name beside it in the business context's "## Competitors".`
+    ? `Share of voice, in ${read.length} ${read.length === 1 ? 'answer' : 'answers'} read: ${shareOfVoice.map((v) => `${v.domain} in ${named(v)} (cited ${v.cited}, mentioned ${v.mentioned}, mentioned first ${v.first})`).join(', ')}. place in each row is where the answer's text first mentions ${domains[0]} among these sites, such as 2 of 3; it counts only these sites, not every brand the answer mentions, and it is empty when the text doesn't mention ${domains[0]}. Competitors are judged on the same answers at no extra cost, by domain and the name beside it in the business context's "## Competitors".`
     : null
   const questionCount = new Set(rows.map((row) => row.question)).size
   const picked = `The top ${questionCount} askable questions in Search Console’s AI-shaped queries for ${range.startDate} to ${range.endDate}, by impressions. They are picked again on each call, so they can change; to check the same questions every time, list them under "## AI questions" in the site's business context.`
@@ -1051,7 +1060,7 @@ export async function runAiAnswers(
           `Cited ${count('cited')}, mentioned ${count('mentioned')}, neither ${count('neither')}, no answer shown ${count('no_answer')}, unavailable ${count('unavailable')}, not ready ${count('pending')}. ${included ? INCLUDED_NOTE : `DataForSEO cost: $${cost}.`}`,
           ...(questionCount
             ? [
-                `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}: a share of these answers that cite or name the site is accurate to about ±${marginPoints(questionCount)} points. ${MARGIN_NOTE}`,
+                `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}: a share of these answers that cite or mention the site is accurate to about ±${marginPoints(questionCount)} points. ${MARGIN_NOTE}`,
               ]
             : []),
           ...(ratesNote ? [ratesNote] : []),
@@ -1069,7 +1078,7 @@ export async function runAiAnswers(
                 `${name} is a placeholder domain that answers write into examples, so no answer counts as citing or mentioning it.`,
             ),
           'Each row is one sample of an answer that changes from run to run, not a ranking.',
-          `cited: the answer lists or links a page on ${domains.join(', ')} or a subdomain. mentioned: no such source, but the answer text names ${[...names, ...site.terms].join(' or ') || 'nothing to match'}, a text match (brand names ${brand.length ? 'as given' : 'from the domain names; pass brand names to match others'}); mentioned_as is the one found. no_answer: the engine showed no AI answer for the question. sources: the other sites the answer cites, up to ${MAX_SOURCES}. model: the model DataForSEO reports for the answer, when it reports one.`,
+          `cited: the answer lists or links a page on ${domains.join(', ')} or a subdomain. mentioned: no such source, but the answer text mentions ${[...names, ...site.terms].join(' or ') || 'nothing to match'}, a text match (brand names ${brand.length ? 'as given' : 'from the domain names; pass brand names to match others'}); mentioned_as is the one found. no_answer: the engine showed no AI answer for the question. sources: the other sites the answer cites, up to ${MAX_SOURCES}. model: the model DataForSEO reports for the answer, when it reports one.`,
           `Engines: ${ENGINES.map((engine) => `${engine.name} is ${engine.means}`).join('; ')}.`,
         ]
       : []),
@@ -1149,7 +1158,7 @@ export async function runAiAnswers(
       // The site and each competitor judged on the same answers.
       shareOfVoice,
       // With several samples: each question and engine's answers read, and
-      // how many cite or name the site.
+      // how many cite or mention the site.
       rates,
       citedSites: topCited.map(([host, answers]) => ({ host, answers })),
       searches: topSearches.map(([query, answers]) => ({ query, answers })),

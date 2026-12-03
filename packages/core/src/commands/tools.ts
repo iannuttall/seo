@@ -879,8 +879,9 @@ export const SHARED_TOOLS: SharedTool[] = [
 
 // seo_index for an account in the weekly site audit beta: it answers at once
 // from the site's stored URL Inspection results, with the same input. A site
-// with no store is added to the audit, which starts its checks; when the
-// account audits the most sites already, it runs the usual seo_index.
+// outside the audit gets the usual bounded seo_index: adding a site starts
+// paid background work, so only seo_account add does it, when the person
+// asks.
 function indexFromStore(shared: SharedTool): SharedTool {
   // detail and offset page through the rows only where seo_index takes them.
   const paged = 'detail' in shared.input.shape
@@ -899,17 +900,13 @@ function indexFromStore(shared: SharedTool): SharedTool {
       const detail = input.detail ?? 'summary'
       const offset = detail === 'rows' ? (input.offset ?? 0) : 0
       const limit = detail === 'rows' ? CHECKS_PAGE_SIZE : CHECKS_SUMMARY_ROWS
-      let checks = await audit.checks(site, offset, limit)
+      const checks = await audit.checks(site, offset, limit)
       if (!checks) {
-        if ((await audit.add(site)) === 'full') {
-          const result = await shared.run(surface, parsed)
-          return {
-            text: `${result.text}\n\n${site} is not in the weekly site audit, and this account already audits the most sites the beta allows, so this ran the usual way. Remove a site under Beta on the account page to keep its checks here.`,
-            data: result.data,
-          }
+        const result = await shared.run(surface, parsed)
+        return {
+          text: `${result.text}\n\n${site} is not in the weekly site audit, so this checked a sample now and keeps nothing. Add it only when the person asks for the audit (a weekly crawl and daily Google checks of every known URL, on their plan): seo_account with add "${site}".`,
+          data: result.data,
         }
-        checks = await audit.checks(site, offset, limit)
-        if (!checks) throw new Error(`The audit of ${site} did not start.`)
       }
       return runAuditChecks(
         { site, detail, offset, paged },

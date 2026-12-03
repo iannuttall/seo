@@ -106,8 +106,6 @@ export type AuditAccess = {
     offset: number,
     limit: number,
   ) => Promise<AuditChecks | null>
-  // Adds a site to the audit, which starts its crawl and Google checks.
-  add: (site: string) => Promise<'added' | 'exists' | 'full'>
 }
 
 export const AUDIT_SECTION = 'weekly-audit'

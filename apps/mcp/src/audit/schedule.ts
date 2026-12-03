@@ -313,10 +313,6 @@ export function auditAccess(
       (await audited(property)) ? object(property).snapshot() : null,
     checks: async (property, offset, limit) =>
       (await audited(property)) ? object(property).checks(offset, limit) : null,
-    add: async (property) => {
-      seen.delete(property)
-      return addAuditSite(env, userId, property)
-    },
     inspect: async (property, url) =>
       (await audited(property))
         ? { result: await object(property).inspect(url) }

@@ -32,6 +32,15 @@ export const collections = {
       answer: z.string(),
       checked: z.string(),
       framework: z.string(),
+      // What the "What does the setup cover?" list says, when the guide is
+      // not a code setup to copy.
+      covers: z.string().optional(),
+      // Steps the setup prompts add after SEO Skill's own, such as adding
+      // the platform's MCP server.
+      setupSteps: z.array(z.string()).optional(),
+      // The closing setup section's text, when the agent checks something
+      // other than a build.
+      start: z.string().optional(),
       prompts: z.array(z.object({ title: z.string(), text: z.string() })),
       faq: z.array(
         z.object({

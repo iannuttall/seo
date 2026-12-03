@@ -107,11 +107,17 @@ const frameworks = [
     text: 'The Metadata API, sitemaps and real 404s in the App Router.',
     href: '/guides/nextjs-seo',
   },
+  {
+    title: 'React SEO guide',
+    text: 'Prerendered pages, head tags and real 404s for a Vite single-page app.',
+    href: '/guides/react-seo',
+  },
 ]
 
 const related = [
   { title: 'Astro SEO', text: 'Static pages on Cloudflare, one layout for head tags, Markdown copies, sitemaps and build checks.', href: '/guides/astro-seo', icon: SourceCodeIcon, link: 'Astro SEO guide' },
   { title: 'Next.js SEO', text: 'Metadata API, prerendering, JSON-LD, sitemaps, real 404s and Markdown copies in the App Router.', href: '/guides/nextjs-seo', icon: SourceCodeIcon, link: 'Next.js SEO guide' },
+  { title: 'React SEO', text: 'Prerender a Vite single-page app, set head tags without react-helmet, write a sitemap and crawl without JavaScript.', href: '/guides/react-seo', icon: SourceCodeIcon, link: 'React SEO guide' },
   { title: 'seo crawl', text: 'Every option of the site crawl, and what each finding means.', href: '/docs/crawl', icon: Route01Icon },
   { title: 'Hosted MCP', text: 'Add the free MCP server to Claude Code, Codex, Cursor and other clients.', href: '/docs/mcp', icon: McpServerIcon },
   { title: 'CLI', text: 'Install, setup, and every command the CLI runs.', href: '/docs/cli', icon: ComputerTerminal01Icon },
@@ -272,7 +278,7 @@ const faq = [
         <SectionHeading
           id="related-heading"
           title="Which guides and docs go with SEO for developers?"
-          text="Framework guides for Astro and Next.js, then the crawl, the hosted MCP and the CLI."
+          text="Framework guides for Astro, Next.js and React, then the crawl, the hosted MCP and the CLI."
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {related.map((item) => <HomeCard {...item} link={item.link ?? `${item.title} docs`} />)}

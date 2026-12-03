@@ -47,6 +47,17 @@ const others = cmsList.filter((item) => item.id !== cms.id)
         items={loop}
       />
 
+      {
+        cms.options ? (
+          <SplitList
+            id="options-heading"
+            title={`Which ${cms.name} MCP server should I use?`}
+            text={`The one that matches how your site is hosted. SEO Skill works the same with each.`}
+            items={cms.options}
+          />
+        ) : null
+      }
+
       <SplitList
         id="change-heading"
         title={`What can the ${cms.mcp} change?`}

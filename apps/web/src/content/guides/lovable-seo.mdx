@@ -1,0 +1,116 @@
+---
+title: Lovable SEO with your own Search Console data
+description: "Lovable SEO with your own agent: SEO Skill finds what to fix in your Search Console, and the Lovable MCP server makes the change in a draft."
+heading: Lovable SEO
+lead: Lovable takes care of rendering, the sitemap and the basic tags. SEO Skill tells your agent which pages to work on next from your own Search Console, and the Lovable MCP server lets it make the change in a draft.
+answer: Lovable apps can rank. New apps render on the server, older React and Vite apps are prerendered for verified crawlers, and Lovable's SEO review checks titles, sitemaps and structured data. To decide what to change next, add SEO Skill and the Lovable MCP server to the agent you already use. SEO Skill finds the pages that need work in your own Search Console, and your agent sends the fix to Lovable as a draft for you to review.
+checked: '2026-12-03'
+framework: Lovable
+covers: Every step from a published Lovable app to one your agent can check and fix, in the order you do them.
+setupSteps:
+  - Add the Lovable MCP server, https://mcp.lovable.dev, next to seoskill and name it lovable. In Claude Code that is `claude mcp add --transport http --scope user lovable https://mcp.lovable.dev`; in other agents use their own command or config file. Wait while I log in to Lovable and authorize it.
+  - When you change my Lovable app, send the change to Lovable in a new draft and show me the draft link. Don't accept the draft or publish until I say so.
+start: Give your agent the setup prompt. It adds SEO Skill and the Lovable MCP server, waits while you sign in to both, and then you can ask for the first fix on your Lovable app.
+prompts:
+  - title: Find the next fix
+    text: Which pages on my Lovable site are on page two in Google, and what would you change on each? Send the changes to Lovable as a draft
+  - title: Fix weak titles
+    text: Find pages on my Lovable site with a low click-through rate, suggest new titles and descriptions, and send the ones I pick to Lovable as a draft
+  - title: Check what crawlers see
+    text: Crawl my published Lovable site with --rendering on and list pages with a missing title, description, canonical or H1
+  - title: Check the domain
+    text: Check that my lovable.app address redirects to my own domain and that Search Console has a property for that domain
+  - title: Check AI answers
+    text: Ask ChatGPT, Gemini and Google AI Mode the questions my customers ask, and tell me which ones cite my Lovable site
+faq:
+  - question: Is Lovable good for SEO?
+    answer: Yes, for the technical basics. New Lovable apps render every page on the server, older React and Vite apps are prerendered for search engines and AI crawlers, and Lovable's SEO review flags missing titles, sitemaps and structured data. Ranking still depends on your content, links and what people search for.
+  - question: Do I need a prerendering service for a Lovable app?
+    answer: No. Lovable prerenders older React and Vite apps for verified crawlers on its own hosting, and new apps on TanStack Start render on the server. You only need your own setup if you move the app to other hosting.
+  - question: Why does a crawler see an empty page on my Lovable app?
+    answer: On older React and Vite apps, Lovable serves the prerendered page only to verified crawlers such as Googlebot. Other tools get the single-page app, which is empty until JavaScript runs. Crawl with JavaScript rendering on, or upgrade the project to TanStack Start.
+  - question: Does SEO Skill change my Lovable app?
+    answer: No. SEO Skill reads your Search Console, Google Analytics and keyword data. The Lovable MCP server makes the change, with your Lovable login, and drafts let you review it before it goes live.
+  - question: Can I use SEO Skill inside Lovable's own chat?
+    answer: Yes. Add https://seoskill.dev/mcp as a custom MCP server in Lovable's connectors and sign in. Lovable's chat can then read your Search Console data through SEO Skill. Site crawls run on your own computer, so they need an agent like Claude Code, Codex or Cursor.
+    links:
+      - text: custom MCP server
+        href: https://docs.lovable.dev/integrations/custom-mcp
+---
+
+Lovable already does a lot for search. What it can't know is which of your pages Google is close to ranking, which titles people skip past, and what changed after your last edit. That comes from your own Search Console, read over time. This guide connects the two through the agent you already use, so it can find a fix with SEO Skill and make it in Lovable.
+
+## What does Lovable already do for SEO?
+
+The technical basics. According to <a href="https://docs.lovable.dev/features/seo-aeo" target="_blank" rel="noreferrer">Lovable's SEO docs</a>:
+
+- New apps use TanStack Start and render every page on the server, so every request gets the full HTML.
+- Older React and Vite apps are prerendered on Lovable's hosting when a verified crawler asks for a page, such as Googlebot, Bingbot or the crawlers behind ChatGPT, Claude and Perplexity.
+- Any client that asks for Markdown gets a Markdown copy of the page.
+- The SEO and AI search review in Analytics checks the sitemap, `robots.txt`, titles, canonicals, Open Graph tags, structured data and headings, and Lovable can fix most findings for you.
+- Lovable can connect Search Console, verify your site and submit the sitemap.
+
+Lovable leaves two gaps. It creates `robots.txt` for every project, but not always a sitemap, and the starting titles and descriptions are generic. Run the review once after you publish and let Lovable fix what it finds.
+
+## What does SEO Skill add to a Lovable app?
+
+A list of what to work on next, from your own data. Ask your agent and SEO Skill returns:
+
+- Pages on page two of Google for a query, the ones a better title or section can move.
+- Pages with a low click-through rate for where they rank, with the queries they show for.
+- Pages that lost clicks, each checked with Google's URL Inspection before anything changes.
+- How clicks and positions moved after the date you made a change.
+- Which AI answers in ChatGPT, Gemini and Google AI Mode cite your site, and which cite a competitor.
+
+The data comes from Search Console, Google Analytics and keyword research. None of it is a Lovable feature, and it works the same for your other sites.
+
+## How do I connect my agent to Lovable and SEO Skill?
+
+Add both MCP servers to the agent you already use, such as Claude Code, Codex or Cursor. SEO Skill reads your data; the <a href="https://docs.lovable.dev/integrations/lovable-mcp-server" target="_blank" rel="noreferrer">Lovable MCP server</a> lets the agent read your app's code, send a message to Lovable in a project and publish. The setup prompt at the top of this page adds both and signs you in. In Claude Code, the Lovable part is one command:
+
+```sh
+claude mcp add --transport http --scope user lovable https://mcp.lovable.dev
+```
+
+Ask for every change in a draft. A draft is a copy of the project where Lovable builds the change, so you can open its preview, read it and accept it yourself. Lovable warns that a connected client acts as you across all your workspaces and can use your credits, so keep publishing a step you take on purpose.
+
+A typical loop looks like this. You ask which pages are close to page one. SEO Skill lists them with their queries. Your agent reads each page's code through Lovable, writes a better title and opening paragraph, and sends the change to Lovable in a draft. You check the preview and publish. A few weeks later you ask what changed.
+
+If your project syncs with GitHub, your agent can also edit the code in the repository directly. Lovable syncs both ways, so the change shows up in the project.
+
+## Can I add SEO Skill inside Lovable's chat?
+
+Yes, as a custom MCP server. In Lovable, open Connectors, choose Add custom, then MCP server. Enter `https://seoskill.dev/mcp` as the server URL, keep OAuth, and sign in with the Google account that can read your Search Console (<a href="https://docs.lovable.dev/integrations/custom-mcp" target="_blank" rel="noreferrer">Lovable's custom MCP steps</a>).
+
+Lovable's chat can then ask SEO Skill for your pages, queries and AI answers while it builds. The connection is personal to you and never part of your published app. Site crawls and Bing data run on your own computer, so they still need an agent with a terminal.
+
+## Which Lovable stack is my app on?
+
+It matters for checks, not for Google. Apps made after Lovable switched templates run on TanStack Start; older ones run on React and Vite. Ask your agent to read the project's `package.json` through the Lovable MCP server. `@tanstack/react-start` in the dependencies means TanStack Start.
+
+On React and Vite, Lovable sends the prerendered page only to verified crawlers. A crawler that isn't on its list, including most SEO tools and link checkers, gets the empty single-page app. So crawl those apps with JavaScript rendering on, or the crawl reports missing titles that Google never sees. If you want every visitor to get the same HTML, Lovable can <a href="https://docs.lovable.dev/features/upgrade-to-tanstack-start" target="_blank" rel="noreferrer">upgrade the project to TanStack Start</a>. Your live site stays as it is until you publish again.
+
+## How do I put a Lovable app on my own domain?
+
+Connect the domain in Lovable and make it the primary domain. Lovable then sends your `lovable.app` address and any other connected domains to it with a 301 redirect, which tells Google the primary domain is the one to show. Sites on a branded workspace URL never appear in search, according to Lovable.
+
+Search Console needs a property for the domain you use. After you move, verify the new domain, submit the sitemap again, and check that SEO Skill sees the new property. Ask your agent to run `seo sites`; the domain should be in the list.
+
+## How do I check a published Lovable app?
+
+Crawl it from outside. The [seo CLI](/docs/crawl) reads the live site the way a crawler does:
+
+```sh
+npx -y seo crawl https://example.com --rendering on
+```
+
+It reports missing titles, descriptions, canonicals and structured data page by page, links that break, and whether agents can get a Markdown copy. Then ask for the Search Console side: which pages Google has indexed, and why the rest aren't. The [indexing guide](/guides/how-to-get-google-to-index-your-site) covers what to do about each reason.
+
+## Sources
+
+- <a href="https://docs.lovable.dev/features/seo-aeo" target="_blank" rel="noreferrer">Lovable SEO and AI search</a>
+- <a href="https://docs.lovable.dev/integrations/lovable-mcp-server" target="_blank" rel="noreferrer">Lovable MCP server</a>
+- <a href="https://docs.lovable.dev/integrations/custom-mcp" target="_blank" rel="noreferrer">Lovable custom MCP servers</a>
+- <a href="https://docs.lovable.dev/features/upgrade-to-tanstack-start" target="_blank" rel="noreferrer">Upgrade a project to TanStack Start</a>
+- <a href="https://docs.lovable.dev/features/drafts" target="_blank" rel="noreferrer">Lovable drafts</a>
+- <a href="https://docs.lovable.dev/integrations/github" target="_blank" rel="noreferrer">Lovable GitHub sync</a>

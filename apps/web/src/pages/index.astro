@@ -368,16 +368,16 @@ const faqs = [
             Bing data.
           </p>
         </div>
-        <ul class="divide-y divide-border rounded-lg bg-muted px-6">
+        <ul class="divide-y divide-border overflow-hidden rounded-lg bg-muted px-6">
           {
             surfaces.map((item) => (
               <li>
               <a
-                class="group block py-4 no-underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20"
+                class="group -mx-6 block px-6 py-4 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/20"
                 href={item.href}
               >
                 <span class="flex items-center justify-between gap-4">
-                  <span class="text-base leading-7 font-medium text-foreground group-hover:underline">{item.title}</span>{' '}
+                  <span class="text-base leading-7 font-medium text-foreground">{item.title}</span>{' '}
                   {item.code ? (
                     <code class="truncate rounded-md bg-background px-2 py-0.5 font-mono text-xs text-foreground-muted">{item.code}</code>
                   ) : (
@@ -402,8 +402,8 @@ const faqs = [
           {
             features.map((item) => (
               <li class="border-b border-border last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
-                <a class="group block py-4 no-underline" href={item.path}>
-                  <span class="block text-base leading-7 font-medium text-foreground group-hover:underline">{item.title}</span>
+                <a class="group -mx-3 block rounded-md px-3 py-4 no-underline transition-colors hover:bg-secondary-hover" href={item.path}>
+                  <span class="block text-base leading-7 font-medium text-foreground">{item.title}</span>
                   <span class="block text-sm leading-6 text-foreground-muted">{item.text}</span>
                 </a>
               </li>

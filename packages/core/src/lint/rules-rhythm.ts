@@ -1,6 +1,6 @@
 import { type Context, RHYTHM_KINDS, type RuleInfo } from './engine.js'
 import { verbless, words } from './text.js'
-import type { Block, Sentence } from './types.js'
+import type { Block, BlockKind, Sentence } from './types.js'
 
 // Short-sentence rules: announcements, slogan fragments, kicker closers,
 // "worth + -ing" idioms, staccato runs and repeated openings.
@@ -225,10 +225,57 @@ function fragmentRuns(ctx: Context, rule: RuleInfo) {
   }
 }
 
+// A title split by a comma into two short beats: "The changes, in order",
+// "$500, paid once", "Shown often, clicked rarely". Lists ("Keep, fix or
+// cut") and place names ("Leeds, England") stay.
+function commaTitles(ctx: Context, rule: RuleInfo) {
+  const kinds: BlockKind[] = ['heading', 'label', 'title', 'paragraph', 'prop']
+  for (const block of ctx.blocks(kinds)) {
+    // Table cells hold data and lists of names.
+    if (block.field === 'cell') continue
+    const text = block.text.trim()
+    if (/[.!?:;]$/.test(text) || words(text).length > 8) continue
+    const parts = text.split(', ')
+    if (parts.length !== 2) continue
+    const [left = '', right = ''] = parts
+    const l = words(left)
+    const r = words(right)
+    if (l.length < 1 || l.length > 4 || r.length < 1 || r.length > 3) continue
+    // Data ("2 cited, 1 mentioned"), quotes, code and lists stay, as do
+    // Search Console's own status names ("Crawled, currently not indexed").
+    if (
+      /[0-9"“”`;]/.test(text) ||
+      /\.\w/.test(right) ||
+      /\b(?:and|or|&)\b/i.test(right)
+    )
+      continue
+    if (!/^[A-Z$]/.test(left) || !/^[a-z]/.test(right)) continue
+    if (/^(?:currently )?not indexed$/.test(right)) continue
+    // A pair of the same thing ("Old URL, new URL") or two adjectives before
+    // a noun ("A shorter, simpler account page").
+    if (l.at(-1)?.toLowerCase() === r.at(-1)?.toLowerCase()) continue
+    if (/^(?:A|An|The) \w+(?:er|est)$/.test(left) && r.length > 1) continue
+    if (LEADING_CLAUSE.test(left) || GREETING.test(text) || MONTH.test(text))
+      continue
+    if (words(text).every((word) => /^[A-Z0-9$]/.test(word))) continue
+    const start = block.text.indexOf(text)
+    ctx.hit(
+      rule,
+      block,
+      start,
+      start + text.length,
+      'A title split into two short beats by a comma reads as a slogan.',
+      'Write the title as one plain phrase or sentence. For example, "The changes, in order" becomes "The changes to make first" and "$500, paid once" becomes "$500 one time".',
+      'warning',
+    )
+  }
+}
+
 export function pithyFragment(ctx: Context) {
   const rule = RHYTHM_RULES.pithyFragment as RuleInfo
   if (ctx.level(rule) === 'off') return
   fragmentRuns(ctx, rule)
+  commaTitles(ctx, rule)
   for (const block of ctx.blocks(RHYTHM_KINDS)) {
     const sentences = ctx.sentences(block)
     for (const sentence of sentences) {

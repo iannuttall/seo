@@ -2898,6 +2898,66 @@
       "id": "control-531",
       "text": "**CLI.** Link the CLI to your account with `seo login`, then:",
       "expect": null
+    },
+    {
+      "id": "tell-325",
+      "text": "It's amazing what cursor background agents can do.",
+      "expect": ["social-hype"]
+    },
+    {
+      "id": "tell-326",
+      "text": "Very little known but insanely helpful for debugging.",
+      "expect": ["social-hype"]
+    },
+    {
+      "id": "tell-327",
+      "text": "Hot take: Cursor is 100x easier than an IDE for this.",
+      "expect": ["social-hype"]
+    },
+    {
+      "id": "tell-328",
+      "text": "Full prompt and repo in the replies.",
+      "expect": ["social-hype"]
+    },
+    {
+      "id": "tell-329",
+      "text": "MCP server for Chrome that saves any element's HTML.\n\nLink below ↓",
+      "expect": ["social-hype"]
+    },
+    {
+      "id": "tell-330",
+      "text": "Use this rule to make your apps follow SEO best practices (you'll def want to bookmark this)",
+      "expect": ["social-hype"]
+    },
+    {
+      "id": "tell-331",
+      "text": "SEO question: would you build the product without search engines? Let's talk about marketing a site with no search traffic.",
+      "expect": ["stock-opener"]
+    },
+    {
+      "id": "control-532",
+      "text": "The full list of redirects is below, grouped by folder.",
+      "expect": null
+    },
+    {
+      "id": "control-533",
+      "text": "See the details below for each plan.",
+      "expect": null
+    },
+    {
+      "id": "control-534",
+      "text": "It took 14 seconds to crawl 500 pages.",
+      "expect": null
+    },
+    {
+      "id": "control-535",
+      "text": "Bookmarks per 1,000 views is the number I watch.",
+      "expect": null
+    },
+    {
+      "id": "control-536",
+      "text": "The link in the footer points at the old domain, so fix that first.",
+      "expect": null
     }
   ]
 }

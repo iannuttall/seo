@@ -920,7 +920,7 @@ export function createCrawlReport(input: {
   }
   const issues = [
     ...(input.issues ?? [
-      ...auditCrawlRequests(requests),
+      ...auditCrawlRequests(requests, safePagesWithLinks),
       ...auditCrawlPages(safePagesWithLinks, {
         startUrl: config.url,
         sitemapUrls: input.sitemapUrls,

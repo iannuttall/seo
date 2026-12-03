@@ -36,6 +36,7 @@ const SKIP_KEYS = new Set([
   'dimensions',
   'brand',
   'pageChecks',
+  'redirectLoops',
 ])
 const ID_COLUMNS = [
   'metric',

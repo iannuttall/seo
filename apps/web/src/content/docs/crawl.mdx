@@ -42,6 +42,10 @@ A 404 or 410 on a page you removed on purpose is how a removed page should answe
 
 The crawl also asks for a few made-up URLs. When they return 200, or redirect to a page that does, your site answers missing pages as if they exist, which Google treats as a [soft 404](https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors#soft-404-errors). A page that looks like a sign-in wall is reported apart, so it isn't mistaken for real content.
 
+### Redirects whose target points back
+
+The crawl flags a URL that redirects to a page whose canonical tag names that URL again, such as `/page` redirecting to `/page/` while `/page/` names `/page` as its canonical. The redirect says to keep one URL and the canonical says to keep the other. Google's guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#best-practices) says not to name different URLs for the same page with different methods. Pick one URL, then make the redirect, the canonical, internal links and the sitemap all name it. The [weekly site audit](/docs/weekly-site-audit) checks for the same thing.
+
 ### Hreflang and duplicate hosts
 
 On a site with language or country versions, the crawl checks each page's hreflang tags: values Google can't read, a missing link to the page itself, a missing `x-default`, and an alternate that doesn't link back. Google ignores a pair of [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) unless each page names the other.

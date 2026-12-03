@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { headFacts } from './page-facts.js'
+import { headFacts, liveCheckLoop, redirectLoops } from './page-facts.js'
 import { parseRedirectMap, traceRedirectMap } from './redirect-chain.js'
 
 test('reads the first title, description, H1, canonical and robots', () => {
@@ -130,4 +130,95 @@ test('gives each redirect map row its verdict from the live chain', async () => 
     [7, 'error', 0, null],
   ])
   assert.equal(summary.rows, 6)
+})
+
+test('finds same-site redirects whose target points back', async () => {
+  const facts = (
+    url: string,
+    status: number,
+    redirects_to: string | null,
+    canonical: string | null,
+  ) => ({
+    url,
+    status,
+    redirects_to,
+    canonical,
+    title: null,
+    description: null,
+    h1: null,
+    robots: null,
+    google_noindex: null,
+  })
+  const targets = new Map([
+    [
+      'https://example.com/a/',
+      facts('https://example.com/a/', 200, null, 'https://example.com/a'),
+    ],
+    [
+      'https://example.com/b/',
+      facts('https://example.com/b/', 307, 'https://example.com/b', null),
+    ],
+    [
+      'https://example.com/c/',
+      facts('https://example.com/c/', 200, null, 'https://example.com/c/'),
+    ],
+  ])
+  const loops = await redirectLoops(
+    [
+      facts('https://example.com/a', 307, 'https://example.com/a/', null),
+      facts('https://example.com/b', 307, 'https://example.com/b/', null),
+      facts('https://example.com/c', 301, 'https://example.com/c/', null),
+      facts('https://example.com/d', 200, null, 'https://example.com/d'),
+    ],
+    async (urls) => urls.flatMap((url) => targets.get(url) ?? []),
+  )
+  assert.deepEqual(
+    loops.map((loop) => [loop.url, loop.back]),
+    [
+      ['https://example.com/a', 'canonical'],
+      ['https://example.com/b', 'redirect'],
+    ],
+  )
+})
+
+test('finds the same loop in one URL followed live', () => {
+  const page = (url: string, canonical: string | null) => ({
+    url,
+    status: 200,
+    redirects_to: null,
+    canonical,
+    title: null,
+    description: null,
+    h1: null,
+    robots: null,
+    google_noindex: null,
+  })
+  const hop = (from: string, to: string) => ({
+    from,
+    status: 307,
+    to,
+    kind: 'temporary' as const,
+  })
+  const a = 'https://example.com/a'
+  const slash = 'https://example.com/a/'
+  const back = (canonical: string) =>
+    liveCheckLoop({
+      first: page(a, null),
+      hops: [hop(a, slash)],
+      last: page(slash, canonical),
+    })?.back ?? null
+  assert.equal(back(a), 'canonical')
+  assert.equal(back(slash), null)
+  assert.equal(
+    liveCheckLoop({
+      first: page(a, null),
+      hops: [hop(a, slash), hop(slash, a)],
+      last: null,
+    })?.back,
+    'redirect',
+  )
+  assert.equal(
+    liveCheckLoop({ first: page(a, a), hops: [], last: page(a, a) }),
+    null,
+  )
 })

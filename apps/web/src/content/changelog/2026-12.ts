@@ -4,6 +4,20 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
     kind: 'Fixed',
+    title: 'Reports and page checks flag redirects that point back',
+    text: 'When a page in a report, or a URL you check, redirects to one that points back with a canonical tag or a redirect of its own, the answer now opens with it as the first thing to fix. Reports no longer count the two URLs as one page.',
+    points: [
+      'Crawls and the weekly site audit flag a redirect whose target names the first URL as its canonical.',
+      'When Bing, DuckDuckGo and Yahoo send more search visits than Google, the report says so first.',
+    ],
+    link: {
+      href: '/docs/report#redirects-that-point-back',
+      label: 'Redirects that point back',
+    },
+  },
+  {
+    date: '2026-12-03',
+    kind: 'Fixed',
     title: 'Index checks no longer add a site to the weekly audit',
     text: "Asking your agent for a site's indexing used to add the site to your weekly site audit when you had a plan. Now it checks a sample of pages and keeps nothing, and a site joins the audit only when you ask.",
     link: {

@@ -70,6 +70,18 @@ The first answer is a summary. Ask for more rows, or every field, when you need 
 
 Sections that list pages also check their top 20 URLs live, so you can see a page that now redirects or returns an error before you spend time on it.
 
+### Redirects that point back
+
+When a page from Search Console redirects to another page on the same site, the live check fetches that page too. If it points back, through a canonical tag that names the first URL or a redirect of its own, the section opens with it as the first thing to fix. A common cause is a trailing slash rule: `/page` redirects to `/page/`, and `/page/` names `/page` as its canonical.
+
+```prompt
+Do any of the pages in the striking-distance section for example.com redirect in a loop?
+```
+
+Google treats a redirect and a canonical tag as strong signals of which URL to keep, and its guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#best-practices) says not to name different URLs for the same page with different methods. Pick one URL for each page, then make the redirect, the canonical, internal links and the sitemap all name it. Use a permanent redirect for the other URL.
+
+Any other redirect on the same site is counted with the page it lands on, and the section names each pair it merged.
+
 ## Learn from your pages that get the most clicks
 
 The `high-ctr` section lists your own pages that get more clicks than their position in Google predicts. Read them before you rewrite a title or description from `low-ctr` or `quick-wins`. They show what already works on your site, for your buyers, in your voice.

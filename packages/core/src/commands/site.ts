@@ -14,7 +14,11 @@ import {
   knownUrls,
 } from './indexing.js'
 import { overviewText, siteOverview } from './overview.js'
-import { temporaryRedirectNote } from './page-facts.js'
+import {
+  liveCheckLoop,
+  redirectLoopText,
+  temporaryRedirectNote,
+} from './page-facts.js'
 import type { Detail } from './present.js'
 import { table } from './present.js'
 import { pageFactsTable } from './report.js'
@@ -184,6 +188,7 @@ export async function runPage(
   const indexError = inspection.error
   const savedAt = inspection.savedAt
   const facts = live.first
+  const loop = liveCheckLoop(live)
   const reason = indexed
     ? indexingRow(
         {
@@ -244,6 +249,7 @@ export async function runPage(
   const text = rowsText({
     title: `${input.url} in ${input.site}, ${range.startDate} to ${range.endDate} against ${before.startDate} to ${before.endDate}.`,
     notes: [
+      redirectLoopText(loop ? [loop] : [], null),
       `Live page (fetched now):\n${pageFactsTable([facts], null)}${live.hops.length ? `\nRedirects: ${live.hops.map((hop) => `${hop.status} to ${hop.to}`).join(', ')}${live.last ? `, which returns ${live.last.status ?? live.last.error}` : ', then loop or pass 5 hops'}.` : ''}`,
       favoritesLine(facts.favorites),
       facts.google_nosnippet && !facts.google_noindex
@@ -293,6 +299,7 @@ export async function runPage(
       range,
       comparisonRange: before,
       page: facts,
+      ...(loop ? { redirectLoop: loop } : {}),
       index: indexed,
       // Why index is null: { code, message }, else null.
       indexError,

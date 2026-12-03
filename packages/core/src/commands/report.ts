@@ -48,7 +48,12 @@ import {
 } from './issues.js'
 import { markIssues } from './issues-mark.js'
 import { overviewText, siteOverview } from './overview.js'
-import { temporaryRedirectNote } from './page-facts.js'
+import {
+  type RedirectLoop,
+  redirectLoops,
+  redirectLoopText,
+  temporaryRedirectNote,
+} from './page-facts.js'
 import { type Detail, presentReport, preview, table } from './present.js'
 import {
   PROGRESS_SECTION,
@@ -674,6 +679,7 @@ async function oneSection(
     }
   }
   let checked: PageFacts[] = []
+  let loops: RedirectLoop[] = []
   const merged: string[] = []
   if (PAGE_CHECKS.has(section)) {
     const list = Object.values(report).find(
@@ -683,10 +689,13 @@ async function oneSection(
       reportUrls((report.items as unknown[] | undefined) ?? list ?? [], origin),
       { images: section === 'image-search' },
     )
+    loops = await redirectLoops(checked, deps.checkPages)
     const redirects = new Map<string, string>()
     for (const page of checked) {
       if (!page.redirects_to) continue
       if (new URL(page.redirects_to).host !== new URL(page.url).host) continue
+      // A loop is a fault to fix, not one page under two URLs.
+      if (loops.some((loop) => loop.url === page.url)) continue
       redirects.set(page.url, page.redirects_to.replace(/#.*$/, ''))
       merged.push(`${page.url} → ${page.redirects_to}`)
     }
@@ -703,6 +712,7 @@ async function oneSection(
       await weigh()
     }
     report.pageChecks = checked
+    if (loops.length) report.redirectLoops = loops
   }
   const notes: string[] = money ? [money] : []
   if (typeof report.queryShapes === 'string') notes.push(report.queryShapes)
@@ -728,6 +738,7 @@ async function oneSection(
     report,
     headline: [
       `${section} on ${site}.`,
+      redirectLoopText(loops, origin),
       typeof report.verdict === 'string' ? report.verdict : '',
     ]
       .filter(Boolean)

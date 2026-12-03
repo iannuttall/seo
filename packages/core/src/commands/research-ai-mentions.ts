@@ -84,7 +84,7 @@ export async function aiMentions(
   cost: number
 }> {
   const keys = dataForSeoKeys(headers)
-  const market = dataForSeoMarket(country, null)
+  const market = await dataForSeoMarket(keys, country, null)
   const own = (domain: string) =>
     sites.some((site) => domain === site || domain.endsWith(`.${site}`))
   const rows: MentionRow[] = []
@@ -101,8 +101,7 @@ export async function aiMentions(
             aggregation_key: site,
             target: [{ domain: site, include_subdomains: true }],
           })),
-          location_name: market.location_name,
-          language_code: market.language_code,
+          ...market,
           platform,
         },
       )

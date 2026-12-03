@@ -245,12 +245,13 @@ export async function runHistory(
   const from = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - HISTORY_MONTHS + 1, 1),
   )
+  const keys = dataForSeoKeys(headers)
   const done = await dataForSeoTask(
-    dataForSeoKeys(headers),
+    keys,
     'v3/dataforseo_labs/google/historical_rank_overview/live',
     {
       target,
-      ...dataForSeoMarket(input.country, null),
+      ...(await dataForSeoMarket(keys, input.country, null)),
       date_from: from.toISOString().slice(0, 10),
     },
   )

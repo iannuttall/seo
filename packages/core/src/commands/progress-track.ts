@@ -416,9 +416,14 @@ async function trackKeywords(
   queue: { inbox?: QueueInbox | null; waitMs?: number },
 ): Promise<KeywordRun> {
   const keywords = definition.searches ?? []
-  const market = dataForSeoMarket(country, dataForSeoLanguage(country))
+  const keys = dataForSeoKeys(headers)
+  const market = await dataForSeoMarket(
+    keys,
+    country,
+    dataForSeoLanguage(country),
+  )
   const sent = await sendTasks(
-    dataForSeoKeys(headers),
+    keys,
     'organic',
     keywords.map((keyword) => ({
       keyword,

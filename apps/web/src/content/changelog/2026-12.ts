@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-03',
+    kind: 'Fixed',
+    title: 'Research works in every country DataForSEO lists',
+    text: "Searches and keyword data for countries such as Turkey and Hong Kong no longer fail. If DataForSEO doesn't cover a country, your agent hears so before anything is charged, with the nearest countries it does cover.",
+    link: {
+      href: '/docs/research',
+      label: 'Keyword and competitor research',
+    },
+  },
+  {
+    date: '2026-12-03',
     kind: 'Improved',
     title: 'The copy check catches social post hooks',
     text: 'When your agent checks a draft post or page, it now flags the hooks that make writing read as AI on social media, such as "It\'s amazing what this can do", "insanely helpful", "Hot take:" and "Link below ↓".',

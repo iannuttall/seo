@@ -4,6 +4,10 @@ import type { DecisionModel } from '../decision-model.js'
 import { runResearch } from './research.js'
 import type { ResearchStore } from './research-cache.js'
 import { fitResearch } from './research-ceiling.js'
+import { keepCountriesIn } from './research-place.js'
+import { savedCountries } from './research-place-test-fixtures.js'
+
+keepCountriesIn(savedCountries())
 
 const dataForSeo = new Headers({
   'x-dataforseo-login': 'login',

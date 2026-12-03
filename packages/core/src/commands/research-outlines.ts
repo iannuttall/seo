@@ -89,14 +89,14 @@ export async function outlineRunKept(
 // Google's redirect links, and the Web-tab check every SERP task sends.
 export function outlineTask(
   keyword: string,
-  country: string,
+  market: Record<string, unknown>,
   device: ResearchDevice = 'desktop',
 ): Record<string, unknown> {
   return {
     keyword,
     depth: DEPTH,
     device,
-    ...dataForSeoMarket(country, dataForSeoLanguage(country)),
+    ...market,
     ...CHECKED_SERP,
     resolve_goto_urls: true,
   }
@@ -114,10 +114,15 @@ export async function queueOutlines(
     mode?: DataForSeoMode
   } = {},
 ): Promise<{ refs: (string | null)[]; cost: number }> {
+  const market = await dataForSeoMarket(
+    keys,
+    country,
+    dataForSeoLanguage(country),
+  )
   const sent = await sendTasks(
     keys,
     'organic',
-    keywords.map((keyword) => outlineTask(keyword, country, options.device)),
+    keywords.map((keyword) => outlineTask(keyword, market, options.device)),
     { mode: options.mode ?? 'standard', inbox: options.inbox, waitMs: 0 },
   )
   return { refs: sent.refs, cost: sent.cost }

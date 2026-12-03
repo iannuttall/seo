@@ -1,6 +1,6 @@
 import { eachKeyword } from './parallel.js'
+import { marketLanguage } from './research-location.js'
 import {
-  dataForSeoMarket,
   type ResearchDevice,
   type ResearchInput,
   type ResearchRows,
@@ -47,7 +47,7 @@ export async function installedSerpResearch(
     throw new CommandError('INVALID_INPUT', 'serp needs keywords.')
   }
   const keywords = input.keywords.slice(0, serpKeywords(input))
-  const language = dataForSeoMarket(input.country, null).language_code
+  const language = marketLanguage(input.country, null)
   const missed: string[] = []
   const warnings: string[] = []
   let costMicros: number | null = 0

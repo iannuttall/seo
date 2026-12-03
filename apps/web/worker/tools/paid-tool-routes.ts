@@ -425,7 +425,11 @@ async function answeringPage(
       serpKeys(env),
       'v3/serp/google/organic/live/advanced',
       {
-        ...dataForSeoMarket(country, dataForSeoLanguage(country)),
+        ...(await dataForSeoMarket(
+          serpKeys(env),
+          country,
+          dataForSeoLanguage(country),
+        )),
         keyword: question,
         depth: 10,
         resolve_goto_urls: true,
@@ -466,7 +470,11 @@ async function pageTraffic(
       serpKeys(env),
       'v3/dataforseo_labs/google/bulk_traffic_estimation/live',
       {
-        ...dataForSeoMarket(country, dataForSeoLanguage(country)),
+        ...(await dataForSeoMarket(
+          serpKeys(env),
+          country,
+          dataForSeoLanguage(country),
+        )),
         targets: urls,
         item_types: ['organic'],
       },

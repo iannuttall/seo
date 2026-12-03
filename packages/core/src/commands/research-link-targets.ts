@@ -697,7 +697,7 @@ async function mentionsFor(
   capped: string[]
   failed: string[]
 }> {
-  const market = dataForSeoMarket(country, null)
+  const market = await dataForSeoMarket(keys, country, null)
   const answers: Answer[] = []
   const capped: string[] = []
   const failed: string[] = []
@@ -710,8 +710,7 @@ async function mentionsFor(
         {
           target: [{ domain, include_subdomains: true }],
           platform,
-          location_name: market.location_name,
-          language_code: market.language_code,
+          ...market,
           order_by: ['ai_search_volume,desc'],
           limit: ANSWERS,
         },

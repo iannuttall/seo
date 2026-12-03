@@ -2,8 +2,12 @@ import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { runIndexCheck } from './index-check.js'
 import { runResearch } from './research.js'
+import { keepCountriesIn } from './research-place.js'
+import { savedCountries } from './research-place-test-fixtures.js'
 import { research } from './research-providers.js'
 import { zeroVolumeRows } from './research-zero-volume.js'
+
+keepCountriesIn(savedCountries())
 
 const dataForSeo = new Headers({
   'x-dataforseo-login': 'login',

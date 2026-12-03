@@ -1,6 +1,7 @@
 import {
   detectTelemetryAgent,
   initializeTelemetry,
+  localResearchStore,
   SEO_VERSION,
   seoErrorEnvelope,
   toSeoError,
@@ -14,6 +15,7 @@ import {
 import {
   COMMANDS,
   type CommandId,
+  keepCountriesIn,
   telemetryReportFor,
 } from '@seo/core/commands'
 import { listReports } from '@seo/mcp'
@@ -363,6 +365,10 @@ function telemetryReportId(args: string[]): string | undefined {
     (directReportIds.has(command) ? command : undefined)
   )
 }
+
+// DataForSEO's country list is kept in this machine's research cache, so
+// each run does not read it again.
+keepCountriesIn(localResearchStore())
 
 const given = process.argv.slice(2)
 // Agents also mistype the report catalog: `seo reports` lists it, `seo

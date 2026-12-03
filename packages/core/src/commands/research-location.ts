@@ -1,14 +1,8 @@
 import { z } from 'zod'
+import { dataForSeoCountry } from './research-place.js'
 import { CommandError } from './types.js'
 
 // Where DataForSEO searches: a whole country, or a place inside it.
-
-function countryName(code: string): string {
-  return (
-    new Intl.DisplayNames('en', { type: 'region' }).of(code.toUpperCase()) ??
-    'United States'
-  )
-}
 
 // The country's main language, for the SERP API, which takes any pair.
 function mainLanguage(country: string): string {
@@ -46,11 +40,21 @@ export function dataForSeoLanguage(country: string): string | null {
   return LABS_LANGUAGES.get(country.toLowerCase()) ?? null
 }
 
-export function dataForSeoMarket(country: string, language: string | null) {
-  return {
-    location_name: countryName(country),
-    language_code: language ?? mainLanguage(country),
-  }
+// The language a whole-country task is asked in: the given one, else the
+// country's main language.
+export const marketLanguage = (country: string, language: string | null) =>
+  language ?? mainLanguage(country)
+
+// The DataForSEO fields for a whole country: its location code from
+// DataForSEO's own list (research-place.ts), so a country DataForSEO does
+// not list is refused before anything is paid for, and the language.
+export async function dataForSeoMarket(
+  keys: string[],
+  country: string,
+  language: string | null,
+): Promise<{ location_code: number; language_code: string }> {
+  const { location_code } = await dataForSeoCountry(keys, country)
+  return { location_code, language_code: marketLanguage(country, language) }
 }
 
 // A place inside a country for serp and keyword_metrics, for local search:

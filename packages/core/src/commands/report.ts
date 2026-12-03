@@ -1,6 +1,7 @@
 import { aiQueriesReport } from '../analyze/ai-queries.js'
 import { ctrUnderperformersReportWith } from '../analyze/ctr-underperformers-report.js'
-import { queryShape, queryShapeLine } from '../analyze/query-shape.js'
+import { highCtrReport } from '../analyze/high-ctr.js'
+import { labelShapes } from '../analyze/query-shape.js'
 import { secondPageWith } from '../analyze/second-page-report.js'
 import { cannibalReportWith } from '../analyze/site-diagnostics/cannibal-report.js'
 import { decayingReportWith } from '../analyze/site-diagnostics/decaying-report.js'
@@ -85,6 +86,8 @@ export const SECTIONS = {
     'Query and page pairs at average positions 4 to 10 with a click-through rate below the site’s own curve for that position.',
   'low-ctr':
     'Query and page pairs at average positions 1 to 4 with a click-through rate below the site’s own curve: titles and snippets to review with the person.',
+  'high-ctr':
+    'Pages whose page-one searches get at least 1.25 times the clicks the site’s own CTR curve expects at their positions, with their top search: the site’s own examples to learn from before rewriting low-CTR pages.',
   'striking-distance':
     'Queries just outside the top positions, with impressions, for pages that already rank.',
   'second-page':
@@ -131,6 +134,7 @@ export const REPORT_SECTION_TEXTS: Record<
 const PAGE_CHECKS = new Set<SectionId>([
   'quick-wins',
   'low-ctr',
+  'high-ctr',
   'striking-distance',
   'second-page',
   'content-decay',
@@ -151,6 +155,7 @@ const DEFAULT_DAYS: Record<SectionId, number> = {
   overview: 28,
   'quick-wins': 28,
   'low-ctr': 28,
+  'high-ctr': 28,
   'striking-distance': 28,
   'second-page': 28,
   'content-decay': 28,
@@ -167,7 +172,8 @@ function nextFor(section: SectionId, call: Caller): string {
   return {
     overview: `Next: ${call('compare')} with a change date, or ${call('page')} for one page that moved.`,
     'quick-wins': `Next: ${call('page')} for one page’s queries and live facts; ${section_('low-ctr')} for the top positions.`,
-    'low-ctr': `Next: ${call('page')} for one page; ${call('research')} serp to see who else ranks.`,
+    'low-ctr': `Next: ${section_('high-ctr')} for the site's pages that beat the curve, to learn from first; ${call('page')} for one page; ${call('research')} serp to see who else ranks.`,
+    'high-ctr': `Next: ${call('page')} on the top pages to read their titles, descriptions and the related questions they answer; ${section_('low-ctr')} for the pages to apply that to.`,
     'striking-distance': `Next: ${section_('second-page')} to see the same pages by page; ${call('research')} keyword_metrics for search volume.`,
     'second-page': `Next: ${call('page')} for one page’s queries and live facts.`,
     'content-decay': `Next: ${call('index')} for pages that lost most of their clicks; ${call('page')} to see which queries moved.`,
@@ -447,34 +453,11 @@ async function bingLead(
 const SHAPED = new Set<SectionId>([
   'quick-wins',
   'low-ctr',
+  'high-ctr',
   'striking-distance',
   'second-page',
   'ai-queries',
 ])
-
-function labelShapes(report: Record<string, unknown>, count: boolean): void {
-  const queries: string[] = []
-  const visit = (value: unknown, depth: number) => {
-    if (depth > 3 || !value || typeof value !== 'object') return
-    if (Array.isArray(value)) {
-      for (const item of value) visit(item, depth + 1)
-      return
-    }
-    const row = value as Record<string, unknown>
-    if (typeof row.query === 'string') {
-      queries.push(row.query)
-      const shape = queryShape(row.query)
-      if (shape) row.shape = shape
-    }
-    for (const [key, child] of Object.entries(row)) {
-      if (Array.isArray(child) && key !== 'caveats') visit(child, depth + 1)
-    }
-  }
-  visit(report.items, 0)
-  // ai-queries already counts its kinds in its summary.
-  const line = count && queryShapeLine(queries)
-  if (line) report.queryShapes = line
-}
 
 // One way to run each section: minimums and the comparison period are
 // automatic and shown in the output. Brand terms are the brand names in the
@@ -496,6 +479,7 @@ async function build(
     'quick-wins': () =>
       quickWinsReportWith({ ...common, verifyContent: false }, dependencies),
     'low-ctr': () => ctrUnderperformersReportWith(common, dependencies),
+    'high-ctr': () => highCtrReport(common, read),
     'striking-distance': () =>
       strikingDistanceWith({ ...common, verifyContent: false }, dependencies),
     'second-page': () =>

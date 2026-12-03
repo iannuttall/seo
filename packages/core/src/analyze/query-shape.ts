@@ -34,3 +34,32 @@ export function queryShapeLine(queries: string[]): string | null {
     .map(([shape, n]) => `${shape} ${n}`)
   return `Query shapes, ${shaped} of ${queries.length} queries: ${parts.join(', ')}.`
 }
+
+// Adds each row's shape beside its query, at most 3 levels into the report's
+// items, and a line counting them when count is set.
+export function labelShapes(
+  report: Record<string, unknown>,
+  count: boolean,
+): void {
+  const queries: string[] = []
+  const visit = (value: unknown, depth: number) => {
+    if (depth > 3 || !value || typeof value !== 'object') return
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, depth + 1)
+      return
+    }
+    const row = value as Record<string, unknown>
+    if (typeof row.query === 'string') {
+      queries.push(row.query)
+      const shape = queryShape(row.query)
+      if (shape) row.shape = shape
+    }
+    for (const [key, child] of Object.entries(row)) {
+      if (Array.isArray(child) && key !== 'caveats') visit(child, depth + 1)
+    }
+  }
+  visit(report.items, 0)
+  // ai-queries already counts its kinds in its summary.
+  const line = count && queryShapeLine(queries)
+  if (line) report.queryShapes = line
+}

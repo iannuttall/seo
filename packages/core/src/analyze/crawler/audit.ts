@@ -1,4 +1,5 @@
 import {
+  effectiveSnippetControl,
   hasMetaRobotsDirective,
   hasXRobotsDirective,
 } from '../../robots-directives.js'
@@ -806,6 +807,19 @@ export function auditCrawlPages(
       issues.push(
         issue('noindex', page, page.indexability, {
           metaRobots: page.metaRobots,
+        }),
+      )
+    }
+    // A noindex page has no snippet to block, so its noindex issue says it.
+    const snippet = effectiveSnippetControl({
+      metaRobots: page.metaRobots,
+      xRobotsTag: page.xRobotsTag,
+    })
+    if (snippet.status === 'blocked' && !metaNoindex && !xRobotsNoindex) {
+      issues.push(
+        issue('snippet_blocked', page, snippet.reason, {
+          metaRobots: page.metaRobots,
+          xRobotsTag: page.xRobotsTag,
         }),
       )
     }

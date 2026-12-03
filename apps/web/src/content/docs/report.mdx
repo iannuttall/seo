@@ -44,6 +44,7 @@ The quick wins, low CTR, striking distance and content decay sections are covere
 | `overview` | Site totals against the previous period, by device, with the top pages and queries and Google Analytics sessions. |
 | `quick-wins` | Query and page pairs at positions 4 to 10 with a click-through rate below your site's own curve for that position. |
 | `low-ctr` | Query and page pairs at positions 1 to 4 with a click-through rate below your site's own curve. These are titles and snippets to review. |
+| `high-ctr` | Pages whose searches on page one get at least 1.25 times the clicks your site's own curve expects at their positions, with the search that brings each the most clicks. Brand searches are left out. These are your own examples to learn from: read their titles and how they answer related questions before you rewrite a low CTR page. |
 | `striking-distance` | Queries just outside the top positions, with impressions, for pages that already rank. |
 | `second-page` | Pages with an average position of 11 to 20, and their queries. |
 | `content-decay` | Query and page pairs that lost clicks against the previous period. |
@@ -94,7 +95,7 @@ The hosted MCP keeps the list with your account, for any site, until you delete 
 
 ## Dates
 
-In `quick-wins`, `low-ctr`, `striking-distance`, `second-page` and `ai-queries`, each query gets a shape when one fits, either `question`, `comparison` or an AI query kind such as `follow_up`, `chat` or `long`. Each section except `ai-queries` also counts them, such as "Query shapes, 22 of 80 queries: question 20, comparison 2", so you can see which opportunities are questions to answer or comparisons to cover. The [page check](/docs/page) labels a page's queries the same way.
+In `quick-wins`, `low-ctr`, `high-ctr`, `striking-distance`, `second-page` and `ai-queries`, each query gets a shape when one fits, either `question`, `comparison` or an AI query kind such as `follow_up`, `chat` or `long`. Each section except `ai-queries` also counts them, such as "Query shapes, 22 of 80 queries: question 20, comparison 2", so you can see which opportunities are questions to answer or comparisons to cover. The [page check](/docs/page) labels a page's queries the same way.
 
 The report uses the latest final Search Console data, which is the last 28 days, or 90 days for `traffic-drop` and `ai-queries`. You can ask for a start and end date instead:
 

@@ -381,7 +381,7 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-11-13',
     kind: 'New',
-    title: 'Simple Analytics, built in',
+    title: 'Read Simple Analytics through your agent',
     text: 'Save a Simple Analytics key on the account page and your agent reads visitors by landing page, with referrers and visits from AI tools.',
     points: [
       'Before and after comparisons show Clicky and Simple Analytics visits beside Search Console and Google Analytics.',

@@ -33,7 +33,7 @@
   "webChat": "Yes, on Lite and higher plans",
   "free": "Ahrefs Free is a permanent free account with no credit card. It gives limited Site Explorer and Site Audit access for verified websites (unlimited verified sites, 5K crawl credits a month per project, 1K backlinks and keywords visible at once), Web Analytics up to 1M events per project, Social Media Manager (unlimited in beta), 1 free AI Content Helper doc a month and the SEO Toolbar. No API or MCP access.",
   "price": "Starter $29 a month. Lite $129 a month (1 user, 6 months of history, 750 tracked keywords). Standard $249 a month (2 years of history, 2,000 tracked keywords). Advanced $449 a month (5 years of history, 5,000 tracked keywords). Enterprise $1,499 a month with an annual commitment. Extra users cost $40, $60, $80 or $100 a month each by plan. Paying annually saves up to 17%. Prices in USD. Add-ons include Content Kit from $99 a month, Report Builder $99 a month, Traffic Analytics $99 a month and Project Boosts from $20 a month per project.",
-  "freeShort": "Free account, verified sites",
+  "freeShort": "Free account for verified sites",
   "priceFrom": "$29 a month (Starter)",
   "writeActions": "Some. Social Media Manager can publish and schedule social posts. The Project Boost Pro and Max add-ons can auto-submit URLs to IndexNow, and Max adds Patches. No Google Search Console write actions are stated.",
   "dataStorage": "Yes for Search Console. Ahrefs imports up to the last 16 months of GSC data and keeps storing it for as long as the account stays connected. Its help page says GSC data is only shown to you and people you give access, and that it is used, without identifying your site, to improve Ahrefs' search volume estimates. Google Analytics storage not stated.",

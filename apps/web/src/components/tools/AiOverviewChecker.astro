@@ -161,8 +161,8 @@ const example = 'what is a 401k\nhow to lower cholesterol\nbest running shoes fo
   const STATUS: Record<Keyword['status'], { label: string; className: string }> = {
     overview: { label: 'Shown', className: 'border border-primary/20 bg-primary-soft text-primary' },
     none: { label: 'Not shown', className: 'border border-border-subtle bg-secondary text-secondary-foreground' },
-    no_results: { label: 'Unknown, no results', className: 'border border-warning/20 bg-warning-soft text-warning-foreground' },
-    failed: { label: 'Unknown, check failed', className: 'border border-destructive/20 bg-destructive-soft text-destructive' },
+    no_results: { label: 'No results to check', className: 'border border-warning/20 bg-warning-soft text-warning-foreground' },
+    failed: { label: 'The check failed', className: 'border border-destructive/20 bg-destructive-soft text-destructive' },
   }
   const DOMAIN = /^(https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}\/?$/u
 

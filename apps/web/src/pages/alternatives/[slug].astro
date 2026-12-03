@@ -74,7 +74,7 @@ const pricingGuides: Record<string, string> = {
 const pricingGuide = pricingGuides[item.slug]
 
 const glance = [
-  { label: 'Free use', ours: 'Every on-demand tool, no usage cap', theirs: item.freeShort },
+  { label: 'Free use', ours: 'Every on-demand tool with no usage cap', theirs: item.freeShort },
   { label: 'Paid', ours: 'From $10 a month, with unlimited sites', theirs: item.priceFrom },
   { label: 'Works in web chat', ours: seoSkill.webChat, theirs: item.webChat },
   { label: suite || agency ? 'Get started' : 'Connect', ours: suite || agency ? 'Free web tools with no account, or one URL in your AI agent' : 'One URL and a Google sign-in', theirs: item.kind === 'self-hosted' ? 'Run it on your own machine' : item.kind === 'skill' ? 'Install it in your agent' : suite ? 'Create an account' : agency ? 'Get in touch, then give the team access to your site and data' : 'Through its own account' },
@@ -188,7 +188,7 @@ const faq = [
           <BeforeAfter
             before={searchConsoleRows}
             after={seoSkillBrief}
-            title="The same three searches, two ways"
+            title="The same three searches in both tools"
             caption="Real rows from seoskill.dev's own Search Console, for its Google algorithm update checker."
           />
         </div>

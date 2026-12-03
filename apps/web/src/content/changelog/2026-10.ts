@@ -47,7 +47,7 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-10-22',
     kind: 'New',
-    title: 'The weekly site audit, in beta',
+    title: 'The weekly site audit is in beta',
     text: "We crawl your site every week, up to 5,000 pages, and mark each problem new, back or resolved. Google's index is checked every day with all 2,000 checks Search Console allows, top pages first.",
     points: [
       'Your agent reads the latest audit as part of the SEO report for that site.',

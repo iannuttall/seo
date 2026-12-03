@@ -19,7 +19,7 @@
   "webChat": "No. It is a service, not a tool you add to Claude or ChatGPT.",
   "free": "No free plan. The guides are free to read, with no email.",
   "price": "Done for you is $2,000 a month, one plan: 3 months to start, then month to month, or $1,500 a month on a 12-month contract. The Search and AI report is $1,000 once, delivered within 2 business days of Search Console access, and counts toward the first month if you sign up within 12 months.",
-  "freeShort": "Free guides, no free plan",
+  "freeShort": "Free guides only",
   "priceFrom": "$2,000 a month (done for you), or a $1,000 report",
   "writeActions": "Yes. FirstIndex ships changes straight to your site, or writes them as CMS drafts where the CMS allows, and a person checks each one before it goes live. It asks you first only for changes to your product or a new section of your site. You keep every change it shipped if you cancel.",
   "dataStorage": "Not stated. FirstIndex reads your Search Console every week for the monthly plan, and its pages do not say what it keeps or for how long.",

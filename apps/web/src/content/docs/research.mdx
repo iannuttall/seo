@@ -244,7 +244,7 @@ Has Google indexed https://example.com/docs/feature-flags?
 
 The answer is `indexed` when Google returns the page and `not found` when it doesn't, with every search beside it. When nothing matches a `site:` search, Google drops the filter and shows unrelated sites. Those are marked `fallback` and count as no match. A search that still fails after retries makes the answer `unknown`. It costs about $0.02 to $0.04 a page.
 
-<Callout title="Google search, not Search Console">
+<Callout title="This checks Google search results only">
 A page can be indexed and still not show for a `site:` search, so `not found` is evidence, not proof. For a site you own, the [page check](/docs/page) and [indexing](/docs/indexing) read Google's URL Inspection instead.
 </Callout>
 
@@ -336,7 +336,7 @@ With DataForSEO, each search results row gets `domain_rank`, DataForSEO's own au
 
 Rows with a domain, and the target itself, also get a Domain Rating column, Domain Rating by [Ahrefs](https://ahrefs.com). The hosted MCP adds it for free. In the CLI it needs an Ahrefs key, and the result says so when it's missing.
 
-## Estimates, not your data
+## Provider numbers are estimates
 
 Provider numbers are estimates from their own index. They are kept apart from your Search Console data and never mixed into it. When you need to know what your own pages actually get, use the [SEO report](/docs/report) or [raw data](/docs/data).
 

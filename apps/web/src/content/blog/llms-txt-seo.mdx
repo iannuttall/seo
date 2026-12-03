@@ -116,7 +116,7 @@ The same study has a line that cuts the other way. In its controlled tests, addi
 If your pages are drawn by JavaScript, llms.txt is the wrong thing to worry about. Vercel's [crawler study](https://vercel.com/blog/the-rise-of-the-ai-crawler) from December 2024 found that "none of the major AI crawlers currently render JavaScript". That covers OpenAI's three crawlers, ClaudeBot, Meta's crawler, Bytespider and PerplexityBot. Googlebot and Applebot do run it. ChatGPT's and Claude's crawlers fetched the JavaScript files and didn't run them.
 
 <BeforeAfter
-  title="One pricing page, two readers"
+  title="What a browser and an agent see on one pricing page"
   before={{ label: "What a browser shows", html: "<p><strong>Pro plan</strong></p><p>$49 a month, billed yearly. 10 seats and API access.</p>" }}
   after={{ label: "What a fetch-only agent gets", code: shell, note: "The price lives in app.js, which these crawlers download but never run." }}
 />

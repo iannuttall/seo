@@ -128,7 +128,7 @@ https://www.github.com/pricing,https://github.com/features`
     if (row.noindex) notes.push('The new page has noindex.')
     if (row.canonical) notes.push(`The new page's canonical points to ${row.canonical}.`)
     const labels: Record<Verdict, string> = {
-      matches: 'One hop, right page',
+      matches: 'One hop to the right page',
       redirects: 'Redirects',
       chain: `Chain, ${row.hops.length - 1} hops`,
       wrong_target: 'Wrong page',

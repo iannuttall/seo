@@ -18,7 +18,7 @@ export const cursorAutomations: AgentGuide = {
     runs: 'Cursor’s cloud agents',
     connects: 'The MCP server tool in the automation',
     schedules: 'A scheduled trigger, preset or cron',
-    changes: 'Pull request creation, on by default',
+    changes: 'Opens pull requests by default',
     machine: 'No, it runs in the cloud',
   },
   runText:

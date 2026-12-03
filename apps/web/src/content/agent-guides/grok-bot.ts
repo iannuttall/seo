@@ -37,7 +37,7 @@ export const grokBot: AgentGuide = {
       text: 'For anything in the repository, the Bot starts a Cursor Cloud Agent, which opens the pull request and the Bot attaches it to its reply.',
     },
     {
-      title: 'Everything else, it does itself',
+      title: 'The Bot does the rest on its own computer',
       text: 'Outreach drafts, a page brief in Google Drive or a CMS edit on a site with no API happen on the Bot’s own computer, with your approval before anything is sent.',
     },
   ],

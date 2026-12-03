@@ -1,0 +1,586 @@
+---
+import {
+  ArrowUpRight01Icon,
+  CheckmarkCircle02Icon,
+  DatabaseIcon,
+  File02Icon,
+  FileSearchIcon,
+  Route01Icon,
+  RepeatIcon,
+  UserCheck01Icon,
+} from '@hugeicons/core-free-icons'
+import PlanSteps from '@/components/blog/PlanSteps.astro'
+import Button from '@/components/Button.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// The one-off paid audit. Orders go through /account/audit/order on the
+// hosted MCP Worker (apps/mcp/src/audit-order.ts), which signs the person
+// in, takes the brief and opens Stripe Checkout.
+const ORDER = '/account/audit/order'
+const PRICE = '$500'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'SEO and AI search audit' },
+]
+
+const facts = [
+  { label: 'What you get', value: 'A search and AI audit of your site' },
+  { label: 'Built on', value: 'Your Search Console, a crawl of every page, ChatGPT, Gemini, Google AI Mode and AI Overviews' },
+  { label: 'Your playbook', value: 'Every change in order, as a PDF for you and a Markdown file for your agent' },
+  { label: 'Delivered', value: 'By email within 3 days of your order' },
+]
+
+// Pages of the sample report (scripts/audit-report/sample.html, a real
+// audit of seoskill.dev), rendered to public/audit by render.mjs.
+const SAMPLE = '/audit/sample-report.pdf'
+const pages = [
+  { n: 3, title: 'When buyers ask AI', text: 'Your buyers’ questions on ChatGPT, Gemini, Google AI Mode and AI Overviews, and how often each site is mentioned or cited.' },
+  { n: 6, title: 'Pages people see but don’t click', text: 'Pages Google shows thousands of times that people don’t click, from your own Search Console.' },
+  { n: 8, title: 'Pages that compete for one search', text: 'Searches where two or more of your pages split the clicks, and which page should keep each one.' },
+  { n: 10, title: 'Your SEO playbook at a glance', text: 'Every change in order, with the page, the time it takes and whether it helps Google, AI answers or both.' },
+]
+
+// Human in the loop: what SEO Skill gathers, the review, and what the
+// buyer gets. The review loop card sits between the review and the
+// playbook in the markup below.
+const loop = [
+  {
+    who: 'SEO Skill',
+    title: 'Gathers the data',
+    icon: DatabaseIcon,
+    items: [
+      'Saves a copy of your Search Console data',
+      'Crawls every page on your site',
+      'Asks four AI engines 30 questions your buyers ask',
+      'Records the sites AI answers cite instead of you',
+      'Finds the pages losing clicks and the searches close to page one',
+    ],
+  },
+  {
+    who: 'Human in the loop',
+    title: 'Drills into what matters',
+    icon: UserCheck01Icon,
+    items: [
+      'Spends 2 to 3 hours on your site',
+      'Checks each finding against your data and your live pages',
+      'Sends SEO Skill back to dig deeper where the data points',
+      'Works out the strategy from more than 20 years of SEO work',
+      'Cuts the findings that will not help and puts the rest in order',
+    ],
+  },
+  {
+    who: 'You',
+    title: 'Get the playbook',
+    icon: File02Icon,
+    items: [
+      'A PDF to read and share with your team',
+      'A Markdown file for your agent',
+      'A one-page summary of where you stand in Google and AI answers',
+      'Which AI answers mention or cite you across 30 buyer questions',
+      'What to change on pages people see in Google but don’t click',
+      'The first six changes in the order I would make them',
+      'Prompts to keep the work going each month',
+    ],
+  },
+]
+
+// The review loop ring, drawn the way the loop on keep.md/blog/context-engineering
+// is: pills on a dashed ring, blue lines between them. Text widths are the
+// measured widths of each label at 13px Inter medium.
+const reviewSteps = [
+  { label: 'SEO Skill flags it', text: 101, caption: 'SEO Skill flags something in your Search Console data, crawl or AI answers.' },
+  { label: 'I question it', text: 73, caption: 'I check whether it is real and whether it matters for your site.' },
+  { label: 'Re-check the data', text: 114, caption: 'I go back to the data and the live pages to test it.' },
+  { label: 'Keep, fix or cut', text: 95, caption: 'It stays in the playbook, gets corrected or comes out.' },
+]
+const ring = (() => {
+  const r = 90
+  const h = 36
+  const pad = 16
+  const widths = reviewSteps.map((s) => s.text + pad * 2)
+  const cx = 4 + widths[3] / 2 + r
+  const cy = r + h / 2 + 4
+  const width = Math.ceil(cx + r + widths[1] / 2 + 4)
+  const height = cy * 2
+  const round = (n: number) => Math.round(n * 100) / 100
+  // Pills sit at the top, right, bottom and left of the ring, clockwise.
+  const pills = reviewSteps.map((step, i) => {
+    const a = (i * Math.PI) / 2 - Math.PI / 2
+    const x = cx + r * Math.cos(a)
+    const y = cy + r * Math.sin(a)
+    return { ...step, a, x, y, w: widths[i], left: x - widths[i] / 2, top: y - h / 2 }
+  })
+  const inside = (p: (typeof pills)[number], px: number, py: number) => {
+    const nx = Math.min(Math.max(px, p.left + h / 2), p.left + p.w - h / 2)
+    return Math.hypot(px - nx, py - p.y) <= h / 2
+  }
+  const at = (a: number) => [cx + r * Math.cos(a), cy + r * Math.sin(a)]
+  // Each link runs along the ring from where it leaves one pill to where it
+  // meets the next; the next pill floods from that meeting point.
+  const links = pills.map((p, i) => {
+    const next = pills[(i + 1) % pills.length]
+    let a0 = p.a
+    while (inside(p, ...(at(a0) as [number, number]))) a0 += 0.002
+    let a1 = p.a + Math.PI / 2
+    while (inside(next, ...(at(a1) as [number, number]))) a1 -= 0.002
+    const [x0, y0] = at(a0)
+    const [x1, y1] = at(a1)
+    const reach = Math.max(...[next.left, next.left + next.w].flatMap((x) => [next.top, next.top + h].map((y) => Math.hypot(x - x1, y - y1))))
+    return { d: `M ${round(x0)} ${round(y0)} A ${r} ${r} 0 0 1 ${round(x1)} ${round(y1)}`, x: round(x1), y: round(y1), reach: Math.ceil(reach) }
+  })
+  // Pill i floods from the end of the link that reaches it.
+  return { r, h, cx, cy, width, height, pills: pills.map((p, i) => ({ ...p, flood: links[(i + pills.length - 1) % pills.length] })), links }
+})()
+
+const includes = [
+  { title: 'AI answers', text: 'Whether ChatGPT, Gemini, Google AI Mode and AI Overviews mention or cite you when buyers ask about what you sell, and which sites they cite instead.' },
+  { title: 'Your Search Console', text: 'The pages Google shows often but people rarely click, the pages losing clicks, and the searches where your own pages compete.' },
+  { title: 'Close to page one', text: 'The searches where you rank just outside the top results, which usually move first.' },
+  { title: 'The crawl', text: 'Every page on your site checked for the problems that stop Google and AI crawlers reading it, with the ones that need no work left out.' },
+  { title: 'The changes to make first', text: 'Each change names the page, says what to do and why, and says how to check that it worked.' },
+  { title: 'The months after', text: 'Prompts that have your agent run the same checks each month with SEO Skill and pick the next change.' },
+]
+
+const steps = [
+  { title: 'Sign in with Google', body: 'Use the Google account that can see your site in Search Console. It gives read-only access, and you do not need a paid SEO Skill plan.' },
+  { title: 'Pick your site and tell me about it', body: 'Write a few lines about what you sell, who buys it and the competitors you know of, then pay once through Stripe.' },
+  { title: 'SEO Skill gathers the data', body: 'As soon as you pay, SEO Skill saves your Search Console data, crawls your site and asks the AI engines your buyers’ questions.' },
+  { title: 'I spend 2 to 3 hours on your strategy', body: 'I check each finding against your live site and send SEO Skill back to dig into the ones that matter. Then I decide what goes in the playbook and in what order, from more than 20 years of SEO work. You get it by email within 3 days.' },
+]
+
+const examples = [
+  { name: 'Stripe', href: '/blog/how-id-grow-stripe' },
+  { name: 'PostHog', href: '/blog/how-id-grow-posthog' },
+  { name: 'Dub', href: '/blog/how-id-grow-dub' },
+  { name: 'Monologue', href: '/blog/how-id-grow-monologue' },
+]
+
+const faq = [
+  {
+    question: 'What do you need from me?',
+    answer: 'A Google account that can read your site in Search Console, and a few lines about your business. You sign in to SEO Skill with that account, so nobody needs to add a user to your Search Console.',
+  },
+  {
+    question: 'Do I need a paid SEO Skill plan?',
+    answer: 'No. Signing in and connecting Search Console is free. The playbook shows how to keep the work going on the $10 plan, but you do not need it to buy the audit.',
+  },
+  {
+    question: 'Is a person involved?',
+    answer: 'Yes. The audit is human in the loop. SEO Skill gathers the data as soon as you pay, then I spend 2 to 3 hours on it. I check each finding against your live site and send SEO Skill back to dig deeper where something looks off. I work out the strategy from more than 20 years of SEO work and decide what goes in the playbook and in what order.',
+  },
+  {
+    question: 'Is there a call?',
+    answer: 'No. It is fully async. You pay, write your brief and get the playbook by email. Reply to that email if anything is unclear.',
+  },
+  {
+    question: 'Why a Markdown file as well as a PDF?',
+    answer: 'The PDF is for you and your team to read. The Markdown file is for Claude Code, Codex, Cursor or whichever agent works on your site, so it can make the changes with the same evidence in front of it.',
+  },
+  {
+    question: 'Can I share it?',
+    answer: 'Yes. It is yours. Hand it to your team, a freelancer or your agent.',
+  },
+  {
+    question: 'What happens to my Search Console data?',
+    answer: 'A copy is saved with your order so the audit can be written from it, and deleted 90 days after you get your playbook. Deleting your SEO Skill account deletes it at once. The privacy policy has the details.',
+    links: [{ text: 'privacy policy', href: '/privacy' }],
+  },
+  {
+    question: 'Can I get a refund?',
+    answer: 'There are no refunds once I have started on your audit. Make sure you are certain you want to go ahead with this audit before you purchase.',
+  },
+]
+---
+
+<BaseLayout
+  title="SEO and AI search audit: a playbook for your site"
+  description="A human-in-the-loop audit of your site in Google and AI answers, from your own Search Console data, with a playbook of changes. $500 one time."
+  canonicalPath="/audit"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="By" />
+        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          Show up when buyers ask ChatGPT and Google
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
+          A human-in-the-loop audit of your site in Google and AI answers, built on your own Search Console data. You get a playbook of changes in the order I would make them.
+        </p>
+      </div>
+      <div class="site-frame mt-12">
+        <div class="mx-auto max-w-xl rounded-lg bg-muted px-6 py-2 sm:px-8">
+          <dl>
+            {
+              facts.map((fact) => (
+                <div class="grid grid-cols-1 gap-1 border-b border-border py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
+                  <dt class="text-foreground-muted">{fact.label}</dt>
+                  <dd class="font-medium text-pretty text-foreground">{fact.value}</dd>
+                </div>
+              ))
+            }
+            <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
+              <dt class="text-foreground-muted">Price</dt>
+              <dd class="font-medium text-foreground">{PRICE} one time</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <Button href={ORDER} size="lg">Get your audit for {PRICE}</Button>{' '}
+          <a href={SAMPLE} class="font-medium underline underline-offset-4">See the full sample report (13 pages)</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="sample-heading">
+        <SectionHeading
+          id="sample-heading"
+          title="A real audit of SEO Skill’s own site"
+          text="The sample report is the audit I wrote for seoskill.dev, from its own Search Console, crawl and AI answers. Yours has the same sections for your site."
+        />
+        <div class="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2">
+          {
+            pages.map((page) => (
+              <a href={SAMPLE} class="group block no-underline">
+                <div class="rounded-lg bg-muted p-4 transition-colors group-hover:bg-secondary-hover sm:p-6">
+                  <img
+                    src={`/audit/sample-report-${page.n}.webp`}
+                    alt={`Page ${page.n} of the sample report: ${page.title}`}
+                    width="794"
+                    height="1123"
+                    loading="lazy"
+                    class="mx-auto w-full max-w-sm rounded-sm shadow-sm ring-1 ring-border"
+                  />
+                </div>
+                <p class="mt-4 text-lg font-medium text-foreground">{page.title}</p>
+                <p class="mt-1 text-foreground-muted">{page.text}</p>
+              </a>
+            ))
+          }
+        </div>
+        <div class="mt-12">
+          <Button href={SAMPLE} variant="outline">Open the full sample report as a PDF</Button>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="loop-heading">
+        <SectionHeading
+          id="loop-heading"
+          title="Human in the loop"
+          text="SEO Skill gathers the data. Then I spend 2 to 3 hours checking every finding, steering the research and working out your strategy from more than 20 years of SEO work."
+        />
+        <ol class="grid grid-cols-1 gap-2 md:grid-cols-2">
+          {
+            loop.slice(0, 2).map((step, i) => (
+              <li class="flex flex-col rounded-lg bg-muted p-6 sm:p-8">
+                <div class="flex items-center gap-3">
+                  <span class="flex size-10 items-center justify-center rounded-full bg-background text-foreground">
+                    <HugeIcon icon={step.icon} class="size-5" />
+                  </span>
+                  <span class="text-sm font-medium text-foreground-muted">{i + 1}. {step.who}</span>
+                </div>
+                <p class="mt-5 text-xl font-medium -tracking-[0.3px] text-foreground">{step.title}</p>
+                <ul class="mt-4 space-y-3">
+                  {
+                    step.items.map((item) => (
+                      <li class="flex gap-3 text-foreground-muted">
+                        <HugeIcon icon={CheckmarkCircle02Icon} class="mt-0.5 size-5 shrink-0 text-primary" />
+                        <span>{item}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </li>
+            ))
+          }
+          <li class="flex flex-col rounded-lg bg-muted p-6 sm:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex size-10 items-center justify-center rounded-full bg-background text-foreground">
+                <HugeIcon icon={RepeatIcon} class="size-5" />
+              </span>
+              <span class="text-sm font-medium text-foreground-muted">3. The loop</span>
+            </div>
+            <p class="mt-5 text-xl font-medium -tracking-[0.3px] text-foreground">Each finding goes round until it holds up</p>
+            <div class="review-loop mt-6" data-review-loop data-captions={JSON.stringify(reviewSteps.map((s) => s.caption))}>
+              <svg class="mx-auto h-auto w-full max-w-sm" viewBox={`0 0 ${ring.width} ${ring.height}`} role="img" aria-label={`The review loop: ${reviewSteps.map((s) => s.label).join(', ')}, then round again`}>
+                <defs>
+                  {ring.pills.map((p, i) => <clipPath id={`review-pill-${i}`}><rect x={p.left} y={p.top} width={p.w} height={ring.h} rx={ring.h / 2} /></clipPath>)}
+                </defs>
+                <circle cx={ring.cx} cy={ring.cy} r={ring.r} fill="none" class="stroke-border-strong" stroke-width="1.5" stroke-dasharray="4 6" />
+                {ring.links.map((l) => <path class="review-link stroke-primary" data-review-link d={l.d} fill="none" stroke-width="2.5" stroke-linecap="round" />)}
+                {
+                  ring.pills.map((p, i) => (
+                    <g data-review-pill>
+                      <rect class="review-pill-base fill-background stroke-border-strong" x={p.left} y={p.top} width={p.w} height={ring.h} rx={ring.h / 2} />
+                      <g clip-path={`url(#review-pill-${i})`}>
+                        <circle class="review-pill-flood fill-primary" cx={p.flood.x} cy={p.flood.y} r={p.flood.reach} style={`transform-origin: ${p.flood.x}px ${p.flood.y}px`} />
+                      </g>
+                      <text class="review-pill-label fill-foreground" x={p.x} y={p.y + 4.5} text-anchor="middle" font-size="13" font-weight="500">{p.label}</text>
+                    </g>
+                  ))
+                }
+              </svg>
+              <p class="mt-3 min-h-10 text-center text-sm text-foreground-muted" data-review-caption aria-live="polite">{reviewSteps[0].caption}</p>
+            </div>
+            <p class="mt-6 text-foreground-muted">
+              On the <a href="/blog/how-id-grow-loops" class="font-medium text-foreground underline underline-offset-4">How I’d grow Loops</a> post that took four rounds. A live fact-check fixed 8 claims, 5 findings were cut and 5 were added.
+            </p>
+          </li>
+          {
+            loop.slice(2).map((step, i) => (
+              <li class="flex flex-col rounded-lg bg-muted p-6 sm:p-8">
+                <div class="flex items-center gap-3">
+                  <span class="flex size-10 items-center justify-center rounded-full bg-background text-foreground">
+                    <HugeIcon icon={step.icon} class="size-5" />
+                  </span>
+                  <span class="text-sm font-medium text-foreground-muted">4. {step.who}</span>
+                </div>
+                <p class="mt-5 text-xl font-medium -tracking-[0.3px] text-foreground">{step.title}</p>
+                <ul class="mt-4 space-y-3">
+                  {
+                    step.items.map((item) => (
+                      <li class="flex gap-3 text-foreground-muted">
+                        <HugeIcon icon={CheckmarkCircle02Icon} class="mt-0.5 size-5 shrink-0 text-primary" />
+                        <span>{item}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="site-frame" aria-labelledby="includes-heading">
+        <SectionHeading
+          id="includes-heading"
+          title="What the audit covers"
+          text="Every finding comes with the data behind it, so you or your team can check it."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            includes.map((item) => (
+              <div class="flex gap-4 rounded-lg bg-muted p-6">
+                <HugeIcon icon={CheckmarkCircle02Icon} class="mt-0.5 size-5 shrink-0 text-primary" />
+                <div>
+                  <p class="font-medium text-foreground">{item.title}</p>
+                  <p class="mt-1 text-foreground-muted">{item.text}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="how-heading">
+        <SectionHeading
+          id="how-heading"
+          title="How it works"
+          text="You sign in, tell me about your business and pay. The playbook reaches you by email within 3 days."
+        />
+        <div class="max-w-3xl">
+          <PlanSteps {steps} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="after-heading">
+        <SectionHeading
+          id="after-heading"
+          title="Keep the work going with your agent"
+          text="The Markdown playbook is written for an agent. With SEO Skill on the $10 plan, your agent can run the same checks each month and pick the next change."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="The weekly site audit" text="A crawl of your site every week and daily Google index checks, with an email when a page drops out." icon={Route01Icon} href="/docs/weekly-site-audit" link="See the weekly audit" />
+          <HomeCard title="Plans from $10 a month" text="Unlimited sites, the weekly audit and research usage for AI answers and keyword data." icon={FileSearchIcon} href="/pricing" link="See pricing" />
+        </div>
+        <div class="docs-prose mt-10 max-w-3xl">
+          <p>The playbook ends with prompts like this one, for your agent each month:</p>
+          <CodeBlock prompt value="Read seo-playbook.md. Check what changed in Search Console since last month for the pages in it, ask the same AI questions again, and tell me which change to make next." wrap />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="examples-heading">
+        <SectionHeading
+          id="examples-heading"
+          title="Read a full example"
+          text="My How I’d grow posts use the same research on public data. Your audit is private and adds your own Search Console."
+        />
+        <div class="grid max-w-3xl grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            examples.map((item) => (
+              <>
+                <a href={item.href} class="group flex items-center justify-between rounded-lg bg-muted px-5 py-4 no-underline transition-colors hover:bg-secondary-hover">
+                  <span class="font-medium text-foreground">How I’d grow {item.name}</span>
+                  <HugeIcon icon={ArrowUpRight01Icon} class="size-4 text-foreground-muted" />
+                </a>{' '}
+              </>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="audit-faq">
+        <SectionHeading id="audit-faq" title="Questions" text="About your data, the delivery and what happens after the audit." />
+        <FaqAccordion items={faq} id="audit-faq-list" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="buy-heading">
+        <div class="mx-auto max-w-2xl rounded-lg bg-muted p-8 text-center sm:p-10">
+          <h2 id="buy-heading" class="text-3xl font-medium -tracking-[0.6px]">Order your audit for {PRICE}</h2>
+          <p class="mt-3 text-lg text-foreground-muted">
+            Sign in with Google, tell me about your business and pay with Stripe. SEO Skill starts on your data straight away, and I review it and email your playbook within 3 days.
+          </p>
+          <div class="mt-6 flex justify-center">
+            <Button href={ORDER} size="lg">Get your audit</Button>
+          </div>
+          <p class="mt-4 text-sm text-foreground-muted">
+            You get 2 to 3 hours of my time on your site and a playbook your team and your agent can start on straight away.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  // Ported from the loop on keep.md/blog/context-engineering. One pill is lit
+  // at a time. A line draws from it to the next pill at a steady speed; when
+  // it arrives the next pill floods blue from the point the line touched,
+  // the line holds, then its tail follows it in and the next line starts.
+  // Every frame is worked out from one clock, so lines never overlap or
+  // replay and timers cannot drift apart.
+  const SPEED = 90 // SVG units per second
+  const HOLD = 1100 // ms
+  for (const loop of document.querySelectorAll<HTMLElement>('[data-review-loop]')) {
+    if (loop.dataset.started) continue
+    loop.dataset.started = 'true'
+    const captions: string[] = JSON.parse(loop.dataset.captions ?? '[]')
+    const links = [...loop.querySelectorAll<SVGPathElement>('[data-review-link]')]
+    const pills = [...loop.querySelectorAll<SVGGElement>('[data-review-pill]')]
+    const caption = loop.querySelector<HTMLElement>('[data-review-caption]')
+    const lengths = links.map((l) => l.getTotalLength())
+    const draws = lengths.map((l) => (l / SPEED) * 1000)
+    // Each link's slot: draw in, hold, tail follows in.
+    const slots = draws.map((d) => d * 2 + HOLD)
+    const cycle = slots.reduce((a, b) => a + b, 0)
+    let lit = -1
+    const light = (n: number) => {
+      if (n === lit) return
+      lit = n
+      pills.forEach((p, i) => {
+        p.dataset.filled = String(i === n)
+      })
+      if (caption) caption.textContent = captions[n] ?? ''
+    }
+    links.forEach((l, i) => {
+      l.style.strokeDasharray = `${lengths[i]} ${lengths[i] + 10}`
+      l.style.strokeDashoffset = `${lengths[i]}`
+      l.style.visibility = 'hidden'
+      l.dataset.ready = 'true'
+    })
+    light(0)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      links.forEach((l) => {
+        l.style.strokeDashoffset = '0'
+        l.style.visibility = 'visible'
+      })
+      continue
+    }
+    let start = 0
+    const frame = (now: number) => {
+      // A short pause on pill 0 before the first line, as on keep.md.
+      let t = (now - start - HOLD) % cycle
+      if (now - start < HOLD) t = -1
+      let active = -1
+      let offset = 0
+      if (t >= 0) {
+        for (let i = 0; i < links.length; i++) {
+          if (t < slots[i]) {
+            active = i
+            const d = draws[i]
+            if (t < d) {
+              offset = lengths[i] * (1 - t / d)
+              light(i)
+            } else if (t < d + HOLD) {
+              offset = 0
+              light((i + 1) % pills.length)
+            } else {
+              offset = -lengths[i] * ((t - d - HOLD) / d)
+              light((i + 1) % pills.length)
+            }
+            break
+          }
+          t -= slots[i]
+        }
+      }
+      links.forEach((l, i) => {
+        l.style.visibility = i === active ? 'visible' : 'hidden'
+        if (i === active) l.style.strokeDashoffset = `${offset}`
+      })
+      requestAnimationFrame(frame)
+    }
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        seen.disconnect()
+        start = performance.now()
+        requestAnimationFrame(frame)
+      },
+      { threshold: 0.3 },
+    )
+    seen.observe(loop)
+  }
+</script>
+
+<style>
+  .review-link:not([data-ready]) {
+    opacity: 0;
+  }
+  .review-pill-flood {
+    opacity: 0;
+    transform: scale(0);
+    transform-box: view-box;
+    transition:
+      transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+      opacity 0.45s;
+  }
+  [data-review-pill][data-filled='true'] .review-pill-flood {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .review-pill-base {
+    transition: stroke 0.25s;
+  }
+  [data-review-pill][data-filled='true'] .review-pill-base {
+    stroke: var(--color-primary);
+  }
+  .review-pill-label {
+    transition: fill 0.25s;
+  }
+  /* The text turns light only once the blue has spread under it. */
+  [data-review-pill][data-filled='true'] .review-pill-label {
+    fill: var(--color-primary-foreground);
+    transition: fill 0.2s 0.3s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .review-link:not([data-ready]) {
+      opacity: 1;
+    }
+    .review-pill-flood,
+    .review-pill-label {
+      transition: none;
+    }
+  }
+</style>

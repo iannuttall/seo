@@ -1,0 +1,282 @@
+<!doctype html>
+<!--
+  The template for a buyer's audit playbook. Copy it to the order's folder,
+  replace every {{PLACEHOLDER}}, repeat or delete the marked rows, and follow
+  README.md in this folder. sample.html is a finished example of this file.
+  Each <section class="page"> is one A4 page. Page numbers fill themselves.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search and AI audit: {{SITE}}</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <div class="top"><svg viewBox="116 70 730 694" aria-hidden="true"><path d="M350.963 300 L569.873 300 L569.873 301.646 L607.572 301.646 A223.005 222.797 0 0 1 830.577 524.443 A223.005 223.562 0 0 1 607.572 748.005 L432.5 748.005 C419.146 748.005 402.821 730.609 402.821 716.5 L402.821 525.14 L350.963 525.14 Z"/><path d="M351.663 78.757 L540 78.757 C554.614 78.757 570.373 95.892 570.373 110.5 L570.373 301.599 L351.663 301.599 L351.663 524.54 A222.919 222.919 0 0 1 128.744 301.621 A222.919 222.864 0 0 1 351.663 78.757 Z"/><path d="M615.373 78.657 L814.008 78.657 C833.382 78.657 845.678 101.744 837.508 115.896 L737.067 289.633 C727.659 305.929 702.019 306.871 691.587 288.802 L591.873 115.896 C583.703 101.744 595.999 78.657 615.373 78.657 Z"/><path d="M353.141 748.251 L154.906 748.251 C135.532 748.251 123.236 725.164 131.406 711.012 L225.797 545.373 C240.447 519.998 264.091 515.719 280.567 544.257 L376.641 711.012 C384.812 725.164 372.515 748.251 353.141 748.251 Z"/></svg>SEO Skill</div>
+  <div class="middle">
+    <div class="kicker">Search and AI audit</div>
+    <h1><span>{{SITE}}</span></h1>
+    <p>Where {{BRAND}} stands in Google and in AI answers. It lists the changes I would make, starting with the one that matters most.</p>
+  </div>
+  <div class="foot">
+    <div class="by">Prepared by Ian Nuttall</div>
+    <p>Every number comes from {{SITE}}'s Search Console, a crawl of the whole site and the AI answers to {{QUESTION_COUNT}} buyer questions.</p>
+  </div>
+</section>
+
+<!-- 2. Summary -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Summary</div>
+  <h2>Where you stand</h2>
+  <p class="lead">{{SUMMARY_LEAD}} <mark>{{SUMMARY_KEY_SENTENCE}}</mark></p>
+  <div class="stats">
+    <!-- Exactly three stats. -->
+    <div class="stat"><div class="num">{{NUMBER}}</div><span>{{WHAT_IT_COUNTS}}</span></div>
+    <div class="stat"><div class="num">{{NUMBER}}</div><span>{{WHAT_IT_COUNTS}}</span></div>
+    <div class="stat"><div class="num">{{NUMBER}}</div><span>{{WHAT_IT_COUNTS}}</span></div>
+  </div>
+  <h3>The three changes that matter most</h3>
+  <!-- Exactly three findings, the first three changes of the playbook. -->
+  <div class="finding"><div><p class="ft">{{CHANGE_TITLE}}</p><p>{{WHY_IN_ONE_OR_TWO_SENTENCES}}</p></div></div>
+  <div class="finding"><div><p class="ft">{{CHANGE_TITLE}}</p><p>{{WHY_IN_ONE_OR_TWO_SENTENCES}}</p></div></div>
+  <div class="finding"><div><p class="ft">{{CHANGE_TITLE}}</p><p>{{WHY_IN_ONE_OR_TWO_SENTENCES}}</p></div></div>
+  <div class="callout">
+    <p class="ct">How this audit was made</p><p>SEO Skill gathered the data from Search Console, a crawl of all {{PAGE_COUNT}} pages and the AI answers. I read all of it, checked each finding against the live site, dropped the ones that don't matter and wrote the changes. {{ONE_EXAMPLE_OF_A_FINDING_DROPPED_AND_WHY}}</p>
+  </div>
+  <h3>In this audit</h3>
+  <div class="toc">
+    <div>When buyers ask AI <span>3</span></div>
+    <div>Who AI answers cite instead <span>4</span></div>
+    <div>What your Search Console shows <span>5</span></div>
+    <div>Pages people see but don't click <span>6</span></div>
+    <div>Close to page one <span>7</span></div>
+    <div>Pages that compete <span>8</span></div>
+    <div>What the crawl found <span>9</span></div>
+    <div>Your playbook <span>10</span></div>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 3. AI answers -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">AI answers</div>
+  <h2>When buyers ask AI</h2>
+  <p class="lead">I asked {{QUESTION_COUNT}} questions a buyer of {{BRAND}} would ask on ChatGPT search, Gemini, Google AI Mode and Google's AI Overviews. That is {{ANSWER_COUNT}} answers. This is how often each site was mentioned or cited.</p>
+  <div class="legend"><span><i style="background:var(--ink)"></i>Cited (linked to the site)</span><span><i style="background:oklch(70% 0 0)"></i>Mentioned without a link</span></div>
+  <div class="bars">
+    <!-- One row per site, most answers first, up to six. Widths are % of all
+         answers: .cited is cited answers, .ment is mentioned-only answers. -->
+    <div class="bar"><span class="label">{{DOMAIN}}</span><div class="track"><div class="cited" style="width:{{CITED_PCT}}%"></div><div class="ment" style="width:{{MENTIONED_ONLY_PCT}}%"></div></div><span class="val">{{N}} of {{ANSWER_COUNT}}, {{C}} cited</span></div>
+    <!-- The buyer's own site is always the last row. -->
+    <div class="bar you"><span class="label">{{SITE}}</span><div class="track"><div class="cited" style="width:{{CITED_PCT}}%"></div><div class="ment" style="width:{{MENTIONED_ONLY_PCT}}%"></div></div><span class="val">{{N}} of {{ANSWER_COUNT}}, {{C}} cited</span></div>
+  </div>
+  <h3>What this means</h3>
+  <!-- Two or three findings. The last one says one answer is one sample. -->
+  <div class="finding"><div><p class="ft">{{FINDING_TITLE}}</p><p>{{FINDING_TEXT}}</p></div></div>
+  <div class="finding"><div><p class="ft">One answer is one sample</p><p>Answers change from run to run. A change in one week is not a trend, so the playbook asks the same {{QUESTION_COUNT}} questions again each month and compares.</p></div></div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 4. Cited instead -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">AI answers</div>
+  <h2>Who AI answers cite instead</h2>
+  <p class="lead">These are the sites the {{ANSWER_COUNT}} answers cited most, with the questions they were cited for. Each one is a place {{BRAND}} could be mentioned.</p>
+  <table>
+    <thead><tr><th>Site</th><th class="n">Answers citing it</th><th>Cited for</th><th>What to do</th></tr></thead>
+    <tbody>
+      <!-- Up to five rows. Tags: ok (green), fix (red), check (amber). -->
+      <tr><td>{{DOMAIN}}</td><td class="n">{{N}}</td><td>{{QUESTIONS}}<span class="sub">{{OPTIONAL_NOTE}}</span></td><td><span class="tag fix">{{ACTION}}</span></td></tr>
+    </tbody>
+  </table>
+  <h3>Searches ChatGPT ran before it answered</h3>
+  <p>ChatGPT search looks things up before it answers. For these questions it searched for:</p>
+  <table>
+    <tbody>
+      <!-- Up to three searches, with any year removed. -->
+      <tr><td>{{FAN_OUT_SEARCH}}</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><mark>{{WHAT_THE_SEARCHES_SHOW}}</mark> {{WHAT_TO_DO_ABOUT_IT}}</p>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 5. Search Console overview -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Search Console</div>
+  <h2>What your Search Console shows</h2>
+  <p class="lead">The last 28 days against the 28 days before, from {{SITE}}'s own Search Console.</p>
+  <div class="stats">
+    <div class="stat"><div class="num">{{CLICKS}}</div><span>Clicks, {{UP_OR_DOWN}} from {{PREVIOUS_CLICKS}}</span></div>
+    <div class="stat"><div class="num">{{IMPRESSIONS}}</div><span>Times Google showed your pages, {{UP_OR_DOWN}} from {{PREVIOUS_IMPRESSIONS}}</span></div>
+    <div class="stat"><div class="num">{{CTR}}</div><span>Click-through rate, {{UP_OR_DOWN}} from {{PREVIOUS_CTR}}</span></div>
+  </div>
+  <!-- Three or four findings. -->
+  <div class="finding"><div><p class="ft">{{FINDING_TITLE}}</p><p>{{FINDING_TEXT}}</p></div></div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 6. Seen but not clicked -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Search Console</div>
+  <h2>Pages people see but don't click</h2>
+  <p class="lead">The pages Google showed most in the last 28 days and how few clicks they got. Position is Google's average for the page.</p>
+  <table>
+    <thead><tr><th>Page</th><th class="n">Shown</th><th class="n">Clicks</th><th class="n">Position</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <!-- Up to five rows, most shown first. -->
+      <tr><td class="mono">{{PATH}}</td><td class="n">{{IMPRESSIONS}}</td><td class="n">{{CLICKS}}</td><td class="n">{{POSITION}}</td><td><span class="tag fix">{{VERDICT}}</span></td></tr>
+    </tbody>
+  </table>
+  <!-- Optional: one or two smaller tables with an h3 and a .note, such as a
+       page that ranks first and gets no clicks. Delete if there is none. -->
+  <h3>{{OPTIONAL_DETAIL_TITLE}}</h3>
+  <table>
+    <thead><tr><th>Search</th><th class="n">Shown</th><th class="n">Position</th></tr></thead>
+    <tbody>
+      <tr><td>{{QUERY}}</td><td class="n">{{IMPRESSIONS}}</td><td class="n">{{POSITION}}</td></tr>
+    </tbody>
+  </table>
+  <p class="note">{{WHAT_IT_MEANS}} <mark>{{THE_KEY_SENTENCE}}</mark></p>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 7. Close to page one -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Google</div>
+  <h2>Close to page one</h2>
+  <p class="lead">Searches where a page already ranks between 10 and 20. These usually move first, because Google already thinks the page is relevant. Searches for {{BRAND}} by name are left out.</p>
+  <table>
+    <thead><tr><th>Search</th><th class="n">Position</th><th class="n">Shown</th><th>Your page</th></tr></thead>
+    <tbody>
+      <!-- Up to ten rows, most shown first. -->
+      <tr><td>{{QUERY}}</td><td class="n">{{POSITION}}</td><td class="n">{{IMPRESSIONS}}</td><td class="mono">{{PATH}}</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Shown is the number of times Google showed the page for that search in the last 28 days. Positions are Search Console's averages.</p>
+  <div class="callout">
+    <p class="ct">{{WHY_THE_FIRST_ONE_COMES_FIRST}}</p><p>{{EXPLANATION}} <mark>{{THE_KEY_SENTENCE}}</mark></p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 8. Pages that compete -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Google</div>
+  <h2>Pages that compete for one search</h2>
+  <p class="lead">For these searches Google shows two or more {{BRAND}} pages and can't decide between them. The share is how often Google showed each page.</p>
+  <table>
+    <thead><tr><th>Search</th><th>Pages Google shows</th><th class="n">Shown</th><th>Keep</th></tr></thead>
+    <tbody>
+      <!-- Up to eight rows. Pages: one per line, with its share. -->
+      <tr><td>{{QUERY}}</td><td class="mono">{{PATH}} {{SHARE}}%<br>{{PATH}} {{SHARE}}%</td><td class="n">{{IMPRESSIONS}}</td><td class="mono">{{PATH_TO_KEEP}}</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Keep is my choice of the page that should own each search. The others stay live, link to it with the search as the link text, and stop using the search in their title.</p>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 9. Crawl -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Crawl</div>
+  <h2>What the crawl found</h2>
+  <p class="lead">SEO Skill crawled all {{PAGE_COUNT}} pages it could reach and flagged {{FLAG_COUNT}} things. {{HOW_MANY_NEED_WORK}}</p>
+  <table>
+    <thead><tr><th>Check</th><th class="n">Pages</th><th>What I found</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <!-- Every flag the crawl raised, and the checks that came back clean. -->
+      <tr><td>{{CHECK}}</td><td class="n">{{N}}</td><td>{{WHAT_I_FOUND}}</td><td><span class="tag ok">{{VERDICT}}</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <p class="ct">Why the list is short</p><p>A crawler flags anything unusual. I checked each flag against the live page and kept only the ones worth your time. <mark>{{THE_KEY_SENTENCE}}</mark></p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 10. Playbook at a glance -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Playbook</div>
+  <h2>Your SEO playbook at a glance</h2>
+  <p class="lead">{{CHANGE_COUNT}} changes in the order I would make them. Tick each one off as it ships. The next pages explain the first six in full, and the Markdown copy of this playbook has all of them for your agent.</p>
+  <table class="compact">
+    <thead><tr><th>Change</th><th>Where</th><th class="n">Time</th><th>Helps</th></tr></thead>
+    <tbody>
+      <!-- Periods: Week 1, Weeks 2 to 4, Month 2, Every month. Helps: Google, AI or Both. -->
+      <tr class="period"><td colspan="4">Week 1</td></tr>
+      <tr><td><span class="box"></span>{{CHANGE}}</td><td class="mono">{{PATH}}</td><td class="n">{{TIME}}</td><td><span class="tag g">{{HELPS}}</span></td></tr>
+      <tr class="period"><td colspan="4">Every month</td></tr>
+      <tr><td><span class="box"></span>Ask the same {{QUESTION_COUNT}} AI questions again and compare</td><td>Your agent</td><td class="n">10 minutes</td><td><span class="tag g">AI</span></td></tr>
+    </tbody>
+  </table>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 11 and 12. The first six changes, three per page. Copy .change for each. -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Playbook · Week 1</div>
+  <h2>The first three changes</h2>
+  <div class="change">
+    <div class="meta"><span class="mono">{{PATH}}</span><span>{{TIME}}</span><span>{{HELPS}}</span></div>
+    <h3><span class="box"></span>{{CHANGE}}</h3>
+    <div class="lbl">Why</div><p>{{WHY_WITH_THE_NUMBERS}} <mark>{{THE_KEY_SENTENCE}}</mark></p>
+    <div class="lbl">What to do</div><p>{{EXACT_EDIT}}</p>
+    <div class="lbl">How to check</div><p>{{MEASURABLE_CHECK_AND_WHEN}}</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">Playbook · Week 1 to week 4</div>
+  <h2>The next three changes</h2>
+  <div class="change">
+    <div class="meta"><span class="mono">{{PATH}}</span><span>{{TIME}}</span><span>{{HELPS}}</span></div>
+    <h3><span class="box"></span>{{CHANGE}}</h3>
+    <div class="lbl">Why</div><p>{{WHY_WITH_THE_NUMBERS}}</p>
+    <div class="lbl">What to do</div><p>{{EXACT_EDIT}}</p>
+    <div class="lbl">How to check</div><p>{{MEASURABLE_CHECK_AND_WHEN}}</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+<!-- 13. After the audit. Keep as it is apart from the placeholders. -->
+<section class="page">
+  <header class="top"><span class="brand">SEO Skill</span><span>{{SITE}}</span></header>
+  <div class="kicker">After the audit</div>
+  <h2>Keep the work going with your agent</h2>
+  <p class="lead">Give the Markdown copy of this playbook to Claude Code, Codex, Cursor or whichever agent works on your site. With SEO Skill on the $10 plan, it can make the changes and run the same checks each month.</p>
+  <h3>To start on the changes</h3>
+  <pre class="prompt">Read seo-playbook.md. Start with the first change that is not ticked. Show me the edit before you make it, then mark it done in the playbook.</pre>
+  <h3>Each month</h3>
+  <pre class="prompt">Read seo-playbook.md. Check what changed in Search Console since last month for the pages in it, ask the same {{QUESTION_COUNT}} AI questions again, and tell me which change to make next.</pre>
+  <h3>What the $10 plan adds</h3>
+  <table>
+    <tbody>
+      <tr><td>A crawl of your site every week</td><td>Catches a broken link, a noindex or a lost canonical the week it ships.</td></tr>
+      <tr><td>Daily Google index checks</td><td>Emails you when a page drops out of Google.</td></tr>
+      <tr><td>Research usage</td><td>Lets your agent ask AI answers your questions and look up search volumes.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <p class="ct">Questions about this audit?</p><p>Reply to the email it came with. I read every reply.</p>
+    <p>Ian Nuttall</p>
+  </div>
+  <footer class="bottom"><span>Search and AI audit of {{SITE}}</span><span data-page></span></footer>
+</section>
+
+</body>
+</html>

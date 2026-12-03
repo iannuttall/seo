@@ -438,8 +438,8 @@ export function accountAccess(env: Env, userId: string): AccountAccess {
       const list = competitorList(property, domains)
       await setCompetitors(env, userId, property, list)
       return list.length
-        ? `The weekly site audit checks these competitors for ${property}: ${list.join(', ')}.`
-        : `${property} is back on the suggested competitors.`
+        ? `Saved these competitors for ${property} in its business context, which the weekly site audit and AI answer checks read: ${list.join(', ')}.`
+        : `Took the competitors out of ${property}'s business context. The weekly site audit suggests some again at its next check.`
     },
     setAlerts: (change) => setAlerts(env, userId, change),
     billing: () => billing(env, userId),

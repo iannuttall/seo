@@ -1,5 +1,6 @@
 import { registrableDomain } from '../brand.js'
 import { MARGIN_NOTE, runAiAnswers } from './ai-answers.js'
+import type { PageCheck } from './cited-pages.js'
 import { type QueueInbox, readTasks, sendTasks } from './dataforseo-queue.js'
 import type { Detail } from './present.js'
 import { contextDefinition } from './progress.js'
@@ -107,6 +108,9 @@ export type AnswerRun = {
     // A queued answer not read yet, as an ai_answers task.
     task: string | null
   }[]
+  // The cited pages read live for whether they mention the site, by the
+  // cited-pages section. Checks from before it was kept lack the field.
+  page_checks?: PageCheck[]
 }
 
 // How many answers in DataForSEO's LLM mentions database cite the site
@@ -787,6 +791,7 @@ export function runsText(
             ([url, n]) =>
               `- ${url}: ${before ? `${before.get(url) ?? 0} → ` : ''}${n} ${n === 1 ? 'answer' : 'answers'}`,
           ),
+        `The report's cited-pages section lists all ${latest.length}, each with its type, whether it mentions the site and the next step.`,
       )
     }
     const searched = fanOuts(answerRuns)

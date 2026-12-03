@@ -27,6 +27,11 @@ import {
   NO_BING_HERE,
 } from './bing.js'
 import { splitsBeside } from './brand-split.js'
+import {
+  CITED_PAGES_SECTION,
+  CITED_PAGES_SECTION_TEXT,
+  runCitedPages,
+} from './cited-pages.js'
 import { brandNames } from './context.js'
 import { imageChecksText, imageSearchReport } from './image-search.js'
 import {
@@ -114,6 +119,7 @@ export const REPORT_SECTIONS = [
   ISSUES_SECTION,
   UPDATES_SECTION,
   PROGRESS_SECTION,
+  CITED_PAGES_SECTION,
   TEARDOWN_SECTION,
 ] as const
 
@@ -126,6 +132,7 @@ export const REPORT_SECTION_TEXTS: Record<
   [ISSUES_SECTION]: ISSUES_SECTION_TEXT,
   [UPDATES_SECTION]: UPDATES_SECTION_TEXT,
   [PROGRESS_SECTION]: PROGRESS_SECTION_TEXT,
+  [CITED_PAGES_SECTION]: CITED_PAGES_SECTION_TEXT,
   [TEARDOWN_SECTION]: TEARDOWN_SECTION_TEXT,
 }
 
@@ -606,13 +613,7 @@ export function pageFactsTable(
 
 export type ReportInput = DateInput & {
   site: string
-  section?:
-    | SectionId
-    | typeof AUDIT_SECTION
-    | typeof ISSUES_SECTION
-    | typeof UPDATES_SECTION
-    | typeof TEARDOWN_SECTION
-    | typeof PROGRESS_SECTION
+  section?: (typeof REPORT_SECTIONS)[number] | typeof AUDIT_SECTION
   detail?: Detail
   offset?: number
   // Marks these issue ids, or this suggestion, instead of running a report.
@@ -758,7 +759,7 @@ async function allSections(
     ...(deps.audit ? [AUDIT_SECTION] : []),
     ISSUES_SECTION,
     UPDATES_SECTION,
-    ...(deps.siteProgress ? [PROGRESS_SECTION] : []),
+    ...(deps.siteProgress ? [PROGRESS_SECTION, CITED_PAGES_SECTION] : []),
   ]
   parts.push(
     `More: ${deps.call('report', { site: input.site, section: '<section>' })} for its rows (${names.join(', ')}). Page sections also check their top 20 URLs live and merge same-site redirects.`,
@@ -996,9 +997,8 @@ export function runReport(
       ),
     )
   }
-  if (input.section === PROGRESS_SECTION) {
-    return runProgress(input, deps)
-  }
+  if (input.section === PROGRESS_SECTION) return runProgress(input, deps)
+  if (input.section === CITED_PAGES_SECTION) return runCitedPages(input, deps)
   if (input.section === AUDIT_SECTION) {
     const audit = deps.audit
     if (!audit) {

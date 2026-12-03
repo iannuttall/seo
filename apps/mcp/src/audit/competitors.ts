@@ -4,6 +4,7 @@ import {
   CHECKED_SERP,
   COMPETITOR_KEYWORDS,
   contextDefinition,
+  contextText,
   dataForSeoLanguage,
   dataForSeoMarket,
   dataForSeoTask,
@@ -15,6 +16,7 @@ import {
   sendTasks,
   type WeekOpportunities,
   type WeekOpportunity,
+  withCompetitors,
 } from '@seo/core/commands'
 import {
   type DecisionModel,
@@ -566,8 +568,10 @@ export async function runGapCheck(
     )
   }
 
-  // The competitors: the person's list; else the ones the business context
-  // names; else the sites that rank across the site's buying searches.
+  // The competitors: the ones the business context names, the one list
+  // every check reads. A list saved on the account before it wrote to the
+  // context moves into the context. Else the sites that rank across the
+  // site's buying searches, as suggestions the person's agent confirms.
   const row = await env.DB.prepare(
     'SELECT competitors, competitors_chosen FROM audit_sites WHERE user_id = ? AND property = ?',
   )
@@ -577,89 +581,94 @@ export async function runGapCheck(
   let competitors = row.competitors
     ? (JSON.parse(row.competitors) as string[])
     : []
-  if (!row.competitors_chosen) {
-    const before = JSON.stringify(competitors)
-    const context = await siteContext(env, site.user_id)
-      .read(site.property)
-      .catch(() => null)
-    const definition: ProgressDefinition = context
-      ? contextDefinition(site.property, context).definition
-      : {}
-    const named = (definition.competitors ?? [])
-      .map((item) => item.domain)
-      .filter((name) => !within(name, domain) && !within(domain, name))
-    if (named.length >= MIN_COMPETITORS) {
-      competitors = named.slice(0, SUGGESTED)
-    } else if (!competitors.length) {
-      const queries = await search(site.property, {
-        ...range,
-        dimensions: ['query'],
-        type: 'web',
-        maxRows: 250,
-        ...(definition.category_regex
-          ? {
-              dimensionFilterGroups: [
-                {
-                  filters: [
-                    {
-                      dimension: 'query',
-                      operator: 'includingRegex',
-                      expression: definition.category_regex,
-                    },
-                  ],
-                },
-              ],
-            }
-          : {}),
+  const before = JSON.stringify(competitors)
+  const contexts = siteContext(env, site.user_id)
+  const context = await contexts.read(site.property).catch(() => null)
+  const definition: ProgressDefinition = context
+    ? contextDefinition(site.property, context).definition
+    : {}
+  const listed = (definition.competitors ?? [])
+    .map((item) => item.domain)
+    .filter((name) => !within(name, domain) && !within(domain, name))
+  if (listed.length >= MIN_COMPETITORS) {
+    competitors = listed.slice(0, SUGGESTED)
+  } else if (row.competitors_chosen && competitors.length) {
+    competitors = [...new Set([...listed, ...competitors])]
+    try {
+      await contexts.write(site.property, {
+        text: contextText(withCompetitors(context?.text ?? '', competitors)),
+        updated_at: context?.updated_at ?? new Date().toISOString(),
       })
-      const terms = [
-        ...deriveBrandTerms({ siteUrl: domain }),
-        ...brandNames(context?.text ?? '').flatMap((name) =>
-          deriveBrandTerms({ name, siteUrl: domain }),
-        ),
-      ]
-      const keywords = suggestionSearches(
-        definition.searches ?? [],
-        queries.rows.map((item) => item.keys[0] ?? ''),
-        terms,
-      )
-      const items = keywords.length
-        ? await paid(
-            COST.competitors,
-            'v3/dataforseo_labs/google/serp_competitors/live',
-            { ...market, keywords, item_types: ['organic'], limit: 20 },
-          )
-        : null
-      const suggested = (items ?? [])
-        .map((item) => ({
-          name: bareDomain(String(item.domain ?? '')),
-          ranked: Number(item.keywords_count ?? 0),
-          etv: Number(item.etv ?? 0),
-        }))
-        .filter(
-          ({ name }) =>
-            name &&
-            !within(name, domain) &&
-            !within(domain, name) &&
-            !named.includes(name) &&
-            !GENERIC_PLATFORMS.some((platform) => within(name, platform)),
-        )
-        .sort(
-          (a, b) =>
-            b.ranked - a.ranked ||
-            b.etv - a.etv ||
-            a.name.localeCompare(b.name),
-        )
-        .map(({ name }) => name)
-      competitors = [...new Set([...named, ...suggested])].slice(0, SUGGESTED)
+    } catch {
+      // A context too long to take them keeps the list in the audit only.
     }
-    if (competitors.length && JSON.stringify(competitors) !== before) {
-      await env.DB.prepare(
-        `UPDATE audit_sites SET competitors = ? WHERE user_id = ? AND property = ? AND competitors_chosen = 0`,
+  } else if (!competitors.length) {
+    const queries = await search(site.property, {
+      ...range,
+      dimensions: ['query'],
+      type: 'web',
+      maxRows: 250,
+      ...(definition.category_regex
+        ? {
+            dimensionFilterGroups: [
+              {
+                filters: [
+                  {
+                    dimension: 'query',
+                    operator: 'includingRegex',
+                    expression: definition.category_regex,
+                  },
+                ],
+              },
+            ],
+          }
+        : {}),
+    })
+    const terms = [
+      ...deriveBrandTerms({ siteUrl: domain }),
+      ...brandNames(context?.text ?? '').flatMap((name) =>
+        deriveBrandTerms({ name, siteUrl: domain }),
+      ),
+    ]
+    const keywords = suggestionSearches(
+      definition.searches ?? [],
+      queries.rows.map((item) => item.keys[0] ?? ''),
+      terms,
+    )
+    const items = keywords.length
+      ? await paid(
+          COST.competitors,
+          'v3/dataforseo_labs/google/serp_competitors/live',
+          { ...market, keywords, item_types: ['organic'], limit: 20 },
+        )
+      : null
+    const suggested = (items ?? [])
+      .map((item) => ({
+        name: bareDomain(String(item.domain ?? '')),
+        ranked: Number(item.keywords_count ?? 0),
+        etv: Number(item.etv ?? 0),
+      }))
+      .filter(
+        ({ name }) =>
+          name &&
+          !within(name, domain) &&
+          !within(domain, name) &&
+          !listed.includes(name) &&
+          !GENERIC_PLATFORMS.some((platform) => within(name, platform)),
       )
-        .bind(JSON.stringify(competitors), site.user_id, site.property)
-        .run()
-    }
+      .sort(
+        (a, b) =>
+          b.ranked - a.ranked || b.etv - a.etv || a.name.localeCompare(b.name),
+      )
+      .map(({ name }) => name)
+    competitors = [...new Set([...listed, ...suggested])].slice(0, SUGGESTED)
+  }
+  if (competitors.length && JSON.stringify(competitors) !== before) {
+    await env.DB.prepare(
+      'UPDATE audit_sites SET competitors = ? WHERE user_id = ? AND property = ?',
+    )
+      .bind(JSON.stringify(competitors), site.user_id, site.property)
+      .run()
   }
   // Rows of competitors no longer tracked, and old rows, go.
   const tracked = JSON.stringify(competitors)

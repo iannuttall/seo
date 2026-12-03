@@ -1,9 +1,11 @@
 import {
   type AuditAccess,
   bareDomain,
+  contextText,
   type IssueStore,
   type StoredIssue,
   type WeekAiAnswers,
+  withCompetitors,
 } from '@seo/core/commands'
 import {
   ACTIVE_SQL,
@@ -13,6 +15,7 @@ import {
   MAX_PLAN_SITES,
   setPaidSites,
 } from '../billing.ts'
+import { siteContext } from '../context.ts'
 import { planSql } from '../gift.ts'
 import { AUDIT_USAGE_USD, MARKUP, spendable } from '../meter.ts'
 import { sha256Base64Url } from '../seal.ts'
@@ -176,14 +179,25 @@ export async function auditSites(
   }))
 }
 
-// Saves the person's own competitor list for a site. An empty list hands
-// the choice back to DataForSEO's suggestions at the next check.
+// Saves the site's competitors under "## Competitors" in its business
+// context, the one list every check reads, and as the weekly audit's list.
+// An empty list takes them out of the context, so the next check suggests
+// competitors again.
 export async function setCompetitors(
   env: Env,
   userId: string,
   property: string,
   domains: string[],
 ): Promise<void> {
+  const contexts = siteContext(env, userId)
+  const context = await contexts.read(property)
+  const text = withCompetitors(context?.text ?? '', domains).trim()
+  if (text) {
+    await contexts.write(property, {
+      text: contextText(text),
+      updated_at: context?.updated_at ?? new Date().toISOString(),
+    })
+  }
   await env.DB.prepare(
     `UPDATE audit_sites SET competitors = ?, competitors_chosen = ?
      WHERE user_id = ? AND property = ?`,

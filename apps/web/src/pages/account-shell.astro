@@ -1230,7 +1230,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         const text = rivals.querySelector('[data-competitors-line]')
         if (text) {
           text.textContent = site.competitorsChosen
-            ? 'Your list. Save it empty to go back to suggested competitors.'
+            ? 'Your list, saved in the site\'s business context, which your agent reads too. Save it empty to go back to suggested competitors.'
             : known.length
               ? 'Suggested from the keywords you share with them. Change them if they are not your real rivals.'
               : 'Suggested competitors appear after the first check. You can add your own now.'

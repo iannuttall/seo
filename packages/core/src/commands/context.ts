@@ -109,31 +109,59 @@ export function withAiQuestions(
       `The business context has ${kept.length} AI questions and these add ${added.length} new ones, ${total} in all; the most is ${PROGRESS_LIMITS.questions}. Ask the person which to leave out, then save again. Nothing was saved.`,
     )
   }
-  const section = ['## AI questions', ...kept, ...added]
-  const lines = text.split('\n')
-  const start = lines.findIndex(
-    (line) =>
-      /^##\s/.test(line) &&
-      line.slice(2).trim().toLowerCase() === 'ai questions',
-  )
-  let next = lines.length
-  if (start >= 0) {
-    const end = lines.findIndex(
-      (line, index) => index > start && /^#{1,2}\s/.test(line),
-    )
-    next = end < 0 ? lines.length : end
-  }
-  const merged =
-    start < 0
-      ? [...lines, '', ...section]
-      : [...lines.slice(0, start), ...section, '', ...lines.slice(next)]
   return {
-    text: merged.join('\n'),
+    text: withSection(text, 'AI questions', [...kept, ...added]),
     kept: kept.length,
     added: added.length,
     repeated:
       questions.filter((question) => question.trim()).length - added.length,
   }
+}
+
+// The context with "## <heading>" holding these lines, in place, or added at
+// the end when the context has none. No lines takes the section out.
+function withSection(text: string, heading: string, items: string[]): string {
+  const lines = text.split('\n')
+  const start = lines.findIndex(
+    (line) =>
+      /^##\s/.test(line) &&
+      line.slice(2).trim().toLowerCase() === heading.toLowerCase(),
+  )
+  const section = items.length ? [`## ${heading}`, ...items] : []
+  if (start < 0) {
+    return section.length ? [...lines, '', ...section].join('\n') : text
+  }
+  const end = lines.findIndex(
+    (line, index) => index > start && /^#{1,2}\s/.test(line),
+  )
+  const next = end < 0 ? lines.length : end
+  return [
+    ...lines.slice(0, start),
+    ...(section.length ? [...section, ''] : []),
+    ...lines.slice(next),
+  ]
+    .join('\n')
+    .trim()
+}
+
+// The context with "## Competitors" replaced by these domains, in order.
+// A domain already listed keeps the name written beside it. No domains
+// takes the section out.
+export function withCompetitors(text: string, domains: string[]): string {
+  const names = new Map<string, string>()
+  for (const line of headingLines(text, 'competitors')) {
+    const [first = '', ...rest] = line.split(/\s+/)
+    const name = rest.join(' ').trim()
+    if (name) names.set(bareDomain(first), name)
+  }
+  return withSection(
+    text,
+    'Competitors',
+    domains.map((domain) => {
+      const name = names.get(domain)
+      return name ? `${domain} ${name}` : domain
+    }),
+  )
 }
 
 // The brand names as one RE2 regex: a search that contains any of them, as

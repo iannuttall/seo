@@ -103,7 +103,7 @@ const faq = [
   {
     question: 'What is the difference between cited and mentioned?',
     answer:
-      'Cited means the answer lists or links a page on your site. Mentioned means it names your site or brand in its text with no link. A mention is a text match, so when your brand is an everyday phrase, read the answer before you count it as a win.',
+      'Cited means the answer lists or links a page on your site. Mentioned means it has your site or brand in its text with no link. A mention is a text match, so when your brand is an everyday phrase, read the answer before you count it as a win.',
   },
 ]
 ---
@@ -137,8 +137,8 @@ const faq = [
             <thead><tr><th>Result</th><th>What it means</th></tr></thead>
             <tbody>
               <tr><td>Cited</td><td>The answer lists or links a page on your site.</td></tr>
-              <tr><td>Mentioned</td><td>The answer names your site or brand in its text, with no link.</td></tr>
-              <tr><td>Neither</td><td>The answer gave no link to your site and did not name it.</td></tr>
+              <tr><td>Mentioned</td><td>The answer has your site or brand in its text, with no link.</td></tr>
+              <tr><td>Neither</td><td>The answer gave no link to your site and did not mention it.</td></tr>
               <tr><td>No AI answer</td><td>The engine showed no AI answer for that question.</td></tr>
             </tbody>
           </table>
@@ -200,7 +200,7 @@ const faq = [
       <SplitList
         id="brands-heading"
         title="How do I count every domain and brand name I use?"
-        text="Tell the checker about them. It counts a mention when the answer names your site, taken from the domain unless you say otherwise, so name your brand when it differs from your domain, and list each domain you run."
+        text="Tell the checker about them. It counts a mention when the answer has your site's name, taken from the domain unless you say otherwise, so give it your brand name when it differs from your domain, and list each domain you run."
         items={brands}
       >
         <div class="mt-6">
@@ -230,7 +230,7 @@ const faq = [
       <section class="site-frame" aria-labelledby="real-check-heading">
         <SectionHeading
           id="real-check-heading"
-          title="How often did AI answers name seoskill.dev?"
+          title="How often did AI answers mention seoskill.dev?"
           text="In 4 of 30 answers, and not one answer cited a page on the site. We checked seoskill.dev in the US with 10 questions of our own, with SEO Skill as the brand, and the 30 answers cost $0.072."
         />
         <div class="docs-prose max-w-4xl">

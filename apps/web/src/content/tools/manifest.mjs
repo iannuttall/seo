@@ -14,7 +14,7 @@ export const tools = [
     title: 'AI visibility checker',
     action: 'Open the AI visibility checker',
     description:
-      'Ask ChatGPT, Gemini, Google AI Mode and AI Overviews your own questions and see whether each answer cites or names your brand, and which competitors it picks instead.',
+      'Ask ChatGPT, Gemini, Google AI Mode and AI Overviews your own questions and see whether each answer cites or mentions your brand, and which competitors it picks instead.',
     kind: 'protected',
   },
   {

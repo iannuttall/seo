@@ -20,20 +20,20 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 
 const matching = [
   { title: 'Cited means a source on your site', text: 'A citation is a link or listed source on your site that the answer drew on.' },
-  { title: 'Named means your brand in the text', text: 'A mention is your brand named in the answer text, with no link to your site.' },
-  { title: 'A citation is checked first', text: 'The tool looks for a citation first, so an answer that links you and names you counts as cited.' },
+  { title: 'Mentioned means your brand in the text', text: 'A mention is your brand in the answer text, with no link to your site.' },
+  { title: 'A citation is checked first', text: 'The tool looks for a citation first, so an answer that links you and mentions you counts as cited.' },
   { title: 'Add brand names that differ from the domain', text: 'A mention is a text match. Without brand names, the name in your domain is matched, so add your brand names when they differ from the domain.' },
   { title: 'Check everyday words by hand', text: 'A brand that is also an everyday word can match by chance, so open the answer’s wording in your agent before you count on it.' },
 ]
 
 const questions = [
   { title: 'Ask before the buyer has picked', text: 'The useful questions are the ones where a buyer has not picked yet: “best invoicing app for freelancers”, “alternatives to example.com”, “how do I send an invoice in euros”.' },
-  { title: 'Leave your brand out', text: 'A question with your brand in it will nearly always name you, which tells you very little.' },
+  { title: 'Leave your brand out', text: 'A question with your brand in it will nearly always mention you, which tells you very little.' },
   { title: 'Write each question in full', text: 'Write it the way someone would ask a person. AI engines answer short keywords too, but a whole question is closer to what people type into ChatGPT.' },
 ]
 
 const competitors = [
-  { title: 'Share of voice for up to 3 competitors', text: 'Add up to 3 competitor domains and each answer also says which of them it cites or names. Share of voice adds that up over the answers that came back, with your site in the first row, so you can see who the engines reach for on your questions.' },
+  { title: 'Share of voice for up to 3 competitors', text: 'Add up to 3 competitor domains and each answer also says which of them it cites or mentions. Share of voice adds that up over the answers that came back, with your site in the first row, so you can see who the engines reach for on your questions.' },
   { title: 'The sites cited most are often not competitors', text: 'They are often review sites and forums. Those pages are what the engines read to write the answer, so open them first. A roundup that cites three competitors and not you is a page worth a polite email.' },
   { title: 'ChatGPT’s own web searches', text: 'ChatGPT also reports the web searches it ran to write its answer. They are often more specific than your question, and each one is a search your pages could answer. When it answers from memory, it runs none.' },
 ]
@@ -55,7 +55,7 @@ const faq = [
   {
     question: 'What does an AI visibility checker do?',
     answer:
-      'It asks AI search engines the questions your customers ask and reads each answer for your brand. This one asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, names your brand without a link, or does neither, and which competitors it picks instead.',
+      'It asks AI search engines the questions your customers ask and reads each answer for your brand. This one asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, mentions your brand without a link, or does neither, and which competitors it picks instead.',
   },
   {
     question: 'Is the AI visibility checker free?',
@@ -92,7 +92,7 @@ const faq = [
 
 <BaseLayout
   title="Free AI visibility checker for ChatGPT and Gemini"
-  description="Ask ChatGPT search, Gemini, AI Mode and AI Overviews your own questions live, and see whether each answer cites or names your brand."
+  description="Ask ChatGPT search, Gemini, AI Mode and AI Overviews your own questions live, and see whether each answer cites or mentions your brand."
   canonicalPath="/tools/ai-visibility-checker"
   {breadcrumbs}
   framed={false}
@@ -106,7 +106,7 @@ const faq = [
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
           Ask the AI search engines your own questions and see whether each
-          answer cites your site, names your brand, or picks a competitor
+          answer cites your site, mentions your brand, or picks a competitor
           instead.
         </p>
       </div>
@@ -114,7 +114,7 @@ const faq = [
         <AiVisibilityChecker />
       </div>
       <div class="site-frame mt-10 sm:mt-12">
-        <ShortAnswer text="An AI visibility checker asks AI search engines the questions your customers ask and reads each answer for your brand. This one asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, names your brand without a link, or does neither, and which competitors it picks instead. Answers change from run to run, so read one check as a snapshot. An answer that never came back is not a no." />
+        <ShortAnswer text="An AI visibility checker asks AI search engines the questions your customers ask and reads each answer for your brand. This one asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, mentions your brand without a link, or does neither, and which competitors it picks instead. Answers change from run to run, so read one check as a snapshot. An answer that never came back is not a no." />
       </div>
     </section>
 
@@ -163,7 +163,7 @@ const faq = [
         <SectionHeading
           id="results-heading"
           title="What does each AI visibility result mean?"
-          text="Each answer is cited, named, or neither, and an answer that never came back is kept apart from a no."
+          text="Each answer is cited, mentioned, or neither, and an answer that never came back is kept apart from a no."
         />
         <div class="docs-prose max-w-4xl">
           <table>
@@ -179,11 +179,11 @@ const faq = [
                 <td>The answer links or lists a page on your domain or one of its subdomains. The page is shown.</td>
               </tr>
               <tr>
-                <td>Named, no link</td>
-                <td>The answer text names your brand, but no source is on your site. The name it used is shown.</td>
+                <td>Mentioned, no link</td>
+                <td>The answer text mentions your brand, but no source is on your site. The name it used is shown.</td>
               </tr>
               <tr>
-                <td>Not cited or named</td>
+                <td>Not cited or mentioned</td>
                 <td>The answer came back without a link to your site or your name in it.</td>
               </tr>
               <tr>
@@ -245,7 +245,7 @@ const faq = [
           <CodeBlock
             label="Ask your agent"
             prompt
-            value={`Ask ChatGPT, Gemini, AI Mode and AI Overviews "best invoicing app for freelancers" and "alternatives to example.com", and check whether they cite or name example.com`}
+            value={`Ask ChatGPT, Gemini, AI Mode and AI Overviews "best invoicing app for freelancers" and "alternatives to example.com", and check whether they cite or mention example.com`}
             wrap
           />
         </div>

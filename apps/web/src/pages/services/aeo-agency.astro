@@ -42,7 +42,7 @@ const steps = [
   {
     marker: 'Week 2',
     title: 'Measure where you start',
-    body: 'Ask each question on ChatGPT, Gemini, Google AI Mode and AI Overviews, more than once. Record how often each engine names or cites you, and which sites it cites instead.',
+    body: 'Ask each question on ChatGPT, Gemini, Google AI Mode and AI Overviews, more than once. Record how often each engine mentions or cites you, and which sites it cites instead.',
   },
   {
     marker: 'Every week',
@@ -79,7 +79,7 @@ const wordings = [
 
 const deliverables = [
   { title: 'The question list, with sources', text: 'Every question tracked, and whether it came from your Search Console, your buyers or a guess.', icon: SearchList01Icon },
-  { title: 'A starting rate for each engine', text: 'How often each engine named or cited you across several runs, before any work began.', icon: ChartLineData01Icon },
+  { title: 'A starting rate for each engine', text: 'How often each engine mentioned or cited you across several runs, before any work began.', icon: ChartLineData01Icon },
   { title: 'The sites cited instead of you', text: 'The pages AI answers lean on for your questions, so you know where a mention would count.', icon: UserSearch01Icon },
   { title: 'Every change and the day it shipped', text: 'So each move in the numbers can be lined up with the work that came before it.', icon: Clock01Icon },
   { title: 'Search Console beside the AI numbers', text: 'Clicks and impressions from Google, so AI work and search work are judged together.', icon: GoogleIcon },
@@ -99,7 +99,7 @@ const faq = [
   {
     question: 'What does an AEO agency do?',
     answer:
-      'It works to get a business named and cited in AI answers from ChatGPT, Gemini, Perplexity and Google. Most of the work is SEO: crawlable, indexed pages that answer the questions buyers ask. The rest is earning mentions on the sites those answers cite, and measuring how often each engine names you.',
+      'It works to get a business mentioned and cited in AI answers from ChatGPT, Gemini, Perplexity and Google. Most of the work is SEO: crawlable, indexed pages that answer the questions buyers ask. The rest is earning mentions on the sites those answers cite, and measuring how often each engine mentions you.',
   },
   {
     question: 'What is the difference between an AEO agency and a GEO agency?',
@@ -114,7 +114,7 @@ const faq = [
   {
     question: 'How do you measure AEO results?',
     answer:
-      'Ask the same questions on each engine several times and count how often the answer names or cites you. Answers change from run to run, so a rate across runs means something and a single screenshot does not. Compare each engine’s rate with where you started.',
+      'Ask the same questions on each engine several times and count how often the answer mentions or cites you. Answers change from run to run, so a rate across runs means something and a single screenshot does not. Compare each engine’s rate with where you started.',
   },
   {
     question: 'Will llms.txt or schema markup get me cited in AI answers?',
@@ -134,8 +134,8 @@ const faq = [
   <main data-agent-content>
     <LandingHero
       title="AEO and GEO agency"
-      lead="An AEO agency works to get your business named and cited in ChatGPT, Gemini, Perplexity and Google’s AI answers. Here is the work it should do each week, what you should get from it, and how to run it with your own agent."
-      answer="An AEO agency works to get your business named and cited in AI answers from ChatGPT, Gemini, Perplexity and Google. AEO, GEO and AI SEO name the same work, and most of it is SEO: crawlable, indexed pages that answer the questions buyers ask, plus mentions on the sites those answers cite. A good agency ships one change a week and reports how often each engine names you against where you started. Your own agent can run the same loop with SEO Skill."
+      lead="An AEO agency works to get your business mentioned and cited in ChatGPT, Gemini, Perplexity and Google’s AI answers. Here is the work it should do each week, what you should get from it, and how to run it with your own agent."
+      answer="An AEO agency works to get your business mentioned and cited in AI answers from ChatGPT, Gemini, Perplexity and Google. AEO, GEO and AI SEO name the same work, and most of it is SEO: crawlable, indexed pages that answer the questions buyers ask, plus mentions on the sites those answers cite. A good agency ships one change a week and reports how often each engine mentions you against where you started. Your own agent can run the same loop with SEO Skill."
       setupId="aeo-agency-setup"
       author
     />
@@ -223,7 +223,7 @@ const faq = [
         </div>
         <div class="docs-prose mt-10 max-w-3xl">
           <p>Once it is connected, ask:</p>
-          <CodeBlock prompt value="Which questions should we track in AI answers, where do ChatGPT, Gemini and Google's AI answers name us today, and what should we change first?" wrap />
+          <CodeBlock prompt value="Which questions should we track in AI answers, where do ChatGPT, Gemini and Google's AI answers mention us today, and what should we change first?" wrap />
           <p>
             Your agent pulls the questions from your Search Console, asks
             each engine, and comes back with the first change and the numbers
@@ -258,7 +258,7 @@ const faq = [
         <SectionHeading
           id="start-heading"
           title="Start AEO with your own agent"
-          text="Add SEO Skill to your agent, sign in with Google and ask which questions your site should be named for in AI answers."
+          text="Add SEO Skill to your agent, sign in with Google and ask which questions your site should be mentioned for in AI answers."
         />
         <SetupPrompts id="aeo-setup-end" />
       </section>

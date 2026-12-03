@@ -121,7 +121,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-12-02',
     kind: 'Improved',
     title: 'Every AI answers check is kept, and compared by engine',
-    text: 'Each AI answers check on your own site now joins its progress with the date, even with questions your agent picked. Progress shows the share of answers that name or cite you in each engine, first check against the latest.',
+    text: 'Each AI answers check on your own site now joins its progress with the date, even with questions your agent picked. Progress shows the share of answers that mention or cite you in each engine, first check against the latest.',
     points: [
       'Only checks of the same questions in the same country are compared, and your agent is told when this week asked a different set.',
     ],
@@ -316,7 +316,7 @@ export const entries: ChangelogEntry[] = [
     title: 'See which searches find a site without its name',
     text: 'Every keyword a site ranks for is now marked brand or not, and your agent can ask for non-brand searches only, page one only or above a search volume, so each row it pays for shows how the site wins new visitors.',
     points: [
-      'AI answer checks show where you come in each answer among your competitors, such as 2nd of 3, and how often each is named first.',
+      'AI answer checks show where you come in each answer among your competitors, such as 2nd of 3, and how often each is mentioned first.',
       'New page ideas are ranked by click value, so a comparison search advertisers pay for comes before a bigger one they ignore.',
     ],
     link: {

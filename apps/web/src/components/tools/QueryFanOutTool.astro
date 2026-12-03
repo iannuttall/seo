@@ -127,9 +127,9 @@ const example = 'what is the best crm for a small plumbing business'
     status: Status
     searches: string[]
     sites: string[]
-    domainResult: 'cited' | 'named' | 'not-found' | null
+    domainResult: 'cited' | 'mentioned' | 'not-found' | null
     citedUrl: string | null
-    namedAs: string | null
+    mentionedAs: string | null
     answeredAt: string | null
   }
   type Result = {
@@ -187,8 +187,8 @@ const example = 'what is the best crm for a small plumbing business'
 
   const domainText = (run: Run) => {
     if (run.domainResult === 'cited') return 'Cited'
-    if (run.domainResult === 'named') return run.namedAs ? `Named as “${run.namedAs}”, not cited` : 'Named, not cited'
-    if (run.domainResult === 'not-found') return 'Not cited or named'
+    if (run.domainResult === 'mentioned') return run.mentionedAs ? `Mentioned as “${run.mentionedAs}”, not cited` : 'Mentioned, not cited'
+    if (run.domainResult === 'not-found') return 'Not cited or mentioned'
     return 'Not known'
   }
 
@@ -245,10 +245,10 @@ const example = 'what is the best crm for a small plumbing business'
       if (unread) parts.push(`${unread} ${unread === 1 ? 'run' : 'runs'} could not be read, so ${unread === 1 ? 'it is' : 'they are'} left out of the counts.`)
       if (result.domain) {
         const cited = read.filter((run) => run.domainResult === 'cited').length
-        const named = read.filter((run) => run.domainResult === 'named').length
+        const mentioned = read.filter((run) => run.domainResult === 'mentioned').length
         parts.push(
           read.length
-            ? `${result.domain} was cited in ${cited} and named without a citation in ${named} of the ${read.length} ${read.length === 1 ? 'answer' : 'answers'} read.`
+            ? `${result.domain} was cited in ${cited} and mentioned without a citation in ${mentioned} of the ${read.length} ${read.length === 1 ? 'answer' : 'answers'} read.`
             : `Whether ${result.domain} was cited is not known, because no answer could be read.`,
         )
       }
@@ -318,8 +318,8 @@ const example = 'what is the best crm for a small plumbing business'
         'These are the searches ChatGPT reported running, read live through DataForSEO, not a prediction. ',
         'ChatGPT writes different searches and cites different sites from one run to the next, so a search or site in 1 of 3 runs is less settled than one in all 3. ',
         result.domain
-          ? 'Named means the answer text names the site without citing a page on it. Not known means the run could not be read, not that the site was missing.'
-          : 'Add your domain to see whether each answer cited or named it.',
+          ? 'Mentioned means the answer text mentions the site without citing a page on it. Not known means the run could not be read, not that the site was missing.'
+          : 'Add your domain to see whether each answer cited or mentioned it.',
       )
       results.hidden = false
       results.scrollIntoView({ behavior: 'smooth', block: 'start' })

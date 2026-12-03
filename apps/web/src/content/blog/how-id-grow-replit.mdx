@@ -98,7 +98,7 @@ It covers only what anyone can see from outside, meaning Replit's public pages, 
 - 91% of Replit's estimated 1,143,578 monthly Google visits (1,035,555) come through brand searches and brand pages (Ahrefs, 5 November 2026). Its use-case and builder pages bring about 43,000 more, and that's the part a relaunch can lose.
 - Five compiler pages now redirect to the homepage, a change made after mid-October 2026. Ahrefs put four of them at about 172,000 visits a month in July 2025 and about 9,400 on 5 November 2026, and most of that fall came while they were still live. The main sitemap still lists 57 /languages addresses, and none of them returns a page.
 - 8,461 sites link to repl.it, Replit's old domain, and it redirects with a 302, the code for a temporary move, instead of a 301. That's a risk, and a one-line fix.
-- In one run of 30 AI answers to 10 buyer questions, Replit was cited or named in 18 and Lovable in 19. Google's AI Mode left Replit out of 5 of its 10 answers.
+- In one run of 30 AI answers to 10 buyer questions, Replit was cited or mentioned in 18 and Lovable in 19. Google's AI Mode left Replit out of 5 of its 10 answers.
 - "vibe coding" gets 110,000 US searches a month, and no Replit page was in Google's top 25 in live US results on 6 November 2026. Replit's 3,185-word guide to it exists already.
 - Replit publishes 23 "Replit vs" pages in two sections. Lovable and Bolt get two each, and neither Lovable comparison page was in the top 27 for "replit vs lovable" (1,000 searches, difficulty 0) in live US results on 6 November 2026.
 
@@ -218,14 +218,14 @@ seo compare --site replit.com --date 2026-12-01
 
 The list crawl shows every old address that now returns a 404 or a redirect chain. `seo redirect-trace` follows one address hop by hop and checks the final page is indexable. `seo compare --date` splits Search Console into equal periods before and after the launch date and lists the pages and queries that moved, so a lost page shows up by name instead of as a dip in a chart.
 
-## AI answers cite or name Replit in 18 of 30 buyer answers, and Lovable in 19
+## AI answers cite or mention Replit in 18 of 30 buyer answers, and Lovable in 19
 
 I asked ChatGPT search, Google's AI Mode and Google's AI Overviews 10 questions a person asks before choosing an app builder, once each (DataForSEO through `seo research ai_answers`, US, 6 November 2026). The same 10 questions ran for Lovable.
 
 AI answers aren't deterministic. The same question can get a different answer, with different sources, the next time it's asked, so these counts are from a single run on that date.
 
 <KeywordTable
-  caption="10 questions, 3 AI engines each, one run (DataForSEO, US, 6 November 2026). The Replit and Lovable columns count the answers, out of 3, that cite or name each one. Cited instead lists the other sources the Replit answers used most."
+  caption="10 questions, 3 AI engines each, one run (DataForSEO, US, 6 November 2026). The Replit and Lovable columns count the answers, out of 3, that cite or mention each one. Cited instead lists the other sources the Replit answers used most."
   sortBy="replit"
   columns={[{ key: 'question', label: 'Question', format: 'text' }, { key: 'replit', label: 'Replit, of 3', short: 'Replit', format: 'number' }, { key: 'lovable', label: 'Lovable, of 3', short: 'Lov.', format: 'number' }, { key: 'who', label: 'Cited instead', short: 'Instead', format: 'text' }]}
   rows={[
@@ -250,7 +250,7 @@ Access isn't the problem. The [AI app builder page](https://replit.com/usecases/
 
 ### ChatGPT's answer to "Replit vs Lovable" cites Lovable's comparison guide
 
-For "Replit vs Lovable: which is better?", ChatGPT named Replit but cited no Replit page. Its sources were [Lovable's comparison guide](https://lovable.dev/guides/lovable-vs-replit-platform-comparison), another Lovable guide and nine third-party comparisons. Google's AI Overview cited Replit's /comparisons page for the same question, so a Replit page can win the citation.
+For "Replit vs Lovable: which is better?", ChatGPT mentioned Replit but cited no Replit page. Its sources were [Lovable's comparison guide](https://lovable.dev/guides/lovable-vs-replit-platform-comparison), another Lovable guide and nine third-party comparisons. Google's AI Overview cited Replit's /comparisons page for the same question, so a Replit page can win the citation.
 
 Lovable's guide has about 2,900 words, a table with 26 rows, sections that name both products ("Backend and hosting", "Code ownership and portability", "Pricing and predictability") and a "Who should choose what" verdict.
 

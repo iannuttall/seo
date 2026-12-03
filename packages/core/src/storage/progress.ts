@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import type { ProgressPoint, ProgressStore } from '../commands/progress.js'
+import { withMentioned } from '../commands/progress-answers.js'
 import type { ProgressRun } from '../commands/progress-track.js'
 import { getSeoCliPaths } from '../paths.js'
 import { readJsonFile, writeJsonAtomic } from './files.js'
@@ -91,7 +92,7 @@ export const localProgress: ProgressStore = {
     })
     return true
   },
-  runs: async (site) => readFile().sites[site]?.runs ?? [],
+  runs: async (site) => (readFile().sites[site]?.runs ?? []).map(withMentioned),
   saveRun: async (site, run) =>
     update(site, (saved) => {
       saved.runs = [...saved.runs.filter((r) => r.id !== run.id), run].sort(

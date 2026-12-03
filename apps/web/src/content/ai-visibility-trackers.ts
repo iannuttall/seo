@@ -22,7 +22,7 @@ export const trackers = {
       'ChatGPT, Perplexity, Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode on every plan. Claude, Grok, DeepSeek, Qwen, Mistral and others as add-ons.',
     cadence: 'Each prompt once a day on every engine you pick.',
     extras:
-      'How often answers name your brand and competitors, where and in what tone, the sources each answer used, prompt tags by country and funnel stage, and suggested actions.',
+      'How often answers mention your brand and competitors, where and in what tone, the sources each answer used, prompt tags by country and funnel stage, and suggested actions.',
     doesTheWork:
       'Recommends actions, such as getting reviews on a site the answers cite. It does not write content.',
     mcp: 'Yes, a hosted MCP server for Claude, ChatGPT, Cursor, VS Code, Windsurf and Codex, plus an API and a Looker Studio connector.',

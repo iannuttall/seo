@@ -203,7 +203,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-11-21',
     kind: 'New',
     title: 'Five free AI search tools',
-    text: 'Free tools for AI visibility, AI Overviews, query fan-out, keyword clustering and Google index checks. Ask ChatGPT search, Gemini, AI Mode and AI Overviews your own questions and see who they name.',
+    text: 'Free tools for AI visibility, AI Overviews, query fan-out, keyword clustering and Google index checks. Ask ChatGPT search, Gemini, AI Mode and AI Overviews your own questions and see who they mention.',
     link: {
       href: '/tools/ai-visibility-checker',
       label: 'AI visibility checker',
@@ -238,9 +238,9 @@ export const entries: ChangelogEntry[] = [
     date: '2026-11-18',
     kind: 'New',
     title: 'Share of voice in AI answers, with Gemini',
-    text: 'AI answer checks ask the Gemini app too, beside ChatGPT search, AI Mode and AI Overviews. For your own site, each answer lists which of your competitors it names, at no extra cost.',
+    text: 'AI answer checks ask the Gemini app too, beside ChatGPT search, AI Mode and AI Overviews. For your own site, each answer lists which of your competitors it mentions, at no extra cost.',
     points: [
-      'Ask each question up to five times to see how often you are named and where answers disagree.',
+      'Ask each question up to five times to see how often you are mentioned and where answers disagree.',
       'The Monday email shows your share of voice and visits from AI assistants.',
     ],
     link: {
@@ -329,7 +329,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-11-13',
     kind: 'New',
     title: 'Find sites that mention you without a link',
-    text: 'Your agent finds pages on other sites that name your domain or brand, and checks which of them already link to you.',
+    text: 'Your agent finds pages on other sites that mention your domain or brand, and checks which of them already link to you.',
     link: { href: '/features/link-building', label: 'Link building' },
   },
   {

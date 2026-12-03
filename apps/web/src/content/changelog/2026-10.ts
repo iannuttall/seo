@@ -88,7 +88,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-10-21',
     kind: 'New',
     title: 'Do AI answers cite your site?',
-    text: 'Your agent asks ChatGPT search, Google AI Mode and AI Overviews the questions people already bring to your site, and tells you whether each answer cites you, names you or neither.',
+    text: 'Your agent asks ChatGPT search, Google AI Mode and AI Overviews the questions people already bring to your site, and tells you whether each answer cites you, mentions you or neither.',
     link: {
       href: '/features/ai-visibility-checker',
       label: 'AI visibility checker',

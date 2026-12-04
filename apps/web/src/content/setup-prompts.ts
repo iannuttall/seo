@@ -40,7 +40,7 @@ const sites =
 const usage = `Research such as keywords, competitors, backlinks and AI answers works without my own key: it uses my plan's usage or my free credit. A paid plan also sends pages to Google through seo_submit at $0.10 a URL from that usage, with no Index My Site sign-up. Show me the quote and ask before sending. If I connected my own Index My Site, use its credits instead. Bing through IndexNow is free. When a tool says I have used 50%, 80% or all of it, tell me in one line and offer the next step it gives, such as moving to the next plan. If a tool fails with USAGE_LIMIT, tell me that paid action is paused and keep going with the free tools. You can pick or change my plan, buy a top-up, set auto-reload or cancel with seo_account, but only after I say yes to that exact step and price. If it returns a Stripe link, give it to me to pay. Only add a site to the weekly site audit when I ask.`
 
 const useMcp = (restart: string) =>
-  `When it's connected, ${restart} After that, use the seoskill MCP tools for my data. Call seo_next for the site I picked and do the step it returns. Use the \`seo\` CLI only for site crawls and Bing data, which run on my machine. ${usage}`
+  `When it's connected, ${restart} After that, use the seoskill MCP tools for my data. Call seo_next for the site I picked and do the step it returns. Use the \`seo\` CLI only for site crawls, which run on my machine. ${usage}`
 
 const newChat =
   'give me a message to send afterwards that asks you to run seo_next for the site I picked.'
@@ -435,9 +435,9 @@ export const sourceSetupSteps = (source: Source): string[] => {
     return [
       'Call seo_account with connect "clicky" and give me the link it returns, so I can add my Clicky account, or one site with its site ID and sitekey, on seoskill.dev. Never ask me to paste them into this chat. Wait until I say it is saved, then call seo_account to check.',
     ]
-  if (source.connect === 'cli')
+  if (source.connect === 'bing')
     return [
-      'Call seo_account with connect "bing" and give me the link it returns, so I can sign in to Bing Webmaster Tools with an account that has my site verified. To add a different Bing account, I sign out of Bing Webmaster Tools first. Wait until I say it is done, then check Bing comes through with `seo report --site <the site I picked> --section bing`.',
+      'Call seo_account with connect "bing" and give me the link it returns, so I can sign in to Bing Webmaster Tools with an account that has my site verified. To add a different Bing account, I sign out of Bing Webmaster Tools first. Wait until I say it is done, then check Bing comes through with seo_report and section bing for the site I picked.',
     ]
   return []
 }

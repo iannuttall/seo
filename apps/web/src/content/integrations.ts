@@ -31,7 +31,7 @@ export type Source = {
    */
   pairAnswer?: string
   /** How the data reaches the hosted MCP. */
-  connect: 'google' | 'key' | 'clicky' | 'cli'
+  connect: 'google' | 'key' | 'clicky' | 'bing'
   /** What a person needs before they start. */
   needs: string
   /** One sentence for cards and the hub. */
@@ -436,14 +436,13 @@ export const sources: Source[] = [
     title: 'Bing Webmaster Tools MCP',
     metaTitle: 'Bing Webmaster Tools MCP server',
     description:
-      'Put Bing Webmaster Tools clicks, queries and pages beside Search Console in Claude Code, Codex or Cursor with the free seo CLI and local MCP server.',
+      'Put Bing Webmaster Tools clicks, queries and pages beside Search Console in Claude, ChatGPT, Codex or Cursor with the free SEO Skill MCP server.',
     lead: "See Bing's clicks, impressions, queries and pages next to Google's for the same site and dates.",
     answer:
-      "The Bing Webmaster Tools MCP in SEO Skill runs in the free seo CLI and local MCP server on your own machine, because Bing blocks requests from the hosted server's network. Install the CLI, then choose Connect Bing on your account page for a site verified in Bing Webmaster Tools. Your agent then sees Bing's clicks, impressions, queries and pages beside Google's for the same site and dates.",
-    connect: 'cli',
-    needs:
-      'A site verified in Bing Webmaster Tools, and the seo CLI on your machine.',
-    card: 'Bing clicks, impressions, queries and pages beside Google, on your own machine.',
+      "The Bing Webmaster Tools MCP in SEO Skill works in the free hosted MCP server, the CLI and the local MCP server. Choose Connect Bing on your account page, or ask your agent for the link, and sign in with the Bing account that has your site verified. Your agent then sees Bing's clicks, impressions, queries and pages beside Google's for the same site and dates.",
+    connect: 'bing',
+    needs: 'A site verified in Bing Webmaster Tools.',
+    card: 'Bing clicks, impressions, queries and pages beside Google, for the same dates.',
     tools: [],
     asks: [
       {
@@ -456,24 +455,26 @@ export const sources: Source[] = [
       },
     ],
     limit:
-      "Bing blocks requests from the hosted server's network, so Bing runs in the CLI and the local MCP server on your own machine.",
+      "Bing lists only its top queries and pages, grouped by week, so a row missing from Bing's list is unknown, not zero.",
     docs: { label: 'Bing docs', href: '/docs/bing' },
     faq: [
       {
-        question: 'Why is Bing not in the hosted MCP?',
+        question: 'Can I connect more than one Bing account?',
         answer:
-          'Bing blocks requests from the network the hosted server runs on. The hosted server tells your agent to use the CLI for Bing instead, the same way it does for a crawl.',
+          'Yes. Sign out of Bing Webmaster Tools, then choose Add a Bing account on your account page and sign in with the other one. Each report uses the Bing account that can read the site.',
       },
       {
         question: 'Is the Bing data free?',
-        answer: 'Yes. Bing Webmaster Tools data is free, and so is the CLI.',
+        answer:
+          'Yes. Bing Webmaster Tools data is free in every SEO Skill tool.',
       },
     ],
   },
 ]
 
+// The sources with a page for each AI client. Bing has its one page.
 export const hostedSources = sources.filter(
-  (source) => source.connect !== 'cli',
+  (source) => source.connect !== 'bing',
 )
 
 export const clients: Client[] = [

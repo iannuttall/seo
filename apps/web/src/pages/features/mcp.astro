@@ -33,8 +33,8 @@ const servers = [
     text: 'It runs on your machine. Ask your agent to run seo mcp install to add it as well.',
   },
   {
-    title: 'The local MCP adds three sources',
-    text: 'Both serve the same tools, and the local one adds the site crawl, internal links and Bing Webmaster Tools data.',
+    title: 'The local MCP adds the crawl',
+    text: 'Both serve the same tools, and the local one adds the site crawl and internal links.',
   },
   {
     title: 'Add the Claude SEO skill in Claude Code',
@@ -74,7 +74,7 @@ const faq = [
   {
     question: 'What does the local MCP add?',
     answer:
-      'The local MCP runs on your machine with the CLI and serves the same tools as the hosted one. It adds the site crawl, internal links and Bing Webmaster Tools data. Ask your agent to run seo mcp install to add it.',
+      'The local MCP runs on your machine with the CLI and serves the same tools as the hosted one. It adds the site crawl and internal links. Ask your agent to run seo mcp install to add it.',
   },
   {
     question: 'Where does the keyword and competitor data come from?',
@@ -105,7 +105,7 @@ const faq = [
     <LandingHero
       title="SEO MCP server for AI agents"
       lead="Ask your agent what changed, what is broken and where the opportunities are. It reads your own search data before it answers."
-      answer="An SEO MCP server lets an agent such as Claude, Codex or Cursor read your own search data before it answers. SEO Skill's hosted server needs nothing installed: add the URL and sign in with Google. The local server runs with the CLI, serves the same tools and adds the site crawl, internal links and Bing Webmaster Tools data. The hosted server keeps your linked Google accounts and saved keys encrypted, and you can delete everything on your account page."
+      answer="An SEO MCP server lets an agent such as Claude, Codex or Cursor read your own search data before it answers. SEO Skill's hosted server needs nothing installed: add the URL and sign in with Google. The local server runs with the CLI, serves the same tools and adds the site crawl and internal links. The hosted server keeps your linked Google accounts and saved keys encrypted, and you can delete everything on your account page."
       setupId="mcp-setup"
       author
     />
@@ -114,7 +114,7 @@ const faq = [
       <SplitList
         id="servers-heading"
         title="Should I use the hosted or the local SEO MCP server?"
-        text="Either one works, because both serve the same tools. The hosted one needs nothing installed, and the local one adds the site crawl, internal links and Bing Webmaster Tools data."
+        text="Either one works, because both serve the same tools. The hosted one needs nothing installed, and the local one adds the site crawl and internal links."
         items={servers}
       />
 

@@ -1,4 +1,12 @@
-import { bingCall, CommandError, LinkedAccounts } from '@seo/core/commands'
+import {
+  type BingCall,
+  bingCall,
+  CLI_LINK,
+  CommandError,
+  commandErrorFrom,
+  LinkedAccounts,
+} from '@seo/core/commands'
+import { reportProblem } from './feedback.ts'
 import { refreshBing, refreshGoogle } from './providers.ts'
 import { type Account, saveAccess } from './store.ts'
 
@@ -65,6 +73,49 @@ function tokenFor(env: Env, account: Account): () => Promise<string> {
   }
 }
 
+// Bing calls from this server, with Bing's own failures (ThrottleIP,
+// throttling, a 5xx or no answer) reported like other provider errors, so
+// the daily and weekly reports show whether Bing has started blocking
+// Cloudflare's network again. The report overview catches Bing errors, so
+// a failed tool run alone would miss most of them. Sign-in and access
+// errors are the person's setup and are not reported.
+export function hostedBing(
+  env: Env,
+  token: () => Promise<string> | string,
+): BingCall {
+  const call = bingCall({ accessToken: token }, { signIn: bingSignInHint(env) })
+  return async (method, params) => {
+    try {
+      return await call(method, params)
+    } catch (thrown) {
+      const error = commandErrorFrom(thrown)
+      if (
+        error instanceof CommandError &&
+        (error.code === 'RATE_LIMITED' || error.code === 'PROVIDER_ERROR')
+      ) {
+        await reportProblem(env, {
+          kind: 'Bing Webmaster',
+          error: new CommandError(
+            'PROVIDER_ERROR',
+            error.message,
+            error.reason,
+          ),
+        })
+      }
+      // The core message says to use the CLI; an agent here also needs
+      // the commands that link it to this account.
+      if (error instanceof CommandError && error.reason === 'Bing ThrottleIP') {
+        throw new CommandError(
+          'RATE_LIMITED',
+          `Bing Webmaster is blocking requests from this server's network (ThrottleIP), so Bing data comes from the CLI on a machine. ${CLI_LINK} Then run \`npx -y seo report --site <site> --section bing --json\`.`,
+          error.reason,
+        )
+      }
+      throw thrown
+    }
+  }
+}
+
 // The person's linked accounts for one request, with tokens from D1.
 export function directory(env: Env, accounts: Account[]): LinkedAccounts {
   return new LinkedAccounts(
@@ -77,12 +128,7 @@ export function directory(env: Env, accounts: Account[]): LinkedAccounts {
         })),
       bing: accounts
         .filter((account) => account.provider === 'bing')
-        .map((account) =>
-          bingCall(
-            { accessToken: tokenFor(env, account) },
-            { signIn: bingSignInHint(env) },
-          ),
-        ),
+        .map((account) => hostedBing(env, tokenFor(env, account))),
     },
     {
       signIn: signInHint(env),

@@ -429,7 +429,7 @@ repository.
 | `seo_sites` | Search Console and Google Analytics properties from every linked Google account, which keys are set, the saved Clicky sites and the plan's usage left. Read-only: adding sites and plans are on `seo_account`. |
 | `seo_account` | What the account has connected: Google accounts, Bing, Index My Site, which keys are saved (never their values), Clicky and Simple Analytics, and machines linked with `seo login`. With `connect`, a link for the person (`src/connect.ts`, `/account/connect/<id>`): it works once, for 15 minutes, only in a browser signed in to the same account, and opens a sign-in or a form where the person types the key. With `remove`, disconnects one. It also does the rest of the account page: `add` and `remove_site` for the weekly site audit (`add` says when a plan is needed; the old per-site plan returns a Stripe Checkout link), `competitors` for an audited site, `alerts` (email and webhook switches and the webhook URL, never the signing secret), `connect` `search_console_folders` (Google's write consent for an audited site's suggested folders), `billing` (a Stripe customer portal link, or while free credit waits for a card, a Stripe Checkout that saves one), `delete_account` (a link to a confirm page), and the plan options. A CLI or local MCP linked with `seo login` runs the same tool through `POST /account/cli/account` (`src/cli.ts`), which checks the input against the tool's schema first; `seo account` is its command. `scripts/check-account-parity.mjs` fails lint when an account page route has no `seo_account` option and no reason it stays on the page. Not read-only. |
 | `seo_next` | Where the site is in the SEO loop and the one step that is due, with its first jobs; with `context`, saves the site's business context |
-| `seo_report` | The main report. Without a section: the overview plus each section's count and top rows. Sections: overview, quick-wins, low-ctr, high-ctr, striking-distance, second-page, content-decay, cannibalization, traffic-drop, ai-queries, image-search, bing (CLI and local server only), issues and google-updates, plus weekly-audit for audited sites. Section teardown returns the brief and data for the agent to write a full teardown of a site, for any domain. With `mark` and `issues` (or one `suggestion` of the agent's own), records what the person decided: started, fixed, or dismissed or superseded with the reason, which are never suggested again for the site. Page sections check their top 20 URLs live and merge same-site redirects. |
+| `seo_report` | The main report. Without a section: the overview plus each section's count and top rows. Sections: overview, quick-wins, low-ctr, high-ctr, striking-distance, second-page, content-decay, cannibalization, traffic-drop, ai-queries, image-search, bing, issues and google-updates, plus weekly-audit for audited sites. Section teardown returns the brief and data for the agent to write a full teardown of a site, for any domain. With `mark` and `issues` (or one `suggestion` of the agent's own), records what the person decided: started, fixed, or dismissed or superseded with the reason, which are never suggested again for the site. Page sections check their top 20 URLs live and merge same-site redirects. |
 | `seo_page` | One URL: live page facts, Google index status, its queries against the previous period, and Core Web Vitals from Chrome UX Report (phones, the URL or else its origin) once `CRUX_API_KEY` is set. With detail `full`, the page's main content as Markdown, read here with a lighter extraction (`readPageMarkdown` in core's `page-text.ts`) than the CLI's Defuddle. |
 | `seo_compare` | Equal periods before and after a date, for the site or URLs that contain some text, with Google updates |
 | `seo_index` | Google's indexing reasons for 100 known URLs a run, checked live and labelled, and pages that lost most of their clicks |
@@ -459,14 +459,16 @@ goes to Telegram and to the same webhook, with each counted failure and
 every account charged for a failed run, with its plan.
 | `seo_lint` | Checks copy sent as text (up to 200,000 characters) or a live page's main content from `url` for patterns common in AI-written text, weak copy and title and description length, with a fix for each finding and a list of lines to judge. Reads no account data. |
 
-Bing Webmaster Tools runs only in the CLI and the local MCP server, because
-Bing blocks this server's network. Bing is still linked here, on the account
-page. A CLI linked to the account with `seo login` gets short-lived Bing and
-Google tokens and the saved keys from `/account/cli/credentials` and calls
-Bing and Google from its own machine (`src/cli.ts`). When an agent asks for
-Bing, crawls or internal links, the server tells it to run `npx -y seo login`
-and then the CLI command. Hosted Bing reports stay off through `HOSTED_BING`
-in `src/tools/deps.ts`.
+Bing Webmaster Tools runs here with each linked Bing account's sign-in. In
+October 2026 Bing answered this server with ThrottleIP (a block on the
+caller's network, which Workers share), so every Bing failure on Bing's side
+(ThrottleIP, throttling, a 5xx or no answer) goes to `reportProblem` as
+"Bing Webmaster" (`hostedBing` in `src/google.ts`). If those reports come
+back, the next step is a relay with its own address. A CLI linked to the
+account with `seo login` gets short-lived Bing and Google tokens and the
+saved keys from `/account/cli/credentials` and calls Bing and Google from
+its own machine (`src/cli.ts`). When an agent asks for crawls, the server
+tells it to run `npx -y seo login` and then the CLI command.
 
 Reports run the same `@seo/core` code as the CLI, through
 `@seo/core/hosted`. Advice fields are removed before the agent sees them.

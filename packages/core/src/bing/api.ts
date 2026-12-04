@@ -41,6 +41,7 @@ export function bingCall(
       throw new SeoError(
         'OPTIONAL_PROVIDER_UNAVAILABLE',
         `Bing Webmaster did not respond: ${error instanceof Error ? error.message : String(error)}`,
+        'Bing no response',
       )
     }
     if (!response.ok) {
@@ -64,17 +65,20 @@ export function bingCall(
         throw new SeoError(
           'RATE_LIMITED',
           'Bing Webmaster is blocking requests from this network (ThrottleIP). Run the same report with the CLI on your own machine, where Bing answers.',
+          'Bing ThrottleIP',
         )
       }
       if (response.status === 429 || /throttle/i.test(detail)) {
         throw new SeoError(
           'RATE_LIMITED',
           'Bing Webmaster is limiting requests. Try again in a few minutes.',
+          'Bing throttled',
         )
       }
       throw new SeoError(
         'OPTIONAL_PROVIDER_UNAVAILABLE',
         `Bing Webmaster answered ${response.status}. ${detail}`.trim(),
+        `Bing HTTP ${response.status}`,
       )
     }
     const json = await readJson<{ d?: unknown }>(response, 'Bing Webmaster', {

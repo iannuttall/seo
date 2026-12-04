@@ -249,9 +249,8 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           <AccountRow id="bing" label="Bing Webmaster Tools" data-bing-panel>
             <p>
               Bing clicks, impressions, queries and pages beside Search
-              Console. Bing blocks this server, so Bing data comes through
-              the <code>seo</code> CLI on your own machine. To add a different Bing
-              account, sign out of Bing Webmaster Tools first.
+              Console, in the hosted MCP and the <code>seo</code> CLI. To add a
+              different Bing account, sign out of Bing Webmaster Tools first.
             </p>
             <ul class="mt-3 divide-y divide-border" data-bing-list></ul>
             <form method="post" data-action="/account/bing" class="mt-3" data-bing-add>
@@ -1616,7 +1615,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       const bingButton = root.querySelector('[data-bing-button]')
       if (bingButton && account.bing.length) bingButton.textContent = 'Add a Bing account'
       show(root.querySelector('[data-bing-add]'), account.bingReady)
-      // Hidden while the hosted server has no Bing.
+      // Hidden where this server has no Bing sign-in set up.
       show(
         root.querySelector('[data-bing-panel]'),
         account.bingReady || account.bing.length > 0,

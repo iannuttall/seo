@@ -340,7 +340,8 @@ problem at Google or another provider, the server sends a short report to
 the maintainer itself, the same way, so your agent does not need to. It
 holds the tool, the error code, a short fixed reason such as the HTTP status
 Google answered with or a timeout, the version, the MCP client name, and
-your account id and Google email address, the shape of what you asked
+your account id and Google email address, which plan the account is on
+(free, a usage plan or the per-site plan), the shape of what you asked
 for (the tool's options, such as dimensions, dates, row cap and search
 type, and how many keywords or filters, never the site, URL, keywords,
 queries or filters themselves) and what the run took from your usage. It
@@ -356,9 +357,20 @@ internal links run paid from your usage that failed, whose link judging
 failed partway, or that stopped at a URL, page, budget or usage limit.
 For each it keeps the kind of run, a fixed reason such as a timeout, a
 robots.txt status or which limit, how many pages it read and what it took
-from your usage, never the site or a URL. These are not sent to the
-maintainer one by one; the weekly message lists them. At most 50 a day
-are kept for an account. They are deleted with your account and after
+from your usage, never the site or a URL. The weekly message lists them.
+
+When a background job fails on our side, such as a weekly crawl, a check,
+an internal links run, an Index My Site submission, a payment step or an
+audit order handoff, the server sends the same kind of report: where it
+failed, a fixed reason such as the error's type or the HTTP status Stripe
+answered with, the version, and, when it was for your account, your
+account id, Google email address, plan and what it took from your usage.
+Only the first of each a day is sent; later ones are counted without any
+account. A payment that may have taken your money without adding it to
+your usage is sent each time, so we can check and credit you.
+
+The failed runs above are kept, at most 50 a day for an account. They
+are deleted with your account and after
 400 days.
 
 ## Delete your data

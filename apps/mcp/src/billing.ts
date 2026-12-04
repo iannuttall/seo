@@ -4,6 +4,7 @@ import { addAuditSite, siteLimit } from './audit/schedule.ts'
 import { type AuditSession, auditPaid, isAuditSession } from './audit-order.ts'
 import { betaFlags } from './beta.ts'
 import { unlockCreditWithCard } from './credit.ts'
+import { reportProblem } from './feedback.ts'
 import { accountUrl } from './google.ts'
 import { addTopUp, isPlan, TOP_UPS } from './meter.ts'
 
@@ -119,6 +120,14 @@ export async function billingOf(
     paymentMethod: Boolean(row.payment_method),
   }
 }
+
+// The person's card was declined: their bank's answer, not a bug.
+const declined = (error: unknown) =>
+  error instanceof Error && error.message.startsWith('Stripe answered 402')
+// No answer from Stripe or a 5xx, which may hide a charge that went
+// through. A 4xx answer charged nothing.
+const maybeCharged = (error: unknown) =>
+  !(error instanceof Error && /^Stripe answered 4\d\d/.test(error.message))
 
 // One Stripe API call, form-encoded, bounded to 15 seconds.
 export async function stripe<T>(
@@ -390,7 +399,9 @@ export async function changePlan(
       },
     )
   } catch (error) {
-    console.error('billing: changing the plan failed', error)
+    if (!declined(error)) {
+      await reportProblem(env, { kind: 'plan change', error, userId })
+    }
     return { status: 'payment_failed' }
   }
   // The new plan's usage applies before Stripe's webhook arrives.
@@ -460,8 +471,16 @@ async function buyTopUpWithToken(
     },
     `topup-spt-${token}`,
     SPT_VERSION,
-  ).catch((error: unknown) => {
-    console.error('billing: agent top-up failed', error)
+  ).catch(async (error: unknown) => {
+    if (!declined(error)) {
+      await reportProblem(env, {
+        kind: 'agent top-up',
+        error,
+        userId,
+        charged: usd * 1_000_000,
+        always: maybeCharged(error),
+      })
+    }
     return { id: '', status: String(error).slice(0, 200) }
   })
   if (intent.status !== 'succeeded') {
@@ -525,8 +544,16 @@ export async function buyTopUp(
       'metadata[usd]': String(usd),
     },
     `topup-${userId}-${usd}-${Math.floor(Date.now() / 60_000)}`,
-  ).catch((error: unknown) => {
-    console.error('billing: top-up charge failed', error)
+  ).catch(async (error: unknown) => {
+    if (!declined(error)) {
+      await reportProblem(env, {
+        kind: 'top-up',
+        error,
+        userId,
+        charged: usd * 1_000_000,
+        always: maybeCharged(error),
+      })
+    }
     return null
   })
   if (intent?.status !== 'succeeded') return checkout()
@@ -714,8 +741,16 @@ export async function autoReload(env: Env, userId: string): Promise<void> {
     // Stripe for the first answer instead of charging again.
     const intent = await pay()
       .catch(pay)
-      .catch((error: unknown) => {
-        console.error('billing: auto-reload charge failed', error)
+      .catch(async (error: unknown) => {
+        if (!declined(error)) {
+          await reportProblem(env, {
+            kind: 'auto-reload',
+            error,
+            userId,
+            charged: amount * MICRO,
+            always: maybeCharged(error),
+          })
+        }
         return null
       })
     if (intent?.status === 'succeeded') return
@@ -732,7 +767,7 @@ export async function autoReload(env: Env, userId: string): Promise<void> {
       .bind(Date.now(), userId)
       .run()
   } catch (error) {
-    console.error('billing: auto-reload failed', error)
+    await reportProblem(env, { kind: 'auto-reload', error, userId })
   }
 }
 
@@ -819,7 +854,9 @@ export async function startAuditSite(
     try {
       await setPaidSites(env, userId, paid.sites + 1)
     } catch (error) {
-      console.error('billing: adding a site failed', error)
+      if (!declined(error)) {
+        await reportProblem(env, { kind: 'adding a site', error, userId })
+      }
       return { status: 'payment_failed' }
     }
     added = await addAuditSite(env, userId, property)

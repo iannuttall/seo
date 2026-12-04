@@ -1,4 +1,15 @@
+import { ACTIVE_SQL } from './billing.ts'
+import { planSql } from './gift.ts'
 import type { ErrorCode } from './tools/registry.ts'
+
+// What the account pays, for knowing who to credit: its usage plan (paid
+// or gifted), the old per-site plan, or free.
+export const payingSql = (column: string) =>
+  `CASE WHEN ${planSql(column)} IS NOT NULL
+     THEN '$' || ${planSql(column)} || ' usage plan'
+   WHEN EXISTS (SELECT 1 FROM billing b WHERE b.user_id = ${column} AND b.status IN ${ACTIVE_SQL})
+     THEN 'per-site plan'
+   ELSE 'free' END`
 
 // Each account's tool runs by day and outcome (migrations/0031_tool_runs.sql),
 // so a failure can be traced to the accounts it hit. Only the tool name, its
@@ -54,6 +65,7 @@ export async function deleteOldRuns(env: Env, now: number): Promise<void> {
     env.DB.prepare('DELETE FROM failed_runs WHERE at < ?1').bind(
       now - KEEP_DAYS * 86_400_000,
     ),
+    env.DB.prepare('DELETE FROM problems WHERE day < ?1').bind(day),
   ])
 }
 
@@ -189,6 +201,9 @@ export function fixedReason(error: unknown): string {
     text,
   )
   if (robots) return `robots.txt HTTP ${robots[1]}`
+  // "Stripe answered 402: ...", from a provider call.
+  const answered = /^(\w+) answered (\d{3})/.exec(text)
+  if (answered) return `${answered[1]} HTTP ${answered[2]}`
   if (/ redirects to .* outside /.test(text)) {
     return 'the start URL redirects outside the property'
   }
@@ -197,14 +212,6 @@ export function fixedReason(error: unknown): string {
     return 'timed out'
   }
   return typeof name === 'string' && name ? name : 'unknown error'
-}
-
-type BackgroundRow = {
-  user_id: string
-  email: string | null
-  runs: number
-  charged: number | null
-  kinds: string
 }
 
 type AccountRow = {
@@ -216,10 +223,28 @@ type AccountRow = {
   tools: string
 }
 
-// The weekly message's list of hosted accounts whose runs failed on our
-// side, most failures first, then the accounts whose background runs on
-// usage failed, stopped partway or hit a cap, most charged first, to reach out to and
-// make good.
+type ChargedRow = {
+  user_id: string
+  email: string | null
+  paying: string
+  runs: number
+  charged: number
+  kinds: string
+}
+
+type ProblemRow = { kind: string; code: string; n: number }
+
+// Accounts named one by one in the charged list, and failure kinds in the
+// problems list; the rest are added up in one line, so none is missed.
+const CHARGED_TOP = 50
+const PROBLEMS_TOP = 30
+
+// The weekly message's hosted part: the accounts whose runs failed on our
+// side, most failures first; every account charged for a failed run (a
+// tool run, or a background run that failed, stopped partway or hit a cap),
+// most charged first, with what it pays, to make good; and each failure
+// outside a tool call (reportProblem in feedback.ts) with how often it
+// happened.
 export async function failedAccountLines(
   db: D1Database,
   from: string,
@@ -230,11 +255,20 @@ export async function failedAccountLines(
     `(SELECT label FROM accounts a
       WHERE a.user_id = ${column} AND a.provider = 'google'
       ORDER BY a.created_at, a.subject LIMIT 1)`
-  const [{ results }, totals, background, backgroundTotals] = await Promise.all(
-    [
-      db
-        .prepare(
-          `SELECT r.user_id, ${email('r.user_id')} AS email,
+  const start = Date.parse(from)
+  const end = Date.parse(to)
+  const [
+    { results },
+    totals,
+    charged,
+    chargedTotals,
+    problems,
+    problemTotals,
+    background,
+  ] = await Promise.all([
+    db
+      .prepare(
+        `SELECT r.user_id, ${email('r.user_id')} AS email,
            SUM(CASE WHEN r.error IN (${codes}) THEN r.runs ELSE 0 END) AS failed,
            SUM(r.runs) AS runs,
            (SELECT SUM(f.charged) FROM failed_runs f
@@ -248,50 +282,81 @@ export async function failedAccountLines(
          HAVING failed > 0
          ORDER BY failed DESC, r.user_id
          LIMIT ${TOP}`,
-        )
-        .bind(from, to, Date.parse(from), Date.parse(to))
-        .all<AccountRow>(),
-      db
-        .prepare(
-          `SELECT COUNT(DISTINCT user_id) AS active,
+      )
+      .bind(from, to, start, end)
+      .all<AccountRow>(),
+    db
+      .prepare(
+        `SELECT COUNT(DISTINCT user_id) AS active,
            COUNT(DISTINCT CASE WHEN error IN (${codes}) THEN user_id END)
              AS hit,
            SUM(runs) AS runs,
            SUM(CASE WHEN error IN (${codes}) THEN runs ELSE 0 END) AS failed
          FROM tool_runs WHERE day >= ?1 AND day < ?2`,
-        )
-        .bind(from, to)
-        .first<{ active: number; hit: number; runs: number; failed: number }>(),
-      db
-        .prepare(
-          `SELECT g.user_id, ${email('g.user_id')} AS email, SUM(g.n) AS runs,
+      )
+      .bind(from, to)
+      .first<{ active: number; hit: number; runs: number; failed: number }>(),
+    db
+      .prepare(
+        `SELECT g.user_id, ${email('g.user_id')} AS email,
+           ${payingSql('g.user_id')} AS paying, SUM(g.n) AS runs,
            SUM(g.charged) AS charged,
            GROUP_CONCAT(g.tool || ' ' || lower(g.error) || ' x' || g.n) AS kinds
          FROM (SELECT user_id, tool, error, COUNT(*) AS n, SUM(charged) AS charged
            FROM failed_runs
-           WHERE at >= ?1 AND at < ?2 AND tool IN (${BACKGROUND_SQL})
+           WHERE at >= ?1 AND at < ?2 AND charged > 0
            GROUP BY user_id, tool, error) g
          GROUP BY g.user_id
          ORDER BY charged DESC, runs DESC, g.user_id
-         LIMIT ${TOP}`,
-        )
-        .bind(Date.parse(from), Date.parse(to))
-        .all<BackgroundRow>(),
-      db
-        .prepare(
-          `SELECT COUNT(DISTINCT user_id) AS accounts, COUNT(*) AS runs,
-           SUM(charged) AS charged
+         LIMIT ${CHARGED_TOP}`,
+      )
+      .bind(start, end)
+      .all<ChargedRow>(),
+    db
+      .prepare(
+        `SELECT COUNT(DISTINCT user_id) AS accounts, SUM(charged) AS charged
+         FROM failed_runs WHERE at >= ?1 AND at < ?2 AND charged > 0`,
+      )
+      .bind(start, end)
+      .first<{ accounts: number; charged: number | null }>(),
+    db
+      .prepare(
+        `SELECT kind, code, SUM(n) AS n FROM problems
+         WHERE day >= ?1 AND day < ?2
+         GROUP BY kind, code ORDER BY n DESC, kind, code
+         LIMIT ${PROBLEMS_TOP}`,
+      )
+      .bind(from, to)
+      .all<ProblemRow>(),
+    db
+      .prepare(
+        `SELECT COUNT(*) AS kinds, SUM(n) AS n FROM (SELECT SUM(n) AS n
+           FROM problems WHERE day >= ?1 AND day < ?2 GROUP BY kind, code)`,
+      )
+      .bind(from, to)
+      .first<{ kinds: number; n: number | null }>(),
+    db
+      .prepare(
+        `SELECT COUNT(DISTINCT user_id) AS accounts, COUNT(*) AS runs
          FROM failed_runs
          WHERE at >= ?1 AND at < ?2 AND tool IN (${BACKGROUND_SQL})`,
-        )
-        .bind(Date.parse(from), Date.parse(to))
-        .first<{ accounts: number; runs: number; charged: number | null }>(),
-    ],
-  )
+      )
+      .bind(start, end)
+      .first<{ accounts: number; runs: number }>(),
+  ])
   const count = (value: number | null | undefined) =>
     (value ?? 0).toLocaleString('en-GB')
   const usd = (micro: number | null | undefined) =>
     `$${((micro ?? 0) / 1_000_000).toFixed(2)}`
+  const shownCharged = charged.results.reduce(
+    (sum, row) => sum + row.charged,
+    0,
+  )
+  const moreAccounts = (chargedTotals?.accounts ?? 0) - charged.results.length
+  const moreKinds = (problemTotals?.kinds ?? 0) - problems.results.length
+  const moreFailures =
+    (problemTotals?.n ?? 0) -
+    problems.results.reduce((sum, row) => sum + row.n, 0)
   return [
     `Hosted accounts: ${count(totals?.active)} ran tools (${count(totals?.runs)} runs); ${count(totals?.hit)} hit errors on our side or a provider's (${count(totals?.failed)} runs).`,
     ...(results.length
@@ -303,14 +368,36 @@ export async function failedAccountLines(
           ),
         ]
       : []),
-    ...(backgroundTotals?.runs
+    ...(background?.runs
       ? [
-          `Weekly crawls, checks and internal links runs on usage: ${count(backgroundTotals.runs)} failed, stopped partway or hit a cap for ${count(backgroundTotals.accounts)} accounts, ${usd(backgroundTotals.charged)} charged on them.`,
-          `Most charged${backgroundTotals.accounts > TOP ? `, top ${TOP}` : ''}:`,
-          ...background.results.map(
+          `Weekly crawls, checks and internal links runs on usage: ${count(background.runs)} failed, stopped partway or hit a cap for ${count(background.accounts)} accounts.`,
+        ]
+      : []),
+    ...(charged.results.length
+      ? [
+          `Charged on failed runs, to credit: ${usd(chargedTotals?.charged)} across ${count(chargedTotals?.accounts)} accounts, most charged first. An account keeps at most ${FAILED_PER_DAY} failed runs a day, so charges past that are not counted.`,
+          ...charged.results.map(
             (row) =>
-              `- ${row.email ?? row.user_id}: ${(row.kinds ?? '').split(',').sort().join(', ')}, ${usd(row.charged)} charged`,
+              `- ${row.email ?? row.user_id} (${row.paying}): ${usd(row.charged)} on ${(row.kinds ?? '').split(',').sort().join(', ')}`,
           ),
+          ...(moreAccounts > 0
+            ? [
+                `- and ${count(moreAccounts)} more accounts, ${usd((chargedTotals?.charged ?? 0) - shownCharged)}`,
+              ]
+            : []),
+        ]
+      : []),
+    ...(problems.results.length
+      ? [
+          'Failures outside tool calls (the first of each a day was sent on its own):',
+          ...problems.results.map(
+            (row) => `- ${row.kind}: ${row.code} x${count(row.n)}`,
+          ),
+          ...(moreKinds > 0
+            ? [
+                `- and ${count(moreKinds)} more kinds, ${count(moreFailures)} failures`,
+              ]
+            : []),
         ]
       : []),
   ]

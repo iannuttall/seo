@@ -26,6 +26,7 @@ import {
 } from '@seo/core/hosted'
 import { ACTIVE_SQL, autoReload } from '../billing.ts'
 import { siteContext } from '../context.ts'
+import { reportProblem } from '../feedback.ts'
 import { planSql } from '../gift.ts'
 import { directory } from '../google.ts'
 import {
@@ -399,12 +400,12 @@ export async function chargeCheck(
     if (bill) bill.charged += Math.round(costUsd * MARKUP * 1_000_000)
     if (reload) await autoReload(env, userId)
   } catch (error) {
-    console.error('weekly check charge', error)
+    await reportProblem(env, { kind: 'weekly check charge', error, userId })
   }
 }
 
-// Keeps a check that failed after it was billed to usage, with what it
-// charged. Never throws.
+// Reports a check that failed, and keeps one that was billed to usage with
+// what it charged. Never throws.
 export async function recordFailedCheck(
   env: Env,
   userId: string,
@@ -412,6 +413,12 @@ export async function recordFailedCheck(
   error: unknown,
   bill: Bill,
 ): Promise<void> {
+  await reportProblem(env, {
+    kind: tool,
+    error,
+    userId,
+    charged: bill.usage ? bill.charged : 0,
+  })
   if (!bill.usage) return
   await recordFailedRun(env, {
     userId,
@@ -441,13 +448,26 @@ export async function recordBrokenCrawl(
     run.dropped_urls > 0 &&
     summary.pages.fetched < MAX_PAGES
   if (!failed && !urlCap) return
+  const reason = fixedReason(run.error)
+  // A site that blocks the crawler or redirects away is its setup, not a bug.
+  if (
+    failed &&
+    !reason.startsWith('robots.txt') &&
+    !reason.startsWith('the start URL')
+  ) {
+    await reportProblem(env, {
+      kind: BACKGROUND.crawl,
+      error: run.error,
+      userId,
+    })
+  }
   try {
     if ((await payer(env, userId)) !== 'usage') return
     await recordFailedRun(env, {
       userId,
       tool: BACKGROUND.crawl,
       error: failed ? 'FAILED' : 'CAPPED',
-      reason: failed ? fixedReason(run.error) : 'URL cap',
+      reason: failed ? reason : 'URL cap',
       shape: `pages=${summary.pages.fetched} wakes=${run.wakes}`,
       charged: Math.round(AUDIT_USAGE_USD * 1_000_000),
     })

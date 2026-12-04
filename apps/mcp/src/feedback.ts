@@ -1,11 +1,13 @@
 import {
   CommandError,
   cleanFeedback,
+  commandErrorFrom,
   type FeedbackReport,
 } from '@seo/core/commands'
 import { SEO_VERSION } from '@seo/core/hosted'
 import { linkOf } from './cli.ts'
 import { clientNameOf } from './oauth.ts'
+import { fixedReason, OUR_SIDE, payingSql } from './runs.ts'
 import { userAgentOf } from './signup.ts'
 import { accountsOf } from './store.ts'
 
@@ -147,7 +149,7 @@ export async function reportFailure(
     env,
     {
       summary: `Automatic report: ${input.tool} failed with ${input.code}`,
-      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} Asked for: ${input.shape || 'no input'}. Charged: ${input.charged ? `$${(input.charged / 1_000_000).toFixed(4)}` : 'nothing'}. ${input.repeat ? 'It timed out again when the agent retried a timeout from the last 15 minutes; first timeouts are not reported. ' : ''}This is the first automatic report of ${input.tool} with ${input.code} on this version today, from any account; later ones today are counted but not sent, and the weekly message lists every account it hit.`,
+      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} Asked for: ${input.shape || 'no input'}. The account pays: ${await payingOf(env, input.userId)}. Charged: ${input.charged ? `$${(input.charged / 1_000_000).toFixed(4)}` : 'nothing'}. ${input.repeat ? 'It timed out again when the agent retried a timeout from the last 15 minutes; first timeouts are not reported. ' : ''}This is the first automatic report of ${input.tool} with ${input.code} on this version today, from any account; later ones today are counted but not sent, and the weekly message lists every account it hit.`,
       tool: input.tool,
     },
     {
@@ -159,6 +161,89 @@ export async function reportFailure(
       version: SEO_VERSION,
       account: { id: input.userId, email: await emailOf(env, input.userId) },
     },
+  )
+}
+
+// What the account pays (runs.ts payingSql), for the reports.
+async function payingOf(env: Env, userId: string): Promise<string> {
+  const row = await env.DB.prepare(`SELECT ${payingSql('?1')} AS paying`)
+    .bind(userId)
+    .first<{ paying: string }>()
+  return row?.paying ?? 'free'
+}
+
+// Reports sent every time, for money a person may have lost, a day per
+// kind and code, so an outage cannot flood the thread.
+const ALWAYS_PER_DAY = 20
+
+// A failure outside a tool call, reported by the server itself: a request
+// or cron job that threw, a background run that failed, or a billing step
+// that failed. The first of each kind and error a day on this version is
+// sent; later ones are counted in problems (migrations/0039) for the weekly
+// message. always sends each one, up to ALWAYS_PER_DAY, for a charge that
+// may have taken a person's money without adding it. Errors in the
+// person's setup (a CommandError such as NO_ACCESS) are not bugs and are
+// left out. Only the error's fixed reason (runs.ts fixedReason), never its
+// message, and the account, what it pays and what the run charged. Never
+// throws.
+export async function reportProblem(
+  env: Env,
+  input: {
+    // Where it failed, from a fixed list in the code, such as "weekly crawl".
+    kind: string
+    error: unknown
+    userId?: string | undefined
+    // In micro-USD.
+    charged?: number
+    always?: boolean
+  },
+): Promise<void> {
+  console.error(input.kind, input.error)
+  const error = commandErrorFrom(input.error)
+  if (error instanceof CommandError && !OUR_SIDE.includes(error.code)) return
+  try {
+    const reason = fixedReason(error)
+    const today = day()
+    const counted = await env.DB.prepare(
+      `INSERT INTO problems (day, kind, code, version, n) VALUES (?1, ?2, ?3, ?4, 1)
+       ON CONFLICT (day, kind, code, version) DO UPDATE SET n = n + 1
+       RETURNING n`,
+    )
+      .bind(today, input.kind, reason, SEO_VERSION)
+      .first<{ n: number }>()
+    const n = counted?.n ?? 0
+    if (!(n === 1 || (input.always && n <= ALWAYS_PER_DAY))) return
+    const paying = input.userId ? await payingOf(env, input.userId) : null
+    const charged = input.charged
+      ? ` Charged: $${(input.charged / 1_000_000).toFixed(4)}.`
+      : ''
+    await forward(
+      env,
+      {
+        summary: `Automatic report: ${input.kind} failed (${reason})`,
+        details: `The hosted server reported this itself when ${input.kind} failed on ${SEO_VERSION}. Reason: ${reason}.${paying ? ` The account pays: ${paying}.` : ' No account.'}${charged}${input.always ? ` A charge may have taken this person's money without adding it to their usage: check Stripe and credit them. Each one is sent, up to ${ALWAYS_PER_DAY} a day; this is number ${n} today.` : ' This is the first today on this version; later ones today are counted, not sent, and the weekly message has the count.'}`,
+        tool: input.kind.slice(0, 40).replace(/[^\w -]/g, ' '),
+      },
+      {
+        surface: 'hosted',
+        client: null,
+        version: SEO_VERSION,
+        account: input.userId
+          ? { id: input.userId, email: await emailOf(env, input.userId) }
+          : null,
+      },
+    )
+  } catch (failed) {
+    console.error('problem report', failed)
+  }
+}
+
+// The weekly failure message (failure-report.ts), also sent to the thread.
+export function sendWeeklyReport(env: Env, text: string): Promise<void> {
+  return forward(
+    env,
+    { summary: 'Weekly failure summary', details: text },
+    { surface: 'hosted', client: null, version: SEO_VERSION, account: null },
   )
 }
 

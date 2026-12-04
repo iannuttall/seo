@@ -16,6 +16,7 @@ import {
   setPaidSites,
 } from '../billing.ts'
 import { siteContext } from '../context.ts'
+import { reportProblem } from '../feedback.ts'
 import { planSql } from '../gift.ts'
 import { AUDIT_USAGE_USD, MARKUP, spendable } from '../meter.ts'
 import { sha256Base64Url } from '../seal.ts'
@@ -469,8 +470,14 @@ export async function removeSite(
     ])
     const needed = left.length - (limit - paid.sites)
     if (needed < paid.sites) {
+      // The person would keep paying for the site: sent every time.
       await setPaidSites(env, userId, needed).catch((error) =>
-        console.error('billing: lowering the plan failed', error),
+        reportProblem(env, {
+          kind: 'lowering the per-site plan',
+          error,
+          userId,
+          always: true,
+        }),
       )
     }
   }

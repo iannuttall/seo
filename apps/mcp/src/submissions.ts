@@ -12,6 +12,7 @@ import {
 } from '@seo/core/commands'
 import { readJson } from '@seo/core/hosted'
 import { autoReload } from './billing.ts'
+import { reportProblem } from './feedback.ts'
 import { accountUrl } from './google.ts'
 import {
   charge,
@@ -410,7 +411,11 @@ export async function settleSubmissions(env: Env, now: number): Promise<void> {
       const job = await ims.job(row.job_id as string)
       await settleJob(env, row.user_id, row, job)
     } catch (error) {
-      console.error('settle submission', error)
+      await reportProblem(env, {
+        kind: 'settle submissions',
+        error,
+        userId: row.user_id,
+      })
     }
   }
 }
@@ -546,6 +551,7 @@ export async function cliSubmissions(
         shape,
         charged,
       }).catch(() => undefined)
+      await reportProblem(env, { kind: 'seo_submit', error, userId, charged })
     }
     if (thrown instanceof CommandError) {
       return json(

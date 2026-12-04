@@ -13,6 +13,7 @@ import { plansOn } from './billing.ts'
 import { refreshClicky } from './clicky.ts'
 import { siteContext } from './context.ts'
 import { settleCredit } from './credit.ts'
+import { reportProblem } from './feedback.ts'
 import { directory, freshAccess } from './google.ts'
 import { indexMySiteAccess, indexNowKeysOf } from './indexmysite.ts'
 import { usageOf } from './meter.ts'
@@ -374,7 +375,11 @@ export async function cliAccount(
     if (failure instanceof CommandError) {
       return error(failure.code, failure.message)
     }
-    console.error('cli account', failure)
+    await reportProblem(env, {
+      kind: 'seo_account from the CLI',
+      error: failure,
+      userId: link.userId,
+    })
     return error('internal', 'seo_account failed. Try again in a minute.', 500)
   }
 }

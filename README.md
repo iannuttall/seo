@@ -61,7 +61,7 @@ Desktop, VS Code and most other agents support it.
 </details>
 
 <details>
-<summary><strong>The CLI</strong> (for crawls and Bing, which run on your machine)</summary>
+<summary><strong>The CLI</strong> (for crawls, which run on your machine)</summary>
 
 ```bash
 npm i -g seo

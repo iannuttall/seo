@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-04',
     kind: 'New',
+    title: 'Bing data in the hosted MCP',
+    text: "Connect Bing once and your agent sees Bing's clicks, impressions, queries and pages beside Google's straight from the hosted MCP, with no CLI to install.",
+    link: {
+      href: '/docs/bing#connect-bing-on-your-account',
+      label: 'Connect Bing on your account',
+    },
+  },
+  {
+    date: '2026-12-04',
+    kind: 'New',
     title: 'Find buying questions no brand owns in AI answers',
     text: "Your agent's monthly AI check now lists the buying questions where AI answers recommend no brand, or a different one each time, and turns them into page ideas. It reads answers the check already asked for, at no extra cost.",
     link: {

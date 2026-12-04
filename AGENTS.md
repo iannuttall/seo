@@ -19,8 +19,9 @@ tell you. Product and privacy decisions are not rules for this file.
   and the hosted server only supply a `ToolSurface`. Never put report logic
   in a surface.
 - Core code must run in Node and in Cloudflare Workers.
-- Bing blocks Cloudflare's network, so `HOSTED_BING` stays off and Bing
-  calls run locally.
+- Bing calls run on the hosted server too. Bing's own failures there are
+  reported (`hostedBing` in `apps/mcp/src/google.ts`), to show whether
+  Bing has started blocking Cloudflare's network again.
 - Provider packages (`seo/provider-sdk`) return normalized evidence only.
 - Decision models sit behind `packages/core/src/decision-model.ts`.
 - Edits to an agent's MCP config keep unrelated settings, make a backup and

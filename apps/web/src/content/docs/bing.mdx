@@ -1,6 +1,6 @@
 ---
 title: Connect Bing Webmaster Tools beside Search Console
-description: Add Bing clicks, impressions, queries and pages beside Search Console in the SEO report, with the CLI or the local MCP server. Bing data is free.
+description: Add Bing clicks, impressions, queries and pages beside Search Console in the SEO report, through the hosted MCP or the CLI. Bing data is free.
 heading: See your Bing traffic next to Google's
 lead: See Bing's clicks, impressions, queries and pages next to Google's for the same site. Bing data is free.
 ---
@@ -15,19 +15,19 @@ Google is not the only search engine sending visits. Connect Bing Webmaster Tool
 
 You need a site verified in [Bing Webmaster Tools](https://www.bing.com/webmasters). Bing can import your sites from Search Console, which is the quickest way to add them.
 
-Bing runs with the CLI and the local MCP server, on your own machine. The [hosted MCP](/docs/mcp) cannot reach Bing (Bing blocks requests from its network), so if you use it, your agent runs the CLI for Bing, the same way it does for a crawl.
+Bing works in the [hosted MCP](/docs/mcp), the CLI and the local MCP server, with the same Bing sign-in on your account.
 
 ## Set it up with one prompt
 
-Give your agent this prompt. It sets up SEO Skill if it isn't connected yet, asks you to connect Bing on your account page, then checks that Bing's data comes through. The steps below are what it does, if you'd rather do them yourself.
+Give your agent this prompt. It sets up SEO Skill if it isn't connected yet, gives you a link to connect Bing, then checks that Bing's data comes through. The steps below are what it does, if you'd rather do them yourself.
 
 <SetupPrompts id="bing-setup" extraSteps={sourceSetupSteps(bing)} />
 
 ## Connect Bing on your account
 
-On your [account page](https://seoskill.dev/account), choose **Connect Bing** and sign in to Bing Webmaster Tools. Then link the CLI on your machine to the same account. The setup prompt above does this for you, and [the terminal steps](#run-it-in-a-terminal) show the command.
+On your [account page](https://seoskill.dev/account), choose **Connect Bing** and sign in to Bing Webmaster Tools. Or ask your agent to connect Bing: it gives you the same sign-in as a link. The hosted MCP then reads Bing for you.
 
-The CLI gets a short-lived Bing token from your account and calls Bing from your machine. Any machine you link the same way, including a cloud agent, gets Bing with no extra setup.
+A CLI you link to the same account with `seo login` gets a short-lived Bing token from it and calls Bing from your machine. Any machine you link the same way, including a cloud agent, gets Bing with no extra setup.
 
 You can link more than one Bing account, for example one for your own sites and one for a client's. Sign out of [Bing Webmaster Tools](https://www.bing.com/webmasters) in your browser, then choose **Add a Bing account** and sign in with the other account. Bing links whichever account you're signed in to, so skipping the sign-out links the same account again. Each report uses the Bing account that can read the site.
 
@@ -57,11 +57,11 @@ For raw Bing query or page rows with the previous period, ask for [raw data](/do
 Show me raw Bing query rows for example.com
 ```
 
-With the local MCP server, your agent reads the Bing section or the raw Bing rows itself. When it lists your sites, it shows the Bing site for each Search Console property, and any Bing sites with no property.
+Your agent reads the Bing section or the raw Bing rows itself. When it lists your sites, it shows the Bing site for each Search Console property, and any Bing sites with no property.
 
-## Bing with the hosted MCP
+## If Bing turns the hosted MCP away
 
-The hosted MCP cannot read Bing Webmaster Tools, because Bing blocks the network it runs on. If you connect Google Analytics, the report still shows your search visits by engine, so you can see how many come from Bing, Yahoo or DuckDuckGo. For Bing's own queries and pages, the hosted MCP tells your agent to run the CLI instead. An agent with a shell links the CLI to your account once (you approve it in your browser), then runs the Bing section. [The terminal steps](#run-it-in-a-terminal) show both commands.
+Bing sometimes blocks a whole network for a while, and the hosted MCP runs on a shared one. When that happens, the Bing line says Bing is blocking it, and your agent can run the same report from the CLI on your machine with the same account. [The terminal steps](#run-it-in-a-terminal) show the commands.
 
 ## How to read Bing's numbers
 
@@ -75,7 +75,7 @@ Bing link data and IndexNow are not part of SEO Skill.
 
 ## Run it in a terminal
 
-The [CLI](/docs/cli) is where Bing runs. Link it to the account where you connected Bing:
+In the [CLI](/docs/cli), link it to the account where you connected Bing:
 
 ```sh
 seo login
@@ -88,7 +88,7 @@ seo report --site example.com --section bing
 seo data --site example.com --source bing --dimensions query
 ```
 
-An agent connected to the hosted MCP runs the same from its shell:
+An agent with a shell runs the same with npx:
 
 ```sh
 npx -y seo login

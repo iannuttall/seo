@@ -33,8 +33,7 @@ import type { Tool } from './tools/registry.ts'
 
 // `seo login`: the CLI on any machine links to the person's account, then
 // asks here for short-lived Google and Bing tokens and the saved keys. The
-// CLI makes the Google and Bing calls itself, so Bing works from the
-// person's machine although Bing blocks this server's network.
+// CLI makes the Google and Bing calls itself, from the person's machine.
 //
 // 1. POST /account/cli/start gives the CLI a sealed device value and a code.
 // 2. The person opens /account?link=<code> and approves it (account.ts).

@@ -1,5 +1,4 @@
 import {
-  bingCall,
   CLICKY_KEY_PREFIX,
   clickyLogin,
   clickySites,
@@ -58,6 +57,7 @@ import {
   saveClickySite,
 } from './clicky.ts'
 import { noteSignIn, turnstilePassed, turnstileSiteKey } from './credit.ts'
+import { hostedBing } from './google.ts'
 import {
   indexMySiteCallback,
   indexMySiteConnectedAt,
@@ -940,7 +940,7 @@ export async function bingCallback(
   // Bing's sign-in names no account: each link gets its own id, named by its
   // sites, or numbered when Bing blocks the site list here. Reconnect, or
   // the same sites again, replaces that link.
-  const sitesLabel = await bingLabel(tokens.access)
+  const sitesLabel = await bingLabel(env, tokens.access)
   const bing = (await accountsOf(env, state.userId)).filter(
     (item) => item.provider === 'bing',
   )
@@ -965,10 +965,10 @@ export async function bingCallback(
 }
 
 // "example.com and 31 more", from the account's verified sites.
-async function bingLabel(access: string): Promise<string | null> {
-  const sites = await listBingSites(
-    bingCall({ accessToken: () => access }, { signIn: '' }),
-  ).catch(() => null)
+async function bingLabel(env: Env, access: string): Promise<string | null> {
+  const sites = await listBingSites(hostedBing(env, () => access)).catch(
+    () => null,
+  )
   const verified = (sites ?? [])
     .filter((site) => site.verified)
     .map((site) => site.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))

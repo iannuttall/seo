@@ -37,11 +37,6 @@ import type { ToolContext } from './registry.ts'
 // through the person's linked accounts, the shared live page checks, and
 // calls written as MCP tool names.
 
-// Bing blocks Cloudflare's network (ThrottleIP), so the hosted server has
-// no Bing until its Bing calls go through a relay with its own address.
-// The account store, Bing sign-in and routing stay ready for that.
-export const HOSTED_BING = false
-
 export function deps(
   context: Pick<
     ToolContext,
@@ -144,11 +139,9 @@ export function deps(
           },
         }
       : {}),
-    ...(HOSTED_BING
-      ? {
-          bing: async () => directory.bing,
-          bingConnect: connectHint('bing', 'sign in to Bing Webmaster Tools'),
-        }
-      : {}),
+    // Bing answers from here directly. Its own failures are reported
+    // (google.ts hostedBing), to show whether it needs a relay again.
+    bing: async () => directory.bing,
+    bingConnect: connectHint('bing', 'sign in to Bing Webmaster Tools'),
   }
 }

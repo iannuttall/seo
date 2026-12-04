@@ -34,15 +34,13 @@ export const BING_LIMITS = [
   'Bing lists only its top queries and pages, grouped by week. A query or page missing from Bing’s list is unknown, not zero.',
 ]
 
-// Surfaces without Bing (the hosted MCP, until Bing calls go through a
-// relay: Bing blocks Cloudflare's network with ThrottleIP) send agents to
-// the CLI, as they do for crawls.
 // How an agent on the hosted MCP gets the CLI working on a machine with the
 // same account: Google, Bing and keys, with no extra setup.
 export const CLI_LINK =
   'If you have a shell, link the CLI to the same account once: run `npx -y seo login`, show the person the link it prints, and after they approve it run `npx -y seo login` again. `npx -y seo` commands then use the same Google accounts, Bing and keys.'
 
-export const LOCAL_BING = `Bing blocks the hosted server, so Bing data comes from the CLI on a machine. ${CLI_LINK} Connect Bing on the account page if it is not connected, then run \`npx -y seo report --site <site> --section bing --json\`.`
+// A surface that supplies no Bing sends agents to the CLI, as for crawls.
+export const LOCAL_BING = `Bing data is not available here, so it comes from the CLI on a machine. ${CLI_LINK} Connect Bing on the account page if it is not connected, then run \`npx -y seo report --site <site> --section bing --json\`.`
 
 // The overview line on a surface without Bing: missing Bing data is not
 // "no Bing traffic", and some sites get most of their search visits there.

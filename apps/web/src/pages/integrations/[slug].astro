@@ -41,7 +41,7 @@ const lead = source
   ? source.lead
   : `Give ${name}, ${client?.where}, your real Search Console, Google Analytics and keyword data. Add one server, sign in with Google, and ask.`
 const answer = source?.answer ?? client?.answer ?? ''
-const hosted = source ? source.connect !== 'cli' : true
+const hosted = source ? source.connect !== 'bing' : true
 
 // How the source's data reaches your agent, step by step.
 const connectSteps = source
@@ -56,8 +56,8 @@ const connectSteps = source
       ...(source.connect === 'clicky'
         ? [{ title: 'Add your Clicky sites', text: 'The setup prompt has your agent ask you to add your whole Clicky account, or one site at a time, under Keys on your account page.' }]
         : []),
-      ...(source.connect === 'cli'
-        ? [{ title: 'Connect Bing', text: 'The setup prompt installs the CLI, links it to your account and asks you to choose Connect Bing on your account page. To add a client\'s Bing account as well, sign out of Bing Webmaster Tools, then choose Add a Bing account. To keep Bing on one machine instead, use a Bing Webmaster API key with seo providers bing connect.' }]
+      ...(source.connect === 'bing'
+        ? [{ title: 'Connect Bing', text: 'The setup prompt has your agent give you a link to sign in to Bing Webmaster Tools. To add a client\'s Bing account as well, sign out of Bing Webmaster Tools, then choose Add a Bing account. To keep Bing on one machine instead, use a Bing Webmaster API key with seo providers bing connect.' }]
         : []),
       { title: 'Read it with its limits', text: source.limit },
       ...(source.id === 'google-search-console'
@@ -85,7 +85,7 @@ const clientFaq = client
       { question: `Can ${name} change anything in my Search Console?`, answer: 'No. The Google sign-in asks for read-only access to Search Console and Google Analytics.' },
       { question: 'Does the server keep my search data?', answer: 'It encrypts and keeps your linked Google accounts and any keys you save. Search Console and analytics rows are fetched when your agent asks and not kept, except for sites in the paid weekly audit, where it keeps the crawls, index checks with each page\'s clicks and impressions, and the issues list.' },
       ...(client.note ? [{ question: `Which ${name} plans can add it?`, answer: client.note }] : []),
-      { question: 'What about site crawls and Bing?', answer: setupPromptFor(client.id) ? `Those run on your own machine with the seo CLI. The setup prompt installs it and links it to your account, and ${name} runs it when a request needs it.` : 'Those run on your own machine with the seo CLI. The hosted server tells your agent when a request needs the CLI.' },
+      { question: 'What about site crawls?', answer: setupPromptFor(client.id) ? `They run on your own machine with the seo CLI. The setup prompt installs it and links it to your account, and ${name} runs it when a request needs it.` : 'They run on your own machine with the seo CLI. The hosted server tells your agent when a request needs the CLI.' },
     ]
   : []
 ---

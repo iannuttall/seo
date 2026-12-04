@@ -76,9 +76,9 @@ The loop checks the site again when the list is more than a day old, so asking t
 
 ## Choose the AI questions to track
 
-Once the context is saved, and until it lists at least 20 AI questions, your agent drafts about 30 with you. It starts from what buyers already ask: the AI-style questions and long searches in your Search Console data, then the People Also Ask questions for your tracked searches, forum threads and what customers ask your support or sales team. It leaves out searches that use your brand's name in another sense, pasted prompts, bare follow-ups such as "yes", and questions about your business by name.
+Once the context is saved, and until it lists at least 20 AI questions, your agent drafts about 30 with you and saves the set you approve.
 
-You get the draft grouped by intent, with each question's source and impressions, and the cost of checking them. Nothing is saved until you approve the set. Once you do, your agent saves it in one step, keeping the questions you already track first, and tells you how many were saved. After that the wording stays fixed, because a changed question starts a new trend. Thirty questions is the default because a share measured on 10 can be off by about 14 points, and on 30 by about 8.
+[How your agent picks the AI questions](/docs/ai-visibility#choose-the-ai-questions-to-track)
 
 ## Give a changed page time
 
@@ -118,23 +118,15 @@ Each check is one live results page, and a place or two either way can be noise.
 
 ## Check what AI says about you
 
-Once a month, your agent asks AI assistants up to five questions about your business by name, such as "How much does it cost?" or "Does it have this feature?". It then compares each answer with your own pages and shows you a table of anything an answer gets wrong. Each fix goes on your own site: the page that should answer the question says it plainly. Five questions cost about 6 cents of usage.
+Once a month, your agent checks what AI assistants say about your business, how often they cite you and your competitors, which brands they recommend for your buying questions and what Search Console's AI report shows.
 
-When your business context lists competitors, the same monthly check also counts how often ChatGPT and AI Overviews cite you and them, from DataForSEO's database of AI answers, as [the research docs](/docs/research#count-how-often-ai-answers-cite-you-and-your-competitors) explain. Your agent keeps each month's counts with your progress and shows what changed since the month before. That's about 26 cents of usage a month.
-
-The same check asks the buying questions in your business context and reads the pages the answers cite most, then shows you which brands they recommend, how often and where in the list, the reasons they give, and the buying criteria three or more of them repeat. It also shows where your business is left out or described differently from your own one-sentence description. Your agent uses that for comparison pages and outreach, and checks a claim about a competitor on the competitor's own pages first. Ten questions cost about 13 cents of usage.
-
-Google's own AI numbers aren't in the Search Console API, so in the same check your agent asks you to export Search Console's Generative AI performance report as CSV, and to share the Generative AI query groups from the Insights report if you have them. It sets each page's AI impressions beside its web impressions, shows the pages with the highest AI click-through rate beside the pages with a high click-through rate in web search and the pages that earn clicks every month, and turns a topic you sell with a low impression share into a job for the page that should answer it. If the export has no AI rows, it asks you to check that your site is included in Search generative AI features in Search Console's settings. These are the checks Google's [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#searchconsole) suggests: learn from pages with a high click-through rate, see which pages earn clicks consistently, and look at your impression share for the topics that matter to your business.
+[What the monthly AI check does and costs](/docs/ai-visibility#check-what-ai-says-about-you)
 
 ## Find buying questions no brand owns
 
-In the same monthly check, your agent lists the open questions: buying questions where the AI answers it read recommend no brand, or where no brand is recommended by more than one assistant. When answers already agree on a few brands, getting in beside them usually takes outreach and months. An open question has no brand to displace, so a page that answers it directly, with a clear pick for each kind of buyer and proof only you have, competes with no settled pick.
+The same monthly check lists the buying questions no brand owns in AI answers, and each one becomes a page idea for the new pages step.
 
-```prompt
-Which buying questions about my product does no brand own in AI answers?
-```
-
-Each open question becomes a page idea for the new pages step, grouped with close searches so one page covers a group. Your agent reads only the start of each answer, so "no brand" means none in what it read. It reuses the answers the check already asked for, so it costs nothing more.
+[How your agent finds buying questions no brand owns](/docs/ai-visibility#find-buying-questions-no-brand-owns)
 
 ## Look after a local business
 

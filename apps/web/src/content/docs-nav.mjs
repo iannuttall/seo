@@ -130,6 +130,17 @@ export const docsSections = [
     ],
   },
   {
+    title: 'AI search',
+    items: [
+      {
+        path: '/docs/ai-visibility',
+        label: 'AI visibility',
+        description:
+          'Whether ChatGPT, Gemini and Google’s AI answers cite you and your competitors, the pages they cite and what they get wrong.',
+      },
+    ],
+  },
+  {
     title: 'Weekly site audit',
     items: [
       {

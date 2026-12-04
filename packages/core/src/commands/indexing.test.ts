@@ -8,9 +8,10 @@ import {
   AUDIT_TOOLS,
   mcpCall,
   runSharedTool,
+  SHARED_TOOLS,
   type ToolSurface,
 } from './tools.js'
-import type { PageFacts } from './types.js'
+import { CommandError, type PageFacts } from './types.js'
 
 // URL Inspection responses shaped like the API's, with the live responses
 // a server sends for each case.
@@ -322,6 +323,41 @@ test('seo page reuses a saved inspection instead of asking Google again', async 
   assert.equal(asked, 0)
   assert.deepEqual(data.index, status)
   assert.equal(data.indexInspectedAt, '2026-10-20T08:00:00.000Z')
+})
+
+// seo_page refused a prospect's public page with NO_ACCESS because no
+// connected account had its Search Console property. The live page still
+// comes back, and nothing asks Search Console or URL Inspection.
+test('seo_page on a site outside Search Console returns the live page only', async () => {
+  const tool = SHARED_TOOLS.find((item) => item.name === 'seo_page')
+  assert.ok(tool)
+  const url = 'https://prospect.example/holidays/smithy'
+  const refuse = async () => {
+    throw new Error('Search Console was called')
+  }
+  const result = await runSharedTool(
+    tool,
+    {
+      deps: {
+        call: mcpCall,
+        searchAnalytics: refuse,
+        inspect: refuse,
+        liveCheck: async () =>
+          still(page(url, { title: 'The Smithy', canonical: url })),
+      },
+      resolveSite: async () => {
+        throw new CommandError(
+          'NO_ACCESS',
+          'None of the connected Google accounts has a Search Console property for prospect.example.',
+        )
+      },
+    } as unknown as ToolSurface,
+    { url },
+  )
+  const data = result.data as { page: PageFacts; index: unknown }
+  assert.equal(data.page.title, 'The Smithy')
+  assert.equal(data.index, null)
+  assert.match(result.text, /Search Console queries: not checked/)
 })
 
 // A site outside the weekly site audit once joined it, and started its paid

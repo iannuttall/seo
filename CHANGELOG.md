@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.41.1
+
+### Fixed
+
+- `seo page` and `seo_page` return the live page facts and Core Web
+  Vitals for a URL outside every connected Search Console property, such
+  as a prospect's or competitor's page, instead of refusing it. Index
+  status and queries are marked not checked, and no URL Inspection or
+  Search Console call is made.
+
 ## 0.41.0
 
 ### Added

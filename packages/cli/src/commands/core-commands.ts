@@ -96,6 +96,7 @@ const FLAGS: Record<string, string> = {
   grid: '--grid',
   spacing_km: '--spacing-km',
   device: '--device',
+  resolve: '--resolve',
   ai_overview: '--ai-overview',
   history: '--history',
   anchors: '--anchors',
@@ -633,6 +634,12 @@ export const researchCommand = defineCommand({
       description:
         'serp only: desktop (default) or mobile. Google ranks pages differently on each. DataForSEO only.',
     },
+    resolve: {
+      type: 'boolean',
+      default: false,
+      description:
+        "serp only, DataForSEO: follow Google's redirect links so every row has its exact ranking URL. Same price, one to two minutes.",
+    },
     ...detail,
     account: common.account,
     json: common.json,
@@ -784,6 +791,7 @@ export const researchCommand = defineCommand({
           history: booleanArg(args.history),
           anchors: booleanArg(args.anchors),
           related: booleanArg(args.related),
+          resolve: booleanArg(args.resolve),
           counts: booleanArg(args.counts),
           ...rankedArgs(args),
           country,
@@ -825,6 +833,7 @@ export const researchCommand = defineCommand({
               history: booleanArg(args.history),
               anchors: booleanArg(args.anchors),
               related: booleanArg(args.related),
+              resolve: booleanArg(args.resolve),
               counts: booleanArg(args.counts),
               brand: csvArg(args.brand)?.join(','),
               ...rankedArgs(args),

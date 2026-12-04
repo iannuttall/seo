@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 // Rows from one DataForSEO live SERP, for serp and the index check.
 
 type Row = Record<string, string | number | boolean | null>
@@ -99,6 +101,30 @@ export const GOTO = /^https?:\/\/(www\.)?google\.[a-z.]+\/goto\b/
 // differ, marking each replaced item from_web. It costs one more SERP page
 // per task; AI Overviews and People Also Ask stay as Google sent them.
 export const CHECKED_SERP = { resolve_poisoned_results: true } as const
+
+// A video result's breadcrumb is its views and age, with no site, but
+// Google names the platform first in website_name, as in "YouTube · Channel".
+const PLATFORMS: Record<string, string> = {
+  youtube: 'youtube.com',
+  tiktok: 'tiktok.com',
+  facebook: 'facebook.com',
+  instagram: 'instagram.com',
+}
+function platformDomain(name: unknown): string | null {
+  if (typeof name !== 'string') return null
+  const platform = name.split('·')[0]?.trim().toLowerCase() ?? ''
+  return PLATFORMS[platform] ?? null
+}
+
+// serp's option to follow those links, sent as resolve_goto_urls.
+export const RESOLVE_INPUT = {
+  resolve: z
+    .boolean()
+    .optional()
+    .describe(
+      "serp only, DataForSEO: follow Google's redirect links so every row has its exact ranking URL instead of a shortened breadcrumb. Same price, but the call takes one to two minutes instead of seconds, so ask for one or two keywords.",
+    ),
+}
 
 // Whether DataForSEO replaced any organic result with Google's Web tab.
 export const fromWeb = (items: Record<string, unknown>[]) =>
@@ -248,7 +274,7 @@ export function dataForSeoSerp(
         const crumb = String(item.breadcrumb ?? '')
         const site = /^https?:\/\/([^/\s›]+)/.exec(crumb)
         row.url = null
-        row.domain = site?.[1] ?? null
+        row.domain = site?.[1] ?? platformDomain(item.website_name)
         row.url_hint = site ? crumb.replace(/^https?:\/\//, '') : null
       }
       return row
@@ -274,6 +300,19 @@ export function dataForSeoSerp(
     })
   const localPack = places.length ? { keyword, places } : null
   return { rows, overview, questions, localPack }
+}
+
+// Results whose page is unknown because the provider returned a Google
+// redirect link instead of the page.
+export function unresolvedNote(count: number, total: number): string {
+  return `${count} of ${total} results have no exact page: DataForSEO returned Google redirect links for them. Their domain and url_hint come from Google's breadcrumb, which is shortened. For exact pages, ask again with resolve true (same price, one to two minutes) or use provider ahrefs.`
+}
+
+// Keywords whose organic results DataForSEO took from Google's Web tab.
+// Its check swaps in the Web tab on most searches, relevant results
+// included, so the note doesn't claim Google showed unrelated sites.
+export function fromWebNote(keywords: string[]): string {
+  return `Organic results for ${keywords.join(', ')} come from Google's Web tab (from_web): DataForSEO checks every search against it and uses it when the two differ, which guards against Google answering automated searches with unrelated sites. It happens on most searches, so it doesn't mean this one was affected. The Web tab is Google's own list of web results for the same search; positions can differ slightly from the main results page. The AI Overview and People Also Ask are as Google sent them.`
 }
 
 // Which keywords showed an AI Overview and the sites it cites first.

@@ -6,6 +6,7 @@ import { keepTasksIn } from './research-cache.js'
 import { keepCountriesIn } from './research-place.js'
 import { savedCountries } from './research-place-test-fixtures.js'
 import { dataForSeoTask, research } from './research-providers.js'
+import { dataForSeoSerp } from './research-serp.js'
 import { zeroVolumeRows } from './research-zero-volume.js'
 
 keepCountriesIn(savedCountries())
@@ -529,6 +530,41 @@ test('serp_overlap matches redirect results by their breadcrumb', async () => {
   assert.equal(out.rows[0]?.shared_sites, 4)
   assert.equal(out.rows[0]?.pages_compared_a, 2)
   assert.equal(out.rows[0]?.pages_compared_b, 3)
+})
+
+// A video result behind a redirect link has a breadcrumb of views and age,
+// so serp rows came back with no domain. Google names the platform in
+// website_name.
+test('serp names the site of a video result behind a redirect link', () => {
+  const { rows } = dataForSeoSerp('victoria sponge', [
+    {
+      type: 'organic',
+      rank_group: 3,
+      rank_absolute: 7,
+      url: 'https://google.com/goto?url=CAESZw&gsessionid=x',
+      domain: 'google.com',
+      title: 'Classic Victoria Sponge',
+      breadcrumb: '31.8k+ views  ·  1 month ago',
+      website_name: 'YouTube · Example Kitchen',
+    },
+    {
+      type: 'organic',
+      rank_group: 4,
+      rank_absolute: 8,
+      url: 'https://google.com/goto?url=CAESiw',
+      domain: 'google.com',
+      title: 'Sponge cake',
+      breadcrumb: '7.5k+ reactions  ·  2 years ago',
+      website_name: 'Example Bakery',
+    },
+  ])
+  assert.deepEqual(
+    rows.map((row) => [row.url, row.domain, row.url_hint]),
+    [
+      [null, 'youtube.com', null],
+      [null, null, null],
+    ],
+  )
 })
 
 test('mentions lists sites naming the domain first and marks which link', async () => {

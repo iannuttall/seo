@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.41.0
+
+### Added
+
+- The hosted MCP reads Bing Webmaster Tools with the account's linked
+  Bing sign-ins, so the report's Bing line and section, Bing rows in
+  `seo_data` and Bing sites in `seo_sites` no longer need the CLI. If
+  Bing blocks the hosted server's network (ThrottleIP), the error names
+  the CLI commands that read Bing with the same account.
+
+### Changed
+
+- Bing errors carry a fixed reason (such as `Bing ThrottleIP` or
+  `Bing HTTP 503`) for the hosted server's automatic failure reports.
+
 ## 0.40.0
 
 ### Added

@@ -44,6 +44,8 @@ export const LINT_REVIEW_LENSES: Record<string, string> = {
   proof: 'A customer count or percentage that needs a source.',
   commodity:
     'A title shaped like a common knowledge list ("7 tips", "top 10"), or a blog draft with no line from your own testing, data, photos or customers.',
+  'stand-alone':
+    'A section that opens with a word that points back, such as "This" or "It", so it makes no sense quoted on its own.',
   staccato:
     'Three or more very short sentences in a row that may be a drumbeat.',
   anaphora:

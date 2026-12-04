@@ -145,3 +145,62 @@ test('a company named like an AI word is a name, and the word itself still count
     ['Profound', 'profound'],
   )
 })
+
+test('a section that opens by pointing back is flagged, and look-alikes are not', () => {
+  const text = [
+    '# Example App',
+    '',
+    'This guide covers pricing.',
+    '',
+    '## Pricing',
+    '',
+    'It costs $10 a month for one person.',
+    '',
+    '## Teams',
+    '',
+    'This is the plan most agencies pick.',
+    '',
+    '## This year',
+    '',
+    'This year we added teams.',
+    '',
+    '## Setup',
+    '',
+    "It's worth checking the sitemap first.",
+    '',
+    '## Notices',
+    '',
+    'This notice shows before the first run.',
+    '',
+    '## Searches',
+    '',
+    'These are the searches buyers make.',
+    '',
+    '| Search | Volume |',
+    '|---|---|',
+    '| invoice app | 900 |',
+    '',
+    '## Steps',
+    '',
+    '```prompt',
+    'Check example.com',
+    '```',
+    '',
+    'It reads the live page.',
+  ].join('\n')
+  const flagged = lintText(text, { format: 'md' })
+    .review.filter((entry) => entry.lens === 'stand-alone')
+    .map((entry) => [entry.line, entry.quote])
+  assert.deepEqual(flagged, [
+    [7, 'It'],
+    [11, 'This'],
+  ])
+  const html =
+    '<main><h1>Example App</h1><h2>Pricing</h2>\n<p>It costs $10 a month.</p></main>'
+  assert.deepEqual(
+    lintText(html, { format: 'html' })
+      .review.filter((entry) => entry.lens === 'stand-alone')
+      .map((entry) => entry.quote),
+    ['It'],
+  )
+})

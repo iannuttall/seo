@@ -50,6 +50,16 @@ The "to review" list is different. These are lines a pattern can find but only a
 
 One of them asks what only you can show. It picks up a title shaped like "7 tips" or "top 10", and a blog draft of 600 words or more with no line from your own testing, data, photos or customers. Google's [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) calls pages built on common knowledge "commodity content" and asks for first-hand experience instead.
 
+## Make each section make sense on its own
+
+AI answers often quote a single section of a page. A section that opens with "It", "This is" or "The same" makes no sense when it's quoted without the text above it. The check lists each section whose first sentence points back like that, and asks you to name the thing instead.
+
+```prompt
+Check my pricing page draft for sections that don't make sense on their own
+```
+
+Under "What is an MCP server?", "It is a server your client connects to" gets flagged, and "An MCP server is a server your client connects to" doesn't. It leaves alone the openers that don't point back, such as "This year" or "It takes a day to", a lead-in to a table or code block right below, and the first paragraph under the page title. To keep a line as it is, see [Keep a line the check flags](#keep-a-line-the-check-flags).
+
 ## Check what wasn't checked
 
 A file that is too big or can't be read, or a page with no main content, is counted as not checked, and a page cut at the size limit is counted as partly checked. The summary says so, so a run that skipped something never reads as clean. HTML over the limit is first checked again without its scripts, styles and inline images, which is where most of the size of a real page sits.

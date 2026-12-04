@@ -445,6 +445,18 @@ says it was reported, so the agent does not call `seo_feedback`. It sends
 the tool, the error code, the version, the client and the account, never the
 error message, input or site, and only the first one a day for each tool,
 code and version. The weekly message lists every account it hit.
+
+A failure outside a tool call goes the same way (`reportProblem` in
+`src/feedback.ts`): a request or cron job that threw, a failed background
+run, an Index My Site settle, a billing step or an audit order handoff.
+It sends where it failed, the error's fixed reason, the version and, when
+there is one, the account with its plan and what it was charged. The
+first of each kind and reason a day is sent and later ones are counted in
+`problems`, without any account. A payment that may have charged a card
+without adding the usage is sent every time, up to 20 a day per kind.
+Errors in a person's setup are left out. The Monday message (`0 8 * * MON`)
+goes to Telegram and to the same webhook, with each counted failure and
+every account charged for a failed run, with its plan.
 | `seo_lint` | Checks copy sent as text (up to 200,000 characters) or a live page's main content from `url` for patterns common in AI-written text, weak copy and title and description length, with a fix for each finding and a list of lines to judge. Reads no account data. |
 
 Bing Webmaster Tools runs only in the CLI and the local MCP server, because

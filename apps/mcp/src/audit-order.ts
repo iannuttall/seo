@@ -1,6 +1,7 @@
 import { latestFinalGscDate, readJson, shiftIsoDate } from '@seo/core/hosted'
 import { propertyChoices } from './audit/choices.ts'
 import { stripe } from './billing.ts'
+import { reportProblem } from './feedback.ts'
 import { freshAccess } from './google.ts'
 import { escapeHtml } from './oauth.ts'
 import { page } from './page.ts'
@@ -61,6 +62,8 @@ type Row = {
   name: string | null
   created_at: number
   paid_at: number | null
+  // Cents.
+  amount: number | null
   sent_at: number | null
   handoff_attempts: number
 }
@@ -369,7 +372,9 @@ export async function sendAuditOrders(env: Env): Promise<void> {
     .bind(SENDS_PER_TICK)
     .all<{ id: string }>()
   for (const row of unstarted.results) {
-    await startResearch(env, row.id).catch(() => null)
+    await startResearch(env, row.id).catch((error) =>
+      reportProblem(env, { kind: 'audit order research', error }),
+    )
   }
   // The research copy is kept DATA_DAYS after payment.
   const old = await env.DB.prepare(
@@ -397,6 +402,14 @@ export async function sendAuditOrders(env: Env): Promise<void> {
         .bind(attempts, String(error).slice(0, 300), row.id)
         .run()
       if (attempts >= MAX_HANDOFF_ATTEMPTS) {
+        // A paid order nobody will see: sent every time.
+        await reportProblem(env, {
+          kind: 'audit order handoff',
+          error,
+          userId: row.user_id,
+          charged: (row.amount ?? 0) * 10_000,
+          always: true,
+        })
         await sendTelegram(
           env,
           async () =>

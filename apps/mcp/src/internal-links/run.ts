@@ -20,6 +20,7 @@ import { scopeOf, startOf } from '../audit/scope.ts'
 import { PRODUCT_TOKEN, USER_AGENT } from '../audit/site-audit.ts'
 import { readSitemap } from '../audit/sitemap.ts'
 import { autoReload } from '../billing.ts'
+import { reportProblem } from '../feedback.ts'
 import { directory } from '../google.ts'
 import { charge, MARKUP, release } from '../meter.ts'
 import { BACKGROUND, fixedReason, recordFailedRun } from '../runs.ts'
@@ -442,12 +443,21 @@ export class InternalLinks extends DurableObject<Env> {
     )
   }
 
-  // A run on usage that failed, whose Jev judging failed partway so some
-  // links fell back to heuristics, or whose crawl stopped at its page limit,
-  // is kept with what it charged so the account can be credited. Once,
-  // after the charge. Never throws.
+  // A run that failed is reported. A run on usage that failed, whose Jev
+  // judging failed partway so some links fell back to heuristics, or whose
+  // crawl stopped at its page limit, is kept with what it charged so the
+  // account can be credited. Once, after the charge. Never throws.
   private async recordIfBroken(run: Run): Promise<void> {
-    if (run.billing !== 'usage') return
+    const usage = run.billing === 'usage'
+    if (run.status === 'failed') {
+      await reportProblem(this.env, {
+        kind: BACKGROUND.internalLinks,
+        error: run.error,
+        userId: run.user_id,
+        charged: usage ? Math.round(run.cost_usd * MARKUP * 1_000_000) : 0,
+      })
+    }
+    if (!usage) return
     const result = run.result ? (JSON.parse(run.result) as LinksResult) : null
     const judge = result?.judge.status
     const failed = run.status === 'failed'

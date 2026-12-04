@@ -28,7 +28,7 @@ import { connectRoute } from './connect.ts'
 import { checkCosts, sendCostReport } from './cost-report.ts'
 import { forgetCreditIps } from './credit.ts'
 import { failureReport } from './failure-report.ts'
-import { cliFeedback } from './feedback.ts'
+import { cliFeedback, reportProblem, sendWeeklyReport } from './feedback.ts'
 import { directory } from './google.ts'
 import { indexMySiteHandOff } from './indexmysite.ts'
 import { serveMcp, serverCard, TOOLS } from './mcp.ts'
@@ -258,7 +258,13 @@ export default {
     // A failure outside the tools, such as D1 being unavailable, answers
     // with a retryable 503 instead of Cloudflare's error 1101.
     const response = await route(request, env, ctx).catch((error) => {
-      console.error(request.method, pathname, error)
+      // Only the path's first part, so no token or id in a path is sent,
+      // and a fixed list of methods, so the kinds stay few.
+      const method = ['GET', 'POST'].includes(request.method)
+        ? request.method
+        : 'other'
+      const where = `${method} /${(pathname.split('/')[1] ?? '').slice(0, 20)}`
+      ctx.waitUntil(reportProblem(env, { kind: `request ${where}`, error }))
       return Response.json(
         {
           error: 'temporarily_unavailable',
@@ -275,28 +281,43 @@ export default {
   // The weekly sign-up, failure and cost reports for Ian's Telegram, and
   // the hourly jobs (wrangler.jsonc triggers).
   async scheduled(controller, env, ctx) {
+    // A job that throws is reported, once a day per job and error.
+    const job = (name: string, work: Promise<unknown>) =>
+      ctx.waitUntil(
+        work.catch((error) =>
+          reportProblem(env, { kind: `cron ${name}`, error }),
+        ),
+      )
+    const at = controller.scheduledTime
     if (controller.cron === '17 * * * *') {
-      ctx.waitUntil(startDue(env, controller.scheduledTime))
-      ctx.waitUntil(sendDueAlerts(env, controller.scheduledTime))
-      ctx.waitUntil(sendWeeklySummaries(env, controller.scheduledTime))
-      ctx.waitUntil(sendFirstSummaries(env, controller.scheduledTime))
-      ctx.waitUntil(sendIndexRoundups(env, controller.scheduledTime))
-      ctx.waitUntil(sendGoogleUpdateAlerts(env, controller.scheduledTime))
-      ctx.waitUntil(checkCosts(env, controller.scheduledTime))
-      ctx.waitUntil(settleSubmissions(env, controller.scheduledTime))
-      ctx.waitUntil(deleteExpiredResearch(env, controller.scheduledTime))
-      ctx.waitUntil(deleteOldQueueTasks(env, controller.scheduledTime))
-      ctx.waitUntil(forgetCreditIps(env, controller.scheduledTime))
-      ctx.waitUntil(sendWelcomeEmails(env, controller.scheduledTime))
-      ctx.waitUntil(deleteOldRuns(env, controller.scheduledTime))
-      ctx.waitUntil(sendAuditOrders(env))
+      job('start weekly audits', startDue(env, at))
+      job('alerts', sendDueAlerts(env, at))
+      job('weekly summaries', sendWeeklySummaries(env, at))
+      job('first summaries', sendFirstSummaries(env, at))
+      job('index roundups', sendIndexRoundups(env, at))
+      job('Google update alerts', sendGoogleUpdateAlerts(env, at))
+      job('cost check', checkCosts(env, at))
+      job('settle submissions', settleSubmissions(env, at))
+      job('delete research', deleteExpiredResearch(env, at))
+      job('delete queue tasks', deleteOldQueueTasks(env, at))
+      job('forget credit IPs', forgetCreditIps(env, at))
+      job('welcome emails', sendWelcomeEmails(env, at))
+      job('delete old runs', deleteOldRuns(env, at))
+      job('audit orders', sendAuditOrders(env))
       return
     }
-    const now = new Date(controller.scheduledTime)
-    ctx.waitUntil(sendSignupReport(env, now))
-    ctx.waitUntil(
-      sendTelegram(env, () => failureReport(env.TELEMETRY_DB, now, env.DB)),
+    const now = new Date(at)
+    job('sign-up report', sendSignupReport(env, now))
+    // The failure message goes to Telegram and to the maintainer's thread.
+    const failures = failureReport(env.TELEMETRY_DB, now, env.DB)
+    job(
+      'failure report',
+      sendTelegram(env, () => failures),
     )
-    ctx.waitUntil(sendCostReport(env, now))
+    job(
+      'failure report to Amp',
+      failures.then((text) => sendWeeklyReport(env, text)),
+    )
+    job('cost report', sendCostReport(env, now))
   },
 } satisfies ExportedHandler<Env>

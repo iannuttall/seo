@@ -16,6 +16,7 @@ import {
 } from '@seo/core/commands'
 import { autoReload } from './billing.ts'
 import { settleCredit } from './credit.ts'
+import { reportProblem } from './feedback.ts'
 import {
   charge,
   MARKUP,
@@ -246,7 +247,11 @@ export async function runResearch(
       const lost = costOf(error)
       if (lost) {
         await spend(context, lost, ceiling).catch((failed: unknown) =>
-          console.error('included research charge', failed),
+          reportProblem(context.env, {
+            kind: 'research charge',
+            error: failed,
+            userId: context.userId,
+          }),
         )
       }
       throw error
@@ -256,8 +261,12 @@ export async function runResearch(
     const notice = costUsd
       ? await spend(context, costUsd, ceiling).then(
           (charged) => charged.notice,
-          (error: unknown) => {
-            console.error('included research charge', error)
+          async (error: unknown) => {
+            await reportProblem(context.env, {
+              kind: 'research charge',
+              error,
+              userId: context.userId,
+            })
             return null
           },
         )
@@ -286,7 +295,11 @@ export async function runResearch(
     }
   } finally {
     await release(env, hold).catch((error: unknown) =>
-      console.error('included research hold', error),
+      reportProblem(env, {
+        kind: 'research hold release',
+        error,
+        userId: context.userId,
+      }),
     )
   }
 }

@@ -93,11 +93,12 @@
   "browser": { "binding": "BROWSER" },
   // No Workers Logs: the server keeps no logs of requests or user data.
   "observability": { "enabled": false },
-  // Mondays 08:00 UTC: the week's sign-up, failure and cost reports to
-  // Telegram. Hourly at :17: start the weekly audits that are due, retry
+  // Mondays 08:00 UTC (Cloudflare counts 1 as Sunday, so the day is named):
+  // the week's sign-up, failure and cost reports to Telegram, and the
+  // failure report to the maintainer's Amp thread too. Hourly at :17: start the weekly audits that are due, retry
   // alerts, send welcome emails, and check the DataForSEO balance and
   // Cloudflare cost estimate.
-  "triggers": { "crons": ["0 8 * * 1", "17 * * * *"] }
+  "triggers": { "crons": ["0 8 * * MON", "17 * * * *"] }
   // Secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SEAL_KEY, AHREFS_DR_KEY,
   // BING_CLIENT_ID, BING_CLIENT_SECRET, and optionally TELEGRAM_BOT_TOKEN and
   // TELEGRAM_CHAT_ID for the weekly sign-up, failure and cost reports and

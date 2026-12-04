@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.42.0
+
+### Added
+
+- `seo research serp --resolve` and `resolve` on `seo_research` (DataForSEO
+  only) follow Google's redirect links, so every row has its exact ranking
+  URL instead of a shortened breadcrumb. Same price; a call takes one to two
+  minutes.
+
+### Fixed
+
+- Video results behind a Google redirect link, such as YouTube, now carry
+  their domain instead of none.
+- The note on results from Google's Web tab no longer says Google showed
+  unrelated sites: DataForSEO's check uses the Web tab on most searches.
+
 ## 0.41.1
 
 ### Fixed

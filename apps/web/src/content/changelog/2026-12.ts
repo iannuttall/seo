@@ -17,7 +17,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Find buying questions no brand owns in AI answers',
     text: "Your agent's monthly AI check now lists the buying questions where AI answers recommend no brand, or a different one each time, and turns them into page ideas. It reads answers the check already asked for, at no extra cost.",
     link: {
-      href: '/docs/next#find-buying-questions-no-brand-owns',
+      href: '/docs/ai-visibility#find-buying-questions-no-brand-owns',
       label: 'Find buying questions no brand owns',
     },
   },
@@ -145,7 +145,7 @@ export const entries: ChangelogEntry[] = [
       'Competitors you confirm with your agent are now the one list every check uses.',
     ],
     link: {
-      href: '/docs/report#see-which-pages-ai-answers-cite',
+      href: '/docs/ai-visibility#see-which-pages-ai-answers-cite',
       label: 'See which pages AI answers cite',
     },
   },
@@ -202,7 +202,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Your AI questions are paid for once a week',
     text: 'When your saved AI questions were checked in the last 6 days, by the weekly audit, a scheduled report or your agent, asking again reads that check back free, with every answer and the pages it cites. Ask to refresh to pay for a new one.',
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      href: '/docs/ai-visibility#check-whether-ai-answers-cite-your-site',
       label: 'Check whether AI answers cite your site',
     },
   },
@@ -250,7 +250,7 @@ export const entries: ChangelogEntry[] = [
       "Every share of AI answers now shows its margin of error, such as ±8 points at 30 questions, so a small change isn't read as a trend.",
     ],
     link: {
-      href: '/docs/next#choose-the-ai-questions-to-track',
+      href: '/docs/ai-visibility#choose-the-ai-questions-to-track',
       label: 'Choose the AI questions to track',
     },
   },
@@ -274,8 +274,8 @@ export const entries: ChangelogEntry[] = [
       'Only checks of the same questions in the same country are compared, and your agent is told when this week asked a different set.',
     ],
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
-      label: 'Check whether AI answers cite your site',
+      href: '/docs/ai-visibility#share-of-voice-against-your-competitors',
+      label: 'Share of voice in AI answers',
     },
   },
   {
@@ -327,8 +327,8 @@ export const entries: ChangelogEntry[] = [
     title: "Read Google's AI clicks and topics with your agent",
     text: "Once a month your agent asks for Search Console's AI report and AI query groups, then shows the pages people click from AI Overviews and AI Mode and the topics you sell where your share is low.",
     link: {
-      href: '/docs/next#check-what-ai-says-about-you',
-      label: 'Check what AI says about you',
+      href: '/docs/ai-visibility#read-search-consoles-ai-report',
+      label: "Read Search Console's AI report",
     },
   },
   {
@@ -383,7 +383,7 @@ export const entries: ChangelogEntry[] = [
       'Your weekly email lists the searches ChatGPT repeats most across your checks.',
     ],
     link: {
-      href: '/docs/research#see-the-searches-chatgpt-runs',
+      href: '/docs/ai-visibility#see-the-searches-chatgpt-runs',
       label: 'See the searches ChatGPT runs',
     },
   },
@@ -420,7 +420,7 @@ export const entries: ChangelogEntry[] = [
       'Your agent saves the counts for your own site once a month and shows what changed since the month before.',
     ],
     link: {
-      href: '/docs/research#count-how-often-ai-answers-cite-you-and-your-competitors',
+      href: '/docs/ai-visibility#count-how-often-ai-answers-cite-you-and-your-competitors',
       label: 'Count AI answer citations',
     },
   },
@@ -484,7 +484,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Catch AI answers that get your facts wrong',
     text: 'Once a month your agent asks AI assistants about your business by name, such as what it costs, and shows you where an answer contradicts your own pages, with the page to fix.',
     link: {
-      href: '/docs/next#check-what-ai-says-about-you',
+      href: '/docs/ai-visibility#check-what-ai-says-about-you',
       label: 'Check what AI says about you',
     },
   },
@@ -547,7 +547,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Track up to 30 AI questions',
     text: 'Your agent can now check up to 30 buying questions in AI answers instead of 10, for a fuller picture of where you show up. It tells you what each check costs before it runs.',
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      href: '/docs/ai-visibility#check-whether-ai-answers-cite-your-site',
       label: 'Check AI answers',
     },
   },

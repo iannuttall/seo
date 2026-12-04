@@ -278,8 +278,8 @@ export const entries: ChangelogEntry[] = [
       'The Monday email shows your share of voice and visits from AI assistants.',
     ],
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
-      label: 'Check whether AI answers cite your site',
+      href: '/docs/ai-visibility#share-of-voice-against-your-competitors',
+      label: 'Share of voice in AI answers',
     },
   },
   {
@@ -302,7 +302,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Asking the same AI questions again is free',
     text: 'Asking the same questions again on the same day reads the first answers back at no cost, unless you ask for fresh ones.',
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      href: '/docs/ai-visibility#check-whether-ai-answers-cite-your-site',
       label: 'Check whether AI answers cite your site',
     },
   },

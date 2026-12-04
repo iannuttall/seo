@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-04',
+    kind: 'Improved',
+    title: 'Get the exact pages ranking on Google',
+    text: 'Ask your agent for the exact ranking pages and search results come back with each full URL instead of a shortened link, at the same price. Video results now always name their site.',
+    link: {
+      href: '/docs/research#get-the-exact-ranking-pages',
+      label: 'Get the exact ranking pages',
+    },
+  },
+  {
+    date: '2026-12-04',
     kind: 'Fixed',
     title: 'Check pages on sites that aren’t yours',
     text: "Asking your agent to check a prospect's or competitor's page no longer fails with a Search Console error. You get the live status, redirects, title, description, H1, canonical and robots tags.",

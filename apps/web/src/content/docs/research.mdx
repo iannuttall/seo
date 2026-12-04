@@ -164,6 +164,16 @@ Google ranks pages differently on phones. Ask for the mobile results to read the
 Show the mobile Google results for feature flags
 ```
 
+### Get the exact ranking pages
+
+DataForSEO returns most search results as Google redirect links, so a row normally has the site and the shortened path Google shows under the title, not the full page URL. Ask for the exact pages and DataForSEO follows each link to the page that ranks. It costs the same, but each search takes one to two minutes instead of a few seconds, so ask for one or two keywords at a time.
+
+```prompt
+Show the exact pages ranking on Google for feature flags in the UK
+```
+
+DataForSEO's check uses Google's Web tab on most searches, including ones with perfectly relevant results, so a note that the results came from the Web tab doesn't mean Google showed unrelated sites. The Web tab is Google's own list of web results for the same search, and its positions can differ slightly from the main results page.
+
 ### Search from a city
 
 Local results change from one town to the next. Name a place to read search results as Google shows them there, using the place's full name the way Google Ads writes it, such as `Austin,Texas,United States` or, for a UK city, with its county, `Leeds,West Yorkshire,England,United Kingdom`. The country at the end of the name sets the country, so you don't need to name the country as well. A town name on its own works when its country has only one place by that name and the country is set, such as Leeds in `gb`. A latitude and longitude works for a single spot (DataForSEO only).
@@ -266,7 +276,7 @@ When a provider has more rows than one request reads, the result says how many i
 
 ## When a result is empty
 
-An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Use Ahrefs when you need the exact pages.
+An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Ask for the exact pages, or use Ahrefs, when you need the full URLs.
 
 ## Check whether AI answers cite your site
 
@@ -362,10 +372,11 @@ To turn down a link target, mark it dismissed with `seo report`:
 seo report --site example.com --mark dismissed --suggestion bulk.example --note "Only sells sponsored posts"
 ```
 
-`serp` reads 20 results unless you set `--depth` (1 to 100). Add `--device mobile` for the mobile results (DataForSEO only). `--location` takes a place's full name, or a town name with `--country`, such as `--location Leeds --country gb`, or a latitude and longitude (DataForSEO only):
+`serp` reads 20 results unless you set `--depth` (1 to 100). Add `--device mobile` for the mobile results and `--resolve` for the exact ranking pages (DataForSEO only). `--location` takes a place's full name, or a town name with `--country`, such as `--location Leeds --country gb`, or a latitude and longitude (DataForSEO only):
 
 ```sh
 seo research serp --keywords "feature flags" --device mobile
+seo research serp --keywords "feature flags" --country gb --resolve
 seo research serp --keywords "emergency plumber" --location "Leeds,West Yorkshire,England,United Kingdom"
 seo research serp --keywords "emergency plumber" --location "53.7997,-1.5492"
 ```

@@ -432,8 +432,64 @@ function commodity(ctx: Context) {
   )
 }
 
+// The first words of a section that point back to something before it.
+// "This" and "That" count only as a pronoun, before a verb ("This is",
+// "This runs"); before a noun, as in "This notice", they carry a name.
+const BACK_VERB =
+  "is|are|was|were|isn't|aren't|wasn't|can|can't|cannot|could|will|won't|would|should|may|might|must|does|doesn't|did|didn't|has|have|had|also|only|just|way"
+const POINTS_BACK = new RegExp(
+  `^(?:it|its|it's|they|they're|their|the same|the above|as (?:mentioned|noted|shown|described) (?:above|earlier|before))\\b|^(?:this|that)(?:'s\\b| (?:${BACK_VERB})\\b| [a-z]+[^\\Ws]s\\b)|^(?:these|those) (?:${BACK_VERB})\\b`,
+  'i',
+)
+
+// Openers that only look like pointers: a time ("This year", "These
+// days") or an "it" that stands for what follows ("It's worth checking
+// the sitemap", "It takes a day to").
+const NOT_BACK =
+  /^(?:(?:this|that|these) (?:year|month|week|day|days|morning|time|summer|winter|spring|autumn|fall|quarter)\b|it(?:'s| is| was) (?:\w+ )?(?:worth|important|easy|hard|possible|impossible|best|better|common|rare|likely|unlikely|true|safe|fine|normal|tempting|free|simple|useful|helpful|tricky|quick)\b|it takes\b|it (?:helps|pays) to\b)/i
+
+// A table, code block or HTML element right below the paragraph, which a
+// line such as "These are the searches buyers make" introduces.
+const SHOWS_BELOW =
+  /^(?:<\/[^>]*>\s*)*(?:\||`{3}|~{3}|<(?:table|pre|code|figure|img|picture|video|iframe|[A-Z]))/
+
+// Sections that open by pointing back, so a passage quoted alone, as AI
+// answers quote one section, makes no sense.
+function standAlone(ctx: Context) {
+  const { blocks, source } = ctx.doc
+  for (let i = 1; i < blocks.length; i++) {
+    const block = blocks[i] as Block
+    const before = blocks[i - 1] as Block
+    // The first paragraph of a section. Under the H1 it introduces the
+    // page itself, and a code block or component between the heading and
+    // the paragraph may be what it points to.
+    if (block.kind !== 'paragraph' || before.kind !== 'heading') continue
+    if (before.field !== undefined || (before.level ?? 1) < 2) continue
+    const headingEnd = (before.map[before.map.length - 1] ?? 0) + 1
+    const between = source
+      .slice(headingEnd, block.map[0] ?? 0)
+      .replace(/<[^>]*>/g, '')
+      .replace(/^[^\n]*/, '')
+    if (/\S/.test(between)) continue
+    if (/:["')]?$/.test(block.text)) continue
+    const found = POINTS_BACK.exec(block.norm)
+    if (!found || NOT_BACK.test(block.norm)) continue
+    const end = (block.map[block.map.length - 1] ?? 0) + 1
+    if (SHOWS_BELOW.test(source.slice(end).trimStart())) continue
+    const word = /^(?:this|that|these|those)/i.exec(found[0])?.[0] ?? found[0]
+    ctx.review(
+      'stand-alone',
+      block,
+      0,
+      word.length,
+      `This section opens with "${word}", which points back. AI answers often quote one section alone: would it make sense? Name the thing instead.`,
+    )
+  }
+}
+
 function reviews(ctx: Context) {
   commodity(ctx)
+  standAlone(ctx)
   const prose = ctx.blocks(PROSE)
   for (const block of prose) {
     const sentences = ctx.sentences(block)

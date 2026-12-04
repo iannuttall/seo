@@ -86,7 +86,7 @@ Lovable's chat can then ask SEO Skill for your pages, queries and AI answers whi
 
 ## Which Lovable stack is my app on?
 
-It matters for checks, not for Google. Apps made after Lovable switched templates run on TanStack Start; older ones run on React and Vite. Ask your agent to read the project's `package.json` through the Lovable MCP server. `@tanstack/react-start` in the dependencies means TanStack Start.
+Your Lovable stack matters for checks, not for Google. Apps made after Lovable switched templates run on TanStack Start; older ones run on React and Vite. Ask your agent to read the project's `package.json` through the Lovable MCP server. `@tanstack/react-start` in the dependencies means TanStack Start.
 
 On React and Vite, Lovable sends the prerendered page only to verified crawlers. A crawler that isn't on its list, including most SEO tools and link checkers, gets the empty single-page app. So crawl those apps with JavaScript rendering on, or the crawl reports missing titles that Google never sees. If you want every visitor to get the same HTML, Lovable can <a href="https://docs.lovable.dev/features/upgrade-to-tanstack-start" target="_blank" rel="noreferrer">upgrade the project to TanStack Start</a>. Your live site stays as it is until you publish again.
 

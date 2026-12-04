@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-04',
+    kind: 'Improved',
+    title: 'Copy checks find sections that make no sense quoted alone',
+    text: 'AI answers often quote one section of a page. When you check copy, sections that open with "It" or "This is" now come back to review, with a question asking you to name the thing instead.',
+    link: {
+      href: '/docs/lint#make-each-section-make-sense-on-its-own',
+      label: 'Make each section make sense on its own',
+    },
+  },
+  {
+    date: '2026-12-04',
     kind: 'New',
     title: 'Order an SEO and AI search audit of your site',
     text: 'Sign in with Google, pick your site and pay $500 once. SEO Skill gathers your Search Console data, crawls the site and asks AI engines your buyers’ questions, then Ian checks each finding and emails you a playbook within 3 days.',

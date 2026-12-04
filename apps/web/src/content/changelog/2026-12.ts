@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-04',
+    kind: 'Fixed',
+    title: 'Check pages on sites that aren’t yours',
+    text: "Asking your agent to check a prospect's or competitor's page no longer fails with a Search Console error. You get the live status, redirects, title, description, H1, canonical and robots tags.",
+    link: {
+      href: '/docs/page#check-a-page-on-a-site-that-isnt-yours',
+      label: 'Check a page on a site that isn’t yours',
+    },
+  },
+  {
+    date: '2026-12-04',
     kind: 'New',
     title: 'Bing data in the hosted MCP',
     text: "Connect Bing once and your agent sees Bing's clicks, impressions, queries and pages beside Google's straight from the hosted MCP, with no CLI to install.",

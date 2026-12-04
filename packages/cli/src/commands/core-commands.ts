@@ -391,7 +391,12 @@ export const pageCommand = defineCommand({
     if (!/^https?:\/\/\S+$/.test(url)) {
       throw new SeoError('INVALID_INPUT', '--url must be a full http(s) URL.')
     }
-    const site = await property(args, url)
+    // A URL outside this login's Search Console still gets its live page.
+    const site = await property(args, url).catch((error: unknown) =>
+      error instanceof SeoError && error.code === 'PROPERTY_NOT_FOUND'
+        ? null
+        : Promise.reject(error),
+    )
     await run(args, (deps) =>
       runPage(
         {

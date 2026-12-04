@@ -430,12 +430,20 @@ export const SHARED_TOOLS: SharedTool[] = [
     command: 'page',
     title: 'One page',
     description:
-      'Everything for one URL: live page facts (status, redirect, title, description, H1, canonical, robots), Google’s index status from URL Inspection, the page’s Search Console queries against the previous period, and Core Web Vitals from Chrome UX Report (real Chrome users on phones) where this server has a key.',
+      'Everything for one URL: live page facts (status, redirect, title, description, H1, canonical, robots), Google’s index status from URL Inspection, the page’s Search Console queries against the previous period, and Core Web Vitals from Chrome UX Report (real Chrome users on phones) where this server has a key. Any public URL works: for a site outside the person’s Search Console, such as a prospect or competitor, it returns the live page facts and Core Web Vitals only.',
     input: z.object({ url: z.url(), ...dates, ...detail }),
     run: async (surface, input) =>
       runPage(
         {
-          site: await surface.resolveSite(input.url),
+          // A URL outside the person's Search Console still gets its live
+          // page facts.
+          site: await surface
+            .resolveSite(input.url)
+            .catch((error: unknown) =>
+              error instanceof CommandError && error.code === 'NO_ACCESS'
+                ? null
+                : Promise.reject(error),
+            ),
           url: input.url,
           startDate: input.start_date,
           endDate: input.end_date,

@@ -150,6 +150,14 @@ still go.
   PR. `release.yml` publishes to npm with trusted publishing, tags the
   version and publishes `server.json` to the MCP Registry. Never add an
   `NPM_TOKEN`.
+- CLI and local MCP users get a merged change only once it is released.
+  After a thread merges a PR that touches `packages/` or `skills/`, it
+  releases it right away without asking: it opens and merges a release PR
+  for everything merged since the last version, or adds its PR to a release
+  PR that is already open. Bump the minor version, or the patch when every
+  change is a fix. Then confirm the version on npm and in the MCP Registry,
+  and rerun `release.yml` by hand with `dryRun` false if the registry
+  missed it.
 - Before a release, install the packed tarball in an empty folder and check
   `seo --version`, `seo mcp serve --test`, the `seo` and `seo/mcp` imports
   and the packaged skill.

@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.40.0
+
+### Added
+
+- `seo report --section high-ctr` lists pages whose page-one, non-brand
+  searches get at least 1.25 times the clicks the site's CTR curve
+  expects, judged on all of a page's page-one searches together. The
+  low CTR job in `seo next` reads them before it rewrites a page.
+- `seo report --section cited-pages` lists every page AI answers cite for
+  the business context's AI questions, whether it already mentions the
+  site, and the next step for each. It reads the latest kept check, so it
+  costs no provider credit.
+- The report flags devices and countries whose impressions look
+  automated (a heuristic: many page-one impressions with almost no
+  clicks). The overview shows totals without them, and quick wins, low
+  CTR, high CTR, striking distance and the issues list leave them out.
+  Clicks are never removed.
+- `seo next --history` reads the saved business context and its last 20
+  versions without changing anything, and `--restore <id>` puts one
+  back. `--context-file` saves a context from a Markdown file.
+- `seo next` lists open questions from the monthly AI answers check:
+  buying questions where no answer recommends a brand, or none more than
+  once across engines, become new-page ideas.
+- Crawl rules: `snippet_blocked` for pages with `nosnippet` or
+  `max-snippet:0`, `universal_analytics_tag` for pages that still load a
+  Universal Analytics tag, and `redirect_canonical_loop` for a redirect
+  whose target names the first URL as its canonical. `seo page` notes a
+  blocked snippet.
+- `seo lint` flags words tacked on after a comma ("Thirty articles a
+  month, published"), comma-split titles and headings ("The changes, in
+  order"), and sections whose first sentence points back ("It", "This
+  is"), since AI answers often quote one section alone.
+
+### Changed
+
+- AI answers results say an answer mentions a brand (text only) or cites
+  it (links a page). JSON adds `mentioned_at`, `mentioned` and
+  `cited_or_mentioned`; the old `named` fields stay as aliases until
+  1.0.0.
+- `seo next` refuses a business context with no `## ` headings and needs
+  `--confirm` to save one under half the saved length or without a
+  section the saved one fills. `seo_account` remove and remove_site say
+  what would go and need confirm. Each issue keeps its last 3 marks.
+- Competitors saved through `seo_account` live under "## Competitors" in
+  the business context, the one list every check uses.
+- Report page sections open with a same-site redirect whose target
+  points back with a canonical or a redirect, instead of counting the
+  two URLs as one page. The overview leads with Bing's engines when they
+  send more search visits than Google, and Bing data notes rows with
+  more clicks than impressions.
+
+### Fixed
+
+- Identical DataForSEO live tasks (research, index checks, Labs,
+  backlinks) within an hour reuse the first answer from the research
+  cache and report no cost, instead of paying again.
+- A queued DataForSEO run that fails on a later batch keeps the batches
+  DataForSEO already accepted, so they are read back at no cost and only
+  the failed searches are named.
+- `seo_index` no longer adds a site to the weekly site audit.
+
 ## 0.39.0
 
 ### Added

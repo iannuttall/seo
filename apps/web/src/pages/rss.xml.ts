@@ -1,20 +1,11 @@
 import type { APIRoute } from 'astro'
 import { getBlogPosts } from '@/lib/blog'
+import { escapeXml, rfc822 } from '@/lib/rss'
 import { site } from '@/lib/site'
 import { canonicalUrl } from '@/lib/urls'
 
 // The blog's RSS 2.0 feed, built with the site. Same posts and order as the
 // /blog index: published only, newest first.
-
-/** Escapes element text. Quotes stay as they are, since HTML readers show `&apos;` as written. */
-function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
-
-/** RFC 822 date for a YYYY-MM-DD date, read as a UTC calendar day. */
-function rfc822(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toUTCString()
-}
 
 export const GET: APIRoute = async () => {
   const posts = await getBlogPosts()

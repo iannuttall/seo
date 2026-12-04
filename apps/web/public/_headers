@@ -101,3 +101,6 @@
 
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
+
+/changelog/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8

@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-04',
+    kind: 'New',
+    title: 'Find buying questions no brand owns in AI answers',
+    text: "Your agent's monthly AI check now lists the buying questions where AI answers recommend no brand, or a different one each time, and turns them into page ideas. It reads answers the check already asked for, at no extra cost.",
+    link: {
+      href: '/docs/next#find-buying-questions-no-brand-owns',
+      label: 'Find buying questions no brand owns',
+    },
+  },
+  {
+    date: '2026-12-04',
     kind: 'Improved',
     title: 'Copy checks find sections that make no sense quoted alone',
     text: 'AI answers often quote one section of a page. When you check copy, sections that open with "It" or "This is" now come back to review, with a question asking you to name the thing instead.',

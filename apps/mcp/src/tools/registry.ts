@@ -9,8 +9,10 @@ export type ToolContext = {
   env: Env
   // The signed-in person's id.
   userId: string
-  // The person's beta flags.
+  // The flags granted to the person (beta.ts).
   beta: ReadonlySet<BetaFlag>
+  // Whether the person has the weekly site audit (beta.ts hasWeeklyAudit).
+  weeklyAudit: boolean
   // The person's linked Google and Bing accounts.
   directory: LinkedAccounts
   // The request headers plus stored research keys; headers win.

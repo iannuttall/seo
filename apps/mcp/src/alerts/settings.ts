@@ -1,4 +1,4 @@
-import { betaFlags } from '../beta.ts'
+import { hasWeeklyAudit } from '../beta.ts'
 import { seal, toBase64Url, unseal } from '../seal.ts'
 import { ALERTS, type AlertTypeId, type Channel } from './registry.ts'
 
@@ -44,13 +44,13 @@ export async function alertSettings(
   env: Env,
   userId: string,
 ): Promise<AlertSettings> {
-  const [saved, flags] = await Promise.all([
+  // Every alert type comes with the weekly site audit.
+  const [saved, audit] = await Promise.all([
     row(env, userId),
-    betaFlags(env, userId),
+    hasWeeklyAudit(env, userId),
   ])
   const prefs = JSON.parse(saved?.prefs ?? '{}') as Prefs
-  const types = (Object.keys(ALERTS) as AlertTypeId[])
-    .filter((id) => flags.has(ALERTS[id].flag))
+  const types = (audit ? (Object.keys(ALERTS) as AlertTypeId[]) : [])
     .sort()
     .map((id) => ({
       id,

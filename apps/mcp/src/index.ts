@@ -10,7 +10,7 @@ import { sendIndexRoundups } from './audit/index-roundup.ts'
 import { startDue } from './audit/schedule.ts'
 import { sendFirstSummaries, sendWeeklySummaries } from './audit/week.ts'
 import { sendAuditOrders } from './audit-order.ts'
-import { betaFlags } from './beta.ts'
+import { betaFlags, hasWeeklyAudit } from './beta.ts'
 import { stripeWebhook } from './billing.ts'
 import {
   cliAccount,
@@ -217,10 +217,11 @@ async function route(
         accountsOf(env, userId),
         keysOf(env, userId),
         betaFlags(env, userId),
+        hasWeeklyAudit(env, userId),
       ])
     // D1 sometimes fails a read for a moment (SQLITE_NOMEM, a lost
     // connection); these reads are safe to repeat once.
-    const [accounts, keys, beta] = await load().catch(load)
+    const [accounts, keys, beta, weeklyAudit] = await load().catch(load)
     // A deleted person, or one with no Google account, signs in again.
     if (!accounts.some((item) => item.provider === 'google')) {
       return challenge(env)
@@ -232,6 +233,7 @@ async function route(
       env,
       userId,
       beta,
+      weeklyAudit,
       directory: directory(env, accounts),
       headers,
       waitUntil: (promise) => ctx.waitUntil(promise),

@@ -169,8 +169,8 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         </div>
       </div>
 
-      {/* Shown on one visit per account, and not at all once the first
-          seo_next reply has asked (claimStarAsk in apps/mcp/src/store.ts). */}
+      {/* Shown on one visit per account (claimStarAsk in
+          apps/mcp/src/store.ts). */}
       <div class:list={[panel, 'mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4']} data-star hidden>
         <div class="min-w-0">
           <h2 class={heading}>SEO Skill is open source</h2>

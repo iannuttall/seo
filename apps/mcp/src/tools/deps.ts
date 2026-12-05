@@ -19,6 +19,7 @@ import {
   setPlanCancel,
   startAuditSite,
 } from '../billing.ts'
+import { checkoutOn } from '../checkout.ts'
 import { accountAccess } from '../connect.ts'
 import { siteContext } from '../context.ts'
 import { settleCredit } from '../credit.ts'
@@ -74,6 +75,7 @@ export function deps(
       return indexStatusFrom(stored.result)
     },
     call: mcpCall,
+    ...(checkoutOn() ? {} : { checkout: false as const }),
     ...(env.CRUX_API_KEY ? { cruxKey: env.CRUX_API_KEY } : {}),
     // Every account: audited sites keep the list here, others get it back
     // to save.

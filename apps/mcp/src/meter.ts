@@ -1,6 +1,7 @@
 import type { Usage } from '@seo/core/commands'
 import { USAGE_MARKUP, usageNotice, usedThreshold } from '@seo/core/commands'
 import { ACTIVE_SQL } from './billing.ts'
+import { checkoutOn } from './checkout.ts'
 import { giftPeriodEnd } from './gift.ts'
 import { accountUrl } from './google.ts'
 
@@ -116,6 +117,7 @@ function toUsage(env: Env, row: Row | null, ownKey: boolean): Usage {
     ownKey,
     empty: planLeft + topup + (granted ? credit : 0) <= 0,
     accountUrl: `${accountUrl(env)}#plan`,
+    checkout: checkoutOn(),
   }
 }
 

@@ -15,7 +15,7 @@ import {
 import { readJson, searchUpdatesFromIncidents } from '@seo/core/hosted'
 import { queueAlert } from '../alerts/deliver.ts'
 import type { GoogleUpdate, GoogleUpdateAlert } from '../alerts/registry.ts'
-import { hasWeeklyAudit } from '../beta.ts'
+import { weeklyAuditSql } from '../beta.ts'
 import { siteContext } from '../context.ts'
 import { directory } from '../google.ts'
 import { accountsOf } from '../store.ts'
@@ -140,7 +140,7 @@ export async function sendGoogleUpdateAlerts(env: Env, now = Date.now()) {
     if (impact ? impactLeft <= 0 : left <= 0) continue
     const due = await env.DB.prepare(
       `SELECT DISTINCT s.user_id FROM audit_sites s
-       WHERE ${hasWeeklyAudit('s.user_id')} AND NOT EXISTS (
+       WHERE ${weeklyAuditSql('s.user_id')} AND NOT EXISTS (
          SELECT 1 FROM google_update_alerts a
          WHERE a.user_id = s.user_id AND a.update_id = ? AND a.phase = ?)
        ORDER BY s.user_id LIMIT ?`,

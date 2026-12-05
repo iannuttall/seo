@@ -2,7 +2,7 @@ import type { ChoosePlan, StartAudit, TopUp } from '@seo/core/commands'
 import { readJsonOrUndefined } from '@seo/core/hosted'
 import { addAuditSite, siteLimit } from './audit/schedule.ts'
 import { type AuditSession, auditPaid, isAuditSession } from './audit-order.ts'
-import { betaFlags } from './beta.ts'
+import { hasWeeklyAudit } from './beta.ts'
 import { unlockCreditWithCard } from './credit.ts'
 import { reportProblem } from './feedback.ts'
 import { accountUrl } from './google.ts'
@@ -818,11 +818,10 @@ export async function startAuditSite(
   userId: string,
   property: string,
 ): Promise<StartAudit> {
-  const [flags, paid] = await Promise.all([
-    betaFlags(env, userId),
+  const [audits, paid] = await Promise.all([
+    hasWeeklyAudit(env, userId),
     billingOf(env, userId),
   ])
-  const audits = flags.has('weekly-audit')
   const plans = plansOn(env)
   const pickPlan = (): StartAudit => ({
     status: 'plan',

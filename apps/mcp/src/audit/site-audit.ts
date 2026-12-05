@@ -9,7 +9,7 @@ import {
 } from '@seo/core/commands'
 import { hasXRobotsDirective } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
-import { betaFlags } from '../beta.ts'
+import { hasWeeklyAudit } from '../beta.ts'
 import { directory } from '../google.ts'
 import { MAX_PAGES } from '../meter.ts'
 import { accountsOf } from '../store.ts'
@@ -1014,7 +1014,7 @@ export class SiteAudit extends DurableObject<Env> {
     // A new site's checks start at once.
     let at = saved ? saved.next_at : Date.now()
     if (at !== null && at <= Date.now()) {
-      at = (await betaFlags(this.env, site.user_id)).has('weekly-audit')
+      at = (await hasWeeklyAudit(this.env, site.user_id))
         ? await runChecks(meter, site, await this.google(site), Date.now())
         : null
       saveState(meter, { next_at: at })

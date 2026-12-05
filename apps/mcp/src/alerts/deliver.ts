@@ -1,6 +1,6 @@
 import { autopilotRunPrompt, mcpCall, siteName } from '@seo/core/commands'
 import { readJsonOrUndefined } from '@seo/core/hosted'
-import { betaFlags } from '../beta.ts'
+import { hasWeeklyAudit } from '../beta.ts'
 import { seal } from '../seal.ts'
 import { accountsOf } from '../store.ts'
 import { renderEmail } from './email.ts'
@@ -65,15 +65,14 @@ export async function recipient(
 }
 
 // Queues one alert of a type for one site and tries to send it. Returns
-// the alert id, or null when the account gets nothing for it (not in the
-// type's beta, or both channels off).
+// the alert id, or null when the account gets nothing for it (no weekly
+// site audit, or both channels off).
 export async function queueAlert<T extends AlertTypeId>(
   env: Env,
   input: { userId: string; type: T; site: string; data: AlertData[T] },
   now = Date.now(),
 ): Promise<string | null> {
-  const type = ALERTS[input.type]
-  if (!(await betaFlags(env, input.userId)).has(type.flag)) return null
+  if (!(await hasWeeklyAudit(env, input.userId))) return null
   const settings = await alertSettings(env, input.userId)
   const wants = settings.types.find((item) => item.id === input.type)
   const email: State =

@@ -13,7 +13,7 @@ import {
   weekWork,
 } from '@seo/core/commands'
 import { queueAlert } from '../alerts/deliver.ts'
-import { hasWeeklyAudit } from '../beta.ts'
+import { weeklyAuditSql } from '../beta.ts'
 import { siteContext } from '../context.ts'
 import { directory, signInHint } from '../google.ts'
 import { accountsOf } from '../store.ts'
@@ -208,7 +208,7 @@ export async function sendWeeklySummaries(env: Env, now = Date.now()) {
     `SELECT s.user_id, s.property FROM audit_sites s
      WHERE s.user_id IN (
        SELECT DISTINCT d.user_id FROM audit_sites d
-       WHERE ${hasWeeklyAudit('d.user_id')} AND ${weekDue('d')}
+       WHERE ${weeklyAuditSql('d.user_id')} AND ${weekDue('d')}
        ORDER BY d.user_id LIMIT ?)
        AND ${weekDue('s')}
      ORDER BY s.user_id, s.property`,
@@ -259,7 +259,7 @@ export async function sendFirstSummaries(env: Env, now = Date.now()) {
     `SELECT s.user_id, s.property FROM audit_sites s
      WHERE s.user_id IN (
        SELECT DISTINCT d.user_id FROM audit_sites d
-       WHERE ${hasWeeklyAudit('d.user_id')} AND ${ready('d')}
+       WHERE ${weeklyAuditSql('d.user_id')} AND ${ready('d')}
        ORDER BY d.user_id LIMIT ?3)
        AND ${ready('s')}
      ORDER BY s.user_id, s.property`,

@@ -8,7 +8,7 @@ import {
 } from '@seo/core/commands'
 import { siteIssues } from './audit/schedule.ts'
 import { weekData } from './audit/week.ts'
-import { betaFlags } from './beta.ts'
+import { betaFlags, hasWeeklyAudit } from './beta.ts'
 import { plansOn } from './billing.ts'
 import { refreshClicky } from './clicky.ts'
 import { siteContext } from './context.ts'
@@ -204,11 +204,11 @@ export async function credentials(
 }
 
 // seo report with no site on a linked machine: the weekly summary's data,
-// for an account in the weekly site audit beta.
+// for an account with the weekly site audit.
 export async function cliWeek(request: Request, env: Env): Promise<Response> {
   const link = await linkOf(request, env)
   if (!link) return unlinked()
-  if (!(await betaFlags(env, link.userId)).has('weekly-audit')) {
+  if (!(await hasWeeklyAudit(env, link.userId))) {
     return error(
       'not_in_beta',
       'The weekly summary is for accounts with the weekly site audit.',
@@ -350,10 +350,11 @@ export async function cliAccount(
     )
   }
   const input = parsed.data
-  const [accounts, keys, beta] = await Promise.all([
+  const [accounts, keys, beta, weeklyAudit] = await Promise.all([
     accountsOf(env, link.userId),
     keysOf(env, link.userId),
     betaFlags(env, link.userId),
+    hasWeeklyAudit(env, link.userId),
     touchCliLink(env, link.id),
   ])
   try {
@@ -362,6 +363,7 @@ export async function cliAccount(
         env,
         userId: link.userId,
         beta,
+        weeklyAudit,
         directory: directory(env, accounts),
         headers: new Headers(keys),
         waitUntil,

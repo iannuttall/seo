@@ -40,7 +40,7 @@ import {
   orderPage,
   startOrder,
 } from './audit-order.ts'
-import { BETA, betaFlags } from './beta.ts'
+import { BETA, betaFlags, hasWeeklyAudit } from './beta.ts'
 import {
   billingOf,
   billingOn,
@@ -193,18 +193,28 @@ async function accountPage(
     site?: string
   } = {},
 ): Promise<Response> {
-  const [accounts, keys, machines, login, beta, paid, limit, indexmysite] =
-    await Promise.all([
-      accountsOf(env, userId),
-      keysOf(env, userId),
-      cliLinksOf(env, userId),
-      extra.link ? pendingLogin(env, extra.link) : null,
-      betaFlags(env, userId),
-      billingOf(env, userId),
-      siteLimit(env, userId),
-      indexMySiteConnectedAt(env, userId),
-    ])
-  const audits = beta.has('weekly-audit')
+  const [
+    accounts,
+    keys,
+    machines,
+    login,
+    beta,
+    paid,
+    limit,
+    indexmysite,
+    weeklyAudit,
+  ] = await Promise.all([
+    accountsOf(env, userId),
+    keysOf(env, userId),
+    cliLinksOf(env, userId),
+    extra.link ? pendingLogin(env, extra.link) : null,
+    betaFlags(env, userId),
+    billingOf(env, userId),
+    siteLimit(env, userId),
+    indexMySiteConnectedAt(env, userId),
+    hasWeeklyAudit(env, userId),
+  ])
+  const audits = weeklyAudit
     ? await Promise.all(
         (await auditSites(env, userId)).map(async (site) => ({
           ...site,
@@ -310,7 +320,7 @@ async function accountPage(
           }
         : {}),
       // The Sites tab: with the weekly audit, or where it can be bought.
-      ...(beta.has('weekly-audit') || billingOn(env) || plans
+      ...(weeklyAudit || billingOn(env) || plans
         ? {
             audit: {
               max: limit,
@@ -397,10 +407,7 @@ export async function account(
   // read, fetched once when the picker opens.
   if (request.method === 'GET' && path === '/account/audit/choices') {
     const userId = await sessionUser(request, env)
-    if (
-      !userId ||
-      !(billingOn(env) || (await betaFlags(env, userId)).has('weekly-audit'))
-    ) {
+    if (!userId || !(billingOn(env) || (await hasWeeklyAudit(env, userId)))) {
       return Response.json({ error: 'not_signed_in' }, { status: 403 })
     }
     const [found, audited] = await Promise.all([
@@ -660,7 +667,7 @@ export async function account(
       return redirect(`${home}#clicky`)
     }
     case '/account/audit': {
-      const audits = (await betaFlags(env, userId)).has('weekly-audit')
+      const audits = await hasWeeklyAudit(env, userId)
       if (!audits && !billingOn(env) && !plansOn(env)) break
       // Only a property from the picker's list: one the person's Google
       // accounts can read, from the same short-lived cache.
@@ -994,11 +1001,7 @@ export async function propertiesCallback(
   const site = (await auditSites(env, userId)).find(
     (item) => item.property === state.property,
   )
-  if (
-    !code ||
-    !site?.coverage ||
-    !(await betaFlags(env, userId)).has('weekly-audit')
-  ) {
+  if (!code || !site?.coverage || !(await hasWeeklyAudit(env, userId))) {
     return redirect(`${home}#sites`)
   }
   const wanted = site.coverage.suggestions

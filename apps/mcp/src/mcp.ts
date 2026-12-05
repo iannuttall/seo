@@ -132,7 +132,8 @@ export const TOOLS: Tool[] = [
   ...SHARED_TOOLS.map(sharedTool),
   internalLinksTool,
 ]
-// seo_report with the weekly-audit section, for accounts in that beta.
+// seo_report with the weekly-audit section, for accounts with the weekly
+// site audit.
 const AUDIT_BETA_TOOLS: Tool[] = [
   ...AUDIT_TOOLS.map(sharedTool),
   internalLinksTool,
@@ -194,7 +195,7 @@ export async function serveMcp(
   server.registerResource(name, uri, meta, async (url) => ({
     contents: [{ uri: url.href, mimeType: meta.mimeType, text: skill }],
   }))
-  const tools = context.beta.has('weekly-audit') ? AUDIT_BETA_TOOLS : TOOLS
+  const tools = context.weeklyAudit ? AUDIT_BETA_TOOLS : TOOLS
   for (const tool of tools) {
     server.registerTool(
       tool.name,

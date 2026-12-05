@@ -11,16 +11,44 @@ lowercase word as a name in prose; it reads as a typo.
 
 The stronger rule is that prose almost never needs the name. Copy is
 benefit-first and written to the reader: say what they get and what to do,
-not what the product is. "Give your agent owner-verified Search Console and
-Google Analytics data" beats "The seo CLI gives your agent...". Self-description
-sentences ("X is a local SEO engine...") are cut, not rewritten.
+not what the product is. "Your agent finds where Google and AI answers send
+your buyers to competitors" beats "The seo CLI gives your agent...".
+Self-description sentences ("X is a local SEO engine...") are cut, not
+rewritten.
 
-The positioning is one SEO skill backed by a powerful CLI and MCP server.
-The CLI does the heavy lifting, so an agent carries one short skill instead
-of fifty, its context window stays clean, and it fetches the detail for each
-tool at the moment it runs it. Say this in full, direct sentences.
+## Pitch
 
-The tagline is "The SEO command for AI agents". The site brand in the nav
+SEO Skill is autonomous SEO and AI search for SaaS and B2B teams. It is not
+a Search Console or Google Analytics data pipe: the person's own data is one
+input, and the product is what their agent does with it. Use these words
+everywhere the product is described (site, README, package and registry
+descriptions, directory listings, MCP server info), and don't lead with the
+data sources.
+
+- Tagline: Autonomous SEO and AI search to get customers.
+- Short (30 characters): Autonomous SEO and AI search
+- One line: Autonomous SEO and AI search for SaaS and B2B teams. Your agent
+  finds where Google and AI answers send buyers to competitors, then fixes
+  your pages and builds the ones you're missing.
+- Elevator pitch: For SaaS and B2B teams that work in Claude Code, Codex or
+  ChatGPT. Your agent finds where Google and AI answers send your buyers to
+  competitors, then fixes your pages, builds the ones you're missing and
+  finds the sites that link to them but not to you. It works from your own
+  Search Console, analytics and Bing data, a weekly crawl of your site,
+  keyword and backlink research, and what ChatGPT, Gemini and Google's AI
+  answers say about you. It keeps a list of what to fix, checks the copy it
+  writes, and measures each week whether the work paid off. You decide what
+  changes.
+
+Behind the pitch, the machinery is one SEO skill backed by a CLI and MCP
+server. The CLI does the heavy lifting, so an agent carries one short skill
+instead of fifty, its context window stays clean, and it fetches the detail
+for each tool at the moment it runs it. Say this only where the reader
+installs or builds with it.
+
+## Brand names
+
+The site brand in the nav
 is SEO Skill, the home is seoskill.dev, and speak of the skill in the
 singular everywhere: the plural "skills" survives only in ecosystem names
 such as the `skills/` directory convention, `npx skills add`, and

@@ -2,7 +2,7 @@
 
 A free remote MCP server at `https://seoskill.dev/mcp`. It reads your own
 Search Console, Google Analytics and Clicky data, plus optional keyword
-accounts, and returns facts. It gives no advice. It keeps your sign-ins,
+accounts, and returns facts with their dates and limits. It keeps your sign-ins,
 saved keys and Clicky sites, encrypted, the issues list and business context
 an agent saves for a site, and what the paid weekly site audit needs, plus
 a daily count of each tool an account ran and how it ended. It keeps no

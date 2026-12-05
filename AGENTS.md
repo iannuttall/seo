@@ -9,7 +9,8 @@ This file holds only the rules you need for coding here that the code cannot
 tell you. Product and privacy decisions are not rules for this file.
 
 - Read `CONTENT.md` before you write copy a person reads: site, docs, help
-  text, result text, README, metadata.
+  text, result text, README, metadata. Describe the product with the pitch
+  in `PRODUCT.md`.
 - Read `apps/web/AGENTS.md` before you touch `apps/web`.
 
 ## Code patterns

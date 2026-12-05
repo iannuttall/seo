@@ -230,7 +230,7 @@ const main = defineCommand({
   meta: {
     name: 'seo',
     version: pkg.version,
-    description: 'Local-first SEO CLI and MCP server',
+    description: 'Autonomous SEO and AI search: the seo CLI and MCP server',
   },
   subCommands: {
     init: initCommand,

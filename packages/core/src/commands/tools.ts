@@ -1002,7 +1002,7 @@ export const MCP_SERVER_INFO = {
   name: 'seo',
   title: 'SEO Skill',
   description:
-    'Search Console, Google Analytics and keyword data for your AI agent.',
+    'Autonomous SEO and AI search for SaaS and B2B teams, run by your AI agent.',
   websiteUrl: 'https://seoskill.dev',
   icons: [
     {
@@ -1025,7 +1025,7 @@ export const MCP_SERVER_INFO = {
   ],
 }
 
-export const MCP_INSTRUCTIONS = `SEO Skill reads the person's own Search Console, Google Analytics, Bing Webmaster Tools, Clicky, Simple Analytics and optional keyword accounts, and returns facts with their dates and limits. It gives no advice.
+export const MCP_INSTRUCTIONS = `SEO Skill is autonomous SEO and AI search for SaaS and B2B teams. It reads the person's own Search Console, Google Analytics, Bing Webmaster Tools, Clicky and Simple Analytics data, researches keywords, competitors, backlinks and AI answers, and keeps a list of what to fix for each site. Every result gives its dates and limits.
 1. seo_sites: the properties the connected accounts can read.
 2. seo_report: start here. Without site it summarises last week across every site in the weekly site audit and names the site to ask about next. With site it shows that property's overview and every section's count and top rows; then ask for the one section you need. Section issues keeps a list of what it found for the site between sessions; mark records which the person fixed, and which they dismissed or superseded with the reason, so those are not suggested again.
 3. seo_page for one URL, seo_compare for before and after a date, seo_index for Google's indexing reasons and pages that lost their clicks, seo_research for keyword, competitor and backlink data, and whether AI answers cite the site, from the DataForSEO or Ahrefs key the person saved, seo_data for raw rows, including Google Analytics, Bing, Clicky and Simple Analytics.

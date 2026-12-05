@@ -2,7 +2,7 @@
   "name": "seo",
   "version": "0.42.0",
   "mcpName": "dev.seoskill/seo",
-  "description": "The SEO command for AI agents: a free Google Search Console MCP server and CLI. Reads your real Search Console, Google Analytics and Bing data for traffic drops, quick wins, content decay, cannibalization and indexing, plus DataForSEO and Ahrefs keyword research.",
+  "description": "Autonomous SEO and AI search for SaaS and B2B teams. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing. An SEO and AEO skill, CLI and Google Search Console MCP server.",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Ian Nuttall",

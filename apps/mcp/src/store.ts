@@ -42,9 +42,9 @@ export async function userExists(env: Env, userId: string): Promise<boolean> {
   )
 }
 
-// True once per account: the first caller records the GitHub star ask and
-// shows it; every later caller, on any surface, gets false. A failed write
-// skips the ask rather than the page or tool.
+// True once per account: the first account page visit records the GitHub
+// star card and shows it; every later visit gets false. A failed write skips
+// the card rather than the page.
 export async function claimStarAsk(env: Env, userId: string): Promise<boolean> {
   const claimed = await env.DB.prepare(
     'UPDATE users SET star_asked_at = ? WHERE id = ? AND star_asked_at IS NULL',

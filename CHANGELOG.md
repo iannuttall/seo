@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.43.0
+
+### Changed
+
+- SEO Skill now describes itself as autonomous SEO and AI search for SaaS
+  and B2B teams: the MCP server's description and instructions, the npm,
+  MCP Registry and Claude plugin descriptions, `seo --help` and the skill's
+  description. The server instructions no longer tell agents that it gives
+  no advice.
+
+### Removed
+
+- The hosted MCP's `seo_next` no longer asks the agent to request a GitHub
+  star.
+
 ## 0.42.0
 
 ### Added

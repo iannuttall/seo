@@ -66,7 +66,10 @@ export const CRAWLER_RULES: Record<string, SiteCheckRule> = {
     'Merge pages with the same content, or make each one useful on its own.',
   ),
   orphan_page: page('fail', 'Link to the page from a hub or a related page.'),
-  deep_page: page('warn', 'Link to the page from a page nearer the home page.'),
+  deep_page: page(
+    'warn',
+    'Link to the page from a page nearer the home page, so it is within three clicks.',
+  ),
   large_html: page('warn', 'Make the page smaller.'),
   image_missing_alt: page('fail', 'Give every image alt text.'),
   viewport_missing: page('fail', 'Add the viewport meta tag.'),

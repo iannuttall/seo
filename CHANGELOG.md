@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.46.1
+
+### Fixed
+
+- A business context that lists the same conversion page twice, such as a
+  sign-up page on two subdomains, counts it once. The hosted weekly crawl
+  failed on the duplicate, and `seo next` counted the page twice.
+
 ## 0.46.0
 
 ### Added

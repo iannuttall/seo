@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.46.0
+
+### Added
+
+- `seo_account` takes `crawl_pages` with `add`: the weekly site audit's
+  crawl size, 5,000 (the default) to 20,000 pages, paid from a usage plan at
+  $0.02 of usage per 1,000 pages a week. Adding a site states the crawl
+  size and its cost, and a partial crawl's report says how to get a bigger
+  one.
+
+### Changed
+
+- `seo_internal_links` without `max_pages` on a site with more than 500
+  pages starts nothing and returns the site's size and what a full run and
+  a 500-page run cost, for the person to choose.
+- The weekly competitor check judges as many keywords as its run budget can
+  check, up to 100, instead of 15. It still names at most 3 a week.
 ## 0.45.0
 
 ### Changed

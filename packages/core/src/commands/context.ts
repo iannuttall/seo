@@ -309,7 +309,9 @@ export async function savedBrandNames(
 
 // The paths listed under "## Conversion pages": a path or URL at the start of
 // each line, as a pathname. A path ending in / or * covers every page under
-// it; any other path is one page.
+// it; any other path is one page. Each path comes once, the first listing
+// winning, so two URLs on different hosts with the same path (such as
+// app.example.com/register and www.example.com/register) are one page.
 export type ConversionPath = { path: string; prefix: boolean }
 
 export function conversionPaths(text: string): ConversionPath[] {
@@ -329,7 +331,9 @@ export function conversionPaths(text: string): ConversionPath[] {
     }
     if (!path) continue
     const prefix = path.endsWith('*') || (path.endsWith('/') && path !== '/')
-    paths.push({ path: trimPath(path.replace(/\*$/, '')), prefix })
+    const trimmed = trimPath(path.replace(/\*$/, ''))
+    if (paths.some((item) => item.path === trimmed)) continue
+    paths.push({ path: trimmed, prefix })
   }
   return paths
 }

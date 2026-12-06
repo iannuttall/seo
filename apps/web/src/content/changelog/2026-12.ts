@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-06',
+    kind: 'Fixed',
+    title: 'Weekly crawls finish when a page is listed twice',
+    text: 'A weekly site audit stopped without findings when your business context listed the same conversion page twice, such as a sign-up page on two subdomains. It now counts the page once and the crawl finishes.',
+    link: {
+      href: '/docs/weekly-site-audit#the-weekly-crawl',
+      label: 'The weekly crawl',
+    },
+  },
+  {
+    date: '2026-12-06',
     kind: 'Improved',
     title: 'Big sites get a full crawl when you want one',
     text: 'Your weekly site audit can now crawl up to 20,000 pages, and your agent tells you a site’s size and what a full crawl costs before it picks one, so a big site isn’t cut short without you knowing.',

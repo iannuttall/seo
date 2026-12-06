@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.45.0
+
+### Changed
+
+- The crawl and the site check flag pages more than three clicks from the
+  start URL (`deep_page`), down from four. The rule's text cites Google's
+  ecommerce site structure guide, and `seo next` says how to handle a
+  `deep_page` job.
+
 ## 0.44.0
 
 ### Added

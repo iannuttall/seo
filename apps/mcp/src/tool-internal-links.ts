@@ -1,4 +1,4 @@
-import { usageNextSteps } from '@seo/core/commands'
+import { dateWindow, usageNextSteps } from '@seo/core/commands'
 import { z } from 'zod'
 import { propertyChoices } from './audit/choices.ts'
 import { includedOn, settle } from './included.ts'
@@ -6,7 +6,12 @@ import type { LinksResult } from './internal-links/result.ts'
 import type { Billing, RunState } from './internal-links/run.ts'
 import { MARKUP, release, reserve, spendable, usageOf } from './meter.ts'
 import { accountsOf } from './store.ts'
-import { defineTool, type Tool, ToolError } from './tools/registry.ts'
+import {
+  defineTool,
+  type Tool,
+  type ToolContext,
+  ToolError,
+} from './tools/registry.ts'
 
 // Drops the person's saved results, for Delete everything and for removing
 // a Google account. Reads the property list before the accounts go.
@@ -42,6 +47,39 @@ export const PAID_RUNS_PER_DAY = 3
 // usually cost far less, and only the real cost is charged.
 export const JEV_CEILING_PER_PAGE_USD = 0.001
 const LINKS_SHOWN = 25
+
+// About how many pages the site has, so a run that would read only part of
+// it is not started without the person knowing: the most of the weekly
+// crawl's pages and the URLs Search Console checks for it, else the pages
+// with Google impressions in 90 days. Null when neither is known.
+async function siteSize(
+  context: ToolContext,
+  property: string,
+): Promise<number | null> {
+  const row = await context.env.DB.prepare(
+    'SELECT pages_fetched, coverage FROM audit_sites WHERE user_id = ? AND property = ?',
+  )
+    .bind(context.userId, property)
+    .first<{ pages_fetched: number | null; coverage: string | null }>()
+    .catch(() => null)
+  const urls = row?.coverage
+    ? (
+        (JSON.parse(row.coverage) as { properties?: { urls: number }[] })
+          .properties ?? []
+      ).reduce((most, item) => Math.max(most, item.urls), 0)
+    : 0
+  const audited = Math.max(row?.pages_fetched ?? 0, urls)
+  if (audited) return audited
+  const found = await context.directory
+    .searchAnalytics()(property, {
+      ...dateWindow({}, 90),
+      dimensions: ['page'],
+      type: 'web',
+      maxRows: PAID_PAGES.max + 1,
+    })
+    .catch(() => null)
+  return found ? found.rows.length : null
+}
 
 const pathOf = (url: string) => {
   try {
@@ -102,7 +140,7 @@ export function linksText(
 export const internalLinksTool: Tool = defineTool({
   name: 'seo_internal_links',
   title: 'Internal links',
-  description: `Internal links to add across a site in the person's Search Console, each placed in a real sentence from a page's body copy with a real phrase from it as the anchor, plus pages nothing links to. It crawls the site on SEO Skill's servers (no JavaScript), uses Search Console for shared queries and each target's position, and Jev judges each link. The first call starts a run and returns at once; call again with the same site for the result, which is kept for a day and costs nothing to read. url narrows the result to links pointing at one page. Needs a plan: Jev on SEO Skill's key is charged to the plan's usage after the run, at most about $${(PAID_PAGES.default * JEV_CEILING_PER_PAGE_USD * MARKUP).toFixed(2)} for ${PAID_PAGES.default} pages and usually much less; with the person's own TypeSafe key saved on the account it uses that and charges nothing. max_pages ${PAID_PAGES.min} to ${PAID_PAGES.max}, default ${PAID_PAGES.default}. ${PAID_RUNS_PER_DAY} runs a day per site.`,
+  description: `Internal links to add across a site in the person's Search Console, each placed in a real sentence from a page's body copy with a real phrase from it as the anchor, plus pages nothing links to. It crawls the site on SEO Skill's servers (no JavaScript), uses Search Console for shared queries and each target's position, and Jev judges each link. The first call starts a run and returns at once; call again with the same site for the result, which is kept for a day and costs nothing to read. url narrows the result to links pointing at one page. Needs a plan: Jev on SEO Skill's key is charged to the plan's usage after the run, at most about $${(PAID_PAGES.default * JEV_CEILING_PER_PAGE_USD * MARKUP).toFixed(2)} for ${PAID_PAGES.default} pages and usually much less; with the person's own TypeSafe key saved on the account it uses that and charges nothing. max_pages ${PAID_PAGES.min} to ${PAID_PAGES.max}, default ${PAID_PAGES.default}; without max_pages, a site with more pages than that starts nothing and returns its size and what a full run costs, for the person to choose. ${PAID_RUNS_PER_DAY} runs a day per site.`,
   input: z.object({
     site: z
       .string()
@@ -139,6 +177,20 @@ export const internalLinksTool: Tool = defineTool({
     }
     if (before.result && !input.refresh) return linksText(before.result, input)
     const own = Boolean(context.headers.get('x-typesafe-key'))
+    // A site bigger than the default run is not started at the default
+    // size unasked: the agent tells the person what a full run costs and
+    // calls again with the max_pages they chose.
+    if (input.max_pages === undefined) {
+      const size = await siteSize(context, property)
+      if (size !== null && size > PAID_PAGES.default) {
+        const full = Math.min(size, PAID_PAGES.max)
+        const cost = (pages: number) =>
+          own
+            ? 'no plan usage (it runs on their own TypeSafe key)'
+            : `at most about $${(pages * JEV_CEILING_PER_PAGE_USD * MARKUP).toFixed(2)} of usage, usually much less`
+        return `Nothing started yet. ${property} has about ${size.toLocaleString('en-US')}${size > PAID_PAGES.max ? '+' : ''} pages, and a run reads ${PAID_PAGES.default} by default, which would leave most of the site unchecked. Ask the person which they want, then call seo_internal_links again with max_pages:\n- ${full.toLocaleString('en-US')} pages${size > PAID_PAGES.max ? ', the most a run reads' : ', the whole site'}: ${cost(full)}.\n- ${PAID_PAGES.default} pages: ${cost(PAID_PAGES.default)}.`
+      }
+    }
     const asked = input.max_pages ?? PAID_PAGES.default
     let maxPages = asked
     let holdId: string | null = null

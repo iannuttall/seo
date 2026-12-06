@@ -817,6 +817,7 @@ export async function startAuditSite(
   env: Env,
   userId: string,
   property: string,
+  crawlPages?: number,
 ): Promise<StartAudit> {
   const [audits, paid] = await Promise.all([
     hasWeeklyAudit(env, userId),
@@ -839,13 +840,13 @@ export async function startAuditSite(
     if (!billingOn(env) && !plans) return { status: 'full', limit: 0 }
     return checkout()
   }
-  let added = await addAuditSite(env, userId, property)
-  if (added === 'full' && !paid?.active && (plans || billingOn(env))) {
+  let added = await addAuditSite(env, userId, property, crawlPages)
+  if (added.status === 'full' && !paid?.active && (plans || billingOn(env))) {
     return checkout()
   }
   // Only the per-site plan grows; a usage plan's limit is MAX_PLAN_SITES.
   if (
-    added === 'full' &&
+    added.status === 'full' &&
     paid?.active &&
     paid.plan === null &&
     billingOn(env)
@@ -858,11 +859,11 @@ export async function startAuditSite(
       }
       return { status: 'payment_failed' }
     }
-    added = await addAuditSite(env, userId, property)
+    added = await addAuditSite(env, userId, property, crawlPages)
   }
-  return added === 'full'
+  return added.status === 'full'
     ? { status: 'full', limit: await siteLimit(env, userId) }
-    : { status: added }
+    : added
 }
 
 // Stripe's billing portal, where the person changes the number of sites,

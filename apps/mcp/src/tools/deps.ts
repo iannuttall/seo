@@ -115,7 +115,9 @@ export function deps(
         }
       : {}),
     ...(audit || billingOn(env) || plansOn(env)
-      ? { startAudit: (site) => startAuditSite(env, userId, site) }
+      ? {
+          startAudit: (site, pages) => startAuditSite(env, userId, site, pages),
+        }
       : {}),
     ...(plansOn(env)
       ? {

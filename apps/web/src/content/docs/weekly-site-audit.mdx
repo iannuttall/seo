@@ -19,7 +19,7 @@ A site needs a plan. Without one, your agent asks which plan you want and gives 
 
 | Check | What you get |
 | --- | --- |
-| Weekly crawl | Up to 5,000 pages, with each problem marked new, back or resolved since the crawl before. |
+| Weekly crawl | Up to 5,000 pages, or up to 20,000 if you choose, with each problem marked new, back or resolved since the crawl before. |
 | Daily index checks | Up to 2,000 URL Inspection checks a day for the property, top pages first. |
 | Weekly competitor keywords | At most 3 keywords your competitors rank for and you do not, often none. |
 | Weekly AI answer check | Whether ChatGPT search, Gemini, Google AI Mode and AI Overviews cite your site for the same questions each week, up to 30 you approved. |
@@ -45,6 +45,16 @@ The crawl starts from your sitemaps and follows links inside the property. It lo
 Sections of the site that need JavaScript are rendered in a real browser, much as [Google renders JavaScript pages](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), so the crawl judges what a browser shows. Each finding is compared with the crawl before, which makes a release that broke something stand out from problems you already knew about.
 
 The crawler identifies itself as `SEOSkillBot` and follows your robots.txt, including any crawl delay. If your firewall blocks unknown bots, allow it, or the crawl stops early and says so.
+
+### Crawl a bigger site
+
+The weekly crawl reads up to 5,000 pages, which uses $0.10 of your plan's usage a week. A bigger site can be crawled up to 20,000 pages, at $0.02 for each 1,000 pages, so $0.40 a week for 20,000. When your agent adds a site, it tells you the crawl size and its cost, and asks before it picks a bigger one. You can change it later:
+
+```prompt
+Crawl up to 20,000 pages of example.com each week
+```
+
+A crawl that stops at its size says so, and only pages it fetched can show a problem as fixed.
 
 ### Daily Google index checks
 

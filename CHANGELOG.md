@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.44.0
+
+### Added
+
+- `seo research pages_by_backlinks --dead` and `dead` on `seo_research`
+  (DataForSEO only) list only the target's pages that return 404 or 410 and
+  still have links, most referring domains first. Same price.
+- A `*` in a `keyword_ideas` seed, such as "best * software", returns every
+  search that fits the pattern (DataForSEO only). Same price.
+- `seo next`: the monthly link search includes competitors' dead pages that
+  still have links, and the new pages step looks for one free tool worth
+  building.
+
 ## 0.43.0
 
 ### Changed

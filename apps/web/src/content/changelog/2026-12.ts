@@ -4,6 +4,19 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-06',
     kind: 'Improved',
+    title: 'Big sites get a full crawl when you want one',
+    text: 'Your weekly site audit can now crawl up to 20,000 pages, and your agent tells you a site’s size and what a full crawl costs before it picks one, so a big site isn’t cut short without you knowing.',
+    points: [
+      'Internal link checks on a site over 500 pages ask which size you want first.',
+    ],
+    link: {
+      href: '/docs/weekly-site-audit#crawl-a-bigger-site',
+      label: 'Crawl a bigger site',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'Improved',
     title: 'Pages more than three clicks from your home page are flagged',
     text: 'A crawl now flags every page more than three clicks from your home page, down from four, and your agent links the ones that matter from a page nearer the top. Google says it can use that path to judge how important a page is.',
     link: {

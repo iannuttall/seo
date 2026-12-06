@@ -1,7 +1,9 @@
 import {
   type AuditAccess,
   bareDomain,
+  CRAWL_PAGES,
   contextText,
+  crawlUsd,
   type IssueStore,
   type StoredIssue,
   type WeekAiAnswers,
@@ -18,7 +20,7 @@ import {
 import { siteContext } from '../context.ts'
 import { reportProblem } from '../feedback.ts'
 import { planSql } from '../gift.ts'
-import { AUDIT_USAGE_USD, MARKUP, spendable } from '../meter.ts'
+import { MARKUP, spendable } from '../meter.ts'
 import { sha256Base64Url } from '../seal.ts'
 import type { AuditMonitor } from './checks.ts'
 import { chargeCheck, type GapResult, payer } from './competitors.ts'
@@ -74,6 +76,8 @@ export type AuditSite = {
   newFindings: number | null
   resolvedFindings: number | null
   lastError: string | null
+  // Pages its weekly crawl reads at most (CRAWL_PAGES).
+  crawlPages: number
   // Pushed by the site object once a day; null before its first checks.
   coverage: AuditCoverage | null
   // Pushed by the site object after each run of its checks.
@@ -117,6 +121,7 @@ type Row = {
   new_findings: number | null
   resolved_findings: number | null
   last_error: string | null
+  crawl_pages: number
   coverage: string | null
   monitor: string | null
   competitors: string | null
@@ -165,6 +170,7 @@ export async function auditSites(
     newFindings: row.new_findings,
     resolvedFindings: row.resolved_findings,
     lastError: row.last_error,
+    crawlPages: row.crawl_pages,
     coverage: row.coverage ? (JSON.parse(row.coverage) as AuditCoverage) : null,
     monitor: row.monitor ? (JSON.parse(row.monitor) as AuditMonitor) : null,
     competitors: row.competitors
@@ -213,14 +219,20 @@ export async function setCompetitors(
 }
 
 // Adds a site and starts its first run now, up to the account's site
-// limit. The caller checks that the person's Google accounts can read the
-// property.
+// limit, with its weekly crawl size. For a site already in the audit,
+// crawlPages changes the size from its next crawl. The caller checks that
+// the person's Google accounts can read the property.
 export async function addAuditSite(
   env: Env,
   userId: string,
   property: string,
-): Promise<'added' | 'exists' | 'full'> {
+  crawlPages?: number,
+): Promise<
+  | { status: 'added' | 'exists'; crawlPages: number; changed?: boolean }
+  | { status: 'full' }
+> {
   const now = Date.now()
+  const pages = crawlPages ?? CRAWL_PAGES.default
   const [count, limit] = await Promise.all([
     env.DB.prepare('SELECT count(*) AS n FROM audit_sites WHERE user_id = ?')
       .bind(userId)
@@ -228,22 +240,31 @@ export async function addAuditSite(
     siteLimit(env, userId),
   ])
   const result = await env.DB.prepare(
-    `INSERT INTO audit_sites (user_id, property, added_at, next_run_at)
-     SELECT ?, ?, ?, ? WHERE ? < ?
+    `INSERT INTO audit_sites (user_id, property, added_at, next_run_at, crawl_pages)
+     SELECT ?, ?, ?, ?, ? WHERE ? < ?
      ON CONFLICT (user_id, property) DO NOTHING`,
   )
-    .bind(userId, property, now, now, count?.n ?? 0, limit)
+    .bind(userId, property, now, now, pages, count?.n ?? 0, limit)
     .run()
   if (!result.meta.changes) {
     const exists = await env.DB.prepare(
-      'SELECT 1 AS n FROM audit_sites WHERE user_id = ? AND property = ?',
+      'SELECT crawl_pages FROM audit_sites WHERE user_id = ? AND property = ?',
     )
       .bind(userId, property)
-      .first()
-    return exists ? 'exists' : 'full'
+      .first<{ crawl_pages: number }>()
+    if (!exists) return { status: 'full' }
+    if (crawlPages === undefined || crawlPages === exists.crawl_pages) {
+      return { status: 'exists', crawlPages: exists.crawl_pages }
+    }
+    await env.DB.prepare(
+      'UPDATE audit_sites SET crawl_pages = ? WHERE user_id = ? AND property = ?',
+    )
+      .bind(crawlPages, userId, property)
+      .run()
+    return { status: 'exists', crawlPages, changed: true }
   }
   await startDue(env, now, userId)
-  return 'added'
+  return { status: 'added', crawlPages: pages }
 }
 
 // Removes a site and everything its object holds.
@@ -324,8 +345,8 @@ export function auditAccess(
 // Starts one site's run and moves its schedule only once the object said
 // yes. A failed wake backs off 15 minutes, 1 hour, then 4 hours.
 async function wake(env: Env, row: Row, now: number): Promise<boolean> {
-  // A usage plan pays AUDIT_USAGE_USD of usage for each site's weekly run,
-  // so the sites it audits are bounded by its usage. With none left the
+  // A usage plan pays for each site's weekly run by its crawl size
+  // (crawlUsd), so the sites it audits are bounded by its usage. With none left the
   // run tries again the next hour.
   const usage = (await payer(env, row.user_id)) === 'usage'
   if (usage && (await spendable(env, row.user_id)) <= 0) {
@@ -340,8 +361,12 @@ async function wake(env: Env, row: Row, now: number): Promise<boolean> {
     await siteObject(env, row.user_id, row.property).start(
       row.user_id,
       row.property,
+      false,
+      row.crawl_pages,
     )
-    if (usage) await chargeCheck(env, row.user_id, AUDIT_USAGE_USD / MARKUP)
+    if (usage) {
+      await chargeCheck(env, row.user_id, crawlUsd(row.crawl_pages) / MARKUP)
+    }
     await env.DB.prepare(
       `UPDATE audit_sites SET next_run_at = ?, last_requested_at = ?, attempts = 0,
          last_error = NULL WHERE user_id = ? AND property = ?`,
@@ -401,7 +426,7 @@ export async function startDue(env: Env, now = Date.now(), userId?: string) {
   // Stale runs: re-arm only, without moving the schedule.
   for (const row of stale.results) {
     await siteObject(env, row.user_id, row.property)
-      .start(row.user_id, row.property)
+      .start(row.user_id, row.property, false, row.crawl_pages)
       .catch(() => null)
   }
   return { due: due.results.length, started, stale: stale.results.length }

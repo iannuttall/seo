@@ -27,6 +27,8 @@ export type RunSummary = {
     blocked: number
     queued: number
     links_past_cap: number
+    // The crawl size the person chose: pages it fetches at most.
+    limit: number
   }
   findings: {
     open: number
@@ -469,6 +471,7 @@ export async function analyse(
       known: counts.queued + counts.fetched + counts.failed + counts.blocked,
       ...counts,
       links_past_cap: run.dropped_urls,
+      limit: run.max_pages,
     },
     findings: {
       open,

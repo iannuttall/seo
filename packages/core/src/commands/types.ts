@@ -245,7 +245,7 @@ export type CommandDeps = {
   week?: () => Promise<WeekData | null>
   // Starts the weekly site audit of a property, paid where it needs a
   // plan. Only the hosted server sets it.
-  startAudit?: (site: string) => Promise<StartAudit>
+  startAudit?: (site: string, crawlPages?: number) => Promise<StartAudit>
   // Each site's list of issues and what the person marked them: a file on
   // this machine, or the hosted account.
   issues?: IssueStore
@@ -313,11 +313,20 @@ export type ChoosePlan =
   | { status: 'checkout'; plan: number; url: string }
   | { status: 'pending' | 'payment_failed' }
 
+// The hosted weekly crawl: pages it reads by default and at most, and what
+// a usage plan pays a week for each 1,000 pages of the size the person
+// chose (seo_account add with crawl_pages).
+export const CRAWL_PAGES = { default: 5000, max: 20_000 } as const
+export const CRAWL_USD_PER_1000_PAGES = 0.02
+export const crawlUsd = (pages: number) =>
+  (pages / 1000) * CRAWL_USD_PER_1000_PAGES
+
 // What starting the audit of a site did: started now, already running, a
 // Stripe Checkout link for the person to pay for the site, paid and about to
 // start, or refused.
 export type StartAudit =
-  | { status: 'added' | 'exists' | 'pending' }
+  | { status: 'added' | 'exists'; crawlPages: number; changed?: boolean }
+  | { status: 'pending' }
   | { status: 'checkout'; url: string; price: number }
   // No usage plan yet: pick one on the account page, from price a month.
   | { status: 'plan'; url: string; price: number }

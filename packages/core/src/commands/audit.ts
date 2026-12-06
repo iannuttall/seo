@@ -1,6 +1,11 @@
 import type { AuditChecks } from './audit-checks.js'
 import type { Detail } from './present.js'
-import type { Caller, CommandResult } from './types.js'
+import {
+  type Caller,
+  type CommandResult,
+  CRAWL_PAGES,
+  crawlUsd,
+} from './types.js'
 
 // The weekly-audit section of the report: what the site's latest weekly
 // crawl found, and what is new, back or resolved since the crawl before. The
@@ -18,6 +23,8 @@ export type AuditSummary = {
     blocked: number
     queued: number
     links_past_cap: number
+    // Missing from crawls made before the crawl size could be chosen.
+    limit?: number
   }
   findings: {
     open: number
@@ -315,7 +322,7 @@ export function runAuditReport(
     ? `${pages.fetched} pages, the whole site the crawl could reach`
     : summary.status === 'failed'
       ? `${pages.fetched} pages before the crawl stopped on errors, so it is partial`
-      : `${pages.fetched} pages; it stopped at the 5,000-page limit${pages.links_past_cap ? ` with ${pages.links_past_cap} more links past it` : ''}, so it is partial`
+      : `${pages.fetched} pages; it stopped at its ${(pages.limit ?? 5000).toLocaleString('en-US')}-page limit${pages.links_past_cap ? ` with ${pages.links_past_cap} more links past it` : ''}, so it is partial${(pages.limit ?? 5000) < CRAWL_PAGES.max ? `. A weekly crawl of up to ${CRAWL_PAGES.max.toLocaleString('en-US')} pages costs $${crawlUsd(CRAWL_PAGES.max).toFixed(2)} of usage a week: ask the person, and if they agree call seo_account with add ${site} and crawl_pages` : ''}`
   const head = [
     `Weekly site audit of ${site}, crawled ${day(snapshot.finished_at)}: ${coverage}.${pages.blocked ? ` ${pages.blocked === 1 ? '1 URL' : `${pages.blocked} URLs`} blocked by robots.txt ${pages.blocked === 1 ? 'was' : 'were'} not fetched.` : ''}`,
     previous

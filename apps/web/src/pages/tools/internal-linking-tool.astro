@@ -26,9 +26,9 @@ const matter = [
 
 const depth = [
   { title: 'Click depth is the shortest path from the home page', text: 'A page linked from the home page is one click deep. A page linked only from that page is two clicks deep, and so on.' },
-  { title: 'Deep pages are found later and look less important', text: 'Crawlers usually reach them last, and a page buried five or six clicks down suggests the site does not think much of it.' },
+  { title: 'Deep pages look less important to Google', text: 'Google says it can use the number of links it has to follow to reach a page to judge how important that page is. It doesn\'t give a number.', href: 'https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure' },
   { title: 'Links from related pages bring a page closer', text: 'One link from a page near the top, in a sentence where it fits, can cut several clicks off the path.' },
-  { title: 'Our crawler flags pages deeper than four clicks', text: 'Crawl from the home page and it lists every page more than four clicks away.', href: '/features/seo-crawler' },
+  { title: 'Our crawler flags pages deeper than three clicks', text: 'Crawl from the home page and it lists every page more than three clicks away.', href: '/docs/crawl#pages-more-than-three-clicks-from-the-home-page' },
 ]
 
 const orphans = [
@@ -53,7 +53,7 @@ const full = [
 ]
 
 const tools = [
-  { title: 'SEO crawler', text: 'Crawl the site from the home page to find pages more than four clicks deep, and confirm new links are live.', href: '/features/seo-crawler', icon: WebValidationIcon, link: 'See the crawler' },
+  { title: 'SEO crawler', text: 'Crawl the site from the home page to find pages more than three clicks deep, and confirm new links are live.', href: '/features/seo-crawler', icon: WebValidationIcon, link: 'See the crawler' },
   { title: 'Redirect checker', text: 'Find the final URL for a link that goes through a redirect, so you can link to it directly.', href: '/tools/redirect-checker', icon: Route01Icon, link: 'Trace redirects' },
   { title: 'Keyword clustering tool', text: 'Group keywords by the pages Google ranks, to see which pages belong together.', href: '/tools/keyword-clustering-tool', icon: SearchList01Icon, link: 'Cluster keywords' },
   { title: 'Keyword cannibalization checker', text: 'Find pages competing for the same search, so your links point at the one that should rank.', href: '/tools/keyword-cannibalization-checker', icon: Link01Icon, link: 'Check cannibalization' },
@@ -73,12 +73,12 @@ const faq = [
   {
     question: 'How many internal links should a page have?',
     answer:
-      'There is no fixed number. Every important page should have links from a few related pages, in the main content, and sit within four clicks of the home page. The tool flags pages with fewer than three such links.',
+      'There is no fixed number. Every important page should have links from a few related pages, in the main content, and sit within three clicks of the home page. The tool flags pages with fewer than three such links.',
   },
   {
     question: 'How many clicks from the home page should a page be?',
     answer:
-      'Four at most for any page you want found and ranked. Pages deeper than that are reached last and look less important. Link to them from related pages nearer the top.',
+      'Three at most for any page you want found and ranked. Google says it can use the number of links it follows to reach a page to judge how important it is, though it gives no number. Three is our rule. Link to deeper pages from related pages nearer the top.',
   },
   {
     question: 'How does it find orphan pages?',
@@ -122,7 +122,7 @@ const faq = [
         <InternalLinksExplorer />
       </div>
       <div class="site-frame mt-10 sm:mt-12">
-        <ShortAnswer text="The internal linking tool finds the pages on your site that need more links and suggests where to add them: in sentences you already wrote, with link text that says what the target page is about. It flags orphan pages and pages with fewer than three links from other pages' main content. Every page you want found should sit within four clicks of the home page. The tool does not add the links itself: you or your agent make each edit." />
+        <ShortAnswer text="The internal linking tool finds the pages on your site that need more links and suggests where to add them: in sentences you already wrote, with link text that says what the target page is about. It flags orphan pages and pages with fewer than three links from other pages' main content. Every page you want found should sit within three clicks of the home page. The tool does not add the links itself: you or your agent make each edit." />
       </div>
     </section>
 
@@ -137,7 +137,7 @@ const faq = [
       <SplitList
         id="depth-heading"
         title="How many clicks from the home page should a page be?"
-        text="Four at most. Every page you want found and ranked should be no more than four clicks from your home page, and internal links are how you get it there."
+        text="Three at most. Every page you want found and ranked should be no more than three clicks from your home page, and internal links are how you get it there."
         items={depth}
       />
 

@@ -748,13 +748,13 @@ const RULE_DEFINITIONS = [
   },
   {
     id: 'deep_page',
-    title: 'Deep crawl path',
+    title: 'More than three clicks from the start URL',
     category: 'links',
     defaultSeverity: 'low',
     whyItMatters:
-      'This crawl reached the page several links away from its start URL. A capped crawl or a non-homepage start URL does not prove the shortest sitewide path.',
+      "The shortest path this crawl found to the page takes more than three clicks from its start URL. Google's ecommerce site structure guide says it can use the number of links it needs to follow to reach a page, and the number of links to it, to judge how important the page is. A capped crawl or a start URL other than the home page does not prove the shortest sitewide path.",
     howToFix:
-      'Check whether the page is important and whether a shorter user path makes sense. Add a link from a closer hub, category page, related content block, or navigation path only when it helps users.',
+      'If the page matters, link to it from a page within two clicks of the home page, such as a hub, category page or related page, so it sits within three clicks. Add a link only where it helps readers.',
     impactIfIgnored:
       'A genuinely deep important page can be harder to reach. Treat this as a crawl-path review, not a sitewide architecture verdict.',
     howToVerify:

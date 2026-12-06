@@ -15,7 +15,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | Action | Give it | What comes back |
 | --- | --- | --- |
 | `keyword_metrics` | Up to 100 keywords, or your site with no keywords | Search volume, keyword difficulty and cost per click. For your site, the queries you get impressions for that the provider rates at zero or has no data on |
-| `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first. On DataForSEO it can return related searches instead |
+| `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first. On DataForSEO it can return related searches instead, or every search that fits a seed with a `*`, such as "best * software" |
 | `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, each marked brand or not, and the provider's traffic estimate for the whole target. On DataForSEO it can read featured snippets, the local pack or AI Overview citations instead, filter by position and volume, leave out brand searches, or return 24 months of its traffic |
 | `top_pages` | A site or subfolder | The pages with the most estimated search traffic |
 | `serp` | Up to 5 keywords | The pages that rank for each one, with each domain's authority |
@@ -25,7 +25,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | `serp_overlap` | 2 to 10 keywords, or 11 to 1,000 to cluster them (clusters on DataForSEO only) | For each pair, how many top 10 pages and sites they share. With 11 or more, the keywords grouped into clusters, one page to build for each |
 | `competitors` | A domain, or up to 20 keywords (keywords on DataForSEO only) | Domains that rank for the same keywords. With keywords, the sites that rank across those searches |
 | `backlinks` | A site, subfolder or page | Referring domains. On DataForSEO it can instead return the link text other sites use for it, or a domain's referring domains month by month |
-| `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
+| `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains. On DataForSEO it can list only the pages that are gone and still have links |
 | `link_gap` | Your domain and 2 to 5 competitors | Sites that link to two or more competitors and not to you |
 | `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that mention you, and whether each site already links to you |
 | `ai_answers` | Any site (DataForSEO only) | Whether AI answers cite or mention the site, for its own AI-style questions or up to 30 of yours, and the searches ChatGPT ran. It can also count how many answers cite you and your competitors |
@@ -104,6 +104,16 @@ Find searches related to "workout tracker app", not just ones that contain it
 
 It costs the same as keyword ideas on DataForSEO, about $0.02 a seed, with up to 5 seeds in one request. A rival's name in the list, such as "strong app", is a search buyers make while they compare.
 
+## Find every search that fits a pattern
+
+Put a `*` in a keyword idea seed and your agent returns the searches that fit it, where the `*` stands for one or more words. "best * software" brings back "best crm software" and "best accounting software", each with its volume and difficulty. It's a fast way to find every version of a search that only changes one word, such as "* calculator" for tool ideas or "* for dentists" for industry pages.
+
+```prompt
+Find every search that fits "best * software" in the US
+```
+
+It runs on DataForSEO, at the same price as keyword ideas, with up to 5 patterns in one request. The searches come from DataForSEO's keyword database, so a search it doesn't hold is missing from the list, not a search nobody makes.
+
 ## Find competitors from your keywords
 
 The competitors for a domain are the sites that share its keywords, so a big site can list publishers and platforms that rank for everything. Give your agent the searches your buyers make instead, and it lists the sites that rank across them, most visible first, with each one's best position for each search.
@@ -143,6 +153,16 @@ Find pages that mention example.com or Example App without linking to it
 ```
 
 Pages that mention the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run costs about $0.03 a search term plus one backlinks request, under $0.10.
+
+## Find a competitor's dead pages that still have links
+
+When a competitor removes a page, the sites that linked to it are left with a broken link. Ask for a competitor's dead pages and your agent lists the pages on their site that return 404 or 410 and still have links, the most linked first. Where you have a live page on the same thing, each site linking to the dead page is a site to offer yours to.
+
+```prompt
+Find pages on example.org that are gone but still have links, and who links to them
+```
+
+The list comes from DataForSEO's last crawl, about $0.03 on DataForSEO, so it can be weeks old. Your agent [checks each page live](/docs/page#check-a-page-on-a-site-that-isnt-yours) before it counts it as gone. For each one that is, it lists the linking pages with the words around each link, as a [link gap](#find-a-link-gap) does, and drafts a short note for you to approve that says what the link pointed to and what your page offers instead. No paid links and no link swaps. A page that redirects to a new address isn't dead, so it's not on the list.
 
 ## Leave out targets you turned down
 

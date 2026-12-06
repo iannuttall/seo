@@ -101,6 +101,7 @@ const FLAGS: Record<string, string> = {
   history: '--history',
   anchors: '--anchors',
   related: '--related',
+  dead: '--dead',
   counts: '--counts',
   result: '--result',
   max_position: '--max-position',
@@ -572,6 +573,12 @@ export const researchCommand = defineCommand({
       description:
         "keyword_ideas only, DataForSEO: Google's related searches for each seed, such as rival product names, instead of searches that contain it.",
     },
+    dead: {
+      type: 'boolean',
+      default: false,
+      description:
+        "pages_by_backlinks only, DataForSEO: only the target's pages that return 404 or 410 and still have links.",
+    },
     history: {
       type: 'boolean',
       default: false,
@@ -791,6 +798,7 @@ export const researchCommand = defineCommand({
           history: booleanArg(args.history),
           anchors: booleanArg(args.anchors),
           related: booleanArg(args.related),
+          dead: booleanArg(args.dead),
           resolve: booleanArg(args.resolve),
           counts: booleanArg(args.counts),
           ...rankedArgs(args),
@@ -833,6 +841,7 @@ export const researchCommand = defineCommand({
               history: booleanArg(args.history),
               anchors: booleanArg(args.anchors),
               related: booleanArg(args.related),
+              dead: booleanArg(args.dead),
               resolve: booleanArg(args.resolve),
               counts: booleanArg(args.counts),
               brand: csvArg(args.brand)?.join(','),

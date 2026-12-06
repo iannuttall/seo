@@ -2,6 +2,37 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-06',
+    kind: 'New',
+    title: 'Find a competitor’s dead pages that still have links',
+    text: 'Ask your agent for the pages a competitor removed that other sites still link to. It checks each one is really gone, lists the pages that link to it and drafts a note offering your page instead, for you to approve.',
+    points: ['Your agent’s monthly link search now includes them too.'],
+    link: {
+      href: '/docs/research#find-a-competitors-dead-pages-that-still-have-links',
+      label: 'Find a competitor’s dead pages',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'New',
+    title: 'Find every search that fits a pattern',
+    text: 'Put a * in a keyword idea, such as "best * software", and your agent returns every search that fits, with its volume and difficulty, at the same price as other keyword ideas.',
+    link: {
+      href: '/docs/research#find-every-search-that-fits-a-pattern',
+      label: 'Find every search that fits a pattern',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'New',
+    title: 'Find a free tool worth building',
+    text: 'When your agent looks for new pages each month, it also looks for one free tool your buyers search for, such as a calculator or checker, and keeps it only when the top results are tools, not articles.',
+    link: {
+      href: '/docs/next#find-a-free-tool-worth-building',
+      label: 'Find a free tool worth building',
+    },
+  },
+  {
     date: '2026-12-04',
     kind: 'Improved',
     title: 'Get the exact pages ranking on Google',

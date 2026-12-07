@@ -49,6 +49,16 @@ A site in a different Simple Analytics login, such as a client's own account, ca
 
 The CLI uses the same keys once you link it to your account with `seo login`, and `seo account --connect dataforseo` (or `ahrefs`, `typesafe`, `clicky`, `simple_analytics`) opens the page where you save one.
 
+## When DataForSEO refuses your key
+
+Sometimes DataForSEO turns down your own key because of a setting on your DataForSEO account, such as an IP allowlist, no balance left or no Backlinks subscription. Your agent then tells you what's wrong and what to change, and nothing is charged to your SEO Skill account.
+
+An IP allowlist always blocks the hosted MCP. It runs on Cloudflare, which has no fixed IP address you could add, so [turn the allowlist off](https://dataforseo.com/help-center/whitelist-ips) in your DataForSEO dashboard. Or ask your agent to remove your DataForSEO key, and research runs on our DataForSEO account and your [plan's usage](/docs/usage) again:
+
+```prompt
+Remove my DataForSEO key from SEO Skill
+```
+
 ## Or send keys as headers
 
 Clients such as Claude Code, Codex, Cursor and VS Code can send headers with each request. A header wins over a saved key. Headers suit cloud agents and CI, where nothing should be saved.

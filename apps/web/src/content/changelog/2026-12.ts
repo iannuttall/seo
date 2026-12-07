@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Know why DataForSEO refused your own key',
+    text: 'When DataForSEO turns down your own key, for example because an IP allowlist blocks our server or your balance ran out, your agent now tells you what’s wrong and what to change.',
+    link: {
+      href: '/docs/keys#when-dataforseo-refuses-your-key',
+      label: 'When DataForSEO refuses your key',
+    },
+  },
+  {
+    date: '2026-12-07',
     kind: 'New',
     title: 'Indexing results for pages you submit to Google',
     text: 'When you submit pages to Google for indexing on your plan, you can now see which ones Google indexed and which it still hadn’t after about 14 days. Ask your agent any time, read each site’s Monday summary or turn on a daily email.',

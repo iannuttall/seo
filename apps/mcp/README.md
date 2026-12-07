@@ -352,6 +352,10 @@ A site's first `weekly-summary` does not wait for Monday: it goes out
 within the hour once its first crawl and competitor check are done
 (at most a day after the site was added), for the 7 days to then, with
 `first: true` and an empty `index_changes`. Its Monday summaries start after it.
+A Monday summary's `submission_results` holds the week's results for pages
+the account sent to Google on its plan whose URLs are in the site's
+property: `indexed`, `not_indexed` and up to 20 `pages` (`url` and
+`result`), or `null` when there were none.
 
 `google-update` goes out within the hour of Google's
 [Search Status Dashboard](https://status.search.google.com/) posting that a
@@ -370,7 +374,7 @@ read for. `data.update` has Google's `id` and
 rolls out) and `url` (Google's notice); `data.sites` lists the account's
 audited properties.
 
-`submission-results` goes out once a day from 08:17 UTC to an account
+`submission-results` (email off by default) goes out once a day from 08:17 UTC to an account
 with new results for pages it sent to Google on its plan
 (`src/submissions.ts`), so `site` is `null`. Index My Site emails only the
 owner of SEO Skill's shared account, so this is how the person who sent a

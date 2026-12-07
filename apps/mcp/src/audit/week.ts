@@ -17,6 +17,7 @@ import { weeklyAuditSql } from '../beta.ts'
 import { siteContext } from '../context.ts'
 import { directory, signInHint } from '../google.ts'
 import { accountsOf } from '../store.ts'
+import { weekSubmissions } from '../submissions.ts'
 import { withWeekUpdates } from './google-updates.ts'
 import { isMonday, unsentIndexChanges } from './index-roundup.ts'
 import { auditSites, siteId, siteIssues, siteObject } from './schedule.ts'
@@ -300,6 +301,16 @@ async function sendSummaries(
       index_changes: (unsent?.sites ?? []).filter(
         (changes) => changes.property === site.property,
       ),
+      // A failed read leaves the section out, never the summary.
+      submission_results: first
+        ? null
+        : await weekSubmissions(
+            env,
+            userId,
+            site.property,
+            week.startMs,
+            week.endMs,
+          ).catch(() => null),
       ...(first ? { first: true } : {}),
     }
     const claimed = await env.DB.prepare(

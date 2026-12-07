@@ -1,5 +1,6 @@
 import {
   impactLines,
+  SUBMISSION_USD,
   siteName,
   type UpdateImpact,
   type WeekData,
@@ -196,7 +197,57 @@ const autopilot = (account: string, site: string | null) =>
 // that dropped out of or got into Google's index since Sunday's), then how
 // to automate it. A site's first one goes out once its first results are
 // in, for the 7 days to then, with first set and no index roundup.
-export type WeeklySummary = WeekData & { index_changes?: IndexSiteChanges[] }
+// On Monday it also carries the site's Google submission results from the
+// week (submissions.ts weekSubmissions): pages sent on the plan that got
+// indexed, or were not indexed by the final check.
+export type WeeklySummary = WeekData & {
+  index_changes?: IndexSiteChanges[]
+  submission_results?: WeekSubmissions | null
+}
+
+export type WeekSubmissions = {
+  indexed: number
+  not_indexed: number
+  // Up to MAX_WEEK_SUBMISSIONS pages, indexed first.
+  pages: { url: string; result: 'indexed' | 'not_indexed' }[]
+}
+
+export const MAX_WEEK_SUBMISSIONS = 20
+
+function submissionLines(week: WeekSubmissions): string {
+  const total = week.indexed + week.not_indexed
+  if (!total) return ''
+  const more = total - week.pages.length
+  return [
+    '',
+    '',
+    '## Pages you sent to Google',
+    '',
+    [
+      week.indexed
+        ? `${plural(week.indexed, 'page', 'pages')} got indexed`
+        : '',
+      week.not_indexed
+        ? `${plural(week.not_indexed, 'page was', 'pages were')} not indexed by the final check, each $${SUBMISSION_USD.toFixed(2)} back to your plan’s usage`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(', ')
+      .replace(/^./, (c) => c.toUpperCase())
+      .concat('.'),
+    '',
+    ...week.pages.map(
+      (page) =>
+        `- [${pathOf(page.url)}](${page.url})${page.result === 'indexed' ? '' : ' (not indexed)'}`,
+    ),
+    ...(more > 0
+      ? [
+          '',
+          `${plural(more, 'more page', 'more pages')} not listed. Ask your agent for your Google submission jobs to see them all.`,
+        ]
+      : []),
+  ].join('\n')
+}
 
 const weeklySummary: AlertType<WeeklySummary> = {
   title: 'Weekly summary',
@@ -224,7 +275,10 @@ const weeklySummary: AlertType<WeeklySummary> = {
     const first = data.first
       ? '\n\nThis first report covers the 7 days to today, so you see your results straight away. From now on it comes every Monday morning, for the week before.'
       : ''
-    const markdown = `${weekMarkdown(data, true)}${index}${first}${data.sites.length ? autopilot(data.account, one && data.sites[0] ? siteName(data.sites[0].property) : null) : ''}`
+    const sent = data.submission_results
+      ? submissionLines(data.submission_results)
+      : ''
+    const markdown = `${weekMarkdown(data, true)}${index}${sent}${first}${data.sites.length ? autopilot(data.account, one && data.sites[0] ? siteName(data.sites[0].property) : null) : ''}`
     // The site's numbers for the inbox preview, else the verdict line.
     const preview = weekPreview(data) ?? markdown.split('\n')[2] ?? ''
     const site = data.sites.length === 1 && data.sites[0]
@@ -384,8 +438,9 @@ const pathOf = (value: string) => {
 
 const submissionResults: AlertType<SubmissionResults> = {
   title: 'Google submission results',
-  text: 'Once a day, one email with which pages you sent to Google on your plan got indexed, and which were not by the final check.',
-  defaults: { email: true, webhook: true },
+  text: 'Once a day, which pages you sent to Google on your plan got indexed, and which were not by the final check. Email is off unless you turn it on; the Monday summary lists each site’s results, and your agent can show them any time.',
+  // Email off: the Monday summary and the agent carry the results.
+  defaults: { email: false, webhook: true },
   email(data) {
     const indexed = data.jobs.reduce((sum, job) => sum + job.indexed, 0)
     const missed = data.jobs.reduce((sum, job) => sum + job.not_indexed, 0)

@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    kind: 'New',
+    title: 'Results for pages you send to Google on your plan',
+    text: 'Pages you send to Google on your plan now come back to you by email once a day: which Google indexed and which it hadn’t by the final check, grouped by the pages you sent together. Each result comes once, to you only.',
+    link: {
+      href: '/docs/alerts#google-submission-results',
+      label: 'Google submission results',
+    },
+  },
+  {
+    date: '2026-12-07',
     kind: 'Improved',
     title: 'Background runs that fail are given back and say so',
     text: 'When a weekly crawl, competitor or AI answer check, or internal links run stops on an error, what it used now goes back to your balance by itself. Your weekly audit and your agent tell you it stopped and wasn’t charged.',

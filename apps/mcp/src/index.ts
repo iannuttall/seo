@@ -50,7 +50,11 @@ import { deleteOldRuns } from './runs.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
 import { accountsOf, keysOf } from './store.ts'
-import { cliSubmissions, settleSubmissions } from './submissions.ts'
+import {
+  cliSubmissions,
+  sendSubmissionResults,
+  settleSubmissions,
+} from './submissions.ts'
 import type { Tool } from './tools/registry.ts'
 import { sendWelcomeEmails } from './welcome.ts'
 
@@ -299,7 +303,10 @@ export default {
       job('index roundups', sendIndexRoundups(env, at))
       job('Google update alerts', sendGoogleUpdateAlerts(env, at))
       job('cost check', checkCosts(env, at))
-      job('settle submissions', settleSubmissions(env, at))
+      job(
+        'settle submissions',
+        settleSubmissions(env, at).then(() => sendSubmissionResults(env, at)),
+      )
       job('delete research', deleteExpiredResearch(env, at))
       job('delete queue tasks', deleteOldQueueTasks(env, at))
       job('forget credit IPs', forgetCreditIps(env, at))

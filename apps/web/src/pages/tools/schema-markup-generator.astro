@@ -36,7 +36,7 @@ const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Schema markup generator' },
 ]
 
-// Each card opens the generator on its type through ?type=.
+// Each card opens the generator on its type through #generator-<id>.
 const types = [
   { id: 'article', title: 'Article', text: 'Blog posts and news stories, with the headline, image, dates and author.', icon: News01Icon },
   { id: 'product', title: 'Product', text: 'A product page, with its price, currency, availability and real rating.', icon: ShoppingBag01Icon },
@@ -154,7 +154,7 @@ const faq = [
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {types.map((type) => (
-            <HomeCard title={type.title} text={type.text} icon={type.icon} href={`?type=${type.id}#generator`} link={`Generate ${type.title.toLowerCase()} markup`} />
+            <HomeCard title={type.title} text={type.text} icon={type.icon} href={`#generator-${type.id}`} link={`Generate ${type.title.toLowerCase()} markup`} />
           ))}
         </div>
       </section>

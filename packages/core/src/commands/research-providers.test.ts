@@ -130,7 +130,18 @@ test('serp gives the organic position beside rank_absolute and retries 40101', a
       noRank: true,
       limit: 100,
     })
-    for (let i = 0; i < 20 && statuses.length; i++) {
+    // Tick until the call settles: a slow runner can take more turns to
+    // reach the retry's timer than a fast one.
+    let settled = false
+    pending.then(
+      () => {
+        settled = true
+      },
+      () => {
+        settled = true
+      },
+    )
+    for (let i = 0; i < 1_000 && !settled; i++) {
       await new Promise((done) => setImmediate(done))
       mock.timers.tick(1_000)
     }

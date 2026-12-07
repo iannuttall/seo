@@ -176,6 +176,11 @@ export const internalLinksTool: Tool = defineTool({
       return runningText(property, before.run)
     }
     if (before.result && !input.refresh) return linksText(before.result, input)
+    // A run that failed is reported, not replaced by a new paid run unasked.
+    if (before.run?.status === 'failed' && !input.refresh) {
+      const why = before.run.error?.replace(/[.\s]*$/, '')
+      return `The last internal links run for ${property} stopped on an error${why ? `: ${why}` : ''}. It wasn't charged. Tell the person, and call seo_internal_links again with refresh true if they want a new run.`
+    }
     const own = Boolean(context.headers.get('x-typesafe-key'))
     // A site bigger than the default run is not started at the default
     // size unasked: the agent tells the person what a full run costs and

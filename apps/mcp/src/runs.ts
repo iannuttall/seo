@@ -1,5 +1,6 @@
 import { ACTIVE_SQL } from './billing.ts'
 import { planSql } from './gift.ts'
+import { topUpAfterReceipt } from './meter.ts'
 import type { ErrorCode } from './tools/registry.ts'
 
 // What the account pays, for knowing who to credit: its usage plan (paid
@@ -122,9 +123,10 @@ export const isTimeout = (reason: string | undefined): boolean =>
 
 // Records a run that failed on our side or a provider's
 // (migrations/0033_failed_runs.sql), with what it asked for and what it
-// charged. Returns true when it timed out and an earlier run of the same
-// tool for the account timed out within REPEAT_MS, early enough for this
-// run to be its retry.
+// charged. A background run that FAILED gets its charge back as a top-up
+// in the same batch, once, only when its row was kept. Returns true when
+// it timed out and an earlier run of the same tool for the account timed
+// out within REPEAT_MS, early enough for this run to be its retry.
 export async function recordFailedRun(
   env: Env,
   input: {
@@ -139,6 +141,8 @@ export async function recordFailedRun(
 ): Promise<boolean> {
   const now = input.now ?? Date.now()
   const timeout = isTimeout(input.reason)
+  const charged = Math.max(0, Math.round(input.charged))
+  const refund = input.error === 'FAILED' && charged > 0
   const [earlier] = await env.DB.batch<{ n: number }>([
     env.DB.prepare(
       `SELECT COUNT(*) AS n FROM failed_runs
@@ -156,10 +160,11 @@ export async function recordFailedRun(
       input.error,
       input.reason?.slice(0, 300) ?? null,
       input.shape,
-      Math.max(0, Math.round(input.charged)),
+      charged,
       now - 86_400_000,
       FAILED_PER_DAY,
     ),
+    ...(refund ? [topUpAfterReceipt(env, input.userId, charged)] : []),
   ])
   return timeout && (earlier?.results[0]?.n ?? 0) > 0
 }
@@ -241,8 +246,9 @@ const PROBLEMS_TOP = 30
 
 // The weekly message's hosted part: the accounts whose runs failed on our
 // side, most failures first; every account charged for a failed run (a
-// tool run, or a background run that failed, stopped partway or hit a cap),
-// most charged first, with what it pays, to make good; and each failure
+// tool run, or a background run that stopped partway or hit a cap; one that
+// failed was refunded when it was kept), most charged first, with what it
+// pays, to make good; and each failure
 // outside a tool call (reportProblem in feedback.ts) with how often it
 // happened.
 export async function failedAccountLines(
@@ -304,7 +310,7 @@ export async function failedAccountLines(
            GROUP_CONCAT(g.tool || ' ' || lower(g.error) || ' x' || g.n) AS kinds
          FROM (SELECT user_id, tool, error, COUNT(*) AS n, SUM(charged) AS charged
            FROM failed_runs
-           WHERE at >= ?1 AND at < ?2 AND charged > 0
+           WHERE at >= ?1 AND at < ?2 AND charged > 0 AND error <> 'FAILED'
            GROUP BY user_id, tool, error) g
          GROUP BY g.user_id
          ORDER BY charged DESC, runs DESC, g.user_id
@@ -315,7 +321,8 @@ export async function failedAccountLines(
     db
       .prepare(
         `SELECT COUNT(DISTINCT user_id) AS accounts, SUM(charged) AS charged
-         FROM failed_runs WHERE at >= ?1 AND at < ?2 AND charged > 0`,
+         FROM failed_runs
+         WHERE at >= ?1 AND at < ?2 AND charged > 0 AND error <> 'FAILED'`,
       )
       .bind(start, end)
       .first<{ accounts: number; charged: number | null }>(),
@@ -337,12 +344,13 @@ export async function failedAccountLines(
       .first<{ kinds: number; n: number | null }>(),
     db
       .prepare(
-        `SELECT COUNT(DISTINCT user_id) AS accounts, COUNT(*) AS runs
+        `SELECT COUNT(DISTINCT user_id) AS accounts, COUNT(*) AS runs,
+           SUM(CASE WHEN error = 'FAILED' THEN charged ELSE 0 END) AS refunded
          FROM failed_runs
          WHERE at >= ?1 AND at < ?2 AND tool IN (${BACKGROUND_SQL})`,
       )
       .bind(start, end)
-      .first<{ accounts: number; runs: number }>(),
+      .first<{ accounts: number; runs: number; refunded: number | null }>(),
   ])
   const count = (value: number | null | undefined) =>
     (value ?? 0).toLocaleString('en-GB')
@@ -370,7 +378,7 @@ export async function failedAccountLines(
       : []),
     ...(background?.runs
       ? [
-          `Weekly crawls, checks and internal links runs on usage: ${count(background.runs)} failed, stopped partway or hit a cap for ${count(background.accounts)} accounts.`,
+          `Weekly crawls, checks and internal links runs on usage: ${count(background.runs)} failed, stopped partway or hit a cap for ${count(background.accounts)} accounts.${background.refunded ? ` ${usd(background.refunded)} charged on the failed ones went back to their top-ups automatically.` : ''}`,
         ]
       : []),
     ...(charged.results.length

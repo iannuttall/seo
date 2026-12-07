@@ -70,7 +70,10 @@ CREATE TABLE IF NOT EXISTS run (
   -- Tries at working out the finished crawl's findings (site-audit.ts).
   finishes INTEGER NOT NULL DEFAULT 0,
   -- Pages this crawl fetches at most, the size the person chose.
-  max_pages INTEGER NOT NULL DEFAULT ${DEFAULT_CRAWL_PAGES}
+  max_pages INTEGER NOT NULL DEFAULT ${DEFAULT_CRAWL_PAGES},
+  -- 1 for a weekly start, which a usage plan pays for (schedule.ts), 0 for
+  -- a one-off order's crawl, which it does not.
+  weekly INTEGER NOT NULL DEFAULT 1
 );
 
 -- Whether each section of the site (its first folder, or / for pages at
@@ -281,6 +284,7 @@ export const RUN_ADDED: [string, string][] = [
   ['llms', 'TEXT'],
   ['finishes', 'INTEGER NOT NULL DEFAULT 0'],
   ['max_pages', `INTEGER NOT NULL DEFAULT ${DEFAULT_CRAWL_PAGES}`],
+  ['weekly', 'INTEGER NOT NULL DEFAULT 1'],
 ]
 
 export const PAGES_ADDED: [string, string][] = [

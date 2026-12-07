@@ -182,8 +182,8 @@ export class SiteAudit extends DurableObject<Env> {
       meter.run(DISPOSABLE)
       meter.run('DELETE FROM run')
       meter.run(
-        `INSERT INTO run (id, status, started_at, concurrency, max_pages)
-         VALUES (?, 'running', ?, ?, ?)`,
+        `INSERT INTO run (id, status, started_at, concurrency, max_pages, weekly)
+         VALUES (?, 'running', ?, ?, ?, ${oneOff ? 0 : 1})`,
         id,
         Date.now(),
         Math.min(2, MAX_CONCURRENCY),

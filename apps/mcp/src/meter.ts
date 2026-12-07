@@ -339,6 +339,19 @@ export async function addTopUp(
     .run()
 }
 
+// Gives micro-USD back as a top-up, only when the statement before it in
+// the same batch changed a row, so a refund keyed on its receipt runs once.
+export function topUpAfterReceipt(
+  env: Env,
+  userId: string,
+  micro: number,
+): D1PreparedStatement {
+  return env.DB.prepare(
+    `UPDATE balances SET topup = topup + ?2, updated_at = ?3
+     WHERE user_id = ?1 AND changes() = 1`,
+  ).bind(userId, micro, Date.now())
+}
+
 // Puts the free credit on the account's balance. Called once, when
 // credit.ts grants it.
 export async function addFreeCredit(env: Env, userId: string): Promise<void> {

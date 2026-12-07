@@ -262,7 +262,8 @@ import SchemaFieldControl from './SchemaFieldControl.astro'
     typeSelect.addEventListener('change', () => {
       renderType()
       const url = new URL(window.location.href)
-      url.searchParams.set('type', activeType.id)
+      url.searchParams.delete('type')
+      url.hash = `generator-${activeType.id}`
       history.replaceState(null, '', url)
     })
     for (const form of forms) form.addEventListener('input', renderOutput)
@@ -297,10 +298,24 @@ import SchemaFieldControl from './SchemaFieldControl.astro'
       URL.revokeObjectURL(url)
       actionStatus.textContent = 'JSON-LD downloaded.'
     })
-    // Links such as ?type=faq open the generator on that type.
-    const linked = new URLSearchParams(window.location.search).get('type')
-    if (SCHEMA_GENERATOR_TYPES.some((type) => type.id === linked)) typeSelect.value = linked || ''
-    renderType()
+    // Links such as #generator-faq, or older ?type=faq links, open the
+    // generator on that type. A hash keeps the cards from making a
+    // crawlable copy of this page for every type.
+    const linkedType = () =>
+      window.location.hash.match(/^#generator-(.+)$/)?.[1] ??
+      new URLSearchParams(window.location.search).get('type')
+    const openLinked = () => {
+      const linked = linkedType()
+      if (!SCHEMA_GENERATOR_TYPES.some((type) => type.id === linked)) return false
+      typeSelect.value = linked || ''
+      renderType()
+      return true
+    }
+    if (!openLinked()) renderType()
+    else if (window.location.hash) document.getElementById('generator')?.scrollIntoView()
+    window.addEventListener('hashchange', () => {
+      if (openLinked()) document.getElementById('generator')?.scrollIntoView()
+    })
   }
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-schema-generator]'))

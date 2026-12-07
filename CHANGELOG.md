@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.49.1
+
+### Fixed
+
+- `seo skill install` no longer reports a failed skills installer as a
+  bug in seo. When `npx skills add` fails, usually on the network or
+  git, it says what to check and that it was the installer. Cancelling
+  its prompt says the install was cancelled.
+
 ## 0.49.0
 
 ### Changed

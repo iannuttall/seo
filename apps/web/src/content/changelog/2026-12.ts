@@ -4,8 +4,8 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-07',
     kind: 'New',
-    title: 'Results for pages you send to Google on your plan',
-    text: 'See which pages you sent to Google on your plan got indexed, and which hadn’t by the final check. Your agent shows them any time, your Monday summary lists each site’s, and a daily email is there if you turn it on.',
+    title: 'Indexing results for pages you submit to Google',
+    text: 'When you submit pages to Google for indexing on your plan, you can now see which ones Google indexed and which it still hadn’t after about 14 days. Ask your agent any time, read each site’s Monday summary or turn on a daily email.',
     link: {
       href: '/docs/alerts#google-submission-results',
       label: 'Google submission results',

@@ -23,6 +23,7 @@ import { refreshClicky } from './clicky.ts'
 import { reportFailure } from './feedback.ts'
 import { signInHint } from './google.ts'
 import { chargedBy, includedOn, ownKey, runResearch } from './included.ts'
+import { ownKeyRefusal, refusalMessage } from './own-key.ts'
 import { queueInbox } from './queue-inbox.ts'
 import { researchStore } from './research-store.ts'
 import {
@@ -224,6 +225,24 @@ export async function serveMcp(
           // Core errors (from the shared Google calls) report like tool errors.
           const error = commandErrorFrom(thrown)
           const known = error instanceof ToolError
+          // DataForSEO refused the person's own key for a reason on their
+          // DataForSEO account: theirs to change, not ours to report.
+          const refusal =
+            known && ownKey(context.headers)
+              ? ownKeyRefusal(error.reason)
+              : null
+          if (refusal) {
+            count('NO_ACCESS')
+            return {
+              content: [
+                {
+                  type: 'text',
+                  text: `Error NO_ACCESS: ${refusalMessage(refusal)}`,
+                },
+              ],
+              isError: true,
+            }
+          }
           const code = known ? error.code : 'INTERNAL'
           count(code)
           if (!known) console.error(tool.name, error)

@@ -306,6 +306,8 @@ export type PlanChange =
   // Already on it; a pending downgrade was dropped.
   | { status: 'same'; plan: number }
   | { status: 'payment_failed' }
+  // Stripe refused or never answered for another reason, not the card.
+  | { status: 'failed' }
 
 // Changes an active subscription to a usage plan. A higher plan, or a move
 // from the per-site plan, applies at once: Stripe starts a new monthly
@@ -392,17 +394,16 @@ export async function changePlan(
         'items[0][id]': item.id,
         'items[0][price]': price,
         'items[0][quantity]': '1',
-        billing_cycle_anchor: 'now',
+        'billing_cycle_anchor[type]': 'now',
         proration_behavior: 'always_invoice',
         payment_behavior: 'error_if_incomplete',
         'metadata[plan]': String(plan),
       },
     )
   } catch (error) {
-    if (!declined(error)) {
-      await reportProblem(env, { kind: 'plan change', error, userId })
-    }
-    return { status: 'payment_failed' }
+    if (declined(error)) return { status: 'payment_failed' }
+    await reportProblem(env, { kind: 'plan change', error, userId })
+    return { status: 'failed' }
   }
   // The new plan's usage applies before Stripe's webhook arrives.
   await env.DB.prepare(

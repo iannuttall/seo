@@ -311,7 +311,7 @@ export type ChoosePlan =
   | { status: 'changed' | 'same'; plan: number }
   | { status: 'scheduled'; plan: number; at: string }
   | { status: 'checkout'; plan: number; url: string }
-  | { status: 'pending' | 'payment_failed' }
+  | { status: 'pending' | 'payment_failed' | 'failed' }
 
 // The hosted weekly crawl: pages it reads by default and at most, and what
 // a usage plan pays a week for each 1,000 pages of the size the person

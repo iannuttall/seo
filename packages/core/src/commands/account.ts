@@ -155,6 +155,8 @@ export async function runAccount(
         'The payment went through and the plan is starting. Call seo_account in a minute to see it.',
       payment_failed:
         "Stripe couldn't take the payment, so the plan didn't change. The person can check their card under Manage billing at https://seoskill.dev/account.",
+      failed:
+        "The plan didn't change. The problem was on SEO Skill's side, not the card, and it has been reported. Try again later.",
     }
     const onPlan = ['changed', 'same', 'scheduled'].includes(result.status)
     if (!input.add || !onPlan) {

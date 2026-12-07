@@ -116,12 +116,14 @@ export async function planAction(
         message:
           changed.status === 'payment_failed'
             ? "Stripe couldn't take the payment, so your plan didn't change. Check your card in Manage billing."
-            : changed.status === 'scheduled'
-              ? `Your plan moves to $${plan} a month on ${longDate(changed.at)}. You keep this plan and its usage until then.`
-              : changed.status === 'same'
-                ? `You're on the $${plan} plan.`
-                : `You're on the $${plan} plan now. Stripe charged it today, less what was left of your last plan, and your usage starts full.`,
-        ok: changed.status !== 'payment_failed',
+            : changed.status === 'failed'
+              ? "Your plan didn't change. The problem was on our side, not your card, and we've been told. Please try again later."
+              : changed.status === 'scheduled'
+                ? `Your plan moves to $${plan} a month on ${longDate(changed.at)}. You keep this plan and its usage until then.`
+                : changed.status === 'same'
+                  ? `You're on the $${plan} plan.`
+                  : `You're on the $${plan} plan now. Stripe charged it today, less what was left of your last plan, and your usage starts full.`,
+        ok: changed.status !== 'payment_failed' && changed.status !== 'failed',
       }
     }
     case '/account/topup': {

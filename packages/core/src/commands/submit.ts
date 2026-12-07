@@ -434,7 +434,9 @@ function jobText(job: IndexMySiteJob, call: Caller, created: boolean): string {
       status: url.status,
       url: url.url,
       why:
-        url.skipReason ??
+        (url.skipReason === 'duplicate_in_progress'
+          ? 'already being submitted by this account in another job'
+          : url.skipReason) ??
         (url.preflightWarnings?.length
           ? `${url.preflightWarnings.join(', ')}${url.mainWordCount != null ? ` (${url.mainWordCount} words)` : ''}`
           : ''),
@@ -446,7 +448,7 @@ function jobText(job: IndexMySiteJob, call: Caller, created: boolean): string {
   ].filter(Boolean)
   return [
     job.onPlan
-      ? `${created ? "Sent to Index My Site on this account's plan as job" : "Index My Site job on this account's plan"} ${job.id}${job.name ? ` (${job.name})` : ''}: ${plural(job.total, 'URL')}, $${SUBMISSION_USD.toFixed(2)} of usage per URL sent; skipped and failed URLs, and pages Google has not indexed by the final check around day 14, are given back. ${counted(job.counts)}.`
+      ? `${created ? "Sent to Index My Site on this account's plan as job" : "Index My Site job on this account's plan"} ${job.id}${job.name ? ` (${job.name})` : ''}: ${plural(job.total, 'URL')}, $${SUBMISSION_USD.toFixed(2)} of usage per URL sent; skipped and failed URLs, and pages Google has not indexed by the final check around day 14, are given back. ${counted(job.counts)}. The same results reach the person once a day in the Google submission results alert, by email or webhook while it is on.`
       : `${created ? 'Sent to Index My Site as job' : 'Index My Site job'} ${job.id}${job.name ? ` (${job.name})` : ''}: ${plural(job.total, 'URL')}, ${job.creditsPerUrl} credit${job.creditsPerUrl === 1 ? '' : 's'} per sent URL${options.length ? ` with ${options.join(' and ')}` : ''}. ${counted(job.counts)}.`,
     job.guidance?.message ?? '',
     review.length

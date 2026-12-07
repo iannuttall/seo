@@ -430,10 +430,14 @@ export class IndexMySite {
   }
 
   // A repeat with the same key and body returns the first job instead of
-  // charging again.
+  // charging again. onBehalfOf is only for a shared Index My Site account
+  // (seoskill.dev's, for plans): an opaque id of the person the job is
+  // for, so Index My Site compares duplicates and earlier results only
+  // with that person's jobs. A person's own account never sends it.
   async createJob(
     job: NewIndexMySiteJob,
     idempotencyKey: string,
+    onBehalfOf?: string,
   ): Promise<IndexMySiteJob> {
     return (
       await this.call<{ job: IndexMySiteJob }>('/api/indexing/jobs', {
@@ -443,6 +447,7 @@ export class IndexMySite {
           ...(job.name ? { name: job.name } : {}),
           ...(job.fast ? { fast: true } : {}),
           ...(job.bing ? { bing: true } : {}),
+          ...(onBehalfOf ? { onBehalfOf } : {}),
           ...INDEXMYSITE_ATTRIBUTION,
         },
         idempotencyKey,

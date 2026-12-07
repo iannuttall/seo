@@ -2,8 +2,13 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
+import type { SubmissionResults } from './alerts/registry.ts'
 import { addTopUp, spendable, usageOf } from './meter.ts'
-import { includedSubmissions, settleSubmissions } from './submissions.ts'
+import {
+  includedSubmissions,
+  sendSubmissionResults,
+  settleSubmissions,
+} from './submissions.ts'
 
 // D1 on SQLite with every migration applied.
 function database() {
@@ -49,48 +54,88 @@ function database() {
   }
 }
 
-// Index My Site with one job whose URL statuses the test sets.
+// Index My Site: each API key is its own account, and the test sets each
+// job's URL statuses. Like Index My Site before onBehalfOf, a URL already
+// in progress in any job of the same account is skipped as a duplicate
+// that names the other job, and every job carries fields SEO Skill does
+// not know, so a test can check none of them reach another person.
 function indexMySite() {
   const jobs = new Map<string, { status: string }[]>()
+  const sent = new Map<
+    string,
+    { account: string; urls: string[]; body: Record<string, unknown> }
+  >()
   const keys = new Map<string, string>()
+  const approvals: string[] = []
   let created = 0
-  const body = (id: string) => ({
-    id,
-    name: '',
-    createdAt: 0,
-    total: jobs.get(id)?.length ?? 0,
-    counts: {},
-    backgroundPending: 0,
-    creditsPerUrl: 1,
-    options: { fast: false, bing: false },
-    guidance: { phase: 'checking_pages', message: '' },
-    urls: (jobs.get(id) ?? []).map((url, i) => ({
-      id: `${id}-${i}`,
-      url: `https://example.com/${i}`,
-      status: url.status,
-    })),
-  })
+  const body = (id: string) => {
+    const job = sent.get(id)
+    const urls = job?.urls ?? []
+    return {
+      id,
+      name: '',
+      createdAt: 0,
+      total: urls.length,
+      counts: {},
+      backgroundPending: 0,
+      creditsPerUrl: 1,
+      options: { fast: false, bing: false },
+      projectId: `project-of-${id}`,
+      guidance: { phase: 'checking_pages', message: '' },
+      urls: urls.map((url, i) => {
+        const status = jobs.get(id)?.[i]?.status ?? 'checking_page'
+        const other = [...sent].find(
+          ([otherId, item]) =>
+            otherId < id &&
+            item.account === job?.account &&
+            item.urls.includes(url),
+        )?.[0]
+        return {
+          id: `${id}-${i}`,
+          url,
+          status,
+          previouslyIndexedAt: other ? 1 : null,
+          ...(status === 'skipped' && other
+            ? {
+                skipReason: 'duplicate_in_progress',
+                skipDetail: `Already in job ${other}`,
+                duplicateOf: { jobId: other, urlId: `${other}-0` },
+              }
+            : {}),
+        }
+      }),
+    }
+  }
   globalThis.fetch = (async (input: string, init?: RequestInit) => {
     const path = new URL(String(input)).pathname
+    const headers = new Headers(init?.headers)
+    const account = headers.get('authorization') as string
     if (init?.method === 'POST' && path === '/api/indexing/jobs') {
-      const key = new Headers(init.headers).get('idempotency-key') as string
+      const key = `${account}\n${headers.get('idempotency-key')}`
       let id = keys.get(key)
       if (!id) {
         created += 1
         id = `job${created}`
         keys.set(key, id)
-        const { urls } = JSON.parse(String(init.body)) as { urls: string[] }
-        jobs.set(
-          id,
-          urls.map(() => ({ status: 'checking_page' })),
-        )
+        const request = JSON.parse(String(init.body)) as {
+          urls: string[]
+        }
+        sent.set(id, { account, urls: request.urls, body: request })
       }
       return Response.json({ job: body(id) })
     }
-    const id = path.split('/').pop() as string
+    const [, id, approve] =
+      /^\/api\/indexing\/jobs\/([^/]+)(\/approve)?$/.exec(path) ?? []
+    if (!id || sent.get(id)?.account !== account) {
+      return Response.json({ error: 'not_found' }, { status: 404 })
+    }
+    if (approve) {
+      approvals.push(id)
+      return Response.json({ approved: 0, skippedDuplicates: 0 })
+    }
     return Response.json({ job: body(id) })
   }) as typeof fetch
-  return { jobs, created: () => created }
+  return { jobs, sent, approvals, created: () => created }
 }
 
 function account(plan: number | null) {
@@ -108,6 +153,7 @@ function account(plan: number | null) {
     DB: d1,
     PUBLIC_URL: 'https://seoskill.example',
     INDEXMYSITE_API_KEY: 'test',
+    SEAL_KEY: 'seal-key-for-tests',
   } as unknown as Env
   return { db, env }
 }
@@ -322,4 +368,124 @@ test('submission refunds restore free credit and preserve top-ups across a plan 
   assert.equal(usage.creditPercentLeft, 100)
   assert.equal(usage.percentLeft, 80)
   assert.equal(usage.topUpUsd, 3)
+})
+
+test('two people sending the same URL never see each other’s jobs, pages or results', async () => {
+  const ims = indexMySite()
+  const { db, env } = account(10)
+  db.prepare(
+    `INSERT INTO billing (user_id, status, plan, period_end, updated_at)
+     VALUES ('u2', 'active', 10, ?, 0)`,
+  ).run(Date.now() + 86_400_000 * 20)
+  const shared = { ...env, INDEXMYSITE_SHARED_ACCOUNT: 'true' } as Env
+  const a = await includedSubmissions(shared, 'u1')
+  const b = await includedSubmissions(shared, 'u2')
+  assert.ok(a && b)
+  const jobA = await a.createJob(
+    { urls: ['https://example.com/a', 'https://example.com/same'] },
+    'key-00000010',
+  )
+  const jobB = await b.createJob(
+    { urls: ['https://example.com/same'] },
+    'key-00000010',
+  )
+  assert.notEqual(jobA.id, jobB.id)
+  // Only the URLs and an opaque id per person reach the shared account.
+  const bodyA = ims.sent.get(jobA.id)?.body as Record<string, unknown>
+  const bodyB = ims.sent.get(jobB.id)?.body as Record<string, unknown>
+  assert.deepEqual(Object.keys(bodyA).sort(), ['onBehalfOf', 'source', 'urls'])
+  assert.match(String(bodyA.onBehalfOf), /^[\w-]{1,128}$/)
+  assert.notEqual(bodyA.onBehalfOf, bodyB.onBehalfOf)
+  assert.ok(!String(bodyA.onBehalfOf).includes('u1'))
+  // Index My Site skips B's URL as a duplicate of A's job.
+  ims.jobs.set(jobA.id, [{ status: 'indexed' }, { status: 'indexed' }])
+  ims.jobs.set(jobB.id, [{ status: 'skipped' }])
+  const readB = JSON.stringify([await b.job(jobB.id), await b.jobs()])
+  assert.ok(!readB.includes(jobA.id), readB)
+  assert.ok(!readB.includes('duplicateOf'))
+  assert.ok(!readB.includes('previouslyIndexedAt'))
+  assert.ok(!readB.includes('projectId'))
+  assert.match(readB, /this account/)
+  const readA = JSON.stringify([await a.job(jobA.id), await a.jobs()])
+  assert.ok(!readA.includes(jobB.id))
+  // Neither can read or approve the other's job.
+  await assert.rejects(a.job(jobB.id), /sent no Index My Site job/)
+  await assert.rejects(b.job(jobA.id), /sent no Index My Site job/)
+  await assert.rejects(
+    b.approve(jobA.id, { all: true }),
+    /sent no Index My Site job/,
+  )
+  assert.deepEqual(ims.approvals, [])
+  // The daily results go to the account that sent each job, once.
+  await settleSubmissions(env, Date.now() + 3_600_000)
+  const nine = new Date().setUTCHours(9, 0, 0, 0)
+  await sendSubmissionResults(env, nine)
+  await sendSubmissionResults(env, nine + 3_600_000)
+  const alerts = db
+    .prepare(
+      "SELECT user_id, data FROM alerts WHERE type = 'submission-results' ORDER BY user_id",
+    )
+    .all() as { user_id: string; data: string }[]
+  assert.deepEqual(
+    alerts.map((alert) => alert.user_id),
+    ['u1'],
+  )
+  const data = JSON.parse(alerts[0]?.data ?? '{}') as SubmissionResults
+  assert.deepEqual(
+    data.jobs.map((job) => [job.job_id, job.indexed, job.not_indexed]),
+    [[jobA.id, 2, 0]],
+  )
+  assert.ok(!(alerts[0]?.data ?? '').includes(jobB.id))
+  // Without the shared-account switch nothing extra is sent.
+  const plain = await includedSubmissions(env, 'u1')
+  const jobC = await (plain as NonNullable<typeof plain>).createJob(
+    { urls: urls(1) },
+    'key-00000011',
+  )
+  assert.equal(ims.sent.get(jobC.id)?.body.onBehalfOf, undefined)
+})
+
+test('jobs sent before the key moved are read with the legacy key, then left alone', async () => {
+  const ims = indexMySite()
+  const { db, env } = account(10)
+  const before = await includedSubmissions(env, 'u1')
+  const old = await (before as NonNullable<typeof before>).createJob(
+    { urls: urls(2) },
+    'key-00000012',
+  )
+  // As sent before key_id was recorded.
+  db.exec('UPDATE included_submissions SET key_id = NULL')
+  const moved = {
+    ...env,
+    INDEXMYSITE_API_KEY: 'new',
+    INDEXMYSITE_LEGACY_API_KEY: 'test',
+  } as Env
+  const after = await includedSubmissions(moved, 'u1')
+  assert.ok(after)
+  const fresh = await after.createJob({ urls: urls(1) }, 'key-00000013')
+  assert.equal(ims.sent.get(fresh.id)?.account, 'Bearer new')
+  assert.deepEqual((await after.jobs()).map((job) => job.id).sort(), [
+    old.id,
+    fresh.id,
+  ])
+  ims.jobs.set(old.id, [{ status: 'indexed' }, { status: 'refunded' }])
+  await settleSubmissions(moved, Date.now() + 3_600_000)
+  assert.equal(await spendable(env, 'u1'), 9_800_000)
+  assert.equal(
+    db.prepare('SELECT count(*) AS n FROM included_results').get()?.n,
+    2,
+  )
+  // Without the legacy key the old job is no longer listed or read.
+  const gone = { ...moved, INDEXMYSITE_LEGACY_API_KEY: '' } as Env
+  const later = await includedSubmissions(gone, 'u1')
+  assert.deepEqual(
+    (await (later as NonNullable<typeof later>).jobs()).map((job) => job.id),
+    [fresh.id],
+  )
+  await assert.rejects(
+    (later as NonNullable<typeof later>).job(old.id),
+    /no longer reads/,
+  )
+  await settleSubmissions(gone, Date.now() + 7_200_000)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM problems').get()?.n, 0)
 })

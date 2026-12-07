@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    kind: 'New',
+    title: 'Results for pages you send to Google on your plan',
+    text: 'Pages you send to Google on your plan now come back to you by email once a day: which Google indexed and which it hadn’t by the final check, grouped by the pages you sent together. Each result comes once, to you only.',
+    link: {
+      href: '/docs/alerts#google-submission-results',
+      label: 'Google submission results',
+    },
+  },
+  {
+    date: '2026-12-07',
     kind: 'Improved',
     title: 'Monday emails are quicker to read',
     text: 'Each Monday summary now gives one plain line for each part of your week. Your inbox shows the site’s clicks and impressions before you open it. Ask your agent for the detail behind any line.',

@@ -370,6 +370,19 @@ read for. `data.update` has Google's `id` and
 rolls out) and `url` (Google's notice); `data.sites` lists the account's
 audited properties.
 
+`submission-results` goes out once a day from 08:17 UTC to an account
+with new results for pages it sent to Google on its plan
+(`src/submissions.ts`), so `site` is `null`. Index My Site emails only the
+owner of SEO Skill's shared account, so this is how the person who sent a
+job hears how it went; every row it reads is keyed by the account that
+sent the job, and each result goes once. `data.jobs` has one entry per job
+with new results: `job_id`, `name`, `sent_at`, `urls`, `indexed` and
+`not_indexed` (new results, all counted), `checking` (URLs still being
+sent or checked) and `pages` (up to 100 across the alert, each `url` and
+`result`). `data.in_progress` counts the account's other jobs still being
+checked, and `data.usd_back_per_page` is what came back for each page not
+indexed.
+
 More types may come; ignore one you do not know.
 
 Each tool call uses the linked Google account that can read the site, the one
@@ -651,7 +664,14 @@ uses SEO Skill's confidential client at Index My Site, `seo-skill` (the
 `<PUBLIC_URL>/oauth/indexmysite/callback`; it stays off until
 `INDEXMYSITE_CLIENT_SECRET` is set. Google submissions on a plan through
 SEO Skill's own Index My Site account stay off until `INDEXMYSITE_API_KEY`
-(an API key from that account) is set. Set or change one with
+(an API key from that account) is set. When it moves to another Index My
+Site account, set `INDEXMYSITE_LEGACY_API_KEY` to the earlier key: each job
+keeps a fingerprint of the key that sent it, so earlier jobs are still read,
+settled and reported with it, and without it they are left alone. Set
+`INDEXMYSITE_SHARED_ACCOUNT` to `true` once Index My Site lists the account
+as shared; each job then carries an opaque per-account `onBehalfOf` id (an
+HMAC of the account id under `SEAL_KEY`), so Index My Site compares
+duplicates only within one person's jobs. Set or change one with
 `pnpm --filter @seo/hosted-mcp exec wrangler secret put <NAME>`. A new
 `SEAL_KEY` signs everyone out and makes every stored token and key
 unreadable. Set `PUBLIC_URL` in `wrangler.jsonc` to move the server,

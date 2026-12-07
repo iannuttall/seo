@@ -343,9 +343,111 @@ const googleUpdate: AlertType<GoogleUpdateAlert> = {
   },
 }
 
+// submission-results: once a day, the results Index My Site found since
+// the last one for pages the account sent to Google on its plan
+// (submissions.ts), grouped by job, like Index My Site's own daily email.
+// SEO Skill's shared Index My Site account cannot email the person who
+// sent a job, so this does. One alert per account, never across accounts,
+// so site is ''. Its own type, not index-changes: those come from the
+// weekly audit's URL Inspection checks of a site, these from jobs the
+// person sent, which can span sites.
+export type SubmissionJobResults = {
+  job_id: string
+  name: string | null
+  sent_at: string
+  urls: number
+  // New results in this alert, all counted.
+  indexed: number
+  not_indexed: number
+  // URLs still being sent or checked at the job's last read.
+  checking: number
+  // Up to MAX_LISTED pages across all jobs, indexed first.
+  pages: { url: string; result: 'indexed' | 'not_indexed' }[]
+}
+
+export type SubmissionResults = {
+  jobs: SubmissionJobResults[]
+  // The account's other jobs still being checked, with nothing new.
+  in_progress: number
+  // What came back to the plan's usage for each page not indexed.
+  usd_back_per_page: number
+}
+
+const pathOf = (value: string) => {
+  try {
+    const url = new URL(value)
+    return `${url.hostname}${url.pathname}${url.search}`
+  } catch {
+    return value
+  }
+}
+
+const submissionResults: AlertType<SubmissionResults> = {
+  title: 'Google submission results',
+  text: 'Once a day, one email with which pages you sent to Google on your plan got indexed, and which were not by the final check.',
+  defaults: { email: true, webhook: true },
+  email(data) {
+    const indexed = data.jobs.reduce((sum, job) => sum + job.indexed, 0)
+    const missed = data.jobs.reduce((sum, job) => sum + job.not_indexed, 0)
+    const summary = [
+      indexed ? `${plural(indexed, 'page', 'pages')} indexed` : '',
+      missed ? `${plural(missed, 'page', 'pages')} not indexed` : '',
+    ]
+      .filter(Boolean)
+      .join(', ')
+    const listed = data.jobs.reduce((sum, job) => sum + job.pages.length, 0)
+    const more = indexed + missed - listed
+    const back = `$${data.usd_back_per_page.toFixed(2)}`
+    const checking = data.jobs.filter((job) => job.checking > 0).length
+    const open = checking + data.in_progress
+    return {
+      subject: `Google submissions: ${summary}`,
+      preview: `New results for ${plural(data.jobs.length, 'job', 'jobs')} you sent to Google with SEO Skill.`,
+      markdown: [
+        'Index My Site’s checks since the last email found these results for pages you sent to Google with SEO Skill on your plan.',
+        ...data.jobs.flatMap((job) => {
+          const lines = [
+            '',
+            `## ${job.name || `Job ${job.job_id}`}`,
+            '',
+            `Sent ${dayOf(job.sent_at)}, ${plural(job.urls, 'URL', 'URLs')}${job.name ? ` (job ${job.job_id})` : ''}. ${job.checking ? `${plural(job.checking, 'page is', 'pages are')} still being checked.` : 'Every page has its final result.'}`,
+          ]
+          const sections = [
+            ['indexed', `Indexed (${job.indexed.toLocaleString('en')})`],
+            [
+              'not_indexed',
+              `Not indexed by the final check (${job.not_indexed.toLocaleString('en')}), ${back} each back to your plan’s usage`,
+            ],
+          ] as const
+          for (const [result, heading] of sections) {
+            const pages = job.pages.filter((page) => page.result === result)
+            if (!pages.length) continue
+            lines.push('', `### ${heading}`, '')
+            for (const page of pages) {
+              lines.push(`- [${pathOf(page.url)}](${page.url})`)
+            }
+          }
+          return lines
+        }),
+        ...(more > 0
+          ? [
+              '',
+              `${plural(more, 'more result', 'more results')} not listed here. Ask your agent for the job’s status with seo_submit to see every page.`,
+            ]
+          : []),
+        '',
+        open
+          ? `${plural(open, 'job is', 'jobs are')} still being checked. Index My Site checks each page after 24 hours and again until about 14 days after it’s sent, and new results come in a later email.`
+          : 'Every job you sent has its final results.',
+      ].join('\n'),
+    }
+  },
+}
+
 export const ALERTS = {
   'google-update': googleUpdate,
   'index-changes': indexChanges,
+  'submission-results': submissionResults,
   'weekly-summary': weeklySummary,
 } as const
 
@@ -353,6 +455,7 @@ export type AlertTypeId = keyof typeof ALERTS
 export type AlertData = {
   'google-update': GoogleUpdateAlert
   'index-changes': IndexChanges
+  'submission-results': SubmissionResults
   'weekly-summary': WeeklySummary
 }
 

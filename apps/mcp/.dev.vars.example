@@ -39,6 +39,17 @@ INDEXMYSITE_CLIENT_SECRET=
 # plans include Google submissions (src/submissions.ts). Without it only
 # people who connected their own Index My Site can send pages to Google.
 INDEXMYSITE_API_KEY=
+# Optional. The API key of the Index My Site account INDEXMYSITE_API_KEY
+# was before it moved to another account, so plan jobs sent through the
+# earlier account are still read, settled and reported. Remove it once
+# they are all checked; they are then left as they are.
+INDEXMYSITE_LEGACY_API_KEY=
+# Optional. true once Index My Site lists the INDEXMYSITE_API_KEY account in
+# its SHARED_ACCOUNT_IDS: each plan job then carries an opaque onBehalfOf id
+# of the SEO Skill account, so Index My Site compares duplicates and earlier
+# results only within one person's jobs. Index My Site refuses the field
+# from any other account, so leave it unset until then.
+INDEXMYSITE_SHARED_ACCOUNT=
 # Optional. A Google API key with the Chrome UX Report API on, for seo_page's
 # Core Web Vitals. seo_page says they were not checked without it.
 CRUX_API_KEY=

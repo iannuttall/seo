@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.47.0
+
+### Changed
+
+- Hosted background runs that fail give back what they used. When a
+  weekly crawl, competitor check, AI answer check or internal links run
+  stops on an error, its charge goes back to the account's top-up balance
+  automatically, once.
+- The weekly summary says a failed crawl wasn't charged, and a competitor
+  or AI answer check that failed now says it didn't run and runs again
+  tomorrow, instead of leaving it out.
+- `seo_internal_links` reports a failed run instead of starting a new paid
+  run unasked.
+
 ## 0.46.2
 
 ### Fixed

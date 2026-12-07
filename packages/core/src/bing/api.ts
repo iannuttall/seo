@@ -7,6 +7,7 @@ import { readJson } from '../http/read-json.js'
 
 const BASE = 'https://ssl.bing.com/webmaster/api.svc/json'
 const MAX_BYTES = 8_000_000
+const RETRY_PAUSE_MS = 1_000
 
 export type BingAuth =
   | { apiKey: string }
@@ -31,12 +32,19 @@ export function bingCall(
     const headers: Record<string, string> = { accept: 'application/json' }
     if ('apiKey' in auth) url.searchParams.set('apikey', auth.apiKey)
     else headers.authorization = `Bearer ${await auth.accessToken()}`
+    const send = () =>
+      fetch(url, { headers, signal: AbortSignal.timeout(30_000) })
     let response: Response
     try {
-      response = await fetch(url, {
-        headers,
-        signal: AbortSignal.timeout(30_000),
-      })
+      // Bing's 5xx answers and dropped requests are usually brief, so one
+      // retry after a pause; a second failure is reported as it is.
+      const first = await send().catch(() => null)
+      if (first && first.status < 500) response = first
+      else {
+        await first?.body?.cancel().catch(() => {})
+        await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS))
+        response = await send()
+      }
     } catch (error) {
       throw new SeoError(
         'OPTIONAL_PROVIDER_UNAVAILABLE',

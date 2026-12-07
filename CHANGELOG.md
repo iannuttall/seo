@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.49.2
+
+### Fixed
+
+- When Google fails on its side twice in a row (an HTTP 5xx after the
+  retry), the error now tells the agent to try once more and, if it fails
+  again, to ask for less or try later, instead of only giving the status.
+
 ## 0.49.1
 
 ### Fixed

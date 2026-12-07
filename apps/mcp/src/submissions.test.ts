@@ -8,6 +8,7 @@ import {
   includedSubmissions,
   sendSubmissionResults,
   settleSubmissions,
+  weekSubmissions,
 } from './submissions.ts'
 
 // D1 on SQLite with every migration applied.
@@ -416,7 +417,13 @@ test('two people sending the same URL never see each other’s jobs, pages or re
     /sent no Index My Site job/,
   )
   assert.deepEqual(ims.approvals, [])
-  // The daily results go to the account that sent each job, once.
+  // The daily results go to the account that sent each job, once. Their
+  // email is off until the person turns it on; both have.
+  for (const id of ['u1', 'u2']) {
+    db.prepare(
+      'INSERT INTO alert_settings (user_id, prefs, updated_at) VALUES (?, ?, 0)',
+    ).run(id, JSON.stringify({ 'submission-results': { email: true } }))
+  }
   await settleSubmissions(env, Date.now() + 3_600_000)
   const nine = new Date().setUTCHours(9, 0, 0, 0)
   await sendSubmissionResults(env, nine)
@@ -436,6 +443,26 @@ test('two people sending the same URL never see each other’s jobs, pages or re
     [[jobA.id, 2, 0]],
   )
   assert.ok(!(alerts[0]?.data ?? '').includes(jobB.id))
+  // The Monday summary lists only the account's own results on that site.
+  const week = [0, Date.now() + 86_400_000] as const
+  const mineA = await weekSubmissions(
+    env,
+    'u1',
+    'sc-domain:example.com',
+    ...week,
+  )
+  assert.deepEqual(
+    [mineA?.indexed, mineA?.pages.map((page) => page.url)],
+    [2, ['https://example.com/a', 'https://example.com/same']],
+  )
+  assert.equal(
+    await weekSubmissions(env, 'u2', 'sc-domain:example.com', ...week),
+    null,
+  )
+  assert.equal(
+    await weekSubmissions(env, 'u1', 'sc-domain:example.org', ...week),
+    null,
+  )
   // Without the shared-account switch nothing extra is sent.
   const plain = await includedSubmissions(env, 'u1')
   const jobC = await (plain as NonNullable<typeof plain>).createJob(

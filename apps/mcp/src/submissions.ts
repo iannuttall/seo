@@ -12,7 +12,12 @@ import {
 } from '@seo/core/commands'
 import { readJson } from '@seo/core/hosted'
 import { queueAlert } from './alerts/deliver.ts'
-import { MAX_LISTED, type SubmissionResults } from './alerts/registry.ts'
+import {
+  MAX_LISTED,
+  MAX_WEEK_SUBMISSIONS,
+  type SubmissionResults,
+  type WeekSubmissions,
+} from './alerts/registry.ts'
 import { autoReload } from './billing.ts'
 import { reportProblem } from './feedback.ts'
 import { accountUrl } from './google.ts'
@@ -743,6 +748,59 @@ async function reportResults(
       .bind(userId, now)
       .run()
     throw error
+  }
+}
+
+// SQL LIKE patterns for the URLs in a Search Console property: a domain
+// property's host and its subdomains, or a URL-prefix property's prefix.
+function propertyPatterns(property: string): string[] {
+  const like = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`)
+  if (property.startsWith('sc-domain:')) {
+    const domain = like(property.slice('sc-domain:'.length).toLowerCase())
+    return ['http', 'https'].flatMap((scheme) => [
+      `${scheme}://${domain}/%`,
+      `${scheme}://%.${domain}/%`,
+    ])
+  }
+  return [`${like(property)}%`]
+}
+
+// One site's Google submission results from the week, for its Monday
+// summary: only the account's own jobs, only URLs in the site's property,
+// counted in full and listed up to MAX_WEEK_SUBMISSIONS.
+export async function weekSubmissions(
+  env: Env,
+  userId: string,
+  property: string,
+  startMs: number,
+  endMs: number,
+): Promise<WeekSubmissions | null> {
+  const patterns = propertyPatterns(property)
+  const where = `user_id = ? AND at >= ? AND at < ? AND (${patterns.map(() => "url LIKE ? ESCAPE '\\'").join(' OR ')})`
+  const args = [userId, startMs, endMs, ...patterns]
+  const [counts, pages] = await Promise.all([
+    env.DB.prepare(
+      `SELECT result, count(*) AS n FROM included_results WHERE ${where} GROUP BY result`,
+    )
+      .bind(...args)
+      .all<{ result: string; n: number }>(),
+    env.DB.prepare(
+      `SELECT url, result FROM included_results WHERE ${where}
+       ORDER BY result, url LIMIT ${MAX_WEEK_SUBMISSIONS}`,
+    )
+      .bind(...args)
+      .all<{ url: string; result: 'indexed' | 'not_indexed' }>(),
+  ])
+  const count = (result: string) =>
+    counts.results.find((row) => row.result === result)?.n ?? 0
+  if (!counts.results.length) return null
+  return {
+    indexed: count('indexed'),
+    not_indexed: count('not_indexed'),
+    pages: pages.results.map((page) => ({
+      url: page.url,
+      result: page.result,
+    })),
   }
 }
 

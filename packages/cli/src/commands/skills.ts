@@ -124,10 +124,16 @@ const installCommand = defineCommand({
       if (result.status === 'failed') process.exitCode = 1
       return
     }
+    if (result.status === 'failed' && result.cancelled) {
+      process.stdout.write('Skill install cancelled.\n')
+      return
+    }
+    // The skills installer is an outside tool, usually stopped by the
+    // network or git, so its failure is not reported as a bug in seo.
     if (result.status === 'failed') {
       throw new SeoError(
-        'INTERNAL_ERROR',
-        `Skill install failed: ${result.error}`,
+        'PROVIDER_UNAVAILABLE',
+        `The skills installer failed: ${result.error} Check your network and git, then run \`seo skill install\` again.`,
       )
     }
     process.stdout.write(

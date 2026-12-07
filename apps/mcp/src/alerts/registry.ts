@@ -3,8 +3,8 @@ import {
   siteName,
   type UpdateImpact,
   type WeekData,
-  weekLabel,
   weekMarkdown,
+  weekPreview,
   weekTitle,
 } from '@seo/core/commands'
 
@@ -104,7 +104,7 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
   if (more > 0) {
     lines.push(
       '',
-      `${plural(more, 'more page', 'more pages')} not listed here. Ask your agent for seo index on this site to see them all.`,
+      `${plural(more, 'more page', 'more pages')} not listed here. Ask your agent to check Google’s index on this site to see them all.`,
     )
   }
   return lines
@@ -112,9 +112,9 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
 
 // Under every index roundup.
 const INDEX_NOTE = [
-  'URL Inspection shows Google’s latest indexing decision. Search results can take a few days to catch up, so a dropped page may still show in a site: search for a while (and Google sometimes puts it back). Use check Google to see what search shows now.',
+  'Google’s search results can take a few days to catch up, so a page that dropped out may still show in search for a while, and Google sometimes puts it back. Check Google shows what search has now.',
   '',
-  'A top page’s drop is reported only after a second check agrees.',
+  'We only report a top page as dropped once a second check agrees.',
 ]
 
 const indexChanges: AlertType<IndexChanges> = {
@@ -173,15 +173,20 @@ const indexChanges: AlertType<IndexChanges> = {
 
 // How to hand the week to an agent instead of reading it, at the end of
 // the summary email only. Tools already run inside an agent.
-const autopilot = (account: string) =>
+const autopilot = (account: string, site: string | null) =>
   [
     '',
     '',
-    '## Put it on autopilot',
+    'For the detail behind any of this, send your agent this prompt:',
     '',
-    '- Ask your agent to put this site on autopilot with SEO Skill. It then runs on a schedule, works through the due jobs and opens a pull request for each change for you to review.',
-    `- To start a run when an alert lands, such as a page that drops out of Google, save a URL that starts your agent as the webhook under Alerts: ${account}#alerts. Each site alert carries the prompt to start it with.`,
-    '- Any agent connected to SEO Skill can read this week with seo_report and no site.',
+    '```',
+    `Use SEO Skill to go through last week on ${site ?? 'my sites'}: what changed, what it means and what I should fix first.`,
+    '```',
+    '',
+    '## Let your agent handle it',
+    '',
+    '- Ask your agent to put this site on autopilot with SEO Skill. It works through these jobs on a schedule and opens a pull request for each change, for you to review.',
+    `- To start your agent as soon as an alert lands, such as a page dropping out of Google, save a URL that starts it under Alerts: ${account}#alerts.`,
   ].join('\n')
 
 // weekly-summary: one audited site's last full week, Monday to Sunday,
@@ -210,7 +215,7 @@ const weeklySummary: AlertType<WeeklySummary> = {
       ? [
           '',
           '',
-          '## Google index changes since the last daily roundup',
+          '## Pages in and out of Google’s index since the last index email',
           ...roundup,
           '',
           ...INDEX_NOTE,
@@ -219,14 +224,14 @@ const weeklySummary: AlertType<WeeklySummary> = {
     const first = data.first
       ? '\n\nThis first report covers the 7 days to today, so you see your results straight away. From now on it comes every Monday morning, for the week before.'
       : ''
-    const markdown = `${weekMarkdown(data)}${index}${first}${data.sites.length ? autopilot(data.account) : ''}`
-    // The verdict line, for the inbox preview.
-    const verdict = markdown.split('\n')[2] ?? ''
+    const markdown = `${weekMarkdown(data, true)}${index}${first}${data.sites.length ? autopilot(data.account, one && data.sites[0] ? siteName(data.sites[0].property) : null) : ''}`
+    // The site's numbers for the inbox preview, else the verdict line.
+    const preview = weekPreview(data) ?? markdown.split('\n')[2] ?? ''
     const site = data.sites.length === 1 && data.sites[0]
     const subject = data.first
-      ? `Your first SEO Skill report${site ? ` for ${siteName(site.property)}` : ''}, ${weekLabel(data.start, data.end)}`
+      ? `Your first weekly SEO report${site ? ` for ${siteName(site.property)}` : ''}`
       : weekTitle(data)
-    return { subject, preview: verdict, markdown }
+    return { subject, preview, markdown }
   },
 }
 

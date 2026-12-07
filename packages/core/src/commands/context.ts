@@ -100,7 +100,9 @@ export const PROGRESS_LIMITS = {
   pages: 25,
   searches: 30,
   questions: AI_ANSWER_MAX_QUESTIONS,
-  competitors: 5,
+  // AI answers and tracked searches judge every one on the results they
+  // already read, at no extra cost; the bound keeps each row's output small.
+  competitors: 10,
 } as const
 // Days before seo next asks for the context to be checked again.
 export const CONTEXT_DAYS = 90

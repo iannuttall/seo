@@ -14,6 +14,19 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-07',
     kind: 'Improved',
+    title: 'Follow up to 10 competitors',
+    text: 'Your business context now keeps up to 10 competitors, up from 5. AI answer checks and your tracked searches judge every one of them at no extra cost.',
+    points: [
+      'The weekly competitor keyword check reads all of them too, within its usual spending cap.',
+    ],
+    link: {
+      href: '/docs/ai-visibility#share-of-voice-against-your-competitors',
+      label: 'Share of voice',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
     title: 'Monday emails are quicker to read',
     text: 'Each Monday summary now gives one plain line for each part of your week. Your inbox shows the site’s clicks and impressions before you open it. Ask your agent for the detail behind any line.',
     points: [

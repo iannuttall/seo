@@ -336,8 +336,9 @@ Console's email per property, so `site` is the property and `data.sites`
 holds that one site. `data` is in the shape `seo report` and `seo_report`
 summarise with no site: `start` and `end`, and per site `property`, `link`, `crawl` (the last finished crawl, with `new_issues`
 first seen or back that week), `index` (the week's `checked`, `dropped` and
-`returned`, with up to 5 `dropped_pages`) and `clicks` (the latest 7 days
-of final Search Console data against the 7 before). Each is `null` when it
+`returned`, with up to 5 `dropped_pages`) and `clicks` (clicks and
+`impressions` in the latest 7 days of final Search Console data, against
+`previous` and `previous_impressions` for the 7 before). Each is `null` when it
 is not known yet. A site's `google_updates` lists Google ranking updates
 that ran that week or whose result became ready in the last 7 days, each
 with `ready` and a `result` (`verdict`, `clicks`, `previous`, `days`) for

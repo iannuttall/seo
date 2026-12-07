@@ -2,8 +2,6 @@ import { DurableObject } from 'cloudflare:workers'
 import {
   type AuditChecks,
   type AuditSnapshot,
-  dateWindow,
-  earlierRange,
   MAX_DROPPED_PAGES,
   type WeekSite,
 } from '@seo/core/commands'
@@ -28,6 +26,7 @@ import {
   state,
   syncKnown,
   unalertedChanges,
+  weekClicks,
 } from './checks.ts'
 import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
@@ -957,21 +956,8 @@ export class SiteAudit extends DurableObject<Env> {
       end,
       MAX_DROPPED_PAGES,
     )
-    const range = dateWindow({}, 7)
-    const total = async (window: typeof range) => {
-      const result = await (await this.google(site)).searchAnalytics()(
-        site.property,
-        { ...window, dimensions: [], type: 'web', maxRows: 1 },
-      )
-      return result.rows[0]?.clicks ?? 0
-    }
-    const clicks = await Promise.all([total(range), total(earlierRange(range))])
-      .then(([now, before]) => ({
-        start: range.startDate,
-        end: range.endDate,
-        clicks: now,
-        previous: before,
-      }))
+    const clicks = await this.google(site)
+      .then((google) => weekClicks(google.searchAnalytics(), site.property))
       .catch(() => null)
     return {
       crawl: run

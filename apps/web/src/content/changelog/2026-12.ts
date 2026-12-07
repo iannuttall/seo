@@ -4,6 +4,19 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-07',
     kind: 'Improved',
+    title: 'Monday emails are quicker to read',
+    text: 'Each Monday summary now gives one plain line for each part of your week. Your inbox shows the site’s clicks and impressions before you open it. Ask your agent for the detail behind any line.',
+    points: [
+      'AI answers now say whether an answer links to your site, mentions it, or stopped doing either.',
+    ],
+    link: {
+      href: '/docs/alerts#weekly-summary',
+      label: 'Weekly summary',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
     title: 'Background runs that fail are given back and say so',
     text: 'When a weekly crawl, competitor or AI answer check, or internal links run stops on an error, what it used now goes back to your balance by itself. Your weekly audit and your agent tell you it stopped and wasn’t charged.',
     points: [

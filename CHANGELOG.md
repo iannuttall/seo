@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.48.0
+
+### Changed
+
+- The Monday weekly email reads at a glance. Its subject is "Your weekly
+  SEO report for <site>", and the inbox preview starts with the site's
+  clicks and impressions on Google, then the most urgent change. The email
+  gives one plain line per part of the week, leaves out all-clear lines
+  and ends with a prompt to ask the agent for the detail.
+- The weekly summary gives search impressions next to clicks, says
+  "unbranded" for searches without the brand, and says whether an AI
+  answer now links to or mentions the site.
+
 ## 0.47.1
 
 ### Fixed

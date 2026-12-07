@@ -408,7 +408,7 @@ function siteLines(
     crawl !== null && crawl.finished_at >= startMs && crawl.finished_at < endMs
   if (crawled && crawl.status === 'failed') {
     lines.push(
-      `Weekly crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} It tries again next week.`,
+      `Weekly crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} You weren't charged for it, and it tries again next week.`,
     )
   } else if (crawled) {
     const rule = crawl.top_rule ? AUDIT_RULES[crawl.top_rule] : undefined

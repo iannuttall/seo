@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Background runs that fail are given back and say so',
+    text: 'When a weekly crawl, competitor or AI answer check, or internal links run stops on an error, what it used now goes back to your balance by itself. Your weekly audit and your agent tell you it stopped and wasn’t charged.',
+    points: [
+      'Your agent no longer starts a new internal links run after a failed one until you ask.',
+    ],
+    link: {
+      href: '/docs/usage#when-a-run-fails',
+      label: 'When a run fails',
+    },
+  },
+  {
+    date: '2026-12-07',
     kind: 'Fixed',
     title: 'Moving up to a bigger plan goes through',
     text: 'Moving to a bigger plan from the account page or your agent failed and said your card was the problem, though nothing was charged. It now goes through on your saved card, and a problem on our side no longer blames your card.',

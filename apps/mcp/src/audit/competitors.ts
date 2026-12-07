@@ -439,6 +439,8 @@ export async function recordBrokenCrawl(
     wakes: number
     dropped_urls: number
     max_pages: number
+    // 0 for a one-off order's crawl (site-audit.ts start), never charged.
+    weekly?: number
   },
   summary: {
     status: string
@@ -469,7 +471,7 @@ export async function recordBrokenCrawl(
     })
   }
   try {
-    if ((await payer(env, userId)) !== 'usage') return
+    if (run.weekly === 0 || (await payer(env, userId)) !== 'usage') return
     await recordFailedRun(env, {
       userId,
       tool: BACKGROUND.crawl,
@@ -486,6 +488,10 @@ export async function recordBrokenCrawl(
 // Why a usage plan's check did not run, for the weekly summary.
 export const NO_USAGE =
   "Not checked: this account has no usage left, so it runs again once there is more (a top-up, an upgrade or the plan's reset)"
+// Why a check that threw did not run, for the weekly summary. Anything it
+// charged went back with its failed run (recordFailedCheck).
+export const CHECK_FAILED =
+  "Not checked: the check stopped on an error this time. You weren't charged for it, and it runs again tomorrow"
 
 // One check when it is due. Returns when it is due next, or null when the
 // check is off on this server.
@@ -1054,7 +1060,7 @@ export async function gapWake<S extends GapSite>(
     )
   } catch (error) {
     at = Date.now() + DAY_MS
-    saveState(meter, { next_at: at })
+    saveState(meter, { next_at: at, blocked: CHECK_FAILED })
     await recordFailedCheck(
       env,
       site.user_id,

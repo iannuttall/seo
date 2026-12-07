@@ -21,6 +21,7 @@ import { addUnmetered, flushUnmetered } from '../usage.ts'
 import type { Google } from './checks.ts'
 import {
   type Bill,
+  CHECK_FAILED,
   chargeCheck,
   type GapSite,
   NO_USAGE,
@@ -708,7 +709,7 @@ export async function aiWake(
     )
   } catch (error) {
     at = Date.now() + DAY_MS
-    saveState(meter, { next_at: at })
+    saveState(meter, { next_at: at, blocked: CHECK_FAILED })
     await recordFailedCheck(
       env,
       site.user_id,

@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-07',
+    kind: 'Fixed',
+    title: 'Moving up to a bigger plan goes through',
+    text: 'Moving to a bigger plan from the account page or your agent failed and said your card was the problem, though nothing was charged. It now goes through on your saved card, and a problem on our side no longer blames your card.',
+    link: {
+      href: '/docs/usage#let-your-agent-manage-the-plan',
+      label: 'Let your agent manage the plan',
+    },
+  },
+  {
     date: '2026-12-06',
     kind: 'Fixed',
     title: 'Weekly crawls finish when a page is listed twice',

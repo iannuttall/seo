@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.46.2
+
+### Fixed
+
+- Moving to a bigger usage plan goes through. The hosted server sent a
+  Stripe parameter in a form Stripe no longer accepts, so every upgrade
+  failed and the person was told their card was the problem. A failure
+  that isn't a card decline now says the problem was on SEO Skill's side.
+
 ## 0.46.1
 
 ### Fixed

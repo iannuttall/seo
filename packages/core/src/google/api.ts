@@ -169,9 +169,14 @@ async function failure(
       status,
     )
   }
+  // googleJson has already tried a 5xx twice when this reaches the agent.
+  const advice =
+    status >= 500
+      ? ' Google failed on its side twice in a row. Try the same request once more; if it fails again, ask for less, such as a shorter date range or simpler filters, or try later.'
+      : ''
   return new GoogleApiError(
     'PROVIDER_UNAVAILABLE',
-    `${label} answered ${status}. ${detail}`.trim(),
+    `${label} answered ${status}.${advice} ${detail}`.trim(),
     status,
   )
 }

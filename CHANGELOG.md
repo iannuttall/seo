@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.47.1
+
+### Fixed
+
+- Bing Webmaster data rides out a brief Bing outage. When Bing answers
+  with a server error or doesn't answer, SEO Skill waits a second and
+  asks once more before reporting Bing as unavailable.
+
 ## 0.47.0
 
 ### Changed

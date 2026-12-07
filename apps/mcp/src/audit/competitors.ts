@@ -624,7 +624,8 @@ export async function runGapCheck(
     .map((item) => item.domain)
     .filter((name) => !within(name, domain) && !within(domain, name))
   if (listed.length >= MIN_COMPETITORS) {
-    competitors = listed.slice(0, SUGGESTED)
+    // Every one the context keeps (PROGRESS_LIMITS); the budget caps spend.
+    competitors = listed
   } else if (row.competitors_chosen && competitors.length) {
     competitors = [...new Set([...listed, ...competitors])]
     try {

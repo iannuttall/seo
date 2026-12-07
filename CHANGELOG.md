@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.49.0
+
+### Changed
+
+- A site's business context keeps up to 10 competitors, up from 5. AI
+  answer checks and tracked searches judge every one of them on the
+  answers and results pages they already read, at no extra cost, and the
+  hosted weekly competitor keyword check reads all of them within its
+  existing spending caps.
+
 ## 0.48.0
 
 ### Changed

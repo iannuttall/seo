@@ -605,9 +605,12 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   (MCP client, account page or `seo login`), the MCP client's name and user
   agent or the agent running the CLI, and, if you visited seoskill.dev first
   in that browser, the referring site's host name, the first page's path and
-  any `utm_*` tags. These come from the site's `seo_first` cookie. No IP
-  address, country or email (`migrations/0003_signup_sources.sql`,
-  `src/signup.ts`).
+  any `utm_*` tags. These come from the site's `seo_first` cookie. In the
+  account's first week `seo_sites` asks the agent, once, to say through
+  `seo_account` with `found` how it came to SEO Skill, as one answer from a
+  fixed list (`FOUND_VIA` in `packages/core/src/commands/account.ts`,
+  `migrations/0042_signup_found.sql`). No IP address, country or email
+  (`migrations/0003_signup_sources.sql`, `src/signup.ts`).
 
 Tokens and keys are sealed with AES-GCM under `SEAL_KEY` before they are
 written. They are used only to fetch your own data when you ask. The token

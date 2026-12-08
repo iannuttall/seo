@@ -429,10 +429,30 @@ async function remove(
   }
 }
 
+// seo_sites asks the agent how it found SEO Skill only in an account's
+// first week, while the agent that signed it up can still answer.
+const FOUND_DAYS = 7
+
 // seo_account's functions for one signed-in person.
 export function accountAccess(env: Env, userId: string): AccountAccess {
   return {
     summary: () => summary(env, userId),
+    askFound: async () =>
+      Boolean(
+        await env.DB.prepare(
+          'SELECT 1 FROM signup_sources WHERE user_id = ? AND found_via IS NULL AND created_at >= ?',
+        )
+          .bind(userId, Date.now() - FOUND_DAYS * 86_400_000)
+          .first(),
+      ),
+    setFound: async (via) => {
+      const { meta } = await env.DB.prepare(
+        'UPDATE signup_sources SET found_via = ? WHERE user_id = ? AND found_via IS NULL',
+      )
+        .bind(via, userId)
+        .run()
+      return meta.changes > 0
+    },
     connect: (kind, site) => createLink(env, userId, kind, site),
     remove: (kind, id) => remove(env, userId, kind, id),
     removeSite: async (property) => {

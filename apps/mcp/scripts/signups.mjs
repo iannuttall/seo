@@ -36,6 +36,12 @@ const queries = [
      FROM signup_sources GROUP BY 1, 2, 3 ORDER BY signups DESC, 1, 2, 3 LIMIT 50`,
   ],
   [
+    'How the agent says it found SEO Skill (asked in the first week)',
+    `SELECT found_via, COUNT(*) AS signups FROM signup_sources
+     WHERE found_via IS NOT NULL
+     GROUP BY 1 ORDER BY signups DESC, 1 LIMIT 30`,
+  ],
+  [
     'MCP and CLI user agents',
     `SELECT entry, COALESCE(user_agent, '(none)') AS user_agent, COUNT(*) AS signups
      FROM signup_sources WHERE entry IN ('mcp', 'cli')

@@ -38,6 +38,61 @@ async function paidCounts(db: D1Database, column: string, since: number) {
   return results
 }
 
+// One name per agent, whichever way it signed up: "Claude Code (seoskill)"
+// and the CLI's "claude-code_2-1-332_agent" both count as claude-code.
+export function agentLabel(
+  entry: string,
+  client: string | null,
+  clientName: string | null,
+): string {
+  const name = (clientName ?? client)
+    ?.replace(/\s*\(.*\)$/, '')
+    .replace(/(_[\d-]+)?(_app)?_agent$/, '')
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+  if (name && name !== 'unknown') return name
+  return entry === 'web'
+    ? '(website, no agent)'
+    : entry === 'cli'
+      ? '(cli, agent not found)'
+      : '(unknown)'
+}
+
+type AgentRow = {
+  entry: string
+  client: string | null
+  client_name: string | null
+  n: number
+}
+
+// Counts by agent from grouped rows, top first with a stable order.
+function byAgent(rows: AgentRow[]): Count[] {
+  const totals = new Map<string, number>()
+  for (const row of rows) {
+    const name = agentLabel(row.entry, row.client, row.client_name)
+    totals.set(name, (totals.get(name) ?? 0) + row.n)
+  }
+  return [...totals]
+    .map(([name, n]) => ({ name, n }))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name))
+    .slice(0, TOP)
+}
+
+async function agentCounts(db: D1Database, since: number, paid: boolean) {
+  const { results } = await db
+    .prepare(
+      paid
+        ? `SELECT COALESCE(entry, '(unknown)') AS entry, client, client_name, COUNT(*) AS n
+           FROM billing LEFT JOIN signup_sources USING (user_id)
+           WHERE billing.paid_at >= ? GROUP BY 1, 2, 3 LIMIT 500`
+        : `SELECT entry, client, client_name, COUNT(*) AS n FROM signup_sources
+           WHERE created_at >= ? GROUP BY 1, 2, 3 LIMIT 500`,
+    )
+    .bind(since)
+    .all<AgentRow>()
+  return byAgent(results)
+}
+
 const line = (title: string, rows: Count[]) =>
   rows.length
     ? `${title}: ${rows.map((row) => `${row.name} ${row.n}`).join(', ')}`
@@ -67,38 +122,48 @@ export async function signupReport(db: D1Database, now: Date): Promise<string> {
   const to = now.toISOString().slice(0, 10)
   const head = `SEO Skill sign-ups, ${from} to ${to} (UTC): ${total?.week ?? 0}. People in total: ${total?.people ?? 0}.`
   const paidHead = `New paid audits: ${total?.paid ?? 0}. Paying now: ${total?.paying ?? 0} ${total?.paying === 1 ? 'person' : 'people'}, ${total?.sites ?? 0} ${total?.sites === 1 ? 'site' : 'sites'} on the per-site plan${total?.plans ? `, ${total.plans} on a usage plan` : ''}.`
-  const [entry, client, referrer, landing, utm, paidReferrer, paidLanding] =
-    await Promise.all([
-      total?.week ? counts(db, 'entry', since) : [],
-      total?.week
-        ? counts(
-            db,
-            "COALESCE(client_name, client, CASE entry WHEN 'web' THEN '(website, no agent)' WHEN 'cli' THEN '(cli, agent not found)' ELSE '(unknown)' END)",
-            since,
-          )
-        : [],
-      total?.week ? counts(db, REFERRER, since) : [],
-      total?.week ? counts(db, 'landing_path', since) : [],
-      total?.week
-        ? counts(
-            db,
-            "utm_source || COALESCE('/' || utm_medium, '') || COALESCE('/' || utm_campaign, '')",
-            since,
-          )
-        : [],
-      total?.paid ? paidCounts(db, REFERRER, since) : [],
-      total?.paid
-        ? paidCounts(db, "COALESCE(landing_path, '(no site visit)')", since)
-        : [],
-    ])
+  const [
+    entry,
+    agent,
+    found,
+    referrer,
+    landing,
+    utm,
+    paidEntry,
+    paidAgent,
+    paidReferrer,
+    paidLanding,
+  ] = await Promise.all([
+    total?.week ? counts(db, 'entry', since) : [],
+    total?.week ? agentCounts(db, since, false) : [],
+    total?.week ? counts(db, 'found_via', since) : [],
+    total?.week ? counts(db, REFERRER, since) : [],
+    total?.week ? counts(db, 'landing_path', since) : [],
+    total?.week
+      ? counts(
+          db,
+          "utm_source || COALESCE('/' || utm_medium, '') || COALESCE('/' || utm_campaign, '')",
+          since,
+        )
+      : [],
+    total?.paid ? paidCounts(db, "COALESCE(entry, '(unknown)')", since) : [],
+    total?.paid ? agentCounts(db, since, true) : [],
+    total?.paid ? paidCounts(db, REFERRER, since) : [],
+    total?.paid
+      ? paidCounts(db, "COALESCE(landing_path, '(no site visit)')", since)
+      : [],
+  ])
   return [
     head,
     line('By entry', entry),
-    line('By client', client),
+    line('By agent', agent),
+    line('How the agent says it found SEO Skill', found),
     line('By referrer', referrer),
     line('By landing page', landing),
     line('By utm', utm),
     paidHead,
+    line('Paid by entry', paidEntry),
+    line('Paid by agent', paidAgent),
     line('Paid by referrer', paidReferrer),
     line('Paid by landing page', paidLanding),
   ]

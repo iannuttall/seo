@@ -143,7 +143,7 @@ reload amount and cap, and `cancel` sets or clears cancel at period end.
 The usage notices and `USAGE_LIMIT` name the next plan up for the agent to
 offer. Every on-demand tool stays free without a plan.
 A maintainer can gift an account a plan, with no Stripe subscription
-(`pnpm --filter @seo/hosted-mcp gift grant <google email> <10|50|100|200>
+(`pnpm --filter @seo/hosted-mcp gift grant <google email> <10|20|50|100|200>
 [--until YYYY-MM-DD]`, or `revoke`, or `list`; `src/gift.ts`). A gift gets
 the plan's included usage each month from the day it starts, the weekly
 audit and the plan's site limit, and shows on the Plan tab and in

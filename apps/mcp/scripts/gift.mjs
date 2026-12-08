@@ -2,7 +2,7 @@
 // Maintainers only; nothing a person does on seoskill.dev writes a gift.
 //
 // pnpm --filter @seo/hosted-mcp gift list
-// pnpm --filter @seo/hosted-mcp gift grant <google email> <10|50|100|200> [--until YYYY-MM-DD]
+// pnpm --filter @seo/hosted-mcp gift grant <google email> <10|20|50|100|200> [--until YYYY-MM-DD]
 // pnpm --filter @seo/hosted-mcp gift revoke <google email>
 //
 // A gift gives the plan's included usage each month from the day it starts,
@@ -16,7 +16,7 @@
 
 import { spawnSync } from 'node:child_process'
 
-const PLANS = [10, 50, 100, 200]
+const PLANS = [10, 20, 50, 100, 200]
 const ACTIVE = "('active', 'trialing', 'past_due')"
 
 const argv = process.argv.slice(2)
@@ -67,7 +67,7 @@ if (action === 'list') {
 }
 
 const usage =
-  'Usage: gift.mjs list | grant <google email> <10|50|100|200> [--until YYYY-MM-DD] | revoke <google email> [--local]'
+  'Usage: gift.mjs list | grant <google email> <10|20|50|100|200> [--until YYYY-MM-DD] | revoke <google email> [--local]'
 if (action !== 'grant' && action !== 'revoke') fail(usage)
 if (!email || !/^[^\s@']+@[^\s@']+$/.test(email)) fail(usage)
 

@@ -7,6 +7,7 @@ import {
   DAILY_CAP,
   noteSignIn,
   settleCredit,
+  unlockCreditWithCard,
   unlockWithFingerprint,
 } from './credit.ts'
 
@@ -242,4 +243,37 @@ test('a card unlocks one held credit only', async () => {
   ).run()
   await unlockWithFingerprint(env, 'x2', 'fp_card_1', Date.now())
   assert.equal(state('x2'), 'held_card')
+})
+
+// A card saved through Link comes back as a Link payment method with no
+// card fingerprint; it unlocked nothing until its email stood in for one.
+test('a card saved through Link unlocks one held credit', async () => {
+  const { db, env, user, state, credit } = setup({ STRIPE_SECRET_KEY: 'sk' })
+  for (const id of ['x', 'y']) {
+    user(id)
+    db.prepare(
+      "INSERT INTO credits (user_id, state, updated_at) VALUES (?, 'held_card', 0)",
+    ).run(id)
+  }
+  const realFetch = globalThis.fetch
+  const intent = (userId: string, email: string) =>
+    (async () =>
+      new Response(
+        JSON.stringify({
+          status: 'succeeded',
+          metadata: { purpose: 'credit', user_id: userId },
+          payment_method: { type: 'link', link: { email } },
+        }),
+      )) as typeof fetch
+  try {
+    globalThis.fetch = intent('x', 'Person@example.com')
+    await unlockCreditWithCard(env, 'x', 'seti_1')
+    assert.equal(state('x'), 'granted')
+    assert.equal(credit('x'), 1_000_000)
+    globalThis.fetch = intent('y', 'person@example.com ')
+    await unlockCreditWithCard(env, 'y', 'seti_2')
+    assert.equal(state('y'), 'held_card')
+  } finally {
+    globalThis.fetch = realFetch
+  }
 })

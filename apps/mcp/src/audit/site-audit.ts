@@ -33,6 +33,7 @@ import { extractPage, resolveUrl } from './extract.ts'
 import { fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
 import * as orders from './order.ts'
+import { withRedirects } from './redirects.ts'
 import { type RenderState, renderForRun, saveRendering } from './render.ts'
 import { analyse, type RunSummary } from './rules.ts'
 import { DEFAULT_CRAWL_PAGES, DISPOSABLE, migrate } from './schema.ts'
@@ -209,7 +210,7 @@ export class SiteAudit extends DurableObject<Env> {
     const meter = new Meter(this.ctx.storage)
     const copy = orders.orderCopy(meter, order)
     const status = this.run(meter)?.status ?? null
-    return copy && { ...copy, crawl: { status, ...this.snapshot() } }
+    return copy && { ...copy, crawl: { status, ...(await this.snapshot()) } }
   }
   async forgetOrder(order: string): Promise<void> {
     if (orders.dropOrder(new Meter(this.ctx.storage), order))
@@ -223,7 +224,7 @@ export class SiteAudit extends DurableObject<Env> {
     await this.ctx.storage.deleteAll()
   }
 
-  snapshot(): AuditSnapshot | null {
+  async snapshot(): Promise<AuditSnapshot | null> {
     const meter = new Meter(this.ctx.storage)
     const site = meter.one<Site>('SELECT * FROM site')
     if (!site) return null
@@ -267,6 +268,7 @@ export class SiteAudit extends DurableObject<Env> {
           resolved: summary.findings.resolved,
         }
       })
+    const changes = indexChanges(meter, Date.now() - 7 * 86_400_000, 20)
     return {
       property: site.property,
       origin: site.origin,
@@ -283,7 +285,10 @@ export class SiteAudit extends DurableObject<Env> {
       summary: last ? (JSON.parse(last.summary) as RunSummary) : null,
       finished_at: last?.finished_at ?? null,
       findings,
-      index_changes: indexChanges(meter, Date.now() - 7 * 86_400_000, 20),
+      index_changes: {
+        ...changes,
+        rows: await withRedirects(this.env, meter, site, changes.rows),
+      },
       history,
     }
   }
@@ -879,10 +884,13 @@ export class SiteAudit extends DurableObject<Env> {
   }
 
   // seo_index: coverage, the queue and the time left, from the store.
-  checks(offset: number, limit: number): AuditChecks | null {
+  async checks(offset: number, limit: number): Promise<AuditChecks | null> {
     const meter = new Meter(this.ctx.storage)
     const site = meter.one<Site>('SELECT * FROM site')
-    return site ? checksView(meter, site, offset, Math.min(limit, 50)) : null
+    if (!site) return null
+    const view = checksView(meter, site, offset, Math.min(limit, 50))
+    view.rows = await withRedirects(this.env, meter, site, view.rows)
+    return view
   }
 
   // seo_page and the hosted seo_index: one URL's Google result, from the
@@ -1023,8 +1031,11 @@ export class SiteAudit extends DurableObject<Env> {
   // failed queue leaves them for the next day's roundup.
   async unalertedIndex(limit: number) {
     const meter = new Meter(this.ctx.storage)
-    if (!meter.one('SELECT 1 FROM site')) return null
-    return unalertedChanges(meter, limit)
+    const site = meter.one<Site>('SELECT * FROM site')
+    if (!site) return null
+    const changes = unalertedChanges(meter, limit)
+    changes.pages = await withRedirects(this.env, meter, site, changes.pages)
+    return changes
   }
 
   async markIndexAlerted(upto: number): Promise<void> {

@@ -327,7 +327,11 @@ property and `data.sites` holds that one site. It lists
 up to 100 pages, drops first; `dropped` and `returned` count them all. A
 `returned` page is indexed now and was not on its last check, which
 includes a new page indexed for the first time. `verdict` and `coverage`
-are Google's own words.
+are Google's own words. A dropped page whose `coverage` is "Page with
+redirect" has a `redirect`, for up to 10 a roundup: where the redirect ends
+now (`to`, `hops`, `status`, and `outcome`, which is `done`, `loop`,
+`too_many`, `timeout` or `error`) and whether Google indexes that page
+(`indexed`, `null` when there is no result yet, and its `coverage`).
 
 `weekly-summary` goes out on Monday morning (07:17 UTC in summer, 08:17 in
 winter, once the Pacific Sunday is over) for the week from the

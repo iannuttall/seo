@@ -1,5 +1,8 @@
 import {
   impactLines,
+  type RedirectTarget,
+  redirectNote,
+  redirectUnindexed,
   SUBMISSION_USD,
   siteName,
   type UpdateImpact,
@@ -43,6 +46,9 @@ type IndexPage = {
   at: string
   verdict: string | null
   coverage: string | null
+  // For a "Page with redirect" drop, up to 10 a roundup: where the
+  // redirect ends now and whether Google indexes that page.
+  redirect?: RedirectTarget
 }
 
 export type IndexSiteChanges = {
@@ -87,9 +93,11 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
       lines.push('', `${reason}:`)
       for (const page of pages) {
         let path = page.url
+        let origin: string | null = null
         try {
           const url = new URL(page.url)
           path = `${url.pathname}${url.search}`
+          origin = url.origin
         } catch {}
         // A drop gets a one-click site: search, because search results can
         // lag URL Inspection by days.
@@ -97,7 +105,12 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
           change === 'dropped'
             ? ` ([check Google](https://www.google.com/search?q=${encodeURIComponent(`site:${page.url}`)}))`
             : ''
-        lines.push(`- [${path}](${page.url})${check}`)
+        // A redirect says where it ends up, and asks for the agent when
+        // Google has not indexed that page.
+        const redirect = page.redirect
+          ? ` ${redirectNote(page.redirect, origin)}${redirectUnindexed(page.redirect) ? ' Ask your agent to submit that page to Google.' : ''}`
+          : ''
+        lines.push(`- [${path}](${page.url})${check}${redirect}`)
       }
     }
   }

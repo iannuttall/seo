@@ -219,6 +219,32 @@ export function fixedReason(error: unknown): string {
   return typeof name === 'string' && name ? name : 'unknown error'
 }
 
+// A tool's unexpected error (INTERNAL) as a fixed reason: its type, any
+// D1 or SQLite code in it, and the function and bundle line it was thrown
+// from, such as "TypeError at reserve (index.js:4120)". The message itself
+// is never kept, so no site, URL or keyword gets in.
+export function internalReason(error: unknown): string {
+  const name = (error as { name?: unknown } | null)?.name
+  const text = error instanceof Error ? error.message : ''
+  const codes = [...new Set(text.match(/\b(?:D1|SQLITE)_[A-Z_]+\b/g))]
+  // The frames only: the stack starts with the message.
+  const stack =
+    error instanceof Error
+      ? (error.stack ?? '').slice(String(error).length)
+      : ''
+  const frame =
+    /\n\s*at (?:async )?([\w$.<>]+) \((?:[^()]*\/)?([\w.-]+):(\d+):\d+\)/.exec(
+      stack,
+    )
+  return [
+    typeof name === 'string' && name ? name : 'unknown error',
+    ...codes,
+    ...(frame ? [`at ${frame[1]} (${frame[2]}:${frame[3]})`] : []),
+  ]
+    .join(' ')
+    .slice(0, 160)
+}
+
 type AccountRow = {
   user_id: string
   email: string | null

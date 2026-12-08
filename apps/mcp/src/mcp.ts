@@ -28,6 +28,7 @@ import { queueInbox } from './queue-inbox.ts'
 import { researchStore } from './research-store.ts'
 import {
   inputShape,
+  internalReason,
   isTimeout,
   OUR_SIDE,
   type RunFailure,
@@ -247,7 +248,7 @@ export async function serveMcp(
           count(code)
           if (!known) console.error(tool.name, error)
           const ourSide = OUR_SIDE.includes(code)
-          const reason = known ? error.reason : undefined
+          const reason = known ? error.reason : internalReason(error)
           const shape = inputShape(input)
           const charged = chargedBy(context)
           // A first timeout is Google being slow: the agent calls again, and

@@ -2,6 +2,17 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-08',
+    kind: 'Improved',
+    title: 'See where a redirected page ends up',
+    text: 'When a page drops out of Google because it now redirects, your index email and your agent say where it ends up and whether Google indexes that page. If it doesn’t, your agent can offer to submit it.',
+    points: ['Redirects that loop, chain or end on an error are flagged too.'],
+    link: {
+      href: '/docs/alerts#pages-that-now-redirect',
+      label: 'Pages that now redirect',
+    },
+  },
+  {
     date: '2026-12-07',
     kind: 'Improved',
     title: 'Know why DataForSEO refused your own key',

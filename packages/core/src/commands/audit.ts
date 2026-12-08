@@ -1,4 +1,9 @@
-import type { AuditChecks } from './audit-checks.js'
+import {
+  type AuditChecks,
+  type RedirectTarget,
+  redirectNote,
+  redirectSubmitText,
+} from './audit-checks.js'
 import type { Detail } from './present.js'
 import {
   type Caller,
@@ -91,6 +96,8 @@ export type AuditSnapshot = {
       at: number
       coverage: string | null
       top: boolean
+      // Where a "Page with redirect" drop ends up now, for up to 10.
+      redirect?: RedirectTarget
     }[]
   }
   // Newest first.
@@ -346,7 +353,7 @@ export function runAuditReport(
     index && (index.dropped || index.returned)
       ? [
           `Google's index in the last 7 days, from the daily checks: ${index.dropped} ${index.dropped === 1 ? 'URL' : 'URLs'} dropped out, ${index.returned} came back.`,
-          'change | url | date | reason now | top page',
+          'change | url | date | reason now | top page | redirect now',
           ...index.rows.map((row) =>
             [
               row.change === 'dropped' ? 'dropped out' : 'back in',
@@ -354,7 +361,12 @@ export function runAuditReport(
               day(row.at),
               row.coverage ?? '',
               row.top ? 'yes' : 'no',
+              row.redirect ? redirectNote(row.redirect, origin) : '',
             ].join(' | '),
+          ),
+          redirectSubmitText(
+            index.rows.map((row) => row.redirect),
+            call,
           ),
           index.rows.length < index.dropped + index.returned
             ? `More: ${call('index', { site })}.`

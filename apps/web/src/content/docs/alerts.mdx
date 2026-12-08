@@ -55,6 +55,22 @@ Pages are grouped by Google's own reason, such as "Not found (404)" or [crawled,
 
 To see every page the email could not list, ask your agent for the [indexing check](/docs/indexing) on that site.
 
+### Pages that now redirect
+
+When Google drops a page with the reason "Page with redirect", the email follows the redirect and says where it ends. It then says whether Google indexes that page. [Google's own help](https://support.google.com/webmasters/answer/7440203) says the old URL won't be indexed, and the page it redirects to might or might not be. So the line that matters is the one about the new page:
+
+- When Google indexes the new page, nothing needs doing. Your agent no longer lists it as a job.
+- When Google hasn't indexed the new page yet, the email gives Google's reason. Ask your agent to submit it to Google. It shows you the cost first.
+- When the redirect loops, takes more than one hop or ends on an error, the email says so. Your agent can fix the redirect.
+
+Your agent sees the same line in the [indexing check](/docs/indexing#sites-in-the-weekly-site-audit), the weekly audit in the SEO report and its next jobs. Ask it:
+
+```prompt
+Where do the pages that dropped out of Google with a redirect on example.com end up, and is the new page indexed?
+```
+
+We follow up to 10 redirected pages each time. Each new page is checked against the Google results we already keep for your site. A page we've never checked gets one Google check, and the answer is saved for next time.
+
 ## Google submission results
 
 If you submit pages to Google for indexing on your plan ([Index My Site on a plan](/docs/submit#send-pages-to-google-with-index-my-site)), you can see which of them Google indexed. Index My Site checks each page for about 14 days after it's sent. Each page Google still hasn't indexed by then gives $0.10 back to your plan's usage. Ask your agent about a job to see its results at any time. Each audited site's Monday summary also lists that week's results for pages on the site.

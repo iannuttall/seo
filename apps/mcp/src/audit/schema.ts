@@ -152,7 +152,10 @@ CREATE TABLE IF NOT EXISTS checks (
   transition TEXT,
   transition_at INTEGER,
   -- The transition_at an alert last covered (src/alerts).
-  alerted_at INTEGER
+  alerted_at INTEGER,
+  -- For a "Page with redirect" URL, its last live redirect trace as JSON,
+  -- kept a day (checks.ts followRedirects).
+  redirect TEXT
 );
 
 -- Checks used per property on the current Search Console day (Pacific
@@ -272,6 +275,7 @@ export const CHECKS_ADDED: [string, string][] = [
   ['transition', 'TEXT'],
   ['transition_at', 'INTEGER'],
   ['alerted_at', 'INTEGER'],
+  ['redirect', 'TEXT'],
 ]
 
 // The same for run and for a pages table made before rendering, which a

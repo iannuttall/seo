@@ -2,7 +2,7 @@ import type { ChoosePlan, StartAudit, TopUp } from '@seo/core/commands'
 import { readJsonOrUndefined } from '@seo/core/hosted'
 import { addAuditSite, siteLimit } from './audit/schedule.ts'
 import { type AuditSession, auditPaid, isAuditSession } from './audit-order.ts'
-import { betaFlags } from './beta.ts'
+import { hasWeeklyAudit } from './beta.ts'
 import { unlockCreditWithCard } from './credit.ts'
 import { reportProblem } from './feedback.ts'
 import { accountUrl } from './google.ts'
@@ -306,6 +306,8 @@ export type PlanChange =
   // Already on it; a pending downgrade was dropped.
   | { status: 'same'; plan: number }
   | { status: 'payment_failed' }
+  // Stripe refused or never answered for another reason, not the card.
+  | { status: 'failed' }
 
 // Changes an active subscription to a usage plan. A higher plan, or a move
 // from the per-site plan, applies at once: Stripe starts a new monthly
@@ -392,17 +394,16 @@ export async function changePlan(
         'items[0][id]': item.id,
         'items[0][price]': price,
         'items[0][quantity]': '1',
-        billing_cycle_anchor: 'now',
+        'billing_cycle_anchor[type]': 'now',
         proration_behavior: 'always_invoice',
         payment_behavior: 'error_if_incomplete',
         'metadata[plan]': String(plan),
       },
     )
   } catch (error) {
-    if (!declined(error)) {
-      await reportProblem(env, { kind: 'plan change', error, userId })
-    }
-    return { status: 'payment_failed' }
+    if (declined(error)) return { status: 'payment_failed' }
+    await reportProblem(env, { kind: 'plan change', error, userId })
+    return { status: 'failed' }
   }
   // The new plan's usage applies before Stripe's webhook arrives.
   await env.DB.prepare(
@@ -817,12 +818,12 @@ export async function startAuditSite(
   env: Env,
   userId: string,
   property: string,
+  crawlPages?: number,
 ): Promise<StartAudit> {
-  const [flags, paid] = await Promise.all([
-    betaFlags(env, userId),
+  const [audits, paid] = await Promise.all([
+    hasWeeklyAudit(env, userId),
     billingOf(env, userId),
   ])
-  const audits = flags.has('weekly-audit')
   const plans = plansOn(env)
   const pickPlan = (): StartAudit => ({
     status: 'plan',
@@ -840,13 +841,13 @@ export async function startAuditSite(
     if (!billingOn(env) && !plans) return { status: 'full', limit: 0 }
     return checkout()
   }
-  let added = await addAuditSite(env, userId, property)
-  if (added === 'full' && !paid?.active && (plans || billingOn(env))) {
+  let added = await addAuditSite(env, userId, property, crawlPages)
+  if (added.status === 'full' && !paid?.active && (plans || billingOn(env))) {
     return checkout()
   }
   // Only the per-site plan grows; a usage plan's limit is MAX_PLAN_SITES.
   if (
-    added === 'full' &&
+    added.status === 'full' &&
     paid?.active &&
     paid.plan === null &&
     billingOn(env)
@@ -859,11 +860,11 @@ export async function startAuditSite(
       }
       return { status: 'payment_failed' }
     }
-    added = await addAuditSite(env, userId, property)
+    added = await addAuditSite(env, userId, property, crawlPages)
   }
-  return added === 'full'
+  return added.status === 'full'
     ? { status: 'full', limit: await siteLimit(env, userId) }
-    : { status: added }
+    : added
 }
 
 // Stripe's billing portal, where the person changes the number of sites,

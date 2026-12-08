@@ -1,5 +1,5 @@
 import { exchangeGoogleCode, readJsonOrUndefined } from '@seo/core/hosted'
-import { betaFlags } from '../beta.ts'
+import { hasWeeklyAudit } from '../beta.ts'
 import { directory } from '../google.ts'
 import { seal } from '../seal.ts'
 import { accountsOf } from '../store.ts'
@@ -139,7 +139,7 @@ export async function foldersSignInUrl(
   userId: string,
   property: string,
 ): Promise<string | null> {
-  if (!(await betaFlags(env, userId)).has('weekly-audit')) return null
+  if (!(await hasWeeklyAudit(env, userId))) return null
   const site = (await auditSites(env, userId)).find(
     (item) => item.property === property,
   )

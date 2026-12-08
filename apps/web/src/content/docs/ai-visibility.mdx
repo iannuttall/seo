@@ -1,0 +1,139 @@
+---
+title: Track your AI visibility in ChatGPT, Gemini and AI Overviews
+heading: Track your AI visibility
+description: Check whether ChatGPT, Gemini and Google's AI answers cite your site, follow your share of voice against competitors and fix what they get wrong.
+lead: Whether AI answers cite or mention you and your competitors, the pages they cite, and what they get wrong about your business.
+---
+
+<AgentStep prompt="Check whether AI answers cite example.com" setup />
+
+Use it when you want to know what AI assistants tell people about your business, and what to do about it. You can ask for a check at any time. The [weekly site audit](/docs/weekly-site-audit#ai-answer-check) asks your saved questions each week, and [the SEO loop](/docs/next) runs a fuller check once a month. Checks run on DataForSEO, through your [plan's usage](/docs/usage) on the hosted MCP or your own key.
+
+## Choose the AI questions to track
+
+A trend only means something when you ask the same questions every time, so start by choosing them. Once your business context is saved, and until it lists at least 20 AI questions, your agent drafts about 30 with you. It starts from what buyers already ask, such as the AI-style questions and long searches in your Search Console data, then the People Also Ask questions for your tracked searches, forum threads and what customers ask your support or sales team. It leaves out searches that use your brand's name in another sense, pasted prompts, bare follow-ups such as "yes", and questions about your business by name.
+
+You get the draft grouped by intent, with each question's source and impressions, and the cost of checking them. Nothing is saved until you approve the set. Once you do, your agent saves it under `## AI questions` in the business context in one step, keeping the questions you already track first, and tells you how many were saved. After that the wording stays fixed, because a changed question starts a new trend. Thirty questions is the default because a share measured on 10 can be off by about 14 points, and on 30 by about 8.
+
+## Check whether AI answers cite your site
+
+An AI answers check starts from questions people already ask about your site. Without your own list, it takes the top 10 chat-style and long questions from the [AI queries section](/docs/report#questions-people-ask-ai) of your Search Console data, so you need Google connected as well. The [AI visibility checker](/features/ai-visibility-checker) page has a worked example and the prompts to run it from your agent.
+
+```prompt
+Check whether AI answers cite example.com in the UK
+```
+
+To ask your own questions, give up to 10. Then the target can be any site, such as a competitor's, and Google doesn't need to be connected:
+
+```prompt
+Check whether AI answers cite example.org for "what is the best crm for a small team" and "how do I import contacts"
+```
+
+Each question goes to ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews. Every row says whether the answer cited a page on your site, mentioned it by name, did neither, or showed no AI answer at all. ChatGPT rows also name the model DataForSEO reports for the answer. A run of 10 questions costs about 10 cents of DataForSEO credit, and the result shows what it actually cost. You can ask up to 30 questions in one run, at about 29 cents, and your agent tells you the cost first. Each row also lists the other sites the answer cites, and the notes rank the sites cited most. Each question also gets the same shape label as the report, such as `question` or `comparison`.
+
+Answers come from DataForSEO's queue and usually take about 15 seconds. Through your agent, any answers not ready after about 40 seconds come back as tasks that are already paid for. Your agent asks again with the same target and those tasks to read them at no cost. In a terminal the command waits longer. Asking the same questions again the same day (UTC) reads that first run back at no cost too, instead of paying twice. The questions saved under `## AI questions` in your business context go further. A check of them in the same country is read back for 6 days, whatever asked it, so the weekly site audit, a scheduled report and your agent never pay twice for them in a week. The result says it's a stored check and when it ran, and still gives every answer by question and engine with the pages each one cites. To ask again and pay, tell your agent to refresh the answers.
+
+Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or mention you, ask for more samples, from 1 to 5. Each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
+
+### Share of voice against your competitors
+
+When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or mentions, and the notes give the share of voice, which is how many answers cite or mention you and each competitor, and how often each is mentioned first. Each row also gives your place among those sites in that answer, such as 2 of 3, by where the answer first mentions each one. It counts only you and your competitors, not every brand the answer mentions. List up to 10 competitors, the ones buyers compare you with first. Each answer is checked for all of them at the same cost.
+
+When the target is one of your sites, every check is kept in its progress with the date, whoever picked the questions, so you can follow how often each engine cites or mentions you over time. Checks are compared only with earlier checks of the same questions in the same country. When this week's questions differ from last week's, the result says so. Ask the same questions each time, or list them under `## AI questions` in the business context, to keep the trend comparable.
+
+Every share comes with its margin of error, such as "13% ±8 points" for 30 questions. It comes from [SISTRIX's study of AI visibility](https://www.sistrix.com/blog/measuring-ai-visibility/), which puts it at about ±10 points at 20 questions and ±5 at 70. A change smaller than the margin isn't a trend yet. More questions narrow it, and asking the same questions again doesn't.
+
+### A brand with another name or several domains
+
+The check looks for your site's name in each answer, taken from the domain unless you give it. When the brand name differs from the domain, or a brand uses several domains, say so:
+
+```prompt
+Check whether AI answers cite Example App for "what is example app". Its sites are example.com and example.org.
+```
+
+A citation to any of the domains counts as cited, and the result names the domains and the brand names it matched. Placeholder sites in an answer, such as yourdomain.com, and images in ChatGPT's answers are never counted as citations.
+
+Treat each row as one sample. Ask the same question tomorrow and the answer can change, so a "neither" today is not proof you will never be cited.
+
+## See the searches ChatGPT runs
+
+ChatGPT turns a question into its own web searches before it answers. Google calls this [query fan-out](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#is-seo-still-relevant), and AI Mode does it too. Each ChatGPT row lists the searches it ran, and the notes rank the searches that came up most across the answers. To see the searches for questions of your own, give them with any target. In an agent, ask this and give it the questions:
+
+```prompt
+Show me the searches ChatGPT runs for these questions
+```
+
+ChatGPT is asked the way a person asks it, so it can answer from memory without searching. Then its row says "none returned". Google AI Mode and AI Overviews don't report their searches, so their rows say "not available".
+
+A search that keeps coming back across answers is a part of the question your page should cover, usually as a section of the page that answers it. Don't build a page for every one, because Google warns that [making pages for each fan-out search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#create-valuable-content) to manipulate its results breaks its scaled content abuse policy.
+
+To see more rows, ask for the next page. Your agent uses the next-page call the result gives it, which passes every answer's task, so the answers are read back at no cost instead of asked again.
+
+## Count how often AI answers cite you and your competitors
+
+DataForSEO keeps a database of AI answers to a large sample of questions. Your agent can count how many of those answers on ChatGPT and Google AI Overviews cite your site and up to 4 competitors, each one's share, and the sites the same answers cite beside each of you.
+
+```prompt
+How often do ChatGPT and AI Overviews cite example.com compared with my competitors?
+```
+
+Without named competitors, it uses the ones in your business context. It costs about $0.20 on DataForSEO, one request per engine. These counts come from DataForSEO's sample, so they are a separate measure from the questions your agent asks live. Your agent reports them apart and never adds the two together, or the two engines. A site cited beside a competitor and not beside you is a page or site to get onto.
+
+For one of your own sites with competitors in its business context, your agent keeps the counts with your progress, one check a day at most, and shows the change since the last check. The [monthly check](#check-what-ai-says-about-you) runs it for you.
+
+## See which pages AI answers cite
+
+The `cited-pages` section of the [SEO report](/docs/report) turns your latest [AI answer check](#check-whether-ai-answers-cite-your-site) into a list of pages to work through. It lists every page on another site that the answers cite, most cited first, with how many answers cite it now against the check before.
+
+```prompt
+Which pages do AI answers cite for example.com's questions, and what should I do about each?
+```
+
+Each row says:
+
+- What kind of page it is, such as a list, a review, a directory, an app store listing, a forum thread, a video or a competitor's own page. This is a guess from the URL and title.
+- Whether it already mentions you. The 20 most cited pages are read live. A page that can't be read says unknown, never that it leaves you out.
+- The next step: pitch a list's editor, keep a list that mentions you accurate, answer a thread as yourself, or build your own page when the answers cite a competitor's.
+
+It reads the check your site already has, so it spends no usage. It needs AI questions in the business context and one check of them, which the [weekly site audit](/docs/weekly-site-audit#ai-answer-check) runs each week. Google's post on [the AI search conversation](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation) says why these pages matter. Its AI answers show what people say about a product across web pages, forums, videos and social posts. It also asks you to take part openly, so answer a thread as yourself and never pay people to praise you in secret.
+
+## Check what AI says about you
+
+Once a month, [the SEO loop](/docs/next) has your agent ask AI assistants up to five questions about your business by name, such as "How much does it cost?" or "Does it have this feature?". It then compares each answer with your own pages and shows you a table of anything an answer gets wrong. Each fix goes on your own site, so the page that should answer the question says it plainly. Five questions cost about 6 cents of usage.
+
+When your business context lists competitors, the same monthly check also [counts how often ChatGPT and AI Overviews cite you and them](#count-how-often-ai-answers-cite-you-and-your-competitors). Your agent keeps each month's counts with your progress and shows what changed since the month before. That's about 26 cents of usage a month.
+
+The same check asks the buying questions in your business context and reads the pages the answers cite most, then shows you which brands they recommend, how often and where in the list, the reasons they give, and the buying criteria three or more of them repeat. It also shows where your business is left out or described differently from your own one-sentence description. Your agent uses that for comparison pages and outreach, and checks a claim about a competitor on the competitor's own pages first. Ten questions cost about 13 cents of usage.
+
+## Find buying questions no brand owns
+
+In the same monthly check, your agent lists the open questions. These are buying questions where the AI answers it read recommend no brand, or where no brand is recommended by more than one assistant. When answers already agree on a few brands, getting in beside them usually takes outreach and months. An open question has no brand to displace, so a page that answers it directly, with a clear pick for each kind of buyer and proof only you have, competes with no settled pick.
+
+```prompt
+Which buying questions about my product does no brand own in AI answers?
+```
+
+Each open question becomes a page idea for the loop's new pages step, grouped with close searches so one page covers a group. Your agent reads only the start of each answer, so "no brand" means none in what it read. It reuses the answers the check already asked for, so it costs nothing more.
+
+## Read Search Console's AI report
+
+Google's own AI numbers aren't in the Search Console API, so in the monthly check your agent asks you to export Search Console's [Generative AI performance report](/blog/search-console-generative-ai-report) as CSV, and to share the Generative AI query groups from the Insights report if you have them. It sets each page's AI impressions beside its web impressions, shows the pages with the highest AI click-through rate beside the pages with a high click-through rate in web search and the pages that earn clicks every month, and turns a topic you sell with a low impression share into a job for the page that should answer it. If the export has no AI rows, it asks you to check that your site is included in Search generative AI features in Search Console's settings.
+
+These are the checks Google's [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#searchconsole) suggests. Learn from pages with a high click-through rate, see which pages earn clicks consistently, and look at your impression share for the topics that matter to your business.
+
+## Run it in a terminal
+
+The [CLI](/docs/cli) runs the same checks on your machine with your own DataForSEO key. `ai_answers` takes up to 10 questions in `--keywords`. The CLI waits up to four minutes for answers, and prints the tasks if any are still waiting; pass them with `--tasks` to read them at no cost. `--refresh` asks again and pays, and `--samples` (1 to 5) asks each question that many times. `--also` adds the brand's other domains and `--brand` its name:
+
+```sh
+seo research ai_answers --target example.com --country gb
+seo research ai_answers --target example.org --keywords "what is the best crm for a small team,how do I import contacts"
+seo research ai_answers --target claude.com --also claude.ai --brand Claude --keywords "what is claude code"
+```
+
+Count citations in DataForSEO's database, and list the pages your latest check cites:
+
+```sh
+seo research ai_answers --target example.com --counts
+seo report --site example.com --section cited-pages
+```

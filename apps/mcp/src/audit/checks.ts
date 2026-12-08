@@ -9,6 +9,7 @@ import {
   isLostPage,
   type SearchAnalyticsQuery,
   searchConsoleDay,
+  type WeekSite,
 } from '@seo/core/commands'
 import { addUnmetered } from '../usage.ts'
 import type { Meter } from './meter.ts'
@@ -1160,5 +1161,35 @@ export function checksView(
     stopped: saved?.stopped ?? null,
     started: Boolean(saved?.day),
     as_of: now,
+  }
+}
+
+// Search clicks and impressions in the latest 7 final days and the 7
+// before, for the weekly summary.
+export async function weekClicks(
+  read: SearchAnalyticsQuery,
+  property: string,
+): Promise<NonNullable<WeekSite['clicks']>> {
+  const range = dateWindow({}, 7)
+  const total = async (window: typeof range) =>
+    (
+      await read(property, {
+        ...window,
+        dimensions: [],
+        type: 'web',
+        maxRows: 1,
+      })
+    ).rows[0] ?? { clicks: 0, impressions: 0 }
+  const [now, before] = await Promise.all([
+    total(range),
+    total(earlierRange(range)),
+  ])
+  return {
+    start: range.startDate,
+    end: range.endDate,
+    clicks: now.clicks,
+    previous: before.clicks,
+    impressions: now.impressions,
+    previous_impressions: before.impressions,
   }
 }

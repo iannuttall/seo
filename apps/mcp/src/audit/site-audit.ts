@@ -2,16 +2,13 @@ import { DurableObject } from 'cloudflare:workers'
 import {
   type AuditChecks,
   type AuditSnapshot,
-  dateWindow,
-  earlierRange,
   MAX_DROPPED_PAGES,
   type WeekSite,
 } from '@seo/core/commands'
 import { hasXRobotsDirective } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
-import { betaFlags } from '../beta.ts'
+import { hasWeeklyAudit } from '../beta.ts'
 import { directory } from '../google.ts'
-import { MAX_PAGES } from '../meter.ts'
 import { accountsOf } from '../store.ts'
 import { flushUnmetered } from '../usage.ts'
 import { aiWake } from './ai-answers.ts'
@@ -29,15 +26,17 @@ import {
   state,
   syncKnown,
   unalertedChanges,
+  weekClicks,
 } from './checks.ts'
 import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
 import { fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
 import * as orders from './order.ts'
+import { withRedirects } from './redirects.ts'
 import { type RenderState, renderForRun, saveRendering } from './render.ts'
 import { analyse, type RunSummary } from './rules.ts'
-import { DISPOSABLE, migrate } from './schema.ts'
+import { DEFAULT_CRAWL_PAGES, DISPOSABLE, migrate } from './schema.ts'
 import { scopeOf, startOf } from './scope.ts'
 import { readSitemap } from './sitemap.ts'
 
@@ -89,6 +88,7 @@ export type Run = {
   known_urls: number
   dropped_urls: number
   fetched: number
+  max_pages: number
   wakes: number
   requests: number
   throttled: number
@@ -151,6 +151,7 @@ export class SiteAudit extends DurableObject<Env> {
     userId: string,
     property: string,
     oneOff = false,
+    maxPages = DEFAULT_CRAWL_PAGES,
   ): Promise<{ created: boolean; runId: string }> {
     const meter = new Meter(this.ctx.storage)
     meter.run(
@@ -181,11 +182,12 @@ export class SiteAudit extends DurableObject<Env> {
       meter.run(DISPOSABLE)
       meter.run('DELETE FROM run')
       meter.run(
-        `INSERT INTO run (id, status, started_at, concurrency)
-         VALUES (?, 'running', ?, ?)`,
+        `INSERT INTO run (id, status, started_at, concurrency, max_pages, weekly)
+         VALUES (?, 'running', ?, ?, ?, ${oneOff ? 0 : 1})`,
         id,
         Date.now(),
         Math.min(2, MAX_CONCURRENCY),
+        maxPages,
       )
     })
     await this.ctx.storage.setAlarm(Date.now())
@@ -208,7 +210,7 @@ export class SiteAudit extends DurableObject<Env> {
     const meter = new Meter(this.ctx.storage)
     const copy = orders.orderCopy(meter, order)
     const status = this.run(meter)?.status ?? null
-    return copy && { ...copy, crawl: { status, ...this.snapshot() } }
+    return copy && { ...copy, crawl: { status, ...(await this.snapshot()) } }
   }
   async forgetOrder(order: string): Promise<void> {
     if (orders.dropOrder(new Meter(this.ctx.storage), order))
@@ -222,7 +224,7 @@ export class SiteAudit extends DurableObject<Env> {
     await this.ctx.storage.deleteAll()
   }
 
-  snapshot(): AuditSnapshot | null {
+  async snapshot(): Promise<AuditSnapshot | null> {
     const meter = new Meter(this.ctx.storage)
     const site = meter.one<Site>('SELECT * FROM site')
     if (!site) return null
@@ -266,6 +268,7 @@ export class SiteAudit extends DurableObject<Env> {
           resolved: summary.findings.resolved,
         }
       })
+    const changes = indexChanges(meter, Date.now() - 7 * 86_400_000, 20)
     return {
       property: site.property,
       origin: site.origin,
@@ -282,7 +285,10 @@ export class SiteAudit extends DurableObject<Env> {
       summary: last ? (JSON.parse(last.summary) as RunSummary) : null,
       finished_at: last?.finished_at ?? null,
       findings,
-      index_changes: indexChanges(meter, Date.now() - 7 * 86_400_000, 20),
+      index_changes: {
+        ...changes,
+        rows: await withRedirects(this.env, meter, site, changes.rows),
+      },
       history,
     }
   }
@@ -569,8 +575,8 @@ export class SiteAudit extends DurableObject<Env> {
   }
 
   // Adds new URLs in one statement. A URL already known costs no row. URLs
-  // past the cap (twice MAX_PAGES) are counted, not stored, so the table and
-  // memory stay bounded. Only URLs in the site's origin and scope are kept.
+  // past the cap (twice the run's max_pages) are counted, not stored, so the
+  // table and memory stay bounded. Only URLs in the site's origin and scope are kept.
   private enqueue(
     wake: Wake,
     run: Run,
@@ -596,7 +602,7 @@ export class SiteAudit extends DurableObject<Env> {
         robots.isAllowed(href, PRODUCT_TOKEN) === false ? 'blocked' : 'queued',
       ])
     if (rows.length === 0) return
-    const cap = MAX_PAGES * 2
+    const cap = run.max_pages * 2
     for (let index = 0; index < rows.length; index += 1000) {
       const chunk = rows.slice(index, index + 1000)
       if (cap - run.known_urls - wake.known >= chunk.length) {
@@ -648,9 +654,10 @@ export class SiteAudit extends DurableObject<Env> {
     started: number,
   ): Promise<boolean> {
     const { meter } = wake
-    if (run.fetched >= MAX_PAGES) return false
+    // Pages left in the crawl size; none left claims nothing below.
+    const room = Math.max(0, run.max_pages - run.fetched)
     const alarmWait = run.crawl_delay_ms > ALARM_WAIT_ABOVE_MS
-    const limit = Math.min(alarmWait ? 1 : BATCH_PAGES, MAX_PAGES - run.fetched)
+    const limit = Math.min(alarmWait ? 1 : BATCH_PAGES, room)
     const claimed = meter.all<{ url: string; depth: number }>(
       "SELECT url, depth FROM pages WHERE state = 'queued' ORDER BY depth, rowid LIMIT ?",
       limit,
@@ -710,7 +717,7 @@ export class SiteAudit extends DurableObject<Env> {
       active.add(tracked)
     }
     await Promise.all(active)
-    if (run.fetched + wake.fetched >= MAX_PAGES) return false
+    if (run.fetched + wake.fetched >= run.max_pages) return false
     return Boolean(
       meter.one<{ n: number }>(
         "SELECT count(*) AS n FROM (SELECT 1 FROM pages WHERE state = 'queued' LIMIT 1)",
@@ -877,10 +884,13 @@ export class SiteAudit extends DurableObject<Env> {
   }
 
   // seo_index: coverage, the queue and the time left, from the store.
-  checks(offset: number, limit: number): AuditChecks | null {
+  async checks(offset: number, limit: number): Promise<AuditChecks | null> {
     const meter = new Meter(this.ctx.storage)
     const site = meter.one<Site>('SELECT * FROM site')
-    return site ? checksView(meter, site, offset, Math.min(limit, 50)) : null
+    if (!site) return null
+    const view = checksView(meter, site, offset, Math.min(limit, 50))
+    view.rows = await withRedirects(this.env, meter, site, view.rows)
+    return view
   }
 
   // seo_page and the hosted seo_index: one URL's Google result, from the
@@ -954,21 +964,8 @@ export class SiteAudit extends DurableObject<Env> {
       end,
       MAX_DROPPED_PAGES,
     )
-    const range = dateWindow({}, 7)
-    const total = async (window: typeof range) => {
-      const result = await (await this.google(site)).searchAnalytics()(
-        site.property,
-        { ...window, dimensions: [], type: 'web', maxRows: 1 },
-      )
-      return result.rows[0]?.clicks ?? 0
-    }
-    const clicks = await Promise.all([total(range), total(earlierRange(range))])
-      .then(([now, before]) => ({
-        start: range.startDate,
-        end: range.endDate,
-        clicks: now,
-        previous: before,
-      }))
+    const clicks = await this.google(site)
+      .then((google) => weekClicks(google.searchAnalytics(), site.property))
       .catch(() => null)
     return {
       crawl: run
@@ -1014,7 +1011,7 @@ export class SiteAudit extends DurableObject<Env> {
     // A new site's checks start at once.
     let at = saved ? saved.next_at : Date.now()
     if (at !== null && at <= Date.now()) {
-      at = (await betaFlags(this.env, site.user_id)).has('weekly-audit')
+      at = (await hasWeeklyAudit(this.env, site.user_id))
         ? await runChecks(meter, site, await this.google(site), Date.now())
         : null
       saveState(meter, { next_at: at })
@@ -1034,8 +1031,11 @@ export class SiteAudit extends DurableObject<Env> {
   // failed queue leaves them for the next day's roundup.
   async unalertedIndex(limit: number) {
     const meter = new Meter(this.ctx.storage)
-    if (!meter.one('SELECT 1 FROM site')) return null
-    return unalertedChanges(meter, limit)
+    const site = meter.one<Site>('SELECT * FROM site')
+    if (!site) return null
+    const changes = unalertedChanges(meter, limit)
+    changes.pages = await withRedirects(this.env, meter, site, changes.pages)
+    return changes
   }
 
   async markIndexAlerted(upto: number): Promise<void> {

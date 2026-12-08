@@ -5,6 +5,7 @@ import {
   shiftIsoDate,
 } from '../gsc/dates.js'
 import type { AuditSnapshot } from './audit.js'
+import { redirectNote } from './audit-checks.js'
 import type { Detail } from './present.js'
 import {
   type DateInput,
@@ -361,7 +362,16 @@ function auditRuns(snapshot: AuditSnapshot | null | undefined): CheckRun[] {
   ]
   const changes = snapshot.index_changes
   if (changes) {
-    const dropped = changes.rows.filter((row) => row.change === 'dropped')
+    // A drop that redirects in one hop to a page Google indexes needs
+    // nothing done, so it is no job.
+    const settled = (row: (typeof changes.rows)[number]) =>
+      row.redirect?.outcome === 'done' &&
+      row.redirect.hops === 1 &&
+      row.redirect.status === 200 &&
+      row.redirect.indexed === true
+    const dropped = changes.rows.filter(
+      (row) => row.change === 'dropped' && !settled(row),
+    )
     runs.push({
       kind: INDEX_KIND,
       covers: index,
@@ -369,7 +379,7 @@ function auditRuns(snapshot: AuditSnapshot | null | undefined): CheckRun[] {
         kind: INDEX_KIND,
         issue: {
           subject: row.url,
-          evidence: `dropped out ${new Date(row.at).toISOString().slice(0, 10)}${row.coverage ? `, ${row.coverage}` : ''}${row.top ? ', top page' : ''}`,
+          evidence: `dropped out ${new Date(row.at).toISOString().slice(0, 10)}${row.coverage ? `, ${row.coverage}` : ''}${row.top ? ', top page' : ''}${row.redirect ? `. ${redirectNote(row.redirect, snapshot.origin)}` : ''}`,
         },
       })),
       // The daily checks show only the last 7 days, so a URL missing from
@@ -378,7 +388,7 @@ function auditRuns(snapshot: AuditSnapshot | null | undefined): CheckRun[] {
       addLimit: dropped.length,
       gone: new Set(
         changes.rows
-          .filter((row) => row.change === 'returned')
+          .filter((row) => row.change === 'returned' || settled(row))
           .map((row) => issueId(INDEX_KIND, row.url)),
       ),
       status: `${INDEX_KIND}: ${changes.dropped} dropped out of Google's index and ${changes.returned} came back in the last 7 days${changes.rows.length < changes.dropped + changes.returned ? `, ${changes.rows.length} rows read` : ''}`,

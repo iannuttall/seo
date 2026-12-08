@@ -40,11 +40,11 @@ import type { ToolContext } from './registry.ts'
 export function deps(
   context: Pick<
     ToolContext,
-    'env' | 'userId' | 'directory' | 'beta' | 'waitUntil' | 'headers'
+    'env' | 'userId' | 'directory' | 'weeklyAudit' | 'waitUntil' | 'headers'
   >,
 ): CommandDeps {
-  const { env, userId, directory, beta, waitUntil, headers } = context
-  const audit = beta.has('weekly-audit') ? auditAccess(env, userId) : null
+  const { env, userId, directory, weeklyAudit, waitUntil, headers } = context
+  const audit = weeklyAudit ? auditAccess(env, userId) : null
   return {
     searchAnalytics: directory.searchAnalytics(),
     checkPages,
@@ -115,7 +115,9 @@ export function deps(
         }
       : {}),
     ...(audit || billingOn(env) || plansOn(env)
-      ? { startAudit: (site) => startAuditSite(env, userId, site) }
+      ? {
+          startAudit: (site, pages) => startAuditSite(env, userId, site, pages),
+        }
       : {}),
     ...(plansOn(env)
       ? {

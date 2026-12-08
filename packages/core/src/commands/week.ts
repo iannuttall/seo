@@ -1,6 +1,5 @@
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import { AUDIT_RULES } from './audit.js'
-import { NOT_BRAND_BY } from './brand-split.js'
 import type { IssueMeasure, StoredIssue } from './issues.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
@@ -47,6 +46,9 @@ export type WeekSite = {
     end: string
     clicks: number
     previous: number
+    // Impressions for the same 7 days and the 7 before.
+    impressions?: number
+    previous_impressions?: number
   } | null
   // Not-brand clicks for the same 7 days and the 7 before, by Google's
   // brand classification when it covers both weeks, else the saved brand
@@ -277,9 +279,11 @@ const dayLabel = (date: string) =>
     timeZone: 'UTC',
   })
 
-// Names the site when the week holds only one, as each Monday email does.
-export const weekTitle = (data: Pick<WeekData, 'start' | 'end' | 'sites'>) =>
-  `Your SEO Skill week${data.sites.length === 1 && data.sites[0] ? ` for ${siteName(data.sites[0].property)}` : ''}, ${weekLabel(data.start, data.end)}`
+// "Your weekly SEO report for example.com", like Search Console's "Your
+// October Search performance for example.com". Names the site when the
+// week holds only one, as each Monday email does.
+export const weekTitle = (data: Pick<WeekData, 'sites'>) =>
+  `Your weekly SEO report${data.sites.length === 1 && data.sites[0] ? ` for ${siteName(data.sites[0].property)}` : ''}`
 
 // A property as people say it: example.com, or shop.example.org/blog.
 export const siteName = (property: string) =>
@@ -345,7 +349,7 @@ function issues(
   if (site.index?.dropped) {
     found.push({
       rank: 0,
-      heading: `${plural(site.index.dropped, 'page')} dropped`,
+      heading: `${plural(site.index.dropped, 'page')} dropped out of Google`,
     })
   }
   const crawl = site.crawl
@@ -370,159 +374,174 @@ function issues(
   return found
 }
 
-// One site's week as facts: Google's index, the weekly crawl and search
-// clicks, each said even when nothing changed, so a quiet week reads as
+// One site's week as facts: Google Search, Google's index and the weekly
+// crawl, each said even when nothing changed, so a quiet week reads as
 // checked rather than missing.
 function siteLines(
   site: WeekSite,
   startMs: number,
   endMs: number,
   first = false,
+  brief = false,
 ): string[] {
   if (site.unread) {
     return [
-      "Results: this site's checks could not be read for this summary, so its Google index, weekly crawl and search clicks are missing here, not zero. The next summary reads them again.",
+      "We couldn't read this site's results for this report, so they're missing here, not zero. Next week's report tries again.",
     ]
   }
   const lines: string[] = []
+  const clicks = site.clicks
+  if (clicks) {
+    const impressions =
+      clicks.impressions === undefined
+        ? ''
+        : ` ${plural(clicks.impressions, 'impression')}, ${moved(clicks.impressions, clicks.previous_impressions ?? 0)}.`
+    lines.push(
+      `Google Search: ${plural(clicks.clicks, 'click')}, ${moved(clicks.clicks, clicks.previous)} the week before.${impressions}`,
+    )
+  } else {
+    lines.push("Google Search: we couldn't read Search Console this week.")
+  }
+  const other = site.not_brand
+  if (clicks && other) {
+    lines.push(
+      `Unbranded searches: ${plural(other.clicks, 'click')}, ${moved(other.clicks, other.previous)} (${BRAND_BY[other.by]}).`,
+    )
+  }
   const index = site.index
   if (!index) {
-    lines.push('Google index: no checks ran this week yet.')
+    lines.push("Google's index: no pages checked this week yet.")
   } else if (index.dropped) {
     const paths = index.dropped_pages.map((page) => path(page.url))
     const more = index.dropped - paths.length
     const shown =
-      more > 0 ? `${paths.join(', ')} and ${plural(more, 'more')}` : list(paths)
+      more > 0
+        ? `${paths.join(', ')} and ${plural(more, 'more', 'more')}`
+        : list(paths)
     const reasons = new Set(index.dropped_pages.map((page) => page.coverage))
     const reason = reasons.size === 1 ? [...reasons][0] : null
     lines.push(
-      `Google index: ${plural(index.dropped, 'page')} dropped out (${shown}${reason ? `: ${reason}` : ''}).${index.returned ? ` ${plural(index.returned, 'page')} now indexed.` : ''} ${plural(index.checked, 'page')} checked.`,
+      `Google's index: ${plural(index.dropped, 'page')} dropped out${shown ? ` (${shown})` : ''}.${reason ? ` Google's reason: "${reason}".` : ''}${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''} We checked ${plural(index.checked, 'page')}.`,
     )
-  } else {
+  } else if (!brief) {
     lines.push(
-      `Google index: ${plural(index.checked, 'page')} checked, none dropped${index.returned ? `, ${plural(index.returned, 'page')} now indexed` : ''}.`,
+      `Google's index: we checked ${plural(index.checked, 'page')} and none dropped out.${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''}`,
     )
+  } else if (index.returned) {
+    // The email says only what changed: no all-clear lines.
+    lines.push(`Google's index: ${plural(index.returned, 'page')} got in.`)
   }
   const crawl = site.crawl
   const crawled =
     crawl !== null && crawl.finished_at >= startMs && crawl.finished_at < endMs
   if (crawled && crawl.status === 'failed') {
     lines.push(
-      `Weekly crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} It tries again next week.`,
+      `Site crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} You weren't charged for it, and it tries again next week.`,
     )
   } else if (crawled) {
     const rule = crawl.top_rule ? AUDIT_RULES[crawl.top_rule] : undefined
-    lines.push(
-      crawl.new_issues
-        ? `Weekly crawl: ${plural(crawl.pages, 'page')}, ${plural(crawl.new_issues, first ? 'open finding' : 'new issue')}${rule ? `, most of them ${rule.charAt(0).toLowerCase()}${rule.slice(1)}` : ''}.`
-        : `Weekly crawl: ${plural(crawl.pages, 'page')}, no new issues.`,
-    )
+    if (crawl.new_issues || !brief)
+      lines.push(
+        crawl.new_issues
+          ? `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found ${plural(crawl.new_issues, first ? 'issue' : 'new issue')}${rule ? `, mostly ${rule.charAt(0).toLowerCase()}${rule.slice(1)}` : ''}.`
+          : `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found no new issues.`,
+      )
   } else if (site.added_at < startMs) {
     lines.push(
-      `Weekly crawl: none finished this week${site.start_error ? `: ${sentence(site.start_error)}` : '.'} It tries again each hour.`,
+      `Site crawl: none finished this week${site.start_error ? `: ${sentence(site.start_error)}` : '.'} It tries again each hour.`,
     )
   } else if (endMs - site.added_at > DAY_MS) {
     lines.push(
-      `Weekly crawl: the first crawl has not finished, ${plural(Math.floor((endMs - site.added_at) / DAY_MS), 'day')} after the site was added.`,
+      `Site crawl: the first crawl still hasn't finished, ${plural(Math.floor((endMs - site.added_at) / DAY_MS), 'day')} after you added the site.`,
     )
   } else {
-    lines.push('Weekly crawl: the first crawl is still running.')
-  }
-  const clicks = site.clicks
-  if (clicks) {
-    const change =
-      clicks.previous > 0
-        ? Math.round(
-            ((clicks.clicks - clicks.previous) / clicks.previous) * 100,
-          )
-        : null
-    const trend =
-      change === null
-        ? `from ${count(clicks.previous)}`
-        : change === 0
-          ? 'level with'
-          : `${change > 0 ? 'up' : 'down'} ${Math.abs(change)}% on`
-    lines.push(
-      `Search clicks: ${count(clicks.clicks)} (${weekLabel(clicks.start, clicks.end)}), ${trend}${change === null ? '' : ` ${count(clicks.previous)}`} the 7 days before.`,
-    )
-  } else {
-    lines.push('Search clicks: not available this week.')
-  }
-  const other = site.not_brand
-  if (clicks && other) {
-    lines.push(
-      `Not brand: ${count(other.clicks)} clicks, ${change(other.clicks, other.previous)} the 7 days before (${NOT_BRAND_BY[other.by]}).`,
-    )
+    lines.push('Site crawl: the first crawl is still running.')
   }
   return lines
 }
 
-// "up 12% on 1,000", "level with 1,000" or "from 0".
-function change(now: number, before: number): string {
-  if (before <= 0) return `from ${count(before)}`
-  const pct = Math.round(((now - before) / before) * 100)
-  return pct === 0
-    ? `level with ${count(before)}`
-    : `${pct > 0 ? 'up' : 'down'} ${Math.abs(pct)}% on ${count(before)}`
+// How the brand split was made, said plainly.
+const BRAND_BY = {
+  google: 'Google’s own count',
+  brand_names: 'by your saved brand names',
+} as const
+
+// "up 12% from 1,000", "the same as 1,000", "up from 0" or "down 99% from
+// 1,000" (a week with any left is never down 100%).
+function moved(now: number, before: number): string {
+  if (now === before) return `the same as ${count(before)}`
+  const way = now > before ? 'up' : 'down'
+  if (before <= 0) return `${way} from 0`
+  const pct = Math.max(
+    Math.round(((now - before) / before) * 100),
+    now ? -99 : -100,
+  )
+  return pct
+    ? `${way} ${Math.abs(pct)}% from ${count(before)}`
+    : `about the same as ${count(before)}`
 }
 
-// The competitor opportunities line, and one line per keyword under it.
-// Only keywords that passed every gate are named, so a week with none says
-// so, and a week the budget cut short says more may follow.
-// One line per Google update: the site's result when it is ready, else
-// that the update is still running or final data has not caught up.
-function updateLines(site: WeekSite): string[] {
+// One line per Google update: what moved on the site once the data is in,
+// else that the update is still running or the data has not caught up.
+function updateLines(site: WeekSite, brief: boolean): string[] {
   return (site.google_updates ?? []).map((update) => {
-    const when = update.end ? 'ran' : 'has been rolling out'
+    const from = dayLabel(update.start.slice(0, 10))
+    const dates = update.end
+      ? `ran from ${from} to ${dayLabel(update.end.slice(0, 10))}`
+      : `has been rolling out since ${from}`
     const result = update.result
     if (!result && update.ready) {
-      return `- Google update: the ${update.name} ran ${update.start.slice(0, 10)} to ${update.end?.slice(0, 10) ?? 'now'}. Ask for the report's google-updates section on this site for what moved.`
+      return `- Google update: the ${update.name} ${dates}. Ask your agent what it changed on your site.`
     }
     if (!result) {
-      return `- Google update: the ${update.name} ${when}${update.end ? ` (${update.start.slice(0, 10)} to ${update.end.slice(0, 10)})` : ` since ${update.start.slice(0, 10)}`}. What moved on this site follows once final Search Console data covers it.`
+      return `- Google update: the ${update.name} ${dates}. What it changed on your site shows once Search Console's data catches up.`
     }
-    const diff = result.clicks - result.previous
-    const pct =
-      result.previous > 0 ? Math.round((diff / result.previous) * 100) : null
-    const moved =
-      pct === null
-        ? `${count(result.clicks)} clicks from ${count(result.previous)}`
-        : pct === 0
-          ? `clicks level at ${count(result.clicks)}`
-          : `clicks ${pct > 0 ? 'up' : 'down'} ${Math.abs(pct)}% (${count(result.clicks)} from ${count(result.previous)})`
     const verdict = {
-      'outside-normal': 'more than this site usually moves',
-      'within-normal': 'within this site’s normal movement',
-      'not-enough-data': 'too little data to say if that is unusual',
+      'outside-normal': 'That’s more than your site usually moves.',
+      'within-normal': 'That’s normal for your site.',
+      'not-enough-data': 'There’s too little data to say if that’s unusual.',
     }[result.verdict]
+    const diff = result.clicks - result.previous
+    const went = diff
+      ? `went ${diff > 0 ? 'up' : 'down'}${result.previous ? ` ${Math.max(Math.round((Math.abs(diff) / result.previous) * 100), 1)}%` : ''}, from ${count(result.previous)} to ${count(result.clicks)},`
+      : `stayed at ${count(result.clicks)}`
     const other = result.non_brand
-    const notBrandText = other
-      ? `; not brand ${count(other.clicks)} clicks, ${change(other.clicks, other.previous)} (${NOT_BRAND_BY[other.by]})`
-      : ''
-    return `- Google update: the ${update.name}, ${moved} over the ${result.days} days from its start against the ${result.days} before, ${verdict}${notBrandText} (timing only, not cause).`
+    const notBrand =
+      other && !brief
+        ? ` Unbranded searches: ${plural(other.clicks, 'click')}, ${moved(other.clicks, other.previous)} (${BRAND_BY[other.by]}).`
+        : ''
+    return `- Google update: the ${update.name}. In the ${result.days} days after it started, clicks ${went} against the ${result.days} days before. ${verdict}${notBrand} This shows what happened while it ran, not that it caused it.`
   })
 }
 
-function opportunityLines(site: WeekSite): string[] {
+// Keywords competitors rank for that passed every check this week. The
+// email names them; the agent's summary gives the numbers behind each.
+function opportunityLines(site: WeekSite, brief: boolean): string[] {
   const found = site.opportunities
   if (!found) return []
   const from = found.competitors.length
-    ? ` (${plural(found.competitors.length, 'competitor')} checked)`
+    ? ` (we checked ${plural(found.competitors.length, 'competitor')})`
     : ''
   if (found.blocked && !found.items.length) {
-    return [`- Competitor opportunities: ${sentence(found.blocked)}`]
+    return [`- Keyword ideas from competitors: ${sentence(found.blocked)}`]
   }
   const more = found.partial
-    ? ' Not every candidate keyword was judged yet, so more may follow next week.'
+    ? " We didn't get through every keyword yet, so more may come next week."
     : ''
   if (!found.items.length) {
+    return brief
+      ? []
+      : [`- Keyword ideas from competitors: none new this week${from}.${more}`]
+  }
+  const names = list(found.items.map((item) => `"${item.keyword}"`))
+  if (brief) {
     return [
-      `- Competitor opportunities: none cleared every check this week${from}.${more}`,
+      `- Keyword ideas from competitors: ${found.items.length} new this week, ${names}.`,
     ]
   }
   const money = (n: number) => `$${n.toFixed(2)}`
   return [
-    `- Competitor opportunities: ${plural(found.items.length, 'keyword')} cleared every check${from}.${more}`,
+    `- Keyword ideas from competitors: ${plural(found.items.length, 'new keyword')} passed every check${from}.${more}`,
     ...found.items.map((item) => {
       const ranked = list(
         item.competitors.map((c) => `${c.domain} (#${c.position})`),
@@ -566,10 +585,36 @@ function pageLink(url: string): string {
   return `[${short.replace(/[[\]]/g, '')}](${url.replace(/[()\s]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0')}`)})`
 }
 
-// The AI answer line, the answers that changed since the check before and
-// the sites cited instead. Each answer is one sample, so a change is
-// reported as what the answer said, never as a trend.
-function aiAnswerLines(site: WeekSite): string[] {
+// What a changed answer now does for the site, in plain words: "cited"
+// is a link to the site, "mentioned" mentions it without one.
+const AI_CHANGE: Record<string, Record<string, string>> = {
+  cited: {
+    mentioned: 'Still mentions you but stopped linking to you',
+    neither: 'Stopped linking to you',
+    no_answer: 'No AI answer now (it linked to you before)',
+  },
+  mentioned: {
+    cited: 'Now links to you',
+    neither: 'Stopped mentioning you',
+    no_answer: 'No AI answer now (it mentioned you before)',
+  },
+  neither: {
+    cited: 'Now links to you',
+    mentioned: 'Now mentions you',
+    no_answer: 'No AI answer now',
+  },
+  no_answer: {
+    cited: 'New AI answer that links to you',
+    mentioned: 'New AI answer that mentions you',
+    neither: 'New AI answer that doesn’t mention you',
+  },
+}
+
+// The AI answer lines: how often the answers link to or name the site,
+// the answers that changed since the check before and the sites linked
+// instead. Each answer is one sample, so a change is reported as what the
+// answer said, never as a trend.
+function aiAnswerLines(site: WeekSite, brief: boolean): string[] {
   const found = site.ai_answers
   if (!found) return []
   if (found.blocked) return [`- AI answers: ${sentence(found.blocked)}`]
@@ -577,40 +622,71 @@ function aiAnswerLines(site: WeekSite): string[] {
   const day = (ms: number) => dayLabel(new Date(ms).toISOString().slice(0, 10))
   const { counts } = found
   const answers = Object.values(counts).reduce((sum, n) => sum + n, 0)
-  const unknown = [
-    counts.unavailable ? `${count(counts.unavailable)} unavailable` : '',
-    counts.pending ? `${count(counts.pending)} not ready yet` : '',
-  ].filter(Boolean)
   const engines = list(Object.values(ENGINE_NAMES))
+  const source = found.pinned
+    ? 'from your business context'
+    : 'people search Google with'
+  const results = [
+    `${count(counts.cited)} linked to your site`,
+    counts.mentioned
+      ? `${count(counts.mentioned)} mentioned it without a link`
+      : '',
+    `${count(counts.neither)} didn’t mention it`,
+    counts.no_answer ? `${count(counts.no_answer)} showed no AI answer` : '',
+    counts.unavailable ? `${count(counts.unavailable)} couldn’t be read` : '',
+    counts.pending ? `${count(counts.pending)} aren’t ready yet` : '',
+  ].filter(Boolean)
   const lines = [
-    `- AI answers, checked ${day(found.checked_at)}: ${found.pinned ? `${plural(found.questions.length, 'pinned question')} from the business context` : `${plural(found.questions.length, 'Search Console question')}${found.fixed_at ? ` (fixed on ${day(found.fixed_at)})` : ''}`} asked in ${engines}. Cited in ${count(counts.cited)} of ${plural(answers, 'answer')}, mentioned by name in ${count(counts.mentioned)}, neither in ${count(counts.neither)}, no AI answer shown in ${count(counts.no_answer)}${unknown.length ? `, ${list(unknown)}` : ''}.`,
+    `- AI answers: on ${day(found.checked_at)} we asked ${engines} ${plural(found.questions.length, 'question')} ${source}. Of the ${plural(answers, 'answer')}, ${list(results)}.`,
   ]
+  if (brief) {
+    // Whether each changed answer now links to or names the site more
+    // (better) or less (worse) than it did.
+    const rank = (result: string) =>
+      result === 'cited' ? 2 : result === 'mentioned' ? 1 : 0
+    const better = found.changes.filter((c) => rank(c.to) > rank(c.from))
+    const worse = found.changes.filter((c) => rank(c.to) < rank(c.from))
+    if (found.previous_checked_at && (better.length || worse.length)) {
+      lines.push(
+        `  - Since ${day(found.previous_checked_at)}, ${list(
+          [
+            better.length
+              ? `${plural(better.length, 'answer')} started linking to or mentioning you`
+              : '',
+            worse.length ? `${count(worse.length)} stopped` : '',
+          ].filter(Boolean),
+        )}.`,
+      )
+    }
+    return lines
+  }
   if (found.previous_checked_at) {
     const shown = found.changes.slice(0, MAX_AI_CHANGES)
-    const label = (result: string) => result.replace('_', ' ')
     lines.push(
       shown.length
-        ? `  - Changed since ${day(found.previous_checked_at)}:`
-        : `  - No answer changed since ${day(found.previous_checked_at)}${counts.unavailable || counts.pending ? ' among the ones known both weeks' : ''}.`,
+        ? `  - Answers that changed since ${day(found.previous_checked_at)}:`
+        : `  - No answer changed since ${day(found.previous_checked_at)}${counts.unavailable || counts.pending ? ' among the ones we could read both weeks' : ''}.`,
       ...shown.map(
         (change) =>
-          `    - ${quoted(change.question)} in ${ENGINE_NAMES[change.engine] ?? change.engine}: ${label(change.from)}, now ${label(change.to)}${change.cited_url ? ` (${change.cited_url})` : ''}.`,
+          `    - ${AI_CHANGE[change.from]?.[change.to] ?? `${change.from.replace('_', ' ')}, now ${change.to.replace('_', ' ')}`}: ${quoted(change.question)} in ${ENGINE_NAMES[change.engine] ?? change.engine}${change.cited_url ? ` (${change.cited_url})` : ''}.`,
       ),
       ...(found.changes.length > shown.length
-        ? [`    - And ${plural(found.changes.length - shown.length, 'more')}.`]
+        ? [
+            `    - And ${plural(found.changes.length - shown.length, 'more', 'more')}.`,
+          ]
         : []),
     )
   } else {
     lines.push(
-      '  - The first check of these questions, so there is nothing to compare yet.',
+      '  - This is the first time we asked these questions, so there’s nothing to compare yet.',
     )
   }
   if (found.share_of_voice?.length) {
     lines.push(
-      `  - Share of voice (answers that cite or mention each): ${found.share_of_voice
+      `  - How often each site comes up in the same answers, linked or named: ${found.share_of_voice
         .map(
           (v) =>
-            `${v.domain} in ${count(v.cited + v.mentioned)} of ${count(v.read)} (cited ${count(v.cited)})`,
+            `${v.domain} in ${count(v.cited + v.mentioned)} of ${count(v.read)} (${count(v.cited)} with a link)`,
         )
         .join(', ')}.`,
     )
@@ -618,7 +694,7 @@ function aiAnswerLines(site: WeekSite): string[] {
   if (found.cited_sites.length) {
     const shown = found.cited_sites.slice(0, MAX_CITED_SHOWN)
     lines.push(
-      '  - Sites cited instead, by how many answers cite each:',
+      '  - Sites the answers link to instead, with how many answers link to each:',
       ...shown.map((item) => {
         const urls = item.urls ?? []
         const more = (item.pages ?? urls.length) - urls.length
@@ -636,34 +712,36 @@ function aiAnswerLines(site: WeekSite): string[] {
     const shown = fan.searches.slice(0, MAX_FAN_OUTS_SHOWN)
     lines.push(
       fan.searched
-        ? `  - Searches ChatGPT ran before answering, ${fan.searched} of ${plural(fan.read, 'ChatGPT answer')} across ${plural(fan.checks, 'check')}, most repeated first:`
+        ? `  - What ChatGPT searched the web for before it answered (${fan.searched} of its ${plural(fan.read, 'answer')}${fan.checks > 1 ? ` over ${count(fan.checks)} weeks` : ''}), most repeated first:`
         : `  - ChatGPT answered all ${plural(fan.read, 'question')} without searching the web.`,
       ...shown.map(
         (s) =>
-          `    - ${quoted(s.query)}: ${plural(s.answers, 'answer')} in ${plural(s.checks, 'check')}.`,
+          `    - ${quoted(s.query)}: ${plural(s.answers, 'answer')}${fan.checks > 1 ? ` in ${plural(s.checks, 'week')}` : ''}.`,
       ),
       ...(fan.searches.length > shown.length
-        ? [`    - And ${plural(fan.searches.length - shown.length, 'more')}.`]
+        ? [
+            `    - And ${plural(fan.searches.length - shown.length, 'more', 'more')}.`,
+          ]
         : []),
     )
   }
   lines.push(
-    '  - Each answer is one sample that can change from run to run, so one week’s change is not a trend.',
+    '  - AI answers can change each time you ask, so one week’s change isn’t a trend yet.',
   )
   return lines
 }
 
 // Visits from AI assistants in Google Analytics. Nothing when the site has
 // no matching property, so a missing read never reads as zero.
-function aiVisitLines(site: WeekSite): string[] {
+function aiVisitLines(site: WeekSite, brief: boolean): string[] {
   const visits = site.ai_visits
   if (!visits) return []
   const sources = visits.by_source
     .filter((row) => row.sessions)
-    .slice(0, 5)
+    .slice(0, brief ? 3 : 5)
     .map((row) => `${row.source} ${count(row.sessions)}`)
   return [
-    `- Visits from AI assistants (Google Analytics sessions): ${count(visits.sessions)}, was ${count(visits.previous)} the week before${sources.length ? ` (${sources.join(', ')})` : ''}. Only visits that pass a referrer or utm_source count.`,
+    `- Visits from AI chat apps: ${plural(visits.sessions, 'session')} in Google Analytics, ${moved(visits.sessions, visits.previous)} the week before${sources.length ? ` (${sources.join(', ')})` : ''}.${brief ? '' : ' A visit only counts here when the app passes its name along, so the real number can be higher.'}`,
   ]
 }
 
@@ -725,7 +803,7 @@ export function weekWork(
 
 // What the agent changed: fixes that went live this week, and changes that
 // wait for the person's review, each with its pull request when noted.
-function workLines(site: WeekSite): string[] {
+function workLines(site: WeekSite, brief: boolean): string[] {
   const work = site.work
   if (!work?.live.total && !work?.waiting.total) return []
   const item = (entry: WeekWorkItem, when: string) => {
@@ -748,38 +826,55 @@ function workLines(site: WeekSite): string[] {
           ...found.items.map((entry) => `    - ${item(entry, when)}.`),
           ...(found.total > found.items.length
             ? [
-                `    - And ${plural(found.total - found.items.length, 'more')} in the issues list.`,
+                `    - And ${plural(found.total - found.items.length, 'more', 'more')} in the issues list.`,
               ]
             : []),
         ]
       : []
+  const head = `- Your agent's work: ${list(
+    [
+      work.live.total
+        ? `${plural(work.live.total, 'fix', 'fixes')} went live this week`
+        : '',
+      work.waiting.total
+        ? `${plural(work.waiting.total, 'change')} ${work.waiting.total === 1 ? 'waits' : 'wait'} for your review`
+        : '',
+    ].filter(Boolean),
+  )}.`
+  if (brief) return [head]
   return [
-    `- Your agent's changes: ${plural(work.live.total, 'fix', 'fixes')} marked live this week, ${plural(work.waiting.total, 'change')} waiting for your review.`,
-    ...group(work.live, 'Marked live', 'live'),
+    head,
+    ...group(work.live, 'Went live', 'live'),
     ...group(work.waiting, 'Waiting for review', 'since'),
   ]
 }
 
 // The fixes whose 28 or 56 days after ended this week, as facts.
-function measuredLines(site: WeekSite): string[] {
+function measuredLines(site: WeekSite, brief: boolean): string[] {
   const found = site.measured
   if (!found?.total) return []
   const more = found.total - found.items.length
+  if (brief) {
+    return [
+      `- Results of earlier fixes: ${found.total === 1 ? '1 fix has its numbers in' : `${count(found.total)} fixes have their numbers in`}. Ask your agent how they did.`,
+    ]
+  }
   return [
-    `- After fixes: ${plural(found.total, 'result')} from Search Console, the days from the day an issue was marked fixed against the same days before (timing, not proof the fix caused it).`,
+    `- Results of earlier fixes: Search Console numbers for the days since each fix went live, against the same number of days before. This shows timing, not proof the fix caused it.`,
     ...found.items.map((item) => {
       const subject = item.subject.replace(/https?:\/\/[^\s/]+/g, '') || '/'
       const change = item.after.clicks - item.before.clicks
       return `  - ${subject}, ${item.days} days from ${dayLabel(item.fixed_on)}: ${plural(item.after.clicks, 'click')} (${change > 0 ? 'up' : change < 0 ? 'down' : 'level'}${change ? ` ${count(Math.abs(change))}` : ''} on ${count(item.before.clicks)}), ${plural(item.after.impressions, 'impression')} (from ${count(item.before.impressions)}).${item.updates?.length ? ` Google updates in these dates: ${list(item.updates)}.` : ''}`
     }),
     ...(more > 0
-      ? [`  - And ${plural(more, 'more')} in the issues list.`]
+      ? [`  - And ${plural(more, 'more', 'more')} in the issues list.`]
       : []),
   ]
 }
 
-// The week as Markdown.
-export function weekMarkdown(data: WeekData): string {
+// The week as Markdown. brief is the email's version, one line per
+// part at a glance; the agent's summary gives the detail behind each.
+export function weekMarkdown(data: WeekData, brief = false): string {
   const startMs = Date.parse(`${data.start}T00:00:00Z`)
   const endMs = Date.parse(`${data.end}T00:00:00Z`) + DAY_MS
   const title = `# ${weekTitle(data)}`
@@ -820,23 +915,114 @@ export function weekMarkdown(data: WeekData): string {
           ? "Your site's results could not be read this week."
           : `${unread.length} of your ${total} sites could not be read this week.`
         : 'Your sites are still on their first checks.'
-  const out = [title, '', verdict]
+  // The email leaves out a quiet-week verdict: it says only what changed.
+  const out =
+    brief && !attention.length && quiet.length ? [title] : [title, '', verdict]
   for (const { site, found } of rows) {
     out.push(
       '',
       `## ${siteName(site.property)}${found.length ? `: ${list(found.map((item) => item.heading))}` : ''}`,
       '',
-      ...siteLines(site, startMs, endMs, data.first).map((line) => `- ${line}`),
-      ...opportunityLines(site),
-      ...aiAnswerLines(site),
-      ...aiVisitLines(site),
-      ...workLines(site),
-      ...measuredLines(site),
-      ...updateLines(site),
-      ...(site.link ? [`- [View site](${site.link})`] : []),
+      ...siteLines(site, startMs, endMs, data.first, brief).map(
+        (line) => `- ${line}`,
+      ),
+      ...opportunityLines(site, brief),
+      ...aiAnswerLines(site, brief),
+      ...aiVisitLines(site, brief),
+      ...workLines(site, brief),
+      ...measuredLines(site, brief),
+      ...updateLines(site, brief),
+      ...(site.link
+        ? [`- [Open this site on your account](${site.link})`]
+        : []),
     )
   }
   return out.join('\n')
+}
+
+// The inbox preview of one site's week: its Google numbers first, as
+// Search Console's own emails do, then what changed, most urgent first.
+// Whole sentences only, up to PREVIEW_LIMIT characters. Null for a week
+// of several sites or none, which keeps the summary's verdict.
+const PREVIEW_LIMIT = 150
+export function weekPreview(data: WeekData): string | null {
+  const site = data.sites.length === 1 ? data.sites[0] : undefined
+  if (!site) return null
+  if (site.unread) {
+    return "This week's results could not be read. They are missing, not zero."
+  }
+  const startMs = Date.parse(`${data.start}T00:00:00Z`)
+  const endMs = Date.parse(`${data.end}T00:00:00Z`) + DAY_MS
+  // 29.3K and 1.09M, as Search Console writes them.
+  const short = (n: number) =>
+    n.toLocaleString('en-US', {
+      notation: 'compact',
+      maximumSignificantDigits: 3,
+    })
+  const out: string[] = []
+  const clicks = site.clicks
+  if (!clicks) {
+    out.push('Search Console could not be read this week.')
+  } else {
+    const word = clicks.clicks === 1 ? 'click' : 'clicks'
+    out.push(
+      clicks.impressions === undefined
+        ? `${short(clicks.clicks)} ${word} on Google.`
+        : `${short(clicks.clicks)} ${word} and ${short(clicks.impressions)} ${clicks.impressions === 1 ? 'impression' : 'impressions'} on Google.`,
+    )
+    // Under 100 clicks the week before, a percentage overstates a small
+    // move, so the preview gives that week's clicks instead.
+    const diff = clicks.clicks - clicks.previous
+    // A week with any clicks left is never down 100%.
+    const pct = Math.max(
+      Math.round((diff / clicks.previous) * 100),
+      clicks.clicks ? -99 : -100,
+    )
+    const way = diff > 0 ? 'up' : 'down'
+    if (diff && clicks.previous < 100) {
+      out.push(
+        `Clicks are ${way} from ${count(clicks.previous)} the week before.`,
+      )
+    } else if (diff && pct) {
+      out.push(`Clicks are ${way} ${Math.abs(pct)}% on the week before.`)
+    } else if (clicks.clicks) {
+      out.push('Clicks are level with the week before.')
+    }
+  }
+  const index = site.index
+  if (index?.dropped) {
+    out.push(`${plural(index.dropped, 'page')} dropped out of Google's index.`)
+  }
+  const crawl = site.crawl
+  const crawled =
+    crawl !== null && crawl.finished_at >= startMs && crawl.finished_at < endMs
+  if (crawled && crawl.status === 'failed') {
+    out.push('The weekly crawl stopped early.')
+  } else if (!crawled && site.added_at < startMs) {
+    out.push('No weekly crawl finished.')
+  }
+  const answers = site.ai_answers
+  if (answers?.checked_at && !answers.blocked && answers.counts.cited) {
+    const total = Object.values(answers.counts).reduce((sum, n) => sum + n, 0)
+    out.push(
+      `AI answers cited your site in ${count(answers.counts.cited)} of ${count(total)}.`,
+    )
+  }
+  if (crawled && crawl.new_issues) {
+    out.push(
+      `The weekly crawl found ${plural(crawl.new_issues, data.first ? 'open finding' : 'new issue')}.`,
+    )
+  }
+  if (index?.returned) {
+    out.push(`${plural(index.returned, 'page')} now indexed by Google.`)
+  }
+  let preview = ''
+  for (const line of out) {
+    const next = preview ? `${preview} ${line}` : line
+    if (next.length > PREVIEW_LIMIT) break
+    preview = next
+  }
+  return preview || out[0] || null
 }
 
 // seo report with no site: the all-sites summary, the same Markdown as the

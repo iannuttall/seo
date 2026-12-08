@@ -5,6 +5,7 @@ import {
   COMPETITOR_KEYWORDS,
   contextDefinition,
   contextText,
+  crawlUsd,
   dataForSeoLanguage,
   dataForSeoMarket,
   dataForSeoTask,
@@ -29,13 +30,7 @@ import { siteContext } from '../context.ts'
 import { reportProblem } from '../feedback.ts'
 import { planSql } from '../gift.ts'
 import { directory } from '../google.ts'
-import {
-  AUDIT_USAGE_USD,
-  charge,
-  MARKUP,
-  MAX_PAGES,
-  spendable,
-} from '../meter.ts'
+import { charge, MARKUP, spendable } from '../meter.ts'
 import { queueInbox } from '../queue-inbox.ts'
 import { BACKGROUND, fixedReason, recordFailedRun } from '../runs.ts'
 import { accountsOf } from '../store.ts'
@@ -68,8 +63,10 @@ const KEEP_MS = 90 * DAY_MS
 const JUDGED_MS = 28 * DAY_MS
 const GAP_ROWS = 500
 const SUGGESTED = 5
-// Candidates judged a run, and keywords named a week.
-const MAX_JUDGED = 15
+// Keywords named a week. Candidates are judged until the run budget runs
+// out, up to MAX_JUDGED, which bounds a run's Search Console calls; the
+// ones left wait for next week's run.
+const MAX_JUDGED = 100
 const MAX_NAMED = 3
 // Gates.
 const MIN_COMPETITORS = 2
@@ -430,23 +427,35 @@ export async function recordFailedCheck(
   }).catch((failed) => console.error('failed check', failed))
 }
 
-// Keeps a weekly crawl that failed, or stopped short of MAX_PAGES at the
-// URL cap, after schedule.ts charged a usage plan AUDIT_USAGE_USD for it, so the
-// account can be credited. The charge is fixed, so it is worked out again
-// from who pays now. Never throws.
+// Keeps a weekly crawl that failed, or stopped short of its crawl size at
+// the URL cap, after schedule.ts charged a usage plan for that size
+// (crawlUsd), so the account can be credited. The charge follows from the
+// size, so it is worked out again from who pays now. Never throws.
 export async function recordBrokenCrawl(
   env: Env,
   userId: string,
-  run: { error: string | null; wakes: number; dropped_urls: number },
-  summary: { status: string; complete: boolean; pages: { fetched: number } },
+  run: {
+    error: string | null
+    wakes: number
+    dropped_urls: number
+    max_pages: number
+    // 0 for a one-off order's crawl (site-audit.ts start), never charged.
+    weekly?: number
+  },
+  summary: {
+    status: string
+    complete: boolean
+    pages: { fetched: number; failed: number }
+  },
 ): Promise<void> {
   const failed = summary.status === 'failed'
-  // Reaching MAX_PAGES is the crawl's normal limit for a big site, not a
-  // run to credit.
+  // Reaching the crawl size the person chose is the crawl's normal limit
+  // for a big site, not a run to credit, even when a few of its pages
+  // failed to load.
   const urlCap =
     !summary.complete &&
     run.dropped_urls > 0 &&
-    summary.pages.fetched < MAX_PAGES
+    summary.pages.fetched + summary.pages.failed < run.max_pages
   if (!failed && !urlCap) return
   const reason = fixedReason(run.error)
   // A site that blocks the crawler or redirects away is its setup, not a bug.
@@ -462,14 +471,14 @@ export async function recordBrokenCrawl(
     })
   }
   try {
-    if ((await payer(env, userId)) !== 'usage') return
+    if (run.weekly === 0 || (await payer(env, userId)) !== 'usage') return
     await recordFailedRun(env, {
       userId,
       tool: BACKGROUND.crawl,
       error: failed ? 'FAILED' : 'CAPPED',
       reason: failed ? reason : 'URL cap',
       shape: `pages=${summary.pages.fetched} wakes=${run.wakes}`,
-      charged: Math.round(AUDIT_USAGE_USD * 1_000_000),
+      charged: Math.round(crawlUsd(run.max_pages) * 1_000_000),
     })
   } catch (error) {
     console.error('failed crawl', error)
@@ -479,6 +488,10 @@ export async function recordBrokenCrawl(
 // Why a usage plan's check did not run, for the weekly summary.
 export const NO_USAGE =
   "Not checked: this account has no usage left, so it runs again once there is more (a top-up, an upgrade or the plan's reset)"
+// Why a check that threw did not run, for the weekly summary. Anything it
+// charged went back with its failed run (recordFailedCheck).
+export const CHECK_FAILED =
+  "Not checked: the check stopped on an error this time. You weren't charged for it, and it runs again tomorrow"
 
 // One check when it is due. Returns when it is due next, or null when the
 // check is off on this server.
@@ -611,7 +624,8 @@ export async function runGapCheck(
     .map((item) => item.domain)
     .filter((name) => !within(name, domain) && !within(domain, name))
   if (listed.length >= MIN_COMPETITORS) {
-    competitors = listed.slice(0, SUGGESTED)
+    // Every one the context keeps (PROGRESS_LIMITS); the budget caps spend.
+    competitors = listed
   } else if (row.competitors_chosen && competitors.length) {
     competitors = [...new Set([...listed, ...competitors])]
     try {
@@ -795,8 +809,14 @@ export async function runGapCheck(
   )
   const rows = meter.all<GapRow>('SELECT * FROM gap_rows')
   const all = shortlist(rows, named, failed)
-  const list = all.slice(0, MAX_JUDGED)
-  if (all.length > MAX_JUDGED) partial = true
+  // Each candidate that fits needs one live results page, so judge only as
+  // many as the run budget and the usage left can check.
+  const affordable = Math.floor(
+    Math.min(cap - spent, usageLeft) / COST.serp + 1e-9,
+  )
+  const judged = Math.min(MAX_JUDGED, Math.max(0, affordable))
+  const list = all.slice(0, judged)
+  if (all.length > judged) partial = true
   if (!list.length) return finish(null)
   const fail = (keyword: string, reason: string) =>
     meter.run(
@@ -1041,7 +1061,7 @@ export async function gapWake<S extends GapSite>(
     )
   } catch (error) {
     at = Date.now() + DAY_MS
-    saveState(meter, { next_at: at })
+    saveState(meter, { next_at: at, blocked: CHECK_FAILED })
     await recordFailedCheck(
       env,
       site.user_id,
@@ -1050,18 +1070,17 @@ export async function gapWake<S extends GapSite>(
       bill,
     )
   }
-  // A check that charged this wake and stopped at its run budget, its
-  // judging limit or the account's usage, kept so it can be credited.
+  // A check that charged this wake and stopped because the account's
+  // usage ran out, kept so it can be credited. Keywords left for next week
+  // by the run budget or the weekly pacing are the check working as
+  // designed, not a run to credit.
   const checked = gapState(meter)
-  if (bill.usage && bill.charged > 0 && checked?.partial === 1) {
+  if (bill.usage && bill.charged > 0 && checked?.blocked === NO_USAGE) {
     await recordFailedRun(env, {
       userId: site.user_id,
       tool: BACKGROUND.competitors,
       error: 'CAPPED',
-      reason:
-        checked.blocked === NO_USAGE
-          ? 'usage ran out'
-          : 'run budget or judging limit',
+      reason: 'usage ran out',
       shape: '',
       charged: bill.charged,
     }).catch((failed) => console.error('capped check', failed))

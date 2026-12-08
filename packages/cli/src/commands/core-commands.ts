@@ -96,10 +96,12 @@ const FLAGS: Record<string, string> = {
   grid: '--grid',
   spacing_km: '--spacing-km',
   device: '--device',
+  resolve: '--resolve',
   ai_overview: '--ai-overview',
   history: '--history',
   anchors: '--anchors',
   related: '--related',
+  dead: '--dead',
   counts: '--counts',
   result: '--result',
   max_position: '--max-position',
@@ -391,7 +393,12 @@ export const pageCommand = defineCommand({
     if (!/^https?:\/\/\S+$/.test(url)) {
       throw new SeoError('INVALID_INPUT', '--url must be a full http(s) URL.')
     }
-    const site = await property(args, url)
+    // A URL outside this login's Search Console still gets its live page.
+    const site = await property(args, url).catch((error: unknown) =>
+      error instanceof SeoError && error.code === 'PROPERTY_NOT_FOUND'
+        ? null
+        : Promise.reject(error),
+    )
     await run(args, (deps) =>
       runPage(
         {
@@ -566,6 +573,12 @@ export const researchCommand = defineCommand({
       description:
         "keyword_ideas only, DataForSEO: Google's related searches for each seed, such as rival product names, instead of searches that contain it.",
     },
+    dead: {
+      type: 'boolean',
+      default: false,
+      description:
+        "pages_by_backlinks only, DataForSEO: only the target's pages that return 404 or 410 and still have links.",
+    },
     history: {
       type: 'boolean',
       default: false,
@@ -627,6 +640,12 @@ export const researchCommand = defineCommand({
       type: 'string',
       description:
         'serp only: desktop (default) or mobile. Google ranks pages differently on each. DataForSEO only.',
+    },
+    resolve: {
+      type: 'boolean',
+      default: false,
+      description:
+        "serp only, DataForSEO: follow Google's redirect links so every row has its exact ranking URL. Same price, one to two minutes.",
     },
     ...detail,
     account: common.account,
@@ -779,6 +798,8 @@ export const researchCommand = defineCommand({
           history: booleanArg(args.history),
           anchors: booleanArg(args.anchors),
           related: booleanArg(args.related),
+          dead: booleanArg(args.dead),
+          resolve: booleanArg(args.resolve),
           counts: booleanArg(args.counts),
           ...rankedArgs(args),
           country,
@@ -820,6 +841,8 @@ export const researchCommand = defineCommand({
               history: booleanArg(args.history),
               anchors: booleanArg(args.anchors),
               related: booleanArg(args.related),
+              dead: booleanArg(args.dead),
+              resolve: booleanArg(args.resolve),
               counts: booleanArg(args.counts),
               brand: csvArg(args.brand)?.join(','),
               ...rankedArgs(args),

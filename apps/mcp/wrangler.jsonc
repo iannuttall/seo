@@ -113,5 +113,8 @@
   // judges links for the internal linking tool page. Optionally
   // FEEDBACK_WEBHOOK_URL, the Amp webhook seo_feedback reports go to.
   // Optionally INDEXMYSITE_API_KEY, SEO Skill's own Index My Site account,
-  // for Google submissions charged to a plan's usage (src/submissions.ts).
+  // for Google submissions charged to a plan's usage (src/submissions.ts),
+  // optionally INDEXMYSITE_LEGACY_API_KEY, the account's earlier key, for
+  // jobs sent before it moved, and INDEXMYSITE_SHARED_ACCOUNT=true once
+  // Index My Site lists the account as shared.
 }

@@ -36,7 +36,6 @@ export const pageRedirects = {
   '/docs/indexnow': '/docs',
   '/docs/html-reports': '/docs',
   '/docs/ai-search': '/features/ai-search',
-  '/docs/ai-visibility': '/features/ai-search',
   // Merged into the tools that now cover the same searches.
   '/features/google-updates': '/tools/google-algorithm-update-checker',
   '/tools/seo-report-template': '/tools/monthly-seo-report',

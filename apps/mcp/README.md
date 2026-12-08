@@ -2,7 +2,7 @@
 
 A free remote MCP server at `https://seoskill.dev/mcp`. It reads your own
 Search Console, Google Analytics and Clicky data, plus optional keyword
-accounts, and returns facts. It gives no advice. It keeps your sign-ins,
+accounts, and returns facts with their dates and limits. It keeps your sign-ins,
 saved keys and Clicky sites, encrypted, the issues list and business context
 an agent saves for a site, and what the paid weekly site audit needs, plus
 a daily count of each tool an account ran and how it ended. It keeps no
@@ -327,7 +327,11 @@ property and `data.sites` holds that one site. It lists
 up to 100 pages, drops first; `dropped` and `returned` count them all. A
 `returned` page is indexed now and was not on its last check, which
 includes a new page indexed for the first time. `verdict` and `coverage`
-are Google's own words.
+are Google's own words. A dropped page whose `coverage` is "Page with
+redirect" has a `redirect`, for up to 10 a roundup: where the redirect ends
+now (`to`, `hops`, `status`, and `outcome`, which is `done`, `loop`,
+`too_many`, `timeout` or `error`) and whether Google indexes that page
+(`indexed`, `null` when there is no result yet, and its `coverage`).
 
 `weekly-summary` goes out on Monday morning (07:17 UTC in summer, 08:17 in
 winter, once the Pacific Sunday is over) for the week from the
@@ -336,8 +340,9 @@ Console's email per property, so `site` is the property and `data.sites`
 holds that one site. `data` is in the shape `seo report` and `seo_report`
 summarise with no site: `start` and `end`, and per site `property`, `link`, `crawl` (the last finished crawl, with `new_issues`
 first seen or back that week), `index` (the week's `checked`, `dropped` and
-`returned`, with up to 5 `dropped_pages`) and `clicks` (the latest 7 days
-of final Search Console data against the 7 before). Each is `null` when it
+`returned`, with up to 5 `dropped_pages`) and `clicks` (clicks and
+`impressions` in the latest 7 days of final Search Console data, against
+`previous` and `previous_impressions` for the 7 before). Each is `null` when it
 is not known yet. A site's `google_updates` lists Google ranking updates
 that ran that week or whose result became ready in the last 7 days, each
 with `ready` and a `result` (`verdict`, `clicks`, `previous`, `days`) for
@@ -351,6 +356,10 @@ A site's first `weekly-summary` does not wait for Monday: it goes out
 within the hour once its first crawl and competitor check are done
 (at most a day after the site was added), for the 7 days to then, with
 `first: true` and an empty `index_changes`. Its Monday summaries start after it.
+A Monday summary's `submission_results` holds the week's results for pages
+the account sent to Google on its plan whose URLs are in the site's
+property: `indexed`, `not_indexed` and up to 20 `pages` (`url` and
+`result`), or `null` when there were none.
 
 `google-update` goes out within the hour of Google's
 [Search Status Dashboard](https://status.search.google.com/) posting that a
@@ -368,6 +377,19 @@ read for. `data.update` has Google's `id` and
 `name`, `phase` (`started`, `finished` or `impact`), `start`, `end` (`null` while it
 rolls out) and `url` (Google's notice); `data.sites` lists the account's
 audited properties.
+
+`submission-results` (email off by default) goes out once a day from 08:17 UTC to an account
+with new results for pages it sent to Google on its plan
+(`src/submissions.ts`), so `site` is `null`. Index My Site emails only the
+owner of SEO Skill's shared account, so this is how the person who sent a
+job hears how it went; every row it reads is keyed by the account that
+sent the job, and each result goes once. `data.jobs` has one entry per job
+with new results: `job_id`, `name`, `sent_at`, `urls`, `indexed` and
+`not_indexed` (new results, all counted), `checking` (URLs still being
+sent or checked) and `pages` (up to 100 across the alert, each `url` and
+`result`). `data.in_progress` counts the account's other jobs still being
+checked, and `data.usd_back_per_page` is what came back for each page not
+indexed.
 
 More types may come; ignore one you do not know.
 
@@ -650,7 +672,14 @@ uses SEO Skill's confidential client at Index My Site, `seo-skill` (the
 `<PUBLIC_URL>/oauth/indexmysite/callback`; it stays off until
 `INDEXMYSITE_CLIENT_SECRET` is set. Google submissions on a plan through
 SEO Skill's own Index My Site account stay off until `INDEXMYSITE_API_KEY`
-(an API key from that account) is set. Set or change one with
+(an API key from that account) is set. When it moves to another Index My
+Site account, set `INDEXMYSITE_LEGACY_API_KEY` to the earlier key: each job
+keeps a fingerprint of the key that sent it, so earlier jobs are still read,
+settled and reported with it, and without it they are left alone. Set
+`INDEXMYSITE_SHARED_ACCOUNT` to `true` once Index My Site lists the account
+as shared; each job then carries an opaque per-account `onBehalfOf` id (an
+HMAC of the account id under `SEAL_KEY`), so Index My Site compares
+duplicates only within one person's jobs. Set or change one with
 `pnpm --filter @seo/hosted-mcp exec wrangler secret put <NAME>`. A new
 `SEAL_KEY` signs everyone out and makes every stored token and key
 unreadable. Set `PUBLIC_URL` in `wrangler.jsonc` to move the server,

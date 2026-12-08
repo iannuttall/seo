@@ -15,7 +15,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | Action | Give it | What comes back |
 | --- | --- | --- |
 | `keyword_metrics` | Up to 100 keywords, or your site with no keywords | Search volume, keyword difficulty and cost per click. For your site, the queries you get impressions for that the provider rates at zero or has no data on |
-| `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first. On DataForSEO it can return related searches instead |
+| `keyword_ideas` | Up to 5 seed keywords | Searches that contain each seed, highest volume first. On DataForSEO it can return related searches instead, or every search that fits a seed with a `*`, such as "best * software" |
 | `ranked_keywords` | A site, subfolder or page | The keywords it ranks for, each marked brand or not, and the provider's traffic estimate for the whole target. On DataForSEO it can read featured snippets, the local pack or AI Overview citations instead, filter by position and volume, leave out brand searches, or return 24 months of its traffic |
 | `top_pages` | A site or subfolder | The pages with the most estimated search traffic |
 | `serp` | Up to 5 keywords | The pages that rank for each one, with each domain's authority |
@@ -25,7 +25,7 @@ Use it when you need data from outside your own site: search volume for a keywor
 | `serp_overlap` | 2 to 10 keywords, or 11 to 1,000 to cluster them (clusters on DataForSEO only) | For each pair, how many top 10 pages and sites they share. With 11 or more, the keywords grouped into clusters, one page to build for each |
 | `competitors` | A domain, or up to 20 keywords (keywords on DataForSEO only) | Domains that rank for the same keywords. With keywords, the sites that rank across those searches |
 | `backlinks` | A site, subfolder or page | Referring domains. On DataForSEO it can instead return the link text other sites use for it, or a domain's referring domains month by month |
-| `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains |
+| `pages_by_backlinks` | A site or subfolder | The pages with the most referring domains. On DataForSEO it can list only the pages that are gone and still have links |
 | `link_gap` | Your domain and 2 to 5 competitors | Sites that link to two or more competitors and not to you |
 | `mentions` | Your domain, and brand names if you like (DataForSEO only) | Pages on other sites that mention you, and whether each site already links to you |
 | `ai_answers` | Any site (DataForSEO only) | Whether AI answers cite or mention the site, for its own AI-style questions or up to 30 of yours, and the searches ChatGPT ran. It can also count how many answers cite you and your competitors |
@@ -104,6 +104,16 @@ Find searches related to "workout tracker app", not just ones that contain it
 
 It costs the same as keyword ideas on DataForSEO, about $0.02 a seed, with up to 5 seeds in one request. A rival's name in the list, such as "strong app", is a search buyers make while they compare.
 
+## Find every search that fits a pattern
+
+Put a `*` in a keyword idea seed and your agent returns the searches that fit it, where the `*` stands for one or more words. "best * software" brings back "best crm software" and "best accounting software", each with its volume and difficulty. It's a fast way to find every version of a search that only changes one word, such as "* calculator" for tool ideas or "* for dentists" for industry pages.
+
+```prompt
+Find every search that fits "best * software" in the US
+```
+
+It runs on DataForSEO, at the same price as keyword ideas, with up to 5 patterns in one request. The searches come from DataForSEO's keyword database, so a search it doesn't hold is missing from the list, not a search nobody makes.
+
 ## Find competitors from your keywords
 
 The competitors for a domain are the sites that share its keywords, so a big site can list publishers and platforms that rank for everything. Give your agent the searches your buyers make instead, and it lists the sites that rank across them, most visible first, with each one's best position for each search.
@@ -144,6 +154,16 @@ Find pages that mention example.com or Example App without linking to it
 
 Pages that mention the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run costs about $0.03 a search term plus one backlinks request, under $0.10.
 
+## Find a competitor's dead pages that still have links
+
+When a competitor removes a page, the sites that linked to it are left with a broken link. Ask for a competitor's dead pages and your agent lists the pages on their site that return 404 or 410 and still have links, the most linked first. Where you have a live page on the same thing, each site linking to the dead page is a site to offer yours to.
+
+```prompt
+Find pages on example.org that are gone but still have links, and who links to them
+```
+
+The list comes from DataForSEO's last crawl, about $0.03 on DataForSEO, so it can be weeks old. Your agent [checks each page live](/docs/page#check-a-page-on-a-site-that-isnt-yours) before it counts it as gone. For each one that is, it lists the linking pages with the words around each link, as a [link gap](#find-a-link-gap) does, and drafts a short note for you to approve that says what the link pointed to and what your page offers instead. No paid links and no link swaps. A page that redirects to a new address isn't dead, so it's not on the list.
+
 ## Leave out targets you turned down
 
 When you turn down a link target, your agent marks it dismissed for your site, with the page's URL or the site's domain and your reason, as [the SEO loop](/docs/next#say-no-to-a-suggestion) explains. From then on, mentions, link gaps, backlinks and AI answer checks with competitors leave it out when the target is that site. A URL leaves out one page, and a domain leaves out the whole site, including from lists of referring domains. The result says how many it left out.
@@ -163,6 +183,16 @@ Google ranks pages differently on phones. Ask for the mobile results to read the
 ```prompt
 Show the mobile Google results for feature flags
 ```
+
+### Get the exact ranking pages
+
+DataForSEO returns most search results as Google redirect links, so a row normally has the site and the shortened path Google shows under the title, not the full page URL. Ask for the exact pages and DataForSEO follows each link to the page that ranks. It costs the same, but each search takes one to two minutes instead of a few seconds, so ask for one or two keywords at a time.
+
+```prompt
+Show the exact pages ranking on Google for feature flags in the UK
+```
+
+DataForSEO's check uses Google's Web tab on most searches, including ones with perfectly relevant results, so a note that the results came from the Web tab doesn't mean Google showed unrelated sites. The Web tab is Google's own list of web results for the same search, and its positions can differ slightly from the main results page.
 
 ### Search from a city
 
@@ -266,69 +296,25 @@ When a provider has more rows than one request reads, the result says how many i
 
 ## When a result is empty
 
-An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Use Ahrefs when you need the exact pages.
+An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Ask for the exact pages, or use Ahrefs, when you need the full URLs.
 
 ## Check whether AI answers cite your site
 
-An AI answers check starts from questions people already ask about your site. It takes the top 10 chat-style and long questions from the [AI queries section](/docs/report) of your Search Console data, so you need Google connected as well as a DataForSEO key. The [AI visibility checker](/features/ai-visibility-checker) page has a worked example and the prompts to run it from your agent.
+The `ai_answers` action asks ChatGPT, Gemini, Google AI Mode and AI Overviews your questions and says whether each answer cites or mentions your site and your competitors.
 
-```prompt
-Check whether AI answers cite example.com in the UK
-```
-
-To ask your own questions, give up to 10. Then the target can be any site, such as a competitor's, and Google doesn't need to be connected:
-
-```prompt
-Check whether AI answers cite example.org for "what is the best crm for a small team" and "how do I import contacts"
-```
-
-Each question goes to ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews. Every row says whether the answer cited a page on your site, mentioned it by name, did neither, or showed no AI answer at all. ChatGPT rows also name the model DataForSEO reports for the answer. A run of 10 questions costs about 10 cents of DataForSEO credit, and the result shows what it actually cost. You can ask up to 30 questions in one run, at about 29 cents, and your agent tells you the cost first. Each row also lists the other sites the answer cites, and the notes rank the sites cited most. Each question also gets the same shape label as the report, such as `question` or `comparison`.
-
-Answers come from DataForSEO's queue and usually take about 15 seconds. Through your agent, any answers not ready after about 40 seconds come back as tasks that are already paid for. Your agent asks again with the same target and those tasks to read them at no cost. In a terminal the command waits longer. Asking the same questions again the same day (UTC) reads that first run back at no cost too, instead of paying twice. The questions saved under `## AI questions` in your business context go further: a check of them in the same country is read back for 6 days, whatever asked it, so the weekly site audit, a scheduled report and your agent never pay twice for them in a week. The result says it's a stored check and when it ran, and still gives every answer by question and engine with the pages each one cites. To ask again and pay, tell your agent to refresh the answers.
-
-Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or mention you, ask for more samples, from 1 to 5: each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
-
-When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or mentions, and the notes give the share of voice: how many answers cite or mention you and each competitor, and how often each is mentioned first. Each row also gives your place among those sites in that answer, such as 2 of 3, by where the answer first mentions each one. It counts only you and your competitors, not every brand the answer mentions.
-
-When the target is one of your sites, every check is kept in its progress with the date, whoever picked the questions, so you can follow how often each engine cites or mentions you over time. Checks are compared only with earlier checks of the same questions in the same country. When this week's questions differ from last week's, the result says so. Ask the same questions each time, or list them under `## AI questions` in the business context, to keep the trend comparable.
-
-Every share comes with its margin of error, such as "13% ±8 points" for 30 questions. It comes from [SISTRIX's study of AI visibility](https://www.sistrix.com/blog/measuring-ai-visibility/): about ±10 points at 20 questions and ±5 at 70. A change smaller than the margin isn't a trend yet. More questions narrow it, and asking the same questions again doesn't.
+[How the AI answers check works](/docs/ai-visibility#check-whether-ai-answers-cite-your-site)
 
 ### See the searches ChatGPT runs
 
-ChatGPT turns a question into its own web searches before it answers. Google calls this [query fan-out](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#is-seo-still-relevant), and AI Mode does it too. Each ChatGPT row lists the searches it ran, and the notes rank the searches that came up most across the answers. To see the searches for questions of your own, give them with any target. In an agent, ask this and give it the questions:
+Each ChatGPT row lists the web searches it ran before it answered.
 
-```prompt
-Show me the searches ChatGPT runs for these questions
-```
-
-ChatGPT is asked the way a person asks it, so it can answer from memory without searching. Then its row says "none returned". Google AI Mode and AI Overviews don't report their searches, so their rows say "not available".
-
-A search that keeps coming back across answers is a part of the question your page should cover, usually as a section of the page that answers it. Don't build a page for every one: Google warns that [making pages for each fan-out search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#create-valuable-content) to manipulate its results breaks its scaled content abuse policy.
-
-To see more rows, ask for the next page. Your agent uses the next-page call the result gives it, which passes every answer's task, so the answers are read back at no cost instead of asked again.
-
-The check looks for your site's name in each answer, taken from the domain unless you give it. When the brand name differs from the domain, or a brand uses several domains, say so:
-
-```prompt
-Check whether AI answers cite Example App for "what is example app". Its sites are example.com and example.org.
-```
-
-A citation to any of the domains counts as cited, and the result names the domains and the brand names it matched. Placeholder sites in an answer, such as yourdomain.com, and images in ChatGPT's answers are never counted as citations.
-
-Treat each row as one sample. Ask the same question tomorrow and the answer can change, so a "neither" today is not proof you will never be cited.
+[How to read the searches ChatGPT runs](/docs/ai-visibility#see-the-searches-chatgpt-runs)
 
 ### Count how often AI answers cite you and your competitors
 
-DataForSEO keeps a database of AI answers to a large sample of questions. Your agent can count how many of those answers on ChatGPT and Google AI Overviews cite your site and up to 4 competitors, each one's share, and the sites the same answers cite beside each of you.
+Your agent can count how often ChatGPT and AI Overviews cite you and up to 4 competitors, from DataForSEO's database of AI answers.
 
-```prompt
-How often do ChatGPT and AI Overviews cite example.com compared with my competitors?
-```
-
-Without named competitors, it uses the ones in your business context. It costs about $0.20 on DataForSEO, one request per engine. These counts come from DataForSEO's sample, so they are a separate measure from the questions your agent asks live: your agent reports them apart and never adds the two together, or the two engines. A site cited beside a competitor and not beside you is a page or site to get onto.
-
-For one of your own sites with competitors in its business context, your agent keeps the counts with your progress, one check a day at most, and shows the change since the last check. [The SEO loop](/docs/next#check-what-ai-says-about-you) runs it once a month.
+[How the citation counts work](/docs/ai-visibility#count-how-often-ai-answers-cite-you-and-your-competitors)
 
 ## Authority columns
 
@@ -406,10 +392,11 @@ To turn down a link target, mark it dismissed with `seo report`:
 seo report --site example.com --mark dismissed --suggestion bulk.example --note "Only sells sponsored posts"
 ```
 
-`serp` reads 20 results unless you set `--depth` (1 to 100). Add `--device mobile` for the mobile results (DataForSEO only). `--location` takes a place's full name, or a town name with `--country`, such as `--location Leeds --country gb`, or a latitude and longitude (DataForSEO only):
+`serp` reads 20 results unless you set `--depth` (1 to 100). Add `--device mobile` for the mobile results and `--resolve` for the exact ranking pages (DataForSEO only). `--location` takes a place's full name, or a town name with `--country`, such as `--location Leeds --country gb`, or a latitude and longitude (DataForSEO only):
 
 ```sh
 seo research serp --keywords "feature flags" --device mobile
+seo research serp --keywords "feature flags" --country gb --resolve
 seo research serp --keywords "emergency plumber" --location "Leeds,West Yorkshire,England,United Kingdom"
 seo research serp --keywords "emergency plumber" --location "53.7997,-1.5492"
 ```
@@ -437,11 +424,4 @@ seo research index_check --target https://example.com/docs/feature-flags
 
 A kept result is read again at no cost. `--detail full` gives every row that was read, and `--refresh` asks the provider again.
 
-`ai_answers` takes up to 10 questions in `--keywords`. The CLI waits up to four minutes for answers, and prints the tasks if any are still waiting; pass them with `--tasks` to read them at no cost. `--refresh` asks again and pays, and `--samples` (1 to 5) asks each question that many times. `--also` adds the brand's other domains and `--brand` its name:
-
-```sh
-seo research ai_answers --target example.com --country gb
-seo research ai_answers --target example.org --keywords "what is the best crm for a small team,how do I import contacts"
-seo research ai_answers --target example.com --keywords "what is the best crm for a small team,how do I import contacts"
-seo research ai_answers --target claude.com --also claude.ai --brand Claude --keywords "what is claude code"
-```
+`ai_answers` and its options are on [the AI visibility page](/docs/ai-visibility#run-it-in-a-terminal).

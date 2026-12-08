@@ -19,11 +19,6 @@ export const PLANS: Readonly<Record<number, number>> = {
   100: 100,
   200: 200,
 }
-// Usage, in US dollars, a usage plan pays for each site's weekly audit
-// run, which covers its Cloudflare crawl, rendering and storage.
-export const AUDIT_USAGE_USD = 0.1
-// Pages one weekly crawl fetches at most (audit/site-audit.ts).
-export const MAX_PAGES = 5000
 export const TOP_UPS = [10, 25, 50] as const
 export const FREE_CREDIT_USD = 1
 const MICRO = 1_000_000
@@ -342,6 +337,19 @@ export async function addTopUp(
   )
     .bind(userId, Math.round(usd * MICRO), Date.now())
     .run()
+}
+
+// Gives micro-USD back as a top-up, only when the statement before it in
+// the same batch changed a row, so a refund keyed on its receipt runs once.
+export function topUpAfterReceipt(
+  env: Env,
+  userId: string,
+  micro: number,
+): D1PreparedStatement {
+  return env.DB.prepare(
+    `UPDATE balances SET topup = topup + ?2, updated_at = ?3
+     WHERE user_id = ?1 AND changes() = 1`,
+  ).bind(userId, micro, Date.now())
 }
 
 // Puts the free credit on the account's balance. Called once, when

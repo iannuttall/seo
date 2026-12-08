@@ -1,7 +1,7 @@
 import { searchConsoleDay } from '@seo/core/commands'
 import { queueAlert } from '../alerts/deliver.ts'
 import { type IndexSiteChanges, MAX_LISTED } from '../alerts/registry.ts'
-import { hasWeeklyAudit } from '../beta.ts'
+import { weeklyAuditSql } from '../beta.ts'
 import { auditSites, siteObject } from './schedule.ts'
 
 // The daily Google index roundup: from the first hourly tick of each Search
@@ -54,7 +54,7 @@ export async function sendIndexRoundups(env: Env, now = Date.now()) {
   if (isMonday(day)) return
   const due = await env.DB.prepare(
     `SELECT DISTINCT s.user_id FROM audit_sites s
-     WHERE ${hasWeeklyAudit('s.user_id')} AND NOT EXISTS (SELECT 1 FROM index_roundups r WHERE r.user_id = s.user_id AND r.day = ?)
+     WHERE ${weeklyAuditSql('s.user_id')} AND NOT EXISTS (SELECT 1 FROM index_roundups r WHERE r.user_id = s.user_id AND r.day = ?)
      ORDER BY s.user_id LIMIT ?`,
   )
     .bind(day, ACCOUNTS_PER_TICK)

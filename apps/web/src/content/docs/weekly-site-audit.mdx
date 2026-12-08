@@ -19,7 +19,7 @@ A site needs a plan. Without one, your agent asks which plan you want and gives 
 
 | Check | What you get |
 | --- | --- |
-| Weekly crawl | Up to 5,000 pages, with each problem marked new, back or resolved since the crawl before. |
+| Weekly crawl | Up to 5,000 pages, or up to 20,000 if you choose, with each problem marked new, back or resolved since the crawl before. |
 | Daily index checks | Up to 2,000 URL Inspection checks a day for the property, top pages first. |
 | Weekly competitor keywords | At most 3 keywords your competitors rank for and you do not, often none. |
 | Weekly AI answer check | Whether ChatGPT search, Gemini, Google AI Mode and AI Overviews cite your site for the same questions each week, up to 30 you approved. |
@@ -46,6 +46,16 @@ Sections of the site that need JavaScript are rendered in a real browser, much a
 
 The crawler identifies itself as `SEOSkillBot` and follows your robots.txt, including any crawl delay. If your firewall blocks unknown bots, allow it, or the crawl stops early and says so.
 
+### Crawl a bigger site
+
+The weekly crawl reads up to 5,000 pages, which uses $0.10 of your plan's usage a week. A bigger site can be crawled up to 20,000 pages, at $0.02 for each 1,000 pages, so $0.40 a week for 20,000. When your agent adds a site, it tells you the crawl size and its cost, and asks before it picks a bigger one. You can change it later:
+
+```prompt
+Crawl up to 20,000 pages of example.com each week
+```
+
+A crawl that stops at its size says so, and only pages it fetched can show a problem as fixed.
+
 ### Daily Google index checks
 
 Search Console lets each property run 2,000 URL Inspection checks a day, and the audit uses all of them. Your top pages (those that lost clicks, then by clicks and impressions) are checked every day. The rest are checked as often as the quota allows, and a page the crawl saw change is checked straight away.
@@ -58,11 +68,11 @@ A large site may have more pages than 2,000 checks a day can cover in a week. Th
 
 Each week the audit looks at the keywords your competitors rank for and you do not. It names a keyword only when at least two competitors rank in the top 10 for it, it is worth money, sites no stronger than yours rank for it too, and it fits what you do. Most weeks that is none, and that is on purpose.
 
-The audit starts with the competitors in your business context. Until it has two, it suggests the sites that rank across your searches, leaving out every search with your brand name in it. A brand named after an ordinary word, such as Monologue, then gets dictation apps rather than theatre schools. To change them, tell your agent which are your real competitors. It saves them in the business context, the one list the audit and AI answer checks read. The check runs on our DataForSEO account and uses some of your plan's usage, never your own key.
+The audit starts with the competitors in your business context. Until it has two, it suggests the sites that rank across your searches, leaving out every search with your brand name in it. A brand named after an ordinary word, such as Monologue, then gets dictation apps rather than theatre schools. To change them, tell your agent which are your real competitors. It saves them in the business context, the one list the audit and AI answer checks read. The audit reads the keywords of every competitor there, up to 10, again every four weeks. Each competitor uses at most about 10 cents of usage a month. The check runs on our DataForSEO account and uses some of your plan's usage, never your own key.
 
 ### AI answer check
 
-Each week the audit asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews up to 30 questions, in the country that sends you the most clicks. It's the same check as the [AI answer check in research](/docs/research#check-whether-ai-answers-cite-your-site).
+Each week the audit asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews up to 30 questions, in the country that sends you the most clicks. It's the same check as the [AI answer check](/docs/ai-visibility#check-whether-ai-answers-cite-your-site).
 
 Your agent drafts about 30 questions with you in [the SEO loop](/docs/next), from what buyers already ask in your Search Console data, and saves the set you approve under `## AI questions` in the site's business context. The audit asks every question in that list, up to 30. Ten questions are too few to follow: a share of answers measured on 10 questions can be off by about 14 points, and on 30 by about 8. Without that list, the audit takes the questions people already ask about your site from the AI-style queries in your Search Console data, and keeps the set it picked at the first check. Either way the questions stay the same from week to week, so a change means the answer changed. The weekly summary lists the answers that started or stopped citing or mentioning you, with the sites cited instead. Pinning a new set starts the comparison again. When the same questions were already checked in the same country in the 6 days before, by a scheduled report or your agent, the audit uses that check in its summary instead of paying for another.
 
@@ -87,6 +97,8 @@ Show me last week across all my audited sites
 ```
 
 It holds the same as the Monday emails, which come one per site.
+
+When the crawl or a check stopped on an error that week, the audit says so instead of leaving it out, and what it used is [given back](/docs/usage#when-a-run-fails).
 
 Audited sites also change how two other tools answer:
 

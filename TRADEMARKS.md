@@ -4,7 +4,7 @@ The source code is available under Apache-2.0. That license does not grant a
 right to present another product or service as the official `seo` project.
 
 This policy covers this project's identity: the name `seo` when it refers to
-this specific package and project, the tagline "The SEO command for AI agents",
+this specific package and project, the tagline "Autonomous SEO and AI search to get customers",
 the logo and project artwork, and seoskill.dev.
 
 "seo" is a generic term for search engine optimization. This policy claims no

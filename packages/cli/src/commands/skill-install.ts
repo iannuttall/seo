@@ -2,7 +2,7 @@ import { spawnCommand } from '../spawn.js'
 
 export type SkillInstallOutcome =
   | { status: 'installed' }
-  | { status: 'failed'; error: string }
+  | { status: 'failed'; error: string; cancelled?: boolean }
 
 /**
  * Install the packaged router skill for coding agents through the skills
@@ -25,6 +25,8 @@ export function installSeoSkill(
     return {
       status: 'failed',
       error: `npx skills add exited with status ${result.status ?? 'unknown'}.`,
+      // Ctrl+C at the installer's prompt: exit 130, or the signal itself.
+      cancelled: result.status === 130 || result.signal === 'SIGINT',
     }
   }
   return { status: 'installed' }

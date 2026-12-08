@@ -10,7 +10,7 @@ import { sendIndexRoundups } from './audit/index-roundup.ts'
 import { startDue } from './audit/schedule.ts'
 import { sendFirstSummaries, sendWeeklySummaries } from './audit/week.ts'
 import { sendAuditOrders } from './audit-order.ts'
-import { betaFlags } from './beta.ts'
+import { betaFlags, hasWeeklyAudit } from './beta.ts'
 import { stripeWebhook } from './billing.ts'
 import {
   cliAccount,
@@ -50,7 +50,11 @@ import { deleteOldRuns } from './runs.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
 import { accountsOf, keysOf } from './store.ts'
-import { cliSubmissions, settleSubmissions } from './submissions.ts'
+import {
+  cliSubmissions,
+  sendSubmissionResults,
+  settleSubmissions,
+} from './submissions.ts'
 import type { Tool } from './tools/registry.ts'
 import { sendWelcomeEmails } from './welcome.ts'
 
@@ -217,10 +221,11 @@ async function route(
         accountsOf(env, userId),
         keysOf(env, userId),
         betaFlags(env, userId),
+        hasWeeklyAudit(env, userId),
       ])
     // D1 sometimes fails a read for a moment (SQLITE_NOMEM, a lost
     // connection); these reads are safe to repeat once.
-    const [accounts, keys, beta] = await load().catch(load)
+    const [accounts, keys, beta, weeklyAudit] = await load().catch(load)
     // A deleted person, or one with no Google account, signs in again.
     if (!accounts.some((item) => item.provider === 'google')) {
       return challenge(env)
@@ -232,6 +237,7 @@ async function route(
       env,
       userId,
       beta,
+      weeklyAudit,
       directory: directory(env, accounts),
       headers,
       waitUntil: (promise) => ctx.waitUntil(promise),
@@ -297,7 +303,10 @@ export default {
       job('index roundups', sendIndexRoundups(env, at))
       job('Google update alerts', sendGoogleUpdateAlerts(env, at))
       job('cost check', checkCosts(env, at))
-      job('settle submissions', settleSubmissions(env, at))
+      job(
+        'settle submissions',
+        settleSubmissions(env, at).then(() => sendSubmissionResults(env, at)),
+      )
       job('delete research', deleteExpiredResearch(env, at))
       job('delete queue tasks', deleteOldQueueTasks(env, at))
       job('forget credit IPs', forgetCreditIps(env, at))

@@ -1,13 +1,16 @@
 import {
   impactLines,
+  type RedirectTarget,
+  redirectNote,
+  redirectUnindexed,
+  SUBMISSION_USD,
   siteName,
   type UpdateImpact,
   type WeekData,
-  weekLabel,
   weekMarkdown,
+  weekPreview,
   weekTitle,
 } from '@seo/core/commands'
-import type { BetaFlag } from '../beta.ts'
 
 // Every kind of alert, in one place. A background job queues an alert of a
 // type with its data (alerts/deliver.ts); this file says what the type is
@@ -21,8 +24,6 @@ export type Channel = 'email' | 'webhook'
 export type AlertType<Data> = {
   title: string
   text: string
-  // The beta feature (or none) an account needs to get it.
-  flag: BetaFlag
   // On or off before the person changes it.
   defaults: Record<Channel, boolean>
   // One alert per site, so its email can be turned off site by site.
@@ -45,6 +46,9 @@ type IndexPage = {
   at: string
   verdict: string | null
   coverage: string | null
+  // For a "Page with redirect" drop, up to 10 a roundup: where the
+  // redirect ends now and whether Google indexes that page.
+  redirect?: RedirectTarget
 }
 
 export type IndexSiteChanges = {
@@ -89,9 +93,11 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
       lines.push('', `${reason}:`)
       for (const page of pages) {
         let path = page.url
+        let origin: string | null = null
         try {
           const url = new URL(page.url)
           path = `${url.pathname}${url.search}`
+          origin = url.origin
         } catch {}
         // A drop gets a one-click site: search, because search results can
         // lag URL Inspection by days.
@@ -99,7 +105,12 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
           change === 'dropped'
             ? ` ([check Google](https://www.google.com/search?q=${encodeURIComponent(`site:${page.url}`)}))`
             : ''
-        lines.push(`- [${path}](${page.url})${check}`)
+        // A redirect says where it ends up, and asks for the agent when
+        // Google has not indexed that page.
+        const redirect = page.redirect
+          ? ` ${redirectNote(page.redirect, origin)}${redirectUnindexed(page.redirect) ? ' Ask your agent to submit that page to Google.' : ''}`
+          : ''
+        lines.push(`- [${path}](${page.url})${check}${redirect}`)
       }
     }
   }
@@ -107,7 +118,7 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
   if (more > 0) {
     lines.push(
       '',
-      `${plural(more, 'more page', 'more pages')} not listed here. Ask your agent for seo index on this site to see them all.`,
+      `${plural(more, 'more page', 'more pages')} not listed here. Ask your agent to check Google’s index on this site to see them all.`,
     )
   }
   return lines
@@ -115,15 +126,14 @@ function siteChanges(site: IndexSiteChanges, level: string): string[] {
 
 // Under every index roundup.
 const INDEX_NOTE = [
-  'URL Inspection shows Google’s latest indexing decision. Search results can take a few days to catch up, so a dropped page may still show in a site: search for a while (and Google sometimes puts it back). Use check Google to see what search shows now.',
+  'Google’s search results can take a few days to catch up, so a page that dropped out may still show in search for a while, and Google sometimes puts it back. Check Google shows what search has now.',
   '',
-  'A top page’s drop is reported only after a second check agrees.',
+  'We only report a top page as dropped once a second check agrees.',
 ]
 
 const indexChanges: AlertType<IndexChanges> = {
   title: 'Google index changes',
   text: 'Once a day, one email for each site with pages that dropped out of Google’s index or got into it.',
-  flag: 'weekly-audit',
   defaults: { email: true, webhook: true },
   perSite: true,
   email(saved, site) {
@@ -177,15 +187,20 @@ const indexChanges: AlertType<IndexChanges> = {
 
 // How to hand the week to an agent instead of reading it, at the end of
 // the summary email only. Tools already run inside an agent.
-const autopilot = (account: string) =>
+const autopilot = (account: string, site: string | null) =>
   [
     '',
     '',
-    '## Put it on autopilot',
+    'For the detail behind any of this, send your agent this prompt:',
     '',
-    '- Ask your agent to put this site on autopilot with SEO Skill. It then runs on a schedule, works through the due jobs and opens a pull request for each change for you to review.',
-    `- To start a run when an alert lands, such as a page that drops out of Google, save a URL that starts your agent as the webhook under Alerts: ${account}#alerts. Each site alert carries the prompt to start it with.`,
-    '- Any agent connected to SEO Skill can read this week with seo_report and no site.',
+    '```',
+    `Use SEO Skill to go through last week on ${site ?? 'my sites'}: what changed, what it means and what I should fix first.`,
+    '```',
+    '',
+    '## Let your agent handle it',
+    '',
+    '- Ask your agent to put this site on autopilot with SEO Skill. It works through these jobs on a schedule and opens a pull request for each change, for you to review.',
+    `- To start your agent as soon as an alert lands, such as a page dropping out of Google, save a URL that starts it under Alerts: ${account}#alerts.`,
   ].join('\n')
 
 // weekly-summary: one audited site's last full week, Monday to Sunday,
@@ -195,12 +210,61 @@ const autopilot = (account: string) =>
 // that dropped out of or got into Google's index since Sunday's), then how
 // to automate it. A site's first one goes out once its first results are
 // in, for the 7 days to then, with first set and no index roundup.
-export type WeeklySummary = WeekData & { index_changes?: IndexSiteChanges[] }
+// On Monday it also carries the site's Google submission results from the
+// week (submissions.ts weekSubmissions): pages sent on the plan that got
+// indexed, or were not indexed by the final check.
+export type WeeklySummary = WeekData & {
+  index_changes?: IndexSiteChanges[]
+  submission_results?: WeekSubmissions | null
+}
+
+export type WeekSubmissions = {
+  indexed: number
+  not_indexed: number
+  // Up to MAX_WEEK_SUBMISSIONS pages, indexed first.
+  pages: { url: string; result: 'indexed' | 'not_indexed' }[]
+}
+
+export const MAX_WEEK_SUBMISSIONS = 20
+
+function submissionLines(week: WeekSubmissions): string {
+  const total = week.indexed + week.not_indexed
+  if (!total) return ''
+  const more = total - week.pages.length
+  return [
+    '',
+    '',
+    '## Pages you sent to Google',
+    '',
+    [
+      week.indexed
+        ? `${plural(week.indexed, 'page', 'pages')} got indexed`
+        : '',
+      week.not_indexed
+        ? `${plural(week.not_indexed, 'page was', 'pages were')} not indexed by the final check, each $${SUBMISSION_USD.toFixed(2)} back to your plan’s usage`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(', ')
+      .replace(/^./, (c) => c.toUpperCase())
+      .concat('.'),
+    '',
+    ...week.pages.map(
+      (page) =>
+        `- [${pathOf(page.url)}](${page.url})${page.result === 'indexed' ? '' : ' (not indexed)'}`,
+    ),
+    ...(more > 0
+      ? [
+          '',
+          `${plural(more, 'more page', 'more pages')} not listed. Ask your agent for your Google submission jobs to see them all.`,
+        ]
+      : []),
+  ].join('\n')
+}
 
 const weeklySummary: AlertType<WeeklySummary> = {
   title: 'Weekly summary',
   text: 'Every Monday, one email for each site with what happened on it last week.',
-  flag: 'weekly-audit',
   defaults: { email: true, webhook: true },
   perSite: true,
   email(data) {
@@ -215,7 +279,7 @@ const weeklySummary: AlertType<WeeklySummary> = {
       ? [
           '',
           '',
-          '## Google index changes since the last daily roundup',
+          '## Pages in and out of Google’s index since the last index email',
           ...roundup,
           '',
           ...INDEX_NOTE,
@@ -224,14 +288,17 @@ const weeklySummary: AlertType<WeeklySummary> = {
     const first = data.first
       ? '\n\nThis first report covers the 7 days to today, so you see your results straight away. From now on it comes every Monday morning, for the week before.'
       : ''
-    const markdown = `${weekMarkdown(data)}${index}${first}${data.sites.length ? autopilot(data.account) : ''}`
-    // The verdict line, for the inbox preview.
-    const verdict = markdown.split('\n')[2] ?? ''
+    const sent = data.submission_results
+      ? submissionLines(data.submission_results)
+      : ''
+    const markdown = `${weekMarkdown(data, true)}${index}${sent}${first}${data.sites.length ? autopilot(data.account, one && data.sites[0] ? siteName(data.sites[0].property) : null) : ''}`
+    // The site's numbers for the inbox preview, else the verdict line.
+    const preview = weekPreview(data) ?? markdown.split('\n')[2] ?? ''
     const site = data.sites.length === 1 && data.sites[0]
     const subject = data.first
-      ? `Your first SEO Skill report${site ? ` for ${siteName(site.property)}` : ''}, ${weekLabel(data.start, data.end)}`
+      ? `Your first weekly SEO report${site ? ` for ${siteName(site.property)}` : ''}`
       : weekTitle(data)
-    return { subject, preview: verdict, markdown }
+    return { subject, preview, markdown }
   },
 }
 
@@ -278,7 +345,6 @@ const dayOf = (iso: string) =>
 const googleUpdate: AlertType<GoogleUpdateAlert> = {
   title: 'Google updates',
   text: 'When Google starts or finishes a ranking update, such as a core or spam update, then what moved on your sites.',
-  flag: 'weekly-audit',
   defaults: { email: true, webhook: true },
   email({ update, sites, impacts, unread }) {
     const names = sites.map(siteName)
@@ -344,9 +410,112 @@ const googleUpdate: AlertType<GoogleUpdateAlert> = {
   },
 }
 
+// submission-results: once a day, the results Index My Site found since
+// the last one for pages the account sent to Google on its plan
+// (submissions.ts), grouped by job, like Index My Site's own daily email.
+// SEO Skill's shared Index My Site account cannot email the person who
+// sent a job, so this does. One alert per account, never across accounts,
+// so site is ''. Its own type, not index-changes: those come from the
+// weekly audit's URL Inspection checks of a site, these from jobs the
+// person sent, which can span sites.
+export type SubmissionJobResults = {
+  job_id: string
+  name: string | null
+  sent_at: string
+  urls: number
+  // New results in this alert, all counted.
+  indexed: number
+  not_indexed: number
+  // URLs still being sent or checked at the job's last read.
+  checking: number
+  // Up to MAX_LISTED pages across all jobs, indexed first.
+  pages: { url: string; result: 'indexed' | 'not_indexed' }[]
+}
+
+export type SubmissionResults = {
+  jobs: SubmissionJobResults[]
+  // The account's other jobs still being checked, with nothing new.
+  in_progress: number
+  // What came back to the plan's usage for each page not indexed.
+  usd_back_per_page: number
+}
+
+const pathOf = (value: string) => {
+  try {
+    const url = new URL(value)
+    return `${url.hostname}${url.pathname}${url.search}`
+  } catch {
+    return value
+  }
+}
+
+const submissionResults: AlertType<SubmissionResults> = {
+  title: 'Google submission results',
+  text: 'Once a day, which pages you sent to Google on your plan got indexed, and which were not by the final check. Email is off unless you turn it on; the Monday summary lists each site’s results, and your agent can show them any time.',
+  // Email off: the Monday summary and the agent carry the results.
+  defaults: { email: false, webhook: true },
+  email(data) {
+    const indexed = data.jobs.reduce((sum, job) => sum + job.indexed, 0)
+    const missed = data.jobs.reduce((sum, job) => sum + job.not_indexed, 0)
+    const summary = [
+      indexed ? `${plural(indexed, 'page', 'pages')} indexed` : '',
+      missed ? `${plural(missed, 'page', 'pages')} not indexed` : '',
+    ]
+      .filter(Boolean)
+      .join(', ')
+    const listed = data.jobs.reduce((sum, job) => sum + job.pages.length, 0)
+    const more = indexed + missed - listed
+    const back = `$${data.usd_back_per_page.toFixed(2)}`
+    const checking = data.jobs.filter((job) => job.checking > 0).length
+    const open = checking + data.in_progress
+    return {
+      subject: `Google submissions: ${summary}`,
+      preview: `New results for ${plural(data.jobs.length, 'job', 'jobs')} you sent to Google with SEO Skill.`,
+      markdown: [
+        'Index My Site’s checks since the last email found these results for pages you sent to Google with SEO Skill on your plan.',
+        ...data.jobs.flatMap((job) => {
+          const lines = [
+            '',
+            `## ${job.name || `Job ${job.job_id}`}`,
+            '',
+            `Sent ${dayOf(job.sent_at)}, ${plural(job.urls, 'URL', 'URLs')}${job.name ? ` (job ${job.job_id})` : ''}. ${job.checking ? `${plural(job.checking, 'page is', 'pages are')} still being checked.` : 'Every page has its final result.'}`,
+          ]
+          const sections = [
+            ['indexed', `Indexed (${job.indexed.toLocaleString('en')})`],
+            [
+              'not_indexed',
+              `Not indexed by the final check (${job.not_indexed.toLocaleString('en')}), ${back} each back to your plan’s usage`,
+            ],
+          ] as const
+          for (const [result, heading] of sections) {
+            const pages = job.pages.filter((page) => page.result === result)
+            if (!pages.length) continue
+            lines.push('', `### ${heading}`, '')
+            for (const page of pages) {
+              lines.push(`- [${pathOf(page.url)}](${page.url})`)
+            }
+          }
+          return lines
+        }),
+        ...(more > 0
+          ? [
+              '',
+              `${plural(more, 'more result', 'more results')} not listed here. Ask your agent for the job’s status with seo_submit to see every page.`,
+            ]
+          : []),
+        '',
+        open
+          ? `${plural(open, 'job is', 'jobs are')} still being checked. Index My Site checks each page after 24 hours and again until about 14 days after it’s sent, and new results come in a later email.`
+          : 'Every job you sent has its final results.',
+      ].join('\n'),
+    }
+  },
+}
+
 export const ALERTS = {
   'google-update': googleUpdate,
   'index-changes': indexChanges,
+  'submission-results': submissionResults,
   'weekly-summary': weeklySummary,
 } as const
 
@@ -354,6 +523,7 @@ export type AlertTypeId = keyof typeof ALERTS
 export type AlertData = {
   'google-update': GoogleUpdateAlert
   'index-changes': IndexChanges
+  'submission-results': SubmissionResults
   'weekly-summary': WeeklySummary
 }
 

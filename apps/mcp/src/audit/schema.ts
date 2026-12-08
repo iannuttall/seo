@@ -1,9 +1,13 @@
+import { CRAWL_PAGES } from '@seo/core/commands'
 import {
   AI_ANSWERS_ADDED,
   AI_STATE_ADDED,
   TABLES as AI_TABLES,
 } from './ai-answers.ts'
 import { TABLES as GAP_TABLES } from './competitors.ts'
+
+// Pages a crawl reads when no size was chosen, such as a one-off order.
+export const DEFAULT_CRAWL_PAGES: number = CRAWL_PAGES.default
 
 // The site object's tables. Two kinds:
 //
@@ -64,7 +68,12 @@ CREATE TABLE IF NOT EXISTS run (
   render_errors INTEGER NOT NULL DEFAULT 0,
   browser_ms INTEGER NOT NULL DEFAULT 0,
   -- Tries at working out the finished crawl's findings (site-audit.ts).
-  finishes INTEGER NOT NULL DEFAULT 0
+  finishes INTEGER NOT NULL DEFAULT 0,
+  -- Pages this crawl fetches at most, the size the person chose.
+  max_pages INTEGER NOT NULL DEFAULT ${DEFAULT_CRAWL_PAGES},
+  -- 1 for a weekly start, which a usage plan pays for (schedule.ts), 0 for
+  -- a one-off order's crawl, which it does not.
+  weekly INTEGER NOT NULL DEFAULT 1
 );
 
 -- Whether each section of the site (its first folder, or / for pages at
@@ -143,7 +152,10 @@ CREATE TABLE IF NOT EXISTS checks (
   transition TEXT,
   transition_at INTEGER,
   -- The transition_at an alert last covered (src/alerts).
-  alerted_at INTEGER
+  alerted_at INTEGER,
+  -- For a "Page with redirect" URL, its last live redirect trace as JSON,
+  -- kept a day (checks.ts followRedirects).
+  redirect TEXT
 );
 
 -- Checks used per property on the current Search Console day (Pacific
@@ -263,6 +275,7 @@ export const CHECKS_ADDED: [string, string][] = [
   ['transition', 'TEXT'],
   ['transition_at', 'INTEGER'],
   ['alerted_at', 'INTEGER'],
+  ['redirect', 'TEXT'],
 ]
 
 // The same for run and for a pages table made before rendering, which a
@@ -274,6 +287,8 @@ export const RUN_ADDED: [string, string][] = [
   ['browser_ms', 'INTEGER NOT NULL DEFAULT 0'],
   ['llms', 'TEXT'],
   ['finishes', 'INTEGER NOT NULL DEFAULT 0'],
+  ['max_pages', `INTEGER NOT NULL DEFAULT ${DEFAULT_CRAWL_PAGES}`],
+  ['weekly', 'INTEGER NOT NULL DEFAULT 1'],
 ]
 
 export const PAGES_ADDED: [string, string][] = [

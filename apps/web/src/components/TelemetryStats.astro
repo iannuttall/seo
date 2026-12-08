@@ -151,7 +151,8 @@ const tabClass =
       <p class="text-[0.9375rem] leading-7">
         Checked once a day: the skill's install count on skills.sh, its place on
         the all-time and trending leaderboards, and where it shows when an agent
-        runs <code>npx skills find</code> with each search. 1 is first.
+        runs <code>npx skills find</code> with each search, in the order
+        skills.sh returns the results. 1 is first.
       </p>
     </div>
     <div class="grid gap-2 lg:grid-cols-2">
@@ -197,7 +198,8 @@ const tabClass =
         </table>
       </div>
       <p class="mt-3 text-sm text-foreground-muted">
-        A dash means the skill is not in the list for that search. Change
+        A dash means the skill is not in the 100 results skills.sh returns for
+        that search. Change
         compares today's place with a week ago, and New marks a search where it
         started showing in the last two weeks.
       </p>

@@ -1,5 +1,176 @@
 # Changelog
 
+## 0.50.0
+
+### Added
+
+- For a site in the weekly site audit, a page Google drops as "Page with
+  redirect" now says where its redirect ends and whether Google indexes
+  that page, in the index emails, the report's weekly audit, `seo next`
+  and `seo index`. Loops, chains and end pages that return an error are
+  flagged, and an end page Google hasn't indexed comes with an offer to
+  submit it. A one-hop redirect to an indexed page is no longer an
+  index-drop job.
+
+## 0.49.2
+
+### Fixed
+
+- When Google fails on its side twice in a row (an HTTP 5xx after the
+  retry), the error now tells the agent to try once more and, if it fails
+  again, to ask for less or try later, instead of only giving the status.
+
+## 0.49.1
+
+### Fixed
+
+- `seo skill install` no longer reports a failed skills installer as a
+  bug in seo. When `npx skills add` fails, usually on the network or
+  git, it says what to check and that it was the installer. Cancelling
+  its prompt says the install was cancelled.
+
+## 0.49.0
+
+### Changed
+
+- A site's business context keeps up to 10 competitors, up from 5. AI
+  answer checks and tracked searches judge every one of them on the
+  answers and results pages they already read, at no extra cost, and the
+  hosted weekly competitor keyword check reads all of them within its
+  existing spending caps.
+
+## 0.48.0
+
+### Changed
+
+- The Monday weekly email reads at a glance. Its subject is "Your weekly
+  SEO report for <site>", and the inbox preview starts with the site's
+  clicks and impressions on Google, then the most urgent change. The email
+  gives one plain line per part of the week, leaves out all-clear lines
+  and ends with a prompt to ask the agent for the detail.
+- The weekly summary gives search impressions next to clicks, says
+  "unbranded" for searches without the brand, and says whether an AI
+  answer now links to or mentions the site.
+
+## 0.47.1
+
+### Fixed
+
+- Bing Webmaster data rides out a brief Bing outage. When Bing answers
+  with a server error or doesn't answer, SEO Skill waits a second and
+  asks once more before reporting Bing as unavailable.
+
+## 0.47.0
+
+### Changed
+
+- Hosted background runs that fail give back what they used. When a
+  weekly crawl, competitor check, AI answer check or internal links run
+  stops on an error, its charge goes back to the account's top-up balance
+  automatically, once.
+- The weekly summary says a failed crawl wasn't charged, and a competitor
+  or AI answer check that failed now says it didn't run and runs again
+  tomorrow, instead of leaving it out.
+- `seo_internal_links` reports a failed run instead of starting a new paid
+  run unasked.
+
+## 0.46.2
+
+### Fixed
+
+- Moving to a bigger usage plan goes through. The hosted server sent a
+  Stripe parameter in a form Stripe no longer accepts, so every upgrade
+  failed and the person was told their card was the problem. A failure
+  that isn't a card decline now says the problem was on SEO Skill's side.
+
+## 0.46.1
+
+### Fixed
+
+- A business context that lists the same conversion page twice, such as a
+  sign-up page on two subdomains, counts it once. The hosted weekly crawl
+  failed on the duplicate, and `seo next` counted the page twice.
+
+## 0.46.0
+
+### Added
+
+- `seo_account` takes `crawl_pages` with `add`: the weekly site audit's
+  crawl size, 5,000 (the default) to 20,000 pages, paid from a usage plan at
+  $0.02 of usage per 1,000 pages a week. Adding a site states the crawl
+  size and its cost, and a partial crawl's report says how to get a bigger
+  one.
+
+### Changed
+
+- `seo_internal_links` without `max_pages` on a site with more than 500
+  pages starts nothing and returns the site's size and what a full run and
+  a 500-page run cost, for the person to choose.
+- The weekly competitor check judges as many keywords as its run budget can
+  check, up to 100, instead of 15. It still names at most 3 a week.
+## 0.45.0
+
+### Changed
+
+- The crawl and the site check flag pages more than three clicks from the
+  start URL (`deep_page`), down from four. The rule's text cites Google's
+  ecommerce site structure guide, and `seo next` says how to handle a
+  `deep_page` job.
+
+## 0.44.0
+
+### Added
+
+- `seo research pages_by_backlinks --dead` and `dead` on `seo_research`
+  (DataForSEO only) list only the target's pages that return 404 or 410 and
+  still have links, most referring domains first. Same price.
+- A `*` in a `keyword_ideas` seed, such as "best * software", returns every
+  search that fits the pattern (DataForSEO only). Same price.
+- `seo next`: the monthly link search includes competitors' dead pages that
+  still have links, and the new pages step looks for one free tool worth
+  building.
+
+## 0.43.0
+
+### Changed
+
+- SEO Skill now describes itself as autonomous SEO and AI search for SaaS
+  and B2B teams: the MCP server's description and instructions, the npm,
+  MCP Registry and Claude plugin descriptions, `seo --help` and the skill's
+  description. The server instructions no longer tell agents that it gives
+  no advice.
+
+### Removed
+
+- The hosted MCP's `seo_next` no longer asks the agent to request a GitHub
+  star.
+
+## 0.42.0
+
+### Added
+
+- `seo research serp --resolve` and `resolve` on `seo_research` (DataForSEO
+  only) follow Google's redirect links, so every row has its exact ranking
+  URL instead of a shortened breadcrumb. Same price; a call takes one to two
+  minutes.
+
+### Fixed
+
+- Video results behind a Google redirect link, such as YouTube, now carry
+  their domain instead of none.
+- The note on results from Google's Web tab no longer says Google showed
+  unrelated sites: DataForSEO's check uses the Web tab on most searches.
+
+## 0.41.1
+
+### Fixed
+
+- `seo page` and `seo_page` return the live page facts and Core Web
+  Vitals for a URL outside every connected Search Console property, such
+  as a prospect's or competitor's page, instead of refusing it. Index
+  status and queries are marked not checked, and no URL Inspection or
+  Search Console call is made.
+
 ## 0.41.0
 
 ### Added

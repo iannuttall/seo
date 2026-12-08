@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { dataForSeoTask } from './dataforseo-api.js'
 import { isLinkList } from './link-lists.js'
 import { eachKeyword, LIVE_PARALLEL } from './parallel.js'
@@ -101,6 +102,8 @@ export type ResearchInput = {
   aiOverview?: boolean
   // keyword_ideas from DataForSEO: Google's related searches instead.
   related?: boolean
+  // pages_by_backlinks from DataForSEO: only pages that return 404 or 410.
+  dead?: boolean
   // ranked_keywords: result type, order and filters (research-ranked.ts).
   ranked?: Omit<RankedOptions, 'result'> & { result?: RankedResult }
   // link_gap only: the sites to compare the target with.
@@ -146,6 +149,84 @@ export const OVERLAP_KEYWORDS = 10
 const OVERLAP_DEPTH = 10
 // keyword_ideas reads ideas for up to this many seed keywords.
 export const IDEA_SEEDS = 5
+
+// A keyword_ideas seed with a *, such as "best * software": the words to
+// ask DataForSEO's suggestions for, and the pattern each search must fit,
+// where * stands for any words. Null for a seed without one.
+export function wildcardSeed(
+  seed: string,
+): { words: string; like: string } | null {
+  if (!seed.includes('*')) return null
+  const words = seed.replace(/\*/g, ' ').replace(/\s+/g, ' ').trim()
+  if (!words) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'A keyword_ideas seed needs a word beside the *, such as "best * software".',
+    )
+  }
+  const like = seed.replace(/\*/g, '%').replace(/\s+/g, ' ').trim()
+  return { words: words.toLowerCase(), like: like.toLowerCase() }
+}
+
+// seo_research's keyword_ideas and pages_by_backlinks options.
+export const FILTER_INPUTS = {
+  related: z
+    .boolean()
+    .optional()
+    .describe(
+      'keyword_ideas only, DataForSEO: the searches Google shows as related to each seed, two steps out, such as rival product names and other words for the same need, instead of searches that contain the seed. Same price.',
+    ),
+  dead: z
+    .boolean()
+    .optional()
+    .describe(
+      "pages_by_backlinks only, DataForSEO: only the target's pages that return 404 or 410 in DataForSEO's last crawl and still have links, most referring domains first. Same price.",
+    ),
+}
+
+// Checks the dead and * filters and returns the notes for their rows.
+export function researchFilters(
+  input: {
+    action: string
+    keywords?: string[]
+    target: string
+    related?: boolean
+    dead?: boolean
+  },
+  provider: string,
+): string[] {
+  if (
+    input.dead &&
+    (input.action !== 'pages_by_backlinks' || provider !== 'dataforseo')
+  ) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'dead works with pages_by_backlinks on dataforseo only.',
+    )
+  }
+  const wildcards =
+    input.action === 'keyword_ideas'
+      ? (input.keywords ?? []).filter((seed) => wildcardSeed(seed))
+      : []
+  if (wildcards.length && (provider !== 'dataforseo' || input.related)) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'A * in a keyword_ideas seed works on dataforseo only, without related.',
+    )
+  }
+  return [
+    ...(wildcards.length
+      ? [
+          `Searches that fit ${wildcards.map((seed) => `"${seed}"`).join(', ')}, where * stands for one or more words, from DataForSEO's keyword database. A search it doesn't hold is missing, not zero.`,
+        ]
+      : []),
+    ...(input.dead
+      ? [
+          `Pages on ${input.target} that returned 404 or 410 in DataForSEO's last crawl and still have links. The crawl can be weeks old, so check each page live first. For one that is still gone, run backlinks with the dead page as target and pages true: each linking page is a site to offer your own page on the same thing.`,
+        ]
+      : []),
+  ]
+}
 
 function requireInput(input: ResearchInput) {
   const needsKeywords = KEYWORD_ACTIONS.includes(input.action)
@@ -428,11 +509,18 @@ async function dataForSeoRows(
       spent.missed,
       async (seed) => {
         // related: Google's related searches, two steps from the seed.
+        // A * in the seed: suggestions for the seed's words, kept on
+        // DataForSEO's side to the ones that fit the pattern.
+        const wild = input.related ? null : wildcardSeed(seed)
         const items = await post(
           `v3/dataforseo_labs/google/${input.related ? 'related_keywords' : 'keyword_suggestions'}/live`,
           {
-            keyword: seed,
-            ...(input.related ? { depth: 2 } : { include_seed_keyword: true }),
+            keyword: wild?.words ?? seed,
+            ...(input.related
+              ? { depth: 2 }
+              : wild
+                ? { filters: ['keyword', 'like', wild.like] }
+                : { include_seed_keyword: true }),
             limit: input.limit,
             order_by: [
               `${input.related ? 'keyword_data.' : ''}keyword_info.search_volume,desc`,
@@ -555,18 +643,22 @@ async function dataForSeoRows(
     )
   }
   if (input.action === 'pages_by_backlinks') {
+    const scoped =
+      where.scope === 'domain'
+        ? null
+        : where.scope === 'prefix'
+          ? ['page', 'like', likePrefix(where.host, where.path)]
+          : ['page', '=', where.page]
+    // dead: pages gone for good in DataForSEO's last crawl. A 429 or 5xx
+    // can be a busy server, so only 404 and 410 count.
+    const dead = input.dead ? ['status_code', 'in', [404, 410]] : null
+    const filters =
+      scoped && dead ? [scoped, 'and', dead] : (scoped ?? dead ?? undefined)
     const items = await post('v3/backlinks/domain_pages/live', {
       target: where.host,
       limit: input.limit,
       order_by: ['page_summary.referring_domains,desc'],
-      ...(where.scope === 'domain'
-        ? {}
-        : {
-            filters:
-              where.scope === 'prefix'
-                ? ['page', 'like', likePrefix(where.host, where.path)]
-                : ['page', '=', where.page],
-          }),
+      ...(filters ? { filters } : {}),
     })
     return items.map((item) =>
       pick(item, {

@@ -2,6 +2,170 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-08',
+    kind: 'Improved',
+    title: 'See where a redirected page ends up',
+    text: 'When a page drops out of Google because it now redirects, your index email and your agent say where it ends up and whether Google indexes that page. If it doesn’t, your agent can offer to submit it.',
+    points: ['Redirects that loop, chain or end on an error are flagged too.'],
+    link: {
+      href: '/docs/alerts#pages-that-now-redirect',
+      label: 'Pages that now redirect',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Know why DataForSEO refused your own key',
+    text: 'When DataForSEO turns down your own key, for example because an IP allowlist blocks our server or your balance ran out, your agent now tells you what’s wrong and what to change.',
+    link: {
+      href: '/docs/keys#when-dataforseo-refuses-your-key',
+      label: 'When DataForSEO refuses your key',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'New',
+    title: 'Indexing results for pages you submit to Google',
+    text: 'When you submit pages to Google for indexing on your plan, you can now see which ones Google indexed and which it still hadn’t after about 14 days. Ask your agent any time, read each site’s Monday summary or turn on a daily email.',
+    link: {
+      href: '/docs/alerts#google-submission-results',
+      label: 'Google submission results',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Follow up to 10 competitors',
+    text: 'Your business context now keeps up to 10 competitors, up from 5. AI answer checks and your tracked searches judge every one of them at no extra cost.',
+    points: [
+      'The weekly competitor keyword check reads all of them too, within its usual spending cap.',
+    ],
+    link: {
+      href: '/docs/ai-visibility#share-of-voice-against-your-competitors',
+      label: 'Share of voice',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Monday emails are quicker to read',
+    text: 'Each Monday summary now gives one plain line for each part of your week. Your inbox shows the site’s clicks and impressions before you open it. Ask your agent for the detail behind any line.',
+    points: [
+      'AI answers now say whether an answer links to your site, mentions it, or stopped doing either.',
+    ],
+    link: {
+      href: '/docs/alerts#weekly-summary',
+      label: 'Weekly summary',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Background runs that fail are given back and say so',
+    text: 'When a weekly crawl, competitor or AI answer check, or internal links run stops on an error, what it used now goes back to your balance by itself. Your weekly audit and your agent tell you it stopped and wasn’t charged.',
+    points: [
+      'Your agent no longer starts a new internal links run after a failed one until you ask.',
+    ],
+    link: {
+      href: '/docs/usage#when-a-run-fails',
+      label: 'When a run fails',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Fixed',
+    title: 'Moving up to a bigger plan goes through',
+    text: 'Moving to a bigger plan from the account page or your agent failed and said your card was the problem, though nothing was charged. It now goes through on your saved card, and a problem on our side no longer blames your card.',
+    link: {
+      href: '/docs/usage#let-your-agent-manage-the-plan',
+      label: 'Let your agent manage the plan',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'Fixed',
+    title: 'Weekly crawls finish when a page is listed twice',
+    text: 'A weekly site audit stopped without findings when your business context listed the same conversion page twice, such as a sign-up page on two subdomains. It now counts the page once and the crawl finishes.',
+    link: {
+      href: '/docs/weekly-site-audit#the-weekly-crawl',
+      label: 'The weekly crawl',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'Improved',
+    title: 'Big sites get a full crawl when you want one',
+    text: 'Your weekly site audit can now crawl up to 20,000 pages, and your agent tells you a site’s size and what a full crawl costs before it picks one, so a big site isn’t cut short without you knowing.',
+    points: [
+      'Internal link checks on a site over 500 pages ask which size you want first.',
+    ],
+    link: {
+      href: '/docs/weekly-site-audit#crawl-a-bigger-site',
+      label: 'Crawl a bigger site',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'Improved',
+    title: 'Pages more than three clicks from your home page are flagged',
+    text: 'A crawl now flags every page more than three clicks from your home page, down from four, and your agent links the ones that matter from a page nearer the top. Google says it can use that path to judge how important a page is.',
+    link: {
+      href: '/docs/crawl#pages-more-than-three-clicks-from-the-home-page',
+      label: 'Pages more than three clicks from the home page',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'New',
+    title: 'Find a competitor’s dead pages that still have links',
+    text: 'Ask your agent for the pages a competitor removed that other sites still link to. It checks each one is really gone, lists the pages that link to it and drafts a note offering your page instead, for you to approve.',
+    points: ['Your agent’s monthly link search now includes them too.'],
+    link: {
+      href: '/docs/research#find-a-competitors-dead-pages-that-still-have-links',
+      label: 'Find a competitor’s dead pages',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'New',
+    title: 'Find every search that fits a pattern',
+    text: 'Put a * in a keyword idea, such as "best * software", and your agent returns every search that fits, with its volume and difficulty, at the same price as other keyword ideas.',
+    link: {
+      href: '/docs/research#find-every-search-that-fits-a-pattern',
+      label: 'Find every search that fits a pattern',
+    },
+  },
+  {
+    date: '2026-12-06',
+    kind: 'New',
+    title: 'Find a free tool worth building',
+    text: 'When your agent looks for new pages each month, it also looks for one free tool your buyers search for, such as a calculator or checker, and keeps it only when the top results are tools, not articles.',
+    link: {
+      href: '/docs/next#find-a-free-tool-worth-building',
+      label: 'Find a free tool worth building',
+    },
+  },
+  {
+    date: '2026-12-04',
+    kind: 'Improved',
+    title: 'Get the exact pages ranking on Google',
+    text: 'Ask your agent for the exact ranking pages and search results come back with each full URL instead of a shortened link, at the same price. Video results now always name their site.',
+    link: {
+      href: '/docs/research#get-the-exact-ranking-pages',
+      label: 'Get the exact ranking pages',
+    },
+  },
+  {
+    date: '2026-12-04',
+    kind: 'Fixed',
+    title: 'Check pages on sites that aren’t yours',
+    text: "Asking your agent to check a prospect's or competitor's page no longer fails with a Search Console error. You get the live status, redirects, title, description, H1, canonical and robots tags.",
+    link: {
+      href: '/docs/page#check-a-page-on-a-site-that-isnt-yours',
+      label: 'Check a page on a site that isn’t yours',
+    },
+  },
+  {
     date: '2026-12-04',
     kind: 'New',
     title: 'Bing data in the hosted MCP',
@@ -17,7 +181,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Find buying questions no brand owns in AI answers',
     text: "Your agent's monthly AI check now lists the buying questions where AI answers recommend no brand, or a different one each time, and turns them into page ideas. It reads answers the check already asked for, at no extra cost.",
     link: {
-      href: '/docs/next#find-buying-questions-no-brand-owns',
+      href: '/docs/ai-visibility#find-buying-questions-no-brand-owns',
       label: 'Find buying questions no brand owns',
     },
   },
@@ -145,7 +309,7 @@ export const entries: ChangelogEntry[] = [
       'Competitors you confirm with your agent are now the one list every check uses.',
     ],
     link: {
-      href: '/docs/report#see-which-pages-ai-answers-cite',
+      href: '/docs/ai-visibility#see-which-pages-ai-answers-cite',
       label: 'See which pages AI answers cite',
     },
   },
@@ -202,7 +366,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Your AI questions are paid for once a week',
     text: 'When your saved AI questions were checked in the last 6 days, by the weekly audit, a scheduled report or your agent, asking again reads that check back free, with every answer and the pages it cites. Ask to refresh to pay for a new one.',
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      href: '/docs/ai-visibility#check-whether-ai-answers-cite-your-site',
       label: 'Check whether AI answers cite your site',
     },
   },
@@ -250,7 +414,7 @@ export const entries: ChangelogEntry[] = [
       "Every share of AI answers now shows its margin of error, such as ±8 points at 30 questions, so a small change isn't read as a trend.",
     ],
     link: {
-      href: '/docs/next#choose-the-ai-questions-to-track',
+      href: '/docs/ai-visibility#choose-the-ai-questions-to-track',
       label: 'Choose the AI questions to track',
     },
   },
@@ -274,8 +438,8 @@ export const entries: ChangelogEntry[] = [
       'Only checks of the same questions in the same country are compared, and your agent is told when this week asked a different set.',
     ],
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
-      label: 'Check whether AI answers cite your site',
+      href: '/docs/ai-visibility#share-of-voice-against-your-competitors',
+      label: 'Share of voice in AI answers',
     },
   },
   {
@@ -327,8 +491,8 @@ export const entries: ChangelogEntry[] = [
     title: "Read Google's AI clicks and topics with your agent",
     text: "Once a month your agent asks for Search Console's AI report and AI query groups, then shows the pages people click from AI Overviews and AI Mode and the topics you sell where your share is low.",
     link: {
-      href: '/docs/next#check-what-ai-says-about-you',
-      label: 'Check what AI says about you',
+      href: '/docs/ai-visibility#read-search-consoles-ai-report',
+      label: "Read Search Console's AI report",
     },
   },
   {
@@ -383,7 +547,7 @@ export const entries: ChangelogEntry[] = [
       'Your weekly email lists the searches ChatGPT repeats most across your checks.',
     ],
     link: {
-      href: '/docs/research#see-the-searches-chatgpt-runs',
+      href: '/docs/ai-visibility#see-the-searches-chatgpt-runs',
       label: 'See the searches ChatGPT runs',
     },
   },
@@ -420,7 +584,7 @@ export const entries: ChangelogEntry[] = [
       'Your agent saves the counts for your own site once a month and shows what changed since the month before.',
     ],
     link: {
-      href: '/docs/research#count-how-often-ai-answers-cite-you-and-your-competitors',
+      href: '/docs/ai-visibility#count-how-often-ai-answers-cite-you-and-your-competitors',
       label: 'Count AI answer citations',
     },
   },
@@ -484,7 +648,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Catch AI answers that get your facts wrong',
     text: 'Once a month your agent asks AI assistants about your business by name, such as what it costs, and shows you where an answer contradicts your own pages, with the page to fix.',
     link: {
-      href: '/docs/next#check-what-ai-says-about-you',
+      href: '/docs/ai-visibility#check-what-ai-says-about-you',
       label: 'Check what AI says about you',
     },
   },
@@ -547,7 +711,7 @@ export const entries: ChangelogEntry[] = [
     title: 'Track up to 30 AI questions',
     text: 'Your agent can now check up to 30 buying questions in AI answers instead of 10, for a fuller picture of where you show up. It tells you what each check costs before it runs.',
     link: {
-      href: '/docs/research#check-whether-ai-answers-cite-your-site',
+      href: '/docs/ai-visibility#check-whether-ai-answers-cite-your-site',
       label: 'Check AI answers',
     },
   },

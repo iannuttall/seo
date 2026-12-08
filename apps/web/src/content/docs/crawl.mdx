@@ -58,6 +58,20 @@ On a site with language or country versions, the crawl checks each page's hrefla
 
 It also loads the home page on both `www` and the bare domain. When both answer with a page instead of one redirecting to the other, every page can be reached at two URLs. Pick one, redirect the other to it, and keep canonicals and the sitemap on the one you picked, as Google's guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) suggests.
 
+### Pages more than three clicks from the home page
+
+Ask your agent which pages are hard to reach:
+
+```prompt
+Crawl https://example.com and list the pages more than three clicks from the home page
+```
+
+The crawl counts the fewest clicks it takes to reach each page from the home page, following links in the HTML. A page linked from the home page is one click away, a page linked from that page is two, and so on. Every page more than three clicks away is flagged, with its click count.
+
+Google's [ecommerce site structure guide](https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure) says Google can use the number of links it needs to follow to reach a page, and the number of links to it, to judge how important that page is. It also says Google doesn't read your structure from your URLs, so a URL with many folders isn't a problem. Google doesn't give a number. Three is our rule: close enough that every page you want found is a short path from your home page, which usually has the most links from other sites.
+
+For each flagged page that matters to you, add a link from a page within two clicks of the home page, such as a hub, category or related page, in a sentence where it helps readers. Pages linked from your strongest pages count too: Google's [link guide](https://developers.google.com/search/docs/crawling-indexing/links-crawlable#internal-links) says every page you care about should have a link from at least one other page on your site. A crawl that stopped at its page limit, or started somewhere other than the home page, can miss a shorter path, so check those with a full crawl from the home page.
+
 ## What AI agents can read
 
 The crawl also checks how AI agents get to your site:

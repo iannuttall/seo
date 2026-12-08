@@ -10,6 +10,9 @@ import {
   type CommandDeps,
   CommandError,
   type CommandResult,
+  CRAWL_PAGES,
+  CRAWL_USD_PER_1000_PAGES,
+  crawlUsd,
   type StartAudit,
   type TopUp,
 } from './types.js'
@@ -152,6 +155,8 @@ export async function runAccount(
         'The payment went through and the plan is starting. Call seo_account in a minute to see it.',
       payment_failed:
         "Stripe couldn't take the payment, so the plan didn't change. The person can check their card under Manage billing at https://seoskill.dev/account.",
+      failed:
+        "The plan didn't change. The problem was on SEO Skill's side, not the card, and it has been reported. Try again later.",
     }
     const onPlan = ['changed', 'same', 'scheduled'].includes(result.status)
     if (!input.add || !onPlan) {
@@ -298,6 +303,15 @@ export const ACCOUNT_TOOL_INPUTS = {
     .describe(
       'Optional. A site to add to the weekly site audit (a weekly crawl, daily Google index checks, a Monday email and webhook with what changed, and alerts when a page drops out of the index). Only when the person asks: it can need a plan.',
     ),
+  crawl_pages: z
+    .number()
+    .int()
+    .min(CRAWL_PAGES.default)
+    .max(CRAWL_PAGES.max)
+    .optional()
+    .describe(
+      `With add: how many pages the site's weekly crawl reads, ${CRAWL_PAGES.default.toLocaleString('en-US')} (the default) to ${CRAWL_PAGES.max.toLocaleString('en-US')}. A usage plan pays $${CRAWL_USD_PER_1000_PAGES.toFixed(2)} of usage a week for each 1,000 pages. For a site already in the audit it changes the size from its next crawl. Only after the person agreed to the weekly cost.`,
+    ),
   remove_site: z
     .string()
     .min(1)
@@ -405,9 +419,15 @@ export async function runAccountTool(
       `Do one thing per call: ${actions.join(', ')}.`,
     )
   }
+  if (input.crawl_pages !== undefined && !input.add) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'crawl_pages goes with add: the site whose weekly crawl it sizes.',
+    )
+  }
   const plan = await runAccount(surface.deps, input)
   if (typeof plan !== 'string') return plan
-  if (input.add) return addSite(surface, input.add, plan)
+  if (input.add) return addSite(surface, input.add, plan, input.crawl_pages)
   const access = surface.deps.account
   if (!access) throw new CommandError('INVALID_INPUT', HOSTED_ONLY)
   if (
@@ -537,11 +557,21 @@ const TASKS: Record<LinkKind, string> = {
   delete: 'read what deleting removes and press Delete everything there',
 }
 
+const pagesText = (pages: number) => pages.toLocaleString('en-US')
+
+// The crawl size and what it costs, so the agent can warn the person before
+// a big site stops short.
+function crawlText(pages: number): string {
+  const max = CRAWL_PAGES.max
+  return `Its weekly crawl reads up to ${pagesText(pages)} pages, $${crawlUsd(pages).toFixed(2)} of usage a week on a usage plan.${pages < max ? ` A site with more pages can crawl up to ${pagesText(max)} for $${crawlUsd(max).toFixed(2)} a week: ask the person, and if they agree call seo_account with add and crawl_pages.` : ''}`
+}
+
 // Starts the weekly site audit of a site, after any plan change in before.
 async function addSite(
   surface: ToolSurface,
   site: string,
   before: string,
+  crawlPages?: number,
 ): Promise<CommandResult> {
   const start = surface.deps.startAudit
   if (!start) {
@@ -551,10 +581,18 @@ async function addSite(
     )
   }
   const property = await surface.resolveSite(site)
-  const result = await start(property)
+  const result = await start(property, crawlPages)
   const texts: Record<StartAudit['status'], string> = {
-    added: `Added ${property} to the weekly site audit. Its first crawl and index checks have started; ask ${surface.deps.call('report', { site: property, section: AUDIT_SECTION })} for the findings once the crawl is done.`,
-    exists: `${property} is already in the weekly site audit.`,
+    added:
+      result.status === 'added'
+        ? `Added ${property} to the weekly site audit. Its first crawl and index checks have started; ask ${surface.deps.call('report', { site: property, section: AUDIT_SECTION })} for the findings once the crawl is done. ${crawlText(result.crawlPages)}`
+        : '',
+    exists:
+      result.status === 'exists'
+        ? result.changed
+          ? `${property}'s weekly crawl now reads up to ${pagesText(result.crawlPages)} pages from its next run, $${crawlUsd(result.crawlPages).toFixed(2)} of usage a week on a usage plan.`
+          : `${property} is already in the weekly site audit. ${crawlText(result.crawlPages)}`
+        : '',
     pending:
       'The payment went through and the plan is starting. Call seo_account with add again in a minute.',
     checkout:

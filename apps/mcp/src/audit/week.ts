@@ -13,10 +13,11 @@ import {
   weekWork,
 } from '@seo/core/commands'
 import { queueAlert } from '../alerts/deliver.ts'
-import { hasWeeklyAudit } from '../beta.ts'
+import { weeklyAuditSql } from '../beta.ts'
 import { siteContext } from '../context.ts'
 import { directory, signInHint } from '../google.ts'
 import { accountsOf } from '../store.ts'
+import { weekSubmissions } from '../submissions.ts'
 import { withWeekUpdates } from './google-updates.ts'
 import { isMonday, unsentIndexChanges } from './index-roundup.ts'
 import { auditSites, siteId, siteIssues, siteObject } from './schedule.ts'
@@ -208,7 +209,7 @@ export async function sendWeeklySummaries(env: Env, now = Date.now()) {
     `SELECT s.user_id, s.property FROM audit_sites s
      WHERE s.user_id IN (
        SELECT DISTINCT d.user_id FROM audit_sites d
-       WHERE ${hasWeeklyAudit('d.user_id')} AND ${weekDue('d')}
+       WHERE ${weeklyAuditSql('d.user_id')} AND ${weekDue('d')}
        ORDER BY d.user_id LIMIT ?)
        AND ${weekDue('s')}
      ORDER BY s.user_id, s.property`,
@@ -259,7 +260,7 @@ export async function sendFirstSummaries(env: Env, now = Date.now()) {
     `SELECT s.user_id, s.property FROM audit_sites s
      WHERE s.user_id IN (
        SELECT DISTINCT d.user_id FROM audit_sites d
-       WHERE ${hasWeeklyAudit('d.user_id')} AND ${ready('d')}
+       WHERE ${weeklyAuditSql('d.user_id')} AND ${ready('d')}
        ORDER BY d.user_id LIMIT ?3)
        AND ${ready('s')}
      ORDER BY s.user_id, s.property`,
@@ -300,6 +301,16 @@ async function sendSummaries(
       index_changes: (unsent?.sites ?? []).filter(
         (changes) => changes.property === site.property,
       ),
+      // A failed read leaves the section out, never the summary.
+      submission_results: first
+        ? null
+        : await weekSubmissions(
+            env,
+            userId,
+            site.property,
+            week.startMs,
+            week.endMs,
+          ).catch(() => null),
       ...(first ? { first: true } : {}),
     }
     const claimed = await env.DB.prepare(

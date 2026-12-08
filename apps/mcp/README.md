@@ -110,8 +110,10 @@ in `progress.json` on the machine.
 ## Paid plan
 
 Usage plans (`src/meter.ts`, `src/billing.ts`, `src/credit.ts`) are $10,
-$50, $100 or $200 a month per account, with unlimited sites and no seats.
-Each includes $10, $50, $100 or $200 of usage a month and the weekly site
+$20, $50, $100 or $200 a month per account, with unlimited sites and no
+seats. $20 is the plan suggested first (`RECOMMENDED_PLAN`, with the plan
+guide in core `commands/plans.ts`). Each includes its price in usage a
+month and the weekly site
 audit for every site the account adds. Usage pays only for DataForSEO calls
 on SEO Skill's own account (keyword, competitor, backlink and AI answer
 research, on demand or from the weekly audit), charged at what DataForSEO

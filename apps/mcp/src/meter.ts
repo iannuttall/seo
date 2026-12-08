@@ -15,6 +15,7 @@ export const MARKUP = USAGE_MARKUP
 // The plans: monthly price in US dollars to included usage in US dollars.
 export const PLANS: Readonly<Record<number, number>> = {
   10: 10,
+  20: 20,
   50: 50,
   100: 100,
   200: 200,

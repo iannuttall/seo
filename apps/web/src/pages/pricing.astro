@@ -17,22 +17,42 @@ import {
   WebDesign01Icon,
   Wrench01Icon,
 } from '@hugeicons/core-free-icons'
+import { PLAN_FITS, PLAN_PRICES, PLAN_RATES, RECOMMENDED_PLAN } from '@seo/core/commands'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
+import Input from '@/components/ui/input.astro'
+import Select from '@/components/ui/select.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
 const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Pricing' }]
 
-// Monthly price to the usage it includes, in US dollars.
-const plans = [
-  { price: 10, usage: 10 },
-  { price: 50, usage: 50 },
-  { price: 100, usage: 100 },
-  { price: 200, usage: 200 },
+// Monthly price to the usage it includes, in US dollars, and who it fits.
+// The slider opens on the plan most people start on.
+const plans = PLAN_PRICES.map((price) => ({
+  price,
+  usage: price,
+  // The plan most people start on says so in plain words, not a badge.
+  fit:
+    price === RECOMMENDED_PLAN
+      ? `Most people start here. ${PLAN_FITS[price]}`
+      : PLAN_FITS[price],
+  recommended: price === RECOMMENDED_PLAN,
+}))
+const start = Math.max(0, plans.findIndex((plan) => plan.recommended))
+
+// The plan picker's choices. Research defaults to about what subscribers ran.
+const questionChoices = [10, 20, 30]
+const pageChoices = [5000, 10_000, 20_000]
+const researchChoices = [
+  { calls: 10, label: 'A little, about 10 calls a month' },
+  { calls: 50, label: 'Some, about 50 calls a month' },
+  { calls: 100, label: 'Regular, about 100 calls a month', selected: true },
+  { calls: 300, label: 'Heavy, about 300 calls a month' },
 ]
+const field = 'flex flex-col gap-1.5 text-sm text-foreground-muted'
 
 const every = [
   'Unlimited sites, with no seats to buy',
@@ -62,7 +82,7 @@ const free = [
 ]
 
 const faqs = [
-  { question: 'Which plan should I pick?', answer: 'Start with $10. Every plan has unlimited sites and the weekly site audit, so the only difference is how much research it includes. If the bar runs low before it resets, top up or move to a bigger plan on your account page.' },
+  { question: 'Which plan should I pick?', answer: `Most people start on $${RECOMMENDED_PLAN}. It covers a few sites in the weekly audit with their AI questions and about 100 research calls a month. $${PLAN_PRICES[0]} fits one or two small sites with light research. The plan picker above does the sum for your sites, and your agent can do it with you before it suggests a plan. If the bar runs low before it resets, top up or move up a plan on your account page.` },
   { question: 'What uses my usage?', answer: 'Research uses an amount set by what each call reads, such as about $0.19 to ask 10 questions of four AI answer engines, or $2.40 to cluster 1,000 keywords into pages. Sending a page to Google with Index My Site uses $0.10, and you get it back if Google doesn\'t index it. Each site\'s weekly crawl uses a little too, 1% of the $10 plan\'s usage a week. Search Console, Google Analytics, Bing and index checks are free, and asking for the same research again within a day uses nothing.' },
   { question: 'How do I see what\'s left?', answer: 'Your account page shows the share of usage left this month, the date it resets and your top-up balance. Your agent sees the same when it lists your sites, and tells you when you pass 50% and 80%.' },
   { question: 'What happens when usage runs out?', answer: 'Research on our DataForSEO account stops until the reset, a top-up or your own key, and your agent says so. The weekly crawl waits too. Search Console, index checks and every on-demand tool keep working. Plan usage doesn\'t roll over to the next month.' },
@@ -91,10 +111,11 @@ const faqs = [
     <section class="site-frame mt-16 sm:mt-20" aria-label="Plans">
       <div class="rounded-lg bg-muted p-6 sm:p-8" data-plan-slider data-plans={JSON.stringify(plans)}>
         <p class="flex items-baseline gap-2">
-          <span data-plan-price class="text-4xl font-medium -tracking-[0.8px] text-foreground xl:text-5xl xl:-tracking-[1px]">${plans[0].price}</span>
+          <span data-plan-price class="text-4xl font-medium -tracking-[0.8px] text-foreground xl:text-5xl xl:-tracking-[1px]">${plans[start].price}</span>
           <span class="text-base font-medium text-foreground-muted">a month</span>
         </p>
-        <p class="mt-2 text-base text-foreground">Includes <span data-plan-usage>${plans[0].usage}</span> of usage a month</p>
+        <p class="mt-2 text-base text-foreground">Includes <span data-plan-usage>${plans[start].usage}</span> of usage a month</p>
+        <p class="mt-1 text-sm text-foreground-muted" data-plan-fit>{plans[start].fit}</p>
         <label class="mt-6 block">
           <span class="sr-only">Plan</span>
           <input
@@ -103,10 +124,10 @@ const faqs = [
             min="0"
             max={plans.length - 1}
             step="1"
-            value="0"
-            aria-valuetext={`$${plans[0].price} a month`}
+            value={start}
+            aria-valuetext={`$${plans[start].price} a month`}
             class="plan-range w-full"
-            style="--fill: 0%"
+            style={`--fill: ${(start / (plans.length - 1)) * 100}%`}
           />
         </label>
         <div class="relative mt-3 h-8 text-sm">
@@ -114,7 +135,7 @@ const faqs = [
             <button
               type="button"
               data-plan-pick={index}
-              aria-pressed={index === 0 ? 'true' : 'false'}
+              aria-pressed={index === start ? 'true' : 'false'}
               aria-label={`$${plan.price} a month`}
               class={`absolute top-0 cursor-pointer rounded-md px-2.5 py-1 font-medium text-foreground-muted transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground ${index === 0 ? '-ml-2.5' : index === plans.length - 1 ? '-mr-2.5 -translate-x-full' : '-translate-x-1/2'}`}
               style={`left: ${(index / (plans.length - 1)) * 100}%`}
@@ -152,6 +173,55 @@ const faqs = [
 
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame scroll-mt-24" id="plan-picker" aria-labelledby="picker-heading">
+        <SectionHeading
+          id="picker-heading"
+          title="Work out which plan you need"
+          text="Say how many sites you want in the weekly audit, how many AI questions you track and how much research you run. Ask your agent which plan to pick and it does the same sum with you."
+        />
+        <div
+          class="grid grid-cols-1 gap-6 rounded-lg bg-muted p-6 sm:grid-cols-2 sm:p-8"
+          data-plan-picker
+          data-plans={JSON.stringify(PLAN_PRICES)}
+          data-rates={JSON.stringify(PLAN_RATES)}
+        >
+          <div class="flex flex-col gap-4">
+            <label class={field}>
+              Sites in the weekly audit
+              <Input data-pick="sites" id="pick-sites" type="number" min="1" max="500" step="1" value="1" inputmode="numeric" />
+            </label>
+            <label class={field}>
+              AI questions each site tracks a week
+              <Select fullWidth data-pick="questions" id="pick-questions">
+                {questionChoices.map((count) => <option value={count}>{count} questions</option>)}
+              </Select>
+            </label>
+            <label class={field}>
+              Pages each site crawls a week
+              <Select fullWidth data-pick="pages" id="pick-pages">
+                {pageChoices.map((pages) => <option value={pages}>Up to {pages.toLocaleString('en-US')} pages</option>)}
+              </Select>
+            </label>
+            <label class={field}>
+              Research such as keywords, backlinks and competitors
+              <Select fullWidth data-pick="research" id="pick-research">
+                {researchChoices.map((choice) => <option value={choice.calls} selected={choice.selected}>{choice.label}</option>)}
+              </Select>
+            </label>
+          </div>
+          <div class="flex flex-col rounded-md bg-background p-5" aria-live="polite">
+            <p class="text-sm text-foreground-muted">You need about</p>
+            <p class="mt-1 text-3xl font-medium -tracking-[0.6px] text-foreground tabular-nums" data-pick-total></p>
+            <p class="text-sm text-foreground-muted">of usage a month</p>
+            <p class="mt-5 text-base font-medium text-foreground" data-pick-plan></p>
+            <dl class="mt-4 divide-y divide-border border-t border-border text-sm leading-6" data-pick-parts></dl>
+            <p class="mt-auto pt-4 text-xs leading-5 text-foreground-muted">
+              A rough guide from what accounts use. A new site's first week uses more, and every research result says what it used.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section class="site-frame" aria-labelledby="audit-heading">
         <SectionHeading
           id="audit-heading"
@@ -201,12 +271,14 @@ const faqs = [
         const range = slider.querySelector('[data-plan-range]')
         const price = slider.querySelector('[data-plan-price]')
         const usage = slider.querySelector('[data-plan-usage]')
+        const fit = slider.querySelector('[data-plan-fit]')
         const picks = slider.querySelectorAll('[data-plan-pick]')
         const show = () => {
           const index = Number(range.value)
           const plan = plans[index]
           price.textContent = `$${plan.price}`
           usage.textContent = `$${plan.usage}`
+          fit.textContent = plan.fit
           range.setAttribute('aria-valuetext', `$${plan.price} a month`)
           range.style.setProperty('--fill', `${(index / (plans.length - 1)) * 100}%`)
           for (const pick of picks) {
@@ -220,6 +292,53 @@ const faqs = [
             show()
           })
         }
+      }
+      // The plan picker: the usage a month the choices take, at the same
+      // rates as the plan guide the agent reads, and the smallest plan that
+      // covers it. Picking moves the slider to that plan.
+      for (const picker of document.querySelectorAll('[data-plan-picker]')) {
+        const plans = JSON.parse(picker.dataset.plans)
+        const rates = JSON.parse(picker.dataset.rates)
+        const value = (name) => Number(picker.querySelector(`[data-pick="${name}"]`).value) || 0
+        const money = (usd) => `$${usd.toFixed(2)}`
+        const range = document.querySelector('[data-plan-range]')
+        const update = () => {
+          const sites = Math.min(500, Math.max(1, Math.round(value('sites'))))
+          const parts = [
+            ['Weekly audit with 10 AI questions a site', sites * rates.site],
+            ['More AI questions', sites * (value('questions') - 10) * rates.question],
+            ['Bigger weekly crawls', sites * ((value('pages') - 5000) / 1000) * rates.pages],
+            ['Research', value('research') * rates.research],
+          ].filter(([, usd]) => usd > 0)
+          const total = parts.reduce((sum, [, usd]) => sum + usd, 0)
+          const plan = plans.find((price) => price >= total)
+          picker.querySelector('[data-pick-total]').textContent = `$${Math.max(1, Math.round(total))}`
+          picker.querySelector('[data-pick-plan]').textContent = plan
+            ? `The $${plan} plan covers it.`
+            : `More than the $${plans.at(-1)} plan. Add top-ups, or save your own DataForSEO key for research.`
+          const list = picker.querySelector('[data-pick-parts]')
+          list.replaceChildren(
+            ...parts.map(([label, usd]) => {
+              const row = document.createElement('div')
+              row.className = 'flex justify-between gap-4 py-2'
+              const name = document.createElement('dt')
+              name.className = 'text-foreground-muted'
+              name.textContent = label
+              const amount = document.createElement('dd')
+              amount.className = 'font-medium text-foreground tabular-nums'
+              amount.textContent = money(usd)
+              row.append(name, amount)
+              return row
+            }),
+          )
+          if (plan && range) {
+            range.value = String(plans.indexOf(plan))
+            range.dispatchEvent(new Event('input'))
+          }
+        }
+        picker.addEventListener('input', update)
+        picker.addEventListener('change', update)
+        update()
       }
     </script>
     <style>

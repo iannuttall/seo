@@ -55,14 +55,14 @@ const runs: { id: string; label: string; domain: string; cost: string; billed: s
     label: 'Hevy',
     domain: 'hevyapp.com',
     cost: '$0.675',
-    billed: '$0.878',
+    billed: '$1.350',
   },
   {
     id: 'kapwing',
     label: 'Kapwing',
     domain: 'kapwing.com',
     cost: '$0.687',
-    billed: '$0.893',
+    billed: '$1.374',
     sample: { anchor: 'Video edited on Kapwing', match: /^Video edited on \[Kapwing\]/ },
   },
   {
@@ -70,7 +70,7 @@ const runs: { id: string; label: string; domain: string; cost: string; billed: s
     label: 'Lovable',
     domain: 'lovable.dev',
     cost: '$0.687',
-    billed: '$0.893',
+    billed: '$1.374',
     sample: { anchor: 'Edit with', match: /^\[Edit with/, host: 'lovable.app', hostNote: 'where Lovable hosts the sites people build' },
   },
 ]
@@ -213,22 +213,21 @@ const files = [
   { title: 'report.md', text: 'The full report: the short version, when search grew, which content wins, where links and AI citations come from, the sites to target, plays to copy and things to skip, then every question asked and every call with its cost.' },
   { title: 'traffic-history.csv', text: 'Estimated visits, searches ranking and searches in the top 3 for each of the last 24 months.' },
   { title: 'content-types.csv', text: 'Each kind of page, such as a programmatic library, tool pages or a blog, with its page count, visits and visits per page.' },
-  { title: 'keywords.csv', text: 'The top 1,000 searches it ranks for, with position, page, volume and estimated visits.' },
+  { title: 'keywords.csv', text: 'The top 500 searches it ranks for, with position, page, volume and estimated visits.' },
   { title: 'ai-overview-citations.csv', text: 'The searches where Google’s AI Overview cites it, with the passage Google quotes.' },
   { title: 'link-history.csv', text: 'How many sites linked to it at the end of each of the last 24 months, with those gained and lost each month.' },
-  { title: 'anchors.csv', text: 'The top 100 link anchors by referring domains, with link-seller spam marked.' },
-  { title: 'linking-pages.csv', text: 'Up to 1,000 pages that link to it, with the kind of page, such as a list, review or directory, and each site’s domain rank.' },
+  { title: 'linking-pages.csv', text: 'Up to 1,000 pages that link to it, with the link text, the kind of page, such as a list, review or directory, and each site’s domain rank.' },
   { title: 'slide-1.png to slide-4.png', text: 'Four slides in this page’s design, with the main finding, the traffic curve, the content that wins and three plays, ready to post as one set.' },
   { title: 'post.txt', text: 'A short post to go with the slides, checked with SEO Skill’s writing lint. Post it yourself when you want to share the slides.' },
   { title: 'share.html', text: 'This panel for your own run: open it in your browser, copy each slide and open the post on X. It stays on your machine.' },
-  { title: 'ai-answer-sources.csv', text: 'Every page ChatGPT, Gemini, AI Mode and AI Overviews cited for the ten questions, so you see the sites to get onto.' },
+  { title: 'ai-answer-sources.csv', text: 'Every page ChatGPT, Gemini, AI Mode and AI Overviews cited for the five questions, so you see the sites to get onto.' },
 ]
 
 const finds = [
   { title: 'When its search grew', text: '24 months of estimated visits and searches ranking, so you see whether it is growing, flat or falling, and when it changed.' },
   { title: 'Which content wins', text: 'Every page sorted into kinds, such as a programmatic library, free tools, a glossary or a blog, with visits per page for each.' },
-  { title: 'Where its links come from', text: 'How many sites link to it month by month, the anchors other sites use and the kinds of pages that link, such as best-of lists, directories or badges on users’ sites. Link-seller spam is marked and left out.' },
-  { title: 'Where AI answers cite it', text: 'Which pages Google’s AI Overviews quote and the passage they lift, plus ten questions asked of ChatGPT, Gemini and Google’s AI Mode.' },
+  { title: 'Where its links come from', text: 'How many sites link to it month by month and the kinds of pages that link, such as best-of lists, directories or badges on users’ sites, with the words each link uses. Sites that sell links are left out.' },
+  { title: 'Where AI answers cite it', text: 'Which pages Google’s AI Overviews quote and the passage they lift, plus five questions asked of ChatGPT, Gemini and Google’s AI Mode.' },
   { title: 'Sites to target', text: 'The pages AI answers cite instead of it and the list articles that link to it, so you know which sites to get onto.' },
   { title: 'Plays to copy and things to skip', text: 'Each play with the numbers behind it, and a prompt to give your agent for your own site.' },
 ]
@@ -243,7 +242,7 @@ const uses = [
 const faq = [
   {
     question: 'What does a reverse engineer cost?',
-    answer: `At most about $0.69 of research, or about $0.89 on SEO Skill’s usage. Every call reads a fixed number of rows, such as the top 1,000 searches and 100 anchors, so a big site costs no more than that and a small site with fewer rows costs less. Before it starts, your agent lists the calls and the most they can cost, and SEO Skill won’t run a call your credit can’t cover. The three examples above cost $0.88 to $0.89 each. ${freeCreditLine}`,
+    answer: `About $0.48 of research, or about $0.96 on SEO Skill’s usage, so it fits in a new account’s $1 of free usage. Every call reads a fixed number of rows, such as the top 500 searches and 1,000 linking pages, so a big site costs no more than that and a small site with fewer rows costs less. Before it starts, your agent lists the calls and the most they can cost, and SEO Skill won’t run a call your credit can’t cover. The three examples above read twice as many searches and questions, so they cost more: $1.35 to $1.37 each. ${freeCreditLine}`,
   },
   {
     question: 'Why do I connect Search Console to get the free credit?',
@@ -350,7 +349,7 @@ const faq = [
             </div>
             <p class="mt-6 text-sm text-foreground-muted">Step 2</p>
             <h3 class="mt-1 text-base font-medium text-foreground">SEO Skill pulls the data</h3>
-            <p class="mt-2 text-sm leading-6 text-foreground-muted">24 months of traffic, 1,000 searches, links, Google’s AI Overviews, and answers from ChatGPT, Gemini and AI Mode.</p>
+            <p class="mt-2 text-sm leading-6 text-foreground-muted">24 months of traffic, 500 searches, links, Google’s AI Overviews, and answers from ChatGPT, Gemini and AI Mode.</p>
           </li>
           <li class="flex flex-col rounded-lg bg-muted p-6">
             <div class="flex sm:h-44 flex-col justify-center gap-2" aria-hidden="true">

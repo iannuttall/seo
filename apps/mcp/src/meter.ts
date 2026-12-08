@@ -1,5 +1,5 @@
 import type { Usage } from '@seo/core/commands'
-import { usageNotice, usedThreshold } from '@seo/core/commands'
+import { USAGE_MARKUP, usageNotice, usedThreshold } from '@seo/core/commands'
 import { ACTIVE_SQL } from './billing.ts'
 import { giftPeriodEnd } from './gift.ts'
 import { accountUrl } from './google.ts'
@@ -11,7 +11,7 @@ import { accountUrl } from './google.ts'
 // the plan's included usage, then top-ups. People only ever see a share
 // left, a reset date and a top-up balance.
 
-export const MARKUP = 1.3
+export const MARKUP = USAGE_MARKUP
 // The plans: monthly price in US dollars to included usage in US dollars.
 export const PLANS: Readonly<Record<number, number>> = {
   10: 10,

@@ -24,7 +24,7 @@ import {
 import { PAGE_SIZE, rowsText } from './rows.js'
 import { dateWindow } from './shared.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
-import { INCLUDED_NOTE, onIncludedUsage } from './usage.js'
+import { INCLUDED_NOTE, onIncludedUsage, USAGE_MARKUP } from './usage.js'
 
 // Whether AI answers cite or mention a site, for the questions people
 // already ask AI about it: the top AI-shaped questions in the site's own
@@ -48,9 +48,10 @@ export const AI_ANSWER_MAX_QUESTIONS = 30
 // is one request, so questions times samples stays within it.
 const ASKS_PER_ENGINE = 100
 // DataForSEO's queue price for one question across the four engines, and
-// the same on SEO Skill's usage (DataForSEO's price plus 30%).
+// the same on SEO Skill's usage.
 export const AI_ANSWER_QUESTION_USD = 0.0096
-export const AI_ANSWER_QUESTION_USAGE_USD = 0.0125
+export const AI_ANSWER_QUESTION_USAGE_USD =
+  AI_ANSWER_QUESTION_USD * USAGE_MARKUP
 
 // What a check of this many questions costs, once and weekly for a month,
 // for the agent to tell the person before it runs.

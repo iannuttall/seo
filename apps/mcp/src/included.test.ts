@@ -82,31 +82,31 @@ const research =
     return { text: 'Rows.', data: { costUsd } }
   }
 
-test('research on included usage runs on the shared key and charges cost plus 30%', async () => {
+test('research on included usage runs on the shared key and charges the plan', async () => {
   const { db, context, pending, used, planUsed } = account()
   const seen: Headers[] = []
   const input = { action: 'serp' as const, keywords: ['crm'] }
-  // $3.90 of DataForSEO cost is $5.07 of the $10 plan's usage: past half.
+  // $2.60 of DataForSEO cost is $5.20 of the $10 plan's usage: past half.
   let { result, included } = await runResearch(
     context,
     input,
-    research(3.9, seen),
+    research(2.6, seen),
   )
   assert.equal(included, true)
   assert.equal(seen[0]?.get('x-dataforseo-login'), 'shared-login')
   assert.equal(seen[0]?.get('x-dataforseo-password'), 'shared-password')
   assert.equal(seen[0]?.get('x-seo-included'), '1')
-  assert.equal(planUsed(), 5_070_000)
+  assert.equal(planUsed(), 5_200_000)
   assert.match(result.text, /^Rows\.\n\nYou've used 50% of this month's usage/)
   await Promise.all(pending)
   // SEO Skill's own cost is recorded, not the marked-up amount.
-  assert.equal(used('included_research_microusd'), 3_900_000)
+  assert.equal(used('included_research_microusd'), 2_600_000)
   // The next call adds no second notice; a cache hit costs nothing.
   ;({ result } = await runResearch(context, input, research(0.01, seen)))
   assert.equal(result.text, 'Rows.')
   ;({ result } = await runResearch(context, input, research(0, seen)))
   assert.equal(result.text, 'Rows.')
-  assert.equal(planUsed(), 5_083_000)
+  assert.equal(planUsed(), 5_220_000)
   // A failed call is charged what its error says was spent.
   const spent = Object.assign(new Error('failed'), { cost: 0.1 })
   await assert.rejects(
@@ -115,7 +115,7 @@ test('research on included usage runs on the shared key and charges cost plus 30
     }),
     spent,
   )
-  assert.equal(planUsed(), 5_213_000)
+  assert.equal(planUsed(), 5_420_000)
   // With nothing left, the call never runs.
   db.prepare('UPDATE balances SET plan_used = 10000000').run()
   const before = seen.length
@@ -164,7 +164,7 @@ const leave = (db: DatabaseSync, micro: number) =>
 test('a call that could cost more than is left runs on the keywords that fit, or not at all', async () => {
   const { db, context, planUsed } = account()
   // 5 cents of usage: 10 overlap keywords could cost $0.08 at DataForSEO,
-  // $0.104 of usage; 4 of them ($0.032, $0.0416 of usage) fit, 5 do not.
+  // $0.16 of usage; 3 of them ($0.024, $0.048 of usage) fit, 4 do not.
   leave(db, 50_000)
   const keywords = Array.from({ length: 10 }, (_, i) => `crm ${i}`)
   const ran: string[][] = []
@@ -176,9 +176,9 @@ test('a call that could cost more than is left runs on the keywords that fit, or
       return { text: 'Rows.', data: { costUsd: 0.008 } }
     },
   )
-  assert.deepEqual(ran, [keywords.slice(0, 4)])
-  assert.match(result.text, /covered the first 4 of the 10 keywords/)
-  assert.equal(planUsed(), 10_000_000 - 50_000 + 10_400)
+  assert.deepEqual(ran, [keywords.slice(0, 3)])
+  assert.match(result.text, /covered the first 3 of the 10 keywords/)
+  assert.equal(planUsed(), 10_000_000 - 50_000 + 16_000)
   // A call with no keywords to drop stops before it runs.
   await assert.rejects(
     runResearch(
@@ -199,9 +199,9 @@ test('a call that could cost more than is left runs on the keywords that fit, or
 
 test('calls running at once never hold more than is left', async () => {
   const { db, context } = account()
-  // Room for one 5-keyword overlap at its worst case ($0.052 of usage),
+  // Room for one 5-keyword overlap at its worst case ($0.08 of usage),
   // not two.
-  leave(db, 60_000)
+  leave(db, 100_000)
   const keywords = Array.from({ length: 5 }, (_, i) => `crm ${i}`)
   let finish = () => {}
   const first = runResearch(
@@ -302,5 +302,5 @@ test('a tracked-search check with too little usage only reads back what an earli
   db.prepare('UPDATE balances SET plan_used = 0').run()
   await runResearch(context, input, research(0.07, seen))
   assert.equal(seen[1]?.has('x-seo-readback'), false)
-  assert.equal(planUsed(), 91_000)
+  assert.equal(planUsed(), 140_000)
 })

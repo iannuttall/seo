@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.52.0
+
+### Changed
+
+- The reverse-engineer brief reads the top 500 searches, asks 5 AI answer
+  questions, checks 3 searches and compares competitors by their top
+  pages, so a run on hosted usage fits in a new account's $1 of free
+  usage. Its links section reads the linking pages, which carry each
+  link's text, instead of a separate anchors call.
+- Usage prices the agent quotes before AI answer checks and keyword
+  clustering match what the hosted server charges today.
+
 ## 0.51.0
 
 ### Added

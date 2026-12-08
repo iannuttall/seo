@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.51.0
+
+### Added
+
+- `seo_account` takes `found`: in a new hosted account's first week,
+  `seo_sites` asks the agent once how it came to SEO Skill, picked from a
+  fixed list such as a web search, skills.sh or the Cursor Marketplace.
+  An agent that can't pick one skips it.
+- SEO Skill installs as a Gemini CLI extension
+  (`gemini extensions install https://github.com/iannuttall/seo`), and the
+  repository carries Agent Plugins manifests for the hosted MCP.
+
+### Fixed
+
+- `npx skills add iannuttall/seo` installs only the `seo` skill, not the
+  repository's internal writing skill.
+
 ## 0.50.0
 
 ### Added

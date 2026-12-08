@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "seo",
+  "description": "Autonomous SEO and AI search for SaaS and B2B teams. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing.",
+  "author": {
+    "name": "Ian Nuttall"
+  },
+  "homepage": "https://seoskill.dev",
+  "repository": "https://github.com/iannuttall/seo",
+  "license": "Apache-2.0",
+  "keywords": [
+    "seo",
+    "google-search-console",
+    "google-analytics",
+    "keyword-research",
+    "ai-search",
+    "mcp"
+  ]
+}

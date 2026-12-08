@@ -147,11 +147,13 @@ still go.
   Cloudflare's Git builds. The hosted deploy (`pnpm deploy:mcp`) applies new
   D1 migrations first. A new `SEAL_KEY` signs everyone out and makes stored
   keys unreadable.
-- Release: bump the version in `package.json`, `.claude-plugin/plugin.json`
-  and `server.json` (two places), add a `CHANGELOG.md` entry, and merge the
-  PR. `release.yml` publishes to npm with trusted publishing, tags the
-  version and publishes `server.json` to the MCP Registry. Never add an
-  `NPM_TOKEN`.
+- Release: bump the version with `npm version <version>
+  --no-git-tag-version`, add a `CHANGELOG.md` entry, and merge the PR.
+  `package.json` holds the only version: `npm version` writes the copy
+  `gemini-extension.json` needs, `release.yml` stamps `server.json`, and the
+  other manifests have none. `release.yml` publishes to npm
+  with trusted publishing, tags the version and publishes `server.json` to
+  the MCP Registry. Never add an `NPM_TOKEN`.
 - CLI and local MCP users get a merged change only once it is released.
   After a thread merges a PR that touches `packages/` or `skills/`, it
   releases it right away without asking: it opens and merges a release PR

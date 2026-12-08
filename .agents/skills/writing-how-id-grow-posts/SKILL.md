@@ -1,6 +1,8 @@
 ---
 name: writing-how-id-grow-posts
 description: "Researches, writes and launches a \"How I'd grow <company>\" SEO teardown on the seoskill.dev blog: SEO Skill data for every domain the company owns, an interactive MDX post, seo lint, an Amp draft document for Ian's review, and a planned X post tagging the company. Use when asked to write, draft, update or publish a How I'd grow post or teardown, or to pick the next company for the series."
+metadata:
+  internal: true
 ---
 
 # Writing How I'd grow posts

@@ -91,10 +91,27 @@ if (!packageJson.files?.includes('evals')) {
   fail('package.json: files must include evals')
 }
 
-const plugin = JSON.parse(await text('.claude-plugin/plugin.json'))
-if (plugin.version !== packageJson.version) {
-  fail('.claude-plugin/plugin.json: version must match package.json')
+// package.json holds the only version. The plugin manifests leave it out,
+// release.yml stamps server.json, and `npm version` writes the copy Gemini
+// CLI needs.
+for (const path of ['.claude-plugin/plugin.json', 'plugin.json']) {
+  if ('version' in JSON.parse(await text(path))) {
+    fail(`${path}: remove version; package.json holds the only one`)
+  }
 }
+const serverJson = JSON.parse(await text('server.json'))
+if (
+  'version' in serverJson ||
+  serverJson.packages?.some((item) => 'version' in item)
+) {
+  fail('server.json: remove version; release.yml stamps it from package.json')
+}
+// The MCP Registry refuses a longer description at publish time, after npm.
+if ((serverJson.description ?? '').length > 100) {
+  fail('server.json: description must be 100 characters or fewer')
+}
+
+const plugin = JSON.parse(await text('.claude-plugin/plugin.json'))
 if (plugin.license !== packageJson.license) {
   fail('.claude-plugin/plugin.json: license must match package.json')
 }
@@ -107,6 +124,27 @@ if (
   fail(
     '.claude-plugin/plugin.json: MCP command must run the unscoped seo package',
   )
+}
+
+// Gemini CLI extension and Agent Plugins (Cursor, ChatGPT and Codex) both
+// point at the hosted MCP server and ship skills/ from the repo root.
+const hostedMcp = 'https://seoskill.dev/mcp'
+const gemini = JSON.parse(await text('gemini-extension.json'))
+if (gemini.version !== packageJson.version) {
+  fail(
+    'gemini-extension.json: version must match package.json; bump with npm version, or run node scripts/sync-version.mjs',
+  )
+}
+if (gemini.mcpServers?.seoskill?.url !== hostedMcp) {
+  fail(`gemini-extension.json: seoskill must use ${hostedMcp}`)
+}
+const agentPlugin = JSON.parse(await text('plugin.json'))
+if (agentPlugin.license !== packageJson.license) {
+  fail('plugin.json: license must match package.json')
+}
+const agentMcp = JSON.parse(await text('mcp.json'))
+if (agentMcp.mcpServers?.seoskill?.url !== hostedMcp) {
+  fail(`mcp.json: seoskill must use ${hostedMcp}`)
 }
 
 const cliCommands = rootCommands(await text('packages/cli/src/index.ts'))
@@ -338,6 +376,9 @@ const publicFiles = [
   'skills/README.md',
   'evals/README.md',
   '.claude-plugin/plugin.json',
+  'gemini-extension.json',
+  'plugin.json',
+  'mcp.json',
   ...(await sourceFiles(resolve(root, 'skills'))).map((path) =>
     relative(root, path),
   ),

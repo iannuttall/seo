@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dev.seoskill/seo",
   "title": "SEO Skill",
-  "description": "Autonomous SEO and AI search for SaaS and B2B teams, run by your AI agent.",
+  "description": "Autonomous SEO and AI search to get customers.",
   "websiteUrl": "https://seoskill.dev",
   "icons": [
     {
@@ -27,7 +27,6 @@
     "url": "https://github.com/iannuttall/seo",
     "source": "github"
   },
-  "version": "0.50.0",
   "remotes": [
     {
       "type": "streamable-http",
@@ -38,7 +37,6 @@
     {
       "registryType": "npm",
       "identifier": "seo",
-      "version": "0.50.0",
       "transport": {
         "type": "stdio"
       },

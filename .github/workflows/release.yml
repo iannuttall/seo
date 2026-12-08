@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "package.json"
-      - ".claude-plugin/plugin.json"
       - ".github/workflows/release.yml"
   workflow_dispatch:
     inputs:
@@ -145,6 +144,9 @@ jobs:
           curl --fail --silent --show-error --location --remote-name "${base}/registry_${MCP_PUBLISHER_VERSION}_checksums.txt"
           grep ' mcp-publisher_linux_amd64.tar.gz$' "registry_${MCP_PUBLISHER_VERSION}_checksums.txt" | sha256sum --check -
           tar xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+          # server.json carries no version; package.json is the only one.
+          jq --arg v "$RELEASE_VERSION" '.version = $v | .packages |= map(.version = $v)' server.json > server.stamped.json
+          mv server.stamped.json server.json
           ./mcp-publisher login http --domain seoskill.dev --private-key "$MCP_REGISTRY_PRIVATE_KEY"
           ./mcp-publisher publish
       - name: Report existing release

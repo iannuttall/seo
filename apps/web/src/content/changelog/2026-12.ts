@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-08',
+    kind: 'Fixed',
+    title: 'Adding a card now starts your free credit',
+    text: 'When your $1 free credit waits for a card, the button on your account page and the link your agent gives you now open Stripe, and a card you save there starts the credit, including one saved through Link.',
+    link: {
+      href: '/docs/usage#try-research-with-the-1-free-credit',
+      label: 'Try research with the $1 free credit',
+    },
+  },
+  {
+    date: '2026-12-08',
     kind: 'New',
     title: 'A $20 plan and help picking the right one',
     text: 'There’s now a $20 plan between $10 and $50, with $20 of usage a month. Ask your agent which plan to pick and it works it out from your sites, the AI questions you track and the research you run.',

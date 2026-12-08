@@ -119,9 +119,10 @@ Console site. To give it only once for each group of sites, we keep:
 - a salted hash of the network block your sign-in came from, for 30 days;
 - whether that sign-in passed Cloudflare Turnstile;
 - if you add a card to get the credit, a salted hash of the card's Stripe
-  fingerprint.
+  fingerprint, or of your Link email when you save the card through Link.
 
-We never keep the sites, your IP address or the card themselves for this.
+We never keep the sites, your IP address, the card or the email themselves
+for this.
 
 ## The weekly site audit
 

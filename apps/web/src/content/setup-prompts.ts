@@ -48,7 +48,7 @@ const newChat =
 /** The line every setup box shows under its prompt: the one-off free credit
  * (apps/mcp/src/credit.ts). */
 export const freeCreditLine =
-  'New accounts get $1 of free research once a Search Console site is connected, with no card.'
+  'New accounts get $1 of free research once a Search Console site is connected. We may ask for a card first, with no charge.'
 
 /** The full prompt, with any steps the page adds after the client's own. */
 export const promptText = (client: SetupPrompt, extraSteps: string[] = []) =>

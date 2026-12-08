@@ -576,8 +576,8 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   passed Turnstile (`credits`), a salted hash of the sign-in's network block
   for 30 days, and salted hashes of the account's Search Console properties
   (`credit_sites`, kept after the account is deleted) and of a Stripe card
-  fingerprint added to get it (`credit_cards`). Never the sites, IP address
-  or card.
+  fingerprint added to get it, or of the Link email for a card saved
+  through Link (`credit_cards`). Never the sites, IP address, card or email.
 - for alerts (`src/alerts`): each alert type's email and webhook switches,
   the webhook URL and its sealed signing secret (`alert_settings`), each
   alert with its site, changed URLs and delivery state for 30 days

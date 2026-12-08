@@ -556,7 +556,8 @@ export async function creditCardCheckout(
     {
       mode: 'setup',
       customer,
-      'payment_method_types[0]': 'card',
+      // Stripe API 2026-09-30.endive refuses payment_method_types here.
+      'allowed_payment_method_types[0]': 'card',
       client_reference_id: userId,
       'metadata[purpose]': 'credit',
       'metadata[user_id]': userId,
@@ -573,12 +574,16 @@ export async function creditCardCheckout(
 type SetupIntent = {
   status?: string
   metadata?: { purpose?: string; user_id?: string }
-  payment_method?: { card?: { fingerprint?: string } } | string | null
+  payment_method?:
+    | { card?: { fingerprint?: string }; link?: { email?: string } }
+    | string
+    | null
 }
 
 // Stripe's webhook calls this when a credit Checkout in setup mode
-// finished: one credit per card. The card's fingerprint is kept only as a
-// salted hash.
+// finished: one credit per card. A card saved through Link has no card
+// fingerprint, so its Link email stands in for one. Either is kept only as
+// a salted hash.
 export async function unlockCreditWithCard(
   env: Env,
   userId: string,
@@ -598,10 +603,11 @@ export async function unlockCreditWithCard(
   ) {
     return
   }
+  const method =
+    typeof intent.payment_method === 'object' ? intent.payment_method : null
+  const linkEmail = method?.link?.email?.trim().toLowerCase()
   const fingerprint =
-    typeof intent.payment_method === 'object'
-      ? intent.payment_method?.card?.fingerprint
-      : undefined
+    method?.card?.fingerprint ?? (linkEmail ? `link:${linkEmail}` : undefined)
   if (!fingerprint) return
   await unlockWithFingerprint(env, userId, fingerprint, Date.now())
 }

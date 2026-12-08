@@ -34,7 +34,7 @@ const plans = [
     note: 'For everyone on the account, in your AI agent',
     highlight: 'By the request',
     rows: [
-      { label: 'Research', value: 'About 70 domain overviews' },
+      { label: 'Research', value: 'About 45 domain overviews' },
       { label: 'Your own Search Console', value: 'Free, no limit' },
       { label: 'Sites', value: 'Unlimited' },
       { label: 'Extra people', value: 'No charge' },
@@ -107,17 +107,17 @@ const plans = [
 // A year on Semrush, paid monthly, against the SEO Skill plan the same
 // people need. Extra users from Semrush's user management help article.
 // SEO Skill research counts: a domain overview is four research requests,
-// about $0.13 of plan usage, after each audited site's weekly crawl ($0.10
+// about $0.20 of plan usage, after each audited site's weekly crawl ($0.10
 // a week).
 const yearCost = [
   { label: 'One person on Semrush SEO', value: 1668, note: '$139 a month' },
-  { label: 'One person on SEO Skill', value: 120, note: '$10 plan, about 70 domain overviews a month' },
+  { label: 'One person on SEO Skill', value: 120, note: '$10 plan, about 45 domain overviews a month' },
   { label: 'Two people on Semrush SEO', value: 2208, note: '$139 a month, plus $45 for the second user' },
   { label: 'Two people on SEO Skill', value: 120, note: '$10 plan, no fee for the second person' },
   { label: 'Two people with an agent on Semrush Starter', value: 2928, note: '$199 a month for MCP, plus $45 for the second user' },
-  { label: 'Two people with an agent on SEO Skill', value: 600, note: '$50 plan, about 375 domain overviews a month' },
+  { label: 'Two people with an agent on SEO Skill', value: 600, note: '$50 plan, about 245 domain overviews a month' },
   { label: 'A three-person agency on Semrush Pro+', value: 5508, note: '$299 a month, plus $80 for each extra user' },
-  { label: 'A three-person agency on SEO Skill', value: 1200, note: '$100 plan with 10 client sites, about 735 domain overviews a month' },
+  { label: 'A three-person agency on SEO Skill', value: 1200, note: '$100 plan with 10 client sites, about 480 domain overviews a month' },
 ]
 
 const savings = [
@@ -132,7 +132,7 @@ const monthly = {
   },
   after: {
     label: 'SEO Skill at $10 a month',
-    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of research a month, enough for about 70 domain overviews.</li><li>Your own Search Console, Google Analytics, Bing and index checks free, with no limit.</li><li>The weekly site audit on every site you add.</li><li>Unlimited sites and no seats, in the agent you already use.</li><li>Top-ups of $10, $25 or $50 that never expire, for a heavy month.</li></ul>',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of research a month, enough for about 45 domain overviews.</li><li>Your own Search Console, Google Analytics, Bing and index checks free, with no limit.</li><li>The weekly site audit on every site you add.</li><li>Unlimited sites and no seats, in the agent you already use.</li><li>Top-ups of $10, $25 or $50 that never expire, for a heavy month.</li></ul>',
   },
 }
 
@@ -174,7 +174,7 @@ const teamCost = [
   { label: 'One person on Pro+', value: 299, note: 'Before any toolkit' },
   { label: 'Two people on Pro+', value: 379, note: 'Plus $80 for the second user' },
   { label: 'Three people on Pro+', value: 459, note: 'Plus $80 for each extra user' },
-  { label: 'The same team on SEO Skill', value: 50, note: '$50 plan, about 375 domain overviews a month for everyone' },
+  { label: 'The same team on SEO Skill', value: 50, note: '$50 plan, about 245 domain overviews a month for everyone' },
 ]
 
 const toolkits = [
@@ -324,7 +324,7 @@ const link = 'text-foreground underline underline-offset-4'
             keepOrder
             highlight={yearCost.filter((row) => row.label.endsWith('SEO Skill')).map((row) => row.label)}
             title="A year on Semrush and on SEO Skill, paid monthly"
-            caption="Semrush prices from its pricing page and help center. A domain overview of one site is four research requests, about $0.13 of SEO Skill plan usage, counted after each audited site’s weekly crawl. Repeat research within a day and your own Search Console data use none."
+            caption="Semrush prices from its pricing page and help center. A domain overview of one site is four research requests, about $0.20 of SEO Skill plan usage, counted after each audited site’s weekly crawl. Repeat research within a day and your own Search Console data use none."
           />
         </div>
       </section>

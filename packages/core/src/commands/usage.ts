@@ -4,6 +4,12 @@
 // use it; everything else is free. People see a share left and a reset
 // date, never what the data costs us.
 
+// What one US dollar of DataForSEO or Jev cost takes from usage. The hosted
+// server charges at it (apps/mcp/src/meter.ts), and every price quoted as
+// usage is worked out from it. Pages and docs say what things cost in
+// usage, never this number.
+export const USAGE_MARKUP = 2
+
 export type Usage = {
   // The monthly plan in US dollars (10, 50, 100 or 200), or null without one.
   plan: number | null

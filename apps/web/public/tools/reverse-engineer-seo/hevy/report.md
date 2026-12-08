@@ -138,6 +138,6 @@ Questions asked of ChatGPT search, the Gemini app, Google AI Mode and Google AI 
 | Live Google results, 5 searches | $0.054 |
 | AI answers, 10 questions on 4 engines | $0.096 |
 | Total | $0.675 |
-| On SEO Skill's usage (cost plus 30%) | $0.878 |
+| On SEO Skill's usage | $1.350 |
 
 Calls read back from a result saved earlier the same day cost nothing then; each row shows what the call first cost.

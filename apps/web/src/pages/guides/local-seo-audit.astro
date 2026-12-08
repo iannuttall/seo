@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import { GridIcon, MapsLocation01Icon, SearchList01Icon, Store01Icon, CheckListIcon, BookOpen01Icon } from '@hugeicons/core-free-icons'
 import KeywordTable from '@/components/blog/KeywordTable.astro'
 import PlanSteps from '@/components/blog/PlanSteps.astro'
@@ -57,7 +58,7 @@ const findings = [
   { title: '23 of 25 points', text: 'The clinic shows in the top 20 almost everywhere within 2 km, with an average rank of 8.9 where it shows.' },
   { title: 'Top 3 at 1 point', text: 'Only at its own address. The clinic that ranks most was in the top 3 at 14 of the 25 points.' },
   { title: 'Weaker profiles beat it up north', text: 'Two of the three clinics that rank most have fewer photos and less filled in than this one. Both sit 1 to 2 km north, where it ranks worst.' },
-  { title: 'About $0.16 for the audit', text: 'The grid, four profiles, one search from Leeds and 26 Leeds volumes, on our own DataForSEO key.' },
+  { title: `About ${usage(COST.localAudit)} of usage for the audit`, text: 'The grid, four profiles, one search from Leeds and 26 Leeds volumes.' },
 ]
 
 // DataForSEO keyword_metrics for Leeds,West Yorkshire,England,United
@@ -130,7 +131,7 @@ const faq = [
   {
     question: 'Is there a free local SEO audit?',
     answer:
-      'Parts of it. Searching Google Maps yourself from a few spots, reading competitors’ profiles and checking your own pages costs nothing but time. With SEO Skill the whole audit in this guide costs about $0.32 of your plan’s usage, and a new account gets $1 of usage free.',
+      'Parts of it. Searching Google Maps yourself from a few spots, reading competitors’ profiles and checking your own pages costs nothing but time. With SEO Skill the whole audit in this guide uses about ' + usage(COST.localAudit) + ' of your plan’s usage, and a new account gets $1 of usage free.',
     links: [{ text: 'plan’s usage', href: '/docs/usage' }],
   },
   {
@@ -288,7 +289,7 @@ const related = [
           <p>
             Your agent runs a <a href="/docs/research#see-how-far-a-business-reaches-on-google-maps">Maps grid</a>,
             a <a href="/docs/research#compare-google-business-profiles">profile comparison</a> and <a href="/docs/research#search-from-a-city">city volumes</a>, then reads your pages. The audit in this
-            guide cost about $0.16 on our own DataForSEO key, or about $0.32 of your plan’s usage. Add the business to
+            guide used about {usage(COST.localAudit)} of your plan’s usage. Add the business to
             your site’s context and <a href="/docs/next#look-after-a-local-business">seo next</a> reminds your agent to run the same grid again
             4 to 6 weeks later. The same checks in a terminal:
           </p>

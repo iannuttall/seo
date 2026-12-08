@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import {
   Analytics01Icon,
   ChartLineData01Icon,
@@ -92,7 +93,7 @@ const faq = [
   {
     question: 'How much does a domain overview cost?',
     answer:
-      'About $0.10 an overview with DataForSEO. The tally.so overview took four requests and cost $0.10 in total, and a result is kept for a day, so the next page of rows costs nothing.',
+      'About ' + usage(COST.domainOverview) + ' of usage an overview. The tally.so overview took four requests, and a result is kept for a day, so the next page of rows costs nothing.',
   },
   {
     question: 'How accurate is the traffic estimate?',
@@ -123,7 +124,7 @@ const faq = [
     <LandingHero
       title="Domain overview"
       lead="Ask your agent for an overview of any domain. It shows the estimated search traffic, the keywords and pages that earn it, the sites it competes with in Google, and how strong its links are. For your own site, it sets those estimates beside your real Search Console clicks."
-      answer="A domain overview sums up one website's search footprint: its estimated search traffic, the keywords and pages that earn it, the sites it competes with in Google and how strong its links are. Ask your agent for one on your plan's usage or your own DataForSEO or Ahrefs key; it costs about $0.10 on your own DataForSEO key, or about $0.20 of your plan's usage. Every number for a site you don't own is a provider estimate, so read your own site in Search Console."
+      answer={`A domain overview sums up one website's search footprint: its estimated search traffic, the keywords and pages that earn it, the sites it competes with in Google and how strong its links are. Ask your agent for one on your plan's usage or your own DataForSEO or Ahrefs key; it uses about ${usage(COST.domainOverview)} of your plan's usage. Every number for a site you don't own is a provider estimate, so read your own site in Search Console.`}
       setupId="domain-overview-setup"
       author
       {setupSteps}
@@ -159,7 +160,7 @@ const faq = [
       <SplitList
         id="tally-heading"
         title="What does a domain overview of tally.so show?"
-        text="About 6,655 estimated US visits a month from Google, 75% of them on one page. We ran it on tally.so, the free online form builder, with DataForSEO for the US. It found 824 ranking keywords, 130 ranking pages and a Domain Rating of 92, and the four requests cost $0.10 in total."
+        text={`About 6,655 estimated US visits a month from Google, 75% of them on one page. We ran it on tally.so, the free online form builder, with DataForSEO for the US. It found 824 ranking keywords, 130 ranking pages and a Domain Rating of 92, and the four requests used about ${usage(COST.domainOverview)} of usage.`}
         items={tally}
       >
         <p class="mt-4 text-base leading-7 text-foreground-muted">
@@ -281,7 +282,7 @@ const faq = [
               <tr><td>What it covers</td><td>Organic search traffic, keywords, top pages, competitors, backlinks and Domain Rating. No paid search data.</td></tr>
               <tr><td>Where it runs</td><td>In your agent, or as a command in your terminal.</td></tr>
               <tr><td>Your own site</td><td>Search Console clicks beside the estimate, kept apart.</td></tr>
-              <tr><td>What it costs</td><td>About $0.10 an overview on your own DataForSEO key, or about $0.13 of your plan’s usage.</td></tr>
+              <tr><td>What it costs</td><td>About {usage(COST.domainOverview)} of your plan’s usage an overview.</td></tr>
             </tbody>
           </table>
           <p>

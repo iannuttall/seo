@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import {
   Database01Icon,
   SearchList01Icon,
@@ -49,7 +50,7 @@ const method = [
   },
   {
     title: 'The top 1,000 for each competitor',
-    text: 'By estimated traffic. Plausible ranks for 1,510 in DataForSEO’s US database, Simple Analytics for 4,203. Each 1,000-row read cost $0.13.',
+    text: 'By estimated traffic. Plausible ranks for 1,510 in DataForSEO’s US database, Simple Analytics for 4,203. Each 1,000-row read used about ' + usage(COST.rankedKeywords1000) + ' of usage.',
   },
   {
     title: 'Provider data in place of Search Console',
@@ -131,7 +132,7 @@ const faq = [
   {
     question: 'How much does a keyword gap cost?',
     answer:
-      'In the Fathom example, each 1,000-row read of a competitor’s ranked keywords cost $0.13 with DataForSEO. Your own Search Console queries cost nothing to read.',
+      'In the Fathom example, each 1,000-row read of a competitor’s ranked keywords used about ' + usage(COST.rankedKeywords1000) + ' of usage. Your own Search Console queries cost nothing to read.',
   },
   {
     question: 'Should I act on every search in the gap?',

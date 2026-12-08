@@ -2,37 +2,46 @@
 // questions and research take, for the plan guide the agent reads
 // (seo_account's plan option) and the plan picker on seoskill.dev/pricing.
 // The rates are a heuristic from what subscribers' accounts used, not a
-// quote: every research result says what it actually used.
+// quote: every research result says what it actually used. Everything is
+// worked out from USAGE_MARKUP, so a price change updates every figure.
 import { AI_ANSWER_QUESTION_USAGE_USD } from './ai-answers.js'
 import { CRAWL_PAGES, CRAWL_USD_PER_1000_PAGES } from './types.js'
-import { PLAN_PRICES, RECOMMENDED_PLAN } from './usage.js'
+import { PLAN_PRICES, RECOMMENDED_PLAN, USAGE_MARKUP } from './usage.js'
 
 const WEEKS_A_MONTH = 52 / 12
+// DataForSEO cost a month of one site's weekly competitor check once its
+// first run is done, and of an average research call, from what
+// subscribers' accounts spent.
+const COMPETITOR_CHECK_COST_USD = 0.4
+const RESEARCH_CALL_COST_USD = 0.05
 
 // Usage a month, in US dollars.
 export const PLAN_RATES = {
   // One site in the weekly audit: its default crawl, its default 10 AI
-  // questions and the competitor check, which used about $0.80 a month a
-  // site once its first run was done.
+  // questions and the competitor check.
   site:
     (CRAWL_PAGES.default / 1000) * CRAWL_USD_PER_1000_PAGES * WEEKS_A_MONTH +
     10 * AI_ANSWER_QUESTION_USAGE_USD * WEEKS_A_MONTH +
-    0.8,
+    COMPETITOR_CHECK_COST_USD * USAGE_MARKUP,
   // Each weekly AI question past a site's first 10, up to 30 a site.
   question: AI_ANSWER_QUESTION_USAGE_USD * WEEKS_A_MONTH,
   // Each 1,000 pages crawled weekly past the default 5,000.
   pages: CRAWL_USD_PER_1000_PAGES * WEEKS_A_MONTH,
   // One research call, on average.
-  research: 0.1,
+  research: RESEARCH_CALL_COST_USD * USAGE_MARKUP,
 } as const
+
+// Sites a plan audits with this many research calls a month left over.
+const sitesFor = (plan: number, calls: number) =>
+  Math.floor((plan - calls * PLAN_RATES.research) / PLAN_RATES.site)
 
 // Who each plan fits, at PLAN_RATES, for the plan cards on seoskill.dev.
 export const PLAN_FITS: Readonly<Record<number, string>> = {
   10: 'One or two small sites with light research',
-  20: 'Up to about 6 sites, or 30 AI questions a week on a site with regular research',
-  50: 'Up to about 20 sites, or heavy research',
-  100: 'Agencies with up to about 45 sites',
-  200: 'Agencies with up to about 90 sites',
+  20: `Up to about ${sitesFor(20, 75)} sites, or 30 AI questions a week on a site with regular research`,
+  50: `Up to about ${sitesFor(50, 100)} sites, or heavy research`,
+  100: `Agencies with up to about ${sitesFor(100, 200)} sites`,
+  200: `Agencies with up to about ${sitesFor(200, 400)} sites`,
 }
 
 const usd = (value: number) => `$${value.toFixed(2)}`

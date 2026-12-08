@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import { BookOpen01Icon, CheckListIcon, GridIcon, MapsLocation01Icon, SearchList01Icon, Store01Icon } from '@hugeicons/core-free-icons'
 import KeywordTable from '@/components/blog/KeywordTable.astro'
 import PlanSteps from '@/components/blog/PlanSteps.astro'
@@ -101,7 +102,7 @@ const faq = [
   {
     question: 'What does a profile audit cost with SEO Skill?',
     answer:
-      'About $0.0054 a profile on your own DataForSEO key, so about $0.04 of your plan’s usage for yours and three competitors. Reading the same profiles again within a day is free. A new account gets $1 of usage free.',
+      'About ' + usage(4 * COST.businessProfile) + ' of your plan’s usage for yours and three competitors. Reading the same profiles again within a day is free. A new account gets $1 of usage free.',
     links: [{ text: 'plan’s usage', href: '/docs/usage' }],
   },
   {
@@ -213,7 +214,7 @@ const related = [
           <p>
             Your agent runs a <a href="/docs/research#see-how-far-a-business-reaches-on-google-maps">Maps grid</a>,
             which lists the businesses that rank most with their Google IDs, then a <a href="/docs/research#compare-google-business-profiles">profile comparison</a> of yours and theirs.
-            Both together cost about $0.07 of your plan’s usage. The comparison flags what yours lacks; checking that
+            Both together use about {usage(COST.profileAudit)} of your plan’s usage. The comparison flags what yours lacks; checking that
             each category matches a real service is the part your agent does by reading your site. The same in a terminal:
           </p>
           <CodeBlock

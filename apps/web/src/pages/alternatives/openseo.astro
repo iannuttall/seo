@@ -1,4 +1,5 @@
 ---
+import { buys, COST } from '@/lib/usage-price'
 import {
   AiChat02Icon,
   Analytics01Icon,
@@ -57,7 +58,7 @@ const tenDollars = {
   },
   after: {
     label: 'SEO Skill at $10 a month',
-    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of usage, enough for about 50 AI answer checks of 10 questions, or to cluster about 4,000 keywords into pages.</li><li>The weekly site audit on every site you add, at 1% of the plan’s usage a site each week.</li><li>Unlimited sites and no seats. Plans go to $50, $100 and $200, each with the same amount of usage.</li><li>Top-ups of $10, $25 or $50 that never expire, which your agent can buy after it asks you.</li></ul>',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of usage, enough for about ' + buys(10, 10 * COST.aiQuestion) + ' AI answer checks of 10 questions, or to cluster about ' + buys(10, COST.clusterKeyword) + ' keywords into pages.</li><li>The weekly site audit on every site you add, at 1% of the plan’s usage a site each week.</li><li>Unlimited sites and no seats. Plans go to $20, $50, $100 and $200, each with the same amount of usage.</li><li>Top-ups of $10, $25 or $50 that never expire, which your agent can buy after it asks you.</li></ul>',
   },
 }
 
@@ -75,7 +76,7 @@ const rows = [
   { label: 'Run it yourself', openseo: 'Docker, Cloudflare or EveryApp, with your own DataForSEO key', ours: 'The CLI and local MCP server on your machine, with your own DataForSEO or Ahrefs key' },
   { label: 'Your own data', openseo: 'Search Console and Google Analytics', ours: 'Search Console, URL Inspection, Google Analytics, Clicky, Simple Analytics and Bing Webmaster Tools, with a separate Simple Analytics key per site if you need one' },
   { label: 'Free', openseo: '$0.50 of trial credit with no card. After it, the hosted app needs a plan', ours: 'Every on-demand tool with no plan, plus $1 of free research usage once' },
-  { label: 'Paid plans', openseo: '$10, $30 or $100 a month, with $10, $36 or $120 of usage at cost plus 28%', ours: '$10, $50, $100 or $200 a month, with the same amount of usage' },
+  { label: 'Paid plans', openseo: '$10, $30 or $100 a month, with $10, $36 or $120 of usage at cost plus 28%', ours: '$10, $20, $50, $100 or $200 a month, with the same amount of usage' },
   { label: 'On a schedule', openseo: 'Rank trackers and AI prompt tracking, daily, weekly or monthly. Site audits run when you start them', ours: 'A weekly crawl, daily index checks, AI answer tracking and competitor opportunities, with a Monday email and webhook' },
   { label: 'Positions', openseo: 'Scheduled rank tracking on desktop and mobile', ours: 'Search Console positions, plus live Google results when your agent asks' },
 ]

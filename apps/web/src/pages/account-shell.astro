@@ -831,8 +831,12 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
     </template>
     <template data-plan-card>
       <li class="flex flex-col rounded-lg bg-background p-4">
-        <p class="text-base font-medium text-foreground" data-plan-price></p>
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-base font-medium text-foreground" data-plan-price></p>
+          <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground" data-plan-recommended hidden>Most people start here</span>
+        </div>
         <p class="mt-1 text-sm/6 text-foreground-muted" data-plan-includes></p>
+        <p class="mt-1 text-sm/6 text-foreground" data-plan-fit></p>
         <p class="mt-3 text-sm font-medium text-primary" data-plan-current hidden>Your plan</p>
         <form method="post" data-action="/account/plan" class="mt-3" data-plan-pick>
           <input type="hidden" name="form" />
@@ -1060,8 +1064,9 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       }
       // The usage plans, once they are on.
       plans?: {
-        // Monthly price and included usage, in US dollars.
-        options: { price: number; included: number }[]
+        // Monthly price and included usage, in US dollars, who it fits, and
+        // the plan most people start on.
+        options: { price: number; included: number; fit?: string; recommended?: boolean }[]
         current: number | null
         status: string | null
         // The current plan is a gift: when it ends, or null for no end.
@@ -1978,6 +1983,10 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           if (price) price.textContent = `$${option.price} a month`
           const includes = copy.querySelector('[data-plan-includes]')
           if (includes) includes.textContent = `Includes $${option.included} of usage a month.`
+          const fit = copy.querySelector('[data-plan-fit]')
+          if (fit) fit.textContent = option.fit ? `${option.fit}.` : ''
+          // Only suggested before a plan is picked.
+          show(copy.querySelector('[data-plan-recommended]'), Boolean(option.recommended) && plans.current === null)
           const value = copy.querySelector<HTMLInputElement>('[data-plan-value]')
           if (value) value.value = String(option.price)
           const current = option.price === plans.current

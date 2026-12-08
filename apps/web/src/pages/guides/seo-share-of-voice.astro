@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import {
   AiChat02Icon,
   ChartIncreaseIcon,
@@ -136,7 +137,7 @@ const faq = [
   {
     question: 'Can I track share of voice in ChatGPT?',
     answer:
-      'Yes. SEO Skill asks ChatGPT search your questions through DataForSEO and records whether each answer cites or mentions your site and each competitor. Each run costs about $0.10 for ten questions across four AI engines.',
+      'Yes. SEO Skill asks ChatGPT search your questions through DataForSEO and records whether each answer cites or mentions your site and each competitor. Each run uses about ' + usage(10 * COST.aiQuestion) + ' of usage for ten questions across four AI engines.',
     links: [{ text: 'SEO Skill', href: '/features/ai-visibility-checker' }],
   },
 ]

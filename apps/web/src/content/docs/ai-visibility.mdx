@@ -5,6 +5,8 @@ description: Check whether ChatGPT, Gemini and Google's AI answers cite your sit
 lead: Whether AI answers cite or mention you and your competitors, the pages they cite, and what they get wrong about your business.
 ---
 
+import { COST, usage } from '@/lib/usage-price'
+
 <AgentStep prompt="Check whether AI answers cite example.com" setup />
 
 Use it when you want to know what AI assistants tell people about your business, and what to do about it. You can ask for a check at any time. The [weekly site audit](/docs/weekly-site-audit#ai-answer-check) asks your saved questions each week, and [the SEO loop](/docs/next) runs a fuller check once a month. Checks run on DataForSEO, through your [plan's usage](/docs/usage) on the hosted MCP or your own key.
@@ -33,7 +35,7 @@ Each question goes to ChatGPT search, the Gemini app, Google AI Mode and Google 
 
 Answers come from DataForSEO's queue and usually take about 15 seconds. Through your agent, any answers not ready after about 40 seconds come back as tasks that are already paid for. Your agent asks again with the same target and those tasks to read them at no cost. In a terminal the command waits longer. Asking the same questions again the same day (UTC) reads that first run back at no cost too, instead of paying twice. The questions saved under `## AI questions` in your business context go further. A check of them in the same country is read back for 6 days, whatever asked it, so the weekly site audit, a scheduled report and your agent never pay twice for them in a week. The result says it's a stored check and when it ran, and still gives every answer by question and engine with the pages each one cites. To ask again and pay, tell your agent to refresh the answers.
 
-Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or mention you, ask for more samples, from 1 to 5. Each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples cost about $0.29.
+Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or mention you, ask for more samples, from 1 to 5. Each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples of 10 questions use about {usage(30 * COST.aiQuestion)} of usage.
 
 ### Share of voice against your competitors
 
@@ -77,7 +79,7 @@ DataForSEO keeps a database of AI answers to a large sample of questions. Your a
 How often do ChatGPT and AI Overviews cite example.com compared with my competitors?
 ```
 
-Without named competitors, it uses the ones in your business context. It costs about $0.20 on DataForSEO, one request per engine. These counts come from DataForSEO's sample, so they are a separate measure from the questions your agent asks live. Your agent reports them apart and never adds the two together, or the two engines. A site cited beside a competitor and not beside you is a page or site to get onto.
+Without named competitors, it uses the ones in your business context. It uses about {usage(COST.aiCounts)} of usage, one request per engine. These counts come from DataForSEO's sample, so they are a separate measure from the questions your agent asks live. Your agent reports them apart and never adds the two together, or the two engines. A site cited beside a competitor and not beside you is a page or site to get onto.
 
 For one of your own sites with competitors in its business context, your agent keeps the counts with your progress, one check a day at most, and shows the change since the last check. The [monthly check](#check-what-ai-says-about-you) runs it for you.
 

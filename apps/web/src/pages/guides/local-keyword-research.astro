@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import { GridIcon, MapsLocation01Icon, Store01Icon, CheckListIcon, Layers01Icon, SearchList01Icon } from '@hugeicons/core-free-icons'
 import KeywordTable from '@/components/blog/KeywordTable.astro'
 import PlanSteps from '@/components/blog/PlanSteps.astro'
@@ -99,7 +100,7 @@ const faq = [
   {
     question: 'How do I find search volume for one city?',
     answer:
-      'Google Ads Keyword Planner gives volumes for a city when you set its location, but shows ranges unless the account spends. SEO Skill gets the same Google Ads numbers for one city through DataForSEO, up to 700 searches at once, for about $0.18 of your plan’s usage.',
+      'Google Ads Keyword Planner gives volumes for a city when you set its location, but shows ranges unless the account spends. SEO Skill gets the same Google Ads numbers for one city through DataForSEO, up to 700 searches at once, for about ' + usage(COST.cityVolumes) + ' of your plan’s usage.',
   },
   {
     question: 'Should I target "near me" searches?',
@@ -223,7 +224,7 @@ const related = [
           <CodeBlock prompt value={`Use SEO Skill to do local keyword research for our clinic in Leeds. Our treatments are on example.com, and we serve Leeds city centre, Headingley, Horsforth and Chapel Allerton. Combine each treatment with the city, the areas and "near me", get Leeds search volumes, and read the Leeds results for the top 5. Tell me the cost first. Then group the searches into pages and say which pages we already have.`} wrap />
           <p>
             Your agent gets <a href="/docs/research#search-from-a-city">volumes for the city</a>, up to 700 searches
-            for about $0.09 on your own DataForSEO key or $0.18 of your plan’s usage. It reads the results from the
+            for about {usage(COST.cityVolumes)} of your plan’s usage. It reads the results from the
             city with their local pack for a few cents, and <a href="/docs/research#cluster-a-keyword-list-into-pages">clusters</a> the
             searches into pages by what Google ranks for each. The same research in a terminal:
           </p>

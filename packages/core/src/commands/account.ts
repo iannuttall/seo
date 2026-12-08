@@ -4,6 +4,7 @@
 // CommandDeps; elsewhere these say to connect it.
 import { z } from 'zod'
 import { AUDIT_SECTION } from './audit.js'
+import { PLAN_GUIDE } from './plans.js'
 import type { SharedTool, ToolSurface } from './tools.js'
 import {
   type ChoosePlan,
@@ -16,14 +17,20 @@ import {
   type StartAudit,
   type TopUp,
 } from './types.js'
-import { usageLine } from './usage.js'
+import { RECOMMENDED_PLAN, usageLine } from './usage.js'
 
 export const ACCOUNT_INPUTS = {
   plan: z
-    .union([z.literal(10), z.literal(50), z.literal(100), z.literal(200)])
+    .union([
+      z.literal(10),
+      z.literal(20),
+      z.literal(50),
+      z.literal(100),
+      z.literal(200),
+    ])
     .optional()
     .describe(
-      'Optional. The usage plan to move to, in US dollars a month. Only after the person has said yes to that plan in this conversation: it charges their card.',
+      `Optional. The usage plan to move to, in US dollars a month. Only after the person has said yes to that plan in this conversation: it charges their card. ${PLAN_GUIDE}`,
     ),
   top_up: z
     .union([z.literal(10), z.literal(25), z.literal(50)])
@@ -645,7 +652,7 @@ async function addSite(
         : '',
     plan:
       result.status === 'plan'
-        ? `${property} needs a plan. Plans start at $${result.price} a month for the whole account, with unlimited sites and research usage included. Ask the person whether to start on the $${result.price} plan. If they say yes, call seo_account with plan ${result.price} and add ${property}, and give them the Stripe link it returns. They can also pick a plan at ${result.url}.`
+        ? `${property} needs a plan. Plans start at $${result.price} a month for the whole account, with unlimited sites and research usage included, and most people start on $${RECOMMENDED_PLAN}. Work out which plan fits with the guide in seo_account's plan option and ask the person whether to start on it. If they say yes, call seo_account with that plan and add ${property}, and give them the Stripe link it returns. They can also pick a plan at ${result.url}.`
         : '',
     full:
       result.status === 'full'

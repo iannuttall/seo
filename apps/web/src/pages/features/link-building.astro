@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import {
   Analytics01Icon,
   CheckListIcon,
@@ -74,7 +75,7 @@ const umami = [
   { title: '90 sites', text: 'Linked to at least two of Plausible, Fathom and Simple Analytics and not to Umami.' },
   { title: '29 sites', text: 'Linked to all three rivals, the warmest prospects on the list.' },
   { title: '8 sites', text: 'Linked to all three and had a Domain Rating of 50 or more. Those are where we would start.' },
-  { title: '$0.24', text: 'What the whole run cost on our own DataForSEO account.' },
+  { title: usage(COST.backlinkGap), text: 'The usage the whole run took.' },
 ]
 
 const prompts = [
@@ -88,7 +89,7 @@ const prompts = [
 const costs = [
   { title: 'Finding and checking prospects', text: 'Free in SEO Skill. Every tool your agent calls on demand is free, in the hosted MCP and the CLI.' },
   { title: 'Link data', text: 'Uses your plan’s usage on our DataForSEO account. With your own DataForSEO or Ahrefs key, the provider bills you directly and SEO Skill adds nothing.' },
-  { title: 'A typical run', text: 'A backlink gap for a site and three competitors cost $0.24 with DataForSEO in November 2026. A mentions run costs under $0.10.' },
+  { title: 'A typical run', text: 'A backlink gap for a site and three competitors used about ' + usage(COST.backlinkGap) + ' of usage in November 2026. A mentions run uses under ' + usage(COST.mentions) + '.' },
   { title: 'Sending the emails', text: 'Happens in your own email, by you or an agent you allow to send. SEO Skill never sends email.' },
 ]
 
@@ -179,7 +180,7 @@ const faq = [
         <SectionHeading
           id="example-heading"
           title="What does a real backlink gap find?"
-          text="We ran one for Umami, the open source web analytics tool, against Plausible, Fathom and Simple Analytics in November 2026. It found 90 link prospects for $0.24."
+          text={`We ran one for Umami, the open source web analytics tool, against Plausible, Fathom and Simple Analytics in November 2026. It found 90 link prospects for about ${usage(COST.backlinkGap)} of usage.`}
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {

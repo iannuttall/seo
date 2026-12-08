@@ -1,4 +1,5 @@
 ---
+import { COST, domainOverviews, usage } from '@/lib/usage-price'
 import { DatabaseIcon, MoneyBag02Icon, WebDesign01Icon } from '@hugeicons/core-free-icons'
 import BeforeAfter from '@/components/blog/BeforeAfter.astro'
 import CompareBars from '@/components/blog/CompareBars.astro'
@@ -33,7 +34,7 @@ const seoSkillPlan = {
   note: 'For everyone on the account, in your AI agent',
   highlight: 'By the request',
   rows: [
-    { label: 'Research', value: 'About 45 domain overviews' },
+    { label: 'Research', value: `About ${domainOverviews(10)} domain overviews` },
     { label: 'Your own Search Console', value: 'Free, no limit' },
     { label: 'Sites', value: 'Unlimited' },
     { label: 'Extra people', value: 'No charge' },
@@ -110,17 +111,17 @@ const plans = [
 
 // A year on Ahrefs, paid monthly, against the SEO Skill plan the same
 // people need. SEO Skill research counts: a domain overview is four
-// research requests, about $0.20 of plan usage, after each audited site's
+// research requests, about two research calls' worth of plan usage (usage-price.ts), after each audited site's
 // weekly crawl ($0.10 a week).
 const yearCost = [
   { label: 'One person on Ahrefs Lite', value: 1548, note: '$129 a month' },
-  { label: 'One person on SEO Skill', value: 120, note: '$10 plan, about 45 domain overviews a month' },
+  { label: 'One person on SEO Skill', value: 120, note: `$10 plan, about ${domainOverviews(10)} domain overviews a month` },
   { label: 'Two people on Ahrefs Lite', value: 2028, note: '$129 a month, plus up to $40 for the second user' },
   { label: 'Two people on SEO Skill', value: 120, note: '$10 plan, no fee for the second person' },
   { label: 'Two daily researchers on Ahrefs Standard', value: 3708, note: '$249 a month, plus $60 for the second user' },
-  { label: 'Two daily researchers on SEO Skill', value: 600, note: '$50 plan, about 245 domain overviews a month' },
+  { label: 'Two daily researchers on SEO Skill', value: 600, note: `$50 plan, about ${domainOverviews(50)} domain overviews a month` },
   { label: 'A three-person agency on Ahrefs Advanced', value: 7308, note: '$449 a month, plus $80 for each extra user' },
-  { label: 'A three-person agency on SEO Skill', value: 1200, note: '$100 plan with 10 client sites, about 480 domain overviews a month' },
+  { label: 'A three-person agency on SEO Skill', value: 1200, note: `$100 plan with 10 client sites, about ${domainOverviews(100, 10)} domain overviews a month` },
 ]
 
 const savings = [
@@ -135,7 +136,7 @@ const monthly = {
   },
   after: {
     label: 'SEO Skill at $10 a month',
-    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of research a month, enough for about 45 domain overviews.</li><li>Your own Search Console, Google Analytics, Bing and index checks free, with no limit.</li><li>The weekly site audit on every site you add.</li><li>Unlimited sites and no seats.</li><li>Top-ups of $10, $25 or $50 that never expire, for a heavy month.</li></ul>',
+    html: '<ul class="list-disc space-y-2 pl-5"><li>$10 of research a month, enough for about ' + domainOverviews(10) + ' domain overviews.</li><li>Your own Search Console, Google Analytics, Bing and index checks free, with no limit.</li><li>The weekly site audit on every site you add.</li><li>Unlimited sites and no seats.</li><li>Top-ups of $10, $25 or $50 that never expire, for a heavy month.</li></ul>',
   },
 }
 
@@ -324,7 +325,7 @@ const link = 'text-foreground underline underline-offset-4'
             keepOrder
             highlight={yearCost.filter((row) => row.label.endsWith('SEO Skill')).map((row) => row.label)}
             title="A year on Ahrefs and on SEO Skill, paid monthly"
-            caption="Ahrefs prices from its pricing page. A domain overview of one site is four research requests, about $0.20 of SEO Skill plan usage, counted after each audited site’s weekly crawl. Repeat research within a day and your own Search Console data use none."
+            caption={`Ahrefs prices from its pricing page. A domain overview of one site is four research requests, about ${usage(COST.domainOverview)} of SEO Skill plan usage, counted after each audited site’s weekly crawl. Repeat research within a day and your own Search Console data use none.`}
           />
         </div>
       </section>

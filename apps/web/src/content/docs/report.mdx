@@ -6,6 +6,8 @@ lead: The main report for a Search Console property. An overview first, then one
 command: seo report
 ---
 
+import { COST, usage } from '@/lib/usage-price'
+
 <AgentStep prompt="Run the SEO report for example.com" setup />
 
 Use it first for any site. It answers "what is going on in search?" before you ask anything narrower.
@@ -223,7 +225,7 @@ Name any site, such as a competitor, and your agent reverse-engineers how it get
 Reverse-engineer example.com with SEO Skill
 ```
 
-The brief runs a fixed list of research calls: traffic history, ranked keywords sorted into kinds of page, brand and non-brand searches, AI Overview citations, the sources AI answers cite, link history and the pages that link to it. Each call reads a capped number of rows, so a run costs about $0.96 of usage, and less for a small site. Your agent lists the calls and that cost and waits for your yes before it spends anything.
+The brief runs a fixed list of research calls: traffic history, ranked keywords sorted into kinds of page, brand and non-brand searches, AI Overview citations, the sources AI answers cite, link history and the pages that link to it. Each call reads a capped number of rows, so a run uses about {usage(COST.reverseEngineer)} of usage, and less for a small site. Your agent lists the calls and that cost and waits for your yes before it spends anything.
 
 It saves a folder named after the site with the report, a CSV behind every number, four slides and a short post. Open `share.html` in that folder to copy each slide and open the post on X. Your agent never posts for you. The [reverse engineer page](/tools/reverse-engineer-seo) shows three full runs.
 

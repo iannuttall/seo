@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import {
   AiSearchIcon,
   Analytics02Icon,
@@ -49,28 +50,25 @@ const base = '/tools/reverse-engineer-seo'
 // text as the run's linking-pages.csv saves it, and the host where the
 // company hosts its users' sites, when it has one.
 type Sample = { anchor: string; match: RegExp; host?: string; hostNote?: string }
-const runs: { id: string; label: string; domain: string; cost: string; billed: string; sample?: Sample }[] = [
+const runs: { id: string; label: string; domain: string; cost: number; sample?: Sample }[] = [
   {
     id: 'hevy',
     label: 'Hevy',
     domain: 'hevyapp.com',
-    cost: '$0.675',
-    billed: '$1.350',
+    cost: 0.675,
   },
   {
     id: 'kapwing',
     label: 'Kapwing',
     domain: 'kapwing.com',
-    cost: '$0.687',
-    billed: '$1.374',
+    cost: 0.687,
     sample: { anchor: 'Video edited on Kapwing', match: /^Video edited on \[Kapwing\]/ },
   },
   {
     id: 'lovable',
     label: 'Lovable',
     domain: 'lovable.dev',
-    cost: '$0.687',
-    billed: '$1.374',
+    cost: 0.687,
     sample: { anchor: 'Edit with', match: /^\[Edit with/, host: 'lovable.app', hostNote: 'where Lovable hosts the sites people build' },
   },
 ]
@@ -242,7 +240,7 @@ const uses = [
 const faq = [
   {
     question: 'What does a reverse engineer cost?',
-    answer: `About $0.48 of research, or about $0.96 on SEO Skill’s usage, so it fits in a new account’s $1 of free usage. Every call reads a fixed number of rows, such as the top 500 searches and 1,000 linking pages, so a big site costs no more than that and a small site with fewer rows costs less. Before it starts, your agent lists the calls and the most they can cost, and SEO Skill won’t run a call your credit can’t cover. The three examples above read twice as many searches and questions, so they cost more: $1.35 to $1.37 each. ${freeCreditLine}`,
+    answer: `About ${usage(COST.reverseEngineer)} of usage, which fits in a new account’s $1 of free usage. Every call reads a fixed number of rows, such as the top 500 searches and 1,000 linking pages, so a big site costs no more than that and a small site with fewer rows costs less. Before it starts, your agent lists the calls and the most they can cost, and SEO Skill won’t run a call your credit can’t cover. The three examples above read twice as many searches and questions, so they use more: ${usage(Math.min(...runs.map((run) => run.cost)))} to ${usage(Math.max(...runs.map((run) => run.cost)))} each. ${freeCreditLine}`,
   },
   {
     question: 'Why do I connect Search Console to get the free credit?',
@@ -466,7 +464,7 @@ const faq = [
               <div class="mt-2 max-w-3xl rounded-lg bg-muted p-6">
                 <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h3 class="text-base font-medium text-foreground">Files from this run</h3>
-                  <p class="text-sm text-foreground-muted">{run.cost} of data, {run.billed} on SEO Skill</p>
+                  <p class="text-sm text-foreground-muted">{usage(run.cost)} of usage</p>
                 </div>
                 <ul class="mt-4 grid gap-2 sm:grid-cols-2">
                   {downloads.map((item) => (
@@ -576,8 +574,7 @@ const faq = [
           <thead>
             <tr class="text-sm text-foreground-muted">
               <th class="px-6 pt-4 pb-2 text-left font-normal">Run</th>
-              <th class="whitespace-nowrap px-6 pt-4 pb-2 text-right font-normal">DataForSEO</th>
-              <th class="whitespace-nowrap px-6 pt-4 pb-2 text-right font-normal">SEO Skill</th>
+              <th class="whitespace-nowrap px-6 pt-4 pb-2 text-right font-normal">Usage</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border">
@@ -585,8 +582,7 @@ const faq = [
               runs.map((run) => (
                 <tr>
                   <td class="px-6 py-4 text-foreground">{run.domain}</td>
-                  <td class="px-6 py-4 text-right text-foreground-muted">{run.cost}</td>
-                  <td class="px-6 py-4 text-right font-medium text-foreground">{run.billed}</td>
+                  <td class="px-6 py-4 text-right font-medium text-foreground">{usage(run.cost)}</td>
                 </tr>
               ))
             }

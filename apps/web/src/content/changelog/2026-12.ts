@@ -3,6 +3,17 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-08',
+    kind: 'New',
+    title: 'A $20 plan and help picking the right one',
+    text: 'There’s now a $20 plan between $10 and $50, with $20 of usage a month. Ask your agent which plan to pick and it works it out from your sites, the AI questions you track and the research you run.',
+    points: ['The pricing page has a plan picker that does the same sum.'],
+    link: {
+      href: '/docs/usage#work-out-which-plan-you-need',
+      label: 'Work out which plan you need',
+    },
+  },
+  {
+    date: '2026-12-08',
     kind: 'Improved',
     title: 'See where a redirected page ends up',
     text: 'When a page drops out of Google because it now redirects, your index email and your agent say where it ends up and whether Google indexes that page. If it doesn’t, your agent can offer to submit it.',

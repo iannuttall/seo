@@ -6,6 +6,8 @@ lead: Keyword metrics, rankings, top pages, SERPs, competitors, backlinks and AI
 command: seo research
 ---
 
+import { COST, usage } from '@/lib/usage-price'
+
 <AgentStep prompt="Show the keywords example.org ranks for in the UK" setup />
 
 Use it when you need data from outside your own site: search volume for a keyword, who ranks for it, or what a competitor ranks for. On the hosted MCP it works without a key: requests run on our DataForSEO account and use your [plan's usage](/docs/usage) or your free credit. With your own DataForSEO or Ahrefs key, each request uses your credits with them instead, and the [API keys guide](/docs/keys) shows how to add one. The CLI always uses your own key, which you connect once on your machine.
@@ -50,9 +52,9 @@ Three DataForSEO requests show how a site grew, how Google's AI Overviews cite i
 Show the searches where Google's AI Overview cites example.com, and the passage it quotes
 ```
 
-- **AI Overview citations.** Ranked keywords, read for AI Overviews instead of normal results: each search whose AI Overview cites the site, with the page cited, the passage Google shows, the site's place among the sources and the search volume. It costs the same as ranked keywords, about $0.02.
-- **Traffic history.** The site's estimated search traffic and number of ranking searches for each of the last 24 months, about $0.14. Use it to find when a site grew, then look at what it published around then.
-- **Link text.** The anchor text other sites use when they link to the site, with how many domains use each one and when each was first seen, about $0.03. Anchors that link sellers use are marked, so a paid-link pattern stands out from links the site earned.
+- **AI Overview citations.** Ranked keywords, read for AI Overviews instead of normal results: each search whose AI Overview cites the site, with the page cited, the passage Google shows, the site's place among the sources and the search volume. It uses the same as ranked keywords, about {usage(COST.rankedKeywords)} of usage.
+- **Traffic history.** The site's estimated search traffic and number of ranking searches for each of the last 24 months, about {usage(COST.trafficHistory)} of usage. Use it to find when a site grew, then look at what it published around then.
+- **Link text.** The anchor text other sites use when they link to the site, with how many domains use each one and when each was first seen, about {usage(COST.linkText)} of usage. Anchors that link sellers use are marked, so a paid-link pattern stands out from links the site earned.
 
 These are the provider's estimates, like every research number. A traffic line shows when the estimate changed, not why.
 
@@ -86,7 +88,7 @@ Find the searches example.com gets impressions for that keyword tools rate at ze
 
 It takes your site's top queries by impressions over the last 28 days and asks the provider about them in one request. It leaves out your brand searches and queries that aren't keywords, such as search operators and pasted text. It then lists the queries rated at zero or with no data, with their impressions, clicks, position and top page. Zero and no data stay apart. Zero is the provider's own number, and no data means the provider doesn't have the query.
 
-One request asks about up to 700 queries with DataForSEO, which costs about $0.10 at most, or 100 with Ahrefs, which uses its API units. A site with fewer queries costs less, and asking again within a day reads the saved result at no cost.
+One request asks about up to 700 queries with DataForSEO, which uses about {usage(COST.keywordMetrics)} of usage at most, or 100 with Ahrefs, which uses its API units. A site with fewer queries costs less, and asking again within a day reads the saved result at no cost.
 
 ## Use another source for search results
 
@@ -102,7 +104,7 @@ Keyword ideas are searches that contain your seed, so "workout tracker app" brin
 Find searches related to "workout tracker app", not just ones that contain it
 ```
 
-It costs the same as keyword ideas on DataForSEO, about $0.02 a seed, with up to 5 seeds in one request. A rival's name in the list, such as "strong app", is a search buyers make while they compare.
+It uses the same as keyword ideas on DataForSEO, about {usage(COST.keywordIdeas)} of usage a seed, with up to 5 seeds in one request. A rival's name in the list, such as "strong app", is a search buyers make while they compare.
 
 ## Find every search that fits a pattern
 
@@ -122,7 +124,7 @@ The competitors for a domain are the sites that share its keywords, so a big sit
 Which sites rank for "workout tracker app", "gym log app" and "strength training app"?
 ```
 
-It reads up to 20 searches in one DataForSEO request, about $0.025, and leaves out your own site and platforms such as YouTube and Reddit. Publishers and review sites that rank with lists of products show up too: they are link and citation targets rather than competitors. When the target is one of your sites, the competitors in your business context come first, and your agent adds the ones you agree with there, so later checks compare you with them.
+It reads up to 20 searches in one DataForSEO request, about {usage(COST.competitors)} of usage, and leaves out your own site and platforms such as YouTube and Reddit. Publishers and review sites that rank with lists of products show up too: they are link and citation targets rather than competitors. When the target is one of your sites, the competitors in your business context come first, and your agent adds the ones you agree with there, so later checks compare you with them.
 
 ## See when a site started earning links
 
@@ -132,7 +134,7 @@ Link history shows a domain's referring domains and backlinks at the end of each
 Show how many sites linked to example.com each month for the last two years
 ```
 
-It's one DataForSEO request, about $0.025, and works for any domain. Each month is DataForSEO's count at the time, so the latest month can differ a little from a list of referring domains read today. Your agent gives one of the two for a site, not both.
+It's one DataForSEO request, about {usage(COST.competitors)} of usage, and works for any domain. Each month is DataForSEO's count at the time, so the latest month can differ a little from a list of referring domains read today. Your agent gives one of the two for a site, not both.
 
 ## Find a link gap
 
@@ -152,7 +154,7 @@ This finds pages on other sites that mention your domain, one page per site, and
 Find pages that mention example.com or Example App without linking to it
 ```
 
-Pages that mention the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run costs about $0.03 a search term plus one backlinks request, under $0.10.
+Pages that mention the domain come before pages that only match a brand name. A brand name that is also an ordinary phrase matches pages that use the words, so check those before you count them. The pages come from DataForSEO's content index and the links from its backlink index, so a link it hasn't crawled shows as `not_found`. Open the page before you ask. A run uses about {usage(0.03)} of usage a search term plus one backlinks request, under {usage(COST.mentions)}.
 
 ## Find a competitor's dead pages that still have links
 
@@ -162,7 +164,7 @@ When a competitor removes a page, the sites that linked to it are left with a br
 Find pages on example.org that are gone but still have links, and who links to them
 ```
 
-The list comes from DataForSEO's last crawl, about $0.03 on DataForSEO, so it can be weeks old. Your agent [checks each page live](/docs/page#check-a-page-on-a-site-that-isnt-yours) before it counts it as gone. For each one that is, it lists the linking pages with the words around each link, as a [link gap](#find-a-link-gap) does, and drafts a short note for you to approve that says what the link pointed to and what your page offers instead. No paid links and no link swaps. A page that redirects to a new address isn't dead, so it's not on the list.
+The list comes from DataForSEO's last crawl, about {usage(COST.deadPages)} of usage, so it can be weeks old. Your agent [checks each page live](/docs/page#check-a-page-on-a-site-that-isnt-yours) before it counts it as gone. For each one that is, it lists the linking pages with the words around each link, as a [link gap](#find-a-link-gap) does, and drafts a short note for you to approve that says what the link pointed to and what your page offers instead. No paid links and no link swaps. A page that redirects to a new address isn't dead, so it's not on the list.
 
 ## Leave out targets you turned down
 
@@ -214,7 +216,7 @@ Map where acme.example ranks on Google Maps for emergency plumber around 53.7997
 
 Give the business as its website's domain, or as `cid:` and Google's business ID when its listing has no website. The grid is 3 by 3 points 2 km apart unless you ask for 5 by 5 or another spacing. Use about 1 km in a city centre and 3 to 5 km for a business that drives out to its customers. The result also lists the businesses that rank most across the grid, with their category, rating and number of reviews, which shows who to compare the business with.
 
-The searches run on DataForSEO's queue at about $0.0006 each, so about $0.005 for a 3 by 3 grid and $0.015 for 5 by 5. They take one to five minutes. Your agent calls again to read the rest at no cost, and asking about another business on the same grid is free too. Maps rankings move with the time of day and the searcher, so compare grids run the same way a few weeks apart.
+The searches run on DataForSEO's queue, so about {usage(9 * COST.mapsSearch)} of usage for a 3 by 3 grid and {usage(25 * COST.mapsSearch)} for 5 by 5. They take one to five minutes. Your agent calls again to read the rest at no cost, and asking about another business on the same grid is free too. Maps rankings move with the time of day and the searcher, so compare grids run the same way a few weeks apart.
 
 ### Compare Google Business Profiles
 
@@ -226,13 +228,13 @@ Compare the Google Business Profile of cid:2946633002421908862 with cid:14778670
 
 Give each business as `cid:` and its ID, which search results and Maps grids show, or by its name as Google shows it with its town as the place. The list starts with what to fix first. An unclaimed profile comes first, because nobody can edit it until the owner claims it. Next come the primary category and the categories competitors use, then reviews and photos against the competitors' median, then missing hours, website or description. Google doesn't publish how much each field counts, so treat that order as a guide. The owner makes these changes in Google Business Profile, not on the website.
 
-Each profile costs about $0.0054, and the same lookup within a day is free.
+Each profile uses about {usage(COST.businessProfile)} of usage, and the same lookup within a day is free.
 
-Keyword metrics take a city name too and return that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about $0.09 on your own key, or about $0.18 of usage. The name is checked against Google's list of places before anything is charged. A close name resolves to Google's full one, and an unknown or ambiguous one, such as Newport, stops and lists the names Google uses. It works in every country Google Ads covers.
+Keyword metrics take a city name too and return that city's monthly searches from Google Ads, with the cost per click and the advertiser competition but no keyword difficulty. A call covers up to 700 keywords for about {usage(COST.cityVolumes)} of usage. The name is checked against Google's list of places before anything is charged. A close name resolves to Google's full one, and an unknown or ambiguous one, such as Newport, stops and lists the names Google uses. It works in every country Google Ads covers.
 
 Outlines show how the top pages are built. For each keyword, up to 5, it reads the top 5 organic results and returns each page's H1 to H3 headings and its word count, with each keyword's range and median.
 
-On DataForSEO each keyword is one Google search on DataForSEO's queue, about $0.0012 a keyword. The queue follows Google's redirect links to the real pages, which usually takes one to two minutes. Through your agent, a call returns the keywords that are ready and names the ones still waiting, and your agent calls again with the same keywords to read the rest at no cost. In a terminal the command waits for it. With Ahrefs as the provider, the pages are read at once, from Ahrefs' last record of each results page.
+On DataForSEO each keyword is one Google search on DataForSEO's queue, about {usage(COST.outlineKeyword)} of usage a keyword. The queue follows Google's redirect links to the real pages, which usually takes one to two minutes. Through your agent, a call returns the keywords that are ready and names the ones still waiting, and your agent calls again with the same keywords to read the rest at no cost. In a terminal the command waits for it. With Ahrefs as the provider, the pages are read at once, from Ahrefs' last record of each results page.
 
 The outline and word count start at the page's H1 and skip navigation, headers, footers, sidebars and forms, which makes the count an estimate. A page that blocks automated readers or builds its text in the browser shows up as unread or with few headings, so a low count there tells you nothing about the page.
 
@@ -262,7 +264,7 @@ Each keyword is one Google search of the top 10 results. A keyword joins a clust
 
 Your agent gets labels for each cluster from Jev, a model from TypeSafe: what the searcher wants (to learn, to buy and so on) and the kind of page that ranks (a guide, a tool, a comparison), each with how sure it was. With one of your sites as the target, Jev also judges whether a page for the cluster would bring people who could become your customers, from the site's [business context](/docs/next#write-the-business-context). The labels are judgements to review, not data. On the hosted MCP they come with the result. In the CLI they need a TypeSafe key, saved on your [account page](/docs/keys) or on your machine.
 
-The searches run on DataForSEO's queue at about $0.0012 a keyword, so about $1.20 for 1,000 on your own key, or about $2.40 of your [plan's usage](/docs/usage). They take about five minutes on average, and longer when DataForSEO is busy. Your agent gets back how many searches are done and calls again with the same keywords to read the clusters at no cost. In a terminal the command waits up to 10 minutes.
+The searches run on DataForSEO's queue, about {usage(1000 * COST.clusterKeyword)} of your [plan's usage](/docs/usage) for 1,000 keywords. They take about five minutes on average, and longer when DataForSEO is busy. Your agent gets back how many searches are done and calls again with the same keywords to read the clusters at no cost. In a terminal the command waits up to 10 minutes.
 
 ## Check whether Google has indexed a page
 
@@ -272,7 +274,7 @@ An index check asks Google for `site:` plus the page URL, and for an exact phras
 Has Google indexed https://example.com/docs/feature-flags?
 ```
 
-The answer is `indexed` when Google returns the page and `not found` when it doesn't, with every search beside it. When nothing matches a `site:` search, Google drops the filter and shows unrelated sites. Those are marked `fallback` and count as no match. A search that still fails after retries makes the answer `unknown`. It costs about $0.02 to $0.04 a page.
+The answer is `indexed` when Google returns the page and `not found` when it doesn't, with every search beside it. When nothing matches a `site:` search, Google drops the filter and shows unrelated sites. Those are marked `fallback` and count as no match. A search that still fails after retries makes the answer `unknown`. It uses about {usage(0.01)} to {usage(0.02)} of usage a page.
 
 <Callout title="This checks Google search results only">
 A page can be indexed and still not show for a `site:` search, so `not found` is evidence, not proof. For a site you own, the [page check](/docs/page) and [indexing](/docs/indexing) read Google's URL Inspection instead.

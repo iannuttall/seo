@@ -5,6 +5,8 @@ lead: Where a site is in the SEO loop and the one step to do now, with the pages
 command: seo next
 ---
 
+import { COST, usage } from '@/lib/usage-price'
+
 <AgentStep prompt="Use SEO Skill to work on example.com" setup />
 
 Use it when you want your agent to work on a site's SEO and you don't have a narrower question. Instead of a pile of reports, you get one step, the jobs for it, and how to mark each job done. Your agent does the step, then asks again.
@@ -183,7 +185,7 @@ A site with fewer than 100 Search Console impressions in the last 28 days is new
 
 Your agent lists the searches your buyers make, from keyword ideas for a few seed terms and the keywords your competitors rank for. It keeps the ones that fit what you sell, then [clusters them](/docs/research#cluster-a-keyword-list-into-pages) by the pages Google ranks for each, up to 1,000 searches, highest volume first. Each cluster is one page, and its searches are sections of it.
 
-It tells you the cost before it runs: about $2.40 of your plan's usage for 1,000 searches, or about $1.20 on your own DataForSEO key. The clustering takes a few minutes. Your agent then shows you the clusters that fit, each with its first search, its volume and the page it would build. The ones you approve go under "Pages to build" in the business context, landing pages and hubs before guides, with each page linked from its hub. The [SEO for a new website guide](/guides/seo-for-new-website) walks through the whole plan, from launch to the first 28 days.
+It tells you the cost before it runs: about {usage(1000 * COST.clusterKeyword)} of your plan's usage for 1,000 searches. The clustering takes a few minutes. Your agent then shows you the clusters that fit, each with its first search, its volume and the page it would build. The ones you approve go under "Pages to build" in the business context, landing pages and hubs before guides, with each page linked from its hub. The [SEO for a new website guide](/guides/seo-for-new-website) walks through the whole plan, from launch to the first 28 days.
 
 ## Put it on autopilot
 

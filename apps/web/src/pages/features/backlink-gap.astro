@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import {
   Analytics01Icon,
   Key01Icon,
@@ -49,7 +50,7 @@ const run = [
   },
   {
     title: 'Each run says what it cost',
-    text: 'A run with DataForSEO costs about $0.24 for a site and 3 competitors, and says so in the result. With Ahrefs it uses your API units.',
+    text: 'A run uses about ' + usage(COST.backlinkGap) + ' of usage for a site and 3 competitors, and says so in the result. With Ahrefs it uses your API units.',
   },
 ]
 
@@ -159,7 +160,7 @@ const faq = [
   {
     question: 'How much does a backlink gap cost?',
     answer:
-      'About $0.24 for a site and 3 competitors with DataForSEO, and each run says what it cost. With Ahrefs it uses your API units. The provider bills you directly and SEO Skill adds nothing on top.',
+      'About ' + usage(COST.backlinkGap) + ' of usage for a site and 3 competitors, and each run says what it used. With Ahrefs it uses your API units. The provider bills you directly and SEO Skill adds nothing on top.',
   },
   {
     question: 'Why are some sites left out of the gap?',
@@ -190,7 +191,7 @@ const faq = [
     <LandingHero
       {title}
       lead="Ask your agent which sites link to two or more of your competitors and not to you. It compares up to 5 competitors on your plan’s usage or your own DataForSEO or Ahrefs key and lists the gap, highest Domain Rating first."
-      answer="A backlink gap analysis lists the sites that link to your competitors and not to you, which makes them your warmest link building prospects. Name your site and 2 to 5 competitors, and your agent keeps the sites that link to at least two of them, highest Domain Rating first. A run against 3 competitors costs about $0.24 with DataForSEO. Start with the sites that link to every competitor, and open each one before you write to it."
+      answer={`A backlink gap analysis lists the sites that link to your competitors and not to you, which makes them your warmest link building prospects. Name your site and 2 to 5 competitors, and your agent keeps the sites that link to at least two of them, highest Domain Rating first. A run against 3 competitors uses about ${usage(COST.backlinkGap)} of usage. Start with the sites that link to every competitor, and open each one before you write to it.`}
       setupId="backlink-gap-setup"
       {setupSteps}
       author
@@ -238,7 +239,7 @@ const faq = [
         <SectionHeading
           id="example-heading"
           title="What does a real backlink gap find?"
-          text="For Umami, the open source web analytics tool, it found 90 link prospects against Plausible, Fathom and Simple Analytics. The run cost $0.24."
+          text={`For Umami, the open source web analytics tool, it found 90 link prospects against Plausible, Fathom and Simple Analytics. The run used about ${usage(COST.backlinkGap)} of usage.`}
         />
         <p class="mb-6 max-w-2xl text-base leading-7 text-foreground-muted">
           We ran it with DataForSEO and Domain Rating by{' '}
@@ -316,7 +317,7 @@ const faq = [
               <tr><td>Which sites count?</td><td>Sites that link to two or more competitors and not to you.</td></tr>
               <tr><td>Sorted by</td><td>Domain Rating by <a href="https://ahrefs.com" target="_blank" rel="noreferrer">Ahrefs</a>, highest first.</td></tr>
               <tr><td>Where it runs</td><td>In your agent, or as a command in your terminal.</td></tr>
-              <tr><td>What it costs</td><td>About $0.24 a run on your own DataForSEO key, or about $0.48 of your plan’s usage.</td></tr>
+              <tr><td>What it costs</td><td>About {usage(COST.backlinkGap)} of your plan’s usage a run.</td></tr>
             </tbody>
           </table>
         </div>

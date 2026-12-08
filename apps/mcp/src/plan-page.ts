@@ -1,4 +1,4 @@
-import type { Usage } from '@seo/core/commands'
+import { PLAN_FITS, RECOMMENDED_PLAN, type Usage } from '@seo/core/commands'
 import {
   type Billing,
   changePlan,
@@ -17,8 +17,14 @@ import type { Account } from './store.ts'
 // its forms. Only while the usage plans are on (billing.ts plansOn).
 
 export type PlanState = {
-  // Monthly price and included usage, in US dollars.
-  options: { price: number; included: number }[]
+  // Monthly price and included usage, in US dollars, who the plan fits, and
+  // whether it is the one most people start on.
+  options: {
+    price: number
+    included: number
+    fit: string
+    recommended: boolean
+  }[]
   current: number | null
   status: string | null
   // Set when the current plan is a gift (gift.ts): when it ends, or null.
@@ -52,7 +58,12 @@ export async function planState(
   return {
     options: [...plans.keys()]
       .sort((a, b) => a - b)
-      .map((price) => ({ price, included: PLANS[price] })),
+      .map((price) => ({
+        price,
+        included: PLANS[price],
+        fit: PLAN_FITS[price] ?? '',
+        recommended: price === RECOMMENDED_PLAN,
+      })),
     current: gift ? usage.plan : active ? (paid?.plan ?? null) : null,
     status: active && paid?.plan != null ? paid.status : null,
     gift,

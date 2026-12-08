@@ -1,4 +1,5 @@
 ---
+import { COST, usage } from '@/lib/usage-price'
 import {
   BookOpen01Icon,
   Calendar03Icon,
@@ -42,7 +43,7 @@ const findings = [
   { title: '19 of 25 points', text: 'The plumber shows somewhere in the top 20 across most of the area, and in the top 3 at 8 points.' },
   { title: 'Nothing to the east', text: 'At every point on the eastern edge, about 4 km from its address, it drops out of the top 20.' },
   { title: '69 reviews beat 3,486', text: 'The business in the top 3 most often had 69 reviews. A national chain with 3,486 reviews was in the top 3 at 7 points.' },
-  { title: '$0.015 for the grid', text: 'The 25 Google Maps searches on our own DataForSEO key, read back in seconds.' },
+  { title: `${usage(25 * COST.mapsSearch)} of usage for the grid`, text: 'The 25 Google Maps searches, read back in seconds.' },
 ]
 
 const steps = [
@@ -90,10 +91,10 @@ const prompts = [
 ]
 
 const costs = [
-  { title: 'A 3 by 3 grid', text: 'About $0.0054 on your own DataForSEO key, or about $0.01 of your plan’s usage.' },
-  { title: 'A 5 by 5 grid', text: 'About $0.015 on your own key, or about $0.03 of usage.' },
+  { title: 'A 3 by 3 grid', text: 'About ' + usage(9 * COST.mapsSearch) + ' of your plan’s usage.' },
+  { title: 'A 5 by 5 grid', text: 'About ' + usage(25 * COST.mapsSearch) + ' of usage.' },
   { title: 'Reading it again', text: 'Free for a day, including for another business on the same grid, so checking a competitor costs nothing.' },
-  { title: 'A profile comparison', text: 'About $0.0054 a profile on your own key. The business and 3 competitors come to about $0.04 of usage.' },
+  { title: 'A profile comparison', text: 'The business and 3 competitors come to about ' + usage(4 * COST.businessProfile) + ' of usage.' },
 ]
 
 const tools = [

@@ -11,7 +11,7 @@
 export const USAGE_MARKUP = 2
 
 export type Usage = {
-  // The monthly plan in US dollars (10, 50, 100 or 200), or null without one.
+  // The monthly plan in US dollars (one of PLAN_PRICES), or null without one.
   plan: number | null
   // Share of the plan's included usage left this period, 0 to 100, or null
   // without a plan.
@@ -99,7 +99,7 @@ export function usageNextSteps(usage: Usage, research = true): string {
     return `Next: the $${usage.plan} plan is a gift, so it has no card for top-ups or upgrades. Ask the person whether to pay for a plan instead, which replaces the gift. If they say yes, call seo_account with the plan they pick and give them the Stripe link it returns${reset}.${key}`
   }
   if (usage.plan === null) {
-    return `Next: ask the person whether to pick the $${PLAN_PRICES[0]} plan, with unlimited sites, the weekly site audit and research usage each month. If they say yes, call seo_account with plan ${PLAN_PRICES[0]} and give them the Stripe link it returns.${key}`
+    return `Next: ask the person whether to pick a plan, with unlimited sites, the weekly site audit and research usage each month. Most people start on $${RECOMMENDED_PLAN}, and $${PLAN_PRICES[0]} fits one or two small sites with light research; seo_account's plan option says how to work out which fits. If they say yes to one, call seo_account with that plan and give them the Stripe link it returns.${key}`
   }
   const next = PLAN_PRICES.find((price) => price > (usage.plan ?? 0))
   return next
@@ -108,7 +108,10 @@ export function usageNextSteps(usage: Usage, research = true): string {
 }
 
 // The usage plans' monthly prices in US dollars, lowest first.
-export const PLAN_PRICES = [10, 50, 100, 200] as const
+export const PLAN_PRICES = [10, 20, 50, 100, 200] as const
+// The plan suggested first: once a site tracks AI questions weekly and gets
+// regular research, $10 runs out before the month does.
+export const RECOMMENDED_PLAN = 20
 
 // What one Google submission through SEO Skill's Index My Site account
 // takes from a plan's usage, in US dollars a URL sent.

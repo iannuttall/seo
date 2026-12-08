@@ -180,11 +180,13 @@ const SKILL_SOURCE = 'iannuttall/seo'
 
 type SkillHit = { source?: unknown; installs?: unknown }
 
+// Without a limit, skills.sh returns what `npx skills find` gets: up to 100
+// matches in its own relevance order.
 async function searchSkills(
   query: string,
   owner?: string,
 ): Promise<SkillHit[]> {
-  const params = new URLSearchParams({ q: query, limit: '50' })
+  const params = new URLSearchParams({ q: query })
   if (owner) params.set('owner', owner)
   const response = await fetch(`https://skills.sh/api/search?${params}`, {
     signal: AbortSignal.timeout(10_000),
@@ -232,7 +234,9 @@ async function boardRank(
 }
 
 // Once a day: the install count, and the place `npx skills find` shows the
-// skill for each query (the CLI sorts matches by installs).
+// skill for each query, in the order skills.sh returns, as the CLI prints
+// it. The CLI adds partial matches only below 10 results, which no tracked
+// query returns.
 export async function recordSkills(env: Env, now = new Date()): Promise<void> {
   const day = now.toISOString().slice(0, 10)
   const installs = (hits: SkillHit[]) => {
@@ -247,11 +251,10 @@ export async function recordSkills(env: Env, now = new Date()): Promise<void> {
   }[] = [{ query: '', position: null, installs: installs(own) }]
   for (const query of SKILL_QUERIES) {
     const hits = await searchSkills(query).catch(() => null)
-    if (!hits) continue
-    const sorted = [...hits].sort(
-      (a, b) => Number(b.installs ?? 0) - Number(a.installs ?? 0),
-    )
-    const index = sorted.findIndex((hit) => hit.source === SKILL_SOURCE)
+    // skills.sh sometimes answers with no results at all; that is a failed
+    // check, not proof the skill dropped out.
+    if (!hits?.length) continue
+    const index = hits.findIndex((hit) => hit.source === SKILL_SOURCE)
     rows.push({
       query,
       position: index >= 0 ? index + 1 : null,

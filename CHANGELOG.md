@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.53.0
+
+### Added
+
+- A $20 usage plan. `seo_account` takes `plan` 20, and the agent suggests
+  $20 first. Someone without a plan is asked which fits, and someone on
+  $10 is offered $20 as the next plan.
+- `seo_account`'s plan option carries a plan guide: what a site in the
+  weekly audit, each extra weekly AI question, a bigger crawl and a
+  research call use in a month. The agent asks about sites, AI questions
+  and research, then suggests the smallest plan that covers them.
+
+### Changed
+
+- The usage price quoted for AI answer checks in research help follows
+  the hosted multiplier.
+
 ## 0.52.0
 
 ### Changed

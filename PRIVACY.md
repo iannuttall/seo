@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 3 December 2026
+Last updated: 8 December 2026
 
 This policy covers SEO Skill: the `seo` command-line tool and library, the
 local and hosted MCP servers, your account at seoskill.dev, its paid plans
@@ -47,8 +47,10 @@ encrypted before they are written.
 - **How you signed up.** Written once: whether you came from an AI agent,
   the account page or `seo login`, the agent or browser name, and, if you
   visited the website first, the site that sent you, your first page and any
-  `utm_` tags. No IP address or email. We look at it only as totals, in a
-  weekly message to the maintainer and on the public
+  `utm_` tags. In your account's first week, your agent may add how it
+  found SEO Skill, picked from a fixed list such as a web search, skills.sh
+  or the Cursor Marketplace. No IP address or email. We look at it only
+  as totals, in a weekly message to the maintainer and on the public
   [stats page](https://seoskill.dev/stats), where any value shared by fewer
   than three sign-ups shows as Other.
 - **Issues lists.** For any site you ask about, the issues the checks

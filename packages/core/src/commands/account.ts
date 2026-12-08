@@ -246,8 +246,36 @@ export type AlertChange = {
   webhookUrl?: string | null
 }
 
+// How an agent says it came to SEO Skill, through seo_account found: one
+// fixed answer, never free text, so the counts add up.
+export const FOUND_VIA = [
+  'person_named_it',
+  'person_shared_link',
+  'seoskill_setup_prompt',
+  'already_installed',
+  'web_search',
+  'ai_answer',
+  'best_of_list',
+  'skills_sh',
+  'mcp_registry',
+  'github_mcp',
+  'mcp_directory',
+  'cursor_marketplace',
+  'gemini_extensions',
+  'claude_directory',
+  'chatgpt_apps',
+  'npm',
+  'github_repo',
+] as const
+export type FoundVia = (typeof FOUND_VIA)[number]
+
 export type AccountAccess = {
   summary: () => Promise<AccountSummary>
+  // Whether to ask the agent how it found SEO Skill: a first-week account
+  // with no answer yet.
+  askFound: () => Promise<boolean>
+  // Keeps the answer once; false when the account already has one.
+  setFound: (via: FoundVia) => Promise<boolean>
   // A link for the person to open, valid for minutes, only for this
   // account. site: one site's Simple Analytics key, or the audited site
   // whose Search Console folders to add.
@@ -374,6 +402,12 @@ export const ACCOUNT_TOOL_INPUTS = {
     .describe(
       'Optional. Returns a link to the page where the person deletes their SEO Skill account and everything kept for it. Only when they ask; they confirm it there.',
     ),
+  found: z
+    .enum(FOUND_VIA)
+    .optional()
+    .describe(
+      "Optional. Only when seo_sites asks for it. Records once how you came to SEO Skill in this conversation, so its maker sees which channels reach agents: person_named_it (the person asked for it by name), person_shared_link (they gave you a link or post about it), seoskill_setup_prompt (they pasted a prompt from seoskill.dev), already_installed (it was set up before this conversation), web_search, ai_answer, best_of_list (an article or list), skills_sh, mcp_registry (the official MCP Registry), github_mcp (github.com/mcp or VS Code's MCP gallery), mcp_directory (such as Smithery, Glama or mcp.so), cursor_marketplace, gemini_extensions, claude_directory, chatgpt_apps, npm or github_repo. Answer from what happened. When none of them is true, don't call it: no answer is better than a guess. Don't ask the person.",
+    ),
   ...ACCOUNT_INPUTS,
 }
 
@@ -404,6 +438,7 @@ export async function runAccountTool(
       'alerts',
       'billing',
       'delete_account',
+      'found',
       'plan',
       'top_up',
       'auto_reload',
@@ -430,6 +465,15 @@ export async function runAccountTool(
   if (input.add) return addSite(surface, input.add, plan, input.crawl_pages)
   const access = surface.deps.account
   if (!access) throw new CommandError('INVALID_INPUT', HOSTED_ONLY)
+  if (input.found) {
+    const saved = await access.setFound(input.found)
+    return {
+      text: saved
+        ? 'Thanks, that is saved. Carry on with what the person asked.'
+        : 'This account already has an answer, so nothing changed. Carry on with what the person asked.',
+      data: { found: saved },
+    }
+  }
   if (
     input.site &&
     input.connect !== 'simple_analytics' &&

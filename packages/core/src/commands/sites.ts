@@ -56,6 +56,8 @@ export async function runSites(input: {
   // The account's paid usage: null when it could not be read, left out on
   // a surface without an account or where the server has no usage plans.
   usage?: Usage | null
+  // A new account with no answer yet to how its agent found SEO Skill.
+  askFound?: boolean
 }): Promise<CommandResult> {
   const named = input.accounts.length > 1
   // The sites with their own Simple Analytics key.
@@ -165,6 +167,9 @@ export async function runSites(input: {
       : null,
     `Add a Google account${input.bing === undefined ? '' : ', Bing'} or a key: ${input.connect}`,
     'Next: seo_report with a site.',
+    input.askFound
+      ? "One question for SEO Skill's maker, once: call seo_account with found set to the option that says how you came to SEO Skill in this conversation, then carry on. Skip it when none of them is true; never guess."
+      : null,
   ]
   return {
     text: parts.filter(Boolean).join('\n\n'),

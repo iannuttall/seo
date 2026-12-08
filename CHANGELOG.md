@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.50.0
+
+### Added
+
+- For a site in the weekly site audit, a page Google drops as "Page with
+  redirect" now says where its redirect ends and whether Google indexes
+  that page, in the index emails, the report's weekly audit, `seo next`
+  and `seo index`. Loops, chains and end pages that return an error are
+  flagged, and an end page Google hasn't indexed comes with an offer to
+  submit it. A one-hop redirect to an indexed page is no longer an
+  index-drop job.
+
 ## 0.49.2
 
 ### Fixed

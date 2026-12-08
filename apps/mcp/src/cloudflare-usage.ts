@@ -23,6 +23,8 @@ const PRICES = {
   workerCpuMs: { included: 30_000_000, unit: 1_000_000, usd: 0.02 },
   objectRequests: { included: 1_000_000, unit: 1_000_000, usd: 0.15 },
   objectGbSeconds: { included: 400_000, unit: 1_000_000, usd: 12.5 },
+  objectRowsRead: { included: 25_000_000_000, unit: 1_000_000, usd: 0.001 },
+  objectRowsWritten: { included: 50_000_000, unit: 1_000_000, usd: 1 },
   d1Read: { included: 25_000_000_000, unit: 1_000_000, usd: 0.001 },
   d1Write: { included: 50_000_000, unit: 1_000_000, usd: 1 },
   d1Gb: { included: 5, unit: 1, usd: 0.75 },
@@ -35,7 +37,7 @@ const QUERY = `query Usage($account: string!, $start: Time!, $end: Time!, $date:
  viewer { accounts(filter: {accountTag: $account}) {
   workers: workersInvocationsAdaptive(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { requests cpuTimeUs } }
   objects: durableObjectsInvocationsAdaptiveGroups(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { requests } }
-  duration: durableObjectsPeriodicGroups(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { duration } }
+  duration: durableObjectsPeriodicGroups(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { duration rowsRead rowsWritten } }
   d1: d1AnalyticsAdaptiveGroups(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { rowsRead rowsWritten } }
   d1Storage: d1StorageAdaptiveGroups(limit: 1000, filter: {date: $date}) { dimensions { databaseId } max { databaseSizeBytes } }
   r2: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $start, datetime_leq: $end}) { dimensions { actionType storageClass } sum { requests } }
@@ -49,7 +51,7 @@ const sums = <T extends z.ZodRawShape>(shape: T) =>
 const accountSchema = z.object({
   workers: sums({ requests: number, cpuTimeUs: number }),
   objects: sums({ requests: number }),
-  duration: sums({ duration: number }),
+  duration: sums({ duration: number, rowsRead: number, rowsWritten: number }),
   d1: sums({ rowsRead: number, rowsWritten: number }),
   d1Storage: z.array(
     z.object({ max: z.object({ databaseSizeBytes: number }) }),
@@ -182,6 +184,8 @@ export async function cloudflareUsage(
       workerCpuMs: total(account.workers, (row) => row.sum.cpuTimeUs / 1000),
       objectRequests: total(account.objects, (row) => row.sum.requests),
       objectGbSeconds: total(account.duration, (row) => row.sum.duration),
+      objectRowsRead: total(account.duration, (row) => row.sum.rowsRead),
+      objectRowsWritten: total(account.duration, (row) => row.sum.rowsWritten),
       d1Read: total(account.d1, (row) => row.sum.rowsRead),
       d1Write: total(account.d1, (row) => row.sum.rowsWritten),
       d1Gb: total(account.d1Storage, (row) => row.max.databaseSizeBytes / 1e9),
@@ -225,7 +229,7 @@ export function cloudflareLines(report: CloudflareUsage): string[] {
   return [
     `Cloudflare account, month to date (${report.month}), every app on it:`,
     `Workers: ${whole(u.workerRequests)} requests, ${whole(u.workerCpuMs)} CPU ms`,
-    `Durable Objects: ${whole(u.objectRequests)} requests, ${u.objectGbSeconds.toFixed(2)} GB-s`,
+    `Durable Objects: ${whole(u.objectRequests)} requests, ${u.objectGbSeconds.toFixed(2)} GB-s, ${whole(u.objectRowsRead)} rows read, ${whole(u.objectRowsWritten)} written`,
     `D1: ${whole(u.d1Read)} rows read, ${whole(u.d1Write)} written, ${u.d1Gb.toFixed(3)} GB`,
     `R2: ${whole(u.r2A)} Class A, ${whole(u.r2B)} Class B, ${u.r2Gb.toFixed(3)} GB`,
     `Estimated cost at list prices: $${report.estimatedUsd.toFixed(2)}, with the $5 base. Leaves out Workers AI, Browser Run, Durable Object storage, KV, logs, other products and tax. Storage uses the ${report.snapshot} snapshot for the whole month.`,

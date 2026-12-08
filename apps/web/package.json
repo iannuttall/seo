@@ -35,19 +35,19 @@
     "@tailwindcss/vite": "^4.3.5",
     "alpinejs": "^3.17.5",
     "astro": "^7.4.13",
-    "hono": "^4.13.19",
-    "lucide": "^1.77.0",
-    "robots-parser": "^3.0.1",
+    "hono": "^4.13.23",
+    "lucide": "^1.82.0",
+    "robots-parser": "^3.1.2",
     "saxes": "^6.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@cloudflare/workers-types": "5.20261120.1",
+    "@cloudflare/workers-types": "5.20261127.1",
     "@seo/mcp": "workspace:*",
     "@types/alpinejs": "^3.17.0",
     "tailwindcss": "^4.3.5",
     "takumi-js": "2.22.1",
     "typescript": "^6.0.3",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.169.0"
   }
 }

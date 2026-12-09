@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.56.0
+
+### Added
+
+- `seo_account` `found` takes `recommended_by_skill`, for an agent that
+  came to SEO Skill because another skill it had loaded told it to.
+  `skills_sh` now means finding SEO Skill's own skill on skills.sh.
+
 ## 0.55.0
 
 ### Added

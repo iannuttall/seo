@@ -12,6 +12,18 @@ const toggle =
 ---
 
 <section data-ai-traffic class="space-y-6">
+  <template data-chart-panel>
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-foreground-muted">Each day since Google started reporting AI data. The shaded part is the last 28 days. A gap means Google sent no data for that day.</p>
+        <div data-metrics role="group" aria-label="Line shown" class="inline-flex h-9 w-fit shrink-0 items-center gap-1 rounded-lg bg-background p-0.5">
+          <button type="button" class={toggle} data-metric="clicks" aria-pressed="true">Clicks</button>
+          <button type="button" class={toggle} data-metric="impressions" aria-pressed="false">Impressions</button>
+        </div>
+      </div>
+      <div data-chart class="-mx-1 mt-4 overflow-hidden" role="img"></div>
+    </div>
+  </template>
   <Card>
     <div class="space-y-5 p-5 sm:p-6">
       <div class="space-y-1">
@@ -61,96 +73,30 @@ const toggle =
     </Card>
   </div>
 
-  <div data-results hidden class="space-y-6">
-    <Card inverted>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="min-w-0">
-          <p data-headline class="text-2xl font-medium text-primary"></p>
-          <p data-subline class="mt-1 text-xs leading-5 text-foreground-muted"></p>
-        </div>
-        <ol data-findings class="space-y-3"></ol>
-      </div>
-    </Card>
+  <div data-results hidden class="space-y-20 pt-10 sm:space-y-28 sm:pt-16">
+    <div data-story class="space-y-20 sm:space-y-28"></div>
 
-    <Card>
-      <div class="space-y-4 p-5 sm:p-6">
-        <div class="space-y-1">
-          <h2 class="text-lg font-medium">Fix these pages with your agent</h2>
-          <p class="text-sm leading-6 text-foreground-muted">
-            Google gives no queries for AI answers, so the check stops at the
-            page. Your agent picks up from there: it reads the searches each
-            page ranks for, asks AI Overviews, AI Mode, ChatGPT and Gemini the
-            page's question, sees who they cite and tells you what to change.
-          </p>
-        </div>
-        <SetupPrompts id="ai-traffic-full" task={task} site={PAGES} />
+    <section class="space-y-8" aria-labelledby="ai-traffic-deep-dive">
+      <div class="flex max-w-2xl flex-col gap-3">
+        <h2 id="ai-traffic-deep-dive" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+          Dig into these pages with SEO Skill
+        </h2>
+        <p class="text-pretty text-xl/7 font-medium -tracking-[0.15px] text-foreground-muted xl:text-2xl/8 xl:-tracking-[0.3px]">
+          Search Console doesn't say which searches showed your pages in AI
+          answers, so this check can only go as far as the page. Your agent
+          goes further. It finds the searches each page ranks for, asks AI
+          Overviews, AI Mode, ChatGPT and Gemini those questions, shows who
+          they mention instead of you and tells you what to change.
+        </p>
       </div>
-    </Card>
-
-    <Card inverted>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="min-w-0">
-          <p data-title class="text-xs text-foreground-muted"></p>
-          <p data-clicks class="mt-1 text-5xl font-medium text-primary"></p>
-          <p data-clicks-change class="mt-2 text-sm text-foreground-muted"></p>
-        </div>
-        <dl data-stats class="grid grid-cols-1 gap-4 border-t border-border pt-5 sm:grid-cols-2"></dl>
-        <ul data-insights class="list-disc space-y-1 border-t border-border pt-5 pl-5 text-xs leading-5 text-foreground-muted"></ul>
-      </div>
-    </Card>
-
-    <Card>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div class="space-y-1">
-            <h3 class="text-sm font-medium">Every day since Google's AI data starts</h3>
-            <p class="text-xs leading-5 text-foreground-muted">The shaded part is the last 28 days. A gap is a day Google sent no AI row for.</p>
-          </div>
-          <div data-metrics role="group" aria-label="Line shown" class="inline-flex h-9 w-fit items-center gap-1 rounded-lg bg-muted p-0.5">
-            <button type="button" class={toggle} data-metric="clicks" aria-pressed="true">Clicks</button>
-            <button type="button" class={toggle} data-metric="impressions" aria-pressed="false">Impressions</button>
-          </div>
-        </div>
-        <div data-chart class="-mx-1 overflow-hidden" role="img"></div>
-      </div>
-    </Card>
-
-    <Card>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="space-y-1">
-          <h3 class="text-sm font-medium">Top pages in AI answers</h3>
-          <p class="text-xs leading-5 text-foreground-muted">The ten pages with the most AI clicks in the last 28 days.</p>
-        </div>
-        <ol data-top-pages class="space-y-4"></ol>
-        <p data-none="pages" hidden class="text-sm text-foreground-muted">Google sent no page rows for these dates.</p>
-      </div>
-    </Card>
-
-    <Card>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="space-y-1">
-          <h3 class="text-sm font-medium">Top countries</h3>
-          <p class="text-xs leading-5 text-foreground-muted">The ten countries with the most AI clicks in the last 28 days.</p>
-        </div>
-        <table class="w-full border-collapse text-left text-xs">
-          <thead class="border-b border-border text-foreground-muted">
-            <tr>
-              <th class="pb-2 pr-3 font-normal">Country</th>
-              <th class="pb-2 pr-3 text-right font-normal">Clicks</th>
-              <th class="pb-2 text-right font-normal">Impressions</th>
-            </tr>
-          </thead>
-          <tbody data-countries class="divide-y divide-border"></tbody>
-        </table>
-        <p data-none="countries" hidden class="text-sm text-foreground-muted">Google sent no country rows for these dates.</p>
-      </div>
-    </Card>
+      <SetupPrompts id="ai-traffic-full" task={task} site={PAGES} />
+    </section>
   </div>
 </section>
 
 <script>
   import type { AiBreakdown } from '@seo/core/commands'
-  import { dailyChart, dates, findings, insights, propertyLabel, stats, topRows } from '@/lib/ai-traffic'
+  import { dailyChart, dates, promptPages, propertyLabel, type Section, story } from '@/lib/ai-traffic'
 
   function initialise(root: HTMLElement): void {
     if (root.dataset.initialised === 'true') return
@@ -164,12 +110,15 @@ const toggle =
     const error = $<HTMLElement>('[data-error]')
     const results = $<HTMLElement>('[data-results]')
     const empty = $<HTMLElement>('[data-empty]')
-    const chart = $<HTMLElement>('[data-chart]')
+    const list = $<HTMLElement>('[data-story]')
+    const chartPanel = root.querySelector<HTMLTemplateElement>('[data-chart-panel]')
     const prompts = $<HTMLElement>('[data-setup-prompts]')
-    if (!signin || !pick || !property || !load || !detail || !error || !results || !empty || !chart) return
+    if (!signin || !pick || !property || !load || !detail || !error || !results || !empty || !list || !chartPanel) return
 
     let data: AiBreakdown | null = null
     let metric: 'clicks' | 'impressions' = 'clicks'
+    let chart: HTMLElement | null = null
+    const resize = new ResizeObserver(() => draw())
 
     const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', value = '') => {
       const node = document.createElement(tag)
@@ -177,103 +126,80 @@ const toggle =
       if (value) node.textContent = value
       return node
     }
-    const set = (selector: string, value: string) => {
-      const node = $<HTMLElement>(selector)
-      if (node) node.textContent = value
-    }
 
-    const draw = () => {
-      if (!data) return
+    function draw(): void {
+      if (!data || !chart) return
       chart.innerHTML = dailyChart(data, metric, Math.max(280, Math.floor(chart.clientWidth)))
       chart.setAttribute('aria-label', `Daily ${metric} from AI Overviews and AI Mode`)
     }
 
+    // One finding in the home page's two-column layout: what it says on
+    // the left, the rows behind it in a muted list on the right.
+    const section = (item: Section, first: boolean) => {
+      const block = el('section', 'space-y-8')
+      const grid = el('div', 'grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start')
+      const left = el('div', 'min-w-0')
+      left.append(
+        el('h2', first ? 'text-pretty text-3xl font-medium -tracking-[0.6px] text-foreground xl:text-4xl xl:-tracking-[0.8px]' : 'text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]', item.title),
+        el('p', 'mt-4 text-base leading-7 text-foreground-muted', item.text),
+      )
+      grid.append(left)
+      if (item.rows.length) {
+        const rows = el('ul', 'min-w-0 divide-y divide-border overflow-hidden rounded-lg bg-muted px-6')
+        for (const row of item.rows) {
+          const line = el('li', 'py-4')
+          const top = el('div', 'flex items-baseline justify-between gap-4')
+          if (row.href) {
+            const link = el('a', 'min-w-0 truncate font-mono text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground', row.title)
+            link.href = row.href
+            link.title = row.href
+            link.rel = 'nofollow noopener'
+            link.target = '_blank'
+            top.append(link)
+          } else top.append(el('span', 'min-w-0 text-base font-medium text-foreground', row.title))
+          if (row.value) top.append(el('span', 'shrink-0 font-mono text-sm text-foreground', row.value))
+          line.append(top)
+          if (row.text) line.append(el('p', 'mt-1 text-sm leading-6 text-foreground-muted', row.text))
+          rows.append(line)
+        }
+        grid.append(rows)
+      }
+      block.append(grid)
+      if (item.chart) {
+        const panel = chartPanel.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined
+        if (panel) {
+          block.append(panel)
+          chart = panel.querySelector('[data-chart]')
+          panel.querySelector('[data-metrics]')?.addEventListener('click', (event) => {
+            const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-metric]')
+            if (!button) return
+            metric = button.dataset.metric === 'impressions' ? 'impressions' : 'clicks'
+            for (const other of panel.querySelectorAll<HTMLButtonElement>('[data-metric]')) {
+              other.setAttribute('aria-pressed', String(other.dataset.metric === metric))
+            }
+            draw()
+          })
+          if (chart) resize.observe(chart)
+        }
+      }
+      return block
+    }
+
     const show = (body: AiBreakdown) => {
       data = body
+      resize.disconnect()
+      chart = null
       const name = propertyLabel(body.property)
       if (!body.current.ai) {
         results.hidden = true
-        set('[data-empty-text]', `Search Console returned no AI Overviews or AI Mode rows for ${name} from ${dates(body.range)}.`)
+        const text = $<HTMLElement>('[data-empty-text]')
+        if (text) text.textContent = `Search Console returned no AI Overviews or AI Mode rows for ${name} from ${dates(body.range)}.`
         empty.hidden = false
         return
       }
       empty.hidden = true
-
-      const found = findings(body)
-      set('[data-headline]', found.headline)
-      set('[data-subline]', found.subline)
-      $<HTMLElement>('[data-findings]')?.replaceChildren(
-        ...found.items.map((item) => {
-          const row = el('li', 'space-y-1.5 rounded-lg bg-card p-4')
-          const link = el('a', 'block min-w-0 truncate font-mono text-sm text-foreground hover:text-primary', item.page)
-          link.href = item.href
-          link.title = item.href
-          link.rel = 'nofollow noopener'
-          link.target = '_blank'
-          row.append(
-            el('p', 'text-xs font-medium text-primary', item.label),
-            link,
-            el('p', 'text-xs leading-5 text-foreground', item.numbers),
-            el('p', 'text-xs leading-5 text-foreground-muted', item.advice),
-          )
-          return row
-        }),
-      )
-      prompts?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: found.prompt }))
-
-      const [clicks, ...rest] = stats(body)
-      set('[data-title]', `AI clicks to ${name}, ${dates(body.range)}`)
-      set('[data-clicks]', clicks?.value ?? '')
-      set('[data-clicks-change]', clicks?.note ?? '')
-      $<HTMLElement>('[data-stats]')?.replaceChildren(
-        ...rest.map((stat) => {
-          const item = el('div')
-          item.append(
-            el('dt', 'text-xs text-foreground-muted', stat.label),
-            el('dd', 'mt-1 font-mono text-lg', stat.value),
-            el('dd', 'text-xs leading-5 text-foreground-muted', stat.note),
-          )
-          return item
-        }),
-      )
-      $<HTMLElement>('[data-insights]')?.replaceChildren(...insights(body).map((line) => el('li', '', line)))
-
-      const pages = topRows(body, 'pages')
-      const most = Math.max(1, ...body.pages.map((page) => page.clicks))
-      $<HTMLElement>('[data-top-pages]')?.replaceChildren(
-        ...pages.map((page, index) => {
-          const item = el('li', 'space-y-1.5')
-          const top = el('div', 'flex items-baseline justify-between gap-3 text-xs')
-          const link = el('a', 'min-w-0 truncate font-mono text-foreground hover:text-primary', page.name)
-          link.href = page.href ?? ''
-          link.title = page.href ?? ''
-          link.rel = 'nofollow noopener'
-          link.target = '_blank'
-          top.append(link, el('span', 'shrink-0 font-mono', `${page.clicks} clicks`))
-          const track = el('div', 'h-1.5 w-full overflow-hidden rounded-full bg-muted')
-          const fill = el('span', 'block h-full rounded-full bg-primary')
-          fill.style.width = `${((body.pages[index]?.clicks ?? 0) / most) * 100}%`
-          track.append(fill)
-          item.append(top, track, el('p', 'text-[0.7rem] text-foreground-muted', `${page.impressions} AI impressions${page.share ? `, ${page.share} of the total` : ''}`))
-          return item
-        }),
-      )
-      const countries = topRows(body, 'countries')
-      $<HTMLElement>('[data-countries]')?.replaceChildren(
-        ...countries.map((row) => {
-          const line = el('tr')
-          line.append(
-            el('td', 'py-2 pr-3', row.name),
-            el('td', 'py-2 pr-3 text-right font-mono', row.clicks),
-            el('td', 'py-2 text-right font-mono', row.impressions),
-          )
-          return line
-        }),
-      )
-      for (const [kind, rows] of [['pages', pages], ['countries', countries]] as const) {
-        const none = $<HTMLElement>(`[data-none="${kind}"]`)
-        if (none) none.hidden = rows.length > 0
-      }
+      list.replaceChildren(...story(body).map((item, index) => section(item, index === 0)))
+      prompts?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: promptPages(body) }))
       results.hidden = false
       draw()
     }
@@ -312,6 +238,7 @@ const toggle =
         const body = (await response.json().catch(() => null)) as (AiBreakdown & { error?: string }) | null
         if (!response.ok || !body?.current) throw new Error(body?.error ?? 'Search Console did not answer. Try again.')
         show(body)
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' })
       } catch (caught) {
         error.textContent = caught instanceof Error && caught.name !== 'TimeoutError' ? caught.message : 'Search Console did not answer. Try again.'
         error.hidden = false
@@ -320,17 +247,6 @@ const toggle =
         load.textContent = 'Check AI traffic'
       }
     })
-
-    root.querySelector('[data-metrics]')?.addEventListener('click', (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-metric]')
-      if (!button) return
-      metric = button.dataset.metric === 'impressions' ? 'impressions' : 'clicks'
-      for (const item of root.querySelectorAll<HTMLButtonElement>('[data-metric]')) {
-        item.setAttribute('aria-pressed', String(item.dataset.metric === metric))
-      }
-      draw()
-    })
-    new ResizeObserver(() => draw()).observe(chart)
   }
 
   const initialiseAll = () => {

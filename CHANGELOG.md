@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.55.0
+
+### Added
+
+- Fixed pages get a 7-day before and after measure beside the 28 and 56
+  days. The weekly summary names a fixed page that lost a quarter or more
+  of its clicks (from at least 10) or impressions (from at least 100) in
+  those 7 days, as an early drop. The 28-day result still decides.
+
+### Changed
+
+- `seo next` and the skill have the agent check the live page with
+  `seo page` before it marks a job fixed.
+
 ## 0.54.0
 
 ### Added

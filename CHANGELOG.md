@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.56.3
+
+### Fixed
+
+- The missing research key error no longer tells hosted MCP users to save
+  a DataForSEO key. It says the hosted MCP runs research on the account's
+  usage with no key, and how the CLI and local MCP get one. Ahrefs gets its
+  own message.
+
 ## 0.56.2
 
 ### Changed

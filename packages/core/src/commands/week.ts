@@ -58,6 +58,16 @@ export type WeekSite = {
     clicks: number
     previous: number
   } | null
+  // Clicks and impressions from Google's AI Overviews and AI Mode for the
+  // same 7 days as clicks and the 7 before, from Search Console's
+  // generative AI data. Null when it could not be read or Google returned
+  // no rows for either week, so a missing read never shows as zero.
+  ai_features?: {
+    clicks: number
+    previous: number
+    impressions: number
+    previous_impressions: number
+  } | null
   // Competitor keywords first named this week that passed every gate, or
   // null before the first check (or when the check is off on this server).
   opportunities?: WeekOpportunities | null
@@ -407,6 +417,12 @@ function siteLines(
   if (clicks && other) {
     lines.push(
       `Unbranded searches: ${plural(other.clicks, 'click')}, ${moved(other.clicks, other.previous)} (${BRAND_BY[other.by]}).`,
+    )
+  }
+  const ai = site.ai_features
+  if (clicks && ai) {
+    lines.push(
+      `Google AI Overviews and AI Mode: ${plural(ai.clicks, 'click')}, ${moved(ai.clicks, ai.previous)}; ${plural(ai.impressions, 'impression')}, ${moved(ai.impressions, ai.previous_impressions)}.${brief ? '' : ' These count inside Google Search above.'}`,
     )
   }
   const index = site.index

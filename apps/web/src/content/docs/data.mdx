@@ -34,6 +34,24 @@ Discover and Google News show pages without a search, so they have no queries an
 
 Rows from each of these surfaces come with a line for your agent on what the numbers mean, and a reminder to ask whether that traffic matters to you before it suggests work.
 
+### AI Overviews and AI Mode
+
+Google's own clicks, impressions and click-through rate from AI Overviews and AI Mode come from the Search Console API, the same numbers as Search Console's [Generative AI performance report](https://support.google.com/webmasters/answer/16984139). Ask for them by page, country, device or date:
+
+```prompt
+Which pages on example.com get the most impressions in AI Overviews and AI Mode?
+```
+
+Each row comes with the previous period and the change, like any other row. Your agent can also ask for the AI features in searches made with an image, and for the AI features in Discover, which Google [reports apart](https://support.google.com/webmasters/answer/16983858) by page, country and date.
+
+Read them with these limits, all from Google's [Search Analytics API reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) and its [announcement](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms):
+
+- AI clicks and impressions already count inside web search, so they are never added to it. Their share of web search impressions is fair to compare.
+- There are no queries and no average position. A query cut or a brand split is refused with an error rather than returned as an empty list.
+- The data starts on 18 May 2026. When your dates reach back before that, the rows say those days are missing, not zero.
+- Google returns no rows when it has no AI impressions to report for the dates. That isn't a measured zero: a site turned off in Search Console's settings for generative AI in Search gets none.
+- A Discover page is the page the AI feature drew on, not always the page the click opened.
+
 ### Filter with regular expressions
 
 You don't need a filter to find questions, comparisons or AI-style searches, because the [report](/docs/report) and the [page check](/docs/page) label them for you. For any other cut, your agent writes a regular expression in the RE2 syntax Search Console uses. It can keep the queries that match, leave out the queries that match (such as your brand), or keep the pages whose URL matches. A row has to match every filter you ask for, including plain page and query text.
@@ -100,6 +118,13 @@ seo data --site example.com --dimensions query --query pricing
 ```sh
 seo data --site example.com --search-type image --dimensions page
 seo data --site example.com --search-type discover
+```
+
+`--generative-ai` (`generative_ai` in MCP) keeps Google's AI features only: AI Overviews and AI Mode for `web`, and their counterparts for `multimodal` and `discover`. It takes the dimensions `page`, `date`, `country` and `device` (no `device` for `discover`):
+
+```sh
+seo data --site example.com --generative-ai --dimensions page
+seo data --site example.com --generative-ai --search-type discover --dimensions date
 ```
 
 The regular expression filters:

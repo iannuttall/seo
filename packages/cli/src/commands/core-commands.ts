@@ -85,6 +85,7 @@ const FLAGS: Record<string, string> = {
   start_date: '--start-date',
   end_date: '--end-date',
   search_type: '--search-type',
+  generative_ai: '--generative-ai',
   page_regex: '--page-regex',
   query_regex: '--query-regex',
   exclude_query_regex: '--exclude-query-regex',

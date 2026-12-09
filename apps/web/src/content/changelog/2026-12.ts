@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-09',
+    kind: 'New',
+    title: 'See your clicks from AI Overviews and AI Mode',
+    text: 'Ask your agent how your pages do in AI Overviews and AI Mode, and it reads Google’s own clicks and impressions by page, country or date. Your report and Monday summary show them beside web search, with no export needed.',
+    link: {
+      href: '/docs/data#ai-overviews-and-ai-mode',
+      label: 'AI Overviews and AI Mode',
+    },
+  },
+  {
+    date: '2026-12-09',
     kind: 'Fixed',
     title: 'Announced Google updates no longer show as rolling out',
     text: 'When Google announces an update ahead of time, your agent, your alerts and the update checker now treat it as announced, not started, and measure it from the day Google releases it.',

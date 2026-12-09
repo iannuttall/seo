@@ -6,9 +6,9 @@ import type { GscRow } from '../types.js'
 
 // Search Console queries with the shape of AI conversations and agent
 // searches: replies such as "yes go on", follow-ups, agent prompts, search
-// operators, chat phrasing and very long questions. Search Console does not
-// mark AI Mode or AI Overviews, and its API has no Generative AI data, so
-// this is a pattern match on the query text and a heuristic.
+// operators, chat phrasing and very long questions. Search Console's
+// generative AI data has pages but no queries, so this is a pattern match
+// on the query text and a heuristic.
 
 export type AiQueryKind =
   | 'agent_prompt'
@@ -639,7 +639,7 @@ export async function aiQueriesReport(
       capped: daily.rowsFetched >= MAX_ROWS,
     },
     caveats: [
-      'A heuristic: these queries match the patterns of AI conversations and agent searches. Search Console does not mark AI Mode or AI Overviews, and people type some of these too.',
+      'A heuristic: these queries match the patterns of AI conversations and agent searches, and people type some of these too. Google gives AI Overviews and AI Mode clicks and impressions by page, not by query: seo_data with generative_ai has them.',
       'A minimum: Search Console leaves out rare queries, and these are rare by nature.',
       'pronoun: it, they, this and the like with nothing named, under ten words. Queries that name the site (its brand terms, from its own top queries) and the "it" of time, weather and distance are not counted.',
       'Rewordings of one question are grouped by their shared words; page is the page with the most impressions for it.',

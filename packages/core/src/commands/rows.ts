@@ -144,6 +144,40 @@ const SURFACE_NOTES: Partial<Record<SearchType, string>> = {
 export const DISCOVER_MINIMUM =
   'Search Console reports Discover only once a site reaches a minimum number of impressions, so a site below it shows none.'
 
+// Google's generative AI performance data (scope generativeAi): AI
+// Overviews and AI Mode in web search, the same for searches made with an
+// image, and AI features in Discover. From Google's Search Analytics API
+// reference.
+export const AI_DATA_FROM = '2026-05-18'
+export const AI_SEARCH_TYPES = new Set<SearchType>([
+  'web',
+  'multimodal',
+  'discover',
+])
+// Google's Discover report has pages, countries and dates, no devices.
+function aiDimensions(type: SearchType): Set<string> {
+  return new Set<string>(
+    type === 'discover'
+      ? ['page', 'date', 'country']
+      : ['page', 'date', 'country', 'device'],
+  )
+}
+const AI_FEATURE_NAMES: Partial<Record<SearchType, string>> = {
+  web: 'AI Overviews and AI Mode',
+  multimodal: 'AI features in Google Lens and Circle to Search',
+  discover: 'AI features in Discover',
+}
+export function aiFeatureName(type: SearchType): string {
+  return AI_FEATURE_NAMES[type] ?? `AI features in ${SEARCH_TYPE_NAMES[type]}`
+}
+function aiDataNote(type: SearchType): string {
+  const page =
+    type === 'discover'
+      ? 'A Discover page is the canonical page the AI feature drew on, not always the page the click opened.'
+      : 'A page is the URL the AI feature linked to, after redirects, mostly its canonical.'
+  return `Generative AI rows are Google's own clicks, impressions and CTR from ${aiFeatureName(type)}, the numbers in Search Console's Generative AI performance report, from ${AI_DATA_FROM}. They already count inside ${SEARCH_TYPE_NAMES[type]}, so never add the two; their share of its impressions is fair to show. Google gives no position and no queries for them, and leaves out Search Labs experiments and the Gemini app. ${page} Google returns no rows when it has no generative AI impressions to report, so no rows is not a measured zero; a site turned off in Search Console's Settings, Generative AI in Search, gets none. Google's reference: https://developers.google.com/webmaster-tools/v1/searchanalytics/query`
+}
+
 // One line for the agent on what the rows mean and what to ask first.
 export const SURFACE_GUIDES: Partial<Record<SearchType, string>> = {
   image:
@@ -234,6 +268,12 @@ export const rowsInput = {
     .default('web')
     .describe(
       'search_console only. web (default) is the All tab; image, video and news are the Images, Videos and News tabs; discover is the Discover feed; google_news is the Google News app and site; multimodal is Google Lens, Circle to Search and image uploads. discover and google_news have pages but no queries or positions.',
+    ),
+  generative_ai: z
+    .boolean()
+    .optional()
+    .describe(
+      `search_console only: Google's own clicks, impressions and CTR from its generative AI features only: AI Overviews and AI Mode with search_type web (default), the same for multimodal, and Discover's AI features with discover. Dimensions page, date, country and device (no device for discover); no queries, no position, no brand split; data from ${AI_DATA_FROM}.`,
     ),
   page_regex: z
     .string()
@@ -356,6 +396,7 @@ export type RowsInput = DateInput & {
   dimensions?: Dimension[]
   filters?: RowFilter[]
   searchType?: SearchType
+  generativeAi?: boolean
   detail?: Detail
   offset?: number
   sort?: Sort
@@ -389,14 +430,39 @@ export async function runRows(
   deps: CommandDeps,
 ): Promise<CommandResult> {
   const searchType = input.searchType ?? 'web'
-  const surface = SEARCH_TYPE_NAMES[searchType]
-  const noQueries = NO_QUERIES.has(searchType)
+  const ai = input.generativeAi === true
+  const surface = ai ? aiFeatureName(searchType) : SEARCH_TYPE_NAMES[searchType]
+  // Discover, Google News and generative AI rows have no queries and no
+  // position.
+  const noQueries = NO_QUERIES.has(searchType) || ai
   const dimensions = input.dimensions?.length
     ? input.dimensions
     : [noQueries ? 'page' : 'query']
   const filters = input.filters ?? []
   const brandSplit =
     input.brand !== undefined || dimensions.includes('brandedClassification')
+  if (ai) {
+    if (!AI_SEARCH_TYPES.has(searchType)) {
+      throw new SeoError(
+        'INVALID_INPUT',
+        `Google has generative AI data only for search_type web, multimodal and discover, not ${searchType}.`,
+      )
+    }
+    const allowed = aiDimensions(searchType)
+    const other = dimensions.find((d) => !allowed.has(d))
+    if (other || brandSplit || filters.some((f) => !allowed.has(f.dimension))) {
+      throw new SeoError(
+        'INVALID_INPUT',
+        `Google's generative AI data for ${SEARCH_TYPE_NAMES[searchType]} splits only by ${[...allowed].join(', ')}: no queries, search appearance or brand split. Leave out ${other ?? 'the query filters and brand'}.`,
+      )
+    }
+    if (searchType === 'discover' && input.devices?.length) {
+      throw new SeoError(
+        'INVALID_INPUT',
+        "Google's generative AI data for Discover has no device split.",
+      )
+    }
+  }
   // A query cut of Discover can only come back empty, which would look like
   // a real zero.
   if (
@@ -467,6 +533,7 @@ export async function runRows(
   const query: Omit<SearchAnalyticsRequest, 'startDate' | 'endDate'> = {
     dimensions,
     type: SEARCH_TYPES[searchType],
+    ...(ai ? { scope: 'generativeAi' as const } : {}),
     maxRows: ROWS,
     ...(allFilters.length || lists.length
       ? {
@@ -610,8 +677,16 @@ export async function runRows(
         : BRAND_SPLIT_NOTE,
     )
   }
+  if (ai) {
+    notes.push(aiDataNote(searchType))
+    if (previous.startDate < AI_DATA_FROM) {
+      notes.push(
+        `These dates reach back before ${AI_DATA_FROM}, when Google's generative AI data starts, so those days are missing, not zero.`,
+      )
+    }
+  }
   // Seen live: a Discover total of 1 impression with no page rows.
-  if (noQueries) {
+  if (NO_QUERIES.has(searchType)) {
     notes.push(
       `Search Console can count ${surface} impressions in the site total and leave them out of these rows, so few or no rows is not proof of none. The report overview gives the total.${searchType === 'discover' ? ` ${DISCOVER_MINIMUM}` : ''}`,
     )
@@ -629,7 +704,7 @@ export async function runRows(
       'Search Console hides some rare queries for privacy, so query rows do not add up to the site totals.',
     )
   }
-  const guide = SURFACE_GUIDES[searchType]
+  const guide = ai ? null : SURFACE_GUIDES[searchType]
   if (guide && rows.length) notes.push(`How to use these rows: ${guide}`)
   const detail = input.detail ?? 'summary'
   return {
@@ -648,6 +723,7 @@ export async function runRows(
           site: input.site,
           dimensions: dimensions.join(','),
           ...(searchType === 'web' ? {} : { search_type: searchType }),
+          ...(ai ? { generative_ai: true } : {}),
           ...filterArgs(filters),
           brand: input.brand,
           country: input.countries?.join(','),
@@ -664,6 +740,7 @@ export async function runRows(
       range,
       comparisonRange: previous,
       searchType,
+      ...(ai ? { generativeAi: true } : {}),
       ...(input.brand ? { brand: input.brand } : {}),
       ...(input.countries?.length ? { countries: input.countries } : {}),
       ...(input.devices?.length ? { devices: input.devices } : {}),

@@ -24,6 +24,16 @@ If [Bing is connected](/docs/bing), the overview also shows Google and Bing clic
 
 The overview also lists clicks and impressions from image search, video search, the News tab, Discover, Google News and Google Lens and Circle to Search, each counted apart from web search. When one of them has at least a tenth as many impressions as web search, the report says how it compares, and your agent asks whether that traffic matters to you. For image search, it then opens the `image-search` section; for the others, the pages from [raw data](/docs/data).
 
+### Clicks from AI Overviews and AI Mode
+
+The overview also shows Google's own clicks and impressions from AI Overviews and AI Mode for the same dates, against the previous period, and what share of your web search impressions they are. These come from the Search Console API's [generative AI data](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms), the same numbers as Search Console's Generative AI performance report.
+
+```prompt
+How many clicks did example.com get from AI Overviews and AI Mode this month?
+```
+
+They already count inside web search, so the report never adds them to it. Google gives no queries or positions for them, only pages, countries, devices and dates, which your agent reads from [raw data](/docs/data#ai-overviews-and-ai-mode). Google's data starts on 18 May 2026, so a comparison that reaches back before then is called partial. When Google returns no AI rows at all, the report says that is not a measured zero and points you to Search Console's settings for generative AI in Search.
+
 The overview also splits clicks into brand and not brand two ways, side by side: by the brand names in the site's business context, and by Google's own [branded queries classification](https://developers.google.com/search/blog/2025/11/search-console-branded-filter) when Google gives one for the site. When the two differ a lot, the report says so, since that often means a brand name is missing. If the business context lists market groups under `## Markets`, such as `Europe: FRA, BEL, CHE`, the overview gives each group's clicks too. The [compare report](/docs/compare) adds the same lines.
 
 The overview also shows your Google Analytics sessions for the same dates. You do not pick the property: the report finds the one whose web stream matches the site, names it, and shows:
@@ -172,7 +182,7 @@ It then joins these follow-ups, with bare replies and "what about…" queries, b
 
 Search Console has no sessions, so a trail can join two different people who asked on the same day. It also leaves out rare queries, so every count is a floor.
 
-It is a pattern match on the query text, not a label from Google. Search Console does not mark which searches came from AI Mode. Its [Generative AI report](/blog/search-console-generative-ai-report) has AI impressions and clicks by page, but no searches, and it is not in the API. Some of these queries were typed by people, and rare ones are left out, so the counts are a minimum.
+It is a pattern match on the query text, not a label from Google. Search Console does not mark which searches came from AI Mode. Its [Generative AI data](/blog/search-console-generative-ai-report) has AI impressions and clicks by page, which the overview reads, but no searches. Some of these queries were typed by people, and rare ones are left out, so the counts are a minimum.
 
 ## Impressions that look automated
 

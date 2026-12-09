@@ -1,5 +1,10 @@
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
-import { SEARCH_TYPE_NAMES, SEARCH_TYPES, type SearchType } from './rows.js'
+import {
+  AI_DATA_FROM,
+  SEARCH_TYPE_NAMES,
+  SEARCH_TYPES,
+  type SearchType,
+} from './rows.js'
 import type { Caller, DateRange } from './types.js'
 
 // Share of web search impressions at which another surface is raised.
@@ -59,6 +64,11 @@ export async function surfacesLine(
         previousImpressions: number
       }
     | { surface: SearchType; error: string }
+  // Google's AI features, read beside the other surfaces.
+  const aiRead = aiFeatureTotals(read, site, range, before).catch(
+    (error: unknown) =>
+      error instanceof Error ? error : new Error(String(error)),
+  )
   const data = await Promise.all(
     types.map(async (type): Promise<Surface> => {
       try {
@@ -100,6 +110,8 @@ export async function surfacesLine(
   const lines = [
     `Other Google surfaces, same dates, each counted apart from web search: ${parts.join('; ')}.`,
   ]
+  const ai = await aiRead
+  lines.push(aiFeaturesText(ai, web, site, call))
   // A surface is raised only when it is a real share of the site's
   // impressions; below that it is numbers only.
   const top = shown[0]
@@ -118,5 +130,82 @@ export async function surfacesLine(
       `${name[0]?.toUpperCase()}${name.slice(1)} has ${share(top.impressions, web.impressions)} as many impressions as web search and ${share(top.clicks, web.clicks)} as many clicks. Ask the person, in your words: "${SURFACE_QUESTION[top.surface]?.(top.impressions, top.clicks)}" If yes: ${top.surface === 'image' ? call('report', { site, section: 'image-search' }) : call('data', { site, search_type: top.surface, dimensions: 'page' })}.`,
     )
   }
-  return { text: lines.join(' '), data }
+  return {
+    text: lines.join(' '),
+    data: [
+      ...data,
+      ai instanceof Error
+        ? { surface: 'ai_features', error: ai.message }
+        : { surface: 'ai_features', ...ai },
+    ],
+  }
+}
+
+export type AiFeatureTotals = {
+  // Null when Google returned no rows for the dates, which it does when it
+  // has no generative AI impressions to report.
+  current: { clicks: number; impressions: number } | null
+  previous: { clicks: number; impressions: number } | null
+  // True when the earlier dates start before Google's AI data does, so
+  // previous is missing days, not a real comparison.
+  previousIncomplete: boolean
+}
+
+// Google's own totals for AI Overviews and AI Mode in web search
+// (scope generativeAi), for two date ranges. Dates before AI_DATA_FROM
+// are not asked for, so an empty answer never stands in for them.
+export async function aiFeatureTotals(
+  read: SearchAnalyticsQuery,
+  site: string,
+  range: DateRange,
+  before: DateRange,
+): Promise<AiFeatureTotals> {
+  const total = async (window: DateRange) => {
+    if (window.endDate < AI_DATA_FROM) return null
+    // ISO dates compare as text; Google's data starts on AI_DATA_FROM.
+    const startDate = [window.startDate, AI_DATA_FROM].sort()[1] ?? AI_DATA_FROM
+    const row = (
+      await read(site, {
+        startDate,
+        endDate: window.endDate,
+        dimensions: [],
+        type: 'web',
+        scope: 'generativeAi',
+        dataState: 'final',
+        maxRows: 1,
+      })
+    ).rows[0]
+    return row ? { clicks: row.clicks, impressions: row.impressions } : null
+  }
+  const [current, previous] = await Promise.all([total(range), total(before)])
+  return {
+    current,
+    previous,
+    previousIncomplete: before.startDate < AI_DATA_FROM,
+  }
+}
+
+function aiFeaturesText(
+  ai: AiFeatureTotals | Error,
+  web: { clicks: number; impressions: number },
+  site: string,
+  call: Caller,
+): string {
+  const name = 'AI Overviews and AI Mode, from Google’s generative AI data'
+  if (ai instanceof Error) return `${name}: could not be read (${ai.message}).`
+  const { current, previous } = ai
+  if (!current) {
+    return `${name}: Google returned no rows for these dates${ai.previousIncomplete ? ` (its data starts ${AI_DATA_FROM})` : ''}, which it does when it has no AI impressions to report for the site. That is not a measured zero. If the person expects some, ask them to check Search Console's Settings, Generative AI in Search: a site turned off there is left out of these features.`
+  }
+  const was = (value: number | undefined) =>
+    ai.previousIncomplete
+      ? `was partial, Google's data starts ${AI_DATA_FROM}`
+      : value === undefined
+        ? 'none reported before'
+        : `was ${value}`
+  const share =
+    web.impressions > 0
+      ? ` Their impressions are ${current.impressions > 0 && current.impressions < web.impressions / 100 ? 'under 1%' : `${Math.round((current.impressions / web.impressions) * 100)}%`} of web search impressions.`
+      : ''
+  return `${name}: clicks ${current.clicks} (${was(previous?.clicks)}), impressions ${current.impressions} (${was(previous?.impressions)}). These already count inside web search, so never add them to it.${share} Google gives no queries or positions for them. By page: ${call('data', { site, generative_ai: true, dimensions: 'page' })}.`
 }

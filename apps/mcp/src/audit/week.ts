@@ -1,4 +1,5 @@
 import {
+  aiFeatureTotals,
   analyticsBeside,
   brandNames,
   brandSplit,
@@ -91,6 +92,13 @@ export async function weekData(
                 found.clicks,
               )
             : null,
+          ai_features: found?.clicks
+            ? await weekAiFeatures(
+                google.searchAnalytics(),
+                site.property,
+                found.clicks,
+              )
+            : null,
           opportunities: site.opportunities && {
             ...site.opportunities,
             items: site.opportunities.items
@@ -139,6 +147,33 @@ async function weekNotBrand(
         previous: side.previous.clicks,
       }
     : null
+}
+
+// Google's AI Overviews and AI Mode for the site's 7 days of clicks and
+// the 7 before, or null when they could not be read, Google returned no
+// rows for either week, or its data does not cover the earlier week.
+async function weekAiFeatures(
+  read: SearchAnalyticsQuery,
+  property: string,
+  clicks: { start: string; end: string },
+): Promise<WeekData['sites'][number]['ai_features']> {
+  const shift = (date: string) =>
+    new Date(Date.parse(date) - 7 * 86_400_000).toISOString().slice(0, 10)
+  const ai = await aiFeatureTotals(
+    read,
+    property,
+    { startDate: clicks.start, endDate: clicks.end },
+    { startDate: shift(clicks.start), endDate: shift(clicks.end) },
+  ).catch(() => null)
+  if (!ai || ai.previousIncomplete || (!ai.current && !ai.previous)) {
+    return null
+  }
+  return {
+    clicks: ai.current?.clicks ?? 0,
+    previous: ai.previous?.clicks ?? 0,
+    impressions: ai.current?.impressions ?? 0,
+    previous_impressions: ai.previous?.impressions ?? 0,
+  }
 }
 
 // Google Analytics sessions from AI assistants for the summary, or null

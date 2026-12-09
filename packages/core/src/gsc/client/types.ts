@@ -12,6 +12,10 @@ export interface SearchAnalyticsRequest {
     | 'discover'
     | 'googleNews'
     | 'webMultimodal'
+  // generativeAi: Google's generative AI features only (AI Overviews and AI
+  // Mode, AI in Discover), for web, webMultimodal and discover. No
+  // position and no query dimension.
+  scope?: 'overall' | 'generativeAi'
   dataState?: 'final' | 'all'
   rowLimit?: number
   maxRows?: number

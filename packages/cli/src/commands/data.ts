@@ -7,6 +7,7 @@ import {
   SeoError,
 } from '@seo/core'
 import {
+  AI_DATA_FROM,
   BRAND_CLASSES,
   BRAND_DATA_FROM,
   type BrandClass,
@@ -280,6 +281,10 @@ export const dataCommand = defineCommand({
       type: 'string',
       description: `Optional: ${Object.keys(SEARCH_TYPES).join(', ')}. Default web. discover and google_news have pages but no queries or positions.`,
     },
+    'generative-ai': {
+      type: 'boolean',
+      description: `Optional: Google's own clicks, impressions and CTR from its generative AI features only (AI Overviews and AI Mode for web, also multimodal and discover). By page, date, country or device; no queries or positions; from ${AI_DATA_FROM}.`,
+    },
     sort: {
       type: 'string',
       description: `Optional row order: ${SORTS.join(', ')}. Default clicks (date order when grouped by date). position puts the best first; the gains and losses compare with the previous period.`,
@@ -456,6 +461,7 @@ export const dataCommand = defineCommand({
           dimensions: asked as Dimension[] | undefined,
           filters,
           searchType: searchType as SearchType,
+          generativeAi: booleanArg(args['generative-ai']),
           brand: brand as BrandClass | undefined,
           countries,
           devices: devices as Device[] | undefined,

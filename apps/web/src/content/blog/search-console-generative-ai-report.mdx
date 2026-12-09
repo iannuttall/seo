@@ -2,16 +2,16 @@
 title: 'Search Console Generative AI report: what it shows'
 description: What Search Console's Generative AI report shows about AI Overviews and AI Mode, now with clicks, what it still leaves out, and how to read it.
 heading: Search Console's Generative AI performance report
-lead: Search Console's Generative AI performance report shows which of your pages Google put in AI Overviews and AI Mode, and since December 2026 how many people clicked. It still doesn't show what they asked, and you can only read it in Search Console itself.
+lead: Search Console's Generative AI performance report shows which of your pages Google put in AI Overviews and AI Mode, and since December 2026 how many people clicked. It still doesn't show what they asked. Since 9 December 2026 its numbers are in the Search Console API too.
 date: '2026-11-19'
-updated: '2026-12-01'
+updated: '2026-12-09'
 topic: ai-answers
 draft: false
 cover:
   alt: "A Victorian engraved counting house where a clerk points his pencil at a lime green band on a wall chart, beside a shuttered panel that stays closed."
 ---
 
-Google's Generative AI performance report answers two questions. Did Google show my pages in its AI answers, and did anyone click? The clicks arrived on 1 December 2026, and my exports that day had them back to August. None of the report's data reaches the Search Console API.
+Google's Generative AI performance report answers two questions. Did Google show my pages in its AI answers, and did anyone click? The clicks arrived on 1 December 2026, and my exports that day had them back to August. On 9 December 2026 Google put the same numbers in the Search Console API.
 
 I checked all of it on my own sites. Here's what the report gives you, what it still leaves out, and how I'd read it next to the rest of Search Console.
 
@@ -40,7 +40,7 @@ The report now tells you whether an AI impression led to a visit. It still doesn
 | How often AI answers on a topic link to you | Only as impression share bands, in the Insights report |
 | Position in the AI answer | No |
 | AI Overviews and AI Mode separately | No |
-| Access through the Search Console API | No |
+| Access through the Search Console API | Yes, since 9 December 2026, without the Insights card |
 
 ## Query groups and impression share are in Insights
 
@@ -50,15 +50,15 @@ Each group has two numbers. Impressions is the total for the group's searches. I
 
 Google's [guide to its AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) suggests the obvious use: when your share is low for a topic that's core to your business, check whether the page that should answer it is up to date, or whether you need one.
 
-## The report isn't in the Search Console API
+## The report's numbers are in the Search Console API
 
-The Generative AI performance report has no route out of Search Console except the export button. The [Search Analytics API reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query), read again on 1 December 2026, lists seven search types (web, image, video, news, discover, googleNews and webMultimodal) and none of them is generative AI. It has nothing for the Insights card either.
+Google [added the report to the Search Console API](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) on 9 December 2026. The [Search Analytics API reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) now takes a scope of `generativeAi`, which returns clicks, impressions and click-through rate from generative AI features only, for web, multimodal and Discover. Google's announcement says the data goes back to 18 May 2026, and that a property with no generative AI impressions for the dates gets no rows at all.
 
-The other place AI data could show up is the search appearance dimension, which marks results such as product snippets and videos. I grouped all 35 Search Console properties I have access to by search appearance for 17 August to 15 November 2026. 22 returned no search appearance rows at all. The other 13 returned only translated results, product snippets and video. Not one returned anything for AI Overviews or AI Mode.
+It has the same limits as the report. Google's announcement says average position and query-level breakdowns aren't included, so you get pages, countries, devices (not for Discover) and dates, not searches. The Insights card with query groups and impression share is still only in Search Console.
 
-No dashboard, connector or agent built on the API can read this report. To keep its history, export it by hand each month. SEO Skill's [monthly AI check](/docs/ai-visibility#read-search-consoles-ai-report) asks you for that export and reads it with your web numbers.
+The export still has its own limits. The exported table stops at 1,000 rows, and values the report shows as ~ or a hyphen (not available) download as zeros, so a zero in the export can be missing data. An API reply with no rows isn't a measured zero either.
 
-The exported table stops at 1,000 rows. And values the report shows as ~ or a hyphen (not available) download as zeros, so a zero in the export can be missing data.
+Before that, I found no way to get these numbers except the export button. Search appearance didn't help: I grouped all 35 Search Console properties I have access to by it for 17 August to 15 November 2026, and not one returned anything for AI Overviews or AI Mode. SEO Skill's [raw Search Console rows](/docs/data#ai-overviews-and-ai-mode) read them, and its [monthly AI check](/docs/ai-visibility#read-search-consoles-ai-report) sets each page's AI impressions beside its web impressions.
 
 ## What the report shows on my own sites
 
@@ -171,11 +171,11 @@ It came two days before the deadline the UK's Competition and Markets Authority 
 I treat the Generative AI report as a list of the pages Google's AI answers lean on, and now as a measure of the visits they send. Each month I'd do this:
 
 <PlanSteps
-  steps={[{"title": "Export the report", "body": "Download it as CSV with clicks, impressions and click-through rate on, since the API can't read it. Leave out any days the data anomalies page names, and remember a zero in the export can be missing data."}, {"title": "Work out each page's AI share", "body": "Divide each page's AI impressions by its web impressions from the normal Performance report, for the same dates."}, {"title": "Study the pages people click", "body": "Look at the pages with the highest AI click-through rate, and at pages with many AI impressions and few clicks."}, {"title": "Check your share of the topics you sell", "body": "If your Insights report has the Generative AI features card, look for query groups on topics you sell where your impression share is 0 to 20%."}, {"title": "Read the follow-up questions", "body": "For the pages with the highest AI share, check which AI Mode follow-up questions reach them."}]}
+  steps={[{"title": "Read the report's numbers", "body": "Pull clicks, impressions and click-through rate by page from the API, or export them as CSV. Leave out any days the data anomalies page names, and remember a zero in the export can be missing data."}, {"title": "Work out each page's AI share", "body": "Divide each page's AI impressions by its web impressions from the normal Performance report, for the same dates."}, {"title": "Study the pages people click", "body": "Look at the pages with the highest AI click-through rate, and at pages with many AI impressions and few clicks."}, {"title": "Check your share of the topics you sell", "body": "If your Insights report has the Generative AI features card, look for query groups on topics you sell where your impression share is 0 to 20%."}, {"title": "Read the follow-up questions", "body": "For the pages with the highest AI share, check which AI Mode follow-up questions reach them."}]}
 />
 
 ## How this was checked
 
-- Google's announcement, both help pages, the data anomalies page and the Search Analytics API reference were read on 19 November 2026. Google's 1 December 2026 announcement, its guide to its AI features and the API reference were read on 1 December 2026.
+- Google's announcement, both help pages, the data anomalies page and the Search Analytics API reference were read on 19 November 2026. Google's 1 December 2026 announcement, its guide to its AI features and the API reference were read on 1 December 2026. Google's 9 December 2026 API announcement and the updated API reference were read on 9 December 2026.
 - The search appearance check grouped all 35 Search Console properties I have access to by search appearance, web search, 17 August to 15 November 2026, through SEO Skill's raw Search Console rows.
 - The Generative AI features report was read in Search Console for seoskill.dev and keep.md on 19 November 2026, 17 August to 15 November 2026, web (text) search, with each Pages table exported. It was exported again with clicks on 1 December 2026 for the same dates. Web impressions and clicks by page and by device for the same dates came from the Search Console API through SEO Skill.

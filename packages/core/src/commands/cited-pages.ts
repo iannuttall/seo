@@ -7,7 +7,11 @@ import type { Detail } from './present.js'
 import { contextDefinition } from './progress.js'
 import { AI_ANSWER_REUSE_DAYS, answerShares } from './progress-answers.js'
 import type { AnswerRun, ProgressRun } from './progress-track.js'
-import { type LinkContext, linkContext } from './research-link-targets.js'
+import {
+  type LinkContext,
+  linkContext,
+  OUTREACH_GUIDE,
+} from './research-link-targets.js'
 import { PAGE_SIZE, rowsText } from './rows.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
@@ -21,7 +25,7 @@ import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
 export const CITED_PAGES_SECTION = 'cited-pages'
 export const CITED_PAGES_SECTION_TEXT =
-  "every page on another site that the latest AI answer check of the business context's questions cites, most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live) and the next step for it. Spends no provider credit."
+  "every page on another site that the latest AI answer check of the business context's questions cites, most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live), which competitors in the business context it names, and the next step for it. Pages that name a competitor but not the site come first, with how to find a topical reason to pitch each one. Spends no provider credit."
 
 // Pages read live each time, most cited first.
 const MAX_READ = 20
@@ -38,6 +42,10 @@ export type PageCheck = {
   mentioned: MentionState
   // Why it is unknown, such as "status 403".
   reason?: string
+  // The competitors in the business context the page names, by domain; null
+  // when that is unknown, as for mentioned. Checks from before it was kept
+  // lack the field and are read again.
+  competitors?: string[] | null
   title?: string | null
   read_at: string
 }
@@ -69,35 +77,49 @@ function visibleText(html: string): string {
   return parts.join(' ').replace(/\s+/g, ' ').trim()
 }
 
-// Whether a page's HTML mentions the site. A page that could not be read, was
-// cut off before its end without naming the site, or shows too little text
-// to judge is unknown: never not_mentioned, which would send someone to pitch a
-// page that may already list them.
+export type Rival = { domain: string; site: Site }
+
+// Whether a page's HTML mentions the site, and which competitors it names. A
+// page that could not be read, was cut off before its end without naming the
+// site, or shows too little text to judge is unknown: never not_mentioned,
+// which would send someone to pitch a page that may already list them. The
+// same goes for competitors: none named is null on such a page, not [].
 export function mentionState(
   html: string | null,
   site: Site,
   capped = false,
-): { mentioned: MentionState; reason?: string } {
-  if (html === null) return { mentioned: 'unknown', reason: 'not read' }
+  rivals: Rival[] = [],
+): {
+  mentioned: MentionState
+  reason?: string
+  competitors: string[] | null
+} {
+  if (html === null) {
+    return { mentioned: 'unknown', reason: 'not read', competitors: null }
+  }
   const text = visibleText(html)
-  if (firstMentioned(text, text.toLowerCase(), site) !== null) {
-    return { mentioned: 'mentioned' }
+  const lower = text.toLowerCase()
+  const named = rivals
+    .filter((rival) => firstMentioned(text, lower, rival.site) !== null)
+    .map((rival) => rival.domain)
+  const reason = capped
+    ? 'page too long to read in full'
+    : text.length < MIN_TEXT
+      ? 'page shows its text with JavaScript'
+      : null
+  const competitors = named.length || !reason ? named : null
+  if (firstMentioned(text, lower, site) !== null) {
+    return { mentioned: 'mentioned', competitors }
   }
-  if (capped) {
-    return { mentioned: 'unknown', reason: 'page too long to read in full' }
-  }
-  if (text.length < MIN_TEXT) {
-    return {
-      mentioned: 'unknown',
-      reason: 'page shows its text with JavaScript',
-    }
-  }
-  return { mentioned: 'not_mentioned' }
+  return reason
+    ? { mentioned: 'unknown', reason, competitors }
+    : { mentioned: 'not_mentioned', competitors }
 }
 
 async function readPage(
   url: string,
   site: Site,
+  rivals: Rival[],
   at: string,
 ): Promise<PageCheck> {
   try {
@@ -117,6 +139,7 @@ async function readPage(
           response.status !== 200
             ? `status ${response.status}`
             : 'not an HTML page',
+        competitors: null,
         read_at: at,
       }
     }
@@ -124,7 +147,7 @@ async function readPage(
     const capped = new TextEncoder().encode(html).byteLength >= MAX_BYTES
     return {
       url,
-      ...mentionState(html, site, capped),
+      ...mentionState(html, site, capped, rivals),
       title: headFacts(html, url).title,
       read_at: at,
     }
@@ -133,6 +156,7 @@ async function readPage(
       url,
       mentioned: 'unknown',
       reason: error instanceof Error ? error.message : 'fetch failed',
+      competitors: null,
       read_at: at,
     }
   }
@@ -174,6 +198,7 @@ function nextStep(
   type: CitedType,
   mentioned: MentionState | null,
   question: string,
+  rivals: string[],
 ) {
   const kind = contentTypeFor(question)
   const own = `Make the site's own page answer "${question}", ${/^[AEIOU]/.test(kind) ? 'an' : 'a'} ${kind} under Content types, proposed in seo_next's new pages step`
@@ -191,7 +216,7 @@ function nextStep(
       return mentioned === 'mentioned'
         ? 'It mentions the site: keep it accurate, and send the editor an update when the facts change.'
         : mentioned === 'not_mentioned'
-          ? `Pitch the editor with a real reason to add the site, such as a test result, a feature their readers ask for or a fair price comparison. A free trial is fine with no conditions, disclosed by the editor; never pay for the mention or offer a link back.${type === 'article' ? ' Only where the product fits the article.' : ''}`
+          ? `${rivals.length ? `It names ${rivals.join(', ')} but not the site. ` : ''}Pitch the editor with one topical reason to add the site, under Outreach in the notes: a product or section the page lacks, a fact that is out of date, a stat or tool the site has, or a comparison the page lacks. A free trial is fine with no conditions, disclosed by the editor; never pay for the mention or offer a link back.${type === 'article' ? ' Only where the product fits the article.' : ''}`
           : 'Read it. If it leaves the site out, pitch the editor with a real reason to add it.'
     case 'directory':
     case 'app_store':
@@ -244,9 +269,11 @@ export async function runCitedPages(
   }
   const prior = shares.runs.at(-2)
   const own = siteFor(site, [], brandNames(context.text))
-  const competitors = (definition.competitors ?? []).map((c) =>
-    c.domain.toLowerCase().replace(/^www\./, ''),
-  )
+  const rivals: Rival[] = (definition.competitors ?? []).map((c) => ({
+    domain: c.domain.toLowerCase().replace(/^www\./, ''),
+    site: siteFor(c.domain, [], c.brand ?? []),
+  }))
+  const competitors = rivals.map((rival) => rival.domain)
 
   // Every cited page in the check: the answers that cite it, the engines
   // and the questions, in the order first seen.
@@ -308,7 +335,10 @@ export async function runCitedPages(
   const fresh = today.getTime() - AI_ANSWER_REUSE_DAYS * DAY_MS
   const kept = new Map(
     (latest.page_checks ?? [])
-      .filter((check) => Date.parse(check.read_at) >= fresh)
+      .filter(
+        (check) =>
+          Date.parse(check.read_at) >= fresh && check.competitors !== undefined,
+      )
       .map((check) => [check.url, check]),
   )
   const toRead = cited
@@ -322,14 +352,14 @@ export async function runCitedPages(
     .map(([url]) => url)
   const at = today.toISOString()
   const read = await Promise.all(
-    toRead.map((url) => kept.get(url) ?? readPage(url, own, at)),
+    toRead.map((url) => kept.get(url) ?? readPage(url, own, rivals, at)),
   )
   const checks = new Map(read.map((check) => [check.url, check]))
   if (read.some((check) => !kept.has(check.url))) {
     await store.saveRun(site, { ...latest, page_checks: read })
   }
 
-  const rows = cited.map(([url, found]) => {
+  const unsorted = cited.map(([url, found]) => {
     const check = checks.get(url)
     const type = typeOf(url, check?.title ?? '')
     const competing =
@@ -338,6 +368,7 @@ export async function runCitedPages(
       ? null
       : (check?.mentioned ?? 'unknown')
     const question = found.questions[0] ?? ''
+    const named = competing ? null : (check?.competitors ?? null)
     return {
       page: url,
       answers: before
@@ -346,13 +377,25 @@ export async function runCitedPages(
       engines: [...found.engines].sort().join(', '),
       type,
       mentions_site: mentioned ?? 'n/a',
+      names_competitors: competing
+        ? 'n/a'
+        : named === null
+          ? 'unknown'
+          : named.join(', ') || 'none',
       ...(check?.reason && mentioned === 'unknown'
         ? { why_unknown: check.reason }
         : {}),
       question,
-      next_step: nextStep(type, mentioned, question),
+      next_step: nextStep(type, mentioned, question, named ?? []),
     }
   })
+  // Pages that name a competitor but not the site first, the ones to pitch,
+  // then the rest; each group keeps the most cited first.
+  const gap = (row: (typeof unsorted)[number]) =>
+    row.mentions_site === 'not_mentioned' &&
+    !['n/a', 'unknown', 'none'].includes(row.names_competitors)
+  const rows = [...unsorted.filter(gap), ...unsorted.filter((row) => !gap(row))]
+  const gaps = rows.filter(gap).length
 
   const tally = (values: string[]) =>
     [
@@ -368,11 +411,15 @@ export async function runCitedPages(
   const notes = [
     `By type: ${tally(rows.map((row) => row.type))}. Types are a guess from the URL and title; reading the page tells them apart.`,
     `Mentions the site, on the ${others.length} pages not run by a competitor or another product: ${tally(others.map((row) => row.mentions_site))}. ${read.length} of the most cited were read live; the rest are unknown, not unmentioned.${ownPages ? ` ${ownPages} cited ${ownPages === 1 ? 'page is' : 'pages are'} on the site itself and left out.` : ''}`,
+    competitors.length
+      ? `Names a competitor but not the site: ${gaps} ${gaps === 1 ? 'page' : 'pages'}, listed first. names_competitors reads the same pages for the competitors in the business context, by domain and the name beside it; unknown where the page was not read or could not be judged.`
+      : 'The business context lists no competitors, so names_competitors says none. Add them under "## Competitors" to see which pages name them but not the site.',
     `Each answer is one sample and the cited pages change from check to check, so work on the pages cited again and again first. Never pay for a mention, offer a link back or post as anyone but yourself.`,
+    `Outreach: ${OUTREACH_GUIDE}`,
   ]
   return {
     text: rowsText({
-      title: `Pages on other sites cited by the AI answers to ${site}'s ${latest.questions?.length ?? new Set(latest.answers.map((a) => a.question)).size} AI questions, from the check of ${latest.ran_at.slice(0, 10)}${prior ? ` against ${prior.ran_at.slice(0, 10)}` : ''}, most cited first.`,
+      title: `Pages on other sites cited by the AI answers to ${site}'s ${latest.questions?.length ?? new Set(latest.answers.map((a) => a.question)).size} AI questions, from the check of ${latest.ran_at.slice(0, 10)}${prior ? ` against ${prior.ran_at.slice(0, 10)}` : ''}: pages that name a competitor but not the site first, then most cited first.`,
       rows,
       offset: input.offset ?? 0,
       limit: PAGE_SIZE,

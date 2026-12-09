@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-09',
+    kind: 'New',
+    title: 'Hear when a plan payment fails',
+    text: 'If Stripe can’t take your plan payment, your agent now tells you the next time it uses SEO Skill. Your alert emails say it at the top too. Both give the day your plan ends and how to update your card.',
+    link: {
+      href: '/docs/usage#if-a-payment-fails',
+      label: 'If a payment fails',
+    },
+  },
+  {
+    date: '2026-12-09',
     kind: 'Improved',
     title: 'See whether a page change moves AI answers',
     text: 'When your agent changes a page so AI answers get it right, it asks the questions that page should answer before the change and again 3 days after, so you see what moved without waiting a month.',

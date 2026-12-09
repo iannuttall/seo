@@ -1,6 +1,7 @@
 import { autopilotRunPrompt, mcpCall, siteName } from '@seo/core/commands'
 import { readJsonOrUndefined } from '@seo/core/hosted'
 import { hasWeeklyAudit } from '../beta.ts'
+import { paymentNoticeForEmail, paymentProblem } from '../billing.ts'
 import { seal } from '../seal.ts'
 import { accountsOf } from '../store.ts'
 import { renderEmail } from './email.ts'
@@ -189,6 +190,9 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
   }
   const type = row.type as AlertTypeId
   const message = ALERTS[type].email(JSON.parse(row.data), row.site)
+  // A failed plan payment goes first, so the person sees it in the inbox.
+  const problem = await paymentProblem(env, row.user_id)
+  const payment = problem ? paymentNoticeForEmail(env, problem, now) : null
   const off = `${env.PUBLIC_URL}/account/alerts/off?t=${await seal(
     env.SEAL_KEY,
     {
@@ -200,8 +204,11 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
   )}`
   const { html, text } = renderEmail({
     subject: message.subject,
-    preview: message.preview,
+    preview: payment
+      ? `${payment.preview} ${message.preview}`
+      : message.preview,
     markdown: [
+      ...(payment ? [payment.markdown] : []),
       message.markdown,
       ...(row.held_on
         ? [

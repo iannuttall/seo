@@ -99,6 +99,18 @@ How much SEO Skill usage do I have left? Top up $10 if it's under 20%.
 
 Your first plan needs your card once, so your agent gives you a Stripe link to pay. After that, plan changes and top-ups go on the same card with nothing to open. An agent with its own Stripe wallet can pay a top-up from that wallet instead of your card.
 
+## If a payment fails
+
+When Stripe can't take your monthly payment, it tries your card again over the next two weeks. Your plan keeps working while it tries. Your agent tells you the next time it uses SEO Skill. Every alert email says so at the top too. Both give the day your plan ends if no payment goes through.
+
+To keep your plan, choose **Manage billing** on your account page and update your card. Or ask your agent for the link:
+
+```prompt
+My SEO Skill payment failed. Give me the link to update my card.
+```
+
+Your agent gives you a Stripe billing link to change the card. Stripe charges the new card on its next try. If no payment goes through by the day your agent gave, Stripe cancels the plan. Your weekly crawls, Google index checks and alert emails then stop.
+
 ## Cancel
 
 Ask your agent, or choose **Manage billing** on your account page. Your plan and its usage last until the end of the month you paid for. To change the card or read invoices, ask your agent for a Stripe billing link, or choose Manage billing.

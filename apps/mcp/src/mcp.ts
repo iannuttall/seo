@@ -19,6 +19,11 @@ import { z } from 'zod'
 // The same skills/seo/SKILL.md that `npx skills add` installs, bundled as
 // text by the Text rule in wrangler.jsonc.
 import skill from '../../../skills/seo/SKILL.md'
+import {
+  type PaymentProblem,
+  paymentNoticeForAgent,
+  paymentProblem,
+} from './billing.ts'
 import { refreshClicky } from './clicky.ts'
 import { reportFailure } from './feedback.ts'
 import { signInHint } from './google.ts'
@@ -198,6 +203,9 @@ export async function serveMcp(
     contents: [{ uri: url.href, mimeType: meta.mimeType, text: skill }],
   }))
   const tools = context.weeklyAudit ? AUDIT_BETA_TOOLS : TOOLS
+  // A failed plan payment, read alongside a tool call (not on initialize or
+  // tools/list), so the agent can tell the person before the plan ends.
+  let payment: Promise<PaymentProblem | null> | undefined
   for (const tool of tools) {
     server.registerTool(
       tool.name,
@@ -218,10 +226,23 @@ export async function serveMcp(
               failure,
             }),
           )
+        payment ??= paymentProblem(context.env, context.userId).catch(
+          () => null,
+        )
         try {
           const text = await tool.run(context, input)
           count(null)
-          return { content: [{ type: 'text', text }] }
+          const problem = await payment
+          return {
+            content: [
+              {
+                type: 'text',
+                text: problem
+                  ? `${text}\n\n${paymentNoticeForAgent(problem)}`
+                  : text,
+              },
+            ],
+          }
         } catch (thrown) {
           // Core errors (from the shared Google calls) report like tool errors.
           const error = commandErrorFrom(thrown)

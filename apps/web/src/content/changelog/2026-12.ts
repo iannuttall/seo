@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-09',
+    kind: 'Improved',
+    title: 'See whether a page change moves AI answers',
+    text: 'When your agent changes a page so AI answers get it right, it asks the questions that page should answer before the change and again 3 days after, so you see what moved without waiting a month.',
+    link: {
+      href: '/docs/ai-visibility#see-whether-a-page-change-moves-ai-answers',
+      label: 'See whether a page change moves AI answers',
+    },
+  },
+  {
     date: '2026-12-08',
     kind: 'Fixed',
     title: 'Adding a card now starts your free credit',

@@ -13,7 +13,7 @@ Use it when you want to know what AI assistants tell people about your business,
 
 ## Choose the AI questions to track
 
-A trend only means something when you ask the same questions every time, so start by choosing them. Once your business context is saved, and until it lists at least 20 AI questions, your agent drafts about 30 with you. It starts from what buyers already ask, such as the AI-style questions and long searches in your Search Console data, then the People Also Ask questions for your tracked searches, forum threads and what customers ask your support or sales team. It leaves out searches that use your brand's name in another sense, pasted prompts, bare follow-ups such as "yes", and questions about your business by name.
+A trend only means something when you ask the same questions every time, so start by choosing them. Once your business context is saved, and until it lists at least 20 AI questions, your agent drafts about 30 with you. It starts from what buyers already ask, such as the AI-style questions and long searches in your Search Console data, then the People Also Ask questions for your tracked searches, forum threads and what customers ask your support or sales team. It leaves out searches that use your brand's name in another sense, pasted prompts, bare follow-ups such as "yes", and questions about your business by name. It also keeps one question for each intent. "Where to buy running shoes" and "running shoes online store" get the same answers, so tracking both costs twice and makes the margin of error look smaller than it is.
 
 You get the draft grouped by intent, with each question's source and impressions, and the cost of checking them. Nothing is saved until you approve the set. Once you do, your agent saves it under `## AI questions` in the business context in one step, keeping the questions you already track first, and tells you how many were saved. After that the wording stays fixed, because a changed question starts a new trend. Thirty questions is the default because a share measured on 10 can be off by about 14 points, and on 30 by about 8.
 
@@ -70,6 +70,12 @@ ChatGPT is asked the way a person asks it, so it can answer from memory without 
 A search that keeps coming back across answers is a part of the question your page should cover, usually as a section of the page that answers it. Don't build a page for every one, because Google warns that [making pages for each fan-out search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#create-valuable-content) to manipulate its results breaks its scaled content abuse policy.
 
 To see more rows, ask for the next page. Your agent uses the next-page call the result gives it, which passes every answer's task, so the answers are read back at no cost instead of asked again.
+
+## See whether a page change moves AI answers
+
+AI answers draw on the pages the engine reads, your own among them, so a change to your page can change what they say. When your agent changes a page so it answers an AI question better, such as a search ChatGPT keeps running or a fact an answer got wrong, it checks the questions that page should answer before the change goes live and again 3 days after. You don't wait for next month's check to see if it worked.
+
+Each check asks up to 5 questions, 3 times each, because the same question can get a different answer an hour later. That's about {usage(15 * COST.aiQuestion)} of usage a check. Your agent shows you, for each question, how many answers cite or mention you and where you come among your competitors, before and after. With so few questions only a large move counts. A small one waits for the weekly check of all your questions.
 
 ## Count how often AI answers cite you and your competitors
 

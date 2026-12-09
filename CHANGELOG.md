@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.56.2
+
+### Changed
+
+- The `cited-pages` report section reads each cited page for the
+  competitors in the business context, adds a `names_competitors` column,
+  and lists pages that name a competitor but not the site first.
+- The outreach guide asks for one topical reason per page: a missing
+  product or section, an outdated fact, a stat or tool the site has, or a
+  missing comparison, tied to a real page on the site. `seo next`'s earn
+  links step starts from `cited-pages`.
+
 ## 0.56.1
 
 ### Fixed

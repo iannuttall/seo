@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.58.0
+
+### Added
+
+- `aiBreakdown` in `seo/commands` reads one property's AI Overviews and AI
+  Mode data for a quick look: the last 28 days against the 28 before, a
+  daily line, the top pages and countries, and pages worth a look (shown in
+  AI answers but rarely clicked, losing AI impressions, or big in web search
+  with no AI impressions reported). It powers the free AI Overview traffic
+  checker on seoskill.dev.
+
 ## 0.57.0
 
 ### Added

@@ -255,6 +255,8 @@ export type Timeline = {
       query: string
       day: string
       position: number | null
+      // Which of SEO Skill's skills took the place, such as "seo".
+      skill: string | null
       weekAgo: number | null
       history: Array<{ day: string; position: number | null }>
     }>
@@ -645,6 +647,7 @@ export function timeline(input: {
         query,
         day: latestDay ?? '',
         position: position(row.position),
+        skill: rowString(row, 'skill') || null,
         weekAgo: before ? position(before.position) : null,
         history: checks
           .map((item) => ({
@@ -744,7 +747,7 @@ async function liveStats(env: Env): Promise<
        GROUP BY received_month, event`,
     ),
     env.TELEMETRY_DB.prepare(
-      `SELECT day, query, position, installs
+      `SELECT day, query, position, installs, skill
        FROM skills_daily
        WHERE day >= ?1`,
     ).bind(sinceDay),

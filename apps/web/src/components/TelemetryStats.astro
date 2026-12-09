@@ -928,6 +928,7 @@ const tabClass =
       queries: Array<{
         query: string
         position: number | null
+        skill?: string | null
         weekAgo: number | null
         history?: Array<{ day: string; position: number | null }>
       }>
@@ -1164,6 +1165,8 @@ const tabClass =
         const isNew = Boolean(item.position && firstShown && firstShown >= fortnight && shownBefore)
         const name = el('span', 'inline-flex flex-wrap items-center gap-2')
         name.append(document.createTextNode(item.query))
+        if (item.position && item.skill && item.skill !== 'seo')
+          name.append(el('span', 'text-xs text-foreground-muted', `${item.skill} skill`))
         if (isNew) name.append(el('span', 'rounded-sm bg-success-soft px-1.5 text-xs font-medium text-success', 'New'))
 
         let change = '-'

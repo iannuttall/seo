@@ -145,7 +145,7 @@ export function signupSources(rows: StatsRow[]): Signups {
 }
 
 // What people and agents type into `npx skills find`. The daily check
-// records where iannuttall/seo shows for each.
+// records where SEO Skill's first skill shows for each, from either repo.
 export const SKILL_QUERIES = [
   'seo',
   'seo audit',
@@ -174,11 +174,16 @@ export const SKILL_QUERIES = [
   'sitemap',
   'core web vitals',
   'bing webmaster',
+  'internal links',
+  'ai search visibility',
 ] as const
 
+// The main skill, whose installs and leaderboard place the page shows, and
+// the repo of skills named for single searches.
 const SKILL_SOURCE = 'iannuttall/seo'
+const SKILL_SOURCES = [SKILL_SOURCE, 'iannuttall/seo-skills']
 
-type SkillHit = { source?: unknown; installs?: unknown }
+type SkillHit = { source?: unknown; installs?: unknown; skillId?: unknown }
 
 // Without a limit, skills.sh returns what `npx skills find` gets: up to 100
 // matches in its own relevance order.
@@ -248,17 +253,22 @@ export async function recordSkills(env: Env, now = new Date()): Promise<void> {
     query: string
     position: number | null
     installs: number | null
-  }[] = [{ query: '', position: null, installs: installs(own) }]
+    skill: string | null
+  }[] = [{ query: '', position: null, installs: installs(own), skill: null }]
   for (const query of SKILL_QUERIES) {
     const hits = await searchSkills(query).catch(() => null)
     // skills.sh sometimes answers with no results at all; that is a failed
     // check, not proof the skill dropped out.
     if (!hits?.length) continue
-    const index = hits.findIndex((hit) => hit.source === SKILL_SOURCE)
+    const index = hits.findIndex((hit) =>
+      SKILL_SOURCES.includes(String(hit.source)),
+    )
+    const skill = hits[index]?.skillId
     rows.push({
       query,
       position: index >= 0 ? index + 1 : null,
       installs: installs(hits),
+      skill: typeof skill === 'string' ? skill.slice(0, 80) : null,
     })
   }
   const boards = []
@@ -271,9 +281,9 @@ export async function recordSkills(env: Env, now = new Date()): Promise<void> {
   await env.TELEMETRY_DB.batch([
     ...rows.map((row) =>
       env.TELEMETRY_DB.prepare(
-        `INSERT OR REPLACE INTO skills_daily (day, query, position, installs)
-         VALUES (?1, ?2, ?3, ?4)`,
-      ).bind(day, row.query, row.position, row.installs),
+        `INSERT OR REPLACE INTO skills_daily (day, query, position, installs, skill)
+         VALUES (?1, ?2, ?3, ?4, ?5)`,
+      ).bind(day, row.query, row.position, row.installs, row.skill),
     ),
     ...boards.map((row) =>
       env.TELEMETRY_DB.prepare(

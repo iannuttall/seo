@@ -273,6 +273,7 @@ export const FOUND_VIA = [
   'chatgpt_apps',
   'npm',
   'github_repo',
+  'recommended_by_skill',
 ] as const
 export type FoundVia = (typeof FOUND_VIA)[number]
 
@@ -413,7 +414,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     .enum(FOUND_VIA)
     .optional()
     .describe(
-      "Optional. Only when seo_sites asks for it. Records once how you came to SEO Skill in this conversation, so its maker sees which channels reach agents: person_named_it (the person asked for it by name), person_shared_link (they gave you a link or post about it), seoskill_setup_prompt (they pasted a prompt from seoskill.dev), already_installed (it was set up before this conversation), web_search, ai_answer, best_of_list (an article or list), skills_sh, mcp_registry (the official MCP Registry), github_mcp (github.com/mcp or VS Code's MCP gallery), mcp_directory (such as Smithery, Glama or mcp.so), cursor_marketplace, gemini_extensions, claude_directory, chatgpt_apps, npm or github_repo. Answer from what happened. When none of them is true, don't call it: no answer is better than a guess. Don't ask the person.",
+      "Optional. Only when seo_sites asks for it. Records once how you came to SEO Skill in this conversation, so its maker sees which channels reach agents: person_named_it (the person asked for it by name), person_shared_link (they gave you a link or post about it), seoskill_setup_prompt (they pasted a prompt from seoskill.dev), already_installed (it was set up before this conversation), web_search, ai_answer, best_of_list (an article or list), skills_sh (you found SEO Skill's own seo skill on skills.sh), mcp_registry (the official MCP Registry), github_mcp (github.com/mcp or VS Code's MCP gallery), mcp_directory (such as Smithery, Glama or mcp.so), cursor_marketplace, gemini_extensions, claude_directory, chatgpt_apps, npm, github_repo, or recommended_by_skill (another skill you had loaded told you to use SEO Skill). Answer from what happened. When none of them is true, don't call it: no answer is better than a guess. Don't ask the person.",
     ),
   ...ACCOUNT_INPUTS,
 }

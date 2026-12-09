@@ -1,4 +1,5 @@
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
+import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import {
   AI_DATA_FROM,
   SEARCH_TYPE_NAMES,
@@ -208,4 +209,231 @@ function aiFeaturesText(
       ? ` Their impressions are ${current.impressions > 0 && current.impressions < web.impressions / 100 ? 'under 1%' : `${Math.round((current.impressions / web.impressions) * 100)}%`} of web search impressions.`
       : ''
   return `${name}: clicks ${current.clicks} (${was(previous?.clicks)}), impressions ${current.impressions} (${was(previous?.impressions)}). These already count inside web search, so never add them to it.${share} Google gives no queries or positions for them. By page: ${call('data', { site, generative_ai: true, dimensions: 'page' })}.`
+}
+
+type Totals = { clicks: number; impressions: number }
+type Ranked<K extends string> = Record<K, string> & Totals
+
+export type AiBreakdown = {
+  property: string
+  // The first day of Google's generative AI data.
+  dataFrom: string
+  // The last 28 days of final data, and the 28 before, or null when those
+  // start before Google's AI data does.
+  range: DateRange
+  before: DateRange | null
+  // Each window's totals. ai is null when Google returned no generative AI
+  // rows for it, which it does when it has none to report; never a zero.
+  current: { ai: Totals | null; web: Totals | null }
+  previous: { ai: Totals | null; web: Totals | null } | null
+  // Every day from the start of Google's AI data (at most 16 months), with
+  // null where Google returned no row for that day.
+  days: { date: string; ai: Totals | null; web: Totals | null }[]
+  // The pages and countries with the most AI clicks in range, at most 10.
+  pages: Ranked<'page'>[]
+  countries: Ranked<'country'>[]
+  // Pages worth a look, from the AI rows beside the web search rows, at
+  // most 3 of each kind: shown in AI answers but clicked far less than in
+  // web search, losing AI impressions, or among the biggest web search
+  // pages with no AI row while the AI rows are complete. A heuristic.
+  actions: AiAction[]
+}
+
+export type AiAction = {
+  kind: 'low_ctr' | 'falling' | 'missing'
+  page: string
+  // Null where Google sent no row for the page.
+  ai: Totals | null
+  aiBefore: Totals | null
+  web: Totals | null
+}
+
+const BREAKDOWN_DAYS = 28
+const BREAKDOWN_TOP = 10
+// One Search Console call each. AI rows below this many are complete.
+const PAGE_ROWS = 1000
+const ACTION_EACH = 3
+// Impressions a page needs before its rates or change mean anything.
+const ACTION_MIN = 100
+const MISSING_MIN = 500
+// Search Console keeps 16 months.
+const BREAKDOWN_MAX_DAYS = 480
+
+// A free look at one property's AI Overviews and AI Mode traffic: six
+// Search Console reads (AI and web search by day and by page, AI by page
+// for the 28 days before, AI by country), all final data.
+export async function aiBreakdown(
+  read: SearchAnalyticsQuery,
+  property: string,
+  now = new Date(),
+): Promise<AiBreakdown> {
+  const endDate = latestFinalGscDate(now)
+  const range = {
+    startDate: shiftIsoDate(endDate, 1 - BREAKDOWN_DAYS),
+    endDate,
+  }
+  const earlier = {
+    startDate: shiftIsoDate(endDate, 1 - 2 * BREAKDOWN_DAYS),
+    endDate: shiftIsoDate(endDate, -BREAKDOWN_DAYS),
+  }
+  const before = earlier.startDate < AI_DATA_FROM ? null : earlier
+  const from = [AI_DATA_FROM, shiftIsoDate(endDate, 1 - BREAKDOWN_MAX_DAYS)]
+    .sort()
+    .at(-1) as string
+  const span =
+    Math.round((Date.parse(endDate) - Date.parse(from)) / 86_400_000) + 1
+  const ask = (
+    dimensions: string[],
+    scope: 'overall' | 'generativeAi',
+    dates: DateRange,
+    maxRows: number,
+  ) =>
+    read(property, {
+      ...dates,
+      dimensions,
+      type: 'web',
+      ...(scope === 'generativeAi' ? { scope } : {}),
+      dataState: 'final',
+      maxRows,
+    }).then((result) => result.rows)
+  const daily = { startDate: from, endDate }
+  const [aiDays, webDays, pageRows, pageBefore, webPages, countryRows] =
+    await Promise.all([
+      ask(['date'], 'generativeAi', daily, span + 10),
+      ask(['date'], 'overall', daily, span + 10),
+      ask(['page'], 'generativeAi', range, PAGE_ROWS),
+      before
+        ? ask(['page'], 'generativeAi', before, PAGE_ROWS)
+        : Promise.resolve([]),
+      ask(['page'], 'overall', range, PAGE_ROWS),
+      ask(['country'], 'generativeAi', range, 300),
+    ])
+  const byDate = (rows: typeof aiDays) =>
+    new Map(
+      rows.map((row) => [
+        row.keys[0] ?? '',
+        { clicks: row.clicks, impressions: row.impressions },
+      ]),
+    )
+  const ai = byDate(aiDays)
+  const web = byDate(webDays)
+  const days = Array.from({ length: span }, (_, index) => {
+    const date = shiftIsoDate(from, index)
+    return { date, ai: ai.get(date) ?? null, web: web.get(date) ?? null }
+  })
+  // A window's total, or null when Google returned no row on any of its
+  // days.
+  const total = (map: Map<string, Totals>, dates: DateRange) => {
+    let found: Totals | null = null
+    for (const [date, value] of map) {
+      if (date < dates.startDate || date > dates.endDate) continue
+      found ??= { clicks: 0, impressions: 0 }
+      found.clicks += value.clicks
+      found.impressions += value.impressions
+    }
+    return found
+  }
+  const top = <K extends string>(rows: typeof aiDays, key: K) =>
+    rows
+      .map(
+        (row) =>
+          ({
+            [key]: row.keys[0] ?? '',
+            clicks: row.clicks,
+            impressions: row.impressions,
+          }) as Ranked<K>,
+      )
+      .filter((row) => row[key])
+      .sort(
+        (a, b) =>
+          b.clicks - a.clicks ||
+          b.impressions - a.impressions ||
+          a[key].localeCompare(b[key]),
+      )
+      .slice(0, BREAKDOWN_TOP)
+  return {
+    property,
+    dataFrom: AI_DATA_FROM,
+    range,
+    before,
+    current: { ai: total(ai, range), web: total(web, range) },
+    previous: before
+      ? { ai: total(ai, before), web: total(web, before) }
+      : null,
+    days,
+    pages: top(pageRows, 'page'),
+    countries: top(countryRows, 'country'),
+    actions: aiActions(pageRows, pageBefore, webPages),
+  }
+}
+
+type Row = { keys: string[]; clicks: number; impressions: number }
+
+function aiActions(aiNow: Row[], aiBefore: Row[], webNow: Row[]): AiAction[] {
+  const map = (rows: Row[]) =>
+    new Map(
+      rows
+        .filter((row) => row.keys[0])
+        .map((row) => [
+          row.keys[0] as string,
+          { clicks: row.clicks, impressions: row.impressions },
+        ]),
+    )
+  const now = map(aiNow)
+  const was = map(aiBefore)
+  const web = map(webNow)
+  // A capped list cannot show that a page has no AI row.
+  const complete = aiNow.length < PAGE_ROWS
+  const rate = (totals: Totals) =>
+    totals.impressions > 0 ? totals.clicks / totals.impressions : 0
+  const action = (kind: AiAction['kind'], page: string): AiAction => ({
+    kind,
+    page,
+    ai: now.get(page) ?? null,
+    aiBefore: was.get(page) ?? null,
+    web: web.get(page) ?? null,
+  })
+  const pick = (scored: [string, number][]) =>
+    scored
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, ACTION_EACH)
+      .map(([page]) => page)
+  const lowCtr = pick(
+    [...now].flatMap(([page, ai]): [string, number][] => {
+      const w = web.get(page)
+      return w &&
+        ai.impressions >= ACTION_MIN &&
+        rate(w) >= 0.01 &&
+        rate(ai) < rate(w) / 2
+        ? [[page, (rate(w) - rate(ai)) * ai.impressions]]
+        : []
+    }),
+  )
+  const falling = pick(
+    [...was].flatMap(([page, before]): [string, number][] => {
+      if (before.impressions < ACTION_MIN || lowCtr.includes(page)) return []
+      const current = now.get(page)
+      if (!current) return complete ? [[page, before.impressions]] : []
+      return current.impressions < before.impressions * 0.7
+        ? [[page, before.impressions - current.impressions]]
+        : []
+    }),
+  )
+  const missing = complete
+    ? pick(
+        [...web]
+          .sort((a, b) => b[1].impressions - a[1].impressions)
+          .slice(0, 20)
+          .flatMap(([page, w]): [string, number][] =>
+            now.size && !now.has(page) && w.impressions >= MISSING_MIN
+              ? [[page, w.impressions]]
+              : [],
+          ),
+      )
+    : []
+  return [
+    ...lowCtr.map((page) => action('low_ctr', page)),
+    ...falling.map((page) => action('falling', page)),
+    ...missing.map((page) => action('missing', page)),
+  ]
 }

@@ -13,8 +13,9 @@ import { freeCreditLine, promptText, setupPromptFor, setupPrompts, taskSetupText
 // `clients` replaces the tabs with those prompts only, such as the autopilot
 // guides' own agents. `task` turns each prompt into that task, with the
 // client's setup steps for when SEO Skill is not set up yet. `site` is the
-// placeholder domain in the task, swapped for the domain typed in the input
-// `siteFrom` selects, such as a tool's own URL box.
+// placeholder in the task, swapped for the domain typed in the input
+// `siteFrom` selects, such as a tool's own URL box, or for the text a
+// setup-prompts:fill event on the box carries.
 type Props = {
   class?: string
   id?: string
@@ -189,24 +190,30 @@ const summary = (client: { agent: string; summary?: string }) =>
       })
     }
 
-    // Swaps the placeholder domain in every prompt for the one typed.
+    // Swaps the placeholder in every prompt for the domain typed in the
+    // siteFrom input, or for the text a tool's result sends in a
+    // setup-prompts:fill event, such as the pages it found.
     const site = root.dataset.setupSite
-    const input = root.dataset.setupSiteFrom ? document.querySelector(root.dataset.setupSiteFrom) : null
-    if (site && input instanceof HTMLInputElement) {
+    if (site) {
       const parts = [
         ...Array.from(root.querySelectorAll<HTMLElement>('[data-copy-value]')).map((el) => ({ el, template: el.dataset.copyValue ?? '', copy: true })),
         ...Array.from(root.querySelectorAll<HTMLElement>('[data-setup-first], [data-setup-full]')).map((el) => ({ el, template: el.textContent ?? '', copy: false })),
       ]
-      const swap = () => {
-        const typed = input.value.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0]?.toLowerCase()
+      const fill = (value: string) => {
         for (const { el, template, copy } of parts) {
-          const text = template.split(site).join(typed || site)
+          const text = template.split(site).join(value || site)
           if (copy) el.dataset.copyValue = text
           else el.textContent = text
         }
       }
-      input.addEventListener('input', swap)
-      swap()
+      root.addEventListener('setup-prompts:fill', (event) => fill(String((event as CustomEvent).detail ?? '')))
+      const input = root.dataset.setupSiteFrom ? document.querySelector(root.dataset.setupSiteFrom) : null
+      if (input instanceof HTMLInputElement) {
+        const swap = () =>
+          fill(input.value.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0]?.toLowerCase() ?? '')
+        input.addEventListener('input', swap)
+        swap()
+      }
     }
 
     const views = root.querySelectorAll('[data-setup-view]')

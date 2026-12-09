@@ -54,6 +54,15 @@ export const tools = [
     kind: 'protected',
   },
   {
+    id: 'ai-overview-traffic-checker',
+    path: '/tools/ai-overview-traffic-checker',
+    title: 'AI Overview traffic checker',
+    action: 'Open the AI Overview traffic checker',
+    description:
+      'See your clicks and impressions from Google’s AI Overviews and AI Mode, with your top pages and countries, straight from Search Console.',
+    kind: 'browser',
+  },
+  {
     id: 'google-algorithm-update-checker',
     path: '/tools/google-algorithm-update-checker',
     title: 'Google algorithm update checker',

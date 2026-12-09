@@ -91,7 +91,7 @@ import {
   userExists,
 } from './store.ts'
 import { forgetInternalLinks } from './tool-internal-links.ts'
-import { toolRoute } from './tool-pages.ts'
+import { forgetToolData, toolRoute } from './tool-pages.ts'
 
 // The account page: the person's linked Google accounts, Bing, research
 // keys, Clicky sites and machines linked with `seo login`, with add, remove
@@ -872,6 +872,7 @@ export async function removeLinked(
   }
   await removeAccount(env, userId, provider, target.subject)
   forgetChoices(userId)
+  forgetToolData(userId)
   if (provider === 'google') await revokeGoogle(target.refresh)
   return null
 }

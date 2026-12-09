@@ -1,0 +1,196 @@
+---
+import {
+  AiSearchIcon,
+  Analytics01Icon,
+  Calendar03Icon,
+  SparklesIcon,
+} from '@hugeicons/core-free-icons'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import SplitList from '@/components/SplitList.astro'
+import AiTrafficChecker from '@/components/tools/AiTrafficChecker.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'AI Overview traffic checker' },
+]
+
+const shows = [
+  { title: 'The pages to work on first', text: 'Pages shown in AI answers but clicked far less than in web search, pages losing AI impressions, and big web search pages with no AI impressions reported.' },
+  { title: 'AI clicks and impressions', text: 'The last 28 days of final data next to the 28 days before.' },
+  { title: 'Share of your web search impressions', text: 'How often your pages show in an AI answer, out of every time Google shows them in web search.' },
+  { title: 'AI click-through rate', text: 'Next to the rate for all of web search. A lower rate means AI answers settle more questions on the page.' },
+  { title: 'Every day since the data starts', text: 'A daily line from the first day Google reports. A gap is a day Google sent nothing for.' },
+  { title: 'Top pages and countries', text: 'The ten pages and ten countries with the most AI clicks, with their impressions.' },
+]
+
+const limits = [
+  { title: 'No queries and no position', text: 'Google gives pages, countries, devices and dates for AI answers, and nothing about the searches behind them.' },
+  { title: 'Already inside web search', text: 'AI clicks and impressions count in your web search totals too. Never add the two together.' },
+  { title: 'No row is not a zero', text: 'Google sends nothing when it has no AI impressions to report. The checker then says the data is missing and never shows 0.' },
+  { title: 'Not every AI product', text: 'Search Labs experiments and the Gemini app are left out. For ChatGPT and other assistants, ask your agent for AI referrals from Google Analytics.', href: '/docs/ai-visibility' },
+]
+
+const next = [
+  { title: 'AI Overviews and AI Mode in your agent', text: 'Ask for Google\u2019s AI rows by page, country, device or date for any dates since the data starts.', href: '/docs/data#ai-overviews-and-ai-mode', icon: SparklesIcon, link: 'AI Overviews and AI Mode docs' },
+  { title: 'AI visibility checker', text: 'Ask ChatGPT, Gemini, AI Mode and AI Overviews your own questions and see whether each answer names you.', href: '/tools/ai-visibility-checker', icon: AiSearchIcon, link: 'Check AI visibility' },
+  { title: 'AI Overview checker', text: 'See whether Google shows an AI Overview for a keyword, what it says and which pages it cites.', href: '/tools/ai-overview-checker', icon: Analytics01Icon, link: 'Check AI Overviews' },
+  { title: 'Google algorithm update checker', text: 'Line a change in your clicks up with the Google updates that ran on the same dates.', href: '/tools/google-algorithm-update-checker', icon: Calendar03Icon, link: 'Check the updates' },
+]
+
+const faq = [
+  {
+    question: 'How do I see my clicks from AI Overviews and AI Mode?',
+    answer:
+      'Sign in with Google above and pick a Search Console property. The checker reads Google\u2019s generative AI data for it and shows clicks, impressions, the share of your web search impressions, and the top pages and countries for the last 28 days.',
+  },
+  {
+    question: 'How does the checker pick the pages to work on?',
+    answer:
+      'The checker puts each page\u2019s AI rows next to its web search rows for the same 28 days. A page shown at least 100 times in AI answers and clicked less than half as often as in web search is flagged, as is a page whose AI impressions fell by more than 30%, and one of your 20 biggest web search pages with no AI impressions reported. These are leads to check, and your agent can show why.',
+  },
+  {
+    question: 'Where do the numbers come from?',
+    answer:
+      'From Search Console\u2019s generative AI performance data, the same numbers as its Generative AI report. They are Google\u2019s own counts for AI Overviews and AI Mode in web search.',
+  },
+  {
+    question: 'Does the checker keep my Search Console data?',
+    answer:
+      'No. The page reads your numbers through your free SEO Skill account and saves nothing. Remove the Google account on your account page to stop it.',
+  },
+  {
+    question: 'Why does it say there is no AI data for my site?',
+    answer:
+      'Google sends no rows when it has no AI impressions to report for a property. A site turned off in Search Console\u2019s settings (Generative AI in Search) gets none. Either way the data is missing, and the checker says so.',
+  },
+  {
+    question: 'Why is there no comparison with the 28 days before?',
+    answer:
+      'Google\u2019s AI data starts on 18 May 2026, so the comparison shows only once the earlier 28 days fall after that date.',
+  },
+  {
+    question: 'Does it work for X and YouTube profiles?',
+    answer:
+      'Yes, when the profile is a property in your Search Console. It shows the same numbers, with posts or videos in place of pages.',
+  },
+  {
+    question: 'Why can\u2019t I see which searches showed an AI answer?',
+    answer:
+      'Google doesn\u2019t give queries for AI answers. Your agent can line the pages up with the searches they rank for in web search, which is the closest evidence there is.',
+  },
+]
+---
+
+<BaseLayout
+  title="AI Overview and AI Mode traffic checker"
+  description="See your clicks and impressions from Google's AI Overviews and AI Mode in Search Console, with your share of web search and your top pages."
+  canonicalPath="/tools/ai-overview-traffic-checker"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          AI Overview traffic checker
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
+          See what Google's AI Overviews and AI Mode send your site, and which
+          pages to fix first, from your own Search Console data.
+        </p>
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <AiTrafficChecker />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="Search Console now reports Google's own clicks and impressions from AI Overviews and AI Mode. Sign in with Google and pick a property. The checker lists the pages to work on first, such as pages AI answers show but people rarely click, then the last 28 days against the 28 before, the share of your web search impressions from AI answers, and the top pages and countries. Google gives no queries or positions for AI answers. When Google sends no rows, the data is missing and the checker says so." />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="shows-heading"
+        title="What does the checker show?"
+        text="Google's AI numbers for one property, read live from Search Console when you ask. Nothing to export."
+        items={shows}
+      >
+        <p class="mt-4 text-base leading-7 text-foreground-muted">
+          The page reads your numbers through your free SEO Skill account and
+          saves nothing. Remove the Google account on your{' '}
+          <a class="text-foreground underline underline-offset-4" href="/account">account page</a> to stop it.
+        </p>
+      </SplitList>
+
+      <SplitList
+        id="limits-heading"
+        title="What can Google's AI data tell you?"
+        text="How often AI answers show and send clicks to your pages. Not why, and not for which searches."
+        items={limits}
+      />
+
+      <section class="site-frame" aria-labelledby="source-heading">
+        <SectionHeading
+          id="source-heading"
+          title="Where do the AI numbers come from?"
+          text="From the generative AI data in Google's Search Console API, the same numbers as Search Console's own Generative AI report."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard
+            title="Google's Search Analytics API reference"
+            text="Where Google describes the generative AI data, its dimensions and what it leaves out."
+            href="https://developers.google.com/webmaster-tools/v1/searchanalytics/query"
+            icon={Analytics01Icon}
+            link="Read the reference"
+          />
+          <HomeCard
+            title="AI features and your website"
+            text="Google's guidance on how AI Overviews and AI Mode show sites, and how to take part."
+            href="https://developers.google.com/search/docs/appearance/ai-features"
+            icon={SparklesIcon}
+            link="Read the guidance"
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="next-heading">
+        <SectionHeading
+          id="next-heading"
+          title="What should you check after the numbers?"
+          text="Which pages to improve. The checker shows where AI answers send people, and your agent can show what those pages rank for and who gets cited instead."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {next.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            AI Overview traffic questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="ai-traffic-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Track your AI traffic every week"
+          text="Add SEO Skill to your agent, sign in with Google and ask how your pages do in AI Overviews and AI Mode. Sites in the weekly site audit get the AI numbers in their Monday summary."
+        />
+        <SetupPrompts id="ai-traffic-setup" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

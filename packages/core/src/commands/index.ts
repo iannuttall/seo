@@ -103,7 +103,13 @@ export * from './site.js'
 export * from './sitemap-urls.js'
 export * from './sites.js'
 export * from './submit.js'
-export { type AiFeatureTotals, aiFeatureTotals } from './surfaces.js'
+export {
+  type AiAction,
+  type AiBreakdown,
+  type AiFeatureTotals,
+  aiBreakdown,
+  aiFeatureTotals,
+} from './surfaces.js'
 export * from './teardown.js'
 export * from './telemetry-report.js'
 export * from './title-words.js'

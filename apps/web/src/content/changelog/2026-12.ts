@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-09',
     kind: 'New',
+    title: 'Free AI Overview traffic checker',
+    text: 'Sign in with Google and pick a Search Console property to see your AI Overviews and AI Mode clicks against the 28 days before, plus the pages to fix first, such as pages AI answers show but people rarely click.',
+    link: {
+      href: '/tools/ai-overview-traffic-checker',
+      label: 'AI Overview traffic checker',
+    },
+  },
+  {
+    date: '2026-12-09',
+    kind: 'New',
     title: 'See your clicks from AI Overviews and AI Mode',
     text: 'Ask your agent how your pages do in AI Overviews and AI Mode, and it reads Google’s own clicks and impressions by page, country or date. Your report and Monday summary show them beside web search, with no export needed.',
     link: {

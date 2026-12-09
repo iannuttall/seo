@@ -1,0 +1,341 @@
+---
+import Card from '@/components/Card.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import Select from '@/components/ui/select.astro'
+import { getButtonClasses } from '@/components/ui/button'
+
+// The agent prompt's placeholder, swapped for the pages the check finds.
+const PAGES = 'the pages with the most AI impressions'
+const task = `Improve how my site does in Google's AI Overviews and AI Mode with SEO Skill, starting with ${PAGES}. For each page, read its Search Console queries with seo_page and its AI rows with seo_data (generative_ai), check what AI answers say for its main question and which pages they cite with seo_research ai_answers, then tell me the one change to make to each page first and why.`
+const toggle =
+  'inline-flex h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium text-foreground-muted outline-none transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs'
+---
+
+<section data-ai-traffic class="space-y-6">
+  <Card>
+    <div class="space-y-5 p-5 sm:p-6">
+      <div class="space-y-1">
+        <h2 class="text-lg font-medium">AI Overviews and AI Mode in your Search Console</h2>
+        <p class="text-sm leading-6 text-foreground-muted">
+          Google's own AI numbers for one property, and the pages to work on
+          first.
+        </p>
+      </div>
+      <div class="rounded-lg bg-muted p-5">
+        <div class="space-y-4">
+          <div class="min-w-0 max-w-2xl space-y-1">
+            <p class="text-sm font-medium">Load your AI numbers from Search Console</p>
+            <p data-detail class="text-xs leading-5 text-foreground-muted">
+              Sign in with Google and pick a property, with nothing to export.
+              Nothing is saved, and you can remove the Google account from your
+              account page at any time.
+            </p>
+          </div>
+          <form data-signin method="post" action="/account/signin">
+            <input type="hidden" name="next" value="/tools/ai-overview-traffic-checker" />
+            <button type="submit" class={getButtonClasses('default', 'default')}>Sign in with Google</button>
+          </form>
+          <div data-pick hidden class="flex min-w-0 flex-col gap-2 sm:flex-row">
+            <div class="min-w-0 sm:w-80">
+              <Select data-property aria-label="Search Console property" fullWidth />
+            </div>
+            <button data-load type="button" class={getButtonClasses('default', 'default')}>Check AI traffic</button>
+          </div>
+        </div>
+        <p data-error hidden class="mt-3 text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+      </div>
+    </div>
+  </Card>
+
+  <div data-empty hidden>
+    <Card inverted>
+      <div class="space-y-3 p-5 sm:p-6">
+        <h3 class="text-xl font-medium">Google has no AI numbers for this property yet</h3>
+        <p data-empty-text class="text-sm leading-6 text-foreground-muted"></p>
+        <p class="text-sm leading-6 text-foreground-muted">
+          Google sends nothing when it has no AI impressions to report. A site
+          turned off in Search Console's settings (Generative AI in Search)
+          gets none too.
+        </p>
+      </div>
+    </Card>
+  </div>
+
+  <div data-results hidden class="space-y-6">
+    <Card inverted>
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="min-w-0">
+          <p data-headline class="text-2xl font-medium text-primary"></p>
+          <p data-subline class="mt-1 text-xs leading-5 text-foreground-muted"></p>
+        </div>
+        <ol data-findings class="space-y-3"></ol>
+      </div>
+    </Card>
+
+    <Card>
+      <div class="space-y-4 p-5 sm:p-6">
+        <div class="space-y-1">
+          <h2 class="text-lg font-medium">Fix these pages with your agent</h2>
+          <p class="text-sm leading-6 text-foreground-muted">
+            Google gives no queries for AI answers, so the check stops at the
+            page. Your agent picks up from there: it reads the searches each
+            page ranks for, asks AI Overviews, AI Mode, ChatGPT and Gemini the
+            page's question, sees who they cite and tells you what to change.
+          </p>
+        </div>
+        <SetupPrompts id="ai-traffic-full" task={task} site={PAGES} />
+      </div>
+    </Card>
+
+    <Card inverted>
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="min-w-0">
+          <p data-title class="text-xs text-foreground-muted"></p>
+          <p data-clicks class="mt-1 text-5xl font-medium text-primary"></p>
+          <p data-clicks-change class="mt-2 text-sm text-foreground-muted"></p>
+        </div>
+        <dl data-stats class="grid grid-cols-1 gap-4 border-t border-border pt-5 sm:grid-cols-2"></dl>
+        <ul data-insights class="list-disc space-y-1 border-t border-border pt-5 pl-5 text-xs leading-5 text-foreground-muted"></ul>
+      </div>
+    </Card>
+
+    <Card>
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-1">
+            <h3 class="text-sm font-medium">Every day since Google's AI data starts</h3>
+            <p class="text-xs leading-5 text-foreground-muted">The shaded part is the last 28 days. A gap is a day Google sent no AI row for.</p>
+          </div>
+          <div data-metrics role="group" aria-label="Line shown" class="inline-flex h-9 w-fit items-center gap-1 rounded-lg bg-muted p-0.5">
+            <button type="button" class={toggle} data-metric="clicks" aria-pressed="true">Clicks</button>
+            <button type="button" class={toggle} data-metric="impressions" aria-pressed="false">Impressions</button>
+          </div>
+        </div>
+        <div data-chart class="-mx-1 overflow-hidden" role="img"></div>
+      </div>
+    </Card>
+
+    <Card>
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="space-y-1">
+          <h3 class="text-sm font-medium">Top pages in AI answers</h3>
+          <p class="text-xs leading-5 text-foreground-muted">The ten pages with the most AI clicks in the last 28 days.</p>
+        </div>
+        <ol data-top-pages class="space-y-4"></ol>
+        <p data-none="pages" hidden class="text-sm text-foreground-muted">Google sent no page rows for these dates.</p>
+      </div>
+    </Card>
+
+    <Card>
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="space-y-1">
+          <h3 class="text-sm font-medium">Top countries</h3>
+          <p class="text-xs leading-5 text-foreground-muted">The ten countries with the most AI clicks in the last 28 days.</p>
+        </div>
+        <table class="w-full border-collapse text-left text-xs">
+          <thead class="border-b border-border text-foreground-muted">
+            <tr>
+              <th class="pb-2 pr-3 font-normal">Country</th>
+              <th class="pb-2 pr-3 text-right font-normal">Clicks</th>
+              <th class="pb-2 text-right font-normal">Impressions</th>
+            </tr>
+          </thead>
+          <tbody data-countries class="divide-y divide-border"></tbody>
+        </table>
+        <p data-none="countries" hidden class="text-sm text-foreground-muted">Google sent no country rows for these dates.</p>
+      </div>
+    </Card>
+  </div>
+</section>
+
+<script>
+  import type { AiBreakdown } from '@seo/core/commands'
+  import { dailyChart, dates, findings, insights, propertyLabel, stats, topRows } from '@/lib/ai-traffic'
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.initialised === 'true') return
+    root.dataset.initialised = 'true'
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)
+    const signin = $<HTMLFormElement>('[data-signin]')
+    const pick = $<HTMLElement>('[data-pick]')
+    const property = $<HTMLSelectElement>('[data-property]')
+    const load = $<HTMLButtonElement>('[data-load]')
+    const detail = $<HTMLElement>('[data-detail]')
+    const error = $<HTMLElement>('[data-error]')
+    const results = $<HTMLElement>('[data-results]')
+    const empty = $<HTMLElement>('[data-empty]')
+    const chart = $<HTMLElement>('[data-chart]')
+    const prompts = $<HTMLElement>('[data-setup-prompts]')
+    if (!signin || !pick || !property || !load || !detail || !error || !results || !empty || !chart) return
+
+    let data: AiBreakdown | null = null
+    let metric: 'clicks' | 'impressions' = 'clicks'
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', value = '') => {
+      const node = document.createElement(tag)
+      if (className) node.className = className
+      if (value) node.textContent = value
+      return node
+    }
+    const set = (selector: string, value: string) => {
+      const node = $<HTMLElement>(selector)
+      if (node) node.textContent = value
+    }
+
+    const draw = () => {
+      if (!data) return
+      chart.innerHTML = dailyChart(data, metric, Math.max(280, Math.floor(chart.clientWidth)))
+      chart.setAttribute('aria-label', `Daily ${metric} from AI Overviews and AI Mode`)
+    }
+
+    const show = (body: AiBreakdown) => {
+      data = body
+      const name = propertyLabel(body.property)
+      if (!body.current.ai) {
+        results.hidden = true
+        set('[data-empty-text]', `Search Console returned no AI Overviews or AI Mode rows for ${name} from ${dates(body.range)}.`)
+        empty.hidden = false
+        return
+      }
+      empty.hidden = true
+
+      const found = findings(body)
+      set('[data-headline]', found.headline)
+      set('[data-subline]', found.subline)
+      $<HTMLElement>('[data-findings]')?.replaceChildren(
+        ...found.items.map((item) => {
+          const row = el('li', 'space-y-1.5 rounded-lg bg-card p-4')
+          const link = el('a', 'block min-w-0 truncate font-mono text-sm text-foreground hover:text-primary', item.page)
+          link.href = item.href
+          link.title = item.href
+          link.rel = 'nofollow noopener'
+          link.target = '_blank'
+          row.append(
+            el('p', 'text-xs font-medium text-primary', item.label),
+            link,
+            el('p', 'text-xs leading-5 text-foreground', item.numbers),
+            el('p', 'text-xs leading-5 text-foreground-muted', item.advice),
+          )
+          return row
+        }),
+      )
+      prompts?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: found.prompt }))
+
+      const [clicks, ...rest] = stats(body)
+      set('[data-title]', `AI clicks to ${name}, ${dates(body.range)}`)
+      set('[data-clicks]', clicks?.value ?? '')
+      set('[data-clicks-change]', clicks?.note ?? '')
+      $<HTMLElement>('[data-stats]')?.replaceChildren(
+        ...rest.map((stat) => {
+          const item = el('div')
+          item.append(
+            el('dt', 'text-xs text-foreground-muted', stat.label),
+            el('dd', 'mt-1 font-mono text-lg', stat.value),
+            el('dd', 'text-xs leading-5 text-foreground-muted', stat.note),
+          )
+          return item
+        }),
+      )
+      $<HTMLElement>('[data-insights]')?.replaceChildren(...insights(body).map((line) => el('li', '', line)))
+
+      const pages = topRows(body, 'pages')
+      const most = Math.max(1, ...body.pages.map((page) => page.clicks))
+      $<HTMLElement>('[data-top-pages]')?.replaceChildren(
+        ...pages.map((page, index) => {
+          const item = el('li', 'space-y-1.5')
+          const top = el('div', 'flex items-baseline justify-between gap-3 text-xs')
+          const link = el('a', 'min-w-0 truncate font-mono text-foreground hover:text-primary', page.name)
+          link.href = page.href ?? ''
+          link.title = page.href ?? ''
+          link.rel = 'nofollow noopener'
+          link.target = '_blank'
+          top.append(link, el('span', 'shrink-0 font-mono', `${page.clicks} clicks`))
+          const track = el('div', 'h-1.5 w-full overflow-hidden rounded-full bg-muted')
+          const fill = el('span', 'block h-full rounded-full bg-primary')
+          fill.style.width = `${((body.pages[index]?.clicks ?? 0) / most) * 100}%`
+          track.append(fill)
+          item.append(top, track, el('p', 'text-[0.7rem] text-foreground-muted', `${page.impressions} AI impressions${page.share ? `, ${page.share} of the total` : ''}`))
+          return item
+        }),
+      )
+      const countries = topRows(body, 'countries')
+      $<HTMLElement>('[data-countries]')?.replaceChildren(
+        ...countries.map((row) => {
+          const line = el('tr')
+          line.append(
+            el('td', 'py-2 pr-3', row.name),
+            el('td', 'py-2 pr-3 text-right font-mono', row.clicks),
+            el('td', 'py-2 text-right font-mono', row.impressions),
+          )
+          return line
+        }),
+      )
+      for (const [kind, rows] of [['pages', pages], ['countries', countries]] as const) {
+        const none = $<HTMLElement>(`[data-none="${kind}"]`)
+        if (none) none.hidden = rows.length > 0
+      }
+      results.hidden = false
+      draw()
+    }
+
+    // The account page's cookie goes with these same-origin calls; signed
+    // out, the sign-in button stays.
+    fetch('/account/tools/session', { credentials: 'same-origin', signal: AbortSignal.timeout(15000) })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((session: { signedIn?: boolean; properties?: string[] } | null) => {
+        if (!session?.signedIn) return
+        signin.hidden = true
+        const names = session.properties ?? []
+        if (!names.length) {
+          detail.textContent = 'None of the Google accounts on your SEO Skill account can read a Search Console property. Add another one on your account page.'
+          return
+        }
+        property.replaceChildren(
+          ...names.map((name) => {
+            const option = el('option', '', propertyLabel(name))
+            option.value = name
+            return option
+          }),
+        )
+        detail.textContent = 'Pick a property to read its AI numbers for the last 28 days. Nothing is saved. Remove the Google account from your account page at any time.'
+        pick.hidden = false
+      })
+      .catch(() => {})
+
+    load.addEventListener('click', async () => {
+      if (!property.value) return
+      error.hidden = true
+      load.disabled = true
+      load.textContent = 'Checking…'
+      try {
+        const response = await fetch(`/account/tools/search-console/ai?property=${encodeURIComponent(property.value)}`, { credentials: 'same-origin', signal: AbortSignal.timeout(45000) })
+        const body = (await response.json().catch(() => null)) as (AiBreakdown & { error?: string }) | null
+        if (!response.ok || !body?.current) throw new Error(body?.error ?? 'Search Console did not answer. Try again.')
+        show(body)
+      } catch (caught) {
+        error.textContent = caught instanceof Error && caught.name !== 'TimeoutError' ? caught.message : 'Search Console did not answer. Try again.'
+        error.hidden = false
+      } finally {
+        load.disabled = false
+        load.textContent = 'Check AI traffic'
+      }
+    })
+
+    root.querySelector('[data-metrics]')?.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-metric]')
+      if (!button) return
+      metric = button.dataset.metric === 'impressions' ? 'impressions' : 'clicks'
+      for (const item of root.querySelectorAll<HTMLButtonElement>('[data-metric]')) {
+        item.setAttribute('aria-pressed', String(item.dataset.metric === metric))
+      }
+      draw()
+    })
+    new ResizeObserver(() => draw()).observe(chart)
+  }
+
+  const initialiseAll = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-ai-traffic]')) initialise(root)
+  }
+  initialiseAll()
+  document.addEventListener('astro:page-load', initialiseAll)
+</script>

@@ -52,6 +52,8 @@ Read them with these limits, all from Google's [Search Analytics API reference](
 - Google returns no rows when it has no AI impressions to report for the dates. That isn't a measured zero: a site turned off in Search Console's settings for generative AI in Search gets none.
 - A Discover page is the page the AI feature drew on, not always the page the click opened.
 
+For a quick look in the browser, the free [AI Overview traffic checker](/tools/ai-overview-traffic-checker) shows one property's last 28 days of AI clicks and impressions against the 28 before, with its top pages and countries.
+
 ### Filter with regular expressions
 
 You don't need a filter to find questions, comparisons or AI-style searches, because the [report](/docs/report) and the [page check](/docs/page) label them for you. For any other cut, your agent writes a regular expression in the RE2 syntax Search Console uses. It can keep the queries that match, leave out the queries that match (such as your brand), or keep the pages whose URL matches. A row has to match every filter you ask for, including plain page and query text.

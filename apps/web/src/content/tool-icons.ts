@@ -42,6 +42,7 @@ import {
 
 // One icon per free tool, keyed by the tool id in tools/manifest.mjs.
 export const toolIcons = {
+  'ai-overview-traffic-checker': ChartLineData01Icon,
   'google-algorithm-update-checker': Calendar03Icon,
   'competitor-keyword-research': UserGroupIcon,
   'monthly-seo-report': File01Icon,

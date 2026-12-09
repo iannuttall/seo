@@ -100,12 +100,14 @@ export function dueUpdates(incidents: unknown[], now: number): GoogleUpdate[] {
     limit: Number.POSITIVE_INFINITY,
   })
     .flatMap((update): GoogleUpdate[] => {
+      if (update.status === 'announced') return []
       const base = {
         id: update.id,
         name: update.name,
         start: update.start,
         end: update.end ?? null,
         url: update.sourceUrl,
+        ...(update.announced ? { announced: update.announced } : {}),
       }
       if (update.end) {
         return recent(Date.parse(update.end))
@@ -138,6 +140,12 @@ export async function sendGoogleUpdateAlerts(env: Env, now = Date.now()) {
   ]) {
     const impact = update.phase === 'impact'
     if (impact ? impactLeft <= 0 : left <= 0) continue
+    // Before the announced status existed, a preannouncement was alerted as
+    // a start under the plain id, so the real start claims its own.
+    const claimId =
+      update.phase === 'started' && update.announced
+        ? `${update.id}:released`
+        : update.id
     const due = await env.DB.prepare(
       `SELECT DISTINCT s.user_id FROM audit_sites s
        WHERE ${weeklyAuditSql('s.user_id')} AND NOT EXISTS (
@@ -145,7 +153,7 @@ export async function sendGoogleUpdateAlerts(env: Env, now = Date.now()) {
          WHERE a.user_id = s.user_id AND a.update_id = ? AND a.phase = ?)
        ORDER BY s.user_id LIMIT ?`,
     )
-      .bind(update.id, update.phase, impact ? impactLeft : left)
+      .bind(claimId, update.phase, impact ? impactLeft : left)
       .all<{ user_id: string }>()
     if (impact) impactLeft -= due.results.length
     else left -= due.results.length
@@ -154,14 +162,14 @@ export async function sendGoogleUpdateAlerts(env: Env, now = Date.now()) {
         `INSERT INTO google_update_alerts (update_id, phase, user_id, sent_at)
          VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING user_id`,
       )
-        .bind(update.id, update.phase, userId, now)
+        .bind(claimId, update.phase, userId, now)
         .first()
       if (!claimed) continue
       const release = () =>
         env.DB.prepare(
           'DELETE FROM google_update_alerts WHERE update_id = ? AND phase = ? AND user_id = ?',
         )
-          .bind(update.id, update.phase, userId)
+          .bind(claimId, update.phase, userId)
           .run()
           .catch(() => null)
       const sites = (await auditSites(env, userId)).map((site) => site.property)

@@ -26,7 +26,7 @@ const initialChart = renderTimeline({
   width: 646,
   from: builtAt - 365 * 86_400_000,
   to: builtAt + 7 * 86_400_000,
-  updates,
+  updates: updates.filter((update) => !update.announced),
   now: builtAt,
 })
 const years = [...new Set(updates.map((update) => update.year))]
@@ -241,7 +241,7 @@ const toggle =
         from,
         to,
         now,
-        updates: updates.filter((update) => kinds.has(update.kind)),
+        updates: updates.filter((update) => !update.announced && kinds.has(update.kind)),
         ...(range === 'data' && days.length
           ? {
               days: days.map((day) => ({ date: day.date, value: day[metric] })),

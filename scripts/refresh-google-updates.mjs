@@ -77,6 +77,9 @@ for (const id of ids) {
   const began = text.match(/Incident began at (\d{4}-\d\d-\d\d \d\d:\d\d)/)?.[1]
   const ended = text.match(/and ended at (\d{4}-\d\d-\d\d \d\d:\d\d)/)?.[1]
   if (!began || !name) throw new Error(`Could not read incident ${id}.`)
+  // A preannounced update has not started: the live feed shows it, and it
+  // is saved once Google releases it.
+  if (/Preannounced/.test(text) && !/Released the/.test(text)) continue
   incidents.push({
     id,
     begin: pacificToUtc(began),

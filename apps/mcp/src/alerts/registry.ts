@@ -316,6 +316,8 @@ export type GoogleUpdate = {
   end: string | null
   // The notice on Google's Search Status Dashboard.
   url: string
+  // When Google preannounced it, for an update posted ahead of release.
+  announced?: string
 }
 
 export type GoogleUpdateAlert = {

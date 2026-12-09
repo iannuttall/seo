@@ -141,8 +141,9 @@ export { UPDATE_PADDING_DAYS } from '../updates/search-updates.js'
 
 const MAX_STATUS_BYTES = 10 * 1024 * 1024
 
-// Every Google ranking update, newest first, from the live feed and its
-// saved history, or a sentence when the feed could not be read.
+// Every Google ranking update that has started, newest first, from the live
+// feed and its saved history, or a sentence when the feed could not be
+// read. A preannounced update joins once Google releases it.
 export async function rankingUpdates(): Promise<SearchUpdate[] | string> {
   const incidents = await fetch(
     'https://status.search.google.com/incidents.json',
@@ -161,7 +162,7 @@ export async function rankingUpdates(): Promise<SearchUpdate[] | string> {
   return searchUpdatesFromIncidents(withRankingHistory(incidents), {
     product: 'Ranking',
     limit: Number.POSITIVE_INFINITY,
-  })
+  }).filter((update) => update.status !== 'announced')
 }
 
 export async function googleUpdates(window?: {

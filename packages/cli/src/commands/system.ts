@@ -148,7 +148,9 @@ export const updatesCommand = defineCommand({
         meta: [
           update.type,
           update.status,
-          `${update.start.slice(0, 10)} to ${update.end?.slice(0, 10) ?? 'present'}`,
+          update.status === 'announced'
+            ? `announced ${update.start.slice(0, 10)}, not started`
+            : `${update.start.slice(0, 10)} to ${update.end?.slice(0, 10) ?? 'present'}`,
         ],
       })),
       { empty: 'No matching Google Search updates.' },

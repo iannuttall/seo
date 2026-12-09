@@ -10,6 +10,8 @@ export type DescribedUpdate = TimelineUpdate & {
   finished: string
   rollout: string
   url: string
+  // The day Google preannounced it, while it has not started.
+  announced?: string
 }
 
 const HOUR = 3_600_000
@@ -40,6 +42,20 @@ export function rollout(start: string, end?: string): string {
 // again after reading Google's feed; both say the same unless Google posted
 // something new, so the chart does not move.
 export function rolloutStatus(updates: DescribedUpdate[], now: number): string {
+  const coming = updates
+    .filter((update) => update.announced)
+    .map(
+      (update) =>
+        ` Google has announced the ${update.name} but has not started it yet.`,
+    )
+    .join('')
+  return `${started(
+    updates.filter((update) => !update.announced),
+    now,
+  )}${coming}`
+}
+
+function started(updates: DescribedUpdate[], now: number): string {
   const rolling = updates.filter((update) => !update.end)
   if (rolling.length) {
     return `Rolling out now: ${rolling
@@ -60,19 +76,39 @@ function kind(type: SearchUpdate['type']): TimelineUpdate['kind'] {
 }
 
 export function describeUpdates(updates: SearchUpdate[]): DescribedUpdate[] {
-  return updates.map((update) => ({
-    id: update.id,
-    name: update.name,
-    kind: kind(update.type),
-    start: update.start,
-    ...(update.end ? { end: update.end } : {}),
-    year: new Date(update.start).toLocaleDateString('en-GB', {
-      year: 'numeric',
-      timeZone: 'America/Los_Angeles',
-    }),
-    started: formatDay(update.start),
-    finished: update.end ? formatDay(update.end) : 'Rolling out',
-    rollout: rollout(update.start, update.end),
-    url: update.sourceUrl,
-  }))
+  return updates.map((update) => {
+    if (update.status === 'announced') {
+      const day = formatDay(update.start)
+      return {
+        id: update.id,
+        name: update.name,
+        kind: kind(update.type),
+        start: update.start,
+        year: new Date(update.start).toLocaleDateString('en-GB', {
+          year: 'numeric',
+          timeZone: 'America/Los_Angeles',
+        }),
+        started: 'Not started',
+        finished: 'Not started',
+        rollout: `Announced ${day}`,
+        url: update.sourceUrl,
+        announced: day,
+      }
+    }
+    return {
+      id: update.id,
+      name: update.name,
+      kind: kind(update.type),
+      start: update.start,
+      ...(update.end ? { end: update.end } : {}),
+      year: new Date(update.start).toLocaleDateString('en-GB', {
+        year: 'numeric',
+        timeZone: 'America/Los_Angeles',
+      }),
+      started: formatDay(update.start),
+      finished: update.end ? formatDay(update.end) : 'Rolling out',
+      rollout: rollout(update.start, update.end),
+      url: update.sourceUrl,
+    }
+  })
 }

@@ -37,6 +37,78 @@ export const ACTIVE_SQL = `(${ACTIVE_STATUSES.map((status) => `'${status}'`).joi
 const isActive = (status: string | null | undefined) =>
   (ACTIVE_STATUSES as readonly (string | null | undefined)[]).includes(status)
 
+// How long Stripe retries a failed renewal before it cancels the plan. It
+// matches the Dashboard (Billing > Revenue recovery > Retries): Smart
+// Retries, up to 8 tries within 2 weeks, then cancel. Change both together.
+const RETRY_DAYS = 14
+
+// A plan whose renewal payment failed while Stripe keeps retrying it: the
+// usage plan (null for the per-site plan) and when it ends if no payment
+// goes through.
+export type PaymentProblem = { plan: number | null; endsAt: number }
+
+export async function paymentProblem(
+  env: Env,
+  userId: string,
+): Promise<PaymentProblem | null> {
+  const row = await env.DB.prepare(
+    `SELECT plan, past_due_at FROM billing
+     WHERE user_id = ? AND status = 'past_due' AND past_due_at IS NOT NULL`,
+  )
+    .bind(userId)
+    .first<{ plan: number | null; past_due_at: number }>()
+  if (!row) return null
+  return {
+    plan: isPlan(row.plan) ? row.plan : null,
+    endsAt: row.past_due_at + RETRY_DAYS * 86_400_000,
+  }
+}
+
+// "until 19 December", or a few days at most once that day has passed and
+// Stripe has not cancelled yet.
+function until(problem: PaymentProblem, now: number): string {
+  const day = new Date(problem.endsAt).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  return problem.endsAt > now ? `until ${day}` : 'for a few more days at most'
+}
+
+const planName = (problem: PaymentProblem) =>
+  problem.plan === null ? 'weekly site audit plan' : `$${problem.plan} plan`
+
+// What the agent passes on, added to each tool response (mcp.ts).
+export function paymentNoticeForAgent(
+  problem: PaymentProblem,
+  now = Date.now(),
+): string {
+  return `Payment problem: Stripe couldn't take the payment for this account's ${planName(problem)}. Stripe keeps trying the card ${until(problem, now)}. If no payment goes through by then, the plan ends. The weekly crawls, Google index checks and alert emails then stop. Tell the person this at the start of your reply, once in this conversation. To fix it, they update their card in Stripe: call seo_account with billing for the link.`
+}
+
+// The same notice at the top of every email (alerts/deliver.ts), as
+// Markdown, with the first line for the inbox preview.
+export function paymentNoticeForEmail(
+  env: Env,
+  problem: PaymentProblem,
+  now = Date.now(),
+): { preview: string; markdown: string } {
+  const preview = `Your payment didn't go through. Stripe keeps trying your card ${until(problem, now)}.`
+  return {
+    preview,
+    markdown: [
+      "## Your payment didn't go through",
+      '',
+      `Stripe couldn't charge your card for your ${planName(problem)}. It keeps trying ${until(problem, now)}. If no payment goes through by then, your plan ends and your weekly crawls stop.`,
+      '',
+      `To keep your plan, [update your card](${env.PUBLIC_URL}/account#${problem.plan === null ? 'sites' : 'plan'}) under Manage billing on your account page.`,
+      '',
+      '---',
+      '',
+    ].join('\n'),
+  }
+}
+
 // Signed events older than this are refused, so a captured one cannot be
 // replayed later.
 const TOLERANCE_S = 5 * 60
@@ -1073,17 +1145,24 @@ export async function stripeWebhook(
       : 0
   // Only for a person who still exists; a later event for an older
   // subscription of the same person does not overwrite a newer one.
+  // past_due_at keeps the time the plan first turned past_due, until it
+  // leaves past_due (paymentProblem).
   const saved = await env.DB.prepare(
     `INSERT INTO billing (user_id, customer, subscription, status, sites, updated_at, paid_at,
-       plan, period_end, payment_method)
-     SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN ?4 IN ${ACTIVE_SQL} THEN ?6 END, ?7, ?8, ?9
+       plan, period_end, payment_method, past_due_at)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN ?4 IN ${ACTIVE_SQL} THEN ?6 END, ?7, ?8, ?9,
+       CASE WHEN ?4 = 'past_due' THEN ?6 END
      WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
      ON CONFLICT (user_id) DO UPDATE SET customer = excluded.customer,
        subscription = excluded.subscription, status = excluded.status,
        sites = excluded.sites, checkout = NULL, updated_at = excluded.updated_at,
        paid_at = COALESCE(billing.paid_at, excluded.paid_at),
        plan = excluded.plan, period_end = excluded.period_end,
-       payment_method = COALESCE(excluded.payment_method, billing.payment_method)
+       payment_method = COALESCE(excluded.payment_method, billing.payment_method),
+       past_due_at = CASE WHEN excluded.status <> 'past_due' THEN NULL
+         WHEN billing.status = 'past_due' AND billing.subscription IS excluded.subscription
+           THEN COALESCE(billing.past_due_at, excluded.past_due_at)
+         ELSE excluded.past_due_at END
      WHERE billing.subscription IS NULL OR billing.subscription = excluded.subscription
        OR billing.status NOT IN ${ACTIVE_SQL}`,
   )

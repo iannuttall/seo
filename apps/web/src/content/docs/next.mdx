@@ -60,7 +60,11 @@ Your agent shows you what the save would lose, and saves it only once you agree.
 
 Jobs come from the site's issues list, the same list the `issues` section of the [SEO report](/docs/report#keep-a-list-of-issues) keeps. Your agent asks you before anything goes live. Once a change is live, it marks the job fixed, and the loop moves on.
 
-A page marked fixed later shows its Search Console clicks for the 28 and 56 days after the fix against the same days before, once Search Console's final data covers them.
+A page marked fixed later shows its Search Console clicks for the 28 and 56 days after the fix against the same days before, once Search Console's final data covers them. The first 7 days show too, as an early warning only.
+
+### Check the page once it's live
+
+Before your agent marks a job fixed, it [checks the live page](/docs/page): the page should answer 200 without a redirect nobody meant, and show the new title, description, canonical and robots tags. A deploy that broke the page gets fixed first, instead of waiting for next week's checks to find it.
 
 When your agent changes a mark, SEO Skill keeps the old one, with its day and reason, up to the last three for each job. The issues list shows them as "before", and the reply to your agent gives the exact call that puts the old mark back, so ask your agent to undo a mark changed by mistake. A suggestion of your agent's own that's marked open leaves the list, so that reply is the only record of its old mark.
 

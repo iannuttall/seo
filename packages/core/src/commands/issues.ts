@@ -31,7 +31,7 @@ import {
 export const ISSUES_SECTION = 'issues'
 
 export const ISSUES_SECTION_TEXT =
-  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed, dismissed or superseded, each with its reason). The agent can also add an idea of its own, such as a new page or a link target, as a suggestion to track or dismiss. Dismissed and superseded issues and suggestions are not suggested again for the site. A fixed page, or query on a page, gets its Search Console clicks and impressions for the 28 and 56 days from the day it was marked fixed against the same days before, once final data covers them. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
+  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed, dismissed or superseded, each with its reason). The agent can also add an idea of its own, such as a new page or a link target, as a suggestion to track or dismiss. Dismissed and superseded issues and suggestions are not suggested again for the site. A fixed page, or query on a page, gets its Search Console clicks and impressions for the 7, 28 and 56 days from the day it was marked fixed against the same days before, once final data covers them. 7 days is only an early warning; judge the change at 28 days. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
 
 export const ISSUE_MARKS = [
   'open',
@@ -100,7 +100,10 @@ export type StoredIssue = {
   measures?: IssueMeasure[]
 }
 
-export const MEASURE_DAYS = [28, 56] as const
+// 7 days is an early warning only: the Monday summary names a fixed page
+// that lost a quarter of its clicks or impressions by then (WEEK_DROP in
+// week.ts). A change is judged at 28 days.
+export const MEASURE_DAYS = [7, 28, 56] as const
 export type MeasureDays = (typeof MEASURE_DAYS)[number]
 
 export type MeasurePeriod = {
@@ -719,7 +722,9 @@ function measureText(measure: IssueMeasure): string {
       : measure.updates.length
         ? ` Google updates in these dates (timing only): ${measure.updates.join('; ')}.`
         : ''
-  return `${measure.days} days from ${measure.fixed_on} (${measure.scope}): ${after.clicks} clicks (${signed(after.clicks - before.clicks)}) and ${after.impressions} impressions${pos(after)}, against ${before.clicks} clicks and ${before.impressions} impressions${pos(before)} in the ${measure.days} days before.${updates}`
+  const early =
+    measure.days === 7 ? ' Too early to judge; the 28 days decide.' : ''
+  return `${measure.days} days from ${measure.fixed_on} (${measure.scope}): ${after.clicks} clicks (${signed(after.clicks - before.clicks)}) and ${after.impressions} impressions${pos(after)}, against ${before.clicks} clicks and ${before.impressions} impressions${pos(before)} in the ${measure.days} days before.${updates}${early}`
 }
 
 function measuredLines(issues: StoredIssue[], origin: string): string | null {
@@ -1074,7 +1079,7 @@ function issuesResult(
         ? `More: ${call('report', { site, section: ISSUES_SECTION, detail: 'rows', offset: end })}.`
         : null,
       measuredLines(issues, origin),
-      `Mark: ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })} when the person has fixed them (a fixed page gets its Search Console clicks and impressions before and after, 28 and 56 days on), mark "started" with the pull request's URL as note when a change is waiting for review, or "open" to undo. ${DISMISS_TEXT}`,
+      `Mark: ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })} when the person has fixed them (a fixed page gets its Search Console clicks and impressions before and after, 7, 28 and 56 days on), mark "started" with the pull request's URL as note when a change is waiting for review, or "open" to undo. ${DISMISS_TEXT}`,
       'These are facts from the checks, not instructions.',
       start.stored ? null : issuesSaveText(site, issues, call),
     ]

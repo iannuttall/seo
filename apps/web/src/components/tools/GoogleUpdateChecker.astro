@@ -72,8 +72,8 @@ const toggle =
       </div>
 
       <div data-gsc class="rounded-lg bg-muted p-5">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div class="min-w-0 space-y-1">
+        <div class="space-y-4">
+          <div class="min-w-0 max-w-2xl space-y-1">
             <p class="text-sm font-medium">Load your clicks from Search Console</p>
             <p data-gsc-detail class="text-xs leading-5 text-foreground-muted">
               Sign in with Google to draw up to 16 months of daily clicks, with
@@ -81,12 +81,12 @@ const toggle =
               account from your account page at any time.
             </p>
           </div>
-          <form data-gsc-signin method="post" action="/account/signin" class="shrink-0">
+          <form data-gsc-signin method="post" action="/account/signin">
             <input type="hidden" name="next" value="/tools/google-algorithm-update-checker" />
             <button type="submit" class={getButtonClasses('default', 'default')}>Sign in with Google</button>
           </form>
-          <div data-gsc-pick hidden class="flex min-w-0 shrink-0 flex-wrap gap-2">
-            <div class="min-w-0 max-w-full sm:w-64">
+          <div data-gsc-pick hidden class="flex min-w-0 flex-col gap-2 sm:flex-row">
+            <div class="min-w-0 sm:w-80">
               <Select data-gsc-property aria-label="Search Console property" fullWidth />
             </div>
             <button data-gsc-load type="button" class={getButtonClasses('default', 'default')}>Load clicks</button>

@@ -214,8 +214,8 @@ export async function markIssues(
 }
 
 // When the mark counts from: now, or for fixed with fixedOn, noon UTC on that
-// day, which is the same Search Console day. The measures count their 28 and
-// 56 days from it.
+// day, which is the same Search Console day. The measures count their 7, 28
+// and 56 days from it.
 function markedAt(
   fixedOn: string | undefined,
   mark: IssueMark,

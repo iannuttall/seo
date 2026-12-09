@@ -37,7 +37,6 @@ import {
   isDecided,
   issuesSaveText,
   keptIssues,
-  MEASURE_DAYS,
   parseSaved,
   type StoredIssue,
   SUGGESTION_KIND,
@@ -144,7 +143,7 @@ type Job = {
 // Days a changed page's search results take to show its first result, the
 // same 28 days the issues list measures a fix over. Only a recommendation:
 // seo next still lists jobs on a recently changed page.
-const SETTLE_DAYS = MEASURE_DAYS[0]
+const SETTLE_DAYS = 28
 
 type PageChange = {
   // The Search Console day the change went live, or its pull request opened.
@@ -366,7 +365,7 @@ export async function runNext(
         ? `Jobs ${shown.length} of ${step === 'unblock' ? unblock.length : improve.length}, pages with key events first, then conversion pages, then comparison searches:\n${jobsTable(shown)}`
         : null,
       shown.length
-        ? `When you open a pull request for a job, run ${call('report', { site, mark: 'started', issues: '<id>,<id>', note: '<pull request URL>' })}, so later sessions leave it alone while it waits for review. When a job is done and live, run ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })}. Mark a job "dismissed" with the reason as note, ${call('report', { site, mark: 'dismissed', issues: '<id>', note: '<reason>' })}, on your own only when it is not a real opportunity, such as a junk search, a URL that redirects or a page kept out of Google on purpose, or when it conflicts with the project's own rules or plan documents, and name the rule. When the search fits the product, ask the person first. When the person chose another way to do it, mark it "superseded" with what replaced it as note. Then ${call('next', { site })}.`
+        ? `When you open a pull request for a job, run ${call('report', { site, mark: 'started', issues: '<id>,<id>', note: '<pull request URL>' })}, so later sessions leave it alone while it waits for review. When a job is done and live, check the live page with ${call('page', { url: '<url>' })}: it should answer 200 without a redirect you did not mean, and show the new title, description, canonical and robots tags. Fix what broke first, then run ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })}. Mark a job "dismissed" with the reason as note, ${call('report', { site, mark: 'dismissed', issues: '<id>', note: '<reason>' })}, on your own only when it is not a real opportunity, such as a junk search, a URL that redirects or a page kept out of Google on purpose, or when it conflicts with the project's own rules or plan documents, and name the rule. When the search fits the product, ask the person first. When the person chose another way to do it, mark it "superseded" with what replaced it as note. Then ${call('next', { site })}.`
         : null,
       autopilot === 'not-set-up' ? autopilotAsk(site, call) : null,
       gone.length
@@ -1039,7 +1038,7 @@ function startedSection(
     )
     .slice(0, STARTED_SHOWN)
   return [
-    `## Started jobs\n${started.length} ${started.length === 1 ? 'job went' : 'jobs went'} into a change that waits for review${started.length > oldest.length ? `, oldest ${oldest.length} below` : ''}. Before new work, check each one's pull request. When it merged and the change is live, run ${call('report', { site, mark: 'fixed', issues: '<id>,<id>', fixed_on: '<the day it merged>' })}. When it was closed without merging, run ${call('report', { site, mark: 'open', issues: '<id>' })} so it comes back as a job. Leave the ones still waiting.`,
+    `## Started jobs\n${started.length} ${started.length === 1 ? 'job went' : 'jobs went'} into a change that waits for review${started.length > oldest.length ? `, oldest ${oldest.length} below` : ''}. Before new work, check each one's pull request. When it merged and the change is live, check the live page with ${call('page', { url: '<url>' })}, then run ${call('report', { site, mark: 'fixed', issues: '<id>,<id>', fixed_on: '<the day it merged>' })}. When it was closed without merging, run ${call('report', { site, mark: 'open', issues: '<id>' })} so it comes back as a job. Leave the ones still waiting.`,
     [
       '| id | kind | subject | started | pull request |',
       '| --- | --- | --- | --- | --- |',

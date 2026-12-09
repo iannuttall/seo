@@ -78,8 +78,9 @@ export type WeekSite = {
   // once final data covers it, else null.
   google_updates?: WeekGoogleUpdate[]
   // Fixed issues whose after-fix days ended in the latest 7 days of final
-  // Search Console data, first MAX_MEASURED, oldest fix first, and how many
-  // there were in all.
+  // Search Console data, first MAX_MEASURED, early drops first, then oldest
+  // fix first, and how many there were in all. A 7-day measure is here only
+  // when it is an early drop (weekDrop).
   measured?: {
     total: number
     items: (IssueMeasure & { subject: string })[]
@@ -745,9 +746,23 @@ function aiVisitLines(site: WeekSite, brief: boolean): string[] {
   ]
 }
 
+// An early drop, by a fixed rule (heuristic), as the 7 days after a fix
+// can show: clicks or impressions down by WEEK_DROP or more, from at least
+// 10 clicks or 100 impressions in the 7 days before.
+const WEEK_DROP = 0.25
+export function weekDrop(measure: IssueMeasure): boolean {
+  const fell = (before: number, after: number, least: number) =>
+    before >= least && after <= before * (1 - WEEK_DROP)
+  return (
+    measure.days === 7 &&
+    (fell(measure.before.clicks, measure.after.clicks, 10) ||
+      fell(measure.before.impressions, measure.after.impressions, 100))
+  )
+}
+
 // A site's measures whose days after the fix ended in the latest 7 days
 // of final Search Console data, so each one is in exactly one weekly
-// summary.
+// summary. A 7-day measure counts only as an early drop.
 export function weekMeasured(
   issues: StoredIssue[],
   now = Date.now(),
@@ -759,10 +774,12 @@ export function weekMeasured(
     .flatMap((issue) =>
       (issue.measures ?? [])
         .filter((m) => m.after.end >= from && m.after.end <= latest)
+        .filter((m) => m.days !== 7 || weekDrop(m))
         .map((m) => ({ ...m, subject: issue.subject })),
     )
     .sort(
       (a, b) =>
+        Number(b.days === 7) - Number(a.days === 7) ||
         a.fixed_on.localeCompare(b.fixed_on) ||
         a.subject.localeCompare(b.subject) ||
         a.days - b.days,
@@ -849,20 +866,42 @@ function workLines(site: WeekSite, brief: boolean): string[] {
   ]
 }
 
-// The fixes whose 28 or 56 days after ended this week, as facts.
+// The fixes whose 28 or 56 days after ended this week, as facts, after
+// any whose first 7 days show an early drop.
 function measuredLines(site: WeekSite, brief: boolean): string[] {
   const found = site.measured
   if (!found?.total) return []
+  const drops = found.items.filter((item) => item.days === 7)
+  const results = found.items.filter((item) => item.days !== 7)
   const more = found.total - found.items.length
+  const path = (subject: string) =>
+    subject.replace(/https?:\/\/[^\s/]+/g, '') || '/'
+  const dropLines = drops.length
+    ? brief
+      ? [
+          `- Early drop: ${drops.length === 1 ? '1 fixed page lost' : `${count(drops.length)} fixed pages lost`} a quarter or more of ${drops.length === 1 ? 'its' : 'their'} Search Console clicks or impressions in the first 7 days. Ask your agent to check ${drops.length === 1 ? 'it' : 'them'}.`,
+        ]
+      : [
+          `- Early drop: fixed pages that lost a quarter or more of their Search Console clicks or impressions in the 7 days after the fix, against the 7 days before. It can be noise, and the 28-day result decides, but check the live page still works.`,
+          ...drops.map(
+            (item) =>
+              `  - ${path(item.subject)}, 7 days from ${dayLabel(item.fixed_on)}: ${plural(item.after.clicks, 'click')} (from ${count(item.before.clicks)}), ${plural(item.after.impressions, 'impression')} (from ${count(item.before.impressions)}).`,
+          ),
+        ]
+    : []
+  if (!results.length && more <= 0) return dropLines
+  const total = found.total - drops.length
   if (brief) {
     return [
-      `- Results of earlier fixes: ${found.total === 1 ? '1 fix has its numbers in' : `${count(found.total)} fixes have their numbers in`}. Ask your agent how they did.`,
+      ...dropLines,
+      `- Results of earlier fixes: ${total === 1 ? '1 fix has its numbers in' : `${count(total)} fixes have their numbers in`}. Ask your agent how they did.`,
     ]
   }
   return [
+    ...dropLines,
     `- Results of earlier fixes: Search Console numbers for the days since each fix went live, against the same number of days before. This shows timing, not proof the fix caused it.`,
-    ...found.items.map((item) => {
-      const subject = item.subject.replace(/https?:\/\/[^\s/]+/g, '') || '/'
+    ...results.map((item) => {
+      const subject = path(item.subject)
       const change = item.after.clicks - item.before.clicks
       return `  - ${subject}, ${item.days} days from ${dayLabel(item.fixed_on)}: ${plural(item.after.clicks, 'click')} (${change > 0 ? 'up' : change < 0 ? 'down' : 'level'}${change ? ` ${count(Math.abs(change))}` : ''} on ${count(item.before.clicks)}), ${plural(item.after.impressions, 'impression')} (from ${count(item.before.impressions)}).${item.updates?.length ? ` Google updates in these dates: ${list(item.updates)}.` : ''}`
     }),

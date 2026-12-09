@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-09',
+    kind: 'Improved',
+    title: 'Catch a broken fix early',
+    text: 'Your agent now checks each changed page live before it marks the job fixed. If a fixed page loses a quarter of its clicks or impressions in its first 7 days, your Monday summary says so.',
+    link: {
+      href: '/docs/alerts#early-drop-after-a-fix',
+      label: 'Early drop after a fix',
+    },
+  },
+  {
+    date: '2026-12-09',
     kind: 'New',
     title: 'Hear when a plan payment fails',
     text: 'If Stripe can’t take your plan payment, your agent now tells you the next time it uses SEO Skill. Your alert emails say it at the top too. Both give the day your plan ends and how to update your card.',

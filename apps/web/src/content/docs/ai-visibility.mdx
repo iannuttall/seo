@@ -145,7 +145,13 @@ Each open question becomes a page idea for the loop's new pages step, grouped wi
 
 ## Read Search Console's AI report
 
-Google's own AI numbers aren't in the Search Console API, so in the monthly check your agent asks you to export Search Console's [Generative AI performance report](/blog/search-console-generative-ai-report) as CSV, and to share the Generative AI query groups from the Insights report if you have them. It sets each page's AI impressions beside its web impressions, shows the pages with the highest AI click-through rate beside the pages with a high click-through rate in web search and the pages that earn clicks every month, and turns a topic you sell with a low impression share into a job for the page that should answer it. If the export has no AI rows, it asks you to check that your site is included in Search generative AI features in Search Console's settings.
+In the monthly check, your agent reads last month's clicks, impressions and click-through rate from AI Overviews and AI Mode for each page, straight from the Search Console API. They are the numbers in Search Console's [Generative AI performance report](/blog/search-console-generative-ai-report), which Google [added to the API](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) in December 2026, so there's nothing to export.
+
+```prompt
+Which pages on example.com get clicks from AI Overviews and AI Mode, and what share of their impressions is that?
+```
+
+It sets each page's AI impressions beside its web impressions, and shows the pages with the highest AI click-through rate beside the pages with a high click-through rate in web search and the pages that earn clicks every month. The API has no queries for AI features, so your agent asks you to share the Generative AI query groups from the Insights report if you have them, and turns a topic you sell with a low impression share into a job for the page that should answer it. When Google returns no AI rows, your agent says that isn't a measured zero and asks you to check that your site is included in Search generative AI features in Search Console's settings.
 
 These are the checks Google's [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#searchconsole) suggests. Learn from pages with a high click-through rate, see which pages earn clicks consistently, and look at your impression share for the topics that matter to your business.
 

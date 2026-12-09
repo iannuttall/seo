@@ -230,7 +230,7 @@ function queryShape(body: SearchAnalyticsRequest, maxRows: number | undefined) {
     0,
   )
   return [
-    `Search Console ${body.type ?? 'web'} by ${(body.dimensions ?? ['query', 'page']).join(',') || 'total'}`,
+    `Search Console ${body.type ?? 'web'}${body.scope === 'generativeAi' ? ' generative AI' : ''} by ${(body.dimensions ?? ['query', 'page']).join(',') || 'total'}`,
     `${Number.isFinite(days) ? days : '?'} days`,
     maxRows === undefined ? 'all rows' : `up to ${maxRows} rows`,
     `${filters} filters`,

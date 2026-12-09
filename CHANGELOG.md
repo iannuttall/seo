@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.56.1
+
+### Fixed
+
+- A Google update that Google has only preannounced is now status
+  `announced`, not `rolling-out`. Overlap checks, the `google-updates`
+  report section and the weekly summary skip it until Google posts its
+  release, and then measure from the release.
+
 ## 0.56.0
 
 ### Added

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.57.0
+
+### Added
+
+- `seo data --generative-ai` (`generative_ai` in `seo_data`) reads Google's
+  own clicks, impressions and CTR from AI Overviews and AI Mode through the
+  Search Console API's generative AI scope, by page, date, country or
+  device, also for `multimodal` and `discover`. It has no queries or
+  positions; query cuts and brand splits are refused, and dates before
+  18 May 2026 are reported as missing, not zero.
+- The report overview shows AI Overviews and AI Mode clicks and impressions
+  against the previous period, with their share of web search impressions.
+  When Google returns no AI rows, it says that is not a measured zero.
+
+### Changed
+
+- `seo next`'s monthly AI check reads Google's AI numbers from the API
+  instead of asking for a Search Console export.
+
 ## 0.56.3
 
 ### Fixed

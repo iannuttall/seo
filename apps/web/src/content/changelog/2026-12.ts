@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-09',
+    kind: 'Fixed',
+    title: 'Announced Google updates no longer show as rolling out',
+    text: 'When Google announces an update ahead of time, your agent, your alerts and the update checker now treat it as announced, not started, and measure it from the day Google releases it.',
+    link: {
+      href: '/docs/alerts#google-algorithm-update-alerts',
+      label: 'Google algorithm update alerts',
+    },
+  },
+  {
+    date: '2026-12-09',
     kind: 'Improved',
     title: 'Catch a broken fix early',
     text: 'Your agent now checks each changed page live before it marks the job fixed. If a fixed page loses a quarter of its clicks or impressions in its first 7 days, your Monday summary says so.',

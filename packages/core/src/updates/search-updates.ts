@@ -15,6 +15,9 @@ export interface SearchStatusIncident {
   status_impact: string
   severity: string
   uri: string
+  // Google's posts on the incident, such as "Preannounced the December 2026
+  // core update" or "Released the November 2026 core update".
+  updates?: { when: string; text: string }[]
 }
 
 export interface SearchUpdate {
@@ -31,8 +34,26 @@ export interface SearchUpdate {
   product: string
   start: string
   end?: string
-  status: 'complete' | 'rolling-out' | 'incident'
+  // announced: Google said it is coming and has not released it yet. Its
+  // start is the announcement, not a rollout, so nothing treats it as live.
+  status: 'complete' | 'rolling-out' | 'incident' | 'announced'
+  // When Google preannounced it, for an update it posted ahead of release.
+  announced?: string
   sourceUrl: string
+}
+
+// Google posts "Preannounced the ..." ahead of a release and "Released the
+// ..." when it starts.
+function released(incident: SearchStatusIncident) {
+  const posts = incident.updates ?? []
+  const preannounced = posts
+    .filter((post) => /^pre-?announced\b/i.test(post.text.trim()))
+    .sort((a, b) => a.when.localeCompare(b.when))[0]
+  if (!preannounced) return { start: incident.begin }
+  const release = posts
+    .filter((post) => /^released\b/i.test(post.text.trim()))
+    .sort((a, b) => a.when.localeCompare(b.when))[0]
+  return { announced: preannounced.when, start: release?.when }
 }
 
 function classifyUpdate(name: string, product: string): SearchUpdate['type'] {
@@ -56,21 +77,25 @@ export function searchUpdatesFromIncidents(
     .filter(
       (incident) => !product || incident.service_name.toLowerCase() === product,
     )
-    .map((incident) => {
-      const status: SearchUpdate['status'] = incident.end
-        ? 'complete'
-        : incident.status_impact === 'SERVICE_INFORMATION'
-          ? 'rolling-out'
-          : 'incident'
+    .map((incident): SearchUpdate => {
+      const { start, announced } = released(incident)
+      const status: SearchUpdate['status'] = !start
+        ? 'announced'
+        : incident.end
+          ? 'complete'
+          : incident.status_impact === 'SERVICE_INFORMATION'
+            ? 'rolling-out'
+            : 'incident'
 
       return {
         id: incident.id,
         name: incident.external_desc,
         type: classifyUpdate(incident.external_desc, incident.service_name),
         product: incident.service_name,
-        start: incident.begin,
-        end: incident.end,
+        start: start ?? incident.begin,
+        ...(start ? { end: incident.end } : {}),
         status,
+        ...(announced ? { announced } : {}),
         sourceUrl: `https://status.search.google.com/${incident.uri}`,
       }
     })
@@ -113,6 +138,7 @@ export function findOverlappingSearchUpdates(input: {
   const windowEnd = new Date(input.endDate).getTime() + paddingMs
 
   return input.updates.filter((update) => {
+    if (update.status === 'announced') return false
     const updateStart = new Date(update.start).getTime()
     const updateEnd = update.end ? new Date(update.end).getTime() : Date.now()
     return updateStart <= windowEnd && updateEnd >= windowStart

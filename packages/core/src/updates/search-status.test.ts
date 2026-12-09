@@ -73,3 +73,49 @@ test('updates before the live feed come from the saved Ranking history, and the 
   assert.deepEqual(overlapping([]), [['June 2025 core update', '2025-07-17']])
   assert.deepEqual(overlapping(live), [['June 2025 core update', undefined]])
 })
+
+test('a preannounced update is announced, not rolling out, until Google releases it', () => {
+  // Google posted the December 2026 core update on 24 Nov as a
+  // preannouncement, which was shown as rolling out from that day.
+  const preannounced: SearchStatusIncident = {
+    id: 'AXrqxXXdtSjj3672ux7X',
+    begin: '2026-11-24T15:02:00+00:00',
+    external_desc: 'December 2026 core update',
+    service_name: 'Ranking',
+    status_impact: 'SERVICE_INFORMATION',
+    severity: 'low',
+    uri: 'incidents/AXrqxXXdtSjj3672ux7X',
+    updates: [
+      {
+        when: '2026-11-24T15:03:11+00:00',
+        text: 'Preannounced the December 2026 core update. This update is scheduled to be released in December 2026.',
+      },
+    ],
+  }
+  const [announced] = searchUpdatesFromIncidents([preannounced])
+  assert.equal(announced?.status, 'announced')
+  assert.equal(announced?.announced, '2026-11-24T15:03:11+00:00')
+  assert.deepEqual(
+    findOverlappingSearchUpdates({
+      updates: announced ? [announced] : [],
+      startDate: '2026-11-25',
+      endDate: '2026-12-08',
+    }),
+    [],
+  )
+
+  const [live] = searchUpdatesFromIncidents([
+    {
+      ...preannounced,
+      updates: [
+        ...(preannounced.updates ?? []),
+        {
+          when: '2026-12-15T16:00:00+00:00',
+          text: 'Released the December 2026 core update. The rollout may take up to 3 weeks to complete.',
+        },
+      ],
+    },
+  ])
+  assert.equal(live?.status, 'rolling-out')
+  assert.equal(live?.start, '2026-12-15T16:00:00+00:00')
+})

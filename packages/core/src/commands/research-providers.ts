@@ -127,7 +127,9 @@ function need(headers: Headers, provider: ResearchProvider): string[] {
   if (values.some((value) => !value)) {
     throw new CommandError(
       'NO_KEY',
-      `No ${provider} key. Hosted MCP: save it at https://seoskill.dev/account#keys. CLI and local MCP: run \`seo login\` to use the account's keys, or \`seo providers ${provider} connect\`.`,
+      provider === 'dataforseo'
+        ? 'No DataForSEO key here. The hosted MCP at https://seoskill.dev/mcp runs research on the account’s usage with no key. To run it here, save a key at https://seoskill.dev/account#keys and run `seo login`, or run `seo providers dataforseo connect` to keep it on this machine only.'
+        : 'No Ahrefs key. Save it at https://seoskill.dev/account#keys (the CLI and local MCP then need `seo login`), or run `seo providers ahrefs connect` to keep it on this machine only.',
     )
   }
   return values as string[]

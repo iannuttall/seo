@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.54.0
+
+### Added
+
+- After a page change made for AI answers, such as a fact an answer got
+  wrong or a search ChatGPT keeps running, `seo next` has the agent ask up
+  to 5 of the questions the page should answer, 3 samples each, before the
+  change and 3 days after it goes live, and compare the two checks.
+
+### Changed
+
+- The AI question draft keeps one question per intent, so rewordings of
+  the same question don't make the margin look narrower than it is.
+
 ## 0.53.0
 
 ### Added

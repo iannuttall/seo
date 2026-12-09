@@ -44,3 +44,29 @@ test('a readable page is mentioned or not_mentioned from its visible text', () =
     'not_mentioned',
   )
 })
+
+// Pages that name a competitor but not the site go first as pitches, so a
+// page that could not be judged must never say it names none.
+test('a page names competitors only from what could be read', () => {
+  const rivals = [
+    { domain: 'example.org', site: siteFor('example.org', [], ['Org Notes']) },
+    { domain: 'example.net', site: siteFor('example.net', [], ['Net Voice']) },
+  ]
+  const page = `<main>${filler}<h3>Org Notes</h3></main>`
+  assert.deepEqual(mentionState(page, site, false, rivals), {
+    mentioned: 'not_mentioned',
+    competitors: ['example.org'],
+  })
+  // Cut off: a rival found counts, but finding none is not none.
+  assert.deepEqual(mentionState(page, site, true, rivals).competitors, [
+    'example.org',
+  ])
+  assert.equal(
+    mentionState(`<main>${filler}</main>`, site, true, rivals).competitors,
+    null,
+  )
+  assert.deepEqual(
+    mentionState(`<main>${filler}</main>`, site, false, rivals).competitors,
+    [],
+  )
+})

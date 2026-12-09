@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-09',
     kind: 'Improved',
+    title: 'Find cited pages that name competitors but not you',
+    text: 'Ask your agent which pages AI answers cite, and the pages that name your competitors but leave you out now come first. For each one, your agent quotes where you fit and gives one reason its readers are better off with you.',
+    link: {
+      href: '/docs/ai-visibility#turn-cited-pages-into-outreach',
+      label: 'Turn cited pages into outreach',
+    },
+  },
+  {
+    date: '2026-12-09',
+    kind: 'Improved',
     title: 'Catch a broken fix early',
     text: 'Your agent now checks each changed page live before it marks the job fixed. If a fixed page loses a quarter of its clicks or impressions in its first 7 days, your Monday summary says so.',
     link: {

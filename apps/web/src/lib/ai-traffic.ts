@@ -9,6 +9,9 @@ import { countryName } from './countries'
 type Totals = { clicks: number; impressions: number }
 
 const whole = (value: number) => Math.round(value).toLocaleString('en-GB')
+// A count with its noun, singular for exactly 1.
+const count = (value: number, one: string, many = `${one}s`) =>
+  `${whole(value)} ${Math.round(value) === 1 ? one : many}`
 const percent = (part: number, of: number) => {
   if (of <= 0) return null
   const share = (part / of) * 100
@@ -73,28 +76,31 @@ export type Section = {
 
 const FIX: Record<
   AiAction['kind'],
-  { title: (n: number) => string; text: string }
+  { title: (n: number) => string; text: (n: number) => string }
 > = {
   low_ctr: {
     title: (n) =>
       n === 1
         ? '1 page gets seen in AI answers but rarely clicked'
         : `${n} pages get seen in AI answers but rarely clicked`,
-    text: 'People click these pages far less often from AI answers than from normal search results. The AI answer may already tell them enough. Give them a reason to visit, such as your own data, a tool or a worked example.',
+    text: (n) =>
+      `The AI answer may already tell people enough. Give ${n === 1 ? 'this page' : 'these pages'} a reason to visit, such as your own data, a tool or a worked example.`,
   },
   falling: {
     title: (n) =>
       n === 1
         ? '1 page is showing up less in AI answers'
         : `${n} pages are showing up less in AI answers`,
-    text: 'Google showed these pages in AI answers less often than in the 28 days before. Check whether the page changed, and which pages AI answers show now instead.',
+    text: (n) =>
+      `Check whether ${n === 1 ? 'the page' : 'each page'} changed, and which pages AI answers show now instead.`,
   },
   missing: {
     title: (n) =>
       n === 1
         ? "1 of your top search pages doesn't show up in AI answers"
         : `${n} of your top search pages don't show up in AI answers`,
-    text: 'These pages get lots of search impressions, but Google reported none in AI answers in the last 28 days. Check what AI answers say for the same questions, and which pages they show instead.',
+    text: (n) =>
+      `Google reported no AI impressions for ${n === 1 ? 'it' : 'them'} in the last 28 days. Check what AI answers say for the same questions, and which pages they show instead.`,
   },
 }
 
@@ -102,14 +108,14 @@ function actionNumbers(action: AiAction): string {
   const ai = action.ai
   const web = action.web
   if (action.kind === 'low_ctr' && ai && web) {
-    return `Seen ${whole(ai.impressions)} times in AI answers and clicked ${rate(ctr(ai))} of the time. From normal search results it's ${rate(ctr(web))}.`
+    return `Seen ${count(ai.impressions, 'time')} in AI answers and clicked ${rate(ctr(ai))} of the time. From normal search results it's ${rate(ctr(web))}.`
   }
   if (action.kind === 'falling' && action.aiBefore) {
     return ai
       ? `AI impressions fell from ${whole(action.aiBefore.impressions)} to ${whole(ai.impressions)}.`
-      : `${whole(action.aiBefore.impressions)} AI impressions in the 28 days before, and Google reported none in the last 28.`
+      : `${count(action.aiBefore.impressions, 'AI impression')} in the 28 days before, and Google reported none in the last 28.`
   }
-  return `${whole(web?.impressions ?? 0)} search impressions, and Google reported no AI impressions.`
+  return `${count(web?.impressions ?? 0, 'search impression')}, and Google reported no AI impressions.`
 }
 
 // The story, in reading order: what AI answers sent, how often people
@@ -133,8 +139,8 @@ export function story(data: AiBreakdown): Section[] {
       : null
   sections.push({
     key: 'overview',
-    title: `AI Overviews and AI Mode sent ${name} ${whole(ai.clicks)} ${ai.clicks === 1 ? 'click' : 'clicks'} in the last 28 days`,
-    text: `${clicksMoved === null ? `Google's AI data starts ${day(data.dataFrom)}, so there are no earlier 28 days to compare yet.` : clicksMoved === 0 ? 'That is the same as the 28 days before.' : `That is ${upDown(clicksMoved)} on the 28 days before.`} Google showed your pages ${whole(ai.impressions)} times in these AI answers from ${dates(data.range)}${share ? `. That is ${share} of all the times it showed them in search${shareBefore ? `, against ${shareBefore} the 28 days before` : ''}` : ''}. These clicks also count in your normal Search Console totals.`,
+    title: `AI Overviews and AI Mode sent ${name} ${count(ai.clicks, 'click')} in the last 28 days`,
+    text: `${clicksMoved === null ? `Google's AI data starts ${day(data.dataFrom)}, so there are no earlier 28 days to compare yet.` : clicksMoved === 0 ? 'That is the same as the 28 days before.' : `That is ${upDown(clicksMoved)} on the 28 days before.`} Google showed your pages ${count(ai.impressions, 'time')} in these AI answers from ${dates(data.range)}${share ? `. That is ${share} of all the times it showed them in search${shareBefore ? `, against ${shareBefore} the 28 days before` : ''}` : ''}. These clicks also count in your normal Search Console totals.`,
     rows: [
       {
         title: 'AI clicks',
@@ -192,8 +198,8 @@ export function story(data: AiBreakdown): Section[] {
         ? 'AI answers are growing faster than your search traffic'
         : 'AI answers are falling behind your search traffic',
       text: faster
-        ? `Your AI impressions went ${upDown(aiMoved)} on the 28 days before. Your search impressions went ${upDown(webMoved)}. More and more of the times Google shows your pages are in AI answers, so what those answers say about you matters more each month.`
-        : `Your AI impressions went ${upDown(aiMoved)} on the 28 days before. Your search impressions went ${upDown(webMoved)}. Fewer of the times Google shows your pages are in AI answers than before.`,
+        ? `Your AI impressions went ${upDown(aiMoved)} on the 28 days before. Your search impressions went ${upDown(webMoved)}. What AI answers say about you matters more each month.`
+        : `Your AI impressions went ${upDown(aiMoved)} on the 28 days before. Your search impressions went ${upDown(webMoved)}. Google is showing your pages in AI answers less often.`,
       rows: [
         {
           title: 'AI impressions',
@@ -227,22 +233,31 @@ export function story(data: AiBreakdown): Section[] {
     const topShare = (data.pages[0]?.clicks ?? 0) / ai.clicks
     const tenShare =
       data.pages.reduce((sum, page) => sum + page.clicks, 0) / ai.clicks
-    const many = data.pages.length >= 10 && tenShare < 0.5
+    const n = data.pages.length
+    const many = n >= 10 && tenShare < 0.5
+    // A home page that leads is expected: AI answers often link it when
+    // someone asks about the brand by name.
+    const home = pagePath(data.pages[0]?.page ?? '') === '/'
+    const rest = n > 1 ? percent(tenShare - topShare, 1) : null
     sections.push({
       key: 'pages',
       title: many
         ? 'Your AI clicks are spread across many pages'
-        : topShare >= 0.3
-          ? 'One page earns a big share of your AI clicks'
-          : 'A handful of pages earn most of your AI clicks',
+        : home && topShare >= 0.3
+          ? `Your home page gets ${topShare >= 0.5 ? 'most' : 'a big share'} of your AI clicks`
+          : topShare >= 0.3
+            ? 'One page gets a big share of your AI clicks'
+            : 'A handful of pages get most of your AI clicks',
       text: many
-        ? `Your top page gets ${percent(topShare, 1)} of your AI clicks. Your top ${data.pages.length} together get ${percent(tenShare, 1)}. No single page matters much on its own, so changes that apply to many pages at once will help most.`
-        : `Your top page gets ${percent(topShare, 1)} of your AI clicks. Your top ${data.pages.length} together get ${percent(tenShare, 1)}. Improving these pages will help your AI clicks the most.`,
+        ? `Your top page gets ${percent(topShare, 1)} of your AI clicks. Your top ${n} together get ${percent(tenShare, 1)}. No single page matters much on its own, so changes that apply to many pages at once will help most.`
+        : home && topShare >= 0.3
+          ? `Your home page gets ${percent(topShare, 1)} of your AI clicks, which is normal for a brand.${rest ? ` Your next ${n - 1} ${n - 1 === 1 ? 'page gets' : 'pages get'} ${rest}, and that's where you can grow.` : ''}`
+          : `Your top page gets ${percent(topShare, 1)} of your AI clicks.${n > 1 ? ` Your top ${n} together get ${percent(tenShare, 1)}.` : ''} Improving ${n === 1 ? 'this page' : 'these pages'} will help your AI clicks the most.`,
       rows: data.pages.map((page) => ({
         title: pagePath(page.page),
         href: page.page,
-        value: `${whole(page.clicks)} clicks`,
-        text: `${whole(page.impressions)} AI impressions, ${rate(ctr(page))} clicked`,
+        value: count(page.clicks, 'click'),
+        text: `${count(page.impressions, 'AI impression')}, ${rate(ctr(page))} clicked`,
       })),
     })
   }
@@ -257,11 +272,11 @@ export function story(data: AiBreakdown): Section[] {
         lead >= 0.8
           ? 'Almost all your AI impressions come from one country'
           : 'Your AI impressions come from several countries',
-      text: `${percent(country.impressions, ai.impressions)} of your AI impressions come from ${place}. AI answers can be different in each country, so check them in the countries you care about.`,
+      text: `${percent(country.impressions, ai.impressions)} of your AI impressions come from ${place}. AI answers differ by country, so check the ones you care about.`,
       rows: data.countries.slice(0, 5).map((row) => ({
         title: countryName(row.country),
-        value: `${whole(row.clicks)} clicks`,
-        text: `${whole(row.impressions)} AI impressions (${percent(row.impressions, ai.impressions)} of the total), ${rate(ctr(row))} clicked`,
+        value: count(row.clicks, 'click'),
+        text: `${count(row.impressions, 'AI impression')} (${percent(row.impressions, ai.impressions)} of the total), ${rate(ctr(row))} clicked`,
       })),
     })
   }
@@ -272,20 +287,12 @@ export function story(data: AiBreakdown): Section[] {
     sections.push({
       key: `fix-${kind}`,
       title: FIX[kind].title(actions.length),
-      text: FIX[kind].text,
+      text: FIX[kind].text(actions.length),
       rows: actions.map((action) => ({
         title: pagePath(action.page),
         href: action.page,
         text: actionNumbers(action),
       })),
-    })
-  }
-  if (!data.actions.length) {
-    sections.push({
-      key: 'fix-none',
-      title: 'No page needs attention right now',
-      text: 'None of your pages get clicked far less from AI answers than from search results. None lost a big share of their AI impressions, and all your top search pages show up in AI answers. Your agent can still check what AI answers say about your top pages and who they show next to you.',
-      rows: [],
     })
   }
   return sections

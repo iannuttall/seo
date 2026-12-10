@@ -316,7 +316,7 @@ async function totals(
   const byName = (data: ReportRows, key: 'source' | 'page') => {
     const rows = new Map<
       string,
-      { now: number; before: number; keyEvents: number }
+      { now: number; before: number; keyEvents: number; keyBefore: number }
     >()
     const headers = data.dimensionHeaders?.map((header) => header.name) ?? []
     const periodAt = headers.indexOf('dateRange')
@@ -325,12 +325,20 @@ async function totals(
       const name = values[0]?.value ?? ''
       const before =
         (periodAt >= 0 ? values[periodAt] : values.at(-1))?.value === 'before'
-      const entry = rows.get(name) ?? { now: 0, before: 0, keyEvents: 0 }
+      const entry = rows.get(name) ?? {
+        now: 0,
+        before: 0,
+        keyEvents: 0,
+        keyBefore: 0,
+      }
       const sessions = Number(row.metricValues?.[0]?.value ?? 0)
-      if (before) entry.before += sessions
-      else {
+      const keyEvents = Number(row.metricValues?.[1]?.value ?? 0)
+      if (before) {
+        entry.before += sessions
+        entry.keyBefore += keyEvents
+      } else {
         entry.now += sessions
-        entry.keyEvents += Number(row.metricValues?.[1]?.value ?? 0)
+        entry.keyEvents += keyEvents
       }
       rows.set(name, entry)
     }
@@ -340,6 +348,7 @@ async function totals(
         sessions: entry.now,
         previousSessions: entry.before,
         keyEvents: entry.keyEvents,
+        previousKeyEvents: entry.keyBefore,
       }))
       .sort(
         (a, b) =>
@@ -355,6 +364,11 @@ async function totals(
   const aiNow = bySource.reduce((total, row) => total + row.sessions, 0)
   const aiBefore = bySource.reduce(
     (total, row) => total + row.previousSessions,
+    0,
+  )
+  const aiKeyEvents = bySource.reduce((total, row) => total + row.keyEvents, 0)
+  const aiKeyBefore = bySource.reduce(
+    (total, row) => total + row.previousKeyEvents,
     0,
   )
   const data = {
@@ -429,6 +443,8 @@ async function totals(
       sessions: aiNow,
       previousSessions: aiBefore,
       sessionsChangePct: pct(aiNow, aiBefore),
+      keyEvents: aiKeyEvents,
+      previousKeyEvents: aiKeyBefore,
       bySource,
       topLandingPages: byName(aiPages, 'page').slice(0, 20),
       sources: AI_SOURCES,
@@ -479,19 +495,27 @@ function aiText(ai: {
   sessions: number
   previousSessions: number
   sessionsChangePct: number | null
-  bySource: (AiRow & { source?: unknown })[]
-  topLandingPages: (AiRow & { page?: unknown })[]
+  keyEvents: number
+  previousKeyEvents: number
+  bySource: (AiRow & { source?: unknown; keyEvents?: number })[]
+  topLandingPages: (AiRow & { page?: unknown; keyEvents?: number })[]
 }): string {
-  const list = (rows: (AiRow & Record<string, unknown>)[], key: string) =>
+  const list = (
+    rows: (AiRow & { keyEvents?: number } & Record<string, unknown>)[],
+    key: string,
+  ) =>
     rows
       .slice(0, AI_ROWS)
-      .map((row) => `${row[key]} ${row.sessions} (was ${row.previousSessions})`)
+      .map(
+        (row) =>
+          `${row[key]} ${row.sessions} (was ${row.previousSessions}${row.keyEvents ? `, ${row.keyEvents} key ${row.keyEvents === 1 ? 'event' : 'events'}` : ''})`,
+      )
       .join(', ')
   if (!ai.sessions && !ai.previousSessions) {
     return 'Visits from AI assistants (ChatGPT, Perplexity, Claude, Gemini, Copilot and others): none in either period.'
   }
   return [
-    `Visits from AI assistants (ChatGPT, Perplexity, Claude, Gemini, Copilot and others): ${ai.sessions} sessions (was ${ai.previousSessions}, ${change(ai.sessionsChangePct)}). By source: ${list(ai.bySource, 'source')}.`,
+    `Visits from AI assistants (ChatGPT, Perplexity, Claude, Gemini, Copilot and others): ${ai.sessions} sessions (was ${ai.previousSessions}, ${change(ai.sessionsChangePct)})${ai.keyEvents || ai.previousKeyEvents ? `, with ${ai.keyEvents} key events (was ${ai.previousKeyEvents})` : ''}. By source: ${list(ai.bySource, 'source')}.`,
     ai.topLandingPages.length
       ? `Top landing pages from AI assistants: ${list(ai.topLandingPages, 'page')}.`
       : '',

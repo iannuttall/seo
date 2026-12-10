@@ -187,6 +187,8 @@ async function aiVisits(
       aiAssistants?: {
         sessions: number
         previousSessions: number
+        keyEvents: number
+        previousKeyEvents: number
         bySource: { source?: unknown; sessions: number }[]
       }
     } | null
@@ -195,6 +197,11 @@ async function aiVisits(
   return {
     sessions: ai.sessions,
     previous: ai.previousSessions,
+    // Left out when both weeks have none: the property may count no key
+    // events at all, so zero would read as no sign-ups.
+    ...(ai.keyEvents || ai.previousKeyEvents
+      ? { key_events: ai.keyEvents, previous_key_events: ai.previousKeyEvents }
+      : {}),
     by_source: ai.bySource.map((row) => ({
       source: String(row.source ?? ''),
       sessions: row.sessions,

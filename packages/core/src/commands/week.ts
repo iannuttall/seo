@@ -81,6 +81,10 @@ export type WeekSite = {
   ai_visits?: {
     sessions: number
     previous: number
+    // Google Analytics key events in those sessions, such as sign-ups.
+    // Absent on summaries saved before key events were read.
+    key_events?: number
+    previous_key_events?: number
     by_source: { source: string; sessions: number }[]
   } | null
   // Google ranking updates that ran during the week or whose result
@@ -757,8 +761,12 @@ function aiVisitLines(site: WeekSite, brief: boolean): string[] {
     .filter((row) => row.sessions)
     .slice(0, brief ? 3 : 5)
     .map((row) => `${row.source} ${count(row.sessions)}`)
+  const keyEvents =
+    visits.key_events === undefined
+      ? ''
+      : ` Key events from those visits, such as sign-ups: ${count(visits.key_events)}, ${moved(visits.key_events, visits.previous_key_events ?? 0)} the week before.`
   return [
-    `- Visits from AI chat apps: ${plural(visits.sessions, 'session')} in Google Analytics, ${moved(visits.sessions, visits.previous)} the week before${sources.length ? ` (${sources.join(', ')})` : ''}.${brief ? '' : ' A visit only counts here when the app passes its name along, so the real number can be higher.'}`,
+    `- Visits from AI chat apps: ${plural(visits.sessions, 'session')} in Google Analytics, ${moved(visits.sessions, visits.previous)} the week before${sources.length ? ` (${sources.join(', ')})` : ''}.${keyEvents}${brief ? '' : ' A visit only counts here when the app passes its name along, so the real number can be higher.'}`,
   ]
 }
 

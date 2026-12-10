@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.64.0
+
+### Changed
+
+- A new account's agent is asked once how it found SEO Skill, in its first
+  hosted tool result or the `seo login` output, within a day of sign-up.
+  `seo account --found` answers it from the CLI. `seo sites` no longer asks.
+
 ## 0.63.1
 
 ### Fixed

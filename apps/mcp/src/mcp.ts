@@ -58,7 +58,8 @@ function sharedTool(shared: SharedTool): Tool {
         runSharedTool(
           shared,
           {
-            deps: deps(context),
+            // Conversions read Clicky and Simple Analytics from these keys.
+            deps: { ...deps(context), analyticsKeys: async () => keys },
             resolveSite: (site) => context.directory.resolve(site),
             keys: async () => keys,
             refreshClicky: async () => {

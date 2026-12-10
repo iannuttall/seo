@@ -3,10 +3,12 @@ import {
   analyticsBeside,
   brandNames,
   brandSplit,
+  conversionNames,
   MEASURES_PER_RUN,
   measureFixed,
   notBrand,
   previousWeek,
+  readConversions,
   type SearchAnalyticsQuery,
   searchConsoleDay,
   type WeekData,
@@ -17,7 +19,7 @@ import { queueAlert } from '../alerts/deliver.ts'
 import { weeklyAuditSql } from '../beta.ts'
 import { siteContext } from '../context.ts'
 import { directory, signInHint } from '../google.ts'
-import { accountsOf } from '../store.ts'
+import { accountsOf, keysOf } from '../store.ts'
 import { weekSubmissions } from '../submissions.ts'
 import { withWeekUpdates } from './google-updates.ts'
 import { isMonday, unsentIndexChanges } from './index-roundup.ts'
@@ -56,6 +58,12 @@ export async function weekData(
     accounts: async () => google.accounts(),
     signIn: signInHint(env),
   }
+  // Read once for the account: Clicky and Simple Analytics keys.
+  const keys = keysOf(env, userId).then(
+    (saved) => new Headers(saved),
+    () => new Headers(),
+  )
+  const contexts = siteContext(env, userId)
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
   const range = { startDate: week.start, endDate: week.end }
   const before = {
@@ -111,6 +119,15 @@ export async function weekData(
           },
           ai_answers: site.aiAnswers,
           ai_visits: await aiVisits(analytics, site.property, range, before),
+          conversions: await readConversions(
+            site.property,
+            { now: range, before },
+            conversionNames(
+              (await contexts.read(site.property).catch(() => null))?.text ??
+                '',
+            ),
+            { analytics, analyticsKeys: () => keys },
+          ).catch(() => []),
         }
       }),
     ),

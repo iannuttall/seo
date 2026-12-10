@@ -1,5 +1,6 @@
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import { AUDIT_RULES } from './audit.js'
+import { type ConversionCount, conversionLine } from './conversions.js'
 import type { IssueMeasure, StoredIssue } from './issues.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
@@ -87,6 +88,10 @@ export type WeekSite = {
     previous_key_events?: number
     by_source: { source: string; sessions: number }[]
   } | null
+  // Conversions, such as sign-ups, in the week and the week before, one
+  // per connected analytics tool in its own terms. Absent or empty when no
+  // tool is connected.
+  conversions?: ConversionCount[]
   // Google ranking updates that ran during the week or whose result
   // became ready in it (Monday email only), each with the site's result
   // once final data covers it, else null.
@@ -991,6 +996,9 @@ export function weekMarkdown(data: WeekData, brief = false): string {
       ),
       ...opportunityLines(site, brief),
       ...aiAnswerLines(site, brief),
+      ...(site.conversions ?? []).map(
+        (count) => `- Conversions: ${conversionLine(count)}`,
+      ),
       ...aiVisitLines(site, brief),
       ...workLines(site, brief),
       ...measuredLines(site, brief),

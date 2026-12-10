@@ -8,6 +8,11 @@ import {
   PROGRESS_LIMITS,
   type SiteContext,
 } from './context.js'
+import {
+  type ConversionCount,
+  conversionLine,
+  conversionNames,
+} from './conversions.js'
 import { answerShares } from './progress-answers.js'
 import {
   hostOf,
@@ -45,7 +50,7 @@ import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
 export const PROGRESS_SECTION = 'progress'
 export const PROGRESS_SECTION_TEXT =
-  "how far the site has come since its baseline, the first weekly point of Search Console numbers saved after the business context: brand, not brand and category searches, conversion pages with Google's index status and tracked searches, then every week since, and the tracked searches' Google positions and AI answers, first check against latest. end_date picks the last day compared."
+  "how far the site has come since its baseline, the first weekly point of Search Console numbers saved after the business context: brand, not brand and category searches, conversion pages with Google's index status, tracked searches and conversions such as sign-ups from each connected analytics tool, then every week since, and the tracked searches' Google positions and AI answers, first check against latest. end_date picks the last day compared."
 
 export type ProgressPoint = {
   // The Monday of the week the point belongs to.
@@ -155,6 +160,7 @@ export function contextDefinition(
     searches: list('tracked searches', PROGRESS_LIMITS.searches, true),
     questions,
     competitors,
+    conversions: conversionNames(text),
   }
   return { definition, problems }
 }
@@ -247,6 +253,26 @@ const row = (label: string, a: Metrics | undefined, b: Metrics) =>
   a
     ? `- ${label}: clicks ${n(a.clicks)} → ${n(b.clicks)}, ${change(b.clicks, a.clicks)}; impressions ${n(a.impressions)} → ${n(b.impressions)}, ${change(b.impressions, a.impressions)}; position ${positionChange(b.position, a.position)}`
     : `- ${label}: not in the baseline; now ${n(b.clicks)} clicks, ${n(b.impressions)} impressions, position ${pos(b.position)}`
+
+// A tool's conversions now beside the baseline's, when the baseline counted
+// the same thing the same way.
+function conversionsChange(
+  count: ConversionCount,
+  baseline: ConversionCount[] | undefined,
+): string {
+  const old = baseline?.find(
+    (item) =>
+      item.tool === count.tool &&
+      item.counted === count.counted &&
+      item.visits === count.visits,
+  )
+  const line = conversionLine({ ...count, previous: undefined })
+  if (count.count === null) return line
+  if (!old)
+    return `${line} Not in the baseline, which counted ${baseline ? 'other events' : 'no conversions'}.`
+  if (old.count === null) return `${line} The baseline could not count them.`
+  return `${line} Baseline ${n(old.count)}, ${change(count.count, old.count)}.`
+}
 
 // The progress section: the baseline beside the same numbers to end_date.
 export async function runProgress(
@@ -345,6 +371,15 @@ export async function runProgress(
     for (const segment of SEGMENTS) {
       const b = period.totals[segment]
       if (b) lines.push(row(SEGMENT_NAMES[segment], old.totals[segment], b))
+    }
+  }
+  if (snapshot.conversions?.length) {
+    lines.push(
+      '',
+      'Conversions, such as sign-ups, last 28 days, from each analytics tool in its own terms (never added together):',
+    )
+    for (const count of snapshot.conversions) {
+      lines.push(`- ${conversionsChange(count, then.conversions)}`)
     }
   }
   if (snapshot.pages.length) {

@@ -106,6 +106,7 @@ export function nodeCommandDeps(options: {
     bing: localBing,
     bingConnect: LOCAL_BING_CONNECT,
     analytics: { accounts: localAccounts, signIn: LOCAL_SIGN_IN.signIn },
+    analyticsKeys: localResearchKeys,
     ...(cloudLinked()
       ? { issues: linkedIssues, context: linkedContext }
       : { issues: localIssues, context: localContext }),

@@ -2,6 +2,11 @@ import type { SearchAnalyticsRequest } from '../gsc/client/types.js'
 import { shiftIsoDate } from '../gsc/dates.js'
 import type { ConversionPath } from './context.js'
 import {
+  type ConversionCount,
+  type ConversionNames,
+  readConversions,
+} from './conversions.js'
+import {
   BRAND_DATA_FROM,
   isFolderProperty,
   type RowFilter,
@@ -24,6 +29,8 @@ export type ProgressDefinition = {
   searches?: string[]
   questions?: string[]
   competitors?: Competitor[]
+  // The events or goals that count per analytics tool.
+  conversions?: ConversionNames
 }
 
 export type Competitor = { domain: string; brand?: string[] }
@@ -73,6 +80,9 @@ export type Snapshot = {
   // The page rows reached PAGE_ROWS, so a section may be missing pages.
   pages_capped: boolean
   searches: ({ query: string } & Metrics)[]
+  // Conversions in the 28 days, one per connected analytics tool. Absent
+  // from points saved before they were counted.
+  conversions?: ConversionCount[]
 }
 
 // The periods each snapshot totals, in days to its end date.
@@ -357,7 +367,19 @@ export async function takeSnapshot(
       ...metrics(rows.filter((row) => row.keys[0] === query)),
     }))
   })()
-  const [p, w, pg, s] = await Promise.all([periods, weeks, pages, searches])
+  const conversions = readConversions(
+    site,
+    { now: range28 },
+    definition.conversions ?? {},
+    deps,
+  ).catch(() => [])
+  const [p, w, pg, s, c] = await Promise.all([
+    periods,
+    weeks,
+    pages,
+    searches,
+    conversions,
+  ])
   return {
     periods: p,
     weeks: w,
@@ -365,6 +387,7 @@ export async function takeSnapshot(
     pages: pg.pages,
     pages_capped: pg.capped,
     searches: s,
+    conversions: c,
   }
 }
 

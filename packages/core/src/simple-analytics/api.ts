@@ -26,6 +26,8 @@ export type SimpleAnalyticsStats = {
   pages: SimpleAnalyticsRow[]
   referrers: SimpleAnalyticsRow[]
   utm_sources: SimpleAnalyticsRow[]
+  // Each event and its total, when the request named events.
+  events: { name: string; total: number }[]
 }
 
 export class SimpleAnalyticsError extends Error {
@@ -153,5 +155,12 @@ export async function simpleAnalyticsStats(
     pages: rows(body.pages),
     referrers: rows(body.referrers),
     utm_sources: rows(body.utm_sources),
+    events: Array.isArray(body.events)
+      ? body.events.flatMap((event: Record<string, unknown>) =>
+          event && typeof event.name === 'string'
+            ? [{ name: event.name, total: number(event.total) ?? 0 }]
+            : [],
+        )
+      : [],
   }
 }

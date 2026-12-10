@@ -34,7 +34,7 @@ type Candidate = {
   google: GoogleFetch
 }
 
-type Found = {
+export type Found = {
   property: string
   name: string
   stream: string
@@ -89,7 +89,7 @@ const lookups = new WeakMap<
   Map<string, { at: number; found: Promise<Found[] | string> }>
 >()
 
-function findProperty(
+export function findProperty(
   access: AnalyticsAccess,
   site: string,
 ): Promise<Found[] | string> {

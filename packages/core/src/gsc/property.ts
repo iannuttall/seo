@@ -101,13 +101,33 @@ function handleOf(rest: string, platform: Platform | undefined) {
   return first.startsWith('@') ? first : `@${first}`
 }
 
+// Google's platformProperty for each profile a sites.list returned, so a
+// command given only the property name, such as a report, still names a
+// YouTube channel by its handle. Handles are public account names. Bounded:
+// the oldest is dropped first.
+const KNOWN = new Map<string, PlatformEntry>()
+const MAX_KNOWN = 1000
+
+export function rememberPlatform(name: string, entry?: PlatformEntry): void {
+  if (!entry?.handle || !isPlatformProperty(name)) return
+  KNOWN.delete(name)
+  if (KNOWN.size >= MAX_KNOWN) {
+    const oldest = KNOWN.keys().next().value
+    if (oldest !== undefined) KNOWN.delete(oldest)
+  }
+  KNOWN.set(name, entry)
+}
+
 export function isPlatformProperty(name: string): boolean {
   return name.startsWith(PLATFORM_PREFIX)
 }
 
 // The property for a Search Console name, with Google's platformProperty
 // when the caller has it from sites.list.
-export function propertyOf(name: string, entry?: PlatformEntry): Property {
+export function propertyOf(
+  name: string,
+  entry: PlatformEntry | undefined = KNOWN.get(name),
+): Property {
   if (!isPlatformProperty(name)) {
     return {
       name,

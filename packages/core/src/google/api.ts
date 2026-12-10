@@ -5,6 +5,7 @@ import type {
   SearchAnalyticsRequest,
   SearchAnalyticsResult,
 } from '../gsc/client/types.js'
+import { rememberPlatform } from '../gsc/property.js'
 import { readJson } from '../http/read-json.js'
 import type { GscRow } from '../types.js'
 
@@ -337,7 +338,10 @@ export async function listSearchConsoleSites(
     `${GSC}/sites`,
     { ...options, label: 'Search Console' },
   )
-  return json.siteEntry ?? []
+  const sites = json.siteEntry ?? []
+  for (const site of sites)
+    rememberPlatform(site.siteUrl, site.platformProperty)
+  return sites
 }
 
 export async function inspectSearchConsoleUrl(

@@ -339,7 +339,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     .max(300)
     .optional()
     .describe(
-      'Optional. A site to add to the weekly site audit (a weekly crawl, daily Google index checks, a Monday email and webhook with what changed, and alerts when a page drops out of the index). Only when the person asks: it can need a plan.',
+      'Optional. A site to add to the weekly site audit (a weekly crawl, daily Google index checks, a Monday email and webhook with what changed, and alerts when a page drops out of the index). A social profile (X, YouTube, Instagram or TikTok) gets the Monday email only, free on every plan. Only when the person asks: a site can need a plan.',
     ),
   crawl_pages: z
     .number()

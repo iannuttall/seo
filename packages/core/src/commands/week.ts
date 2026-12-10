@@ -1,4 +1,10 @@
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
+import {
+  can,
+  isPlatformProperty,
+  propertyLabel,
+  propertyOf,
+} from '../gsc/property.js'
 import { AUDIT_RULES } from './audit.js'
 import { type ConversionCount, conversionLine } from './conversions.js'
 import type { IssueMeasure, StoredIssue } from './issues.js'
@@ -305,9 +311,12 @@ const dayLabel = (date: string) =>
 export const weekTitle = (data: Pick<WeekData, 'sites'>) =>
   `Your weekly SEO report${data.sites.length === 1 && data.sites[0] ? ` for ${siteName(data.sites[0].property)}` : ''}`
 
-// A property as people say it: example.com, or shop.example.org/blog.
+// A property as people say it: example.com, shop.example.org/blog, or
+// X @example for a social profile.
 export const siteName = (property: string) =>
-  property.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '')
+  isPlatformProperty(property)
+    ? propertyLabel(propertyOf(property))
+    : property.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '')
 
 const count = (n: number) => n.toLocaleString('en-US')
 const plural = (n: number, one: string, many = `${one}s`) =>
@@ -375,12 +384,17 @@ function issues(
   const crawl = site.crawl
   const crawled =
     crawl !== null && crawl.finished_at >= startMs && crawl.finished_at < endMs
-  if (crawled && crawl.status === 'failed') {
-    found.push({ rank: 1, heading: 'crawl stopped early' })
-  } else if (!crawled && site.added_at < startMs) {
-    found.push({ rank: 1, heading: 'no crawl this week' })
-  } else if (!crawl && !site.unread && endMs - site.added_at > DAY_MS) {
-    found.push({ rank: 1, heading: 'first crawl not finished' })
+  const missing =
+    crawled && crawl.status === 'failed'
+      ? 'crawl stopped early'
+      : !crawled && site.added_at < startMs
+        ? 'no crawl this week'
+        : !crawl && !site.unread && endMs - site.added_at > DAY_MS
+          ? 'first crawl not finished'
+          : null
+  // A social profile has no crawl, so none is missing.
+  if (missing && can(site.property, 'crawl')) {
+    found.push({ rank: 1, heading: missing })
   }
   if (clicksChange(site) === 'fell') {
     found.push({ rank: 2, heading: `clicks down ${percent(site)}%` })
@@ -434,54 +448,61 @@ function siteLines(
       `Google AI Overviews and AI Mode: ${plural(ai.clicks, 'click')}, ${moved(ai.clicks, ai.previous)}; ${plural(ai.impressions, 'impression')}, ${moved(ai.impressions, ai.previous_impressions)}.${brief ? '' : ' These count inside Google Search above.'}`,
     )
   }
-  const index = site.index
-  if (!index) {
-    lines.push("Google's index: no pages checked this week yet.")
-  } else if (index.dropped) {
-    const paths = index.dropped_pages.map((page) => path(page.url))
-    const more = index.dropped - paths.length
-    const shown =
-      more > 0
-        ? `${paths.join(', ')} and ${plural(more, 'more', 'more')}`
-        : list(paths)
-    const reasons = new Set(index.dropped_pages.map((page) => page.coverage))
-    const reason = reasons.size === 1 ? [...reasons][0] : null
-    lines.push(
-      `Google's index: ${plural(index.dropped, 'page')} dropped out${shown ? ` (${shown})` : ''}.${reason ? ` Google's reason: "${reason}".` : ''}${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''} We checked ${plural(index.checked, 'page')}.`,
-    )
-  } else if (!brief) {
-    lines.push(
-      `Google's index: we checked ${plural(index.checked, 'page')} and none dropped out.${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''}`,
-    )
-  } else if (index.returned) {
-    // The email says only what changed: no all-clear lines.
-    lines.push(`Google's index: ${plural(index.returned, 'page')} got in.`)
-  }
-  const crawl = site.crawl
-  const crawled =
-    crawl !== null && crawl.finished_at >= startMs && crawl.finished_at < endMs
-  if (crawled && crawl.status === 'failed') {
-    lines.push(
-      `Site crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} You weren't charged for it, and it tries again next week.`,
-    )
-  } else if (crawled) {
-    const rule = crawl.top_rule ? AUDIT_RULES[crawl.top_rule] : undefined
-    if (crawl.new_issues || !brief)
+  // A social profile has no index checks and no crawl (property.ts).
+  if (can(site.property, 'index-status')) {
+    const index = site.index
+    if (!index) {
+      lines.push("Google's index: no pages checked this week yet.")
+    } else if (index.dropped) {
+      const paths = index.dropped_pages.map((page) => path(page.url))
+      const more = index.dropped - paths.length
+      const shown =
+        more > 0
+          ? `${paths.join(', ')} and ${plural(more, 'more', 'more')}`
+          : list(paths)
+      const reasons = new Set(index.dropped_pages.map((page) => page.coverage))
+      const reason = reasons.size === 1 ? [...reasons][0] : null
       lines.push(
-        crawl.new_issues
-          ? `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found ${plural(crawl.new_issues, first ? 'issue' : 'new issue')}${rule ? `, mostly ${rule.charAt(0).toLowerCase()}${rule.slice(1)}` : ''}.`
-          : `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found no new issues.`,
+        `Google's index: ${plural(index.dropped, 'page')} dropped out${shown ? ` (${shown})` : ''}.${reason ? ` Google's reason: "${reason}".` : ''}${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''} We checked ${plural(index.checked, 'page')}.`,
       )
-  } else if (site.added_at < startMs) {
-    lines.push(
-      `Site crawl: none finished this week${site.start_error ? `: ${sentence(site.start_error)}` : '.'} It tries again each hour.`,
-    )
-  } else if (endMs - site.added_at > DAY_MS) {
-    lines.push(
-      `Site crawl: the first crawl still hasn't finished, ${plural(Math.floor((endMs - site.added_at) / DAY_MS), 'day')} after you added the site.`,
-    )
-  } else {
-    lines.push('Site crawl: the first crawl is still running.')
+    } else if (!brief) {
+      lines.push(
+        `Google's index: we checked ${plural(index.checked, 'page')} and none dropped out.${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''}`,
+      )
+    } else if (index.returned) {
+      // The email says only what changed: no all-clear lines.
+      lines.push(`Google's index: ${plural(index.returned, 'page')} got in.`)
+    }
+  }
+  if (can(site.property, 'crawl')) {
+    const crawl = site.crawl
+    const crawled =
+      crawl !== null &&
+      crawl.finished_at >= startMs &&
+      crawl.finished_at < endMs
+    if (crawled && crawl.status === 'failed') {
+      lines.push(
+        `Site crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} You weren't charged for it, and it tries again next week.`,
+      )
+    } else if (crawled) {
+      const rule = crawl.top_rule ? AUDIT_RULES[crawl.top_rule] : undefined
+      if (crawl.new_issues || !brief)
+        lines.push(
+          crawl.new_issues
+            ? `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found ${plural(crawl.new_issues, first ? 'issue' : 'new issue')}${rule ? `, mostly ${rule.charAt(0).toLowerCase()}${rule.slice(1)}` : ''}.`
+            : `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found no new issues.`,
+        )
+    } else if (site.added_at < startMs) {
+      lines.push(
+        `Site crawl: none finished this week${site.start_error ? `: ${sentence(site.start_error)}` : '.'} It tries again each hour.`,
+      )
+    } else if (endMs - site.added_at > DAY_MS) {
+      lines.push(
+        `Site crawl: the first crawl still hasn't finished, ${plural(Math.floor((endMs - site.added_at) / DAY_MS), 'day')} after you added the site.`,
+      )
+    } else {
+      lines.push('Site crawl: the first crawl is still running.')
+    }
   }
   return lines
 }
@@ -955,7 +976,9 @@ export function weekMarkdown(data: WeekData, brief = false): string {
   const rows = data.sites.map((site) => ({
     site,
     found: issues(site, startMs, endMs, data.first),
-    waiting: !site.crawl || !site.index,
+    waiting:
+      (can(site.property, 'crawl') && !site.crawl) ||
+      (can(site.property, 'index-status') && !site.index),
   }))
   const attention = rows.filter((row) => row.found.length)
   const quiet = rows.filter((row) => !row.found.length && !row.waiting)
@@ -1069,7 +1092,11 @@ export function weekPreview(data: WeekData): string | null {
     crawl !== null && crawl.finished_at >= startMs && crawl.finished_at < endMs
   if (crawled && crawl.status === 'failed') {
     out.push('The weekly crawl stopped early.')
-  } else if (!crawled && site.added_at < startMs) {
+  } else if (
+    !crawled &&
+    site.added_at < startMs &&
+    can(site.property, 'crawl')
+  ) {
     out.push('No weekly crawl finished.')
   }
   const answers = site.ai_answers
@@ -1129,7 +1156,12 @@ export async function runAllSites(
       urgency(a) - urgency(b) ||
       siteName(a.property).localeCompare(siteName(b.property)),
   )[0]
-  const example = first ? siteName(first.property) : '<site>'
+  // A profile's name, such as X @example, is not a property to call with.
+  const example = first
+    ? isPlatformProperty(first.property)
+      ? first.property
+      : siteName(first.property)
+    : '<site>'
   return {
     text: `${weekMarkdown(data)}\n\nFull report on one site: ${deps.call('report', { site: example })}`,
     data,

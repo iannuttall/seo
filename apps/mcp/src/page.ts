@@ -130,6 +130,10 @@ export type View =
             // The opaque id in the site's page link, /account/sites/<id>.
             id: string
             property: string
+            // As people say it, such as example.com or X @example.
+            name: string
+            // A social profile, which has no crawl, index checks or coverage.
+            profile: boolean
             lastFinishedAt: number | null
             lastStatus: string | null
             pages: number | null

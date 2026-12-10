@@ -50,6 +50,9 @@ export const entries: ChangelogEntry[] = [
     kind: 'Improved',
     title: 'Report on your X, YouTube, Instagram and TikTok accounts',
     text: 'Ask your agent how a social account you added to Search Console did in Google, and it reports on it like a site, AI Overviews and AI Mode included. Ask what to post next, and it shows which posts AI answers pick up and the searches you could post about.',
+    points: [
+      'Add a social account to the weekly site audit, and every Monday you get its Google clicks and its AI Overviews and AI Mode numbers.',
+    ],
     link: {
       href: '/docs/next#grow-a-social-profile-in-ai-search',
       label: 'Grow a social profile in AI search',

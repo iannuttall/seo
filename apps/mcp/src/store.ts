@@ -42,6 +42,53 @@ export async function userExists(env: Env, userId: string): Promise<boolean> {
   )
 }
 
+// Current token_version for userId, or null when the user no longer exists.
+export async function tokenVersionOf(
+  env: Env,
+  userId: string,
+): Promise<number | null> {
+  const row = await env.DB.prepare(
+    'SELECT token_version FROM users WHERE id = ?',
+  )
+    .bind(userId)
+    .first<{ token_version: number }>()
+  return row ? row.token_version : null
+}
+
+// Invalidates every MCP refresh token issued to this user before now.
+export async function revokeTokens(env: Env, userId: string): Promise<void> {
+  await env.DB.prepare(
+    'UPDATE users SET token_version = token_version + 1 WHERE id = ?',
+  )
+    .bind(userId)
+    .run()
+}
+
+// Records a one-time OAuth authorization code id. Returns false when the code
+// has already been exchanged.
+export async function consumeOAuthCode(
+  env: Env,
+  jti: string,
+  expiresAt: number,
+): Promise<boolean> {
+  const row = await env.DB.prepare(
+    `INSERT INTO oauth_used_codes (jti, expires_at) VALUES (?, ?)
+     ON CONFLICT (jti) DO NOTHING RETURNING jti`,
+  )
+    .bind(jti, expiresAt)
+    .first<{ jti: string }>()
+  return Boolean(row)
+}
+
+export async function deleteExpiredOAuthCodes(
+  env: Env,
+  now: number,
+): Promise<void> {
+  await env.DB.prepare('DELETE FROM oauth_used_codes WHERE expires_at <= ?')
+    .bind(now)
+    .run()
+}
+
 // True once per account: the first account page visit records the GitHub
 // star card and shows it; every later visit gets false. A failed write skips
 // the card rather than the page.

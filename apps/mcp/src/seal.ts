@@ -59,12 +59,15 @@ export type Sealed =
       redirectUri: string
       challenge: string
       userId: string
+      jti?: string
       exp: number
     }
   // client: the name the MCP client registered with, absent on tokens
   // issued before it was added.
   | { k: 'user-access'; userId: string; exp: number; client?: string }
-  | { k: 'user-refresh'; clientId: string; userId: string }
+  // tv: users.token_version when issued; absent on tokens issued before
+  // revocation existed (treated as 0).
+  | { k: 'user-refresh'; clientId: string; userId: string; tv?: number }
   // The account page's sign-in cookie, and its form token.
   | { k: 'session'; userId: string; exp: number }
   | { k: 'form'; userId: string; exp: number }

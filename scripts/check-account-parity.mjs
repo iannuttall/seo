@@ -43,6 +43,8 @@ const PAGE_ONLY = {
     'shows a new webhook signing secret, which must not pass through a chat',
   '/account/cli/new':
     'shows a new token for a cloud agent, which must not pass through a chat',
+  '/account/agents/revoke':
+    'revokes every connected MCP agent token; an agent must not silently cut off the person’s other agents',
   '/account/signout': 'ends the browser session, which agents do not have',
 }
 

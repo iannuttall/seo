@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-10',
+    kind: 'New',
+    title: 'Sign out connected agents from your account page',
+    text: 'Choose Sign out connected agents on your account page to revoke every MCP agent linked to your account without deleting your sites, keys or settings. Each agent asks you to sign in again when it next refreshes.',
+    link: {
+      href: '/docs/mcp#sign-out-connected-agents',
+      label: 'Sign out connected agents',
+    },
+  },
+  {
+    date: '2026-12-10',
     kind: 'Improved',
     title: 'Report on your X, YouTube, Instagram and TikTok accounts',
     text: 'Ask your agent how a social account you added to Search Console did in Google, and it reports on it like a site, AI Overviews and AI Mode included. It names the account by its handle and leaves out the checks only a website can have.',

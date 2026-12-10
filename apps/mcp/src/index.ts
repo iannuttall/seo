@@ -1,9 +1,4 @@
-import {
-  account,
-  accountCallback,
-  bingCallback,
-  propertiesCallback,
-} from './account.ts'
+import { account, accountCallback } from './account.ts'
 import { sendDueAlerts } from './alerts/deliver.ts'
 import { sendGoogleUpdateAlerts } from './audit/google-updates.ts'
 import { sendIndexRoundups } from './audit/index-roundup.ts'
@@ -49,7 +44,7 @@ import { deleteExpiredResearch } from './research-store.ts'
 import { deleteOldRuns } from './runs.ts'
 import { unseal } from './seal.ts'
 import { sendSignupReport, sendTelegram } from './signup-report.ts'
-import { accountsOf, keysOf } from './store.ts'
+import { accountsOf, deleteExpiredOAuthCodes, keysOf } from './store.ts'
 import {
   cliSubmissions,
   sendSubmissionResults,
@@ -90,6 +85,19 @@ export function localPath(env: Env, pathname: string): string {
     : pathname
 }
 
+// Redirects an OAuth callback into Path=/account so the browser sends the
+// seo_session cookie and the handler can verify who started the flow.
+function accountHandOff(env: Env, path: string, search: string): Response {
+  return new Response(null, {
+    status: 303,
+    headers: {
+      location: `${env.PUBLIC_URL}${path}${search}`,
+      'cache-control': 'no-store',
+      'referrer-policy': 'no-referrer',
+    },
+  })
+}
+
 async function route(
   request: Request,
   env: Env,
@@ -114,18 +122,25 @@ async function route(
     return toGoogle(request, env)
   }
   if (pathname === '/oauth/callback' && method === 'GET') {
-    const write = await unseal(
-      env.SEAL_KEY,
-      new URL(request.url).searchParams.get('state'),
-      'gsc-write',
-    )
-    if (write) return propertiesCallback(request, env, write)
+    const from = new URL(request.url)
+    const rawState = from.searchParams.get('state')
+    const write = await unseal(env.SEAL_KEY, rawState, 'gsc-write')
+    if (write)
+      return accountHandOff(env, '/account/properties/done', from.search)
+    const web = await unseal(env.SEAL_KEY, rawState, 'web')
+    if (web?.userId) {
+      return accountHandOff(env, '/account/google/done', from.search)
+    }
     return callback(request, env, (req, state) =>
       accountCallback(req, env, state),
     )
   }
   if (pathname === '/oauth/bing/callback' && method === 'GET') {
-    return bingCallback(request, env)
+    return accountHandOff(
+      env,
+      '/account/bing/done',
+      new URL(request.url).search,
+    )
   }
   if (pathname === '/oauth/indexmysite/callback' && method === 'GET') {
     return indexMySiteHandOff(request, env)
@@ -308,6 +323,7 @@ export default {
         settleSubmissions(env, at).then(() => sendSubmissionResults(env, at)),
       )
       job('delete research', deleteExpiredResearch(env, at))
+      job('delete expired oauth codes', deleteExpiredOAuthCodes(env, at))
       job('delete queue tasks', deleteOldQueueTasks(env, at))
       job('forget credit IPs', forgetCreditIps(env, at))
       job('welcome emails', sendWelcomeEmails(env, at))

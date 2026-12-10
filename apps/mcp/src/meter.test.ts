@@ -130,3 +130,20 @@ test('the free credit is spent before the plan and an account without either has
   assert.equal(result.usage.plan, null)
   assert.match(result.notice ?? '', /used 50% of free credit/)
 })
+
+test('concurrent charges overflow cleanly from credit into topup without negative credit', async () => {
+  const { db, env } = account(null)
+  db.prepare(
+    "INSERT INTO credits (user_id, state, updated_at) VALUES ('u1', 'granted', 0)",
+  ).run()
+  db.prepare(
+    `INSERT INTO balances (user_id, period_end, plan_used, topup, credit, notified, updated_at)
+     VALUES ('u1', NULL, 0, 5000000, 1000000, 0, 0)`,
+  ).run()
+  await Promise.all([charge(env, 'u1', 0.5), charge(env, 'u1', 0.5)])
+  const row = db
+    .prepare('SELECT credit, topup FROM balances WHERE user_id = ?')
+    .get('u1') as { credit: number; topup: number }
+  assert.equal(row.credit, 0)
+  assert.equal(row.topup, 4_000_000)
+})

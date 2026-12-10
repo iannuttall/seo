@@ -229,37 +229,41 @@ export async function charge(
   ownKey = false,
   receipt?: (funding: Funding) => D1PreparedStatement[],
 ): Promise<Charge> {
-  let amount = Math.max(0, Math.round(costUsd * MARKUP * MICRO))
+  const total = Math.max(0, Math.round(costUsd * MARKUP * MICRO))
   const row = await read(env, userId)
   if (!row) throw new Error('No such account.')
-  const credit =
-    row.credit_state === 'granted' ? Math.max(0, row.credit ?? 0) : 0
-  const fromCredit = Math.min(amount, credit)
-  amount -= fromCredit
+  const canCredit = row.credit_state === 'granted' ? 1 : 0
   const included = row.plan ? PLANS[row.plan] * MICRO : 0
+  const periodEnd = row.plan ? row.period_end : null
+  // Snapshot split for the optional submission receipt; the actual balances
+  // debit below computes the waterfall atomically in SQL so concurrent
+  // charges never drive credit negative or plan_used past included.
+  let remaining = total
+  const credit = canCredit ? Math.max(0, row.credit ?? 0) : 0
+  const fromCredit = Math.min(remaining, credit)
+  remaining -= fromCredit
   const used = planUsed(row)
-  const fromPlan = Math.min(amount, Math.max(0, included - used))
-  amount -= fromPlan
+  const fromPlan = Math.min(remaining, Math.max(0, included - used))
+  remaining -= fromPlan
+
+  const availCredit = 'CASE WHEN ?4 = 1 THEN MAX(0, balances.credit) ELSE 0 END'
+  const sqlFromCredit = `MIN(?3, ${availCredit})`
+  const sqlAfterCredit = `(?3 - ${sqlFromCredit})`
+  const sqlCurPlan =
+    'CASE WHEN balances.period_end IS ?2 THEN balances.plan_used ELSE 0 END'
+  const sqlFromPlan = `MIN(${sqlAfterCredit}, MAX(0, ?5 - ${sqlCurPlan}))`
+  const sqlFromTopup = `(${sqlAfterCredit} - ${sqlFromPlan})`
   const debit = env.DB.prepare(
     `INSERT INTO balances (user_id, period_end, plan_used, topup, credit, notified, updated_at)
-     SELECT ?1, ?2, ?3, ?4, ?5, 0, ?6 WHERE ${receipt ? 'changes() = 1' : '1'}
+     SELECT ?1, ?2, MIN(?3, ?5), -(MAX(0, ?3 - ?5)), 0, 0, ?6 WHERE ${receipt ? 'changes() = 1' : '1'}
      ON CONFLICT (user_id) DO UPDATE SET
-       plan_used = CASE WHEN balances.period_end IS ?2 THEN balances.plan_used + ?3 ELSE ?3 END,
+       plan_used = ${sqlCurPlan} + ${sqlFromPlan},
        notified = CASE WHEN balances.period_end IS ?2 THEN balances.notified ELSE 0 END,
        period_end = ?2,
-       topup = balances.topup - ?7,
-       credit = balances.credit - ?8,
+       topup = balances.topup - ${sqlFromTopup},
+       credit = balances.credit - ${sqlFromCredit},
        updated_at = ?6`,
-  ).bind(
-    userId,
-    row.plan ? row.period_end : null,
-    fromPlan,
-    -amount,
-    0,
-    Date.now(),
-    amount,
-    fromCredit,
-  )
+  ).bind(userId, periodEnd, total, canCredit, included, Date.now())
   const applied = receipt
     ? Boolean(
         (
@@ -267,8 +271,8 @@ export async function charge(
             ...receipt({
               credit: fromCredit,
               plan: fromPlan,
-              topup: amount,
-              periodEnd: row.plan ? row.period_end : null,
+              topup: remaining,
+              periodEnd,
             }),
             debit,
           ])

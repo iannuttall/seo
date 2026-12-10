@@ -30,7 +30,7 @@ const hasSetup = Astro.slots.has('default')
     {answer ? <ShortAnswer text={answer} class="mt-10 sm:mt-12" /> : null}
   </div>
 
-  <div class="site-frame mt-10 sm:mt-12">
+  <div id={setupId} class="site-frame mt-10 scroll-mt-24 sm:mt-12">
     {hasSetup ? <slot /> : <SetupPrompts id={setupId} client={setupClient} clients={setupClients} extraSteps={setupSteps} />}
   </div>
 </section>

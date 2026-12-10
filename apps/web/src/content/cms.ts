@@ -43,7 +43,7 @@ export const cmsList: Cms[] = [
     metaTitle: 'WordPress MCP server for SEO, with Search Console data',
     description:
       'Which WordPress MCP server to use, how to connect it, and how SEO Skill finds the fixes in your Search Console for it to make as drafts.',
-    lead: 'SEO Skill tells your agent which posts need work, from your own Search Console. A WordPress MCP server lets it make the change. Together they close the loop without copy and paste.',
+    lead: 'Choose a WordPress MCP server and connect it so your agent can make the fixes SEO Skill finds.',
     answer:
       'There are two official WordPress MCP servers: the WordPress.com MCP server for WordPress.com and Jetpack sites, and the free MCP Adapter plugin for self-hosted sites. Use SEO Skill with either. SEO Skill finds the posts that need work in your own Search Console, and the WordPress MCP rewrites their titles, content or a single section, as drafts if you ask for them. It works on WordPress.com sites on any plan, and on self-hosted sites through Jetpack with Jetpack AI or the free MCP Adapter plugin. SEO Skill itself never changes your site.',
     mcp: 'WordPress.com MCP server',
@@ -173,7 +173,7 @@ export const cmsList: Cms[] = [
     metaTitle: 'Shopify MCP for SEO, with Search Console data',
     description:
       'Find SEO fixes for your Shopify store in Search Console with SEO Skill, then let the official Shopify connector update product and collection copy.',
-    lead: 'SEO Skill shows your agent which product and collection pages are close to page one, from your own Search Console. The Shopify connector lets it update the copy.',
+    lead: "Connect Shopify's own connector so your agent can update the product and collection pages SEO Skill flags.",
     answer:
       'Use SEO Skill with the official Shopify connector. SEO Skill finds the product and collection pages close to page one in your own Search Console, and the connector updates their titles and descriptions one item at a time, once you approve write access in your Shopify admin. It works on any Shopify plan at no extra cost, and SEO Skill itself never changes your store.',
     mcp: 'Shopify connector',
@@ -261,7 +261,7 @@ export const cmsList: Cms[] = [
     metaTitle: 'Webflow MCP for SEO, with Search Console data',
     description:
       'Find SEO fixes in your Search Console data with SEO Skill, then let the official Webflow MCP server update page metadata and CMS items.',
-    lead: 'SEO Skill shows your agent which pages and CMS items need work, from your own Search Console. The Webflow MCP server lets it make the change in your site.',
+    lead: 'Set up the Webflow MCP server next to SEO Skill and your agent can edit the pages it flags.',
     answer:
       'Use SEO Skill with the official Webflow MCP server. SEO Skill finds the pages and CMS items that need work in your own Search Console, and the Webflow server updates meta titles, descriptions and Open Graph tags, or edits CMS items such as blog posts. It works on every Site plan, including the free Starter plan, and SEO Skill itself never changes your site.',
     mcp: 'Webflow MCP server',

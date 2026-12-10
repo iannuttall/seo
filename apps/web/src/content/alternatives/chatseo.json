@@ -3,10 +3,10 @@
   "name": "ChatSEO",
   "url": "https://chatseo.app/",
   "kind": "hosted",
-  "checked": "2026-11-03",
+  "checked": "2026-12-10",
   "summary": "ChatSEO is a paid SEO chat app that runs its own AI agents on your Search Console data and DataForSEO market data, with a hosted MCP server on its Pro plan and above.",
   "signIn": "Create a ChatSEO account, start a plan with a card and connect Search Console through Google sign-in with read-only access. The MCP server then signs in with OAuth 2.1, set up automatically by the MCP client.",
-  "tools": "38 tools, per its MCP page. They cover organizations, sites, a site action list, conversations, projects, integrations, artifacts and Shopify articles. Analysis runs through a send_message tool that asks ChatSEO's own agent and costs one credit per message.",
+  "tools": "36 tools and 4 workflow prompts, per its MCP page. They cover the account, sites, SEO tasks (page audit, opportunities, keyword strategy, briefs and articles), a site action list, conversations, projects, artifacts and WordPress publishing. Other questions go through a send_message tool that asks ChatSEO's own agent and costs one credit per message.",
   "dataSources": [
     "Google Search Console",
     "Google Analytics (Pro plan and above)",
@@ -24,9 +24,9 @@
   ],
   "webChat": "Yes",
   "free": "No free plan. A 7-day trial gives 30 credits on the plan you choose, with a card required. MCP and API access need the Pro plan or higher.",
-  "price": "Starter from €29 a month (1 site, 100 credits). Pro from €49 a month (3 sites, 3 members, 200 credits, Google Analytics, MCP and API). Ranker from €79 a month (10 sites, 5 members, 400 credits, white-label exports). Agency is custom. One credit is one message. Each plan has higher credit tiers at €10 a month per 50 credits. Annual billing saves 20%. Prices exclude VAT, in EUR with the same amounts in USD.",
+  "price": "Starter from €39 a month (1 site, 100 credits). Pro from €59 a month (3 sites, 3 members, 200 credits, Google Analytics, MCP and API). Ranker from €89 a month (10 sites, 5 members, 400 credits, white-label exports). Agency is custom. One credit is one message, and an article costs 2. Each plan has higher credit tiers at €10 a month per 50 credits. Quarterly billing saves 10% and annual billing 20%. Prices exclude VAT, in EUR with the same amounts in USD.",
   "freeShort": "7-day trial with a card",
-  "priceFrom": "€49 a month for MCP (Pro)",
+  "priceFrom": "€59 a month for MCP (Pro)",
   "writeActions": "Yes. Its MCP can publish, update and delete Shopify blog articles, and the app can publish to WordPress, Shopify and Webflow once connected. Its FAQ says it only changes your site when you ask. Search Console access is read-only.",
   "dataStorage": "Its security page says Search Console data is fetched in real time and never stored or cached. It keeps your OAuth tokens until you disconnect, and conversations, projects and artifacts in its own app.",
   "history": "Not stated.",
@@ -45,7 +45,7 @@
       "url": "https://chatseo.app/"
     },
     {
-      "fact": "MCP endpoint, clients, OAuth, 38 tools, Pro plan requirement",
+      "fact": "MCP endpoint, clients, OAuth, 36 tools, Pro plan requirement",
       "url": "https://chatseo.app/mcp"
     },
     {

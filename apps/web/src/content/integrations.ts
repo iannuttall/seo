@@ -49,8 +49,6 @@ export type Step = { text: string; code?: string; label?: string }
 export type Client = {
   id: string
   name: string
-  /** Where it runs, for the client page lead. */
-  where: string
   card: string
   /** The client page's question answered in two to four sentences, shown at the top. */
   answer: string
@@ -176,7 +174,7 @@ export const sources: Source[] = [
     metaTitle: 'Connect Google Analytics to Claude, ChatGPT or Codex',
     description:
       'Connect Google Analytics to Claude, ChatGPT or Codex with a free hosted MCP server. Sign in with Google and ask about your search sessions.',
-    lead: 'Your agent sees what happens after the click: sessions from search, the pages people land on, and visits from AI assistants, for the same dates as your Search Console data.',
+    lead: 'Ask your agent what happens after someone clicks through to your site from search.',
     answer:
       "Add the SEO Skill MCP server to your agent and sign in with a Google account that has Viewer access to the property. Your agent then reads sessions from search, landing pages and visits from AI assistants, beside your Search Console clicks for the same dates. You don't pick the property, because the server finds the one whose web stream matches the site. Access is read only and free.",
     pairAnswer:
@@ -481,7 +479,6 @@ export const clients: Client[] = [
   {
     id: 'claude-code',
     name: 'Claude Code',
-    where: "Anthropic's coding agent in your terminal",
     card: 'One prompt, and Claude Code sets it up for every project.',
     answer:
       'SEO Skill is a free hosted MCP server that gives Claude Code your Search Console, Google Analytics and keyword data. Add it with one command at user scope so it works in every project. Then type /mcp in Claude Code, choose seoskill and sign in with Google. Claude Code keeps the token, so you sign in once.',
@@ -501,7 +498,6 @@ export const clients: Client[] = [
   {
     id: 'claude',
     name: 'Claude',
-    where: 'claude.ai, the Claude desktop app and Claude on your phone',
     card: 'A custom connector, added once for web, desktop and mobile.',
     answer:
       'SEO Skill is a free hosted MCP server you add to Claude as a custom connector, under Customize, then Connectors. Enter the server URL, sign in with Google, and turn it on in a chat from the + menu. The connector belongs to your Claude account, so it also works in the desktop and mobile apps. Every Claude plan can add custom connectors, and the free plan allows one.',
@@ -527,7 +523,6 @@ export const clients: Client[] = [
   {
     id: 'chatgpt',
     name: 'ChatGPT',
-    where: 'ChatGPT on the web',
     card: 'A custom MCP server added from Plugins.',
     answer:
       'SEO Skill is a free hosted MCP server you add to ChatGPT from Plugins as a custom MCP server, with OAuth. Sign in with Google while ChatGPT creates the plugin, then type @ in a chat and pick seoskill to ask about your Search Console, Google Analytics and keyword data. Custom MCP servers depend on your plan: OpenAI lists Business, Enterprise and Edu workspaces, and Pro accounts for read-only servers like this one.',
@@ -551,8 +546,6 @@ export const clients: Client[] = [
   {
     id: 'codex',
     name: 'Codex',
-    where:
-      "OpenAI's coding agent in the terminal, the IDE extension and the desktop app",
     card: 'One prompt, and Codex sets it up in the CLI, IDE extension and app.',
     answer:
       'SEO Skill is a free hosted MCP server that gives Codex your Search Console, Google Analytics and keyword data. Add it with codex mcp add, then run codex mcp login to sign in with Google. The CLI, IDE extension and desktop app share that config, so one setup covers all three, and Codex keeps the token for later sessions.',
@@ -570,7 +563,6 @@ export const clients: Client[] = [
   {
     id: 'cursor',
     name: 'Cursor',
-    where: 'the Cursor editor and its agent',
     card: 'One prompt, and Cursor sets it up for every project.',
     answer:
       "SEO Skill is a free hosted MCP server that gives Cursor's agent your Search Console, Google Analytics and keyword data. Add the server URL to Cursor's MCP config, for every project or just one. Then open the MCP section of Cursor's settings and sign in with Google, and Cursor keeps the token. On Enterprise teams an admin can limit which MCP servers are allowed.",
@@ -591,7 +583,6 @@ export const clients: Client[] = [
   {
     id: 'vs-code',
     name: 'VS Code',
-    where: 'VS Code with GitHub Copilot',
     card: 'One prompt, and Copilot walks you through adding it.',
     answer:
       'SEO Skill is a free hosted MCP server that gives GitHub Copilot in VS Code your Search Console, Google Analytics and keyword data. Run MCP: Add Server from the Command Palette, choose HTTP and enter the server URL, then sign in with Google when VS Code opens the browser. You need a Copilot plan, and on Business and Enterprise an admin has to turn on MCP servers in Copilot policy first.',
@@ -615,7 +606,6 @@ export const clients: Client[] = [
   {
     id: 'gemini-cli',
     name: 'Gemini CLI',
-    where: "Google's coding agent in your terminal",
     card: 'One prompt, and Gemini CLI sets it up for every project.',
     answer:
       'SEO Skill is a free hosted MCP server that gives Gemini CLI your Search Console, Google Analytics and keyword data. Add it with one command at user scope so it works in every project. Then start Gemini CLI and sign in with Google when it asks, or run /mcp auth seoskill if it does not. Gemini CLI keeps the token.',
@@ -635,7 +625,6 @@ export const clients: Client[] = [
   {
     id: 'windsurf',
     name: 'Windsurf',
-    where: 'Devin Desktop, the editor that was called Windsurf',
     card: 'One prompt, and Devin Desktop sets it up for every project.',
     answer:
       'SEO Skill is a free hosted MCP server that gives Devin Desktop, the editor that was called Windsurf, your Search Console, Google Analytics and keyword data. Add it for Devin Local with one command and sign in with Google, or add the server URL to the Cascade MCP config file. When the sign-in expires, the app shows a button to sign in again. On Enterprise teams MCP has to be turned on, and an admin allowlist blocks servers that are not on it.',
@@ -657,7 +646,6 @@ export const clients: Client[] = [
   {
     id: 'le-chat',
     name: 'Le Chat',
-    where: "Mistral's assistant on the web",
     card: 'A custom MCP connector.',
     answer:
       'SEO Skill is a free hosted MCP server you add to Le Chat as a custom MCP connector. Open Connectors, choose Add Connector and switch to Custom MCP Connector, then enter the server URL, choose Connect and sign in with Google. Only an administrator can add connectors, and on Free, Pro and Student plans that is the account owner.',

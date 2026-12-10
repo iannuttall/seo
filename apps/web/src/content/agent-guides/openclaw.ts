@@ -10,7 +10,7 @@ export const openclaw: AgentGuide = {
   description:
     'Connect OpenClaw to the SEO Skill MCP server and run your site’s SEO as a cron job: it finds the work, opens a pull request for each fix and reports in chat.',
   h1: 'OpenClaw SEO on a schedule',
-  lead: 'Give OpenClaw the setup prompt and it connects SEO Skill, writes your site’s business context with you, then runs the SEO work as a cron job on your own machine. Every change arrives as a pull request for you to review.',
+  lead: 'Connect OpenClaw to SEO Skill, copy the setup prompt and see what each cron run does on your machine.',
   answer:
     'OpenClaw can run your site’s SEO as a cron job on your own machine once SEO Skill is connected. SEO Skill reads your Search Console and Google Analytics data and picks the due jobs, and OpenClaw opens a pull request for each change. New pages, redirects, deletions and template changes always wait for you. The Gateway must be running, so a VPS suits a weekly job better than a laptop.',
   card: 'Self-hosted, runs on your machine or a server, and talks to you on WhatsApp, Telegram or Slack.',

@@ -193,16 +193,16 @@ export const suiteTools: Record<string, string[]> = {
     'schema-markup-validator',
   ],
   'surfer-seo': [
+    'content-brief-generator',
+    'seo-content-checker',
     'serp-checker',
     'competitor-keyword-research',
-    'title-and-meta-description-checker',
-    'schema-markup-generator',
   ],
   answerthepublic: [
+    'people-also-ask-tool',
     'word-combiner',
     'competitor-keyword-research',
     'serp-checker',
-    'title-and-meta-description-checker',
   ],
   'se-ranking': [
     'competitor-keyword-research',
@@ -234,6 +234,203 @@ export const suiteTools: Record<string, string[]> = {
     'internal-linking-tool',
     'robots-txt-validator',
   ],
+}
+
+/**
+ * The ranked list of free alternatives at the top of each SEO suite's page.
+ * `job` finishes "free alternatives for", `ours` is SEO Skill's free offer
+ * for that job, and `picks` are competitor slugs (their facts come from
+ * their own JSON files), plus 'seo-skill' and 'search-console', ranked by
+ * how much of the job each free version covers, with permanent free
+ * versions ahead of trials. Rank a competitor first when its free version
+ * does more (POSITIONS.md, self-ranking lists). List a tool only when its
+ * free version does the same job: Ahrefs' free account covers only sites
+ * you verify, and Search Console only your own site, so neither belongs in
+ * a list about researching other sites.
+ */
+export const suiteRanked: Record<
+  string,
+  { job: string; ours: string; picks: string[] }
+> = {
+  semrush: {
+    job: 'keyword, competitor and backlink research',
+    ours: 'Free with no account, 3 checks a day each, for competitor keywords, SERPs, traffic estimates and backlinks for any domain. Your own Search Console in your AI agent at no cost.',
+    picks: [
+      'seo-skill',
+      'ubersuggest',
+      'spyfu',
+      'mangools',
+      'moz',
+      'se-ranking',
+    ],
+  },
+  ahrefs: {
+    job: 'backlink and competitor research',
+    ours: 'Free with no account, 3 checks a day each, for backlinks, Domain Rating by Ahrefs, competitor keywords and traffic estimates for any domain. Your own Search Console in your AI agent at no cost.',
+    picks: [
+      'seo-skill',
+      'semrush',
+      'ubersuggest',
+      'majestic',
+      'seo-powersuite',
+      'moz',
+    ],
+  },
+  moz: {
+    job: 'authority, link and keyword checks',
+    ours: 'Free with no account, 3 checks a day each, for Domain Rating by Ahrefs, spam score, backlinks and competitor keywords for any domain.',
+    picks: [
+      'seo-skill',
+      'semrush',
+      'ubersuggest',
+      'majestic',
+      'mangools',
+      'seo-powersuite',
+    ],
+  },
+  similarweb: {
+    job: 'traffic estimates for any website',
+    ours: 'Free with no account, 3 checks a day each, for traffic estimates, competitor keywords, Domain Rating by Ahrefs and domain age for any domain. Your own Search Console and Google Analytics in your AI agent at no cost.',
+    picks: ['seo-skill', 'semrush', 'ubersuggest', 'spyfu', 'se-ranking'],
+  },
+  ubersuggest: {
+    job: 'keyword ideas, site audits and competitor checks',
+    ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, traffic estimates and SERPs. A site crawl of up to 10,000 pages in the CLI, on your own machine.',
+    picks: [
+      'seo-skill',
+      'semrush',
+      'mangools',
+      'answerthepublic',
+      'spyfu',
+      'moz',
+    ],
+  },
+  spyfu: {
+    job: 'competitor keyword research',
+    ours: 'Free with no account, 3 checks a day each, for the organic keywords a competitor ranks for, SERPs, traffic estimates and backlinks. No ad history.',
+    picks: ['semrush', 'seo-skill', 'ubersuggest', 'mangools', 'se-ranking'],
+  },
+  mangools: {
+    job: 'keyword research and SERP checks',
+    ours: 'Free with no account, 3 checks a day each, for competitor keywords, SERPs, backlinks and Domain Rating by Ahrefs. Keyword volumes in your AI agent on your plan’s usage.',
+    picks: [
+      'seo-skill',
+      'semrush',
+      'ubersuggest',
+      'answerthepublic',
+      'spyfu',
+      'moz',
+      'se-ranking',
+    ],
+  },
+  'se-ranking': {
+    job: 'all-round SEO research and tracking',
+    ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, SERPs and traffic estimates. Your own Search Console reports in your AI agent at no cost.',
+    picks: [
+      'seo-skill',
+      'semrush',
+      'ubersuggest',
+      'mangools',
+      'seo-powersuite',
+      'moz',
+    ],
+  },
+  majestic: {
+    job: 'backlink research',
+    ours: 'Free with no account, 3 checks a day each, for backlinks, Domain Rating by Ahrefs, spam score and domain age for any domain.',
+    picks: ['seo-skill', 'semrush', 'seo-powersuite', 'ubersuggest', 'moz'],
+  },
+  'seo-powersuite': {
+    job: 'rank checks, site audits and backlinks',
+    ours: 'A free site crawl of up to 10,000 pages in the CLI on your own machine, and backlinks and SERPs on the web with no account. Your real positions from your own Search Console in your AI agent.',
+    picks: [
+      'seo-skill',
+      'screaming-frog',
+      'semrush',
+      'ubersuggest',
+      'ahrefs',
+      'mangools',
+    ],
+  },
+  'screaming-frog': {
+    job: 'technical site crawls',
+    ours: 'A free site crawl of up to 10,000 pages, run by the CLI on your own machine (usually through your AI agent, with no window to click around in). Free robots.txt, sitemap and canonical checks on the web.',
+    picks: [
+      'seo-skill',
+      'ahrefs',
+      'seo-powersuite',
+      'sitebulb',
+      'ubersuggest',
+      'semrush',
+    ],
+  },
+  sitebulb: {
+    job: 'technical site audits',
+    ours: 'A free site crawl of up to 10,000 pages, run by the CLI on your own machine (usually through your AI agent, with no visual reports). Free robots.txt, sitemap, canonical and schema checks on the web.',
+    picks: [
+      'seo-skill',
+      'screaming-frog',
+      'ahrefs',
+      'seo-powersuite',
+      'ubersuggest',
+      'semrush',
+    ],
+  },
+  accuranker: {
+    job: 'rank tracking',
+    ours: 'Your own Search Console positions, free in your AI agent, with before and after comparisons. Checking named searches on Google uses your plan’s usage.',
+    picks: [
+      'search-console',
+      'seo-skill',
+      'ubersuggest',
+      'semrush',
+      'seo-powersuite',
+      'se-ranking',
+    ],
+  },
+  answerthepublic: {
+    job: 'finding the questions people search',
+    ours: 'A free People Also Ask tool and competitor keyword lookup with no account (3 checks a day each), and a free word combiner. The questions your own site already shows for, from Search Console, in your AI agent.',
+    picks: ['seo-skill', 'ubersuggest', 'semrush', 'mangools'],
+  },
+  'surfer-seo': {
+    job: 'content research and optimization',
+    ours: 'A free content brief generator and SERP checker with no account (3 checks a day each), and a free SEO content checker. Your agent can also check new copy with seo lint before you publish.',
+    picks: ['seo-skill', 'ubersuggest', 'ahrefs'],
+  },
+}
+
+/** Who each tool in a ranked list suits, finishing "Best for". */
+export const pickSuits: Record<string, string> = {
+  'seo-skill':
+    'people who want quick lookups with no account, and their own Search Console answered in Claude, ChatGPT or Codex',
+  'search-console':
+    'anyone with a site: the real clicks, positions and searches for your own pages, which no third-party index has',
+  semrush:
+    'competitor keyword, backlink and domain research on a few domains a day',
+  ahrefs:
+    'auditing your own verified sites, and one AI Content Helper draft a month',
+  ubersuggest: 'beginners who need a few keyword or site checks a day',
+  mangools: 'quick keyword difficulty checks a few times a day',
+  spyfu: 'a first look at a competitor’s paid and organic keywords',
+  moz: 'Domain Authority checks with the MozBar in your browser',
+  majestic: 'a quick look at a site’s links with Trust Flow and Citation Flow',
+  'seo-powersuite':
+    'desktop rank checks, a 500-page audit and backlinks for one project',
+  'screaming-frog':
+    'a full technical crawl of a site up to 500 URLs, in a desktop app',
+  sitebulb:
+    'two weeks of a full desktop audit with visual explanations, with no card',
+  'se-ranking': 'two weeks of a full SEO suite, with no card',
+  answerthepublic: 'question ideas from autocomplete, three searches a day',
+}
+
+/** Google Search Console as a pick, from Google's own help pages. */
+export const searchConsolePick = {
+  name: 'Google Search Console',
+  freeShort: 'Free',
+  free: 'Free for sites you verify. It shows your own clicks, impressions, average position and searches for the last 16 months, plus index status and URL Inspection.',
+  priceFrom: 'No paid plan',
 }
 
 export const kindIcon = (kind: string) =>

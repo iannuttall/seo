@@ -10,7 +10,7 @@ export const cursorAutomations: AgentGuide = {
   description:
     'Run your site’s SEO as a Cursor Automation: a scheduled cloud agent with the SEO Skill MCP server that opens a pull request for each change.',
   h1: 'Cursor Automations for SEO',
-  lead: 'A Cursor Automation runs a cloud agent on a schedule. Give it your site’s repository and the SEO Skill MCP server, and each run picks the due SEO work and opens a pull request per change.',
+  lead: 'Copy the setup prompt and the automation settings that let each scheduled run open pull requests.',
   answer:
     'A Cursor Automation can run your site’s SEO as a cloud agent on a schedule. Give it your site’s repository and the SEO Skill MCP server as a tool, and each run picks the due SEO work from your Search Console data and opens a pull request per change. Pick the repository in its settings, because a scheduled trigger has none by default and cannot open pull requests without one.',
   card: 'Cloud agents on a schedule or an event, with an MCP server tool and pull requests on by default.',

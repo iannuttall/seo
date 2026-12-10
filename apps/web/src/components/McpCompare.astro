@@ -1,0 +1,47 @@
+---
+// The MCP servers that do the same job as SEO Skill's, side by side: how
+// each one runs, what is free and the first paid plan, from each one's own
+// fact file in src/content/alternatives. Pass only servers that do the same
+// job, so the table compares like with like.
+import { competitors } from '@/content/alternatives'
+
+type Props = { slugs: string[]; ours: { free: string; paid: string } }
+const { slugs, ours } = Astro.props
+
+const runs: Record<string, string> = {
+  hosted: 'Hosted',
+  'self-hosted': 'On your machine',
+  'data provider': 'Hosted, or on your machine',
+}
+const rows = [
+  { name: 'SEO Skill', href: undefined, runs: 'Hosted, or on your machine with the CLI', free: ours.free, paid: ours.paid },
+  ...slugs.map((slug) => {
+    const item = competitors.find((entry) => entry.slug === slug)
+    if (!item) throw new Error(`Unknown MCP server ${slug}`)
+    return { name: item.short, href: `/alternatives/${item.slug}`, runs: runs[item.kind] ?? 'Hosted', free: item.freeShort, paid: item.priceFrom }
+  }),
+]
+---
+
+<div class="rounded-lg bg-muted px-6">
+  <div class="hidden gap-6 border-b border-border py-4 text-sm font-medium text-foreground sm:grid sm:grid-cols-[10rem_1fr_1fr_1fr]">
+    <div>Server</div><div>Runs</div><div>Free</div><div>Paid from</div>
+  </div>
+  {rows.map((row) => (
+    <div class="grid gap-2 border-b border-border py-4 last:border-b-0 sm:grid-cols-[10rem_1fr_1fr_1fr] sm:gap-6">
+      <p class="text-sm leading-6 font-medium text-foreground">
+        {row.href ? <a class="underline underline-offset-4" href={row.href}>{row.name}</a> : row.name}
+      </p>
+      {[
+        ['Runs', row.runs],
+        ['Free', row.free],
+        ['Paid from', row.paid],
+      ].map(([label, value]) => (
+        <div class="text-sm leading-6 text-foreground-muted">
+          <div class="font-medium text-foreground sm:hidden">{label}</div>
+          <p>{value}</p>
+        </div>
+      ))}
+    </div>
+  ))}
+</div>

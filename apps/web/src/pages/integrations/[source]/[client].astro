@@ -42,7 +42,7 @@ const canRunSetup = Boolean(setupPromptFor(client.id))
 // The source's card is a short list, so it joins the sentence in lower case
 // unless it starts with a name, such as Bing.
 const description = pair?.description ?? `Connect ${source.name} to ${client.name} with the free SEO Skill MCP to read ${source.card.replace(/^(?!Bing|Google)[A-Z](?=[a-z])/, (letter) => letter.toLowerCase())}`
-const lead = pair?.lead ?? `Ask ${client.name} about your ${source.name} data in plain words. Add one server, sign in with Google, and it reads your own numbers on each request.`
+const lead = pair?.lead ?? `Set up ${source.name} in ${client.name} below, and see the questions it can answer for your site.`
 
 const answer = pair?.answer ?? source.pairAnswer?.replaceAll('{client}', client.name)
 

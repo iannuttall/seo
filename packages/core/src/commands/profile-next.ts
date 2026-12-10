@@ -240,23 +240,36 @@ export async function profileNext(
     }))
 
   // 4. AI impressions that moved most against the previous period.
+  // No row is not a measured zero, so a post with a row in only one period
+  // shows as new or gone, never as a number. It still ranks by the
+  // impressions it has.
   const moved = posts
     .filter((post) => post.ai || post.previousAi)
     .map((post) => ({
-      post: post.url,
-      // No row is not a measured zero, though the change counts it as none.
-      ai_impressions: post.ai?.impressions ?? 'none reported',
-      previous_ai_impressions: post.previousAi?.impressions ?? 'none reported',
-      change: (post.ai?.impressions ?? 0) - (post.previousAi?.impressions ?? 0),
+      gain: (post.ai?.impressions ?? 0) - (post.previousAi?.impressions ?? 0),
+      row: {
+        post: post.url,
+        ai_impressions: post.ai?.impressions ?? 'none reported',
+        previous_ai_impressions:
+          post.previousAi?.impressions ?? 'none reported',
+        change:
+          post.ai && post.previousAi
+            ? post.ai.impressions - post.previousAi.impressions
+            : post.ai
+              ? 'new'
+              : 'gone',
+      },
     }))
   const rising = moved
-    .filter((row) => row.change > 0)
-    .sort((a, b) => b.change - a.change || a.post.localeCompare(b.post))
+    .filter((entry) => entry.gain > 0)
+    .sort((a, b) => b.gain - a.gain || a.row.post.localeCompare(b.row.post))
     .slice(0, 5)
+    .map((entry) => entry.row)
   const fading = moved
-    .filter((row) => row.change < 0)
-    .sort((a, b) => a.change - b.change || a.post.localeCompare(b.post))
+    .filter((entry) => entry.gain < 0)
+    .sort((a, b) => a.gain - b.gain || a.row.post.localeCompare(b.row.post))
     .slice(0, 5)
+    .map((entry) => entry.row)
 
   // 5. Which kind of post gets the most AI reach.
   const formats = new Map<string, { posts: number; web: number; ai: number }>()
@@ -311,7 +324,7 @@ export async function profileNext(
         ? `## Searches to post about next\nSearches with at least ${MIN_QUERY_IMPRESSIONS} impressions where the account's best post averages position ${GAP_POSITIONS[0]} to ${GAP_POSITIONS[1]}. A heuristic: no post ranks near the top yet, so a post that answers it outright is a candidate:\n${tableOf(gaps)}`
         : null,
       rising.length || fading.length
-        ? `## AI reach that moved\nAI impressions against the previous ${DAYS} days; "none reported" means no AI row for that period.\n${rising.length ? `Rising:\n${tableOf(rising)}` : 'No post gained AI impressions.'}\n${fading.length ? `Fading:\n${tableOf(fading)}` : 'No post lost AI impressions.'}`
+        ? `## AI reach that moved\nAI impressions against the previous ${DAYS} days; "none reported" means no AI row for that period, and the change then says new or gone instead of a number.\n${rising.length ? `Rising:\n${tableOf(rising)}` : 'No post gained AI impressions.'}\n${fading.length ? `Fading:\n${tableOf(fading)}` : 'No post lost AI impressions.'}`
         : null,
       formatRows.length
         ? `## Which kind of post AI shows\nBy URL only (post, article, video, short, reel), formats with at least ${MIN_WEB} web impressions:\n${tableOf(formatRows)}`

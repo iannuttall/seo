@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.62.0
+
+### Added
+
+- `seo next` on an X, YouTube, Instagram or TikTok property in Search
+  Console returns a loop for posts: the posts AI Overviews and AI Mode
+  cite, with their AI share and top searches; posts with web demand but
+  little AI reach; searches at positions 5 to 20 to post about next;
+  posts whose AI reach moved; and AI share by format. A post with no AI
+  row reads "none reported", not 0. Websites keep the existing loop.
+
 ## 0.61.0
 
 ### Added

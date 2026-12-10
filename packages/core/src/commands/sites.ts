@@ -4,6 +4,7 @@ import {
   listAnalyticsAccounts,
   listSearchConsoleSites,
 } from '../google/api.js'
+import { propertyLabel, propertyOf } from '../gsc/property.js'
 import { table } from './present.js'
 import { simpleAnalyticsSites } from './simple-analytics.js'
 import type { CommandResult } from './types.js'
@@ -19,13 +20,18 @@ export type GoogleAccount = { email: string | null; google: GoogleFetch }
 export async function readableSites(
   google: GoogleFetch,
   signIn: string,
-): Promise<{ siteUrl: string; permissionLevel: string }[]> {
+): Promise<{ siteUrl: string; permissionLevel: string; profile: string }[]> {
   return (await listSearchConsoleSites(google, { signIn }))
     .filter((entry) => entry.permissionLevel !== 'siteUnverifiedUser')
-    .map((entry) => ({
-      siteUrl: entry.siteUrl,
-      permissionLevel: entry.permissionLevel ?? '',
-    }))
+    .map((entry) => {
+      const property = propertyOf(entry.siteUrl, entry.platformProperty)
+      return {
+        siteUrl: entry.siteUrl,
+        permissionLevel: entry.permissionLevel ?? '',
+        // How a person names a platform profile, such as "X @example".
+        profile: property.kind === 'platform' ? propertyLabel(property) : '',
+      }
+    })
     .sort((a, b) => a.siteUrl.localeCompare(b.siteUrl))
 }
 
@@ -120,8 +126,10 @@ export async function runSites(input: {
   ]
     .filter(([, name]) => input.keys.get(name ?? ''))
     .map(([provider]) => provider)
+  const profiles = properties.some((property) => property.profile)
   const columns = [
     'siteUrl',
+    ...(profiles ? ['profile'] : []),
     'permissionLevel',
     ...(named ? ['account'] : []),
     ...(Array.isArray(bing) ? ['bing'] : []),
@@ -134,6 +142,9 @@ export async function runSites(input: {
     properties.length
       ? table(properties, columns, null)
       : 'None. These Google sign-ins have no Search Console access, so the reports cannot run.',
+    profiles
+      ? 'Rows with a profile are X, YouTube, Instagram or TikTok accounts added to Search Console (platform properties). Use the siteUrl as the site: their Search Console rows work as for a website, including AI Overviews and AI Mode, but they have no live page checks, Google index status, crawl, analytics or Bing.'
+      : null,
     ...failed.map(
       (account) =>
         `${account.email ?? 'Google'}: could not list properties. ${(account.properties as Error).message}`,

@@ -1,6 +1,7 @@
 import type { BingCall } from '../bing/api.js'
 import { SeoError, type SeoErrorCode } from '../errors.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
+import { propertyOf } from '../gsc/property.js'
 import type { ProgressReporter } from '../progress.js'
 import type { AccountAccess } from './account.js'
 import type { AnalyticsAccess } from './analytics-site.js'
@@ -193,17 +194,20 @@ export class CommandError extends Error {
 export type CommandDeps = {
   // Search Console rows for a property.
   searchAnalytics: SearchAnalyticsQuery
+  // The live and index services below are left out for a property that
+  // cannot use them, such as a platform profile (depsFor), so every caller
+  // handles their absence.
   // Live facts for up to 20 URLs, one request each, no redirects followed.
-  checkPages: (
+  checkPages?: (
     urls: string[],
     options?: { images?: boolean },
   ) => Promise<PageFacts[]>
   // One URL live, following up to 5 redirects one request at a time.
-  liveCheck: (url: string) => Promise<LiveCheck>
+  liveCheck?: (url: string) => Promise<LiveCheck>
   // Google's index status for one URL. Throws when it cannot be read; a
   // RATE_LIMITED error means the URL Inspection quota stopped it. The
   // signal, where a surface uses it, stops a request nobody waits for.
-  inspect: (
+  inspect?: (
     site: string,
     url: string,
     signal?: AbortSignal,
@@ -360,4 +364,38 @@ export function commandErrorFrom(error: unknown): unknown {
   }
   const code = FROM_SEO[error.code]
   return code ? new CommandError(code, error.message, error.reason) : error
+}
+
+// The services a property can use: a platform profile, such as an X
+// account, gets no live page checks, URL Inspection, analytics or Bing.
+// Each command that takes a site calls this once, so the gate is in one
+// place for the CLI and both MCP servers.
+export function depsFor(site: string, deps: CommandDeps): CommandDeps {
+  const { can } = propertyOf(site)
+  if (
+    can.has('live-pages') &&
+    can.has('index-status') &&
+    can.has('analytics')
+  ) {
+    return deps
+  }
+  return {
+    ...deps,
+    ...(can.has('live-pages')
+      ? {}
+      : {
+          checkPages: undefined,
+          liveCheck: undefined,
+          pageMarkdown: undefined,
+        }),
+    ...(can.has('index-status')
+      ? {}
+      : {
+          inspect: undefined,
+          inspectionQuota: undefined,
+          savedInspections: undefined,
+        }),
+    ...(can.has('analytics') ? {} : { analytics: undefined }),
+    ...(can.has('bing') ? {} : { bing: undefined }),
+  }
 }

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { SeoError } from '../errors.js'
 import { indexingRow, labelOf, sortRows } from './indexing.js'
 import type { LiveCheck } from './page-facts.js'
-import { indexStatusFrom, runPage } from './site.js'
+import { indexStatusFrom, runLostPages, runPage } from './site.js'
 import {
   AUDIT_TOOLS,
   mcpCall,
@@ -429,4 +429,52 @@ test('seo_index on a site outside the weekly site audit checks a sample and adds
   } finally {
     globalThis.fetch = fetchBefore
   }
+})
+
+// On an X account added to Search Console, seo index sent 100 URL
+// Inspections that Google rejected and fetched x.com pages live. A platform
+// profile now gets neither, from seo index or seo page, and the page still
+// gets its Search Console queries.
+test('a social profile never asks URL Inspection or fetches its pages', async () => {
+  const site = 'sc-creator-profile:twitter.com/example'
+  const url = 'https://x.com/example/status/1'
+  let live = 0
+  const deps = {
+    searchAnalytics: async () => ({
+      rows: [
+        {
+          keys: ['how to example'],
+          clicks: 4,
+          impressions: 90,
+          ctr: 0.044,
+          position: 5,
+        },
+      ],
+      calls: 1,
+      rowsFetched: 1,
+    }),
+    checkPages: async () => {
+      live += 1
+      return []
+    },
+    liveCheck: async () => {
+      live += 1
+      return still(page(url))
+    },
+    inspect: async () => {
+      live += 1
+      return inspection({ verdict: 'PASS' })
+    },
+    call: (command: string) => `seo ${command}`,
+  }
+  const result = await runPage({ site, url }, deps)
+  const data = result.data as { queries: { query: string }[]; index: unknown }
+  assert.equal(data.queries[0]?.query, 'how to example')
+  assert.equal(data.index, null)
+  await assert.rejects(
+    runLostPages({ site }, deps),
+    (error: unknown) =>
+      error instanceof CommandError && error.code === 'INVALID_INPUT',
+  )
+  assert.equal(live, 0)
 })

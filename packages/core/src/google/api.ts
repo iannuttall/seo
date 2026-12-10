@@ -324,6 +324,8 @@ export type SearchConsoleSite = {
   siteUrl: string
   permissionLevel?: string
   siteType?: string
+  // Platform properties only: the platform and the account's handle.
+  platformProperty?: { platform?: string; handle?: string }
 }
 
 export async function listSearchConsoleSites(

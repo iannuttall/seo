@@ -14,6 +14,7 @@ import { strikingDistanceWith } from '../analyze/striking-distance-report.js'
 import { changeWindow } from '../analyze/traffic-anomaly-analysis.js'
 import { trafficAnomalyWith } from '../analyze/traffic-anomaly-report.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
+import { notForProfile, propertyOf } from '../gsc/property.js'
 import {
   analyticsBeside,
   organicPages,
@@ -85,6 +86,7 @@ import {
   CommandError,
   type CommandResult,
   type DateRange,
+  depsFor,
   type PageFacts,
 } from './types.js'
 import { runUpdates, UPDATES_SECTION, UPDATES_SECTION_TEXT } from './updates.js'
@@ -684,15 +686,16 @@ async function oneSection(
   let checked: PageFacts[] = []
   let loops: RedirectLoop[] = []
   const merged: string[] = []
-  if (PAGE_CHECKS.has(section)) {
+  const checkPages = deps.checkPages
+  if (PAGE_CHECKS.has(section) && checkPages) {
     const list = Object.values(report).find(
       (value) => Array.isArray(value) && value.length > 0,
     ) as unknown[] | undefined
-    checked = await deps.checkPages(
+    checked = await checkPages(
       reportUrls((report.items as unknown[] | undefined) ?? list ?? [], origin),
       { images: section === 'image-search' },
     )
-    loops = await redirectLoops(checked, deps.checkPages)
+    loops = await redirectLoops(checked, checkPages)
     const redirects = new Map<string, string>()
     for (const page of checked) {
       if (!page.redirects_to) continue
@@ -718,6 +721,9 @@ async function oneSection(
     if (loops.length) report.redirectLoops = loops
   }
   const notes: string[] = money ? [money] : []
+  if (PAGE_CHECKS.has(section) && !checkPages) {
+    notes.push(notForProfile(propertyOf(site), 'live page checks'))
+  }
   if (typeof report.queryShapes === 'string') notes.push(report.queryShapes)
   if (typeof report.finding === 'string') notes.push(report.finding)
   const brand = brandNote(report)
@@ -773,8 +779,9 @@ async function oneSection(
 // sc-domain:example.com.
 export function runReport(
   input: ReportInput,
-  deps: CommandDeps,
+  allDeps: CommandDeps,
 ): Promise<CommandResult> {
+  const deps = depsFor(input.site, allDeps)
   if (input.mark || input.issues?.length || input.suggestion) {
     if (!input.mark || !(input.issues?.length || input.suggestion)) {
       throw new CommandError(

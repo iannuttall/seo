@@ -381,6 +381,9 @@ async function inspectPages(
   deps: CommandDeps,
 ): Promise<Map<string, string>> {
   const result = new Map<string, string>()
+  const inspect = deps.inspect
+  // A platform profile has no URL Inspection: every status stays unknown.
+  if (!inspect) return result
   const single = pages.flatMap(({ label, url }) =>
     url ? [{ label, url }] : [],
   )
@@ -388,7 +391,7 @@ async function inspectPages(
     await Promise.all(
       single.slice(i, i + INSPECT_AT_ONCE).map(async ({ label, url }) => {
         try {
-          const status = await deps.inspect(site, url)
+          const status = await inspect(site, url)
           const value = status.coverage ?? status.verdict
           if (value) result.set(label, value)
         } catch {

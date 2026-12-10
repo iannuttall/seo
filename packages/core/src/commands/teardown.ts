@@ -196,10 +196,9 @@ export async function runTeardown(
       .slice(0, PAGE_TWO_SHOWN)
     const urls = [...new Set(items.map((item) => String(item.url)))]
     const live = new Map<string, PageFacts>(
-      (urls.length ? await deps.checkPages(urls) : []).map((page) => [
-        page.url,
-        page,
-      ]),
+      (urls.length && deps.checkPages ? await deps.checkPages(urls) : []).map(
+        (page) => [page.url, page],
+      ),
     )
     pageTwoRows = items.map((item) => ({
       query: item.query,

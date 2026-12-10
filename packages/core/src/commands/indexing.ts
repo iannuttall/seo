@@ -1,8 +1,9 @@
+import { notForProfile, propertyOf } from '../gsc/property.js'
 import type { LiveCheck } from './page-facts.js'
 import { table } from './present.js'
 import { MAX_REDIRECT_HOPS } from './redirect-chain.js'
 import type { SitemapUrls } from './sitemap-urls.js'
-import type { CommandDeps, IndexStatus } from './types.js'
+import { type CommandDeps, CommandError, type IndexStatus } from './types.js'
 
 // Google's page indexing reasons for a bounded set of known URLs. Search
 // Console's Page indexing report has no API, so each URL goes through URL
@@ -466,6 +467,13 @@ export async function inspectKnown(
   // How many URLs to cover; INSPECT_LIMIT unless the person asked for more.
   asked = INSPECT_LIMIT,
 ): Promise<IndexingRun> {
+  const { inspect, liveCheck } = deps
+  if (!inspect || !liveCheck) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      notForProfile(propertyOf(site), 'Google index status'),
+    )
+  }
   const cap = Math.min(Math.max(1, Math.floor(asked)), MAX_INSPECT_LIMIT)
   const wanted = known.urls.slice(0, cap)
   // Fresh saved results cover their URLs, so only missing or stale URLs
@@ -509,7 +517,7 @@ export async function inspectKnown(
       } else {
         if (quotaStop) continue
         try {
-          status = await deps.inspect(site, item.url)
+          status = await inspect(site, item.url)
           inspectedAt = now()
         } catch (error) {
           if (isCode(error, ['RATE_LIMITED'])) {
@@ -531,7 +539,7 @@ export async function inspectKnown(
         } catch {}
       }
       statuses.set(item.url, status)
-      const live = await deps.liveCheck(item.url)
+      const live = await liveCheck(item.url)
       rows.push(
         indexingRow(
           {

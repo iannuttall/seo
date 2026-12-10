@@ -3,6 +3,7 @@ import {
   analyticsBeside,
   brandNames,
   brandSplit,
+  can,
   conversionNames,
   MEASURES_PER_RUN,
   measureFixed,
@@ -24,6 +25,7 @@ import { weekSubmissions } from '../submissions.ts'
 import { withWeekUpdates } from './google-updates.ts'
 import { isMonday, unsentIndexChanges } from './index-roundup.ts'
 import { auditSites, siteId, siteIssues, siteObject } from './schedule.ts'
+import { weekClicks } from './week-summary.ts'
 
 // The weekly summary (seo report with no site, and the Monday email): the last full week,
 // Monday to Sunday in UTC, of every site a person audits. Each site's
@@ -76,9 +78,22 @@ export async function weekData(
     account: `${env.PUBLIC_URL}/account`,
     sites: await Promise.all(
       sites.map(async (site) => {
-        const found = await siteObject(env, userId, site.property)
-          .week(week.startMs, week.endMs)
-          .catch(() => null)
+        // A social profile has no crawl or index checks, so no site object:
+        // its clicks come straight from Search Console, as the object
+        // reads a website's.
+        const found = can(site.property, 'crawl')
+          ? await siteObject(env, userId, site.property)
+              .week(week.startMs, week.endMs)
+              .catch(() => null)
+          : {
+              crawl: null,
+              index: null,
+              clicks: await weekClicks(
+                google.searchAnalytics(),
+                site.property,
+              ).catch(() => null),
+            }
+        const analyticsOn = can(site.property, 'analytics')
         const kept = (await issues.read(site.property).catch(() => null)) ?? []
         return {
           property: site.property,
@@ -118,16 +133,21 @@ export async function weekData(
               .map(({ surfaced_at: _, ...item }) => item),
           },
           ai_answers: site.aiAnswers,
-          ai_visits: await aiVisits(analytics, site.property, range, before),
-          conversions: await readConversions(
-            site.property,
-            { now: range, before },
-            conversionNames(
-              (await contexts.read(site.property).catch(() => null))?.text ??
-                '',
-            ),
-            { analytics, analyticsKeys: () => keys },
-          ).catch(() => []),
+          // Analytics measure a website, never a social profile.
+          ai_visits: analyticsOn
+            ? await aiVisits(analytics, site.property, range, before)
+            : null,
+          conversions: analyticsOn
+            ? await readConversions(
+                site.property,
+                { now: range, before },
+                conversionNames(
+                  (await contexts.read(site.property).catch(() => null))
+                    ?.text ?? '',
+                ),
+                { analytics, analyticsKeys: () => keys },
+              ).catch(() => [])
+            : [],
         }
       }),
     ),

@@ -3,6 +3,7 @@
 // set auto-reload and cancel. The hosted server supplies the functions in
 // CommandDeps; elsewhere these say to connect it.
 import { z } from 'zod'
+import { can } from '../gsc/property.js'
 import { AUDIT_SECTION } from './audit.js'
 import { PLAN_GUIDE } from './plans.js'
 import type { SharedTool, ToolSurface } from './tools.js'
@@ -18,6 +19,7 @@ import {
   type TopUp,
 } from './types.js'
 import { RECOMMENDED_PLAN, usageLine } from './usage.js'
+import { siteName } from './week.js'
 
 export const ACCOUNT_INPUTS = {
   plan: z
@@ -634,17 +636,24 @@ async function addSite(
   }
   const property = await surface.resolveSite(site)
   const result = await start(property, crawlPages)
+  // A social profile joins for its weekly summary only: no crawl to size
+  // or pay for, and no index checks.
+  const profile = !can(property, 'crawl')
   const texts: Record<StartAudit['status'], string> = {
     added:
-      result.status === 'added'
-        ? `Added ${property} to the weekly site audit. Its first crawl and index checks have started; ask ${surface.deps.call('report', { site: property, section: AUDIT_SECTION })} for the findings once the crawl is done. ${crawlText(result.crawlPages)}`
-        : '',
+      result.status !== 'added'
+        ? ''
+        : profile
+          ? `Added ${siteName(property)} (${property}) to the weekly site audit. It's a social profile, so it gets the weekly summary only: Google clicks, impressions, AI Overviews and AI Mode and Google updates, with no crawl or index checks. It's free: it doesn't count as one of the plan's sites and uses none of its usage. The first summary comes the same day, then every Monday.`
+          : `Added ${property} to the weekly site audit. Its first crawl and index checks have started; ask ${surface.deps.call('report', { site: property, section: AUDIT_SECTION })} for the findings once the crawl is done. ${crawlText(result.crawlPages)}`,
     exists:
-      result.status === 'exists'
-        ? result.changed
-          ? `${property}'s weekly crawl now reads up to ${pagesText(result.crawlPages)} pages from its next run, $${crawlUsd(result.crawlPages).toFixed(2)} of usage a week on a usage plan.`
-          : `${property} is already in the weekly site audit. ${crawlText(result.crawlPages)}`
-        : '',
+      result.status === 'exists' && profile
+        ? `${siteName(property)} is already in the weekly site audit, for its weekly summary.`
+        : result.status === 'exists'
+          ? result.changed
+            ? `${property}'s weekly crawl now reads up to ${pagesText(result.crawlPages)} pages from its next run, $${crawlUsd(result.crawlPages).toFixed(2)} of usage a week on a usage plan.`
+            : `${property} is already in the weekly site audit. ${crawlText(result.crawlPages)}`
+          : '',
     pending:
       'The payment went through and the plan is starting. Call seo_account with add again in a minute.',
     checkout:
@@ -656,9 +665,13 @@ async function addSite(
         ? `${property} needs a plan. Plans start at $${result.price} a month for the whole account, with unlimited sites and research usage included, and most people start on $${RECOMMENDED_PLAN}. Work out which plan fits with the guide in seo_account's plan option and ask the person whether to start on it. If they say yes, call seo_account with that plan and add ${property}, and give them the Stripe link it returns. They can also pick a plan at ${result.url}.`
         : '',
     full:
-      result.status === 'full'
-        ? `This account already audits ${result.limit} sites, the most it can. Remove one first with seo_account remove_site.`
-        : '',
+      result.status !== 'full'
+        ? ''
+        : !profile
+          ? `This account already audits ${result.limit} sites, the most it can. Remove one first with seo_account remove_site.`
+          : result.limit
+            ? `This account already has ${result.limit} social profiles in the weekly site audit, the most it can. Remove one first with seo_account remove_site.`
+            : `${siteName(property)} is a social profile, which joins the weekly site audit free once the account has a plan. Start one for a website first.`,
     payment_failed: `Stripe could not take the payment for another site, so ${property} was not added. Call seo_account with billing for a link where the person can check their card.`,
   }
   return {

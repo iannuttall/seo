@@ -1,5 +1,6 @@
 import {
   CLICKY_KEY_PREFIX,
+  can,
   clickyLogin,
   clickySites,
   isClickySiteId,
@@ -318,6 +319,9 @@ async function accountPage(
               sites: audits.map((site) => ({
                 id: site.id,
                 property: site.property,
+                name: siteName(site.property),
+                // A social profile: no crawl, index checks or coverage.
+                profile: !can(site.property, 'crawl'),
                 lastFinishedAt: site.lastFinishedAt,
                 lastStatus: site.lastStatus,
                 pages: site.pagesFetched,

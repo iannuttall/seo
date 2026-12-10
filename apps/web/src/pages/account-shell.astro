@@ -588,6 +588,9 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           </a>
           <h2 class="mt-3 break-all text-xl font-semibold text-foreground" data-page-name></h2>
           <p class={note} data-page-owner></p>
+          <p class={note} data-page-profile hidden>
+            A social profile in Search Console. Its weekly summary has its Google clicks and impressions, AI Overviews and AI Mode included. Crawls, index checks and coverage are for websites.
+          </p>
           <div class="mt-5 grid gap-4 sm:grid-cols-2">
             {
               [
@@ -1028,6 +1031,8 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         sites: {
           id: string
           property: string
+          name?: string
+          profile?: boolean
           lastFinishedAt: number | null
           lastStatus: string | null
           pages: number | null
@@ -1131,7 +1136,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
     type Audit = NonNullable<NonNullable<State['account']>['audit']>
     type Site = Audit['sites'][number]
     // A property as people say it: example.com, or shop.example.org/blog.
-    const siteName = (site: Site) => site.property.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '')
+    const siteName = (site: Site) => site.name ?? site.property.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '')
     type Alerts = NonNullable<State['account']>['alerts']
     type Choice = { property: string; email: string; audited: boolean }
     const day = (ms: number) =>
@@ -1178,6 +1183,11 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         const lineCell = element?.querySelector('[data-tile-line]')
         if (lineCell) lineCell.textContent = text
         element?.querySelector('[data-tile-dot]')?.classList.replace('bg-foreground-soft', dot)
+      }
+      // A social profile shows only what applies to it.
+      show(root.querySelector('[data-page-profile]'), site.profile === true)
+      for (const id of ['crawl', 'checks', 'coverage']) {
+        show(root.querySelector(`[data-tile="${id}"]`), !site.profile)
       }
       const next = site.nextRunAt > Date.now() ? `next ${day(site.nextRunAt)}` : 'next within the hour'
       if (site.lastFinishedAt) {
@@ -1235,8 +1245,8 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
 
       // Competitors for the weekly check, on paid sites.
       const rivals = root.querySelector('[data-competitors]')
-      show(rivals, competitorCheck)
-      if (rivals && competitorCheck) {
+      show(rivals, competitorCheck && !site.profile)
+      if (rivals && competitorCheck && !site.profile) {
         const known = site.competitors ?? []
         const list = rivals.querySelector<HTMLTextAreaElement>('[data-competitors-list]')
         if (list) list.value = known.join('\n')
@@ -1310,7 +1320,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           owner.textContent = !found
             ? 'Could not check which Google account reads it.'
             : match
-              ? `${site.property.startsWith('sc-domain:') ? 'Domain property' : 'URL-prefix property'} · read with ${match.email}`
+              ? `${site.profile ? 'Social profile' : site.property.startsWith('sc-domain:') ? 'Domain property' : 'URL-prefix property'} · read with ${match.email}`
               : 'None of your linked Google accounts can read it now. Link one on the Connections tab.'
         })
       }
@@ -1322,6 +1332,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       const siteLink = (site: Site) => `${base}/account/sites/${site.id}`
       // One health line per site: drops first, then crawl trouble.
       const health = (site: Site) => {
+        if (site.profile) return { kind: 'healthy', text: 'Social profile', dot: 'bg-success' }
         const dropped = site.monitor?.dropped ?? 0
         if (dropped) return { kind: 'issues', text: `${pages(dropped)} dropped`, dot: 'bg-warning' }
         if (site.lastStatus === 'failed' || (site.error && !site.lastFinishedAt)) {
@@ -1438,15 +1449,17 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       }
 
       const form = root.querySelector<HTMLFormElement>('[data-audit-add]')
+      // Social profiles are free, so only websites fill the limit.
+      const websites = audit.sites.filter((site) => !site.profile).length
       // A paid plan grows by a site, so only an unpaid limit is full.
       const plan = state.account?.billing
-      if (plan && audit.sites.length >= audit.max) {
+      if (plan && websites >= audit.max) {
         const label = root.querySelector('[data-audit-label]')
         if (label && audit.max) label.textContent = `Add a site (+$${plan.price} a month)`
       } else if (
         state.account?.plans &&
         state.account.plans.current === null &&
-        audit.sites.length >= audit.max
+        websites >= audit.max
       ) {
         // No usage plan yet: one covers every site.
         form?.remove()
@@ -1462,7 +1475,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
           full.append(link)
         }
         show(full)
-      } else if (audit.sites.length >= audit.max) {
+      } else if (websites >= audit.max) {
         form?.remove()
         const full = root.querySelector('[data-audit-full]')
         if (full) {

@@ -1,6 +1,11 @@
-import type { ChoosePlan, StartAudit, TopUp } from '@seo/core/commands'
+import {
+  type ChoosePlan,
+  can,
+  type StartAudit,
+  type TopUp,
+} from '@seo/core/commands'
 import { readJsonOrUndefined } from '@seo/core/hosted'
-import { addAuditSite, siteLimit } from './audit/schedule.ts'
+import { addAuditSite, MAX_PROFILES, siteLimit } from './audit/schedule.ts'
 import { type AuditSession, auditPaid, isAuditSession } from './audit-order.ts'
 import { hasWeeklyAudit } from './beta.ts'
 import { unlockCreditWithCard } from './credit.ts'
@@ -904,6 +909,9 @@ export async function startAuditSite(
   })
   const checkout = async (): Promise<StartAudit> => {
     if (plans) return pickPlan()
+    // A social profile is free, so it never starts a per-site plan of its
+    // own: it joins once the account has one.
+    if (!can(property, 'crawl')) return { status: 'full', limit: 0 }
     const url = await checkoutUrl(env, userId, property)
     return url
       ? { status: 'checkout', url, price: PRICE_PER_SITE_USD }
@@ -914,6 +922,10 @@ export async function startAuditSite(
     return checkout()
   }
   let added = await addAuditSite(env, userId, property, crawlPages)
+  // A social profile is free on every plan: it never buys a site.
+  if (added.status === 'full' && !can(property, 'crawl')) {
+    return { status: 'full', limit: MAX_PROFILES }
+  }
   if (added.status === 'full' && !paid?.active && (plans || billingOn(env))) {
     return checkout()
   }

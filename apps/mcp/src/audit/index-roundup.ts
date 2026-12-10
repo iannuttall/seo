@@ -1,4 +1,4 @@
-import { searchConsoleDay } from '@seo/core/commands'
+import { can, searchConsoleDay } from '@seo/core/commands'
 import { queueAlert } from '../alerts/deliver.ts'
 import { type IndexSiteChanges, MAX_LISTED } from '../alerts/registry.ts'
 import { weeklyAuditSql } from '../beta.ts'
@@ -26,6 +26,8 @@ export const isMonday = (day: string) =>
 export async function unsentIndexChanges(env: Env, userId: string) {
   const found = await Promise.all(
     (await auditSites(env, userId)).map(async ({ property }) => {
+      // A social profile has no index checks, and no site object to wake.
+      if (!can(property, 'index-status')) return null
       const site = siteObject(env, userId, property)
       const changes = await site.unalertedIndex(MAX_LISTED).catch(() => null)
       if (!changes || changes.upto === null) return null

@@ -7,6 +7,7 @@ export type {
   SearchAnalyticsQuery,
   SearchAnalyticsRequest,
 } from '../gsc/client/types.js'
+export { can, PLATFORM_PREFIX } from '../gsc/property.js'
 export * from '../indexing/indexmysite.js'
 export * from '../indexing/indexnow.js'
 export * from '../lint/index.js'

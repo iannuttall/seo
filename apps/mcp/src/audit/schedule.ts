@@ -2,9 +2,11 @@ import {
   type AuditAccess,
   bareDomain,
   CRAWL_PAGES,
+  can,
   contextText,
   crawlUsd,
   type IssueStore,
+  PLATFORM_PREFIX,
   type StoredIssue,
   type WeekAiAnswers,
   withCompetitors,
@@ -38,6 +40,15 @@ const DUE_PER_TICK = 50
 const STALE_MS = 6 * 3_600_000
 // Sites per account in the beta.
 export const MAX_SITES = 5
+// Social profiles per account. They have no crawl, so they count against
+// no plan's sites and cost nothing (week.ts reads them from Search
+// Console); this only bounds the weekly reads.
+export const MAX_PROFILES = 20
+
+// SQL that is true for a social profile's row: the one place SQL repeats
+// what can(property, 'crawl') says in code.
+const isProfile = (alias: string) =>
+  `${alias}.property LIKE '${PLATFORM_PREFIX}%'`
 
 // SQL for how many sites the account in column may audit: MAX_PLAN_SITES
 // with an active usage plan, paid or gifted; otherwise MAX_PAID_SITES free with
@@ -233,12 +244,18 @@ export async function addAuditSite(
 > {
   const now = Date.now()
   const pages = crawlPages ?? CRAWL_PAGES.default
-  const [count, limit] = await Promise.all([
-    env.DB.prepare('SELECT count(*) AS n FROM audit_sites WHERE user_id = ?')
+  // A profile counts against MAX_PROFILES, never the plan's sites, but
+  // still needs the audit on the account.
+  const profile = !can(property, 'crawl')
+  const [count, plan] = await Promise.all([
+    env.DB.prepare(
+      `SELECT count(*) AS n FROM audit_sites s WHERE user_id = ? AND ${profile ? '' : 'NOT '}${isProfile('s')}`,
+    )
       .bind(userId)
       .first<{ n: number }>(),
     siteLimit(env, userId),
   ])
+  const limit = profile ? (plan > 0 ? MAX_PROFILES : 0) : plan
   const result = await env.DB.prepare(
     `INSERT INTO audit_sites (user_id, property, added_at, next_run_at, crawl_pages)
      SELECT ?, ?, ?, ?, ? WHERE ? < ?
@@ -345,6 +362,18 @@ export function auditAccess(
 // Starts one site's run and moves its schedule only once the object said
 // yes. A failed wake backs off 15 minutes, 1 hour, then 4 hours.
 async function wake(env: Env, row: Row, now: number): Promise<boolean> {
+  // A social profile has no crawl to run or pay for: its week is read from
+  // Search Console when the summary is built (week.ts), so its turn only
+  // moves the schedule on and counts as finished for the first summary.
+  if (!can(row.property, 'crawl')) {
+    await env.DB.prepare(
+      `UPDATE audit_sites SET next_run_at = ?, last_requested_at = ?, last_finished_at = ?,
+         last_status = 'done', attempts = 0, last_error = NULL WHERE user_id = ? AND property = ?`,
+    )
+      .bind(now + WEEK_MS, now, now, row.user_id, row.property)
+      .run()
+    return true
+  }
   // A usage plan pays for each site's weekly run by its crawl size
   // (crawlUsd), so the sites it audits are bounded by its usage. With none left the
   // run tries again the next hour.
@@ -397,10 +426,15 @@ async function wake(env: Env, row: Row, now: number): Promise<boolean> {
 // SQL that is true when the audit_sites row s is within its owner's site
 // limit, oldest sites first, so only those run. A function, since
 // billing.ts and this file import each other.
-const withinLimit =
-  () => `(SELECT count(*) FROM audit_sites o WHERE o.user_id = s.user_id
-      AND (o.added_at < s.added_at OR (o.added_at = s.added_at AND o.property <= s.property)))
-    <= ${siteLimitSql('s.user_id')}`
+// Profiles count only against MAX_PROFILES, while the account has the audit.
+const withinLimit = () => {
+  const before = (same: string) =>
+    `(SELECT count(*) FROM audit_sites o WHERE o.user_id = s.user_id AND ${same}
+      AND (o.added_at < s.added_at OR (o.added_at = s.added_at AND o.property <= s.property)))`
+  return `(CASE WHEN ${isProfile('s')}
+      THEN ${before(isProfile('o'))} <= ${MAX_PROFILES} AND ${siteLimitSql('s.user_id')} > 0
+      ELSE ${before(`NOT ${isProfile('o')}`)} <= ${siteLimitSql('s.user_id')} END)`
+}
 
 export async function startDue(env: Env, now = Date.now(), userId?: string) {
   const owner = userId ? 'AND s.user_id = ?' : ''

@@ -63,6 +63,7 @@ import {
   CommandError,
   type CommandResult,
   type DateRange,
+  depsFor,
 } from './types.js'
 import { usageNextSteps } from './usage.js'
 
@@ -156,8 +157,9 @@ type PageChange = {
 
 export async function runNext(
   input: NextInput,
-  deps: CommandDeps,
+  allDeps: CommandDeps,
 ): Promise<CommandResult> {
+  const deps = depsFor(input.site, allDeps)
   const { site, saved } = input
   const call = deps.call
   const now = (deps.now ?? (() => new Date()))()

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { collapseFragmentPageRows } from '../analyze/page-fragments.js'
 import { SeoError } from '../errors.js'
 import type { SearchAnalyticsRequest } from '../gsc/client/types.js'
+import { isPlatformProperty } from '../gsc/property.js'
 import type { Detail } from './present.js'
 import { table } from './present.js'
 import {
@@ -410,9 +411,10 @@ export type RowsInput = DateInput & {
 const ROWS = 25_000
 
 // Google classifies brand searches only for top-level properties, so a
-// property for one folder, such as https://example.com/blog/, gets none.
+// property for one folder, such as https://example.com/blog/, gets none. A
+// platform profile is a property of its own, not a folder.
 export function isFolderProperty(site: string): boolean {
-  if (site.startsWith('sc-domain:')) return false
+  if (site.startsWith('sc-domain:') || isPlatformProperty(site)) return false
   try {
     return new URL(site).pathname.replace(/\/+$/, '') !== ''
   } catch {

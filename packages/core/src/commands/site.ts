@@ -1,5 +1,6 @@
 import { queryShape, queryShapeLine } from '../analyze/query-shape.js'
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
+import { can, notForProfile, propertyOf } from '../gsc/property.js'
 import { analyticsBeside } from './analytics-site.js'
 import { CLI_LINK } from './bing.js'
 import { splitsBeside } from './brand-split.js'
@@ -44,6 +45,7 @@ import {
   type CommandErrorCode,
   type CommandResult,
   commandErrorFrom,
+  depsFor,
   type FavoritesFacts,
   type IndexStatus,
   type PageMarkdown,
@@ -111,8 +113,15 @@ async function runLivePage(
   deps: CommandDeps,
 ): Promise<CommandResult> {
   const full = input.detail === 'full'
+  const liveCheck = deps.liveCheck
+  if (!liveCheck) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Live page checks are not available here.',
+    )
+  }
   const [live, markdown, vitals] = await Promise.all([
-    deps.liveCheck(input.url),
+    liveCheck(input.url),
     full && deps.pageMarkdown
       ? deps.pageMarkdown(input.url).catch(
           (error: unknown): PageMarkdown => ({
@@ -156,7 +165,7 @@ export async function runPage(
   deps: CommandDeps,
 ): Promise<CommandResult> {
   if (input.site === null) return runLivePage(input, deps)
-  return runOwnedPage({ ...input, site: input.site }, deps)
+  return runOwnedPage({ ...input, site: input.site }, depsFor(input.site, deps))
 }
 
 async function runOwnedPage(
@@ -209,28 +218,40 @@ async function runOwnedPage(
       },
     )
   }
+  // A platform profile, such as an X account, has no live page, URL
+  // Inspection or sitemap of its own (depsFor leaves them out).
+  const liveCheck = deps.liveCheck
+  const website = Boolean(liveCheck)
   deps.progress?.(
-    `Checking ${input.url}: the live page, Google index status, sitemaps and Search Console queries.`,
+    website
+      ? `Checking ${input.url}: the live page, Google index status, sitemaps and Search Console queries.`
+      : `Checking ${input.url}: Search Console queries.`,
   )
   const [live, inspection, sitemap, [now, then], markdown, vitals] =
     await Promise.all([
-      leg(
-        'live page',
-        deps.liveCheck(input.url),
-        (value) =>
-          `Live page: ${value.first.status ?? value.first.error ?? 'no answer'}${value.hops.length ? ` and ${value.hops.length} redirects` : ''}`,
-      ),
-      leg('Google index status', inspectWithin(deps, input), (value) =>
-        value.index
-          ? `Google index status: ${value.index.coverage ?? value.index.verdict ?? 'no reason returned'}${value.savedAt ? ` (saved from ${value.savedAt})` : ''}`
-          : `Google index status: not available (${value.error?.code})`,
-      ),
-      leg(
-        'sitemaps',
-        sitemapUrls(input.site),
-        (value) =>
-          `Sitemaps: ${value.urls.length} URLs from ${value.files} ${value.files === 1 ? 'file' : 'files'}${value.partial ? ' (partial)' : ''}`,
-      ),
+      liveCheck
+        ? leg(
+            'live page',
+            liveCheck(input.url),
+            (value) =>
+              `Live page: ${value.first.status ?? value.first.error ?? 'no answer'}${value.hops.length ? ` and ${value.hops.length} redirects` : ''}`,
+          )
+        : null,
+      deps.inspect
+        ? leg('Google index status', inspectWithin(deps, input), (value) =>
+            value.index
+              ? `Google index status: ${value.index.coverage ?? value.index.verdict ?? 'no reason returned'}${value.savedAt ? ` (saved from ${value.savedAt})` : ''}`
+              : `Google index status: not available (${value.error?.code})`,
+          )
+        : null,
+      website
+        ? leg(
+            'sitemaps',
+            sitemapUrls(input.site),
+            (value) =>
+              `Sitemaps: ${value.urls.length} URLs from ${value.files} ${value.files === 1 ? 'file' : 'files'}${value.partial ? ' (partial)' : ''}`,
+          )
+        : null,
       leg(
         'Search Console queries',
         Promise.all([query(range), query(before)]),
@@ -255,24 +276,25 @@ async function runOwnedPage(
           )
         : null,
     ])
-  const indexed = inspection.index
-  const indexError = inspection.error
-  const savedAt = inspection.savedAt
-  const facts = live.first
-  const loop = liveCheckLoop(live)
-  const reason = indexed
-    ? indexingRow(
-        {
-          url: input.url,
-          status: indexed,
-          live,
-          inSitemap: sitemap.urls.includes(input.url),
-          sitemap: new Set(sitemap.urls),
-        },
-        [],
-        (deps.now?.() ?? new Date()).toISOString(),
-      )
-    : null
+  const indexed = inspection?.index ?? null
+  const indexError = inspection?.error ?? null
+  const savedAt = inspection?.savedAt ?? null
+  const facts = live?.first ?? null
+  const loop = live ? liveCheckLoop(live) : null
+  const reason =
+    indexed && live && sitemap
+      ? indexingRow(
+          {
+            url: input.url,
+            status: indexed,
+            live,
+            inSitemap: sitemap.urls.includes(input.url),
+            sitemap: new Set(sitemap.urls),
+          },
+          [],
+          (deps.now?.() ?? new Date()).toISOString(),
+        )
+      : null
   const old = new Map(then.rows.map((row) => [row.keys[0], row]))
   const seen = new Set<string>()
   const rows: Row[] = now.rows.map((row) => {
@@ -320,31 +342,45 @@ async function runOwnedPage(
   const text = rowsText({
     title: `${input.url} in ${input.site}, ${range.startDate} to ${range.endDate} against ${before.startDate} to ${before.endDate}.`,
     notes: [
-      ...liveNotes(live),
-      indexed
-        ? `Google index status${savedAt ? ` (from the inspection saved at ${savedAt}, within the last 7 days, so no quota was used; in the CLI, add --refresh to ask Google again)` : ''}:\n${table([indexed], Object.keys(indexed), null)}`
-        : indexErrorText(indexError, input, deps),
+      ...(live ? liveNotes(live) : []),
+      ...(!website
+        ? [
+            notForProfile(
+              propertyOf(input.site),
+              'live page check, Google index status or sitemap',
+            ),
+          ]
+        : indexed
+          ? [
+              `Google index status${savedAt ? ` (from the inspection saved at ${savedAt}, within the last 7 days, so no quota was used; in the CLI, add --refresh to ask Google again)` : ''}:\n${table([indexed], Object.keys(indexed), null)}`,
+            ]
+          : [indexErrorText(indexError, input, deps)]),
       ...(reason
         ? [
             `Google's reason: ${reason.reason}. Label: ${reason.label}. ${reason.why} (Labels are rules over this evidence, not Google's; ${deps.call('index')} explains them.)`,
           ]
         : []),
-      ...(indexed && /^URL is unknown to Google$/i.test(indexed.coverage ?? '')
+      ...(indexed &&
+      live &&
+      sitemap &&
+      /^URL is unknown to Google$/i.test(indexed.coverage ?? '')
         ? [
             unknownNext(
               input,
               sitemap.urls.includes(input.url),
-              facts.status === 200 && !live.hops.length,
+              live.first.status === 200 && !live.hops.length,
               deps,
             ),
           ]
         : []),
       `Query totals: clicks ${sum(now.rows, 'clicks')} (was ${sum(then.rows, 'clicks')}), impressions ${sum(now.rows, 'impressions')} (was ${sum(then.rows, 'impressions')}). Search Console hides rare queries, so these can be lower than the page total.`,
       ...(shapes ? [shapes] : []),
-      webVitalsText(vitals),
-      deps.pageMarkdown
-        ? `Main content as Markdown: ${deps.call('page', { url: input.url, detail: 'full' })}.`
-        : `Main content as Markdown: only in the CLI and the local MCP server, with \`npx -y seo page --url ${input.url} --detail full\`.`,
+      ...(website ? [webVitalsText(vitals)] : []),
+      !website
+        ? ''
+        : deps.pageMarkdown
+          ? `Main content as Markdown: ${deps.call('page', { url: input.url, detail: 'full' })}.`
+          : `Main content as Markdown: only in the CLI and the local MCP server, with \`npx -y seo page --url ${input.url} --detail full\`.`,
     ],
     rows: shaped,
     offset,
@@ -410,6 +446,8 @@ async function inspectWithin(
       return { index: saved.status, error: null, savedAt: saved.inspectedAt }
     }
   } catch {}
+  const inspect = deps.inspect
+  if (!inspect) return { index: null, error: null, savedAt: null }
   let timer: ReturnType<typeof setTimeout> | undefined
   const stop = new AbortController()
   const timeout = new Promise<IndexError>((resolve) => {
@@ -423,7 +461,7 @@ async function inspectWithin(
   })
   try {
     return await Promise.race([
-      deps.inspect(input.site, input.url, stop.signal).then((index) => {
+      inspect(input.site, input.url, stop.signal).then((index) => {
         try {
           deps.savedInspections?.save(input.site, input.url, index)
         } catch {}
@@ -512,9 +550,12 @@ export type CompareInput = {
 // keys: the person's saved provider keys, for a Clicky site that matches.
 export async function runCompare(
   input: CompareInput,
-  deps: CommandDeps,
-  keys?: Headers,
+  allDeps: CommandDeps,
+  allKeys?: Headers,
 ): Promise<CommandResult> {
+  const deps = depsFor(input.site, allDeps)
+  // Clicky and Simple Analytics measure a website, so a profile gets neither.
+  const keys = can(input.site, 'analytics') ? allKeys : undefined
   if (!realIsoDate(input.date)) {
     throw new CommandError(
       'INVALID_INPUT',
@@ -673,8 +714,16 @@ export type IndexInput = DateInput & {
 
 export async function runLostPages(
   input: IndexInput,
-  deps: CommandDeps,
+  allDeps: CommandDeps,
 ): Promise<CommandResult> {
+  const deps = depsFor(input.site, allDeps)
+  const checkPages = deps.checkPages
+  if (!checkPages || !deps.inspect) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      `${notForProfile(propertyOf(input.site), 'Google index status: Google answers URL Inspection only for websites')} For posts that lost clicks, run ${deps.call('data', { site: input.site, dimensions: 'page', sort: 'clicks_loss' })}.`,
+    )
+  }
   const range = dateWindow(input, 28)
   const before = earlierRange(range)
   const read = (window: typeof range) =>
@@ -718,7 +767,7 @@ export async function runLostPages(
     pagesCapped: now.rows.length >= PAGE_ROWS,
   })
   const [facts, run] = await Promise.all([
-    deps.checkPages(top.map((row) => row.url)),
+    checkPages(top.map((row) => row.url)),
     inspectKnown(input.site, known, deps, input.maxUrls),
   ])
   const status = (url: string | null) =>

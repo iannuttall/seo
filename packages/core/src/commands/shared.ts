@@ -5,6 +5,7 @@ import {
   latestFinalGscDate,
   shiftIsoDate,
 } from '../gsc/dates.js'
+import { profileFor, propertyOf } from '../gsc/property.js'
 import { readJson } from '../http/read-json.js'
 import {
   findOverlappingSearchUpdates,
@@ -63,10 +64,10 @@ export function earlierRange(range: DateRange): DateRange {
   return decayComparisonRange(range, 'previous-period')
 }
 
+// Where a property's pages live, for shortening URLs in tables: the site,
+// or the platform's host for a profile, such as https://x.com.
 export function originOf(property: string): string {
-  return property.startsWith('sc-domain:')
-    ? `https://${property.slice('sc-domain:'.length)}`
-    : property.replace(/\/$/, '')
+  return propertyOf(property).origin ?? property
 }
 
 export const pct = (now: number, before: number) =>
@@ -248,6 +249,8 @@ export function matchProperty(names: string[], site: string): string | null {
   } catch {
     return null
   }
+  const profile = profileFor(names, url)
+  if (profile) return profile
   const bare = (name: string) => name.replace(/^www\./, '')
   const host = bare(url.hostname)
   const domain = names

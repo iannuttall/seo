@@ -12,6 +12,18 @@ import { COST, usage } from '@/lib/usage-price'
 
 Use it first for any site. It answers "what is going on in search?" before you ask anything narrower.
 
+## Social profiles
+
+If you added an X, YouTube, Instagram or TikTok account to Search Console as a [platform property](https://support.google.com/webmasters/answer/17148418), your agent lists it by platform and handle, such as X @example, and reports on it like a site. Google [added these properties to the Search Console API](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) in December 2026.
+
+```prompt
+How did my X account do in Google this month, and which posts show in AI Overviews?
+```
+
+You get the same overview, sections and raw rows as for a website: clicks, impressions, queries by post, image and video search, Discover, and clicks from [AI Overviews and AI Mode](#clicks-from-ai-overviews-and-ai-mode). Ask about one post by its URL and you get the searches that reach it.
+
+The parts that need your own website are left out, and the report says so instead of showing an empty result. A profile's pages belong to the platform, so there are no live page checks, crawls or Core Web Vitals. Google's URL Inspection works only for websites, so there's no index status either. Google Analytics, Bing and your other analytics measure a website, so they're left out too.
+
 ## Every site at once
 
 With the [weekly site audit](/docs/weekly-site-audit), ask for the report without naming a site and you get last week across all your audited sites, with each site's Google index checks, weekly crawl and search clicks, with the sites that changed first. It holds the same as the Monday emails, one per site, and it ends with the site to ask about next. Without the audit, name a site.

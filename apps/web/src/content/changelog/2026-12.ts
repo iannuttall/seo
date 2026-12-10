@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-10',
+    kind: 'Improved',
+    title: 'Report on your X, YouTube, Instagram and TikTok accounts',
+    text: 'Ask your agent how a social account you added to Search Console did in Google, and it reports on it like a site, AI Overviews and AI Mode included. It names the account by its handle and leaves out the checks only a website can have.',
+    link: {
+      href: '/docs/report#social-profiles',
+      label: 'Social profiles',
+    },
+  },
+  {
     date: '2026-12-09',
     kind: 'New',
     title: 'Free AI Overview traffic checker',

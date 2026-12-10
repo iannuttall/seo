@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.62.1
+
+### Fixed
+
+- In `seo next` on a social profile, a post with AI rows in only one of
+  the two periods shows its change as new or gone instead of a number
+  that counted the missing row as 0.
+
 ## 0.62.0
 
 ### Added

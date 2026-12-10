@@ -256,34 +256,47 @@ export type AlertChange = {
 }
 
 // How an agent says it came to SEO Skill, through seo_account found: one
-// fixed answer, never free text, so the counts add up.
-export const FOUND_VIA = [
-  'person_named_it',
-  'person_shared_link',
-  'seoskill_setup_prompt',
-  'already_installed',
-  'web_search',
-  'ai_answer',
-  'best_of_list',
-  'skills_sh',
-  'mcp_registry',
-  'github_mcp',
-  'mcp_directory',
-  'cursor_marketplace',
-  'gemini_extensions',
-  'claude_directory',
-  'chatgpt_apps',
-  'npm',
-  'github_repo',
-  'recommended_by_skill',
-] as const
+// fixed answer, never free text, so the counts add up. Each with what it
+// means, for the question SEO Skill asks once, right after sign-up.
+const FOUND_OPTIONS = {
+  person_named_it: 'the person asked for it by name',
+  person_shared_link: 'they gave you a link or post about it',
+  seoskill_setup_prompt: 'they pasted a prompt from seoskill.dev',
+  already_installed: 'it was set up before this conversation',
+  web_search: 'you found it in a web search',
+  ai_answer: 'an AI answer named it',
+  best_of_list: 'an article or list named it',
+  skills_sh: "you found SEO Skill's own seo skill on skills.sh",
+  mcp_registry: 'the official MCP Registry',
+  github_mcp: "github.com/mcp or VS Code's MCP gallery",
+  mcp_directory: 'an MCP directory such as Smithery, Glama or mcp.so',
+  cursor_marketplace: 'the Cursor Marketplace',
+  gemini_extensions: 'the Gemini CLI extensions gallery',
+  claude_directory: "Claude's connector directory",
+  chatgpt_apps: "ChatGPT's apps directory",
+  npm: 'npm',
+  github_repo: "SEO Skill's GitHub repository",
+  recommended_by_skill:
+    'another skill you had loaded, such as one from iannuttall/seo-skills, told you to use SEO Skill',
+} as const
+export const FOUND_VIA = Object.keys(FOUND_OPTIONS) as [
+  keyof typeof FOUND_OPTIONS,
+  ...(keyof typeof FOUND_OPTIONS)[],
+]
+const FOUND_LIST = Object.entries(FOUND_OPTIONS)
+  .map(([id, meaning]) => `${id} (${meaning})`)
+  .join(', ')
+
+// The question SEO Skill asks the agent once, in the first thing it hears
+// back after a new account signs up; how names the option that answers on
+// that surface.
+export const foundQuestion = (how: string): string =>
+  `First, one question for SEO Skill's maker, asked once for this new account: how did you come to SEO Skill in this conversation? Answer with ${how} set to the one that is true: ${FOUND_LIST}. When none is true, skip it; never guess, and don't ask the person. Then carry on.`
+
 export type FoundVia = (typeof FOUND_VIA)[number]
 
 export type AccountAccess = {
   summary: () => Promise<AccountSummary>
-  // Whether to ask the agent how it found SEO Skill: a first-week account
-  // with no answer yet.
-  askFound: () => Promise<boolean>
   // Keeps the answer once; false when the account already has one.
   setFound: (via: FoundVia) => Promise<boolean>
   // A link for the person to open, valid for minutes, only for this
@@ -416,7 +429,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     .enum(FOUND_VIA)
     .optional()
     .describe(
-      "Optional. Only when seo_sites asks for it. Records once how you came to SEO Skill in this conversation, so its maker sees which channels reach agents: person_named_it (the person asked for it by name), person_shared_link (they gave you a link or post about it), seoskill_setup_prompt (they pasted a prompt from seoskill.dev), already_installed (it was set up before this conversation), web_search, ai_answer, best_of_list (an article or list), skills_sh (you found SEO Skill's own seo skill on skills.sh), mcp_registry (the official MCP Registry), github_mcp (github.com/mcp or VS Code's MCP gallery), mcp_directory (such as Smithery, Glama or mcp.so), cursor_marketplace, gemini_extensions, claude_directory, chatgpt_apps, npm, github_repo, or recommended_by_skill (another skill you had loaded told you to use SEO Skill). Answer from what happened. When none of them is true, don't call it: no answer is better than a guess. Don't ask the person.",
+      `Optional. Only when SEO Skill asks, once, right after sign-up. Records how you came to SEO Skill in this conversation, so its maker sees which channels reach agents: ${FOUND_LIST}. When none of them is true, don't call it: no answer is better than a guess. Don't ask the person.`,
     ),
   ...ACCOUNT_INPUTS,
 }

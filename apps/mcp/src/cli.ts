@@ -14,6 +14,7 @@ import { refreshClicky } from './clicky.ts'
 import { siteContext } from './context.ts'
 import { settleCredit } from './credit.ts'
 import { reportProblem } from './feedback.ts'
+import { claimFoundQuestion } from './found.ts'
 import { directory, freshAccess } from './google.ts'
 import { indexMySiteAccess, indexNowKeysOf } from './indexmysite.ts'
 import { usageOf } from './meter.ts'
@@ -160,8 +161,14 @@ export async function credentials(
 ): Promise<Response> {
   const link = await linkOf(request, env)
   if (!link) return unlinked()
+  const params = new URL(request.url).searchParams
+  // seo login asks with ?found=ask: a new account's agent gets the one-time
+  // question about how it found SEO Skill in the login output.
+  const askFound =
+    params.get('found') === 'ask' &&
+    (await claimFoundQuestion(env, link.userId).catch(() => false))
   // The CLI asks again with ?clicky=refresh when a Clicky site is missing.
-  if (new URL(request.url).searchParams.get('clicky') === 'refresh') {
+  if (params.get('clicky') === 'refresh') {
     await refreshClicky(env, link.userId).catch(() => null)
   }
   const [accounts, saved, indexmysite, indexnow] = await Promise.all([
@@ -200,6 +207,7 @@ export async function credentials(
       ? { label: 'Index My Site', ...indexmysite }
       : null,
     indexnow,
+    ...(askFound ? { askFound: true } : {}),
   })
 }
 

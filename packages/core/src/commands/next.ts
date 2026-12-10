@@ -1,5 +1,6 @@
 import { COMPARISON } from '../analyze/query-shape.js'
 import { registrableDomain } from '../brand.js'
+import { propertyOf } from '../gsc/property.js'
 import {
   AI_ANSWER_MAX_QUESTIONS,
   AI_ANSWER_QUESTION_USAGE_USD,
@@ -44,6 +45,7 @@ import {
   searchConsoleDate,
 } from './issues.js'
 import { OUTLINE_TOP } from './page-outline.js'
+import { profileNext } from './profile-next.js'
 import { contextDefinition, PROGRESS_SECTION, recordWeek } from './progress.js'
 import {
   type CompetitorGaps,
@@ -56,7 +58,7 @@ import {
 } from './progress-track.js'
 import { runReport } from './report.js'
 import { OUTREACH_GUIDE } from './research-link-targets.js'
-import { dateWindow, originOf } from './shared.js'
+import { dateWindow, originOf, sharedReader } from './shared.js'
 import {
   type Caller,
   type CommandDeps,
@@ -86,7 +88,7 @@ export const NEXT_STEPS = [
 export type NextStep = (typeof NEXT_STEPS)[number]
 
 export const NEXT_TEXT =
-  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context, then comparison searches such as vs and alternatives) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance; jobs on a page changed in the last 28 days come last, with the day it changed), then find new pages for buying searches and earn links, which also come once a month beside improving the pages that rank, ordered by the goals in the business context. It runs the issues checks when the list is more than a day old.'
+  'Where the site is in the SEO loop and the one step that is due, with its instructions, its first jobs (pages with Google Analytics key events from Organic Search first, then the conversion pages in the business context, then comparison searches such as vs and alternatives) and the call that marks each done. The steps: write the business context (when there is none, or it is more than 90 days old), unblock pages (crawl and Google index problems), improve the pages that rank (quick wins, low click-through rates, striking distance; jobs on a page changed in the last 28 days come last, with the day it changed), then find new pages for buying searches and earn links, which also come once a month beside improving the pages that rank, ordered by the goals in the business context. It runs the issues checks when the list is more than a day old. For a social profile in Search Console (X, YouTube, Instagram or TikTok) it returns the profile loop instead: the posts Google shows in AI Overviews and AI Mode with their AI share and searches, posts with web demand and little AI reach, searches to post about next, AI reach that moved, and which kind of post AI shows.'
 
 // Jobs shown for the due step.
 const JOBS_SHOWN = 5
@@ -193,6 +195,18 @@ export async function runNext(
       .join(' ')
   }
   const context = deps.context ? await deps.context.read(site) : null
+  // A social profile has posts, not pages: its own loop, from Search
+  // Console only, with or without a business context.
+  const property = propertyOf(site)
+  if (property.kind === 'platform') {
+    return profileNext(
+      property,
+      context,
+      sharedReader(deps.searchAnalytics),
+      call,
+      savedNote,
+    )
+  }
   if (!context || contextIsStale(context, now)) {
     return contextStep(site, context, call, savedNote)
   }

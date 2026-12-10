@@ -515,6 +515,7 @@ async function allSections(
     overview.comparisonRange as DateRange,
     confirmed,
     deps.call,
+    landing,
   )
   Object.assign(overview, splits.data)
   if (splits.text) parts.push(splits.text)

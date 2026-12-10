@@ -1,5 +1,6 @@
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import { AUDIT_RULES } from './audit.js'
+import { type ConversionCount, conversionLine } from './conversions.js'
 import type { IssueMeasure, StoredIssue } from './issues.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
@@ -81,8 +82,16 @@ export type WeekSite = {
   ai_visits?: {
     sessions: number
     previous: number
+    // Google Analytics key events in those sessions, such as sign-ups.
+    // Absent on summaries saved before key events were read.
+    key_events?: number
+    previous_key_events?: number
     by_source: { source: string; sessions: number }[]
   } | null
+  // Conversions, such as sign-ups, in the week and the week before, one
+  // per connected analytics tool in its own terms. Absent or empty when no
+  // tool is connected.
+  conversions?: ConversionCount[]
   // Google ranking updates that ran during the week or whose result
   // became ready in it (Monday email only), each with the site's result
   // once final data covers it, else null.
@@ -757,8 +766,12 @@ function aiVisitLines(site: WeekSite, brief: boolean): string[] {
     .filter((row) => row.sessions)
     .slice(0, brief ? 3 : 5)
     .map((row) => `${row.source} ${count(row.sessions)}`)
+  const keyEvents =
+    visits.key_events === undefined
+      ? ''
+      : ` Key events from those visits, such as sign-ups: ${count(visits.key_events)}, ${moved(visits.key_events, visits.previous_key_events ?? 0)} the week before.`
   return [
-    `- Visits from AI chat apps: ${plural(visits.sessions, 'session')} in Google Analytics, ${moved(visits.sessions, visits.previous)} the week before${sources.length ? ` (${sources.join(', ')})` : ''}.${brief ? '' : ' A visit only counts here when the app passes its name along, so the real number can be higher.'}`,
+    `- Visits from AI chat apps: ${plural(visits.sessions, 'session')} in Google Analytics, ${moved(visits.sessions, visits.previous)} the week before${sources.length ? ` (${sources.join(', ')})` : ''}.${keyEvents}${brief ? '' : ' A visit only counts here when the app passes its name along, so the real number can be higher.'}`,
   ]
 }
 
@@ -983,6 +996,9 @@ export function weekMarkdown(data: WeekData, brief = false): string {
       ),
       ...opportunityLines(site, brief),
       ...aiAnswerLines(site, brief),
+      ...(site.conversions ?? []).map(
+        (count) => `- Conversions: ${conversionLine(count)}`,
+      ),
       ...aiVisitLines(site, brief),
       ...workLines(site, brief),
       ...measuredLines(site, brief),

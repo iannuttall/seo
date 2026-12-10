@@ -240,6 +240,9 @@ export type CommandDeps = {
   // The Google sign-ins that can read Google Analytics. The report and
   // compare show the matching property's sessions beside Search Console.
   analytics?: AnalyticsAccess
+  // The person's saved provider keys (Clicky and Simple Analytics among
+  // them), for the conversions progress and the weekly summary count.
+  analyticsKeys?: () => Promise<Headers>
   // The weekly site audit and daily indexing checks of a property. Only the
   // hosted server sets it, and only for accounts in that beta.
   audit?: AuditAccess

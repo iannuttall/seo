@@ -49,6 +49,8 @@ export function simpleAnalyticsSites(keys: Headers): string[] {
 // The bare hostname a site's key is saved under, such as example.com for
 // https://www.example.com/blog/ or sc-domain:example.com.
 export const simpleAnalyticsHost = (site: string) => hostsOf(site)[0] ?? ''
+// The hostnames tried for a site, its own first.
+export const simpleAnalyticsHosts = (site: string) => hostsOf(site)
 
 // AI tools counted per period, most visitors first. A tool seen in both
 // referrers and utm_source tags costs one more request per pair of them.

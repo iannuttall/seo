@@ -4,6 +4,20 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-10',
     kind: 'New',
+    title: 'See the sign-ups your SEO brings',
+    text: 'Ask how many sign-ups your site has had since its baseline, and your agent counts them from Google Analytics, Clicky or Simple Analytics, each in its own terms. Your Monday summary shows them too.',
+    points: [
+      'Group your pages by kind, such as comparison, docs and blog, and your report shows which kinds bring sign-ups.',
+      'Visits from ChatGPT and other AI apps now show the sign-ups they led to.',
+    ],
+    link: {
+      href: '/docs/report#count-sign-ups-from-each-analytics-tool',
+      label: 'Count sign-ups from each analytics tool',
+    },
+  },
+  {
+    date: '2026-12-10',
+    kind: 'New',
     title: 'Sign out connected agents from your account page',
     text: 'Choose Sign out connected agents on your account page to revoke every MCP agent linked to your account without deleting your sites, keys or settings. Each agent asks you to sign in again when it next refreshes.',
     link: {

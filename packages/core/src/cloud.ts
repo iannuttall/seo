@@ -44,6 +44,9 @@ export type CloudCredentials = {
   indexmysite?: ({ label: string } & Token) | null
   // IndexNow keys saved on the account, by host.
   indexnow?: Record<string, string>
+  // seo login only: true once, for a new account, to ask its agent how it
+  // found SEO Skill.
+  askFound?: boolean
 }
 
 const linkFile = () => join(getSeoCliPaths().configDir, 'cloud.json')
@@ -100,17 +103,22 @@ function expiresSoon(value: CloudCredentials): boolean {
 // token is about to expire. With refreshClicky, the account first reads its
 // saved Clicky account's site list again.
 export async function cloudCredentials(
-  options: { refreshClicky?: boolean } = {},
+  options: { refreshClicky?: boolean; askFound?: boolean } = {},
 ): Promise<CloudCredentials> {
   const current = credentials ? await credentials.catch(() => null) : null
-  if (current && !expiresSoon(current) && !options.refreshClicky) {
+  if (
+    current &&
+    !expiresSoon(current) &&
+    !options.refreshClicky &&
+    !options.askFound
+  ) {
     return current
   }
   credentials = (async () => {
     const token = cloudToken()
     if (!token) throw new SeoError('AUTH_REQUIRED', notSignedIn())
     const result = await call<CloudCredentials & { message?: string }>(
-      `/account/cli/credentials${options.refreshClicky ? '?clicky=refresh' : ''}`,
+      `/account/cli/credentials${options.refreshClicky ? '?clicky=refresh' : options.askFound ? '?found=ask' : ''}`,
       { token },
     )
     if (result.status === 401) {

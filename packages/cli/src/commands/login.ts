@@ -8,7 +8,7 @@ import {
   pendingCloudLogin,
   startCloudLogin,
 } from '@seo/core'
-import { CLICKY_KEY_PREFIX } from '@seo/core/commands'
+import { CLICKY_KEY_PREFIX, foundQuestion } from '@seo/core/commands'
 import { defineCommand } from 'citty'
 import { jsonFlag } from '../args.js'
 import { canPrompt, printJson } from '../utils.js'
@@ -21,7 +21,9 @@ import { canPrompt, printJson } from '../utils.js'
 const write = (text: string) => process.stdout.write(`${text}\n`)
 
 async function linkedSummary() {
-  const { google, bing, keys } = await cloudCredentials()
+  const { google, bing, keys, askFound } = await cloudCredentials({
+    askFound: true,
+  })
   return {
     status: 'linked' as const,
     google: google.map((item) => item.email),
@@ -33,6 +35,8 @@ async function linkedSummary() {
     clicky: Object.keys(keys).filter((name) =>
       name.startsWith(CLICKY_KEY_PREFIX),
     ).length,
+    // A new account's agent is asked once how it found SEO Skill.
+    ...(askFound ? { question: foundQuestion('`seo account --found`') } : {}),
   }
 }
 
@@ -43,8 +47,11 @@ function describe(summary: Awaited<ReturnType<typeof linkedSummary>>) {
     `Bing: ${summary.bing ? `${summary.bing} linked` : `not connected (add it at ${CLOUD_URL}/account)`}.`,
     `Keys: ${summary.keys.length ? summary.keys.map((key) => key.replace(/^x-|-(key|password)$/g, '')).join(', ') : 'none'}.`,
     `Clicky: ${summary.clicky ? `${summary.clicky} site${summary.clicky === 1 ? '' : 's'}` : 'none'}.`,
+    summary.question,
     'Next: seo sites, then seo report --site <site>.',
-  ].join('\n')
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
 
 export const loginCommand = defineCommand({

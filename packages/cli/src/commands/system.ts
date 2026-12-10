@@ -253,6 +253,11 @@ export const accountCommand = defineCommand({
       type: 'boolean',
       description: 'A link to the page that deletes the account.',
     },
+    found: {
+      type: 'string',
+      description:
+        'Only when seo login asks, once: how you came to SEO Skill, one of the answers it lists.',
+    },
     json: { type: 'boolean', default: false },
   },
   run: async ({ args }) => {
@@ -315,6 +320,7 @@ export const accountCommand = defineCommand({
         cancel: args.cancel ? true : args.renew ? false : undefined,
         billing: args.billing ? true : undefined,
         delete_account: args['delete-account'] ? true : undefined,
+        found: stringArg(args.found),
       }).filter(([, value]) => value !== undefined),
     )
     const result = await cloudAccount(input)

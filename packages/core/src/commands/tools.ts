@@ -238,7 +238,6 @@ const listSites = async (surface: ToolSurface) =>
     usage: surface.deps.usage
       ? await surface.deps.usage().catch(() => null)
       : undefined,
-    askFound: await surface.deps.account?.askFound().catch(() => false),
   })
 
 export const SHARED_TOOLS: SharedTool[] = [

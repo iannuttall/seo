@@ -6,6 +6,7 @@ import {
   type CeilingInput,
   CLI_LINK,
   commandErrorFrom,
+  foundQuestion,
   MCP_INSTRUCTIONS,
   MCP_SERVER_INFO,
   runSharedTool,
@@ -26,6 +27,7 @@ import {
 } from './billing.ts'
 import { refreshClicky } from './clicky.ts'
 import { reportFailure } from './feedback.ts'
+import { claimFoundQuestion } from './found.ts'
 import { signInHint } from './google.ts'
 import { chargedBy, includedOn, ownKey, runResearch } from './included.ts'
 import { ownKeyRefusal, refusalMessage } from './own-key.ts'
@@ -231,9 +233,17 @@ export async function serveMcp(
           () => null,
         )
         try {
-          const text = await tool.run(context, input)
+          const result = await tool.run(context, input)
           count(null)
-          const problem = await payment
+          // The first result a new account's agent gets opens with the
+          // one-time question about how it found SEO Skill.
+          const [problem, ask] = await Promise.all([
+            payment,
+            claimFoundQuestion(context.env, context.userId).catch(() => false),
+          ])
+          const text = ask
+            ? `${foundQuestion("seo_account's found")}\n\n${result}`
+            : result
           return {
             content: [
               {

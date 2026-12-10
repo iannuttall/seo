@@ -1,6 +1,6 @@
 {
   "name": "seo",
-  "version": "0.58.0",
+  "version": "0.59.0",
   "description": "Autonomous SEO and AI search for SaaS and B2B teams. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing.",
   "mcpServers": {
     "seoskill": {

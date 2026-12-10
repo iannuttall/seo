@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.59.0
+
+### Added
+
+- Search Console platform properties (X, YouTube, Instagram and TikTok
+  accounts) work as their own kind of property. The report, `seo page`,
+  `seo compare` and `seo next` read their Search Console rows, AI Overviews
+  and AI Mode included, and leave out live page checks, Google index
+  status, analytics and Bing, saying so instead of returning an empty
+  result. `seo sites` names each one by platform and handle, and a post URL
+  resolves to its profile.
+
+### Fixed
+
+- `seo index` no longer sends URL Inspections for a platform property,
+  which Google rejects, or looks for a sitemap at `null/sitemap.xml`. It
+  says the profile has no index status and points to the posts that lost
+  clicks.
+
 ## 0.58.0
 
 ### Added

@@ -1,4 +1,9 @@
 import { queryShape, queryShapeLine } from '../analyze/query-shape.js'
+import {
+  COMPARE_VERDICT_RULES,
+  type CompareVerdict,
+  compareVerdict,
+} from '../analyze/traffic-anomaly-analysis.js'
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import { can, notForProfile, propertyOf } from '../gsc/property.js'
 import { analyticsBeside } from './analytics-site.js'
@@ -581,9 +586,38 @@ export async function runCompare(
     endDate: shiftIsoDate(input.date, -1),
   }
   const read = sharedReader(deps.searchAnalytics)
-  const [report, updates, analytics, clicky, simpleAnalytics, splits] =
+  const [report, daily, updates, analytics, clicky, simpleAnalytics, splits] =
     await Promise.all([
       siteOverview(read, input.site, after, before, input.pages),
+      // Daily totals from a few weeks before, for when the level changed
+      // and how much it swings day to day. A failed read leaves the
+      // verdict out, not the comparison.
+      read(input.site, {
+        startDate: shiftIsoDate(
+          before.startDate,
+          -COMPARE_VERDICT_RULES.leadDays,
+        ),
+        endDate: after.endDate,
+        dimensions: ['date'],
+        type: 'web',
+        dataState: 'final',
+        ...(input.pages
+          ? {
+              dimensionFilterGroups: [
+                {
+                  groupType: 'and' as const,
+                  filters: [
+                    {
+                      dimension: 'page',
+                      operator: 'contains' as const,
+                      expression: input.pages,
+                    },
+                  ],
+                },
+              ],
+            }
+          : {}),
+      }).catch(() => null),
       googleUpdates({ start: before.startDate, end: after.endDate }),
       analyticsBeside(deps.analytics, input.site, after, before, input.pages),
       clickyBeside(keys, input.site, after, before, input.pages),
@@ -606,6 +640,15 @@ export async function runCompare(
               ),
             ),
     ])
+  const verdict = daily
+    ? compareVerdict({
+        site: input.site,
+        rows: daily.rows,
+        date: input.date,
+        before,
+        after,
+      })
+    : null
   return {
     text: [
       overviewText(
@@ -613,6 +656,7 @@ export async function runCompare(
         `Compare on ${input.site}: ${days} days after ${input.date}`,
         originOf(input.site),
         10,
+        verdict && verdictText(verdict, input, days, deps),
       ),
       analytics?.text,
       clicky?.text,
@@ -626,6 +670,7 @@ export async function runCompare(
       .join('\n\n'),
     data: {
       ...report,
+      ...(verdict ? { verdict } : {}),
       ...(analytics ? { analytics: analytics.data } : {}),
       ...(clicky ? { clicky: clicky.data } : {}),
       ...(simpleAnalytics ? { simpleAnalytics: simpleAnalytics.data } : {}),
@@ -633,6 +678,56 @@ export async function runCompare(
       googleUpdates: updates,
     },
   }
+}
+
+const count = (value: number) => Math.round(value).toLocaleString('en-US')
+const signed = (value: number | null) =>
+  value === null ? 'n/a' : `${value > 0 ? '+' : ''}${value}%`
+
+// The verdict in words: when the level changed against the date, days
+// left out as unusual, and whether the change is beyond normal swings.
+function verdictText(
+  verdict: CompareVerdict,
+  input: CompareInput,
+  days: number,
+  deps: CommandDeps,
+): string {
+  const { matchDays } = COMPARE_VERDICT_RULES
+  const { date } = input
+  const lines = verdict.metrics.map((item) => {
+    const name = item.metric === 'clicks' ? 'Clicks' : 'Impressions'
+    const parts = [
+      `${name} per day: ${count(item.allDays.before)} before, ${count(item.allDays.after)} after (${signed(item.allDays.percentChange)}).`,
+    ]
+    if (item.unusualDays.length) {
+      const list = item.unusualDays
+        .map((day) => `${day.date} (${count(day.value)}, ${day.period})`)
+        .join(', ')
+      parts.push(
+        `Unusual days left out: ${list}. Without them: ${count(item.before)} before, ${count(item.after)} after (${signed(item.percentChange)}).`,
+      )
+    }
+    const shift = item.daysFromDate
+    if (item.changeDate && shift !== null && Math.abs(shift) > matchDays) {
+      const away = `${Math.abs(shift)} days ${shift < 0 ? 'before' : 'after'} ${date}`
+      parts.push(
+        `The level changed on ${item.changeDate}, ${away}, so the change ${shift < 0 ? 'started before' : 'came after'} this date.${shift < days ? ` ${deps.call('compare', { site: input.site, date: item.changeDate, ...(input.pages ? { pages: input.pages } : {}) })} measures it from that day.` : ''}`,
+      )
+    } else if (item.changeDate) {
+      parts.push(
+        `The level changed on ${item.changeDate}, which matches this date.`,
+      )
+    } else {
+      parts.push('No sudden change in level in these weeks.')
+    }
+    parts.push(
+      item.beyondNoise
+        ? `The change is beyond normal day-to-day swings${item.zScore === null ? '' : ` (z ${item.zScore})`}.`
+        : `The change is within normal day-to-day swings${item.zScore === null ? '' : ` (z ${item.zScore})`}, so it may be noise.`,
+    )
+    return parts.join(' ')
+  })
+  return `Verdict (heuristic, from daily Search Console totals):\n${lines.map((line) => `- ${line}`).join('\n')}`
 }
 
 const LOST_SHARE = 0.2

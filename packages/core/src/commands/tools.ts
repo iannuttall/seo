@@ -459,7 +459,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     command: 'compare',
     title: 'Before and after a date',
     description:
-      'Compares equal periods before and after a date, such as a site change or a Google update: totals, devices, and the pages and queries that moved, Google Analytics sessions from the property whose web stream matches the site, Clicky visits from a saved Clicky site with the same domain, Simple Analytics visitors when an API key is saved and it has the site, brand against not brand by the saved brand names and by Google’s own classification, each market group saved in the business context, and Google updates in the window. Optional pages narrows it to URLs that contain that text, such as /blog/.',
+      'Compares equal periods before and after a date, such as a site change or a Google update: a verdict from daily totals on when the level changed against the date, unusual days left out, and whether the change is beyond normal day-to-day swings; totals, devices, and the pages and queries that moved, Google Analytics sessions from the property whose web stream matches the site, Clicky visits from a saved Clicky site with the same domain, Simple Analytics visitors when an API key is saved and it has the site, brand against not brand by the saved brand names and by Google’s own classification, each market group saved in the business context, and Google updates in the window. Optional pages narrows it to URLs that contain that text, such as /blog/.',
     input: z.object({
       site,
       date: z

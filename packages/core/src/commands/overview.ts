@@ -286,6 +286,8 @@ export function overviewText(
   heading: string,
   origin: string,
   rowsPerList: number,
+  // Lines that go straight after the heading, such as compare's verdict.
+  lead?: string | null,
 ): string {
   const range = report.range as DateRange
   const before = report.comparisonRange as DateRange
@@ -329,6 +331,7 @@ export function overviewText(
   }
   return [
     `${heading}, ${range.startDate} to ${range.endDate} against ${before.startDate} to ${before.endDate}${report.pageContains ? `, pages whose URL contains "${report.pageContains}"` : ''}.`,
+    lead,
     `Totals: clicks ${t.clicks} (was ${t.previousClicks}, ${change(t.clicksChangePct)}), impressions ${t.impressions} (was ${t.previousImpressions}, ${change(t.impressionsChangePct)}), CTR ${t.ctr} (was ${t.previousCtr}), average position ${t.position} (was ${t.previousPosition}).`,
     notHumanText(report.likelyNotHuman as LikelyNotHuman | undefined),
     `Devices:\n${table(report.devices as Record<string, unknown>[], ['device', 'clicks', 'previousClicks', 'impressions', 'position'], null)}`,

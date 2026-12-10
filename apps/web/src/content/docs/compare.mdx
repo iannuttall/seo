@@ -18,6 +18,7 @@ Compare the /blog/ pages on example.com before and after 2026-09-15
 
 ## What comes back
 
+- A verdict on whether the change really started on your date. See [Check the change started on your date](#check-the-change-started-on-your-date).
 - Totals for clicks, impressions, click-through rate and position in each period.
 - The same split by device.
 - The pages and queries that moved the most.
@@ -29,6 +30,22 @@ Compare the /blog/ pages on example.com before and after 2026-09-15
 The Google Analytics property is the one whose web stream matches the site. You do not pick it. If clicks fell but sessions from all channels fell the same way, the drop is probably not only in search.
 
 The periods are the same length, so the comparison is fair. It needs at least three days of final Search Console data after the date, so very recent changes have to wait a few days.
+
+## Check the change started on your date
+
+Two totals side by side can mislead. Traffic may have dropped a week before your release, or a few odd days may have pushed one period up. So the comparison opens with a verdict on clicks and impressions, worked out from Search Console's daily numbers for both periods and the four weeks before:
+
+- The day the level changed. When that's a few days before or after your date, the verdict gives the day and how to compare from it.
+- Unusual days, such as a burst of clicks over a few days. A day is unusual when it gets more than twice, or under half, what the same weekday usually gets in the weeks around it. The verdict lists them and gives the change with them left out. Quiet weekends don't count.
+- Whether the change is bigger than the site's usual day-to-day ups and downs. A change within them may be noise.
+
+```prompt
+Compare example.com before and after 2026-09-15. Did the change really start that day?
+```
+
+The verdict is a rule of thumb from daily totals. To see which pages caused an unusual day, ask for clicks by page on that date.
+
+The lists of pages and queries that moved come from the top 5,000 rows in each period. When a listed page or query is below those rows in one period, its real numbers are looked up, so it never shows as zero when it still had traffic.
 
 <Callout title="Timing is not cause">
 An update in the window shows that the dates match. It does not prove the update caused the change. Check releases, tracking and seasonality before you decide.

@@ -1,3 +1,4 @@
+import { jsonResponse } from './http.ts'
 import type {
   ToolIdentityReservation,
   ToolIdentityReservationInput,
@@ -35,24 +36,6 @@ const PUBLIC_TOOL_BY_PATH = new Map<string, PublicWorkerToolId>([
   ['/api/tools/seo-checker', 'seo-checker'],
   ['/api/tools/internal-links', 'internal-links'],
 ])
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
-function jsonResponse(
-  value: unknown,
-  status: number,
-  headers: HeadersInit = {},
-) {
-  return Response.json(value, {
-    status,
-    headers: { ...JSON_HEADERS, ...headers },
-  })
-}
 
 async function reserveIdentityQuota(
   guard: ProtectedToolGuardStub,

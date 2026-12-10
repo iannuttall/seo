@@ -360,3 +360,44 @@ test('public sign-up sources fold any value under three sign-ups into Other', ()
     }
   }
 })
+
+test('telemetry ingest returns 429 when rate limited and skips writing to D1', async () => {
+  let wrote = false
+  const env = {
+    TELEMETRY_DB: {
+      prepare() {
+        wrote = true
+        return {
+          bind() {
+            return {
+              async run() {},
+            }
+          },
+        }
+      },
+    },
+    TOOL_CLIENT_RATE_LIMITER: {
+      async limit() {
+        return { success: false }
+      },
+    },
+  } satisfies Parameters<typeof handleTelemetryIngest>[1]
+  const request = new Request('https://seoskill.dev/api/t', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'cf-connecting-ip': '203.0.113.10',
+    },
+    body: JSON.stringify({
+      schema: 1,
+      event: 'first_run',
+      version: '0.2.0',
+      os: 'linux',
+      agent: 'codex',
+    }),
+  })
+  const response = await handleTelemetryIngest(request, env)
+  assert.equal(response.status, 429)
+  assert.equal(response.headers.get('retry-after'), '60')
+  assert.equal(wrote, false)
+})

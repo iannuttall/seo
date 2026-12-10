@@ -1,11 +1,9 @@
 import { dateWindow, usageNextSteps } from '@seo/core/commands'
 import { z } from 'zod'
-import { propertyChoices } from './audit/choices.ts'
 import { includedOn, settle } from './included.ts'
 import type { LinksResult } from './internal-links/result.ts'
 import type { Billing, RunState } from './internal-links/run.ts'
 import { MARKUP, release, reserve, spendable, usageOf } from './meter.ts'
-import { accountsOf } from './store.ts'
 import {
   defineTool,
   type Tool,
@@ -14,23 +12,28 @@ import {
 } from './tools/registry.ts'
 
 // Drops the person's saved results, for Delete everything and for removing
-// a Google account. Reads the property list before the accounts go.
+// a Google account. Only destroys Durable Objects that actually started a
+// run for this user, instead of waking a DO for every GSC property.
 export async function forgetInternalLinks(
   env: Env,
   userId: string,
 ): Promise<void> {
-  const found = await propertyChoices(
-    env,
-    userId,
-    await accountsOf(env, userId),
+  const { results } = await env.DB.prepare(
+    'SELECT property FROM internal_links_sites WHERE user_id = ?',
   )
+    .bind(userId)
+    .all<{ property: string }>()
+  if (!results.length) return
   await Promise.all(
-    found.choices.map(({ property }) =>
+    results.map(({ property }) =>
       env.INTERNAL_LINKS.get(
         env.INTERNAL_LINKS.idFromName(JSON.stringify([userId, property])),
       ).destroy(),
     ),
   )
+  await env.DB.prepare('DELETE FROM internal_links_sites WHERE user_id = ?')
+    .bind(userId)
+    .run()
 }
 
 // --- seo_internal_links on the hosted MCP ------------------------------------
@@ -228,6 +231,12 @@ export const internalLinksTool: Tool = defineTool({
         }
       }
     }
+    await env.DB.prepare(
+      `INSERT INTO internal_links_sites (user_id, property, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT (user_id, property) DO UPDATE SET updated_at = excluded.updated_at`,
+    )
+      .bind(userId, property, Date.now())
+      .run()
     const outcome = await object
       .start({
         userId,

@@ -4,6 +4,7 @@ import {
   validateSitemapByteStream,
 } from '../../src/lib/sitemap-validator.ts'
 import { defaultToolUrlToHttps } from '../../src/lib/tool-url.ts'
+import { jsonResponse } from './http.ts'
 import {
   isBrowserRequestFromSameSite,
   parseSitemapUrl,
@@ -23,18 +24,7 @@ export const SITEMAP_VALIDATOR_REQUEST_LIMITS = Object.freeze({
   timeoutMilliseconds: SITEMAP_EXTRACTOR_LIMITS.requestTimeoutMilliseconds,
 })
 
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
 class ValidatorInputError extends Error {}
-
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
 
 async function readRequest(request: Request): Promise<unknown> {
   const declared = Number(request.headers.get('content-length'))

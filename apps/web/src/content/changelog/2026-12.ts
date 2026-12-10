@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-10',
+    kind: 'New',
+    title: 'Sign out connected agents from your account page',
+    text: 'Choose Sign out connected agents on your account page to revoke every MCP agent linked to your account without deleting your sites, keys or settings. Each agent asks you to sign in again when it next refreshes.',
+    link: {
+      href: '/docs/mcp#sign-out-connected-agents',
+      label: 'Sign out connected agents',
+    },
+  },
+  {
+    date: '2026-12-10',
     kind: 'Improved',
     title: 'Before-and-after comparisons check the date',
     text: 'Ask your agent to compare before and after a change, and it now says whether traffic really moved on that day or earlier, leaves out a few odd days such as a burst of clicks, and says whether the change is bigger than normal swings.',

@@ -1,3 +1,4 @@
+import { jsonResponse } from './http.ts'
 import { safePublicFetchMessage } from './public-fetch-errors.ts'
 import { isBrowserRequestFromSameSite, parseSitemapUrl } from './sitemap.ts'
 
@@ -35,20 +36,9 @@ export type RobotsTxtFetchResult = {
   message: string
 }
 
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
 class ToolInputError extends Error {}
 class ToolFetchError extends Error {}
 class ToolLimitError extends Error {}
-
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
 
 async function readBoundedRequest(request: Request): Promise<unknown> {
   const declared = Number(request.headers.get('content-length'))

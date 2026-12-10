@@ -188,6 +188,7 @@ CREATE TABLE IF NOT EXISTS urls (
   alias INTEGER,
   attempts INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS urls_state_id ON urls (state, id);
 CREATE TABLE IF NOT EXISTS pages (
   id INTEGER PRIMARY KEY,
   url_id INTEGER NOT NULL UNIQUE,
@@ -679,6 +680,9 @@ export class InternalLinks extends DurableObject<Env> {
       this.one<{ pages: number }>('SELECT pages FROM run')?.pages ?? 0
     // Set when the site asks the crawler to slow down: when to carry on.
     const wake: { pause: number | null } = { pause: null }
+    const anchorCount = {
+      n: this.one<{ n: number }>('SELECT count(*) AS n FROM anchors')?.n ?? 0,
+    }
     let nextStart = Date.now()
     while (
       Date.now() < deadline &&
@@ -704,9 +708,11 @@ export class InternalLinks extends DurableObject<Env> {
         const wait = nextStart - Date.now()
         if (wait > 0) await sleep(wait)
         nextStart = Math.max(nextStart + gap, Date.now())
-        const task = this.fetchOne(site, robots, row).then((retryAfter) => {
-          if (retryAfter !== null) wake.pause = Date.now() + retryAfter
-        })
+        const task = this.fetchOne(site, robots, row, anchorCount).then(
+          (retryAfter) => {
+            if (retryAfter !== null) wake.pause = Date.now() + retryAfter
+          },
+        )
         const tracked: Promise<void> = task.finally(() =>
           active.delete(tracked),
         )
@@ -753,6 +759,7 @@ export class InternalLinks extends DurableObject<Env> {
     site: Run,
     robots: Robots,
     row: { id: number; url: string },
+    anchorCount: { n: number },
   ): Promise<number | null> {
     // The URL is finished, skipped for a reason or not; nothing to pause.
     const done = (reason?: CrawlSkipReason): null => {
@@ -848,8 +855,6 @@ export class InternalLinks extends DurableObject<Env> {
       const contextual = new Set<number>()
       const other = new Set<number>()
       const pageId = run.pages + 1
-      let anchors =
-        this.one<{ n: number }>('SELECT count(*) AS n FROM anchors')?.n ?? 0
       for (const link of hrefs) {
         const id = ids.get(link.href)
         if (id === undefined) continue
@@ -857,9 +862,9 @@ export class InternalLinks extends DurableObject<Env> {
           contextual.add(id)
           if (
             GENERIC_ANCHORS.test(link.text.trim()) &&
-            anchors < GENERIC_ANCHOR_LIMIT
+            anchorCount.n < GENERIC_ANCHOR_LIMIT
           ) {
-            anchors += 1
+            anchorCount.n += 1
             this.sql.exec(
               'INSERT INTO anchors (source, href, text) VALUES (?, ?, ?)',
               pageId,

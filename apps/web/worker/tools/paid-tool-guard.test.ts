@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
+import { PaidToolGuard } from './paid-tool-guard.ts'
 import {
   decidePaidToolQuota,
   derivePaidToolIdentityFromRequest,
@@ -338,4 +340,61 @@ test('Turnstile fails closed on oversized or unavailable responses', async () =>
     reason: 'unavailable',
     retryable: true,
   })
+})
+
+test('PaidToolGuard reserves internal-links-jev (typesafe) on a fresh object without SQL CHECK failure', async () => {
+  const db = new DatabaseSync(':memory:')
+  let alarm: number | null = null
+  const sql = {
+    exec: <T extends Record<string, unknown>>(
+      query: string,
+      ...bindings: unknown[]
+    ) => {
+      if (!bindings.length && query.includes(';')) {
+        db.exec(query)
+        return { toArray: () => [] as T[] }
+      }
+      const stmt = db.prepare(query)
+      if (/^\s*SELECT\b/i.test(query)) {
+        const rows = stmt.all(...(bindings as never[])) as T[]
+        return { toArray: () => rows }
+      }
+      stmt.run(...(bindings as never[]))
+      return { toArray: () => [] as T[] }
+    },
+  }
+  const ctx = {
+    blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
+    storage: {
+      sql,
+      transactionSync: <T>(fn: () => T) => fn(),
+      getAlarm: async () => alarm,
+      setAlarm: async (value: number) => {
+        alarm = value
+      },
+      deleteAll: async () => undefined,
+    },
+  } as unknown as DurableObjectState
+  const guard = new PaidToolGuard(ctx, {} as Cloudflare.Env)
+  const response = await guard.fetch(
+    new Request('https://paid-tool-guard.internal/reserve', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        day: '2026-12-10',
+        identityHash: 'a'.repeat(64),
+        tool: 'internal-links-jev',
+        providerDailyLimit: 300,
+      }),
+    }),
+  )
+  assert.equal(response.status, 200)
+  const result = (await response.json()) as {
+    allowed: boolean
+    provider: string
+    providerUsed: number
+  }
+  assert.equal(result.allowed, true)
+  assert.equal(result.provider, 'typesafe')
+  assert.equal(result.providerUsed, 3)
 })

@@ -26,7 +26,6 @@ import {
   state,
   syncKnown,
   unalertedChanges,
-  weekClicks,
 } from './checks.ts'
 import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
@@ -36,9 +35,15 @@ import * as orders from './order.ts'
 import { withRedirects } from './redirects.ts'
 import { type RenderState, renderForRun, saveRendering } from './render.ts'
 import { analyse, type RunSummary } from './rules.ts'
-import { DEFAULT_CRAWL_PAGES, DISPOSABLE, migrate } from './schema.ts'
+import {
+  DEFAULT_CRAWL_PAGES,
+  DISPOSABLE,
+  migrate,
+  PRODUCT_TOKEN,
+} from './schema.ts'
 import { scopeOf, startOf } from './scope.ts'
 import { readSitemap } from './sitemap.ts'
+import { weekClicks, weekSummary } from './week-summary.ts'
 
 // One object per person and Search Console property (the weekly-audit
 // beta). Each wake is an alarm that claims up to BATCH_PAGES queued URLs,
@@ -50,7 +55,8 @@ import { readSitemap } from './sitemap.ts'
 
 export const USER_AGENT =
   'Mozilla/5.0 (compatible; SEOSkillBot/1.0; +https://seoskill.dev)'
-export const PRODUCT_TOKEN = 'SEOSkillBot'
+export { PRODUCT_TOKEN }
+
 const MAX_CONCURRENCY = 4
 const MAX_RPS = 4
 const BATCH_PAGES = 200
@@ -173,8 +179,11 @@ export class SiteAudit extends DurableObject<Env> {
       const hasPages = meter.one<{ n: number }>(
         "SELECT count(*) AS n FROM (SELECT 1 FROM pages WHERE state = 'fetched' LIMIT 1)",
       )?.n
-      // Last week's pages stay one more run, for "what changed".
+      // Last week's pages stay one more run, for "what changed". Drop its
+      // index first so SQLite does not keep pages_state_depth on pages_prev
+      // and skip creating it on the new pages table.
       meter.run('DROP TABLE IF EXISTS pages_prev')
+      meter.run('DROP INDEX IF EXISTS pages_state_depth')
       if (hasPages) meter.run('ALTER TABLE pages RENAME TO pages_prev')
       else meter.run('DROP TABLE pages')
       meter.run('DROP TABLE sitemaps')
@@ -916,79 +925,11 @@ export class SiteAudit extends DurableObject<Env> {
     const meter = new Meter(this.ctx.storage)
     const site = meter.one<Site>('SELECT * FROM site')
     if (!site) return null
-    const run = meter.one<{
-      id: string
-      finished_at: number
-      status: string
-      summary: string
-    }>(
-      'SELECT id, finished_at, status, summary FROM runs WHERE finished_at < ? ORDER BY finished_at DESC, id LIMIT 1',
-      end,
-    )
-    const error = run
-      ? (meter.one<{ error: string | null }>(
-          'SELECT error FROM run WHERE id = ?',
-          run.id,
-        )?.error ?? null)
-      : null
-    const rules = meter.all<{ rule: string; n: number }>(
-      `SELECT rule, count(*) AS n FROM findings
-       WHERE (first_seen_at >= ? AND first_seen_at < ?) OR (reopened_at >= ? AND reopened_at < ?)
-       GROUP BY rule ORDER BY n DESC, rule`,
-      start,
-      end,
-      start,
-      end,
-    )
-    const counts = meter.one<{
-      checked: number
-      dropped: number
-      returned: number
-    }>(
-      `SELECT count(*) FILTER (WHERE checked_at >= ? AND checked_at < ?) AS checked,
-         count(*) FILTER (WHERE transition = 'dropped' AND transition_at >= ? AND transition_at < ?) AS dropped,
-         count(*) FILTER (WHERE transition = 'returned' AND transition_at >= ? AND transition_at < ?) AS returned
-       FROM checks`,
-      start,
-      end,
-      start,
-      end,
-      start,
-      end,
-    )
-    const dropped = meter.all<{ url: string; coverage: string | null }>(
-      `SELECT url, coverage FROM checks
-       WHERE transition = 'dropped' AND transition_at >= ? AND transition_at < ?
-       ORDER BY top DESC, prev_clicks + clicks DESC, url LIMIT ?`,
-      start,
-      end,
-      MAX_DROPPED_PAGES,
-    )
+    const summary = weekSummary(meter, start, end, MAX_DROPPED_PAGES)
     const clicks = await this.google(site)
       .then((google) => weekClicks(google.searchAnalytics(), site.property))
       .catch(() => null)
-    return {
-      crawl: run
-        ? {
-            finished_at: run.finished_at,
-            status: run.status === 'failed' ? 'failed' : 'done',
-            error,
-            pages: (JSON.parse(run.summary) as RunSummary).pages.fetched,
-            new_issues: rules.reduce((sum, row) => sum + row.n, 0),
-            top_rule: rules[0]?.rule ?? null,
-          }
-        : null,
-      index:
-        counts && (counts.checked || counts.dropped || counts.returned)
-          ? {
-              checked: counts.checked,
-              dropped: counts.dropped,
-              returned: counts.returned,
-              dropped_pages: dropped,
-            }
-          : null,
-      clicks,
-    }
+    return { ...summary, clicks }
   }
 
   // The person's Google accounts, read from D1 each time so a refreshed or
@@ -1004,22 +945,45 @@ export class SiteAudit extends DurableObject<Env> {
   private async checkWake(): Promise<void> {
     const meter = new Meter(this.ctx.storage)
     if (orders.oneOff(meter)) return
-    const site = await gapWake<Site>(this.env, meter, this.ctx.storage)
+    let loaded: Promise<Awaited<ReturnType<typeof accountsOf>>> | null = null
+    const getAccounts = (userId: string) => {
+      loaded ??= accountsOf(this.env, userId)
+      return loaded
+    }
+    const site = await gapWake<Site>(
+      this.env,
+      meter,
+      this.ctx.storage,
+      getAccounts,
+    )
     if (!site) return
-    await aiWake(this.env, meter, this.ctx.storage, site)
+    await aiWake(this.env, meter, this.ctx.storage, site, getAccounts)
     const saved = state(meter)
     // A new site's checks start at once.
     let at = saved ? saved.next_at : Date.now()
     if (at !== null && at <= Date.now()) {
-      at = (await hasWeeklyAudit(this.env, site.user_id))
-        ? await runChecks(meter, site, await this.google(site), Date.now())
-        : null
-      saveState(meter, { next_at: at })
+      const outcome = (await hasWeeklyAudit(this.env, site.user_id))
+        ? await runChecks(
+            meter,
+            site,
+            directory(this.env, await getAccounts(site.user_id)),
+            Date.now(),
+          )
+        : { next: null, changed: false }
+      at = outcome.next
+      saveState(meter, {
+        next_at: at,
+        ...(outcome.changed ? { monitor_pushed_at: null } : {}),
+      })
       await flushUnmetered(this.env, meter, site.user_id)
-      await this.pushMonitor(meter, site)
+      const current = state(meter)
+      if (outcome.changed || !current?.monitor_pushed_at) {
+        await this.pushMonitor(meter, site)
+      }
       // A new day's plan goes to D1 for the account page.
-      const now = state(meter)
-      if (now?.day && now.day !== saved?.day) await this.pushCoverage(site)
+      if (current?.day && current.day !== saved?.day) {
+        await this.pushCoverage(site)
+      }
     }
     if (at === null) return
     const current = await this.ctx.storage.getAlarm()
@@ -1054,12 +1018,14 @@ export class SiteAudit extends DurableObject<Env> {
   // What the checks are doing, for the account page's Sites tab. A failed
   // push is tried again after the next run of the checks.
   private async pushMonitor(meter: Meter, site: Site): Promise<void> {
-    await this.env.DB.prepare(
+    const saved = await this.env.DB.prepare(
       'UPDATE audit_sites SET monitor = ? WHERE user_id = ? AND property = ?',
     )
       .bind(JSON.stringify(monitorOf(meter, site)), site.user_id, site.property)
       .run()
-      .catch(() => null)
+      .then(() => true)
+      .catch(() => false)
+    if (saved) saveState(meter, { monitor_pushed_at: Date.now() })
   }
 
   // The day's properties and suggested folders, for the account page. A

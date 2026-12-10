@@ -6,6 +6,7 @@ import {
   parseAttributes,
   previewContentType,
 } from './favicon-image.ts'
+import { jsonResponse, readBoundedBytes as readStreamBytes } from './http.ts'
 import {
   isBrowserRequestFromSameSite,
   parseSitemapUrl,
@@ -91,13 +92,6 @@ export type FaviconCheckerResult = {
   limitations: string[]
 }
 
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const GOOGLE_RELATIONSHIPS = new Set([
   'icon',
@@ -135,40 +129,15 @@ type IconCandidate = {
   declarations: FaviconIcon['declarations']
 }
 
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
-
-async function readBoundedBytes(
+function readBoundedBytes(
   body: ReadableStream<Uint8Array> | null,
   maximumBytes: number,
 ): Promise<Uint8Array> {
-  if (!body) return new Uint8Array()
-  const reader = body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  try {
-    while (true) {
-      const chunk = await reader.read()
-      if (chunk.done) break
-      total += chunk.value.byteLength
-      if (total > maximumBytes) {
-        await reader.cancel()
-        throw new FaviconLimitError('The response exceeded its download limit.')
-      }
-      chunks.push(chunk.value)
-    }
-  } finally {
-    reader.releaseLock()
-  }
-
-  const combined = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    combined.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return combined
+  return readStreamBytes(
+    body,
+    maximumBytes,
+    () => new FaviconLimitError('The response exceeded its download limit.'),
+  )
 }
 
 async function readFetchedBytes(

@@ -4,6 +4,7 @@ import {
   parseAttributes,
   previewContentType,
 } from './favicon-image.ts'
+import { jsonResponse, readBoundedBytes } from './http.ts'
 import { type PageSignals, readPageSignals } from './page-signals.ts'
 import { safePublicFetchMessage } from './public-fetch-errors.ts'
 import {
@@ -61,12 +62,6 @@ export type SerpPreviewFetchResult = {
   warnings: string[]
 }
 
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
 export class ToolInputError extends Error {}
@@ -84,40 +79,15 @@ export type FetchedResource = {
   headers: Headers
 }
 
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
-
-export async function readBounded(
+export function readBounded(
   body: ReadableStream<Uint8Array> | null,
   maximumBytes: number,
 ): Promise<Uint8Array> {
-  if (!body) return new Uint8Array()
-  const reader = body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  try {
-    while (true) {
-      const chunk = await reader.read()
-      if (chunk.done) break
-      total += chunk.value.byteLength
-      if (total > maximumBytes) {
-        await reader.cancel()
-        throw new ToolLimitError('The fetched file exceeded its size limit.')
-      }
-      chunks.push(chunk.value)
-    }
-  } finally {
-    reader.releaseLock()
-  }
-
-  const bytes = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return bytes
+  return readBoundedBytes(
+    body,
+    maximumBytes,
+    () => new ToolLimitError('The fetched file exceeded its size limit.'),
+  )
 }
 
 export async function readRequest(request: Request): Promise<unknown> {

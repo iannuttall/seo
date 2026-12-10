@@ -4,7 +4,13 @@ import { view } from './page.ts'
 import { googleSignedIn, googleSignInUrl } from './providers.ts'
 import { type Sealed, seal, sha256Base64Url, unseal } from './seal.ts'
 import { firstTouch, type SignupSource, userAgentOf } from './signup.ts'
-import { createUser, linkAccount, ownerOf, userExists } from './store.ts'
+import {
+  consumeOAuthCode,
+  createUser,
+  linkAccount,
+  ownerOf,
+  tokenVersionOf,
+} from './store.ts'
 
 // OAuth for MCP clients, with Google as the sign-in. The client id, sign-in
 // state and code are sealed values the client carries. Our tokens carry only
@@ -213,19 +219,20 @@ export async function toGoogle(request: Request, env: Env): Promise<Response> {
 }
 
 // The person who owns a Google account, created on first sign-in with where
-// they came from. The account's tokens are saved for them.
+// they came from. The account's tokens are saved for them. Returns 'conflict'
+// when linking a Google account already owned by another SEO Skill account,
+// refusing to silently steal or delete the other user's account.
 export async function signInPerson(
   env: Env,
   code: string,
   into: string | null,
   source: () => Promise<SignupSource>,
-): Promise<string | null> {
+): Promise<string | 'conflict' | null> {
   const signedIn = await googleSignedIn(env, code)
   if (!signedIn) return null
-  const userId =
-    into ??
-    (await ownerOf(env, 'google', signedIn.subject)) ??
-    (await createUser(env, await source()))
+  const existing = await ownerOf(env, 'google', signedIn.subject)
+  if (into && existing && existing !== into) return 'conflict'
+  const userId = into ?? existing ?? (await createUser(env, await source()))
   await linkAccount(env, userId, {
     provider: 'google',
     subject: signedIn.subject,
@@ -284,7 +291,7 @@ export async function callback(
       ...firstTouch(request),
     }
   })
-  if (!userId) {
+  if (!userId || userId === 'conflict') {
     back.searchParams.set('error', 'server_error')
     back.searchParams.set(
       'error_description',
@@ -302,6 +309,7 @@ export async function callback(
       redirectUri: flow.redirectUri,
       challenge: flow.challenge,
       userId,
+      jti: crypto.randomUUID(),
       exp: Date.now() + CODE_TTL,
     }),
   )
@@ -310,9 +318,15 @@ export async function callback(
 
 async function issue(
   env: Env,
-  input: { clientId: string; userId: string },
+  input: { clientId: string; userId: string; tv?: number },
 ): Promise<Response> {
-  const client = await unseal(env.SEAL_KEY, input.clientId, 'client')
+  const [client, tv] = await Promise.all([
+    unseal(env.SEAL_KEY, input.clientId, 'client'),
+    input.tv !== undefined
+      ? Promise.resolve(input.tv)
+      : tokenVersionOf(env, input.userId),
+  ])
+  if (tv === null) return oauthError('invalid_grant', 'Sign in again.')
   return json({
     access_token: await seal(env.SEAL_KEY, {
       k: 'user-access',
@@ -326,6 +340,7 @@ async function issue(
       k: 'user-refresh',
       clientId: input.clientId,
       userId: input.userId,
+      tv,
     }),
   })
 }
@@ -347,6 +362,9 @@ export async function token(request: Request, env: Env): Promise<Response> {
     ) {
       return oauthError('invalid_grant', 'The code is not valid or expired.')
     }
+    if (code.jti && !(await consumeOAuthCode(env, code.jti, code.exp))) {
+      return oauthError('invalid_grant', 'The code has already been used.')
+    }
     return issue(env, code)
   }
   if (grant === 'refresh_token') {
@@ -355,14 +373,14 @@ export async function token(request: Request, env: Env): Promise<Response> {
       field('refresh_token'),
       'user-refresh',
     )
-    if (
-      !refresh ||
-      refresh.clientId !== field('client_id') ||
-      !(await userExists(env, refresh.userId))
-    ) {
+    if (!refresh || refresh.clientId !== field('client_id')) {
       return oauthError('invalid_grant', 'Sign in again.')
     }
-    return issue(env, refresh)
+    const tv = await tokenVersionOf(env, refresh.userId)
+    if (tv === null || (refresh.tv ?? 0) !== tv) {
+      return oauthError('invalid_grant', 'Sign in again.')
+    }
+    return issue(env, { ...refresh, tv })
   }
   return oauthError(
     'unsupported_grant_type',

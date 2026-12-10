@@ -1,4 +1,5 @@
 import { runAiAnswers } from '@seo/core/commands'
+import { record } from './http.ts'
 import {
   allowLocalTurnstileTest,
   dailyLimit,
@@ -59,13 +60,6 @@ type AnswerRow = {
   cited_url?: unknown
   mentioned_as?: unknown
   answered_at?: unknown
-}
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('Invalid request.')
-  }
-  return value as Record<string, unknown>
 }
 
 function parseDomain(value: unknown): string | null {

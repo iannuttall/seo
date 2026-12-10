@@ -144,6 +144,11 @@ test('a second Bing sign-in adds an account, and Reconnect replaces only its own
       refresh_token: `refresh-${signIns}`,
     })
   }) as typeof fetch
+  const sessionCookie = `seo_session=${await seal(SEAL_KEY, {
+    k: 'session',
+    userId: 'u1',
+    exp: Date.now() + 60_000,
+  })}`
   const signIn = async (subject?: string) => {
     const state = await seal(SEAL_KEY, {
       k: 'bing',
@@ -153,7 +158,8 @@ test('a second Bing sign-in adds an account, and Reconnect replaces only its own
     })
     const response = await bingCallback(
       new Request(
-        `https://seoskill.example/oauth/bing/callback?code=c&state=${encodeURIComponent(state)}`,
+        `https://seoskill.example/account/bing/done?code=c&state=${encodeURIComponent(state)}`,
+        { headers: { cookie: sessionCookie } },
       ),
       env,
     )
@@ -182,4 +188,19 @@ test('a second Bing sign-in adds an account, and Reconnect replaces only its own
     ],
   )
   assert.equal(accounts[1]?.subject, second)
+
+  // A Bing callback without a matching seo_session cookie must not link.
+  const attackerState = await seal(SEAL_KEY, {
+    k: 'bing',
+    userId: 'u1',
+    exp: Date.now() + 60_000,
+  })
+  const csrf = await bingCallback(
+    new Request(
+      `https://seoskill.example/account/bing/done?code=c&state=${encodeURIComponent(attackerState)}`,
+    ),
+    env,
+  )
+  assert.notEqual(csrf.status, 303)
+  assert.equal((await bing()).length, 2)
 })

@@ -9,7 +9,6 @@ import {
   isLostPage,
   type SearchAnalyticsQuery,
   searchConsoleDay,
-  type WeekSite,
 } from '@seo/core/commands'
 import { addUnmetered } from '../usage.ts'
 import type { Meter } from './meter.ts'
@@ -84,6 +83,7 @@ type State = {
   stopped: string | null
   next_at: number | null
   updated_at: number | null
+  monitor_pushed_at: number | null
 }
 
 // Due at the bound time: never checked, past due_at, or changed in a crawl
@@ -102,19 +102,26 @@ export function state(meter: Meter): State | null {
 }
 
 export function saveState(meter: Meter, fields: Partial<State>): void {
-  const next = { ...state(meter), ...fields, updated_at: Date.now() }
+  const next = {
+    monitor_pushed_at: null,
+    ...state(meter),
+    ...fields,
+    updated_at: Date.now(),
+  }
   meter.run(
-    `INSERT INTO check_state (id, day, properties, suggestions, stopped, next_at, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO check_state (id, day, properties, suggestions, stopped, next_at, updated_at, monitor_pushed_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET day = excluded.day, properties = excluded.properties,
        suggestions = excluded.suggestions, stopped = excluded.stopped,
-       next_at = excluded.next_at, updated_at = excluded.updated_at`,
+       next_at = excluded.next_at, updated_at = excluded.updated_at,
+       monitor_pushed_at = excluded.monitor_pushed_at`,
     next.day ?? null,
     next.properties ?? null,
     next.suggestions ?? null,
     next.stopped ?? null,
     next.next_at ?? null,
     next.updated_at,
+    next.monitor_pushed_at ?? null,
   )
 }
 
@@ -502,30 +509,32 @@ function wakeBudget(left: number, now: number): number {
   return Math.min(left, Math.ceil(left / hours))
 }
 
-// One wake of background checks. Returns when to wake next, or null when
-// nothing is due until the next crawl.
+// One wake of background checks. Returns when to wake next (or null when
+// nothing is due until the next crawl) and whether check state changed.
 export async function runChecks(
   meter: Meter,
   site: Site,
   google: Google,
   started: number,
-): Promise<number | null> {
+): Promise<{ next: number | null; changed: boolean }> {
   // A domain property's host is known once the crawl has started.
-  if (!site.origin) return started + 60_000
+  if (!site.origin) return { next: started + 60_000, changed: false }
   const today = searchConsoleDay(started)
+  let changed = false
   if (state(meter)?.day !== today) {
     try {
       const stopped = await refreshDay(meter, site, google, today)
+      changed = true
       if (stopped) {
         saveState(meter, { stopped: stopped.stopped })
-        return stopped.retry
+        return { next: stopped.retry, changed }
       }
     } catch (thrown) {
       const error = commandErrorFrom(thrown)
       saveState(meter, {
         stopped: `Search Console could not be read: ${error instanceof Error ? error.message : String(error)}`,
       })
-      return started + HOUR_MS
+      return { next: started + HOUR_MS, changed: true }
     }
   }
   const list = owners(meter, site)
@@ -542,23 +551,40 @@ export async function runChecks(
   const want = [...budget.values()].reduce((sum, n) => sum + n, 0)
 
   // Due URLs in queue order, then the least recently checked, whose
-  // property has budget this wake.
+  // property has budget this wake. Each UNION branch uses a secondary index
+  // on checks, avoiding repeated full-table OFFSET scans.
   const due: { url: string; property: string }[] = []
-  const taken = new Map<string, number>()
-  for (
-    let offset = 0;
-    offset < MAX_SCANNED && due.length < want;
-    offset += 500
-  ) {
+  if (want > 0) {
+    const taken = new Map<string, number>()
+    const scanLimit =
+      list.length <= 1 ? Math.min(want, MAX_SCANNED) : MAX_SCANNED
     const rows = meter.all<{ url: string }>(
-      `SELECT url FROM checks WHERE ${DUE} OR checked_at <= ?
-       ORDER BY ${DUE} DESC, ${ORDER} LIMIT 500 OFFSET ?`,
+      `SELECT url FROM (
+         SELECT url, pending_drop_at, lost, clicks, impressions, prev_clicks,
+           in_sitemap, checked_at, 1 AS is_due
+         FROM checks WHERE checked_at IS NULL
+         UNION
+         SELECT url, pending_drop_at, lost, clicks, impressions, prev_clicks,
+           in_sitemap, checked_at, 1 AS is_due
+         FROM checks WHERE due_at <= ?
+         UNION
+         SELECT url, pending_drop_at, lost, clicks, impressions, prev_clicks,
+           in_sitemap, checked_at, 1 AS is_due
+         FROM checks WHERE live_changed_at IS NOT NULL AND live_changed_at > checked_at
+         UNION
+         SELECT url, pending_drop_at, lost, clicks, impressions, prev_clicks,
+           in_sitemap, checked_at,
+           CASE WHEN ${DUE} THEN 1 ELSE 0 END AS is_due
+         FROM checks WHERE checked_at <= ?
+       )
+       ORDER BY is_due DESC, ${ORDER} LIMIT ?`,
+      started,
       started,
       started - RECHECK_MS,
-      started,
-      offset,
+      scanLimit,
     )
     for (const row of rows) {
+      if (due.length >= want) break
       const property = propertyFor(row.url, site, list)
       const n = taken.get(property) ?? 0
       if (n < (budget.get(property) ?? 0)) {
@@ -566,7 +592,6 @@ export async function runChecks(
         due.push({ url: row.url, property })
       }
     }
-    if (rows.length < 500) break
   }
 
   let stopped = null as { reason: string; retry: number } | null
@@ -582,6 +607,7 @@ export async function runChecks(
     }
     if (full.has(item.property)) continue
     const task = inspectOne(meter, google, item, today).then((outcome) => {
+      if (outcome.kind === 'ok' || outcome.kind === 'answered') changed = true
       if (outcome.kind === 'rate-limited') full.add(item.property)
       if (outcome.kind === 'stop') stopped ??= outcome
     })
@@ -592,10 +618,13 @@ export async function runChecks(
 
   if (stopped) {
     saveState(meter, { stopped: stopped.reason })
-    return stopped.retry
+    return { next: stopped.retry, changed: true }
   }
-  if (state(meter)?.stopped) saveState(meter, { stopped: null })
-  if (timedOut) return Date.now() + 1000
+  if (state(meter)?.stopped) {
+    saveState(meter, { stopped: null })
+    changed = true
+  }
+  if (timedOut) return { next: Date.now() + 1000, changed }
   // Quota left today: the next hourly wake, or sooner for a confirming
   // check; none left: the next Search Console day.
   const left = usedToday(meter, today)
@@ -603,16 +632,30 @@ export async function runChecks(
     (item) =>
       !full.has(item.property) && (left.get(item.property) ?? 0) < PER_DAY,
   )
-  if (!more) return dayEnd(started) + 10 * 60_000
-  const next = meter.one<{ at: number | null }>(
-    `SELECT min(coalesce(due_at, checked_at + ${LEGACY_MS}),
-       checked_at + ${RECHECK_MS}) AS at FROM checks WHERE checked_at IS NOT NULL`,
+  if (!more) return { next: dayEnd(started) + 10 * 60_000, changed }
+  // Two covering-index lookups instead of a full-table scan: RECHECK_MS is
+  // shorter than LEGACY_MS, so min(checked_at) + RECHECK_MS always covers
+  // legacy rows with due_at IS NULL.
+  const minDue = meter.one<{ at: number | null }>(
+    'SELECT min(due_at) AS at FROM checks WHERE due_at IS NOT NULL',
   )?.at
-  if (due.length === 0 && (next === null || next === undefined)) return null
-  return Math.max(
-    Date.now() + 1000,
-    Math.min(started + HOUR_MS, next ?? started + HOUR_MS),
-  )
+  const minChecked = meter.one<{ at: number | null }>(
+    'SELECT min(checked_at) AS at FROM checks WHERE checked_at IS NOT NULL',
+  )?.at
+  const next =
+    minDue != null && minChecked != null
+      ? Math.min(minDue, minChecked + RECHECK_MS)
+      : (minDue ?? (minChecked != null ? minChecked + RECHECK_MS : null))
+  if (due.length === 0 && (next === null || next === undefined)) {
+    return { next: null, changed }
+  }
+  return {
+    next: Math.max(
+      Date.now() + 1000,
+      Math.min(started + HOUR_MS, next ?? started + HOUR_MS),
+    ),
+    changed,
+  }
 }
 
 // When a URL is due again after a check.
@@ -702,9 +745,10 @@ export async function inspectOne(
     // An answer about this URL only, such as a URL Google will not inspect.
     meter.transaction(() => {
       meter.run(
-        `INSERT INTO checks (url, checked_at, due_at, property, error) VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO checks (url, checked_at, due_at, property, error, live_changed_at) VALUES (?, ?, ?, ?, ?, NULL)
          ON CONFLICT (url) DO UPDATE SET checked_at = excluded.checked_at,
-           due_at = excluded.due_at, property = excluded.property, error = excluded.error`,
+           due_at = excluded.due_at, property = excluded.property, error = excluded.error,
+           live_changed_at = NULL`,
         item.url,
         Date.now(),
         Date.now() + LEGACY_MS,
@@ -764,6 +808,7 @@ export async function inspectOne(
          prev_coverage = CASE WHEN coverage IS NOT NULL AND coverage IS NOT ? THEN coverage ELSE prev_coverage END,
          changed_at = CASE WHEN coverage IS NOT NULL AND coverage IS NOT ? THEN ? ELSE changed_at END,
          checked_at = ?, due_at = ?, property = ?, verdict = ?, coverage = ?, result = ?, error = NULL,
+         live_changed_at = NULL,
          indexed = ?, pending_drop_at = ?,
          transition = coalesce(?, transition), transition_at = CASE WHEN ? IS NULL THEN transition_at ELSE ? END
        WHERE url = ?`,
@@ -1161,35 +1206,5 @@ export function checksView(
     stopped: saved?.stopped ?? null,
     started: Boolean(saved?.day),
     as_of: now,
-  }
-}
-
-// Search clicks and impressions in the latest 7 final days and the 7
-// before, for the weekly summary.
-export async function weekClicks(
-  read: SearchAnalyticsQuery,
-  property: string,
-): Promise<NonNullable<WeekSite['clicks']>> {
-  const range = dateWindow({}, 7)
-  const total = async (window: typeof range) =>
-    (
-      await read(property, {
-        ...window,
-        dimensions: [],
-        type: 'web',
-        maxRows: 1,
-      })
-    ).rows[0] ?? { clicks: 0, impressions: 0 }
-  const [now, before] = await Promise.all([
-    total(range),
-    total(earlierRange(range)),
-  ])
-  return {
-    start: range.startDate,
-    end: range.endDate,
-    clicks: now.clicks,
-    previous: before.clicks,
-    impressions: now.impressions,
-    previous_impressions: before.impressions,
   }
 }

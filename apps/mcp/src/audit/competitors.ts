@@ -101,7 +101,8 @@ CREATE TABLE IF NOT EXISTS gap_state (
   spent_usd REAL NOT NULL DEFAULT 0,
   checked_at INTEGER,
   blocked TEXT,
-  partial INTEGER NOT NULL DEFAULT 0
+  partial INTEGER NOT NULL DEFAULT 0,
+  pushed_at INTEGER
 );
 -- When each competitor's keywords were last fetched.
 CREATE TABLE IF NOT EXISTS gap_fetches (
@@ -294,6 +295,9 @@ const ALPHA2 = new Map(
     .map((pair) => pair.split(':') as [string, string]),
 )
 
+// Columns an older gap_state lacks (schema.ts adds them).
+export const GAP_STATE_ADDED: [string, string][] = [['pushed_at', 'INTEGER']]
+
 type State = {
   next_at: number | null
   month: string | null
@@ -301,6 +305,7 @@ type State = {
   checked_at: number | null
   blocked: string | null
   partial: number
+  pushed_at: number | null
 }
 
 export function gapState(meter: Meter): State | null {
@@ -308,6 +313,8 @@ export function gapState(meter: Meter): State | null {
 }
 
 function saveState(meter: Meter, fields: Partial<State>): void {
+  const dirty =
+    'checked_at' in fields || 'blocked' in fields || 'partial' in fields
   const next = {
     next_at: null,
     month: null,
@@ -315,21 +322,24 @@ function saveState(meter: Meter, fields: Partial<State>): void {
     checked_at: null,
     blocked: null,
     partial: 0,
+    pushed_at: null,
     ...gapState(meter),
     ...fields,
+    ...(dirty && !('pushed_at' in fields) ? { pushed_at: null } : {}),
   }
   meter.run(
-    `INSERT INTO gap_state (id, next_at, month, spent_usd, checked_at, blocked, partial)
-     VALUES (1, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO gap_state (id, next_at, month, spent_usd, checked_at, blocked, partial, pushed_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET next_at = excluded.next_at, month = excluded.month,
        spent_usd = excluded.spent_usd, checked_at = excluded.checked_at,
-       blocked = excluded.blocked, partial = excluded.partial`,
+       blocked = excluded.blocked, partial = excluded.partial, pushed_at = excluded.pushed_at`,
     next.next_at,
     next.month,
     next.spent_usd,
     next.checked_at,
     next.blocked,
     next.partial,
+    next.pushed_at,
   )
 }
 
@@ -1043,59 +1053,71 @@ export async function gapWake<S extends GapSite>(
   env: Env,
   meter: Meter,
   storage: DurableObjectStorage,
+  getAccounts?: (userId: string) => ReturnType<typeof accountsOf>,
 ): Promise<S | null> {
   const site = meter.one<S>('SELECT * FROM site')
   const run = meter.one<{ status: string }>('SELECT status FROM run')
   if (!site || run?.status === 'running') return site
-  let at: number | null
-  const bill: Bill = { usage: false, charged: 0 }
-  try {
-    const accounts = await accountsOf(env, site.user_id)
-    at = await runGapCheck(
-      env,
-      meter,
-      site,
-      directory(env, accounts),
-      Date.now(),
-      bill,
-    )
-  } catch (error) {
-    at = Date.now() + DAY_MS
-    saveState(meter, { next_at: at, blocked: CHECK_FAILED })
-    await recordFailedCheck(
-      env,
-      site.user_id,
-      BACKGROUND.competitors,
-      error,
-      bill,
-    )
+  const now = Date.now()
+  const before = gapState(meter)
+  const due =
+    Boolean(env.DATAFORSEO_LOGIN && env.DATAFORSEO_PASSWORD) &&
+    !(before?.next_at && before.next_at > now)
+  let at: number | null = before?.next_at ?? null
+  if (due) {
+    const bill: Bill = { usage: false, charged: 0 }
+    try {
+      const accounts = await (getAccounts
+        ? getAccounts(site.user_id)
+        : accountsOf(env, site.user_id))
+      at = await runGapCheck(
+        env,
+        meter,
+        site,
+        directory(env, accounts),
+        now,
+        bill,
+      )
+    } catch (error) {
+      at = Date.now() + DAY_MS
+      saveState(meter, { next_at: at, blocked: CHECK_FAILED })
+      await recordFailedCheck(
+        env,
+        site.user_id,
+        BACKGROUND.competitors,
+        error,
+        bill,
+      )
+    }
+    // A check that charged this wake and stopped because the account's
+    // usage ran out, kept so it can be credited. Keywords left for next week
+    // by the run budget or the weekly pacing are the check working as
+    // designed, not a run to credit.
+    const checked = gapState(meter)
+    if (bill.usage && bill.charged > 0 && checked?.blocked === NO_USAGE) {
+      await recordFailedRun(env, {
+        userId: site.user_id,
+        tool: BACKGROUND.competitors,
+        error: 'CAPPED',
+        reason: 'usage ran out',
+        shape: '',
+        charged: bill.charged,
+      }).catch((failed) => console.error('capped check', failed))
+    }
+    await flushUnmetered(env, meter, site.user_id)
   }
-  // A check that charged this wake and stopped because the account's
-  // usage ran out, kept so it can be credited. Keywords left for next week
-  // by the run budget or the weekly pacing are the check working as
-  // designed, not a run to credit.
-  const checked = gapState(meter)
-  if (bill.usage && bill.charged > 0 && checked?.blocked === NO_USAGE) {
-    await recordFailedRun(env, {
-      userId: site.user_id,
-      tool: BACKGROUND.competitors,
-      error: 'CAPPED',
-      reason: 'usage ran out',
-      shape: '',
-      charged: bill.charged,
-    }).catch((failed) => console.error('capped check', failed))
-  }
-  await flushUnmetered(env, meter, site.user_id)
-  // Pushed on every wake after the first check, so a failed push is
-  // repaired by the next one.
+  // Pushed only after a check changed state or a prior push failed, avoiding
+  // redundant hourly D1 writes and DO scans.
   const pushed = gapState(meter)
-  if (pushed?.checked_at || pushed?.blocked) {
-    await env.DB.prepare(
+  if ((pushed?.checked_at || pushed?.blocked) && !pushed.pushed_at) {
+    const saved = await env.DB.prepare(
       'UPDATE audit_sites SET opportunities = ? WHERE user_id = ? AND property = ?',
     )
       .bind(JSON.stringify(gapResult(meter)), site.user_id, site.property)
       .run()
-      .catch(() => null)
+      .then(() => true)
+      .catch(() => false)
+    if (saved) saveState(meter, { pushed_at: Date.now() })
   }
   if (at === null) return site
   const current = await storage.getAlarm().catch(() => null)

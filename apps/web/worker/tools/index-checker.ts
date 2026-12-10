@@ -4,6 +4,7 @@
 // noindex checker on it, so a page that is not found comes with what may
 // keep it out. A failed search or fetch is unknown, never "not indexed".
 import { runIndexCheck } from '@seo/core/commands'
+import { record } from './http.ts'
 import { checkNoindex, type NoindexResult } from './noindex-checker.ts'
 import { parsePublicUrl, readPageSignals } from './page-signals.ts'
 import {
@@ -88,13 +89,6 @@ export type IndexCheckerResult = {
   checkedAt: string
   counts: { indexed: number; notFound: number; unknown: number }
   pages: IndexCheckerPage[]
-}
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('Invalid request.')
-  }
-  return value as Record<string, unknown>
 }
 
 export function parseIndexChecker(

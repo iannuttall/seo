@@ -11,12 +11,12 @@ import {
   simpleAnalyticsSites,
   siteName,
 } from '@seo/core/commands'
-import { ALERTS, isAlertType } from './alerts/registry.ts'
+import { alertsOff, deleteAccount, removeLinked } from './account-lifecycle.ts'
+import { ALERTS } from './alerts/registry.ts'
 import {
   alertSettings,
   rotateSecret,
   saveAlertSettings,
-  turnOff,
   webhookUrlProblem,
 } from './alerts/settings.ts'
 import { forgetChoices, propertyChoices } from './audit/choices.ts'
@@ -28,23 +28,16 @@ import {
 import {
   auditSites,
   competitorList,
-  removeAllAuditSites,
   removeSite,
   setCompetitors,
   siteId,
   siteLimit,
 } from './audit/schedule.ts'
-import {
-  auditData,
-  forgetAuditOrders,
-  orderPage,
-  startOrder,
-} from './audit-order.ts'
+import { auditData, orderPage, startOrder } from './audit-order.ts'
 import { BETA, betaFlags, hasWeeklyAudit } from './beta.ts'
 import {
   billingOf,
   billingOn,
-  cancelBilling,
   PRICE_PER_SITE_USD,
   plansOn,
   portalUrl,
@@ -68,12 +61,7 @@ import {
 import { signInPerson } from './oauth.ts'
 import { view } from './page.ts'
 import { planAction, planState } from './plan-page.ts'
-import {
-  bingSignedIn,
-  bingSignInUrl,
-  googleSignInUrl,
-  revokeGoogle,
-} from './providers.ts'
+import { bingSignedIn, bingSignInUrl, googleSignInUrl } from './providers.ts'
 import { type Sealed, seal, unseal } from './seal.ts'
 import { firstTouch, userAgentOf } from './signup.ts'
 import {
@@ -81,17 +69,17 @@ import {
   approveLogin,
   claimStarAsk,
   cliLinksOf,
-  deleteUser,
   keysOf,
   linkAccount,
   pendingLogin,
-  removeAccount,
   removeCliLink,
+  revokeTokens,
   setKey,
   userExists,
 } from './store.ts'
-import { forgetInternalLinks } from './tool-internal-links.ts'
-import { forgetToolData, toolRoute } from './tool-pages.ts'
+import { toolRoute } from './tool-pages.ts'
+
+export { deleteAccount, removeLinked }
 
 // The account page: the person's linked Google accounts, Bing, research
 // keys, Clicky sites and machines linked with `seo login`, with add, remove
@@ -398,6 +386,36 @@ export async function account(
             ? `${new URL(env.PUBLIC_URL).origin}${result.next}`
             : `${home}#indexmysite`,
         )
+  }
+  // Account-linking and write-scope OAuth handoffs land under Path=/account
+  // so the browser sends seo_session and we can verify who started the flow.
+  if (request.method === 'GET' && path === '/account/google/done') {
+    const state = await unseal(
+      env.SEAL_KEY,
+      new URL(request.url).searchParams.get('state'),
+      'web',
+    )
+    if (!state?.userId) {
+      return signInPage(
+        env,
+        'This Google sign-in expired. Sign in and try again.',
+      )
+    }
+    return accountCallback(request, env, state)
+  }
+  if (request.method === 'GET' && path === '/account/bing/done') {
+    return bingCallback(request, env)
+  }
+  if (request.method === 'GET' && path === '/account/properties/done') {
+    const write = await unseal(
+      env.SEAL_KEY,
+      new URL(request.url).searchParams.get('state'),
+      'gsc-write',
+    )
+    if (!write) {
+      return signInPage(env, 'This sign-in expired. Sign in and try again.')
+    }
+    return propertiesCallback(request, env, write)
   }
   // The link in an alert email, opened (GET) or one-click (POST, RFC 8058).
   if (path === '/account/alerts/off') {
@@ -805,28 +823,18 @@ export async function account(
         ok: done.ok,
       })
     }
+    case '/account/agents/revoke':
+      await revokeTokens(env, userId)
+      return accountPage(
+        env,
+        userId,
+        'Signed out your connected agents. Reconnect any agent you still want to use.',
+        { tab: 'accounts', ok: true },
+      )
     case '/account/signout':
       return redirect(home, cookie(env, '', 0))
   }
   return redirect(home)
-}
-
-// Deletes the account and everything kept for it. Charging stops first: a
-// failure there keeps the account, so the person can try again rather
-// than pay for an account that is gone.
-export async function deleteAccount(env: Env, userId: string): Promise<void> {
-  if (billingOn(env) || plansOn(env)) await cancelBilling(env, userId)
-  await removeAllAuditSites(env, userId)
-  await forgetAuditOrders(env, userId)
-  await forgetInternalLinks(env, userId)
-  const accounts = await accountsOf(env, userId)
-  await Promise.all(
-    accounts
-      .filter((item) => item.provider === 'google')
-      .map((item) => revokeGoogle(item.refresh)),
-  )
-  await removeIndexMySite(env, userId).catch(() => undefined)
-  await deleteUser(env, userId)
 }
 
 // The page after deleting, which also ends the session.
@@ -845,39 +853,9 @@ export function deletedPage(env: Env): Promise<Response> {
   )
 }
 
-// Removes a linked Google or Bing account. Returns why not, null when it
-// is gone, or undefined when the account has no such link. The last
-// Google account stays: deleting the account removes it.
-export async function removeLinked(
-  env: Env,
-  userId: string,
-  provider: 'google' | 'bing',
-  subject: string,
-): Promise<string | null | undefined> {
-  const accounts = await accountsOf(env, userId)
-  const target = accounts.find(
-    (item) => item.provider === provider && item.subject === subject,
-  )
-  if (!target) return undefined
-  if (
-    provider === 'google' &&
-    accounts.filter((item) => item.provider === 'google').length < 2
-  ) {
-    return 'You need one Google account. To remove it, delete everything.'
-  }
-  if (provider === 'google') {
-    await forgetInternalLinks(env, userId).catch((error) =>
-      console.error('internal links: forgetting results failed', error),
-    )
-  }
-  await removeAccount(env, userId, provider, target.subject)
-  forgetChoices(userId)
-  forgetToolData(userId)
-  if (provider === 'google') await revokeGoogle(target.refresh)
-  return null
-}
-
-// Google sends account page sign-ins to /oauth/callback with a "web" state.
+// Google sends account page sign-ins to /oauth/callback with a "web" state;
+// account-linking (state.userId set) bounces to /account/google/done so the
+// browser sends seo_session and we can verify who started the flow.
 export async function accountCallback(
   request: Request,
   env: Env,
@@ -888,10 +866,20 @@ export async function accountCallback(
   const back = next
     ? `${new URL(env.PUBLIC_URL).origin}${next}`
     : `${env.PUBLIC_URL}/account`
-  if (!code) return redirect(back)
-  if (state.userId && !(await userExists(env, state.userId))) {
-    return signInPage(env, 'Your session ended. Sign in again.')
+  if (state.userId) {
+    const signedIn = await sessionUser(request, env)
+    if (signedIn !== state.userId || !(await userExists(env, state.userId))) {
+      return signedIn
+        ? accountPage(
+            env,
+            signedIn,
+            'That Google sign-in belongs to another session. Choose Add a Google account again.',
+            { tab: 'accounts' },
+          )
+        : signInPage(env, 'Your session ended. Sign in again.')
+    }
   }
+  if (!code) return redirect(back)
   const userId = await signInPerson(env, code, state.userId, async () => {
     // A sign-in from a `seo login` link counts as the CLI's.
     const login = state.link ? await pendingLogin(env, state.link) : null
@@ -903,14 +891,22 @@ export async function accountCallback(
       ...firstTouch(request),
     }
   })
+  if (userId === 'conflict') {
+    return accountPage(
+      env,
+      state.userId as string,
+      'That Google account is already used by another SEO Skill account. Sign in to that account or delete it first.',
+      { tab: 'accounts' },
+    )
+  }
   if (!userId) {
     return signInPage(env, 'Google did not return a sign-in. Try again.')
   }
-  // A sign-in, not a Google account added to a signed-in person. A state
-  // that skipped the sign-in page's form has no Turnstile result; one from
-  // a site tool page (no widget there) is not held against the person.
+  // A sign-in, not a Google account added to a signed-in person. Only a
+  // sign-in that actually passed Turnstile counts as human-verified for the
+  // free credit (tool-page sign-ins with no widget must not bypass it).
   if (!state.userId) {
-    await noteSignIn(env, userId, request, next ? true : state.human === true)
+    await noteSignIn(env, userId, request, state.human === true)
   }
   // A newly linked Google account can read more properties.
   forgetChoices(userId)
@@ -925,7 +921,8 @@ export async function accountCallback(
   )
 }
 
-// Bing sends its sign-in back to /oauth/bing/callback.
+// Bing sends its sign-in back to /oauth/bing/callback, which hands off to
+// /account/bing/done so seo_session is verified against state.userId.
 export async function bingCallback(
   request: Request,
   env: Env,
@@ -933,8 +930,20 @@ export async function bingCallback(
   const params = new URL(request.url).searchParams
   const state = await unseal(env.SEAL_KEY, params.get('state'), 'bing')
   const code = params.get('code')
-  if (!state || !(await userExists(env, state.userId))) {
-    return signInPage(env, 'This Bing sign-in expired. Sign in and try again.')
+  const signedIn = await sessionUser(request, env)
+  if (
+    !state ||
+    signedIn !== state.userId ||
+    !(await userExists(env, state.userId))
+  ) {
+    return signedIn
+      ? accountPage(
+          env,
+          signedIn,
+          'This Bing sign-in expired or belongs to another session. Try again.',
+          { tab: 'accounts' },
+        )
+      : signInPage(env, 'This Bing sign-in expired. Sign in and try again.')
   }
   if (!code) return redirect(`${env.PUBLIC_URL}/account`)
   const tokens = await bingSignedIn(env, code).catch(() => null)
@@ -1029,42 +1038,5 @@ export async function propertiesCallback(
     tab: 'sites',
     site: await siteId(userId, state.property),
     ok: added.every((item) => item.state === 'verified'),
-  })
-}
-
-// Turns off one alert type's email from the link in that email. The sealed
-// token names the person and the type, so no sign-in is needed.
-async function alertsOff(request: Request, env: Env): Promise<Response> {
-  const off = await unseal(
-    env.SEAL_KEY,
-    new URL(request.url).searchParams.get('t'),
-    'alert-off',
-  )
-  if (
-    !off ||
-    !isAlertType(off.type) ||
-    !(request.method === 'GET' || request.method === 'POST') ||
-    !(await userExists(env, off.userId))
-  ) {
-    return view(
-      env,
-      {
-        view: 'notice',
-        notice: {
-          title: 'Link not recognised',
-          text: 'Sign in to your account page to change your alerts.',
-        },
-      },
-      404,
-    )
-  }
-  await turnOff(env, off.userId, off.type, 'email', off.site)
-  if (request.method === 'POST') return new Response(null, { status: 204 })
-  return view(env, {
-    view: 'notice',
-    notice: {
-      title: 'Alert emails off',
-      text: `You will get no more ${ALERTS[off.type].title.toLowerCase()} emails${off.site ? ` for ${siteName(off.site)}` : ''}. Turn them back on under Alerts on your account page.`,
-    },
   })
 }

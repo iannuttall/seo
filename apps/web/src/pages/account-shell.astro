@@ -430,10 +430,16 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
 
         {/* Sign out and Delete everything show only on this tab. */}
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5" id="delete">
-          <form method="post" data-action="/account/signout">
-            <input type="hidden" name="form" />
-            <button type="submit" class={outline}>Sign out</button>
-          </form>
+          <div class="flex flex-wrap items-center gap-3">
+            <form method="post" data-action="/account/signout">
+              <input type="hidden" name="form" />
+              <button type="submit" class={outline}>Sign out</button>
+            </form>
+            <form method="post" data-action="/account/agents/revoke">
+              <input type="hidden" name="form" />
+              <button type="submit" class={outline}>Sign out connected agents</button>
+            </form>
+          </div>
           <button type="button" class="text-sm text-destructive hover:underline" data-delete-open>Delete everything</button>
         </div>
 

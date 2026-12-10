@@ -2,6 +2,7 @@
 // server. IANA's bootstrap file names the server for each top-level domain,
 // so no third-party lookup service sits in between.
 import { readJson } from '@seo/core/hosted'
+import { jsonResponse } from './http.ts'
 import { isBrowserRequestFromSameSite, type SitemapFetcher } from './sitemap.ts'
 
 const BOOTSTRAP_URL = 'https://data.iana.org/rdap/dns.json'
@@ -13,13 +14,6 @@ export const DOMAIN_AGE_LIMITS = Object.freeze({
   lookups: 4,
   timeoutMilliseconds: 8_000,
 })
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
 
 export type DomainAgeResult = {
   schema: 1
@@ -40,10 +34,6 @@ export type DomainAgeResult = {
 
 class DomainAgeInputError extends Error {}
 class DomainAgeFetchError extends Error {}
-
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
 
 type RdapRecord = Record<string, unknown>
 

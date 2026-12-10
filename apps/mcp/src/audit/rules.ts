@@ -99,34 +99,173 @@ function htmlOk(rendering: Run['render'], table = ''): string {
 const NOINDEX = `coalesce(google_noindex,
   lower(coalesce(robots, '') || ' ' || coalesce(x_robots, '')) LIKE '%noindex%')`
 
-// Every rule, as SQL that returns rule, subject and a JSON details string,
-// ordered by subject so the cap keeps the same rows each week. Joins over a
-// page's links are CROSS JOINs, so SQLite looks up each link's target by
-// URL; left to choose, it scanned every target against every page's links,
-// which on a 5,000-page crawl ran past the Worker's CPU limit.
+// Link-graph rules in one pass over pages(url, links) instead of five
+// CROSS JOIN json_each(p.links) SQL explosions, keeping DO row reads and
+// Worker CPU proportional to pages rather than 5x total links.
+function linkRules(
+  meter: Meter,
+): { rule: string; rows: { subject: string; details: string }[] }[] {
+  type Target = {
+    url: string
+    state: string
+    status: number | null
+    location: string | null
+    content_type: string | null
+    in_sitemap: number
+  }
+  const badTargets = new Map<string, Target>()
+  const html200 = new Map<string, string | null>()
+  const sitemapUnlinked = new Set<string>()
+  for (const row of meter.all<Target>(
+    `SELECT url, state, status, location, content_type, in_sitemap FROM pages
+     WHERE state = 'failed' OR status >= 300
+       OR (state = 'fetched' AND status = 200 AND content_type LIKE 'text/html%')`,
+  )) {
+    const isHtml = (row.content_type ?? '')
+      .toLowerCase()
+      .startsWith('text/html')
+    if (row.state === 'failed' || (row.status != null && row.status >= 300)) {
+      badTargets.set(row.url, row)
+    }
+    if (row.state === 'fetched' && row.status === 200 && isHtml) {
+      html200.set(row.url, row.content_type)
+      if (row.in_sitemap === 1) sitemapUnlinked.add(row.url)
+    }
+  }
+
+  type Hit = { count: number; examples: string[] }
+  const addHit = (map: Map<string, Hit>, target: string, source: string) => {
+    let hit = map.get(target)
+    if (!hit) {
+      hit = { count: 0, examples: [] }
+      map.set(target, hit)
+    }
+    hit.count += 1
+    // Keep only the lexicographically smallest MAX_EXAMPLES sources so
+    // trim() produces the exact same sorted list without unbounded memory.
+    if (hit.examples.length < MAX_EXAMPLES) {
+      hit.examples.push(source)
+      hit.examples.sort()
+    } else if (source < (hit.examples[MAX_EXAMPLES - 1] as string)) {
+      hit.examples[MAX_EXAMPLES - 1] = source
+      hit.examples.sort()
+    }
+  }
+
+  const linkToError = new Map<string, Hit>()
+  const linkToRedirect = new Map<string, Hit>()
+  const linkFailed = new Map<string, Hit>()
+  const markdownBroken = new Map<string, Hit>()
+
+  for (const page of meter.all<{ url: string; links: string }>(
+    "SELECT url, links FROM pages WHERE state = 'fetched' AND links IS NOT NULL",
+  )) {
+    let links: { u?: unknown; m?: unknown }[]
+    try {
+      links = JSON.parse(page.links) as { u?: unknown; m?: unknown }[]
+    } catch {
+      continue
+    }
+    const seenNormal = new Set<string>()
+    const seenMd = new Set<string>()
+    for (const link of links) {
+      if (typeof link.u !== 'string') continue
+      const target = link.u
+      if (target !== page.url) sitemapUnlinked.delete(target)
+      if (link.m == null) {
+        if (seenNormal.has(target)) continue
+        seenNormal.add(target)
+        const info = badTargets.get(target)
+        if (!info) continue
+        if (info.status != null && info.status >= 400) {
+          addHit(linkToError, target, page.url)
+        }
+        if (info.status != null && info.status >= 300 && info.status <= 399) {
+          addHit(linkToRedirect, target, page.url)
+        }
+        if (info.state === 'failed') {
+          addHit(linkFailed, target, page.url)
+        }
+      } else if (link.m === 1) {
+        if (seenMd.has(target)) continue
+        seenMd.add(target)
+        const bad = badTargets.get(target)
+        const isBrokenBad =
+          bad &&
+          (bad.state === 'failed' ||
+            (bad.state === 'fetched' &&
+              bad.status != null &&
+              bad.status >= 400))
+        if (isBrokenBad || html200.has(target)) {
+          addHit(markdownBroken, target, page.url)
+        }
+      }
+    }
+  }
+
+  const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+  const formatLinkRule = (hits: Map<string, Hit>) =>
+    [...hits.entries()]
+      .sort(([a], [b]) => cmp(a, b))
+      .slice(0, MAX_PER_RULE + 1)
+      .map(([url, hit]) => {
+        const info = badTargets.get(url) as Target
+        return {
+          subject: url,
+          details: JSON.stringify({
+            status: info.status,
+            location: info.location,
+            linking_pages: hit.count,
+            examples: hit.examples,
+            ...(hit.count > MAX_EXAMPLES ? { examples_total: hit.count } : {}),
+          }),
+        }
+      })
+
+  const formatMarkdownRule = () =>
+    [...markdownBroken.entries()]
+      .sort(([a], [b]) => cmp(a, b))
+      .slice(0, MAX_PER_RULE + 1)
+      .map(([url, hit]) => {
+        const bad = badTargets.get(url)
+        const status = bad ? bad.status : 200
+        const state = bad ? bad.state : 'fetched'
+        const contentType = bad ? bad.content_type : (html200.get(url) ?? null)
+        return {
+          subject: url,
+          details: JSON.stringify({
+            status,
+            state,
+            content_type: contentType,
+            pages: hit.count,
+            examples: hit.examples,
+            ...(hit.count > MAX_EXAMPLES ? { examples_total: hit.count } : {}),
+          }),
+        }
+      })
+
+  const unlinkedRows = [...sitemapUnlinked]
+    .sort(cmp)
+    .slice(0, MAX_PER_RULE + 1)
+    .map((url) => ({ subject: url, details: '{}' }))
+
+  return [
+    { rule: 'link_to_error', rows: formatLinkRule(linkToError) },
+    { rule: 'link_to_redirect', rows: formatLinkRule(linkToRedirect) },
+    { rule: 'link_failed', rows: formatLinkRule(linkFailed) },
+    { rule: 'sitemap_page_unlinked', rows: unlinkedRows },
+    { rule: 'markdown_copy_broken', rows: formatMarkdownRule() },
+  ]
+}
+
+// Every remaining rule, as SQL that returns rule, subject and a JSON details
+// string, ordered by subject so the cap keeps the same rows each week.
 function rules(
   rendering: Run['render'],
   llms: Llms | null,
 ): { rule: string; sql: string; bindings?: unknown[] }[] {
   const HTML_OK = htmlOk(rendering)
-  const linkTargets = (where: string) => `
-    SELECT t.url AS subject, json_object('status', t.status, 'location', t.location,
-      'linking_pages', count(DISTINCT p.url),
-      'examples', json_group_array(DISTINCT p.url)) AS details
-    FROM pages p CROSS JOIN json_each(p.links) j
-    CROSS JOIN pages t ON t.url = j.value ->> 'u'
-    WHERE p.state = 'fetched' AND j.value ->> 'm' IS NULL AND ${where}
-    GROUP BY t.url ORDER BY t.url`
   return [
-    { rule: 'link_to_error', sql: linkTargets('t.status >= 400') },
-    {
-      rule: 'link_to_redirect',
-      sql: linkTargets('t.status BETWEEN 300 AND 399'),
-    },
-    {
-      rule: 'link_failed',
-      sql: linkTargets("t.state = 'failed'"),
-    },
     {
       rule: 'title_missing',
       sql: `SELECT url AS subject, '{}' AS details FROM pages
@@ -221,17 +360,6 @@ function rules(
           OR (state = 'fetched' AND status != 200)) ORDER BY url`,
     },
     {
-      // Heuristic: in a sitemap, but no crawled page links to it.
-      rule: 'sitemap_page_unlinked',
-      sql: `SELECT p.url AS subject, '{}' AS details FROM pages p
-        WHERE p.in_sitemap = 1 AND p.state = 'fetched' AND p.status = 200
-          AND p.content_type LIKE 'text/html%' AND p.url NOT IN (
-            SELECT j.value ->> 'u' FROM pages s CROSS JOIN json_each(s.links) j
-            WHERE s.state = 'fetched' AND j.value ->> 'u' != s.url
-              AND j.value ->> 'u' IS NOT NULL)
-        ORDER BY p.url`,
-    },
-    {
       // The raw HTML says another title, canonical or robots than the
       // rendered page: crawlers that do not run JavaScript see the raw one.
       rule: 'js_changed_tags',
@@ -241,19 +369,6 @@ function rules(
             OR json_type(raw, '$.canonical') IS NOT NULL
             OR json_type(raw, '$.robots') IS NOT NULL)
         ORDER BY url`,
-    },
-    {
-      // A Markdown copy a page links to that does not load as Markdown:
-      // an error, a failed fetch, or an HTML page in its place.
-      rule: 'markdown_copy_broken',
-      sql: `SELECT t.url AS subject, json_object('status', t.status, 'state', t.state,
-          'content_type', t.content_type, 'pages', count(DISTINCT p.url),
-          'examples', json_group_array(DISTINCT p.url)) AS details
-        FROM pages p CROSS JOIN json_each(p.links) j
-        CROSS JOIN pages t ON t.url = j.value ->> 'u'
-        WHERE p.state = 'fetched' AND j.value ->> 'm' = 1 AND ( t.state = 'failed' OR (t.state = 'fetched' AND (t.status >= 400
-          OR (t.status = 200 AND t.content_type LIKE 'text/html%'))))
-        GROUP BY t.url ORDER BY t.url`,
     },
     ...(llms && llms.status === 200 && !llms.html
       ? [
@@ -347,6 +462,7 @@ export async function analyse(
           },
         ]
       : []
+  if (!skipFindings) listed.push(...linkRules(meter))
   for (const { rule, sql, bindings } of skipFindings
     ? []
     : rules(run.render, llms)) {

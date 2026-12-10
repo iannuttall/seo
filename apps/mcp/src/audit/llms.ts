@@ -3,7 +3,7 @@ import type robotsParser from 'robots-parser'
 import { siteContext } from '../context.ts'
 import { resolveUrl } from './extract.ts'
 import type { Meter } from './meter.ts'
-import { PRODUCT_TOKEN } from './site-audit.ts'
+import { PRODUCT_TOKEN } from './schema.ts'
 
 // The weekly crawl's /llms.txt check: whether the file is there, its links
 // on the site (which the crawl fetches, so rules.ts finds a broken one),

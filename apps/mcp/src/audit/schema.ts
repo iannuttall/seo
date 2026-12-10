@@ -4,10 +4,11 @@ import {
   AI_STATE_ADDED,
   TABLES as AI_TABLES,
 } from './ai-answers.ts'
-import { TABLES as GAP_TABLES } from './competitors.ts'
+import { GAP_STATE_ADDED, TABLES as GAP_TABLES } from './competitors.ts'
 
 // Pages a crawl reads when no size was chosen, such as a one-off order.
 export const DEFAULT_CRAWL_PAGES: number = CRAWL_PAGES.default
+export const PRODUCT_TOKEN = 'SEOSkillBot'
 
 // The site object's tables. Two kinds:
 //
@@ -185,7 +186,8 @@ CREATE TABLE IF NOT EXISTS check_state (
   suggestions TEXT,
   stopped TEXT,
   next_at INTEGER,
-  updated_at INTEGER
+  updated_at INTEGER,
+  monitor_pushed_at INTEGER
 );
 
 -- A one-off paid audit (src/audit-order.ts). one_off is 1 while the object
@@ -245,6 +247,7 @@ CREATE TABLE IF NOT EXISTS pages (
   -- JSON: the raw HTML's values where rendering changed them (render.ts).
   raw TEXT
 );
+CREATE INDEX IF NOT EXISTS pages_state_depth ON pages (state, depth);
 
 -- This crawl's check of each section: pages compared raw and rendered,
 -- how many of those failed, and the result (1 needs rendering, 0 does not,
@@ -299,6 +302,22 @@ export const PAGES_ADDED: [string, string][] = [
   ['jsonld_invalid', 'INTEGER'],
 ]
 
+export const CHECK_STATE_ADDED: [string, string][] = [
+  ['monitor_pushed_at', 'INTEGER'],
+]
+
+// Secondary indexes for KEPT tables, created after column migrations so older
+// objects get new columns before indexing them.
+const KEPT_INDEXES = `
+CREATE INDEX IF NOT EXISTS checks_due ON checks (due_at) WHERE due_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS checks_checked ON checks (checked_at);
+CREATE INDEX IF NOT EXISTS checks_live_changed ON checks (live_changed_at) WHERE live_changed_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS checks_top ON checks (top) WHERE top = 1;
+CREATE INDEX IF NOT EXISTS checks_transition ON checks (transition_at) WHERE transition_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS checks_changed ON checks (changed_at) WHERE changed_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS findings_state ON findings (state);
+`
+
 // Creates the tables and adds columns an older object lacks. Run when the
 // object starts, before anything reads them.
 export function migrate(sql: SqlStorage): void {
@@ -325,10 +344,13 @@ export function migrate(sql: SqlStorage): void {
     return existing
   }
   const have = add('checks', CHECKS_ADDED)
+  add('check_state', CHECK_STATE_ADDED)
   add('run', RUN_ADDED)
   add('pages', PAGES_ADDED)
+  add('gap_state', GAP_STATE_ADDED)
   add('ai_state', AI_STATE_ADDED)
   add('ai_answers', AI_ANSWERS_ADDED)
+  sql.exec(KEPT_INDEXES)
   // Changes from before alerts existed are not alerted.
   if (!have.has('alerted_at')) {
     sql.exec('UPDATE checks SET alerted_at = transition_at')

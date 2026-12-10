@@ -87,7 +87,8 @@ CREATE TABLE IF NOT EXISTS ai_state (
   fixed_at INTEGER,
   country TEXT,
   -- JSON: queued answers not read yet, as ai_answers tasks.
-  pending TEXT
+  pending TEXT,
+  pushed_at INTEGER
 );
 -- Each question and engine's latest result and the one before it.
 CREATE TABLE IF NOT EXISTS ai_answers (
@@ -114,6 +115,7 @@ export const AI_ANSWERS_ADDED: [string, string][] = [
 export const AI_STATE_ADDED: [string, string][] = [
   ['pinned', 'INTEGER NOT NULL DEFAULT 0'],
   ['fixed_at', 'INTEGER'],
+  ['pushed_at', 'INTEGER'],
 ]
 
 type State = {
@@ -128,6 +130,7 @@ type State = {
   fixed_at: number | null
   country: string | null
   pending: string | null
+  pushed_at: number | null
 }
 
 type AnswerRow = {
@@ -143,6 +146,8 @@ type AnswerRow = {
 const aiState = (meter: Meter) => meter.one<State>('SELECT * FROM ai_state')
 
 function saveState(meter: Meter, fields: Partial<State>): void {
+  const dirty =
+    'checked_at' in fields || 'blocked' in fields || 'pending' in fields
   const next: State = {
     next_at: null,
     month: null,
@@ -155,17 +160,19 @@ function saveState(meter: Meter, fields: Partial<State>): void {
     fixed_at: null,
     country: null,
     pending: null,
+    pushed_at: null,
     ...aiState(meter),
     ...fields,
+    ...(dirty && !('pushed_at' in fields) ? { pushed_at: null } : {}),
   }
   meter.run(
-    `INSERT INTO ai_state (id, next_at, month, spent_usd, checked_at, previous_checked_at, blocked, questions, pinned, fixed_at, country, pending)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO ai_state (id, next_at, month, spent_usd, checked_at, previous_checked_at, blocked, questions, pinned, fixed_at, country, pending, pushed_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET next_at = excluded.next_at, month = excluded.month,
        spent_usd = excluded.spent_usd, checked_at = excluded.checked_at,
        previous_checked_at = excluded.previous_checked_at, blocked = excluded.blocked,
        questions = excluded.questions, pinned = excluded.pinned, fixed_at = excluded.fixed_at,
-       country = excluded.country, pending = excluded.pending`,
+       country = excluded.country, pending = excluded.pending, pushed_at = excluded.pushed_at`,
     next.next_at,
     next.month,
     next.spent_usd,
@@ -177,6 +184,7 @@ function saveState(meter: Meter, fields: Partial<State>): void {
     next.fixed_at,
     next.country,
     next.pending,
+    next.pushed_at,
   )
 }
 
@@ -692,35 +700,45 @@ export async function aiWake(
   meter: Meter,
   storage: DurableObjectStorage,
   site: GapSite,
+  getAccounts?: (userId: string) => ReturnType<typeof accountsOf>,
 ): Promise<void> {
   const run = meter.one<{ status: string }>('SELECT status FROM run')
   if (run?.status === 'running') return
-  let at: number | null
-  const bill: Bill = { usage: false, charged: 0 }
-  try {
-    const accounts = await accountsOf(env, site.user_id)
-    at = await runAiCheck(
-      env,
-      meter,
-      site,
-      directory(env, accounts),
-      Date.now(),
-      bill,
-    )
-  } catch (error) {
-    at = Date.now() + DAY_MS
-    saveState(meter, { next_at: at, blocked: CHECK_FAILED })
-    await recordFailedCheck(
-      env,
-      site.user_id,
-      BACKGROUND.aiAnswers,
-      error,
-      bill,
-    )
+  const now = Date.now()
+  const before = aiState(meter)
+  const due =
+    Boolean(env.DATAFORSEO_LOGIN && env.DATAFORSEO_PASSWORD) &&
+    !(before?.next_at && before.next_at > now)
+  let at: number | null = before?.next_at ?? null
+  if (due) {
+    const bill: Bill = { usage: false, charged: 0 }
+    try {
+      const accounts = await (getAccounts
+        ? getAccounts(site.user_id)
+        : accountsOf(env, site.user_id))
+      at = await runAiCheck(
+        env,
+        meter,
+        site,
+        directory(env, accounts),
+        now,
+        bill,
+      )
+    } catch (error) {
+      at = Date.now() + DAY_MS
+      saveState(meter, { next_at: at, blocked: CHECK_FAILED })
+      await recordFailedCheck(
+        env,
+        site.user_id,
+        BACKGROUND.aiAnswers,
+        error,
+        bill,
+      )
+    }
+    await flushUnmetered(env, meter, site.user_id)
   }
-  await flushUnmetered(env, meter, site.user_id)
   const state = aiState(meter)
-  if (state?.checked_at || state?.blocked) {
+  if ((state?.checked_at || state?.blocked) && !state.pushed_at) {
     const found = fanOuts(
       await siteProgress(env, site.user_id)
         .runs(site.property)
@@ -741,12 +759,14 @@ export async function aiWake(
           })),
       },
     }
-    await env.DB.prepare(
+    const saved = await env.DB.prepare(
       'UPDATE audit_sites SET ai_answers = ? WHERE user_id = ? AND property = ?',
     )
       .bind(JSON.stringify(result), site.user_id, site.property)
       .run()
-      .catch(() => null)
+      .then(() => true)
+      .catch(() => false)
+    if (saved) saveState(meter, { pushed_at: Date.now() })
   }
   if (at === null) return
   const current = await storage.getAlarm().catch(() => null)

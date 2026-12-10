@@ -8,6 +8,7 @@ import {
 import {
   analyzeTrafficAnomalyRows,
   changeWindow,
+  compareVerdict,
   interpretUpdateCorrelation,
   type TrafficAnomaly,
 } from './traffic-anomaly.js'
@@ -208,3 +209,38 @@ function anomaly(
     significant: direction !== 'normal',
   }
 }
+
+test('compareVerdict leaves a short spike in the before period out of the change', () => {
+  // About 1,000 clicks a day from 1 September to 6 December, with a
+  // 5-day burst at 2.5 times that in the before period and no change at
+  // the date.
+  const rows: GscRow[] = []
+  for (let day = 0; day < 97; day++) {
+    const date = new Date(Date.UTC(2026, 8, 1 + day)).toISOString().slice(0, 10)
+    const burst = date >= '2026-11-12' && date <= '2026-11-16'
+    const clicks = (burst ? 2500 : 1000) + ((day * 37) % 61) - 30
+    rows.push({
+      keys: [date],
+      clicks,
+      impressions: 100_000,
+      ctr: 0,
+      position: 5,
+    })
+  }
+  const verdict = compareVerdict({
+    site: 'sc-domain:example.com',
+    rows,
+    date: '2026-11-20',
+    before: { startDate: '2026-11-04', endDate: '2026-11-19' },
+    after: { startDate: '2026-11-20', endDate: '2026-12-05' },
+  })
+  const clicks = verdict?.metrics.find((item) => item.metric === 'clicks')
+  assert.deepEqual(
+    clicks?.unusualDays.map((day) => day.date),
+    ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16'],
+  )
+  assert.ok((clicks?.allDays.percentChange ?? 0) < -25)
+  assert.ok(Math.abs(clicks?.percentChange ?? 99) < 3)
+  assert.equal(clicks?.changeDate, null)
+  assert.equal(clicks?.beyondNoise, false)
+})

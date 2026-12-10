@@ -4,6 +4,26 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-10',
     kind: 'Improved',
+    title: 'Before-and-after comparisons check the date',
+    text: 'Ask your agent to compare before and after a change, and it now says whether traffic really moved on that day or earlier, leaves out a few odd days such as a burst of clicks, and says whether the change is bigger than normal swings.',
+    link: {
+      href: '/docs/compare#check-the-change-started-on-your-date',
+      label: 'Check the change started on your date',
+    },
+  },
+  {
+    date: '2026-12-10',
+    kind: 'Fixed',
+    title: 'No more false zeros in big comparisons',
+    text: 'On sites with thousands of pages, a page or search that still had traffic could show as zero in a before-and-after comparison, and look like a total loss. Its real numbers now show.',
+    link: {
+      href: '/docs/compare#check-the-change-started-on-your-date',
+      label: 'Check the change started on your date',
+    },
+  },
+  {
+    date: '2026-12-10',
+    kind: 'Improved',
     title: 'Report on your X, YouTube, Instagram and TikTok accounts',
     text: 'Ask your agent how a social account you added to Search Console did in Google, and it reports on it like a site, AI Overviews and AI Mode included. It names the account by its handle and leaves out the checks only a website can have.',
     link: {

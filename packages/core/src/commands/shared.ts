@@ -70,6 +70,11 @@ export function originOf(property: string): string {
   return propertyOf(property).origin ?? property
 }
 
+// RE2, which Search Console filters use, needs these escaped to match
+// themselves.
+export const escapeRegex = (value: string) =>
+  value.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&')
+
 export const pct = (now: number, before: number) =>
   before === 0 ? null : Math.round(((now - before) / before) * 1000) / 10
 

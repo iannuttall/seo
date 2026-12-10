@@ -729,3 +729,157 @@ export function analyzeTrafficAnomalyRows(input: {
     },
   }
 }
+
+/** The before-and-after verdict's thresholds, returned with it. */
+export const COMPARE_VERDICT_RULES = {
+  heuristic: true,
+  leadDays: 28,
+  matchDays: 2,
+  unusualRatio: 2,
+  minMedian: 10,
+  aroundWeeks: 3,
+  description:
+    'Heuristic. Daily values from leadDays before the before period to the end of the after period. A day is unusual when it is more than unusualRatio times the median of the same weekday up to aroundWeeks weeks either side, or under 1/unusualRatio of it, and that median is at least minMedian. A burst of a few days stands out from that median; a weekly pattern or a lasting change in level does not, because the median follows it. Unusual days are left out and each day is divided by the usual share of its weekday of traffic, then the traffic-drop step-change test finds when the level changed, which matches the date when it is within matchDays of it. The before and after daily means of those values are compared with the traffic-drop z-score test: beyond normal day-to-day swings at a z-score of 2 or more.',
+} as const
+
+export type CompareVerdictMetric = {
+  metric: 'clicks' | 'impressions'
+  /** First day at a new level, with unusual days left out, else null. */
+  changeDate: string | null
+  /** Days from the given date to changeDate: negative is before it. */
+  daysFromDate: number | null
+  unusualDays: { date: string; value: number; period: 'before' | 'after' }[]
+  /** Daily means of every observed day in each period. */
+  allDays: { before: number; after: number; percentChange: number | null }
+  /** Daily means without the unusual days, and the noise test on them. */
+  before: number
+  after: number
+  percentChange: number | null
+  zScore: number | null
+  beyondNoise: boolean
+}
+
+export type CompareVerdict = {
+  metrics: CompareVerdictMetric[]
+  rules: typeof COMPARE_VERDICT_RULES
+}
+
+// Days far from the median of the same weekday in the weeks around them:
+// short bursts and dips, not a weekly pattern or a change in level, which
+// moves that median with it.
+function unusualDays(rows: GscRow[], metric: 'clicks' | 'impressions') {
+  const { unusualRatio, minMedian, aroundWeeks } = COMPARE_VERDICT_RULES
+  const byDate = new Map(rows.map((row) => [row.keys[0] ?? '', row]))
+  return rows.filter((row) => {
+    const date = row.keys[0] ?? ''
+    const around = median(
+      Array.from({ length: aroundWeeks * 2 + 1 }, (_, at) =>
+        byDate.get(shiftIsoDate(date, (at - aroundWeeks) * 7)),
+      ).flatMap((item) => (item ? [item[metric]] : [])),
+    )
+    return (
+      around >= minMedian &&
+      (row[metric] > around * unusualRatio ||
+        row[metric] < around / unusualRatio)
+    )
+  })
+}
+
+/**
+ * Whether a before-and-after comparison shows a change at the given date:
+ * when the daily level changed, unusual days in either period, and
+ * whether the change is beyond normal day-to-day swings. Null when either
+ * period has fewer than 3 observed days.
+ */
+export function compareVerdict(input: {
+  site: string
+  rows: GscRow[]
+  date: string
+  before: { startDate: string; endDate: string }
+  after: { startDate: string; endDate: string }
+}): CompareVerdict | null {
+  const start = shiftIsoDate(
+    input.before.startDate,
+    -COMPARE_VERDICT_RULES.leadDays,
+  )
+  const { rows } = aggregateDailyRows({
+    rows: input.rows,
+    startDate: start,
+    endDate: input.after.endDate,
+  })
+  const within = (range: { startDate: string; endDate: string }) =>
+    rows.filter(
+      (row) =>
+        (row.keys[0] ?? '') >= range.startDate &&
+        (row.keys[0] ?? '') <= range.endDate,
+    )
+  const beforeRows = within(input.before)
+  const afterRows = within(input.after)
+  if (beforeRows.length < 3 || afterRows.length < 3) return null
+  const metrics = (['clicks', 'impressions'] as const).map(
+    (metric): CompareVerdictMetric => {
+      const odd = new Set(unusualDays(rows, metric))
+      const kept = rows.filter((row) => !odd.has(row))
+      // Each value over its weekday's usual share, so a site that is quiet
+      // at weekends shows its level, not its week.
+      const weekday = (row: GscRow) =>
+        new Date(`${row.keys[0]}T00:00:00Z`).getUTCDay()
+      const overall = median(kept.map((row) => row[metric]))
+      const factors = Array.from({ length: 7 }, (_, day) => {
+        const usual = median(
+          kept.filter((row) => weekday(row) === day).map((row) => row[metric]),
+        )
+        return overall > 0 && usual > 0 ? usual / overall : 1
+      })
+      const level = (row: GscRow) => row[metric] / (factors[weekday(row)] ?? 1)
+      const step = findStepChange(kept.map(level))
+      const changeDate = step ? (kept[step.index]?.keys[0] ?? null) : null
+      const usual = (period: GscRow[]) => period.filter((row) => !odd.has(row))
+      const tested = compareSegments({
+        site: input.site,
+        metric,
+        baseline: usual(beforeRows).map(level),
+        comparison: usual(afterRows).map(level),
+        baselineStart: input.before.startDate,
+        baselineEnd: input.before.endDate,
+        comparisonStart: input.after.startDate,
+        comparisonEnd: input.after.endDate,
+      })
+      const daily = (period: GscRow[]) => mean(period.map((row) => row[metric]))
+      const all = { before: daily(beforeRows), after: daily(afterRows) }
+      const allChange = percentChange(all.before, all.after)
+      const without = {
+        before: daily(usual(beforeRows)),
+        after: daily(usual(afterRows)),
+      }
+      const withoutChange = percentChange(without.before, without.after)
+      return {
+        metric,
+        changeDate,
+        daysFromDate: changeDate
+          ? calendarDays(input.date, changeDate) - 1
+          : null,
+        unusualDays: [...beforeRows, ...afterRows]
+          .filter((row) => odd.has(row))
+          .map((row) => ({
+            date: row.keys[0] ?? '',
+            value: row[metric],
+            period: (row.keys[0] ?? '') < input.date ? 'before' : 'after',
+          })),
+        allDays: {
+          before: toFixedNumber(all.before, 1),
+          after: toFixedNumber(all.after, 1),
+          percentChange:
+            allChange === null ? null : toFixedNumber(allChange, 1),
+        },
+        before: toFixedNumber(without.before, 1),
+        after: toFixedNumber(without.after, 1),
+        percentChange:
+          withoutChange === null ? null : toFixedNumber(withoutChange, 1),
+        zScore: tested.zScore === null ? null : toFixedNumber(tested.zScore, 1),
+        beyondNoise: tested.significant,
+      }
+    },
+  )
+  return { metrics, rules: COMPARE_VERDICT_RULES }
+}

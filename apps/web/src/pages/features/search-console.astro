@@ -4,6 +4,7 @@ import CodeBlock from '@/components/CodeBlock.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
+import McpCompare from '@/components/McpCompare.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
@@ -96,7 +97,7 @@ const faq = [
   <main data-agent-content>
     <LandingHero
       title={title}
-      lead="Add one URL to your AI client, sign in with Google, and ask about your clicks, impressions, CTR, positions, queries and index status. There is no Google Cloud project to create and nothing to install."
+      lead="Ask your AI agent about your clicks, queries and index status, with no Google Cloud project to set up."
       answer="Add the SEO Skill URL to Claude, ChatGPT, Codex or another MCP client and sign in with Google. Your agent can then read your clicks, impressions, CTR, positions, queries and index status, free with no usage cap. There is no Google Cloud project or API key, and the sign-in is read only, so your agent cannot change anything in Search Console."
       setupId="search-console-setup"
       author
@@ -358,6 +359,18 @@ const faq = [
             pages.
           </p>
         </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="servers-compare-heading">
+        <SectionHeading
+          id="servers-compare-heading"
+          title="How do the Google Search Console MCP servers compare?"
+          text="Only servers built for Search Console are here, hosted and open source, with what each one gives free and its first paid plan. Each name links to a full comparison."
+        />
+        <McpCompare
+          slugs={['gsc-wizard', 'mcpsearchconsole', 'advanced-gsc', 'askwatch', 'mcp-gsc', 'mcp-server-gsc', 'search-console-mcp', 'suganthan-gsc-mcp']}
+          ours={{ free: 'Every tool your agent calls on demand', paid: '$10 a month (weekly audit and research)' }}
+        />
       </section>
 
       <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="cost-heading">

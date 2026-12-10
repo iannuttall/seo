@@ -22,6 +22,9 @@ import {
   searchConsoleRows,
   seoSkill,
   seoSkillBrief,
+  pickSuits,
+  searchConsolePick,
+  suiteRanked,
   suiteTools,
 } from '@/content/alternatives'
 import { toolIcon } from '@/content/tool-icons'
@@ -46,6 +49,15 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 const suite = item.kind === 'seo suite'
 // Done-for-you services are compared with running the same work yourself.
 const agency = item.kind === 'agency'
+// The ranked list of free alternatives, from each pick's own facts.
+const ranked = suiteRanked[item.slug]
+const picks = (ranked?.picks ?? []).map((slug) => {
+  if (slug === 'seo-skill') return { name: 'SEO Skill', free: ranked.ours, priceFrom: 'From $10 a month', href: undefined, suits: pickSuits[slug] }
+  if (slug === 'search-console') return { ...searchConsolePick, href: 'https://search.google.com/search-console', suits: pickSuits[slug] }
+  const other = competitors.find((entry) => entry.slug === slug)
+  if (!other) throw new Error(`Unknown pick ${slug} on ${item.slug}`)
+  return { name: other.short, free: other.free, priceFrom: other.priceFrom, href: `/alternatives/${other.slug}`, suits: pickSuits[slug] }
+})
 const freeTools = (suiteTools[item.slug] ?? []).flatMap((id) => tools.filter((tool) => tool.id === id))
 const description = item.description ?? (suite
   ? `A free ${item.short} alternative with backlink, keyword and traffic tools, plus your own Search Console data in your AI agent, compared on features and price.`
@@ -124,22 +136,52 @@ const faq = [
 ]
 ---
 
-<BaseLayout title={item.title ?? (suite ? `Free ${item.short} alternative` : `${item.short} alternative for your AI agent`)} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} framed={false}>
+<BaseLayout title={item.title ?? (picks.length ? `${picks.length} best free ${item.short} alternatives` : suite ? `Free ${item.short} alternative` : `${item.short} alternative for your AI agent`)} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} dateModified={item.checked} framed={false}>
   <main data-agent-content>
     <LandingHero
-      title={suite ? `Free ${item.short} alternative` : agency ? `${item.short} alternative` : `SEO Skill vs ${item.short}`}
+      title={suite ? `Free ${item.short} alternatives` : agency ? `${item.short} alternative` : `SEO Skill vs ${item.short}`}
       lead={
         agency
-          ? `${item.summary} SEO Skill gives your own AI agent the same Search Console, index and AI answer data, free on demand, and the agent makes the changes you approve.`
+          ? `Your own AI agent makes the fixes you approve, compared with ${item.short}'s done-for-you team.`
+          : ranked
+          ? `The free tools for ${ranked.job}, ranked by what each one does without paying.`
           : suite
-          ? `${item.summary} SEO Skill is free, with web tools for the everyday lookups and your own Search Console, Google Analytics and keyword data in your AI agent.`
-          : `${item.summary} SEO Skill gives your agent your own Search Console, Google Analytics and keyword data for free, with nothing to install.`
+          ? `Free tools for the everyday ${item.short} lookups, and your own search data in your AI agent.`
+          : `Your own Search Console and analytics in your AI agent, compared with ${item.short} on setup, price and data.`
       }
       answer={item.answer}
       setupId="alternative-setup"
       author
     />
 
+
+    {
+      picks.length ? (
+        <section class="site-frame mt-24 sm:mt-32" aria-labelledby="ranked-heading">
+          <SectionHeading
+            id="ranked-heading"
+            title={`The ${picks.length} best free ${item.short} alternatives`}
+            text={`Ranked by how much of ${ranked.job} each one does for free. Permanent free versions come ahead of trials, and the facts come from each product's own pages.`}
+          />
+          <ol class="space-y-2">
+            {picks.map((pick, index) => (
+              <li class="rounded-lg bg-muted p-6">
+                <h3 class="text-base font-medium text-foreground">
+                  {index + 1}. {pick.href ? <a class="underline underline-offset-4" href={pick.href} {...(pick.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{pick.name}</a> : pick.name}
+                </h3>
+                <p class="mt-2 text-sm leading-6 text-foreground">Best for {pick.suits}.</p>
+                <dl class="mt-4 grid gap-4 sm:grid-cols-[8rem_1fr]">
+                  <dt class="text-sm leading-6 text-foreground-muted">Free</dt>
+                  <dd class="text-sm leading-6 text-foreground-muted">{pick.free}</dd>
+                  <dt class="text-sm leading-6 text-foreground-muted">Paid</dt>
+                  <dd class="text-sm leading-6 text-foreground-muted">{pick.priceFrom}</dd>
+                </dl>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null
+    }
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       <section class="site-frame" aria-labelledby="glance-heading">
         <SectionHeading

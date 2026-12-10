@@ -28,11 +28,11 @@
     "Antigravity"
   ],
   "webChat": "Yes, on Starter, Pro+ or plans with API units",
-  "free": "Free plan at $0 a month with no credit card: 1 demo project and 10 reports a day across the main tools. Its free account guide lists 10 queries a day each for Domain Overview, keyword research, competitor research and backlinks, a 100-page Site Audit and 10 tracked keywords. No MCP. Paid plans also have a 7-day free trial that needs a card.",
+  "free": "Free plan at $0 a month with no credit card, with 1 demo project and 10 reports a day across the main tools. Its free account guide lists 10 queries a day each for Domain Overview, keyword research, competitor research and backlinks, a 100-page Site Audit and 10 tracked keywords. No MCP. Paid plans also have a 7-day free trial that needs a card.",
   "price": "SEO $139 a month, or $117.33 a month billed annually. Starter (SEO + AI Search) $199 a month, or $165.17 a month billed annually. Pro+ $299 a month, or $248.17 a month billed annually. Advanced is custom, by demo. Annual billing saves up to 17%. Prices in USD. Add-ons include extra users from $45 a month, Base Report $10 a month and Pro Report $20 a month. Enterprise is custom pricing.",
   "freeShort": "Free plan, 10 reports a day",
   "priceFrom": "$139 a month (SEO)",
-  "writeActions": "Not through the MCP: it only uses read-only Projects API methods, so it cannot create projects or change settings. No changes to your site or to Google are stated.",
+  "writeActions": "Not through the MCP, which only uses read-only Projects API methods, so it cannot create projects or change settings. No changes to your site or to Google are stated.",
   "dataStorage": "No. Its SEO Dashboard help says Semrush will never store data from a connected Google Analytics or Google Search Console account.",
   "history": "SEO data goes back to January 2012 for select databases, on Pro+ (or SEO Classic Guru) and higher. Traffic & Market data goes back to January 2017 with that toolkit.",
   "licence": "Hosted service",

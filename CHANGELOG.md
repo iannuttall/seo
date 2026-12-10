@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.61.0
+
+### Added
+
+- Progress points and the weekly summary count conversions, such as
+  sign-ups, from each connected analytics tool in its own terms: Google
+  Analytics key events or named events from Organic Search, Clicky goals
+  and Simple Analytics named events, one line per tool and never added
+  together. The business context names the events per tool under
+  `## What counts as a conversion`, such as `google_analytics: sign_up`.
+  A name the tool had none of is flagged, and a tool that cannot count
+  gives the reason instead of a zero.
+- The report overview and `seo compare` group clicks by page type, from
+  URL path patterns under `## Page types` in the business context, such
+  as `Comparison: /vs/*, /blog/*-vs-*`. The first match wins; the rest is
+  Other, with its biggest folders named when it holds a large share. The
+  report adds Google Analytics key events from Organic Search per type.
+- Visits from AI assistants in the report and the weekly summary show the
+  Google Analytics key events they led to, left out when the property
+  counted none in either period.
+
 ## 0.60.0
 
 ### Added

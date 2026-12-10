@@ -1,6 +1,6 @@
 {
   "name": "seo",
-  "version": "0.62.0",
+  "version": "0.62.1",
   "mcpName": "dev.seoskill/seo",
   "description": "Autonomous SEO and AI search for SaaS and B2B teams. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing. An SEO and AEO skill, CLI and Google Search Console MCP server.",
   "type": "module",

@@ -53,7 +53,7 @@ The overview also shows your Google Analytics sessions for the same dates. You d
 - Organic Search sessions from Google, the number to set beside Search Console clicks.
 - Organic Search sessions from every search engine, Bing and DuckDuckGo included, and how many each engine sent.
 - Sessions from all channels, so you can tell a search drop from a drop in all traffic.
-- Visits from AI assistants such as ChatGPT, Perplexity, Claude, Gemini and Copilot, by source, with the pages they land on. Only visits that pass a referrer or tag count. An AI app that sends neither shows as Direct.
+- Visits from AI assistants such as ChatGPT, Perplexity, Claude, Gemini and Copilot, by source, with the pages they land on and the key events, such as sign-ups, those visits led to. Only visits that pass a referrer or tag count. An AI app that sends neither shows as Direct. Key events are left out when the property counted none in either period, since that usually means it doesn't mark sign-ups as key events.
 
 Sessions are Google Analytics' own count, so they never equal clicks. If no web stream matches, the report says so and carries on without it.
 
@@ -68,6 +68,27 @@ Where does example.com's search traffic come from?
 The line gives the sessions from each of the three engines against Google's. Search Console only covers Google, so on a site like this its numbers and sections describe the smaller share of search visits. [Connect Bing](/docs/bing) to see Bing's own queries and pages.
 
 For every query with its page, clicks, impressions and position, ask for an [SEO keyword report](/features/keyword-report).
+
+## See which kinds of page bring customers
+
+Group your pages by kind, such as comparison, alternatives, integration, docs and blog pages, and the overview shows each group's clicks and impressions against the period before, with its Google Analytics key events from Organic Search. You can see that your comparison pages bring sign-ups while your blog brings visits, and plan new pages from that.
+
+```prompt
+Group example.com's pages by type in its business context, then show me which types bring sign-ups.
+```
+
+Your agent reads your URLs and writes the groups under `## Page types` in the business context, one per line, a name and URL path patterns where `*` matches anything:
+
+```text
+## Page types
+Comparison: /vs/*, /blog/*-vs-*
+Alternatives: /alternatives/*
+Integrations: /integrations/*
+Docs: /docs/*
+Blog: /blog/*
+```
+
+Each page counts once, in the first group whose pattern matches, so `/blog/a-vs-b` above is a comparison page, not a blog post. `/docs/*` also covers `/docs` itself. Pages that match no group go under Other, and when Other holds more than a fifth of your clicks, the report names its biggest folders so you can give them a group. The groups cover the top 5,000 pages Search Console lists in each period. Key events are Google Analytics' count for the whole landing page, and they're left out when the property counted none, because that usually means it doesn't mark sign-ups as key events. The [compare report](/docs/compare) shows the groups too, without key events.
 
 ## Ask for one section
 
@@ -145,6 +166,31 @@ How far has example.com come since its baseline?
 ```
 
 Each point has Search Console clicks for brand searches, searches not about the brand and category searches, read the way the business context defines them, plus the Google index status of your conversion pages. Your tracked searches show their Google positions, and your AI questions show how often each engine cites or mentions you, first check against the latest. The section also lists the searches where a competitor ranks and you don't. Brand, not brand and category only count the searches Search Console shows, so they add up to less than all your clicks. To compare up to an earlier day, give an end date. The [guide to tracking SEO progress](/guides/how-to-track-seo-progress) explains how to read the trend.
+
+### Count sign-ups from each analytics tool
+
+Progress also counts conversions, such as sign-ups, for the last 28 days from each analytics tool you've connected, beside the baseline's count. Clicks can fall while sign-ups grow, since AI Overviews answer more searches on the results page, so this is the number that shows whether the work brought customers.
+
+```prompt
+How many sign-ups has example.com had from search since its baseline?
+```
+
+Each tool counts in its own terms, on its own line, and the lines are never added together:
+
+- Google Analytics counts key events from Organic Search, or the events you name.
+- Clicky counts goals from every visit. Goals need Clicky Pro.
+- Simple Analytics counts the events you name, from every visit. It doesn't keep a visit across pages, so it can't say which sign-ups came from search.
+
+Name the events that count under `## What counts as a conversion` in the business context, one line per tool:
+
+```text
+## What counts as a conversion
+google_analytics: sign_up, trial_started
+clicky: Signed up
+simple_analytics: signup_completed
+```
+
+Without a Google Analytics line, every key event counts; without a Clicky line, every goal. A name the tool had none of in those dates is listed so you can check its spelling. A tool that can't count, such as a Google Analytics property that marks no key events, says why instead of showing zero. A baseline saved before conversions were counted shows them as not in the baseline, and your [Monday summary](/docs/alerts) shows the week's count from each tool too.
 
 ## Keep a list of issues
 

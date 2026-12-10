@@ -1,6 +1,8 @@
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
+import type { OrganicPages } from './analytics-site.js'
 import { brandRegex, type ContextStore } from './context.js'
 import { marketLine, savedMarketTotals } from './markets.js'
+import { pageTypeLines, savedPageTypes } from './page-types.js'
 import { BRAND_DATA_FROM, isFolderProperty, rowTextFilters } from './rows.js'
 import type { Caller, DateRange } from './types.js'
 
@@ -346,15 +348,27 @@ export async function splitsBeside(
   previous: DateRange,
   names: string[],
   call: Caller,
+  // Google Analytics landing pages for the current dates, for key events
+  // by page type.
+  landing?: Promise<OrganicPages | string | null> | null,
 ) {
-  const [split, markets] = await Promise.all([
+  const [split, markets, pageTypes] = await Promise.all([
     brandSplit(read, site, current, previous, names).catch(() => null),
     savedMarketTotals(store, read, site, current, previous),
+    savedPageTypes(
+      store,
+      read,
+      site,
+      current,
+      previous,
+      await (landing ?? null)?.catch(() => null),
+    ),
   ])
   return {
     data: {
       ...(split ? { brand_split: split } : {}),
       ...(markets ? { markets } : {}),
+      ...(pageTypes ? { page_types: pageTypes } : {}),
     },
     text: [
       split
@@ -364,6 +378,7 @@ export async function splitsBeside(
           ).join('\n')
         : null,
       markets ? marketLine(markets) : null,
+      pageTypes ? pageTypeLines(pageTypes) : null,
     ]
       .filter(Boolean)
       .join('\n\n'),

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.63.1
+
+### Fixed
+
+- Reports, the weekly summary and `seo next` name a YouTube channel by
+  Google's handle, such as YouTube @example, instead of "YouTube profile".
+- `seo_account`'s add option says a social profile gets the weekly
+  summary only, free on every plan.
+
 ## 0.63.0
 
 ### Added

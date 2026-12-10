@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.60.0
+
+### Added
+
+- `seo compare` opens with a verdict for clicks and impressions, from
+  daily Search Console totals for both periods and the four weeks before.
+  It says when the level changed against the given date, and gives the
+  command to compare from that day when it changed earlier or later. It
+  lists unusual days (more than twice, or under half, what the same
+  weekday gets in the weeks around them) with the change without them,
+  and says whether the change is beyond normal day-to-day swings. A
+  heuristic, returned as `verdict` with its rules.
+
+### Fixed
+
+- `seo compare` and the report overview no longer show 0 clicks and
+  impressions for a listed page or query that sits below the top 5,000
+  rows in one period. Those rows are looked up exactly; any that can't be
+  show empty values with a caveat.
+- `css-what` is pinned to 8.1.0 for three moderate advisories.
+
 ## 0.59.0
 
 ### Added

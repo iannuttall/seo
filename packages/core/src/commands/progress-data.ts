@@ -7,7 +7,7 @@ import {
   type RowFilter,
   rowTextFilters,
 } from './rows.js'
-import { originOf } from './shared.js'
+import { escapeRegex, originOf } from './shared.js'
 import type { CommandDeps, DateRange } from './types.js'
 
 // The Search Console numbers a progress point keeps (progress.ts): totals
@@ -83,10 +83,6 @@ const PAGE_ROWS = 1_000
 const INSPECT_AT_ONCE = 5
 
 const r2 = (value: number) => Math.round(value * 100) / 100
-
-// RE2 needs these escaped to match themselves.
-const escapeRegex = (value: string) =>
-  value.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&')
 
 export const pageLabel = (page: ConversionPath) =>
   page.prefix && page.path !== '/' ? `${page.path}/` : page.path

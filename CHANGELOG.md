@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.63.0
+
+### Added
+
+- An X, YouTube, Instagram or TikTok profile in Search Console can join
+  the weekly site audit, free on every plan, up to 20 per account. Its
+  weekly summary shows Google clicks and impressions, AI Overviews and AI
+  Mode and Google updates, named by handle, with no crawl, index checks,
+  analytics or usage.
+
 ## 0.62.1
 
 ### Fixed

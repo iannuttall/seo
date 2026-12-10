@@ -10,7 +10,7 @@ export const claudeDuet: AgentGuide = {
   description:
     'Use Claude Duet with the SEO Skill connector for weekly SEO: it finds the work, drafts the fixes and briefs, and tells you only when something needs you.',
   h1: 'Claude Duet SEO',
-  lead: 'Claude Duet uses the connectors on your Claude account, so once SEO Skill is a connector, Duet can check your site every week, draft the fixes and briefs, and message you only when something needs a decision.',
+  lead: 'Connect SEO Skill to your Claude account and copy the prompt that sets up Duet’s weekly check.',
   answer:
     'Claude Duet can run weekly SEO once SEO Skill is a connector on your Claude account. It checks your site on a schedule, picks the due work from your Search Console data, drafts the fixes and briefs, and messages you only when something needs a decision. Code changes need a coding agent, such as a Claude Code scheduled task, and you should put your own limits in the task.',
   card: 'Anthropic’s proactive agent, in research preview, that uses your Claude account’s connectors.',

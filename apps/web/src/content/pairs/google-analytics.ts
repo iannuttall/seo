@@ -5,7 +5,7 @@ export const pairs: Record<string, PairPage> = {
   'google-analytics/codex': {
     description:
       'Connect Google Analytics to Codex with a hosted MCP server. Codex sees sessions and key events by landing page while it works on your site.',
-    lead: 'Ask Codex which landing pages bring sessions and key events from search, then let it work on those pages in your repo. It reads your Google Analytics on each request.',
+    lead: 'Ask Codex which landing pages to work on next, and set it up with the prompt below.',
     answer:
       'Add the SEO Skill server to Codex and sign in with Google, with read-only access. Codex can then read sessions, engaged sessions and key events by landing page, beside your Search Console clicks, while it works on those pages in your repo. You never pick a property ID: the server finds the Google Analytics property whose web stream matches the site.',
     asks: [
@@ -64,7 +64,7 @@ export const pairs: Record<string, PairPage> = {
   'google-analytics/chatgpt': {
     description:
       'Connect Google Analytics to ChatGPT as a custom MCP server. Ask about sessions from search, landing pages and the visits ChatGPT sends you.',
-    lead: 'Add one custom MCP server to ChatGPT and ask about your Google Analytics in a chat, including how many visits ChatGPT itself sends to your site.',
+    lead: 'Set up Google Analytics in ChatGPT below, then ask how many visits ChatGPT sends your site.',
     answer:
       'Add SEO Skill to ChatGPT from Plugins as a custom MCP server and sign in with Google, with read-only access. Pick it with @ in a chat to ask about sessions from search, landing pages and key events. It also counts the visits ChatGPT sends you, as a floor, because app visits without a referrer show up as Direct. You need Viewer access to the property and a plan that allows custom MCP servers.',
     asks: [
@@ -121,7 +121,7 @@ export const pairs: Record<string, PairPage> = {
   'google-analytics/claude': {
     description:
       'Add Google Analytics to Claude on the web, desktop or phone as a custom connector. Ask about search sessions, landing pages and AI referrals.',
-    lead: 'Add one connector to your Claude account and ask about your Google Analytics in a normal chat, on the web, the desktop app or your phone. You don’t need a terminal or a Google Cloud project.',
+    lead: 'Set up the connector once, then ask about your Google Analytics in a Claude chat.',
     answer:
       'Add SEO Skill to your Claude account as a custom connector and sign in with Google, with read-only access. Then ask about Google Analytics in a normal chat on claude.ai, the desktop app or your phone: sessions from search, the landing pages that hold visitors, and visits from AI assistants such as Claude. You don’t pick a property ID, because the server finds the one that matches your site.',
     asks: [

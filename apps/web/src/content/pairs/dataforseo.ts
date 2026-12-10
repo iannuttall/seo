@@ -5,7 +5,7 @@ export const pairs: Record<string, PairPage> = {
   'dataforseo/claude': {
     description:
       'Use your DataForSEO account in Claude as a custom connector. Plan content in a chat with search volume, SERPs, competitors and AI answer checks.',
-    lead: 'Plan your next articles in a Claude chat with real search volume, the pages that rank and the sites you compete with. Claude reads them from your own DataForSEO account, on the web, the desktop app or your phone.',
+    lead: 'Plan your next articles in a Claude chat, with the steps to connect your DataForSEO account.',
     answer:
       'Add SEO Skill to Claude as a custom connector, then save your DataForSEO login under Keys on your account page, because Claude connectors cannot send it with each request. You can then plan content in a chat with keyword ideas, search volume, SERPs, competitors and AI answer checks. DataForSEO bills your account for each request, and an AI answer check costs about 10 cents a run.',
     asks: [

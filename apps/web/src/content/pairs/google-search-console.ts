@@ -5,7 +5,7 @@ export const pairs: Record<string, PairPage> = {
   'google-search-console/codex': {
     description:
       'Connect Google Search Console to Codex with a hosted MCP server. Codex reads your clicks and queries, then edits the pages in your repo.',
-    lead: 'Codex already works in your site’s code. Connect Google Search Console and it can see which pages earn clicks and which ones slip, then change the titles, links and copy in the same session.',
+    lead: 'Ask Codex which pages are slipping in Search Console, then review the edits it makes in your repo.',
     answer:
       'Add the SEO Skill server to Codex and sign in with Google. Codex can then read your quick wins, content decay, cannibalization and URL Inspection results from Search Console, and edit the titles, links and copy in your repo in the same session. Review its changes like any other diff: the data shows where to look, and whether a new title is better is still your call.',
     asks: [
@@ -64,7 +64,7 @@ export const pairs: Record<string, PairPage> = {
   'google-search-console/chatgpt': {
     description:
       'Connect Google Search Console to ChatGPT as a custom MCP server. Ask about clicks, queries, pages and index status, with read-only Google access.',
-    lead: 'Connect Google Search Console to ChatGPT once, then mention seoskill in any chat to ask about your clicks, queries and indexing. It reads your own Search Console on each request.',
+    lead: 'Add the server to ChatGPT once, then ask about your clicks and queries in any chat.',
     answer:
       'Add SEO Skill to ChatGPT from Plugins as a custom MCP server and sign in with Google, with read-only access. Then type @seoskill in any chat to ask about your clicks, queries, pages and indexing. ChatGPT reads your own Search Console on each request, so answers use the latest final days. Your ChatGPT plan has to allow custom MCP servers.',
     asks: [
@@ -121,7 +121,7 @@ export const pairs: Record<string, PairPage> = {
   'google-search-console/claude': {
     description:
       'Add Google Search Console to Claude as a custom connector and ask about clicks, queries and index status in a chat on the web, desktop or phone.',
-    lead: 'Ask Claude why a page lost its clicks or which queries sit on page two, and it answers from your own Search Console. Add the connector once and it works on claude.ai, the desktop app and your phone.',
+    lead: 'Ask Claude why a page lost its clicks or which queries sit on page two.',
     answer:
       'Add SEO Skill to Claude as a custom connector once and sign in with a Google account that can see the property. Turn it on from the + menu and ask about clicks, queries and index status on claude.ai, the desktop app or your phone. Claude answers from your own Search Console, including URL Inspection for a post you just published, but it cannot request indexing for you.',
     asks: [

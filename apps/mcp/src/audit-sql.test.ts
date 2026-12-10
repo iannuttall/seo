@@ -193,9 +193,11 @@ test('SiteAudit analyse detects all five link rules in a single pass with exact 
   ])
 })
 
-test('SiteAudit runChecks picks due URLs through indexed UNION and clears live_changed_at', async () => {
+test('SiteAudit runChecks picks due URLs through indexed UNION and clears live_changed_at', async (t) => {
   const { meter } = openAuditDb()
   const now = Date.UTC(2026, 11, 10, 18, 0, 0)
+  // runChecks ends a wake a minute after it starts by the real clock.
+  t.mock.timers.enable({ apis: ['Date'], now })
   // Set today's Pacific date so refreshDay does not hit Search Console.
   saveState(meter, { day: '2026-12-10', next_at: now - 1_000 })
   meter.run(

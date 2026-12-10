@@ -154,6 +154,10 @@ export class PaidToolGuard {
   constructor(ctx: DurableObjectState, _env: Cloudflare.Env) {
     this.ctx = ctx
     ctx.blockConcurrencyWhile(async () => {
+      // Tool and provider allowlists are validated in TypeScript
+      // (isPaidToolId, isPublicWorkerToolId, PAID_TOOL_PROVIDERS) before SQL
+      // runs, so keeping a single source of truth avoids duplicating SQL CHECK
+      // lists across migrations. Daily objects self-delete after 2 days.
       this.ctx.storage.sql.exec(`
         CREATE TABLE IF NOT EXISTS _sql_schema_migrations (
           id INTEGER PRIMARY KEY,
@@ -167,20 +171,7 @@ export class PaidToolGuard {
 
         CREATE TABLE IF NOT EXISTS identity_tool_usage (
           identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-          tool TEXT NOT NULL CHECK (
-            tool IN (
-              'spam-score',
-              'domain-rating',
-              'website-traffic',
-              'llms-txt',
-              'sitemap',
-              'sitemap-extractor',
-              'sitemap-validator',
-              'robots-txt',
-              'serp-preview',
-              'favicon-checker'
-            )
-          ),
+          tool TEXT NOT NULL CHECK (length(tool) > 0 AND length(tool) <= 64),
           calls INTEGER NOT NULL CHECK (
             calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
           ),
@@ -189,7 +180,7 @@ export class PaidToolGuard {
 
         CREATE TABLE IF NOT EXISTS provider_usage (
           provider TEXT PRIMARY KEY CHECK (
-            provider IN ('ahrefs', 'dataforseo-spam', 'dataforseo-traffic')
+            length(provider) > 0 AND length(provider) <= 64
           ),
           calls INTEGER NOT NULL CHECK (
             calls >= 0 AND calls <= ${MAX_PROVIDER_DAILY_LIMIT}
@@ -198,630 +189,70 @@ export class PaidToolGuard {
             daily_limit >= 1 AND daily_limit <= ${MAX_PROVIDER_DAILY_LIMIT}
           )
         ) WITHOUT ROWID;
-
-        INSERT OR IGNORE INTO _sql_schema_migrations (id) VALUES (1);
       `)
 
-      const hasSerpPreviewMigration = this.ctx.storage.sql
+      const hasOpenSchema = this.ctx.storage.sql
         .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 2 LIMIT 1',
+          'SELECT id FROM _sql_schema_migrations WHERE id = 14 LIMIT 1',
         )
         .toArray()[0]
-      if (!hasSerpPreviewMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v2 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v2 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v2 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (2);
-        `)
-      }
-
-      const hasResearchMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 3 LIMIT 1',
+      if (!hasOpenSchema) {
+        // Live objects created before v14 have hardcoded SQL IN (...) CHECK
+        // constraints on tool/provider; rebuild them once so newer tools
+        // (such as internal-links-jev / typesafe) work immediately.
+        const schemas = this.ctx.storage.sql
+          .exec<{ name: string; sql: string }>(
+            `SELECT name, sql FROM sqlite_master
+             WHERE type = 'table' AND name IN ('identity_tool_usage', 'provider_usage')`,
+          )
+          .toArray()
+        const needsIdentityRebuild = schemas.some(
+          (row) =>
+            row.name === 'identity_tool_usage' && /\bIN\s*\(/i.test(row.sql),
         )
-        .toArray()[0]
-      if (!hasResearchMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v3 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v3 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v3 RENAME TO identity_tool_usage;
-
-          CREATE TABLE provider_usage_v3 (
-            provider TEXT PRIMARY KEY CHECK (
-              provider IN (
-                'ahrefs',
-                'dataforseo-spam',
-                'dataforseo-traffic',
-                'dataforseo-research'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${MAX_PROVIDER_DAILY_LIMIT}
-            ),
-            daily_limit INTEGER NOT NULL CHECK (
-              daily_limit >= 1 AND daily_limit <= ${MAX_PROVIDER_DAILY_LIMIT}
-            )
-          ) WITHOUT ROWID;
-
-          INSERT INTO provider_usage_v3 (provider, calls, daily_limit)
-          SELECT provider, calls, daily_limit FROM provider_usage;
-          DROP TABLE provider_usage;
-          ALTER TABLE provider_usage_v3 RENAME TO provider_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (3);
-        `)
-      }
-
-      const hasDomainAgeMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 4 LIMIT 1',
+        const needsProviderRebuild = schemas.some(
+          (row) => row.name === 'provider_usage' && /\bIN\s*\(/i.test(row.sql),
         )
-        .toArray()[0]
-      if (!hasDomainAgeMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v4 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age'
+        if (needsIdentityRebuild) {
+          this.ctx.storage.sql.exec(`
+            CREATE TABLE identity_tool_usage_v14 (
+              identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
+              tool TEXT NOT NULL CHECK (length(tool) > 0 AND length(tool) <= 64),
+              calls INTEGER NOT NULL CHECK (
+                calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
+              ),
+              PRIMARY KEY (identity_hash, tool)
+            ) WITHOUT ROWID;
+
+            INSERT INTO identity_tool_usage_v14 (identity_hash, tool, calls)
+            SELECT identity_hash, tool, calls FROM identity_tool_usage;
+            DROP TABLE identity_tool_usage;
+            ALTER TABLE identity_tool_usage_v14 RENAME TO identity_tool_usage;
+          `)
+        }
+        if (needsProviderRebuild) {
+          this.ctx.storage.sql.exec(`
+            CREATE TABLE provider_usage_v14 (
+              provider TEXT PRIMARY KEY CHECK (
+                length(provider) > 0 AND length(provider) <= 64
+              ),
+              calls INTEGER NOT NULL CHECK (
+                calls >= 0 AND calls <= ${MAX_PROVIDER_DAILY_LIMIT}
+              ),
+              daily_limit INTEGER NOT NULL CHECK (
+                daily_limit >= 1 AND daily_limit <= ${MAX_PROVIDER_DAILY_LIMIT}
               )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
+            ) WITHOUT ROWID;
 
-          INSERT INTO identity_tool_usage_v4 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v4 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (4);
-        `)
-      }
-
-      const hasOpenGraphMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 5 LIMIT 1',
+            INSERT INTO provider_usage_v14 (provider, calls, daily_limit)
+            SELECT provider, calls, daily_limit FROM provider_usage;
+            DROP TABLE provider_usage;
+            ALTER TABLE provider_usage_v14 RENAME TO provider_usage;
+          `)
+        }
+        this.ctx.storage.sql.exec(
+          'INSERT OR IGNORE INTO _sql_schema_migrations (id) VALUES (14);',
         )
-        .toArray()[0]
-      if (!hasOpenGraphMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v5 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v5 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v5 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (5);
-        `)
-      }
-
-      const hasBacklinksMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 6 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasBacklinksMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v6 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v6 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v6 RENAME TO identity_tool_usage;
-
-          CREATE TABLE provider_usage_v6 (
-            provider TEXT PRIMARY KEY CHECK (
-              provider IN (
-                'ahrefs',
-                'dataforseo-spam',
-                'dataforseo-traffic',
-                'dataforseo-research',
-                'dataforseo-backlinks'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${MAX_PROVIDER_DAILY_LIMIT}
-            ),
-            daily_limit INTEGER NOT NULL CHECK (
-              daily_limit >= 1 AND daily_limit <= ${MAX_PROVIDER_DAILY_LIMIT}
-            )
-          ) WITHOUT ROWID;
-
-          INSERT INTO provider_usage_v6 (provider, calls, daily_limit)
-          SELECT provider, calls, daily_limit FROM provider_usage;
-          DROP TABLE provider_usage;
-          ALTER TABLE provider_usage_v6 RENAME TO provider_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (6);
-        `)
-      }
-
-      const hasCheckerToolsMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 7 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasCheckerToolsMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v7 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph',
-                'noindex-checker',
-                'redirect-map'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v7 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v7 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (7);
-        `)
-      }
-
-      const hasRedirectCheckerMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 8 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasRedirectCheckerMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v8 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph',
-                'noindex-checker',
-                'redirect-map',
-                'redirect-checker'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v8 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v8 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (8);
-        `)
-      }
-
-      const hasKeywordToolsMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 9 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasKeywordToolsMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v9 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'title-words',
-                'people-also-ask',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph',
-                'noindex-checker',
-                'redirect-map',
-                'redirect-checker'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v9 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v9 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (9);
-        `)
-      }
-
-      // The AI search tools, and their shared DataForSEO budget, counted in
-      // US cents rather than calls.
-      const hasAiToolsMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 10 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasAiToolsMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v10 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'title-words',
-                'people-also-ask',
-                'ai-visibility',
-                'ai-overview',
-                'query-fan-out',
-                'keyword-clustering',
-                'index-checker',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph',
-                'noindex-checker',
-                'redirect-map',
-                'redirect-checker'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v10 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v10 RENAME TO identity_tool_usage;
-
-          CREATE TABLE provider_usage_v10 (
-            provider TEXT PRIMARY KEY CHECK (
-              provider IN (
-                'ahrefs',
-                'dataforseo-spam',
-                'dataforseo-traffic',
-                'dataforseo-research',
-                'dataforseo-backlinks',
-                'dataforseo-ai'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${MAX_PROVIDER_DAILY_LIMIT}
-            ),
-            daily_limit INTEGER NOT NULL CHECK (
-              daily_limit >= 1 AND daily_limit <= ${MAX_PROVIDER_DAILY_LIMIT}
-            )
-          ) WITHOUT ROWID;
-
-          INSERT INTO provider_usage_v10 (provider, calls, daily_limit)
-          SELECT provider, calls, daily_limit FROM provider_usage;
-          DROP TABLE provider_usage;
-          ALTER TABLE provider_usage_v10 RENAME TO provider_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (10);
-        `)
-      }
-
-      const hasSeoCheckerMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 11 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasSeoCheckerMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v11 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'title-words',
-                'people-also-ask',
-                'ai-visibility',
-                'ai-overview',
-                'query-fan-out',
-                'keyword-clustering',
-                'index-checker',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph',
-                'noindex-checker',
-                'redirect-map',
-                'redirect-checker',
-                'seo-checker'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v11 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v11 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (11);
-        `)
-      }
-
-      // The content brief generator.
-      const hasContentBriefMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 12 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasContentBriefMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v12 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'title-words',
-                'people-also-ask',
-                'ai-visibility',
-                'ai-overview',
-                'query-fan-out',
-                'keyword-clustering',
-                'index-checker',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph',
-                'noindex-checker',
-                'redirect-map',
-                'redirect-checker',
-                'seo-checker',
-                'content-brief'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v12 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v12 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (12);
-        `)
-      }
-
-      // The free internal links check.
-      const hasInternalLinksMigration = this.ctx.storage.sql
-        .exec<{ id: number }>(
-          'SELECT id FROM _sql_schema_migrations WHERE id = 13 LIMIT 1',
-        )
-        .toArray()[0]
-      if (!hasInternalLinksMigration) {
-        this.ctx.storage.sql.exec(`
-          CREATE TABLE identity_tool_usage_v13 (
-            identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
-            tool TEXT NOT NULL CHECK (
-              tool IN (
-                'spam-score',
-                'domain-rating',
-                'website-traffic',
-                'competitor-keywords',
-                'serp-checker',
-                'backlinks',
-                'title-words',
-                'people-also-ask',
-                'ai-visibility',
-                'ai-overview',
-                'query-fan-out',
-                'keyword-clustering',
-                'index-checker',
-                'llms-txt',
-                'sitemap',
-                'sitemap-extractor',
-                'sitemap-validator',
-                'robots-txt',
-                'serp-preview',
-                'favicon-checker',
-                'domain-age',
-                'open-graph',
-                'noindex-checker',
-                'redirect-map',
-                'redirect-checker',
-                'seo-checker',
-                'content-brief',
-                'internal-links'
-              )
-            ),
-            calls INTEGER NOT NULL CHECK (
-              calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
-            ),
-            PRIMARY KEY (identity_hash, tool)
-          ) WITHOUT ROWID;
-
-          INSERT INTO identity_tool_usage_v13 (identity_hash, tool, calls)
-          SELECT identity_hash, tool, calls FROM identity_tool_usage;
-          DROP TABLE identity_tool_usage;
-          ALTER TABLE identity_tool_usage_v13 RENAME TO identity_tool_usage;
-          INSERT INTO _sql_schema_migrations (id) VALUES (13);
-        `)
       }
     })
   }

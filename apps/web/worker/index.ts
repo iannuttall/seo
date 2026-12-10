@@ -440,11 +440,39 @@ function jsonResponse(value: unknown, status = 200, cacheControl = 'no-store') {
 
 export async function handleTelemetryIngest(
   request: Request,
-  env: { TELEMETRY_DB: TelemetryWriteDatabase },
+  env: {
+    TELEMETRY_DB: TelemetryWriteDatabase
+    TOOL_CLIENT_RATE_LIMITER?: RateLimit
+    TOOL_ROUTE_RATE_LIMITER?: RateLimit
+  },
   now = new Date(),
 ): Promise<Response> {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405)
+  }
+  if (env.TOOL_CLIENT_RATE_LIMITER || env.TOOL_ROUTE_RATE_LIMITER) {
+    const ip = request.headers.get('cf-connecting-ip')?.trim()
+    const [client, route] = await Promise.all([
+      ip && env.TOOL_CLIENT_RATE_LIMITER
+        ? env.TOOL_CLIENT_RATE_LIMITER.limit({ key: `telemetry:${ip}` })
+        : Promise.resolve({ success: true }),
+      env.TOOL_ROUTE_RATE_LIMITER
+        ? env.TOOL_ROUTE_RATE_LIMITER.limit({ key: 'telemetry:route' })
+        : Promise.resolve({ success: true }),
+    ])
+    if (!client.success || !route.success) {
+      return Response.json(
+        { error: 'Too many requests' },
+        {
+          status: 429,
+          headers: {
+            ...RESPONSE_HEADERS,
+            'cache-control': 'no-store',
+            'retry-after': '60',
+          },
+        },
+      )
+    }
   }
   if (!request.headers.get('content-type')?.startsWith('application/json')) {
     return jsonResponse({ error: 'Invalid payload' }, 400)
@@ -711,16 +739,13 @@ async function liveStats(env: Env): Promise<
     .toISOString()
     .slice(0, 10)
   const results = await env.TELEMETRY_DB.batch<StatsRow>([
+    // One scan by (received_month, event) feeds totals, current-month audits,
+    // and the monthly chart instead of three separate telemetry_events scans.
     env.TELEMETRY_DB.prepare(
-      `SELECT event, COUNT(*) AS count, MIN(received_month) AS first_month
+      `SELECT received_month AS month, event, COUNT(*) AS count
        FROM telemetry_events
-       GROUP BY event`,
+       GROUP BY received_month, event`,
     ),
-    env.TELEMETRY_DB.prepare(
-      `SELECT COUNT(*) AS count
-       FROM telemetry_events
-       WHERE event = 'audit_start' AND received_month = ?1`,
-    ).bind(currentMonth),
     env.TELEMETRY_DB.prepare(
       `SELECT event, agent, COUNT(*) AS count
        FROM telemetry_events
@@ -741,12 +766,6 @@ async function liveStats(env: Env): Promise<
        GROUP BY received_day, event, hosted`,
     ).bind(sinceDay),
     env.TELEMETRY_DB.prepare(
-      `SELECT received_month AS month, event, COUNT(*) AS count
-       FROM telemetry_events
-       WHERE event IN ('first_run', 'audit_start')
-       GROUP BY received_month, event`,
-    ),
-    env.TELEMETRY_DB.prepare(
       `SELECT day, query, position, installs, skill
        FROM skills_daily
        WHERE day >= ?1`,
@@ -757,8 +776,40 @@ async function liveStats(env: Env): Promise<
        WHERE day >= ?1`,
     ).bind(sinceDay),
   ])
-  const [events, month, agents, reports, daily, monthly, skills, ranks] =
-    results.map((result) => result.results)
+  const [byMonthEvent, agents, reports, daily, skills, ranks] = results.map(
+    (result) => result.results,
+  )
+  const eventTotals = new Map<string, { count: number; firstMonth: string }>()
+  let monthAudits = 0
+  const monthly: StatsRow[] = []
+  for (const row of byMonthEvent ?? []) {
+    const event = typeof row.event === 'string' ? row.event : ''
+    const monthStr = typeof row.month === 'string' ? row.month : ''
+    const count = Number(row.count ?? 0)
+    if (!event) continue
+    const prev = eventTotals.get(event)
+    eventTotals.set(event, {
+      count: (prev?.count ?? 0) + count,
+      firstMonth:
+        !prev || (monthStr && monthStr < prev.firstMonth)
+          ? monthStr
+          : prev.firstMonth,
+    })
+    if (event === 'audit_start' && monthStr === currentMonth) {
+      monthAudits += count
+    }
+    if (event === 'first_run' || event === 'audit_start') {
+      monthly.push(row)
+    }
+  }
+  const events: StatsRow[] = [...eventTotals.entries()].map(
+    ([event, info]) => ({
+      event,
+      count: info.count,
+      first_month: info.firstMonth,
+    }),
+  )
+  const month: StatsRow[] = [{ count: monthAudits }]
   const npm = npmDownloads(sinceDay)
   const traffic = clickyTraffic(site.clickySiteId, env.CLICKY_SITEKEY)
   // Every account counts toward the total; the chart shows the last 90 days.
@@ -802,6 +853,8 @@ async function liveStats(env: Env): Promise<
   }
 }
 
+let statsInFlight: Promise<Awaited<ReturnType<typeof liveStats>>> | null = null
+
 async function handleStats(
   request: Request,
   env: Env,
@@ -817,8 +870,17 @@ async function handleStats(
   if (cached) return cached
 
   try {
-    const stats = await liveStats(env)
-    const response = jsonResponse(stats, 200, 'public, max-age=30, s-maxage=60')
+    if (!statsInFlight) {
+      statsInFlight = liveStats(env).finally(() => {
+        statsInFlight = null
+      })
+    }
+    const stats = await statsInFlight
+    const response = jsonResponse(
+      stats,
+      200,
+      'public, max-age=120, s-maxage=600',
+    )
     ctx.waitUntil(caches.default.put(cacheKey, response.clone()))
     return response
   } catch {

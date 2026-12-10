@@ -59,7 +59,7 @@ export const tools = [
     title: 'AI Overview traffic checker',
     action: 'Open the AI Overview traffic checker',
     description:
-      'See your clicks and impressions from Google’s AI Overviews and AI Mode, with your top pages and countries, straight from Search Console.',
+      'See which pages to fix first in Google’s AI Overviews and AI Mode and how your AI clicks compare with search.',
     kind: 'browser',
   },
   {

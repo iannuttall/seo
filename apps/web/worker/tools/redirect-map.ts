@@ -11,6 +11,7 @@ import {
   redirectVerdict,
   sameTarget,
 } from '@seo/core/commands'
+import { JSON_HEADERS, jsonResponse } from './http.ts'
 import { parsePublicUrl, readPageSignals, tracePage } from './page-signals.ts'
 import { readBounded, ToolInputError, ToolLimitError } from './serp-preview.ts'
 import { isBrowserRequestFromSameSite, type SitemapFetcher } from './sitemap.ts'
@@ -34,13 +35,6 @@ const MAP_CHECKER: TraceOptions = {
 // the SEO Skill crawler one, and the core per-hop timeout.
 export const REDIRECT_CHECKER: TraceOptions = {
   timeoutMilliseconds: REDIRECT_HOP_TIMEOUT_MS,
-}
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
 }
 
 export type RedirectMapRowResult = {
@@ -74,10 +68,6 @@ export type RedirectMapSummary = {
   rows: number
   verdicts: Partial<Record<RedirectVerdict, number>>
   milliseconds: number
-}
-
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
 }
 
 type Row = { from: string; to: string | null }

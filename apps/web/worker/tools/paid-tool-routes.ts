@@ -13,6 +13,7 @@ import { checkAhrefsDomainRating } from './ahrefs-domain-rating.ts'
 import { checkDataForSeoBacklinks } from './dataforseo-backlinks.ts'
 import { checkDataForSeoSpamScore } from './dataforseo-spam-score.ts'
 import { checkDataForSeoWebsiteTraffic } from './dataforseo-traffic.ts'
+import { exactFields, record } from './http.ts'
 import {
   handleProtectedTool,
   type ProtectedToolParsedInput,
@@ -37,22 +38,6 @@ const TRAFFIC_MARKETS = new Map<number, string>([
   [2380, 'it'],
   [2528, 'nl'],
 ])
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('Invalid request.')
-  }
-  return value as Record<string, unknown>
-}
-
-function exactFields(
-  value: Record<string, unknown>,
-  fields: readonly string[],
-): void {
-  if (Object.keys(value).some((field) => !fields.includes(field))) {
-    throw new TypeError('Invalid request.')
-  }
-}
 
 function parseTarget(value: unknown): ProtectedToolParsedInput<TargetInput> {
   const input = record(value)

@@ -9,6 +9,7 @@ import {
   parseAttributes,
   previewContentType,
 } from './favicon-image.ts'
+import { jsonResponse } from './http.ts'
 import {
   cleanText,
   type FetchBudget,
@@ -35,13 +36,6 @@ export const OPEN_GRAPH_LIMITS = Object.freeze({
 
 const USER_AGENT =
   'SEO-Open-Graph-Checker/1.0 (+https://seoskill.dev/tools/open-graph-checker)'
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
 
 export type OpenGraphImage = {
   url: string
@@ -89,10 +83,6 @@ export type OpenGraphResult = {
   tags: Array<{ key: string; value: string }>
   images: OpenGraphImage[]
   checks: OpenGraphCheck[]
-}
-
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
 }
 
 type Parsed = {

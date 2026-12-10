@@ -7,6 +7,7 @@ import {
   parseRobotsTxt,
   testRobotsUrl,
 } from '../../src/lib/robots-txt-validator.ts'
+import { jsonResponse } from './http.ts'
 import {
   type PageSignals,
   type PageTrace,
@@ -27,13 +28,6 @@ import { isBrowserRequestFromSameSite, type SitemapFetcher } from './sitemap.ts'
 const USER_AGENT =
   'SEO-Noindex-Checker/1.0 (+https://seoskill.dev/tools/noindex-checker)'
 const ROBOTS_ORIGINS = 3
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
 
 export type NoindexVerdict =
   | 'indexable'
@@ -84,10 +78,6 @@ export type NoindexResult = {
   bingNoindex: boolean
   platform: string | null
   checks: NoindexCheck[]
-}
-
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
 }
 
 export async function robotsFor(

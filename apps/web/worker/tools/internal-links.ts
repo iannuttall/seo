@@ -19,6 +19,7 @@ import {
   typesafeDecisionModel,
 } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
+import { jsonResponse, readBoundedBytes } from './http.ts'
 import { parsePublicUrl, tracePage } from './page-signals.ts'
 import {
   derivePaidToolIdentityFromRequest,
@@ -50,16 +51,6 @@ const ROBOTS_BYTES = 200_000
 const USER_AGENT =
   'SEOSkillBot/1.0 (+https://seoskill.dev/tools/internal-linking-tool)'
 const ROBOTS_AGENT = 'SEOSkillBot'
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
-const jsonResponse = (value: unknown, status = 200) =>
-  Response.json(value, { status, headers: JSON_HEADERS })
 
 export type FreeLinksResult = {
   schema: 1
@@ -97,9 +88,12 @@ async function robotsFor(origin: string, fetcher: SitemapFetcher) {
     if (trace.finalStatus !== 200) return robotsParser(url, '')
     const response = await fetcher(trace.finalUrl, {
       headers: { 'user-agent': USER_AGENT },
+      redirect: 'manual',
       signal: AbortSignal.timeout(8_000),
     })
-    const text = (await response.text()).slice(0, ROBOTS_BYTES)
+    if (response.status !== 200) return robotsParser(url, '')
+    const bytes = await readBoundedBytes(response.body, ROBOTS_BYTES)
+    const text = new TextDecoder().decode(bytes)
     return robotsParser(url, /<html/i.test(text) ? '' : text)
   } catch {
     return robotsParser(url, '')

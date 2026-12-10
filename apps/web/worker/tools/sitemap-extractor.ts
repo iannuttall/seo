@@ -1,4 +1,5 @@
 import { SaxesParser, type SaxesTagNS } from 'saxes'
+import { jsonResponse } from './http.ts'
 import {
   isBrowserRequestFromSameSite,
   parseSitemapUrl,
@@ -126,13 +127,6 @@ const NDJSON_HEADERS = {
   'x-content-type-options': 'nosniff',
 }
 
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
 const COMMON_SITEMAP_PATHS = [
   '/sitemap.xml',
   '/sitemap_index.xml',
@@ -141,10 +135,6 @@ const COMMON_SITEMAP_PATHS = [
 ] as const
 
 class ExtractorInputError extends Error {}
-
-function jsonResponse(value: unknown, status: number): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
 
 async function readBoundedRequest(request: Request): Promise<unknown> {
   const declared = Number(request.headers.get('content-length'))

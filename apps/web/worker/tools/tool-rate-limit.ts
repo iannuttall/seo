@@ -1,18 +1,9 @@
+import { jsonResponse } from './http.ts'
+
 type ToolRateLimitEnv = Pick<
   Env,
   'TOOL_CLIENT_RATE_LIMITER' | 'TOOL_ROUTE_RATE_LIMITER'
 >
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
-function jsonResponse(value: unknown, status: number): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
 
 export async function applyToolRateLimit(
   request: Request,

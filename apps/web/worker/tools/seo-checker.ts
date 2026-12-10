@@ -4,6 +4,7 @@
 // before JavaScript runs, and fetches nothing but the page and robots.txt.
 import { sameTarget } from '@seo/core/commands'
 import { parseAttributes } from './favicon-image.ts'
+import { jsonResponse } from './http.ts'
 import {
   type NoindexCheck,
   type NoindexVerdict,
@@ -35,13 +36,6 @@ const TITLE_CHARACTERS = 60
 const DESCRIPTION_CHARACTERS = 160
 const THIN_WORDS = 200
 const MAX_LISTED = 5
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
 
 export type SeoCheck = NoindexCheck & {
   group: 'access' | 'content' | 'markup'
@@ -81,10 +75,6 @@ export type SeoCheckerResult = {
   } & Partial<PageContent>
   counts: Record<SeoCheck['level'], number>
   checks: SeoCheck[]
-}
-
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
 }
 
 function decodeText(value: string): string {

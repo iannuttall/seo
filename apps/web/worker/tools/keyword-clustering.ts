@@ -1,4 +1,5 @@
 import { overlapKey, research } from '@seo/core/commands'
+import { exactFields, record } from './http.ts'
 import {
   allowLocalTurnstileTest,
   dailyLimit,
@@ -59,22 +60,6 @@ export type ClusteringResult = {
   // DataForSEO could not fetch every results page it was asked for.
   partial: boolean
   checkedAt: string
-}
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('Invalid request.')
-  }
-  return value as Record<string, unknown>
-}
-
-function exactFields(
-  value: Record<string, unknown>,
-  fields: readonly string[],
-): void {
-  if (Object.keys(value).some((field) => !fields.includes(field))) {
-    throw new TypeError('Invalid request.')
-  }
 }
 
 const bare = (host: string) => host.toLowerCase().replace(/^www\./u, '')

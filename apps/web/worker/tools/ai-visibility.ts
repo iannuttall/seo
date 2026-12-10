@@ -1,4 +1,5 @@
 import { runAiAnswers } from '@seo/core/commands'
+import { exactFields, record } from './http.ts'
 import {
   allowLocalTurnstileTest,
   dailyLimit,
@@ -68,22 +69,6 @@ type CoreRow = {
   answered_at?: unknown
   others?: unknown
   error?: unknown
-}
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('Invalid request.')
-  }
-  return value as Record<string, unknown>
-}
-
-function exactFields(
-  value: Record<string, unknown>,
-  fields: readonly string[],
-): void {
-  if (Object.keys(value).some((field) => !fields.includes(field))) {
-    throw new TypeError('Invalid request.')
-  }
 }
 
 function stringList(value: unknown, max: number): string[] {

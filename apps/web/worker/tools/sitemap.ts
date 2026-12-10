@@ -1,4 +1,5 @@
 import { defaultToolUrlToHttps } from '../../src/lib/tool-url.ts'
+import { jsonResponse, readBoundedBytes as readStreamBytes } from './http.ts'
 
 export const SITEMAP_TOOL_LIMITS = Object.freeze({
   bodyBytes: 4_096,
@@ -11,13 +12,6 @@ export const SITEMAP_TOOL_LIMITS = Object.freeze({
   redirects: 3,
   timeoutMilliseconds: 8_000,
 })
-
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
 
 export type SitemapFetcher = (
   input: RequestInfo | URL,
@@ -56,42 +50,18 @@ class ToolInputError extends Error {}
 class ToolFetchError extends Error {}
 class ToolLimitError extends Error {}
 
-function jsonResponse(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: JSON_HEADERS })
-}
-
-async function readBoundedBytes(
+function readBoundedBytes(
   body: ReadableStream<Uint8Array> | null,
   maximumBytes: number,
 ): Promise<Uint8Array> {
-  if (!body) return new Uint8Array()
-  const reader = body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  try {
-    while (true) {
-      const chunk = await reader.read()
-      if (chunk.done) break
-      total += chunk.value.byteLength
-      if (total > maximumBytes) {
-        await reader.cancel()
-        throw new ToolLimitError(
-          `A sitemap exceeded the ${maximumBytes.toLocaleString()} byte limit.`,
-        )
-      }
-      chunks.push(chunk.value)
-    }
-  } finally {
-    reader.releaseLock()
-  }
-
-  const bytes = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return bytes
+  return readStreamBytes(
+    body,
+    maximumBytes,
+    (limit) =>
+      new ToolLimitError(
+        `A sitemap exceeded the ${limit.toLocaleString()} byte limit.`,
+      ),
+  )
 }
 
 async function readRequestJson(request: Request): Promise<unknown> {

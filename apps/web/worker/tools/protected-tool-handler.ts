@@ -3,6 +3,7 @@ import {
   shareRecent,
   workersResearchStore,
 } from '@seo/core/commands'
+import { jsonResponse } from './http.ts'
 import type {
   PaidToolReservation,
   PaidToolReservationInput,
@@ -64,27 +65,11 @@ type QuotaEnvelope = {
   resetsAt: string
 }
 
-const JSON_HEADERS = {
-  'cache-control': 'no-store',
-  'content-type': 'application/json; charset=utf-8',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-}
-
 const LOCAL_TURNSTILE_BYPASS_TOKEN = 'local-preview'
 
 class ProtectedToolInputError extends Error {}
 
-export function jsonResponse(
-  value: unknown,
-  status: number,
-  headers: HeadersInit = {},
-): Response {
-  return Response.json(value, {
-    status,
-    headers: { ...JSON_HEADERS, ...headers },
-  })
-}
+export { jsonResponse }
 
 export async function readBoundedJson(request: Request): Promise<unknown> {
   const declaredHeader = request.headers.get('content-length')

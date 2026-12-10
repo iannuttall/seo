@@ -6,6 +6,7 @@ import {
   dataForSeoTask,
   overlapKey,
 } from '@seo/core/commands'
+import { record } from './http.ts'
 import {
   allowLocalTurnstileTest,
   dailyLimit,
@@ -81,13 +82,6 @@ export type AiOverviewResult = {
   keywords: AiOverviewKeyword[]
   partial: boolean
   checkedAt: string
-}
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('Invalid request.')
-  }
-  return value as Record<string, unknown>
 }
 
 const bare = (host: string) =>

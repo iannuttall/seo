@@ -37,6 +37,24 @@ The loop moves through four steps in order. A step is due only when the one befo
 
 Each step comes with its instructions and its first five jobs. Pages with Google Analytics key events from Organic Search come first, then the conversion pages in the business context, so the work starts where search already brings customers.
 
+## Grow a social profile in AI search
+
+If you added an X, YouTube, Instagram or TikTok account to Search Console as a [platform property](https://support.google.com/webmasters/answer/17148418), the loop for it is about posts, not pages. There's nothing to crawl or index, so your agent works from Search Console's numbers for the account, including Google's [AI Overviews and AI Mode data](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms).
+
+```prompt
+What should I post on my X account to show up more in Google's AI answers?
+```
+
+You get five things back, each for the last 28 days against the 28 before:
+
+- The posts Google shows most in AI Overviews and AI Mode, with the share of each post's impressions that came from AI and the searches that reach it. Those searches say what the post is about, and for YouTube your agent also reads each video's title.
+- Posts with plenty of impressions in web search and little or no AI reach, which are worth following up with a post that answers their top search outright.
+- Searches that show your account where no post ranks near the top, at average positions 5 to 20. Each one is an idea for a new post, with questions and comparisons labelled.
+- The posts whose AI impressions rose or fell most.
+- Which kind of post AI shows most: posts against articles on X, or videos against Shorts on YouTube, told apart by their URL.
+
+Your agent then suggests up to five posts for you to choose from. Search Console shows which searches reach a post but never why AI picked it, so treat the patterns as leads to test. A post with no AI row says "none reported", which isn't a measured zero. The account doesn't need a business context, but your agent asks what it's for so the ideas fit.
+
 ## Write the business context
 
 The first time, SEO Skill asks your agent to research the business: the home, pricing and product pages, the pages and queries that already get clicks, the competitors and what customers say in reviews. It then drafts the context in Markdown under fixed headings, such as what it sells, one plain sentence about the product, who buys it, what counts as a conversion, your goals and the conversion pages, one path per line. What counts as a conversion names the events or goals for each analytics tool you use, such as `google_analytics: sign_up`, so [progress](/docs/report#count-sign-ups-from-each-analytics-tool) can count sign-ups. It can also group your pages by kind under `## Page types`, so the report shows [which kinds of page bring customers](/docs/report#see-which-kinds-of-page-bring-customers). Your goals say, in your own numbers, what you want more of from search, roughly what a customer is worth and what to grow first. A number you don't give stays blank, never a guess. Your agent checks that your home page, about page and description say the same thing as that sentence, and tells you which ones don't. It also proposes the brand names people search for, each with its evidence. Once you confirm them, every report section counts searches with those names as brand searches.

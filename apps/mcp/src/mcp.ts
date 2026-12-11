@@ -26,6 +26,7 @@ import {
 } from './billing.ts'
 import { reportFailure } from './feedback.ts'
 import { claimFoundQuestion } from './found.ts'
+import { isBingBlip } from './google.ts'
 import { chargedBy, includedOn, ownKey } from './included.ts'
 import { ownKeyRefusal, refusalMessage } from './own-key.ts'
 import {
@@ -227,7 +228,9 @@ export async function serveMcp(
             : false
           const retry = ourSide && isTimeout(reason) && !repeat
           const reported = ourSide && !retry
-          if (reported) {
+          // hostedBing has already counted a Bing blip and sends it only
+          // when it repeats, so a second report here would undo that.
+          if (reported && !isBingBlip(reason)) {
             context.waitUntil(
               reportFailure(context.env, context.headers, {
                 userId: context.userId,

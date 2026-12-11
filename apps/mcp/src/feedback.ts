@@ -196,6 +196,9 @@ export async function reportProblem(
     // In micro-USD.
     charged?: number
     always?: boolean
+    // Send on this many a day instead of the first, for a provider's
+    // passing errors, so one blip is only counted.
+    after?: number
   },
 ): Promise<void> {
   console.error(input.kind, input.error)
@@ -212,7 +215,8 @@ export async function reportProblem(
       .bind(today, input.kind, reason, SEO_VERSION)
       .first<{ n: number }>()
     const n = counted?.n ?? 0
-    if (!(n === 1 || (input.always && n <= ALWAYS_PER_DAY))) return
+    const after = input.after ?? 1
+    if (!(n === after || (input.always && n <= ALWAYS_PER_DAY))) return
     const paying = input.userId ? await payingOf(env, input.userId) : null
     const charged = input.charged
       ? ` Charged: $${(input.charged / 1_000_000).toFixed(4)}.`
@@ -221,7 +225,7 @@ export async function reportProblem(
       env,
       {
         summary: `Automatic report: ${input.kind} failed (${reason})`,
-        details: `The hosted server reported this itself when ${input.kind} failed on ${SEO_VERSION}. Reason: ${reason}.${paying ? ` The account pays: ${paying}.` : ' No account.'}${charged}${input.always ? ` A charge may have taken this person's money without adding it to their usage: check Stripe and credit them. Each one is sent, up to ${ALWAYS_PER_DAY} a day; this is number ${n} today.` : ' This is the first today on this version; later ones today are counted, not sent, and the weekly message has the count.'}`,
+        details: `The hosted server reported this itself when ${input.kind} failed on ${SEO_VERSION}. Reason: ${reason}.${paying ? ` The account pays: ${paying}.` : ' No account.'}${charged}${input.always ? ` A charge may have taken this person's money without adding it to their usage: check Stripe and credit them. Each one is sent, up to ${ALWAYS_PER_DAY} a day; this is number ${n} today.` : after > 1 ? ` This is number ${after} today on this version, so it is more than a passing blip; fewer in a day, and later ones today, are counted, not sent, and the weekly message has the count.` : ' This is the first today on this version; later ones today are counted, not sent, and the weekly message has the count.'}`,
         tool: input.kind.slice(0, 40).replace(/[^\w -]/g, ' '),
       },
       {

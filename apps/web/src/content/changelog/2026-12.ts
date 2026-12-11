@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'Improved',
+    title: 'Brand splits warn about Google’s new brand labels',
+    text: 'Google counts fewer searches as brand from 5 December. Compare dates across that day and the report now says part of a brand drop can be Google’s new labels, not fewer people searching for you.',
+    points: [
+      'The report no longer tells your agent to save a search for the service you sell as a brand name just because Google labelled it brand.',
+    ],
+    link: {
+      href: '/docs/report#brand-and-not-brand',
+      label: 'Brand and not brand',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'New',
     title: 'Put your site’s result on seoskill.dev',
     text: 'If your clicks went up while your agent used SEO Skill, ask it to check your numbers and send your result. Once approved, it gets a card on the results page and a page of its own with your weekly chart.',

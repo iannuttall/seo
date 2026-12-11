@@ -48,7 +48,17 @@ How many clicks did example.com get from AI Overviews and AI Mode this month?
 
 They already count inside web search, so the report never adds them to it. Google gives no queries or positions for them, only pages, countries, devices and dates, which your agent reads from [raw data](/docs/data#ai-overviews-and-ai-mode). Google's data starts on 18 May 2026, so a comparison that reaches back before then is called partial. When Google returns no AI rows at all, the report says that is not a measured zero and points you to Search Console's settings for generative AI in Search.
 
-The overview also splits clicks into brand and not brand two ways, side by side: by the brand names in the site's business context, and by Google's own [branded queries classification](https://developers.google.com/search/blog/2025/11/search-console-branded-filter) when Google gives one for the site. When the two differ a lot, the report says so, since that often means a brand name is missing. If the business context lists market groups under `## Markets`, such as `Europe: FRA, BEL, CHE`, the overview gives each group's clicks too. The [compare report](/docs/compare) adds the same lines.
+### Brand and not brand
+
+```prompt
+How many of example.com's clicks this month came from people who don't know the brand yet?
+```
+
+The overview splits clicks into brand and not brand two ways, side by side: by the brand names in the site's business context, and by Google's own [branded queries classification](https://developers.google.com/search/blog/2025/11/search-console-branded-filter) when Google gives one for the site. When the two differ a lot, the report says so, since that often means a brand name is missing. Google [says](https://developers.google.com/search/blog/2025/11/search-console-branded-filter) its classification can get some searches wrong, so the report tells your agent to save a search Google counts as brand as a brand name only when it is about your business, not the service you sell.
+
+Google [counts fewer searches as brand from 5 December 2026](https://support.google.com/webmasters/answer/6211453), after a change to how it classifies them. When the dates you compare cross that day, the report says part of a fall in brand clicks can be the new labels rather than fewer people searching for you.
+
+If the business context lists market groups under `## Markets`, such as `Europe: FRA, BEL, CHE`, the overview gives each group's clicks too. The [compare report](/docs/compare) adds the same lines.
 
 The overview also shows your Google Analytics sessions for the same dates. You do not pick the property: the report finds the one whose web stream matches the site, names it, and shows:
 

@@ -214,6 +214,9 @@ export type BrandClass = (typeof BRAND_CLASSES)[number]
 
 // The first day Google classifies queries as brand or not.
 export const BRAND_DATA_FROM = '2026-02-21'
+// Google counts fewer searches as brand from this day, after a precision
+// change to its classification (Search Console's data anomalies page).
+export const BRAND_RELABELLED_FROM = '2026-12-05'
 
 export const DEVICES = ['desktop', 'mobile', 'tablet'] as const
 export type Device = (typeof DEVICES)[number]

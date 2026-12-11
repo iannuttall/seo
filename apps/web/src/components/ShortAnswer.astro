@@ -1,22 +1,19 @@
 ---
-// The page's question answered in two to four sentences, on a soft muted
-// panel near the top. It sits in the page's agent content, so the Markdown
-// twin carries it as a "Short answer" section right under the title.
-import { Idea01Icon } from '@hugeicons/core-free-icons'
-import HugeIcon from './HugeIcon.astro'
-
+// The page's question answered in at most four sentences, set off by a thin
+// rule under the page's setup box or tool, so the way into the app comes
+// first. It sits in the page's agent content, so the Markdown twin carries
+// it as a "Short answer" section. The build fails on a longer answer.
 type Props = { text: string; class?: string }
 
 const { text, class: className } = Astro.props
+const sentences = text.trim().split(/(?<=[.!?])\s+(?=[A-Z0-9“"'])/).length
+if (sentences > 4) throw new Error(`The short answer on ${Astro.url.pathname} has ${sentences} sentences, at most 4 allowed.`)
 ---
 
 <section
   aria-labelledby="short-answer-heading"
-  class:list={['w-full rounded-xl bg-muted p-6 text-left sm:p-8', className]}
+  class:list={['max-w-3xl border-l-4 border-primary pl-5 text-left sm:pl-6', className]}
 >
-  <h2 id="short-answer-heading" class="flex items-center gap-2 text-base font-medium text-primary">
-    <HugeIcon icon={Idea01Icon} class="size-5" />
-    Short answer
-  </h2>
-  <p class="mt-3 text-pretty text-base/7 text-foreground sm:text-lg/8">{text}</p>
+  <h2 id="short-answer-heading" class="text-sm font-medium text-primary">Short answer</h2>
+  <p class="mt-2 text-pretty text-base/7 text-foreground">{text}</p>
 </section>

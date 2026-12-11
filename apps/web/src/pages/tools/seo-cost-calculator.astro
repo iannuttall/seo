@@ -59,7 +59,7 @@ const faq = [
         <nav aria-label="On this page" class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-primary"><a href="#calculator" class="underline underline-offset-4">Calculator</a><a href="#service-prices" class="underline underline-offset-4">Pricing charts</a><a href="#sources" class="underline underline-offset-4">Provider sources</a><a href="#method" class="underline underline-offset-4">Method</a></nav>
       </div>
       <div id="calculator" class="site-frame mt-10 scroll-mt-24 sm:mt-12"><SeoCostCalculator /></div>
-      <div class="site-frame mt-10 sm:mt-12">
+      <div class="site-frame mt-12 sm:mt-16">
         <ShortAnswer text={`General SEO has a median monthly middle price of ${formatPrice('USD', usd.median)} across ${usd.providers} provider websites with eligible US-dollar prices in our sample. For sterling-priced services, the medians are ${formatPrice('GBP', gbp.median)} for general SEO (${gbp.providers} websites), ${formatPrice('GBP', local.median)} for local SEO (${local.providers}) and ${formatPrice('GBP', aeo.median)} for AEO (${aeo.providers}). These are published offers, not a representative survey of what businesses pay. Scope, tax and setup costs can differ.`} />
       </div>
     </section>

@@ -265,6 +265,17 @@ Console site the account can see and the seo_next message to send the
 agent, or, when it sees none, how to fix the Google account. Replies go to
 `ALERT_REPLY_TO`. Accounts from before it was added never get it.
 
+Three days after sign-up, an account that has run no hosted tool beyond
+setup (`seo_sites`, `seo_account`, `seo_feedback`), and used no linked CLI
+more than two hours after linking it, gets one win-back email
+(`src/win-back.ts`), in the same layout and daily limit. It says where and
+when the person signed up, the site the account can see and the seo_next
+message to send, or how to fix an account that sees none. Half the
+accounts get each of two subjects, and the weekly sign-up report counts how
+many used SEO Skill within 7 days of it. Accounts created before tool runs
+were counted per account (2 December 2026) or more than 30 days ago never
+get it.
+
 ### Alert webhooks
 
 A webhook URL must be `https://` on a public host name. Each alert is one
@@ -587,7 +598,8 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   summary (`src/audit/week.ts`) records each account's week for 90 days
   (`weekly_summaries`) so it is sent once, and keeps a `first` row for the
   account's first report. `users.welcomed_at` records when the welcome
-  email went, so it goes once.
+  email went, so it goes once, and `users.win_back_at` and
+  `win_back_subject` when the win-back email went and with which subject.
 - for the Sites tab: after each run of a site's index checks, its object
   pushes counts to D1 (`audit_sites.monitor`): checks used today, pages
   known, covered, indexed and waiting, the newest and oldest check, and

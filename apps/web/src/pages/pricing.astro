@@ -18,7 +18,7 @@ import {
   WebDesign01Icon,
   Wrench01Icon,
 } from '@hugeicons/core-free-icons'
-import { PLAN_FITS, PLAN_PRICES, PLAN_RATES, RECOMMENDED_PLAN } from '@seo/core/commands'
+import { PLAN_FITS, PLAN_GUIDE, PLAN_PRICES, PLAN_RATES, RECOMMENDED_PLAN } from '@seo/core/commands'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
@@ -110,7 +110,12 @@ const faqs = [
     />
 
     <section class="site-frame mt-16 sm:mt-20" aria-label="Plans">
-      <div class="rounded-lg bg-muted p-6 sm:p-8" data-plan-slider data-plans={JSON.stringify(plans)}>
+      {/* The slider shows one plan at a time, so the page's Markdown copy
+      lists every plan instead. */}
+      <ul hidden data-agent-markdown="only">
+        {plans.map((plan) => <li>${plan.price} a month, with ${plan.usage} of usage included a month. {plan.fit}</li>)}
+      </ul>
+      <div class="rounded-lg bg-muted p-6 sm:p-8" data-plan-slider data-plans={JSON.stringify(plans)} data-agent-markdown="exclude">
         <p class="flex items-baseline gap-2">
           <span data-plan-price class="text-4xl font-medium -tracking-[0.8px] text-foreground xl:text-5xl xl:-tracking-[1px]">${plans[start].price}</span>
           <span class="text-base font-medium text-foreground-muted">a month</span>
@@ -180,8 +185,10 @@ const faqs = [
           title="Work out which plan you need"
           text="Say how many sites you want in the weekly audit, how many AI questions you track and how much research you run. Ask your agent which plan to pick and it does the same sum with you."
         />
+        <p hidden data-agent-markdown="only">{PLAN_GUIDE}</p>
         <div
           class="grid grid-cols-1 gap-6 rounded-lg bg-muted p-6 sm:grid-cols-2 sm:p-8"
+          data-agent-markdown="exclude"
           data-plan-picker
           data-plans={JSON.stringify(PLAN_PRICES)}
           data-rates={JSON.stringify(PLAN_RATES)}

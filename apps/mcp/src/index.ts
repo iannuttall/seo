@@ -53,6 +53,7 @@ import {
 import { cliTestimonial } from './testimonial.ts'
 import type { Tool } from './tools/registry.ts'
 import { sendWelcomeEmails } from './welcome.ts'
+import { sendWinBackEmails } from './win-back.ts'
 
 export { SiteAudit } from './audit/site-audit.ts'
 export { InternalLinks } from './internal-links/run.ts'
@@ -331,6 +332,7 @@ export default {
       job('delete queue tasks', deleteOldQueueTasks(env, at))
       job('forget credit IPs', forgetCreditIps(env, at))
       job('welcome emails', sendWelcomeEmails(env, at))
+      job('win-back emails', sendWinBackEmails(env, at))
       job('delete old runs', deleteOldRuns(env, at))
       job('audit orders', sendAuditOrders(env))
       return

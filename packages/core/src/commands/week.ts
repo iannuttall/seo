@@ -109,6 +109,10 @@ export type WeekSite = {
   measured?: {
     total: number
     items: (IssueMeasure & { subject: string })[]
+    // Every 28 and 56 day result in total, not only the items: how many,
+    // and their clicks after the fix and for the same days before. Missing
+    // from summaries saved before it was kept.
+    clicks?: { results: number; before: number; after: number }
   }
   // The agent's work from the issues list: jobs marked fixed during the
   // week, and jobs marked started that wait for review now, first MAX_WORK
@@ -834,7 +838,16 @@ export function weekMeasured(
         a.subject.localeCompare(b.subject) ||
         a.days - b.days,
     )
-  return { total: all.length, items: all.slice(0, MAX_MEASURED) }
+  const results = all.filter((m) => m.days !== 7)
+  return {
+    total: all.length,
+    items: all.slice(0, MAX_MEASURED),
+    clicks: {
+      results: results.length,
+      before: results.reduce((sum, m) => sum + m.before.clicks, 0),
+      after: results.reduce((sum, m) => sum + m.after.clicks, 0),
+    },
+  }
 }
 
 // A site's jobs marked fixed in the week, from startMs to before endMs, and
@@ -942,9 +955,12 @@ function measuredLines(site: WeekSite, brief: boolean): string[] {
   if (!results.length && more <= 0) return dropLines
   const total = found.total - drops.length
   if (brief) {
+    const clicks = found.clicks
     return [
       ...dropLines,
-      `- Results of earlier fixes: ${total === 1 ? '1 fix has its numbers in' : `${count(total)} fixes have their numbers in`}. Ask your agent how they did.`,
+      clicks?.results
+        ? `- Results of earlier fixes: Search Console clicks for the ${clicks.results === 1 ? 'fix measured this week' : `${count(clicks.results)} fixes measured this week`} went from ${count(clicks.before)} to ${count(clicks.after)}, in the days after each fix against the same number of days before. This shows timing, not proof the ${clicks.results === 1 ? 'fix' : 'fixes'} caused it. Ask your agent how each one did.`
+        : `- Results of earlier fixes: ${total === 1 ? '1 fix has its numbers in' : `${count(total)} fixes have their numbers in`}. Ask your agent how they did.`,
     ]
   }
   return [

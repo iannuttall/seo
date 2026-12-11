@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'Improved',
+    title: 'See what your fixes did, in the Monday email and from your agent',
+    text: 'When fixes your agent made reach their 28 or 56 day result, the Monday summary now adds up their Google clicks before and after, such as 40 to 95, instead of only saying how many have results.',
+    points: [
+      'Ask your agent for the next step and it tells you the same total for every fix measured so far.',
+    ],
+    link: {
+      href: '/docs/alerts#results-of-earlier-fixes',
+      label: 'Results of earlier fixes',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'Fixed',
     title: 'Rank tracker searches stay out of your AI questions',
     text: 'Searches a rank tracker runs with its job number in front, such as “15036: where does my website rank”, no longer count as questions people asked AI, so live AI answer checks never pay to ask them.',

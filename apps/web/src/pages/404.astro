@@ -8,9 +8,7 @@ import {
   Home01Icon,
 } from '@hugeicons/core-free-icons'
 import HomeCard from '@/components/HomeCard.astro'
-import { getButtonClasses } from '@/components/ui/button'
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import { site } from '@/lib/site'
 
 const routes = [
   {
@@ -92,24 +90,6 @@ const popular = [
       <div class="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {popular.map((route) => <HomeCard {...route} />)}
       </div>
-    </section>
-
-    <section class="mt-14 flex flex-col gap-5 rounded-lg bg-muted p-6 sm:flex-row sm:items-center sm:justify-between">
-      <div class="max-w-xl">
-        <h2 class="text-base font-medium text-foreground">Did one of our links send you here?</h2>
-        <p class="mt-1 text-sm leading-6 text-foreground-muted">
-          A broken link on seoskill.dev is a bug. Include the broken URL in a GitHub issue so it can be
-          fixed.
-        </p>
-      </div>
-      <a
-        class={getButtonClasses('outline', 'default')}
-        href={`${site.repository}/issues/new`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Report the broken link
-      </a>
     </section>
   </main>
 </BaseLayout>

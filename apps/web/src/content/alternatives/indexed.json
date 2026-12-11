@@ -1,0 +1,44 @@
+{
+  "slug": "indexed",
+  "name": "Indexed",
+  "url": "https://www.joinindexed.com/industries/seo-for-saas",
+  "kind": "agency",
+  "checked": "2026-12-11",
+  "summary": "Indexed is an SEO and AI search agency with a managed service for SaaS companies. It builds comparison, feature and integration pages, fixes technical SEO and earns links, from $2,500 a month.",
+  "signIn": "Send your website for a free video review, recorded by a senior strategist within 24 hours, with no sales call needed. From there you can run a 30-day sprint or start the managed service. Its pages mention working with your engineers and tagging leads in HubSpot or Salesforce, but do not list the access it asks for.",
+  "tools": "The managed service covers strategy, technical SEO, content, links and digital PR, local search, AI visibility, web and analytics. For SaaS it starts with comparison and alternative pages, then feature, use case and integration pages, programmatic pages where useful, technical fixes with your engineers, content clusters, links and review site listings. The AEO Sprint embeds a specialist for 30 days and ships quick wins in weeks 3 and 4.",
+  "dataSources": [
+    "Your CRM (HubSpot or Salesforce)",
+    "Google search results",
+    "AI answers from ChatGPT and Perplexity"
+  ],
+  "clients": [
+    "B2B and product-led SaaS companies, among other industries. Its pages do not limit which site platforms it works with."
+  ],
+  "webChat": "No. It is a service, not a tool you add to Claude or ChatGPT.",
+  "free": "No free plan. The video review of your site is free with no commitment.",
+  "price": "Managed service from $2,500 a month, customized to your requirements. AEO Sprint $2,000 once for 30 days. Contract length is not stated. Prices in USD.",
+  "freeShort": "Free video review",
+  "priceFrom": "$2,500 a month (managed service), or a $2,000 sprint",
+  "writeActions": "Yes. Its 30-day sprint ships work live, and technical fixes are made with your engineers. Who publishes changes and whether you approve each one is not stated.",
+  "dataStorage": "Not stated",
+  "history": "A baseline of AI answers is recorded in months 2 to 3, then monthly reports with dated AI answer screenshots.",
+  "licence": "Done-for-you service",
+  "github": null,
+  "pickIf": [
+    "you want results reported as demos, trials and pipeline from your CRM.",
+    "you want link building and digital PR as well as on-site work.",
+    "you want to try a one-off 30-day sprint before a monthly retainer."
+  ],
+  "answer": "FirstIndex is the closest match for software companies, shipping changes daily for $2,000 a month with a $1,000 one-off report. AnswerFolk is $2,000 a month and suits bootstrapped SaaS on code-built sites. Arobis AI also starts at $2,500 a month with pull-request changes and a nightly portal, and DoodleWeb is the lowest priced at $1,200 a month.",
+  "sources": [
+    {
+      "fact": "SaaS playbook, managed service from $2,500, $2,000 AEO Sprint, free video review, CRM reporting, timeline, AI answer screenshots",
+      "url": "https://www.joinindexed.com/industries/seo-for-saas"
+    },
+    {
+      "fact": "Free video review request",
+      "url": "https://www.joinindexed.com/free-video-review"
+    }
+  ]
+}

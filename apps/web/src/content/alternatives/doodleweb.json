@@ -1,0 +1,45 @@
+{
+  "slug": "doodleweb",
+  "name": "DoodleWeb",
+  "url": "https://doodleweb.io/ai-search-optimization-b2b-saas",
+  "kind": "agency",
+  "checked": "2026-12-11",
+  "summary": "DoodleWeb is a Seattle web agency with a done-for-you AI search service for B2B SaaS. Its team drafts an answer page every working day and publishes it once you approve, from $1,200 a month.",
+  "signIn": "Run the free AI visibility check or book a call. Core starts after a call, and Custom is scoped on a call. Approvals happen by email with no meetings required on Core.",
+  "tools": "Core tracks up to 20 buyer questions daily across ChatGPT, Perplexity, Gemini, Claude, Copilot and Google AI Overviews, drafts one fact-checked answer page per working day, keeps schema, llms.txt and robots.txt fixed, submits directory listings and sends a monthly citation report. Custom tracks up to 100 questions including Google AI Mode, drafts two pages a day, adds weekly LinkedIn posts and YouTube answer videos, and includes a weekly working session.",
+  "dataSources": [
+    "Your Search Console",
+    "Your Google Analytics",
+    "AI answers from ChatGPT, Perplexity, Gemini, Claude, Copilot and Google AI Overviews",
+    "Google and Bing autocomplete, People Also Ask and Reddit"
+  ],
+  "clients": [
+    "B2B SaaS companies, one domain on Core and up to two domains or languages on Custom. The agency also builds on WordPress, Drupal, Webflow and Shopify."
+  ],
+  "webChat": "No. It is a service, not a tool you add to Claude or ChatGPT.",
+  "free": "No free plan. A free AI visibility check shows results in about two minutes with no card or call. Every offer carries a 90-day guarantee that you do not pay if AI visibility does not improve.",
+  "price": "Core $1,200 a month, billed monthly, cancel with 30 days' notice. Custom from $2,500 a month with a 3-month initial term. Larger programs are quoted after a meeting. Prices in USD.",
+  "freeShort": "Free AI visibility check",
+  "priceFrom": "$1,200 a month (Core)",
+  "writeActions": "Yes. Its team publishes pages to your site, LinkedIn and YouTube, and nothing goes live without your approval.",
+  "dataStorage": "Not stated",
+  "history": "Buyer questions tracked daily from the start, with a monthly citation report.",
+  "licence": "Done-for-you service",
+  "github": null,
+  "pickIf": [
+    "you want the lowest monthly price for a done-for-you AI search service.",
+    "you want to approve every page by email before it goes live.",
+    "your site runs on WordPress, Webflow or another CMS the agency already builds on."
+  ],
+  "answer": "FirstIndex is the closest match for software companies, shipping changes daily for $2,000 a month or selling a $1,000 one-off report. AnswerFolk costs $2,000 a month and suits bootstrapped SaaS on code-built sites. Arobis AI and Indexed start at $2,500 a month and suit funded SaaS teams that want placements, links and pipeline reporting.",
+  "sources": [
+    {
+      "fact": "Core and Custom plans, prices, terms, what each includes, approval before publishing, data sources, engines, 90-day guarantee, free check",
+      "url": "https://doodleweb.io/ai-search-optimization-b2b-saas"
+    },
+    {
+      "fact": "GEO pricing from $1,200 a month",
+      "url": "https://doodleweb.io/geo-agency/pricing"
+    }
+  ]
+}

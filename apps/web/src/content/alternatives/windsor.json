@@ -41,7 +41,7 @@
     "You want extra Search Console fields such as words in a query and URL path levels.",
     "You want to add it from Claude's connector directory or as a ChatGPT plugin."
   ],
-  "answer": "SEO Skill fits if you want a server built for SEO questions rather than a data connector. Windsor.ai's MCP puts Search Console next to Google Ads and other paid channels, while SEO Skill adds reports such as quick wins, low CTR and content decay, plus URL Inspection, free with no usage cap. Pick Windsor.ai if you want Search Console beside your ad channels in one connector, or extra fields such as words in a query.",
+  "answer": "The best Windsor.ai alternatives are Porter Metrics, Coupler.io and Dataslayer. Porter Metrics has a free plan that includes its MCP and reads Search Console live from Google's API. Coupler.io suits teams that already move marketing data through it, and Dataslayer suits people who want Search Console in Sheets or Looker Studio and in Claude on one plan, from €17 a month. Stay with Windsor.ai if you want Search Console next to Google Ads and other paid channels in one connector.",
   "sources": [
     {
       "fact": "Setup, read-only, no URL inspection, clients, fields, 16 months",

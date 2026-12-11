@@ -1,0 +1,77 @@
+{
+  "slug": "seobot",
+  "name": "SEObot",
+  "url": "https://seobotai.com/",
+  "kind": "ai writer",
+  "checked": "2026-12-11",
+  "summary": "SEObot is an AI agent from seobotai.com that researches keywords, writes long articles with images and fact checks, and publishes them to your CMS every week.",
+  "signIn": "Enter your site URL at app.seobotai.com. SEObot researches the site, and the full plan list shows after this onboarding. Connect your blog in the app under Menu, then Connect my Blog.",
+  "tools": "Keyword research, a content plan where you approve, decline or edit each article, and articles of around 3,000 words by default and up to 4,000, with tables, images, YouTube videos and a fact-checking pass. It adds internal links and re-links older articles every month, and writes in 50+ languages. Extra modules cover YouTube to article, news posts, programmatic SEO pages, SEO mini-tools and directory backlinks through ListingBott. Its pages mention no MCP server.",
+  "dataSources": [
+    "Its crawl of your website",
+    "Its own keyword research",
+    "Google search results it scrapes for each topic",
+    "Sources cited in each article's fact check"
+  ],
+  "clients": [
+    "Web app",
+    "WordPress",
+    "Webflow",
+    "Shopify",
+    "Ghost",
+    "HubSpot",
+    "Framer",
+    "Notion",
+    "Wix",
+    "Unicorn Platform",
+    "REST API and Next.js",
+    "Webhooks"
+  ],
+  "webChat": "Not stated. Its pages mention no MCP server or chat connector.",
+  "free": "No free plan and no trial. The $49 plan gets a full refund if you are not happy after the first article. The free SEO tools on its site need no account.",
+  "price": "$49 a month for 9 articles, $99 for 20, $199 for 50, $499 for 100 plus 20 directory listings, $570 for 150 and $1,050 for 300. Agencies ordering 300 or more articles a month pay $3.50 an article. Unused article credits never expire and carry over. An upgrade charges the full price of the new plan right away. Prices in USD.",
+  "freeShort": "No free plan or trial",
+  "priceFrom": "$49 a month (9 articles)",
+  "writeActions": "Yes. With Auto-Publish on, new articles go to your CMS as published. With it off, they arrive as drafts or archived posts for you to publish. You can also ask SEObot to email each article for you to accept or decline. Backlink building is opt-in, and turning it on allows dofollow links to other sites in your own articles. Each new article earns one credit, which is an attempt at one backlink and not a promise.",
+  "dataStorage": "Not stated. You keep access to every article after you cancel.",
+  "history": "Not stated.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want under ten articles a month for the lowest entry price.",
+    "you want a refund if the first article on the smallest plan is not good enough.",
+    "you want unused article credits to carry over and never expire.",
+    "you want news posts, programmatic pages or SEO mini-tools as extra modules."
+  ],
+  "answer": "Outrank suits someone who wants more articles for the money, 30 a month for $99, plus rewrites of articles that slip. BlogSEO and Distribb also write 30 a month for $97 and track each article in Search Console. Koala AI and Byword suit people who want to start free with no card and steer each article themselves.",
+  "sources": [
+    {
+      "fact": "Plans, per-article prices, credits that carry over, upgrade billing, refund on the $49 plan",
+      "url": "https://seobotai.com/pricing/"
+    },
+    {
+      "fact": "No free plan, article length, languages, CMS list, review by email, quality varies",
+      "url": "https://seobotai.com/"
+    },
+    {
+      "fact": "How the agent works, 3,000 words by default, fact checks, extra modules",
+      "url": "https://seobotai.com/seo-ai-agent/"
+    },
+    {
+      "fact": "9 CMS platforms, REST API, webhooks",
+      "url": "https://seobotai.com/integrations/"
+    },
+    {
+      "fact": "Auto-Publish on and off, drafts or archived posts",
+      "url": "https://docs.seobotai.com/en/articles/10643519-what-is-the-auto-publish"
+    },
+    {
+      "fact": "Opt-in backlinks, dofollow links in your articles, credits are attempts",
+      "url": "https://docs.seobotai.com/en/articles/11831542-backlinks-building"
+    },
+    {
+      "fact": "Plan list, agency price, plans shown after onboarding",
+      "url": "https://docs.seobotai.com/en/articles/10644453-what-s-seobot-pricing"
+    }
+  ]
+}

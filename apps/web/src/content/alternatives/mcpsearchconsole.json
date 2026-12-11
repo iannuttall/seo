@@ -37,7 +37,7 @@
     "You want one flat price for everyone on your company domain.",
     "You only need Search Console, not Google Analytics or keyword research."
   ],
-  "answer": "SEO Skill fits if you want Search Console in your agent with no daily cap. mcpsearchconsole is hosted too, but its free plan meters data pulls per day and per month and limits how many properties you use at once. Every SEO Skill tool your agent calls is free with no usage cap, and it adds Google Analytics and keyword research with your own key. Pick mcpsearchconsole if you want a performance chart drawn inside Claude or one flat price for your company domain.",
+  "answer": "The best mcpsearchconsole alternatives are AskWatch, mcp-gsc and search-console-mcp. AskWatch suits people who want a free hosted server with no paid plan, limited to 20 calls a minute. mcp-gsc and search-console-mcp are free and open source for people happy to run a server on their own machine, and search-console-mcp adds Bing, GA4 and AdSense. Stay with mcpsearchconsole if you want a performance chart drawn inside Claude or one flat price for everyone on your company domain.",
   "sources": [
     {
       "fact": "16 tools, clients, read-only scope, setup",

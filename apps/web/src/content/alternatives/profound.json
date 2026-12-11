@@ -1,0 +1,57 @@
+{
+  "slug": "profound",
+  "name": "Profound",
+  "url": "https://www.tryprofound.com/pricing",
+  "kind": "ai visibility",
+  "checked": "2026-12-11",
+  "summary": "Profound is an enterprise AI marketing platform that tracks how AI answer engines mention and cite your brand every day, and runs AI agents that research, write and report on that data.",
+  "signIn": "Request a demo from the pricing page. Profound sells Enterprise plans only, with custom pricing, after retiring its Starter and Growth plans for brands in September 2026. The MCP server signs in through your browser with your Profound account over OAuth 2.1.",
+  "tools": "Answer Engine Insights tracks how your brand and competitors appear in AI answers, with citations, sentiment and ranking. ChatGPT Shopping, Agent Analytics for AI-sourced traffic across unlimited domains, and Prompt Volumes from what users ask answer engines. AI Marketer and Agents run on credits and draft content, open Projects and suggest work. Exports in CSV and JSON, an API, and a hosted MCP server on Enterprise.",
+  "dataSources": [
+    "AI answers from up to 11 answer engines (ChatGPT, Perplexity, Google AI Mode, Gemini, Grok, DeepSeek, Claude, Google AI Overviews, Exa Search, Muse Spark and Qwen)",
+    "Server and CDN logs (Akamai, AWS, Cloudflare, Fastly, Google Cloud Platform, Netlify, Vercel and WordPress)",
+    "Google Analytics",
+    "Profound Prompt Volumes"
+  ],
+  "clients": [
+    "Profound web app",
+    "Claude",
+    "Claude Code",
+    "ChatGPT",
+    "Cursor",
+    "VS Code",
+    "Windsurf",
+    "OpenCode",
+    "Gemini CLI",
+    "Microsoft Copilot Studio",
+    "WRITER AI Studio",
+    "Other remote MCP clients"
+  ],
+  "webChat": "Yes, on Enterprise. Claude through its connector directory, and ChatGPT with the server URL.",
+  "free": "No free plan and no free trial stated. The pricing page offers a demo only.",
+  "price": "It sells only an Enterprise plan, with custom pricing. It includes AI Marketer credits, a tailored prompt tracking plan, up to 11 answer engines, daily prompt runs, unlimited seats, unlimited Agent Analytics domains, all-time history, the API, SSO and dedicated support. The pricing FAQ says the old $399 and $499 plans are no longer sold.",
+  "freeShort": "No free plan or trial",
+  "priceFrom": "Custom (Enterprise)",
+  "writeActions": "Yes, inside Profound. Through the MCP your assistant can create, update, pause and delete tracked prompts, build, publish and run Agents, generate Projects and update their tasks, and edit Docs and Knowledge Bases. Report tools are read-only, and tools that change something show a preview first, except a few such as running an Agent. No changes to your site are stated.",
+  "dataStorage": "Yes. Profound runs the prompts and keeps the answers, with all-time history on Enterprise.",
+  "history": "All time on Enterprise, per the pricing page.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you are a large brand that needs SSO, SOC 2 compliance and a dedicated specialist.",
+    "you want AI agents to draft content and work through tasks from your visibility data.",
+    "you want AI bot visits from your CDN or server logs in the same product as answer tracking.",
+    "you sell products and need to see how they show in ChatGPT Shopping."
+  ],
+  "answer": "Peec AI is the closest Profound alternative with published prices, a daily tracker with unlimited users and an MCP server on every plan. Scrunch suits teams that want pages optimized and generated as well as tracked, and AthenaHQ has a free plan plus content and outreach tools. Otterly.AI is the cheapest way to start tracking, and Ahrefs Brand Radar suits Ahrefs users who want any brand's AI visibility without choosing prompts.",
+  "sources": [
+    {
+      "fact": "Enterprise plan, features, engines, daily frequency, history, exports, retired plans, credits",
+      "url": "https://www.tryprofound.com/pricing"
+    },
+    {
+      "fact": "MCP server, Enterprise only, clients, OAuth 2.1, write tools and previews",
+      "url": "https://www.tryprofound.com/features/mcp"
+    }
+  ]
+}

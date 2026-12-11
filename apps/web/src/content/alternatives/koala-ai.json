@@ -1,0 +1,63 @@
+{
+  "slug": "koala-ai",
+  "name": "Koala AI",
+  "url": "https://koala.sh/",
+  "kind": "ai writer",
+  "checked": "2026-12-11",
+  "summary": "Koala AI is an AI writer and SEO agent. KoalaWriter writes an article in your brand's voice from a keyword, and on Boost and higher plans Content Calendar Autopilot schedules articles and publishes them to your CMS.",
+  "signIn": "Register at koala.sh, or try the demo without an account. Brand DNA reads your website to build a brand profile, and you link Search Console and Google Analytics there. The MCP at koala.sh/api/mcp uses OAuth 2.1 sign-in in the browser with no API key, and needs a paid plan.",
+  "tools": "KoalaWriter writes articles with real-time SERP analysis, internal links, AI images, YouTube embeds and live Amazon data, with Deep Research and the article editor from Professional. The plan also includes KoalaChat, KoalaImages, KoalaLinks, KoalaMagnets and an SEO agent that plans from your Search Console data. Content Calendar Autopilot is on Boost and above. The MCP has 62 tools, 23 of them free to call, including tools to schedule articles and create them in KoalaWriter.",
+  "dataSources": [
+    "Its crawl of your website (Brand DNA)",
+    "Live Google search results for each keyword",
+    "Keyword, competitor, backlink and SERP data",
+    "Google Search Console",
+    "Google Analytics",
+    "Live Amazon product data"
+  ],
+  "clients": [
+    "Web app",
+    "WordPress",
+    "Shopify",
+    "Webflow",
+    "Ghost",
+    "Webhooks (Zapier and Make)",
+    "API",
+    "Claude",
+    "Claude Code",
+    "ChatGPT (developer mode)",
+    "Codex",
+    "Cursor"
+  ],
+  "webChat": "Yes, on a paid plan. claude.ai connects in the browser, and ChatGPT needs developer mode.",
+  "free": "A free account with a one-time allowance of 5,000 KoalaWriter words, 25 credits, 1 Brand DNA brand and 5 agent messages. No card needed. Free accounts cannot connect the MCP. New paid plans have a 15-day refund window if usage stays under 15,000 words and 100 credits.",
+  "price": "Starter $25 a month, or $20 a month billed $240 a year, with 540,000 words and 6,000 credits a year. Professional $49 a month, or $39 a month billed $468 a year. Boost $99 a month, or $79 a month billed $948 a year, adds Content Calendar Autopilot. Larger plans run from Growth at $179 a month to Scale III at $2,000 a month. Extra brands are $29 a month each. Word counts assume GPT-6 Luna, and other models count words at 2x or 3x. Prices in USD.",
+  "freeShort": "5,000 free words, no card",
+  "priceFrom": "$25 a month (Starter)",
+  "writeActions": "Yes. Articles publish to WordPress, Shopify, Webflow or Ghost in one click, as drafts to review in your CMS or with auto-publishing turned on per brand. Through the MCP, an assistant can schedule, reschedule and remove articles, create and edit articles, and submit URLs to Google with a separate permission.",
+  "dataStorage": "Not stated. Reading connected Search Console and Analytics data through the MCP costs no credits.",
+  "history": "Not stated.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want to steer each article from a keyword and edit it before it goes out.",
+    "you want to try it free with no card before you pay.",
+    "you write affiliate roundups and product reviews from live Amazon data.",
+    "you want a low monthly price now and can move to Boost later for scheduled autopilot."
+  ],
+  "answer": "Byword is the closest match, a writer you run in batches that also starts with 5 free articles and no card. Outrank, BlogSEO and Distribb suit someone who wants a full autopilot that picks topics and publishes every day, from $97 a month. SEObot suits a small site that wants a few hands-off articles a month from $49. Arvow suits agencies that turn keywords, RSS feeds or YouTube channels into scheduled articles.",
+  "sources": [
+    {
+      "fact": "Plans, monthly and yearly prices, word and credit allowances, free allowance, refunds, MCP on paid plans",
+      "url": "https://koala.sh/pricing"
+    },
+    {
+      "fact": "62 MCP tools, 23 free, OAuth 2.1, clients, scheduling tools, Search Console and Analytics, Google submissions permission",
+      "url": "https://koala.sh/mcp"
+    },
+    {
+      "fact": "KoalaWriter, SEO agent, CMS publishing, drafts or auto-publish per brand, Starter at $25 for 45,000 words",
+      "url": "https://koala.sh/"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "slug": "otterly-ai",
+  "name": "Otterly.AI",
+  "url": "https://otterly.ai/pricing",
+  "kind": "ai visibility",
+  "checked": "2026-12-11",
+  "summary": "Otterly.AI is a hosted AI search monitoring tool that checks your prompts daily on the AI engines you choose and reports brand mentions, citations, sentiment and share of voice.",
+  "signIn": "Sign up at otterly.ai/signup with an email or Google account, verify a 6-digit code, then choose at least 3 AI engines and add your domain, competitors and prompts. No credit card is needed for the trial.",
+  "tools": "Brand visibility, sentiment, share of voice and a Brand Visibility Index. Citation source tracking with domain ranking and source classification. Prompt research, keywords to prompts and a query fan-out tool. ChatGPT Ads tracking, recommendations, and a GEO audit with crawlability and content checks. AI Agent Analytics, the API, MCP, a Data Studio connector and a ChatGPT plugin come with Standard and up.",
+  "dataSources": [
+    "AI answers from 11 engines (ChatGPT, Google AI Overviews, Perplexity, Bing AI Mode, Google AI Mode, Gemini, Claude, Grok, Meta AI, Naver and DeepSeek), each using credits",
+    "AI agent analytics events (Standard and up)"
+  ],
+  "clients": [
+    "Otterly.AI web app",
+    "ChatGPT plugin (Standard and up)",
+    "MCP clients (Standard and up, clients not named)",
+    "Looker Studio (Standard and up)"
+  ],
+  "webChat": "Yes, a ChatGPT plugin on Standard and up. Other chat clients for its MCP are not named on the pages read.",
+  "free": "No free plan. A 7-day free trial with no credit card needed. It includes 7,440 credits, which is 60 prompts on 4 one-credit engines or 80 on 3, tracked daily, plus 1,000 API calls, 1,000 MCP calls, 50,000 Agent Analytics events, unlimited GEO audits, workspaces and team members. The trial ends on its own with no charge.",
+  "price": "Lite €29 a month (2,000 credits, 16 prompts on 4 engines, daily, 1 workspace, no API or MCP). Standard €189 a month (15,000 credits, 120 prompts on 4 engines, API and MCP at 2,000 requests a month each). Premium €489 a month (50,000 credits, 403 prompts on 4 engines, daily or weekly, 5,000 API and MCP requests). Enterprise is custom from 1,000 prompts. Annual billing takes 15% off. Prices are shown in USD or EUR by location and exclude tax. One credit is one prompt checked once on one engine. Claude and DeepSeek use 3 credits a check and Grok 8, per its help centre.",
+  "freeShort": "7-day trial, no card",
+  "priceFrom": "€29 a month (Lite)",
+  "writeActions": "No changes to your site stated. The pages read do not say whether the MCP or API can change data in your account.",
+  "dataStorage": "Yes. Otterly runs the prompts and keeps the answers in your workspaces, with detailed reports and exports on every plan. How long it keeps them is not stated.",
+  "history": "Not stated. Tracking starts when you add a prompt.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want the cheapest published entry plan for daily AI answer tracking.",
+    "you want to try tracking for a week without entering a card.",
+    "you want to choose from 11 engines, including Claude, Copilot's Bing AI Mode and DeepSeek.",
+    "you want crawlability and content checks for AI search in the same tool."
+  ],
+  "answer": "Peec AI is the closest Otterly.AI alternative, with MCP on its cheapest plan and unlimited users. AthenaHQ has a free plan if you want to start without a trial clock, and Scrunch suits teams that also want pages optimized and generated. Semrush's AI Visibility Toolkit and Ahrefs Brand Radar suit people who already pay for those suites and want to look up any brand's AI visibility.",
+  "sources": [
+    {
+      "fact": "Plans, prices, credits, prompts, engines, features by plan, annual discount, currency and tax",
+      "url": "https://otterly.ai/pricing"
+    },
+    {
+      "fact": "Trial length, no card, trial credits, prompts and limits",
+      "url": "https://help.otterly.ai/free-trial"
+    },
+    {
+      "fact": "Credit cost per engine, prompts per engine count",
+      "url": "https://help.otterly.ai/pricing-of-otterlyai"
+    },
+    {
+      "fact": "Trial ends with no charge",
+      "url": "https://help.otterly.ai/cancel-free-trial"
+    },
+    {
+      "fact": "Sign-up steps",
+      "url": "https://help.otterly.ai/how-can-i-sign-up-for-otterlyai"
+    }
+  ]
+}

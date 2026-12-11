@@ -45,7 +45,7 @@
     "You want your agent to submit sitemaps and send IndexNow pings as well as read data.",
     "You want ready-made reports such as change point detection and content decay computed for you."
   ],
-  "answer": "SEO Skill fits if you want Search Console in your agent for free. GSC Wizard is a paid app with no free plan, and its MCP tools stop answering when the trial ends. Every SEO Skill tool your agent calls is free with no usage cap, behind a read-only Google sign-in. Pick GSC Wizard if you need more than Google's 16 months of history, Bing and Merchant Center data in the same connector, or an agent that submits sitemaps.",
+  "answer": "The best GSC Wizard alternatives are AskWatch, mcp-gsc and mcpsearchconsole. AskWatch is a free hosted server with no paid plan, which suits people who only need Search Console. mcp-gsc is free and open source for people happy to run it with their own Google Cloud project, and mcpsearchconsole is hosted with a free plan of 15 data pulls a day. Stay with GSC Wizard if you need up to 10 years of Search Console history.",
   "sources": [
     {
       "fact": "Product, clients, ClickHouse backend, trial requirement",
@@ -59,7 +59,5 @@
       "fact": "Plans, prices, 10-year history, 16-month API limit",
       "url": "https://www.gscwizard.com/pricing.html"
     }
-  ],
-  "title": "Free GSC Wizard alternatives for Search Console in AI agents",
-  "description": "Free GSC Wizard alternatives that bring Search Console into Claude, ChatGPT or Codex. SEO Skill's free MCP server compared on setup, tools and price."
+  ]
 }

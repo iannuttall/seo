@@ -1,0 +1,55 @@
+{
+  "slug": "marketingskills",
+  "name": "Marketing Skills",
+  "url": "https://github.com/coreyhaines31/marketingskills",
+  "kind": "skill",
+  "checked": "2026-12-11",
+  "summary": "Marketing Skills is Corey Haines' free library of agent skills for marketing work, with a set of SEO skills for audits, AI search, schema, site structure and programmatic pages.",
+  "signIn": "None. The skills are instruction files with no account or key. They work from what the agent can read, such as your code and pages, and from data you give it.",
+  "tools": "The README lists its skills in a table. The SEO and discovery group has seven: seo-audit, ai-seo, link-building, programmatic-seo, site-architecture, competitors and schema. It is a skill library, not an MCP server, so it has no MCP tool count.",
+  "dataSources": [
+    "None built in. It uses your site, code and the data you provide."
+  ],
+  "clients": [
+    "Claude Code",
+    "OpenAI Codex",
+    "Cursor",
+    "Windsurf",
+    "Claude (web skill upload)",
+    "Perplexity Computer",
+    "Any agent that supports the Agent Skills spec"
+  ],
+  "webChat": "Yes, in part. Each skill can be uploaded to Claude on the web as a ZIP from the releases page, where account permissions allow skills.",
+  "free": "Free and MIT licensed, with no account or usage limit. Verified Partners fund the work and are listed as optional tool integrations.",
+  "price": "Free and open source",
+  "freeShort": "Open source",
+  "priceFrom": "No paid plan",
+  "writeActions": "Not stated. The skills guide your agent, which can change your code if you let it.",
+  "dataStorage": "The skills are files on your machine. Pages and data the agent reads go to your AI provider.",
+  "history": "Not stated",
+  "licence": "MIT",
+  "github": {
+    "repo": "coreyhaines31/marketingskills",
+    "stars": 65716,
+    "lastCommit": "2026-12-11",
+    "version": "v2.14.59",
+    "read": "2026-12-11"
+  },
+  "setup": "Run npx skills add coreyhaines31/marketingskills, or add it as a plugin marketplace in Claude Code or Codex. You can also clone the repo and copy the skills folder.",
+  "pickIf": [
+    "you want SEO skills next to copywriting, conversion, ads and analytics skills in one free library.",
+    "you want to start with no account, key or data connection.",
+    "you mainly need guidance for audits, schema, site structure and comparison pages."
+  ],
+  "answer": "Claude SEO is the closest free pick for full site audits in Claude Code, and it can read Search Console and Google Analytics with your own Google Cloud keys. Aaron Marketing Skills is a free pack with 16 SEO and AI search skills that work from pasted or first-party data. NotFair adds live Search Console and GA4 data through a hosted connection with a free monthly allowance, and SE Ranking's skills suit teams that pay for SE Ranking data.",
+  "sources": [
+    {
+      "fact": "Skill list, SEO group, clients, install options, Claude web ZIPs, partners, MIT",
+      "url": "https://github.com/coreyhaines31/marketingskills"
+    },
+    {
+      "fact": "Latest release v2.14.59",
+      "url": "https://github.com/coreyhaines31/marketingskills/releases/latest"
+    }
+  ]
+}

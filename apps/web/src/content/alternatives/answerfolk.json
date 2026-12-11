@@ -1,0 +1,45 @@
+{
+  "slug": "answerfolk",
+  "name": "AnswerFolk",
+  "url": "https://answerfolk.com/",
+  "kind": "agency",
+  "checked": "2026-12-11",
+  "summary": "AnswerFolk is a done-for-you SEO and AI answers service for bootstrapped SaaS, run by the founder of Boords. It makes changes in your site's code every week for $2,000 a month.",
+  "signIn": "Tell it the search you want to show up for on its site, or talk to the founder. Before you speak, he checks your site against that search and says what is stopping you and whether it is a fit. At kickoff you agree the buyer questions and page plan.",
+  "tools": "One plan with strategy and a page plan, a week-one starting report, rewrites of existing pages, new landing, comparison and guide pages, technical SEO (speed, schema, indexing and internal links), free tools where they bring signups, weekly AI answer tracking and a report every Monday on signups and rankings.",
+  "dataSources": [
+    "Your analytics",
+    "Your Search Console",
+    "AI answers from ChatGPT, Perplexity, Gemini and Claude",
+    "Google and Bing search results"
+  ],
+  "clients": [
+    "Bootstrapped SaaS sites built in code, such as Astro or Next.js. Sites on WordPress, Webflow or another CMS can be moved across first, at extra cost not included in the monthly price."
+  ],
+  "webChat": "No. It is a service, not a tool you add to Claude or ChatGPT.",
+  "free": "No free plan. The site check before the first call is free, and there is a full refund if the first month is not right.",
+  "price": "$2,000 a month, one plan, cancel any time. Plus 20% VAT for UK businesses, and no VAT with an EU VAT number. The site also shows GBP and EUR prices.",
+  "freeShort": "Free site check and a refund in month one",
+  "priceFrom": "$2,000 a month (done for you)",
+  "writeActions": "Yes. It works in your site's code every week, and the founder reviews every change before it goes live. You do not approve changes day to day unless you agree specific pages at the start.",
+  "dataStorage": "Not stated",
+  "history": "AI answers tracked every week from the start, with a report every Monday.",
+  "licence": "Done-for-you service",
+  "github": null,
+  "pickIf": [
+    "you run a bootstrapped SaaS and want results measured in signups.",
+    "you want to work with the founder directly, not an account manager.",
+    "your site is built in code and you want changes shipped every week."
+  ],
+  "answer": "FirstIndex is the closest match, with a team shipping daily changes to software sites for $2,000 a month and a $1,000 one-off report. DoodleWeb is the cheapest at $1,200 a month for B2B SaaS, with an approval step before anything publishes. Arobis AI and Indexed start at $2,500 a month and suit funded SaaS teams that want third-party placements, links and pipeline reporting as well.",
+  "sources": [
+    {
+      "fact": "Who it is for, what the plan includes, price, VAT, refund, cancel any time, code sites, CMS migration, change review, weekly tracking, Monday report, free site check",
+      "url": "https://answerfolk.com/"
+    },
+    {
+      "fact": "Sample starting report",
+      "url": "https://answerfolk.com/report"
+    }
+  ]
+}

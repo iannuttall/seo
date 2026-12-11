@@ -1,0 +1,81 @@
+{
+  "slug": "semrush-mcp",
+  "name": "Semrush MCP",
+  "url": "https://www.semrush.com/mcp/",
+  "kind": "hosted",
+  "checked": "2026-12-11",
+  "summary": "Semrush MCP is Semrush's own hosted MCP server. It gives your agent Semrush's keyword, competitor, backlink, traffic and project data on eligible paid Semrush plans, billed in API units.",
+  "signIn": "Add the Semrush app from the Claude, ChatGPT, Perplexity or Microsoft Copilot directory, or add https://mcp.semrush.com/v2/mcp to another client. OAuth sends you to the Semrush login. Clients without OAuth can send a Semrush API key in an Authorization header.",
+  "tools": "14 tools listed on its troubleshooting page. Twelve discovery tools find reports (domain overview, organic research, keyword research, competitors, backlinks, audience, traffic overview, paid search, shopping, position tracking, site audit and projects). get_report_schema reads a report's parameters and execute_report runs it.",
+  "dataSources": [
+    "Domain overview and organic research",
+    "Keyword research",
+    "Competitor research",
+    "Backlinks",
+    "Traffic & Market reports, depending on your subscription",
+    "Paid search and shopping research",
+    "Position Tracking projects",
+    "Site Audit projects",
+    "Semrush Local"
+  ],
+  "clients": [
+    "Claude",
+    "Claude Code",
+    "ChatGPT",
+    "Microsoft Copilot",
+    "Perplexity",
+    "Gemini",
+    "Cursor",
+    "VS Code",
+    "Antigravity",
+    "Lovable",
+    "Notion"
+  ],
+  "webChat": "Yes",
+  "free": "No. Its FAQ says Semrush MCP is not free. It needs Semrush One Starter, Semrush One Pro+, SEO Classic Pro or SEO Classic Guru, or SEO Classic Business or Semrush One Advanced with an API units package. The Semrush Free plan ($0, no card, 10 reports a day) is not on that list. Paid plans have a 7-day free trial, and whether the trial includes MCP is not stated.",
+  "price": "MCP is listed on Semrush One Starter at $199 a month, or $165.17 a month billed annually, and Pro+ at $299 a month, or $248.17 a month billed annually. Both include 50,000 API units that refresh on renewal. Advanced is $549 a month, or $455.67 a month billed annually, and needs an API units package for MCP, sold in 2M, 5M, 10M or 20M units at prices not stated on the MCP pages. The SEO plan at $139 a month does not list MCP access. Annual billing saves up to 17%. MCP requests use the same API units as the API, with no extra MCP fee. Prices in USD.",
+  "freeShort": "No, MCP needs a paid plan",
+  "priceFrom": "$199 a month (Semrush One Starter)",
+  "writeActions": "Not stated. Its tools find and run reports, including Position Tracking, Site Audit and project reports. No Search Console access is stated.",
+  "dataStorage": "Not stated for MCP requests.",
+  "history": "Historical SEO data is listed on Pro+ and above. How far back it goes is not stated on the pages read.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You already pay for Semrush One Starter or above and want its data in your agent with no extra fee.",
+    "You want competitor traffic and market data as well as keywords and backlinks.",
+    "You work in Microsoft Copilot, Perplexity or Notion, which Semrush has setup guides for.",
+    "You want a library of ready-made prompts and skills that tell your agent which reports to run."
+  ],
+  "answer": "The best Semrush MCP alternatives are the other official SEO data servers. SE Ranking MCP comes with every SE Ranking plan from $129 a month and a 14-day trial with no card, and Mangools MCP works on a permanent free plan with paid plans from $61 a month. Ahrefs MCP suits teams that want Ahrefs' backlink index from $129 a month, and DataForSEO MCP suits people who want raw data billed by use.",
+  "sources": [
+    {
+      "fact": "Hosted server, clients, OAuth or API key, subscription needed, API units",
+      "url": "https://developer.semrush.com/api/v4/introduction/semrush-mcp"
+    },
+    {
+      "fact": "Plans that include MCP, 50,000 API units, API unit packages",
+      "url": "https://developer.semrush.com/api/v4/semrush-mcp/access/"
+    },
+    {
+      "fact": "MCP uses API units, example unit costs, Semrush Local uses none",
+      "url": "https://developer.semrush.com/api/v4/semrush-mcp/api-units/"
+    },
+    {
+      "fact": "Endpoint, OAuth, API key header",
+      "url": "https://developer.semrush.com/api/v4/semrush-mcp/server-setup/"
+    },
+    {
+      "fact": "Tool list",
+      "url": "https://developer.semrush.com/api/v4/semrush-mcp/troubleshooting/"
+    },
+    {
+      "fact": "MCP not free, plan list, client directories, Gemini",
+      "url": "https://www.semrush.com/mcp/"
+    },
+    {
+      "fact": "Plan prices, MCP access on Starter, historical data on Pro+, Free plan, 7-day trial",
+      "url": "https://www.semrush.com/prices/"
+    }
+  ]
+}

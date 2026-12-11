@@ -1,0 +1,69 @@
+{
+  "slug": "outrank",
+  "name": "Outrank",
+  "url": "https://www.outrank.so/",
+  "kind": "ai writer",
+  "checked": "2026-12-11",
+  "summary": "Outrank is an AI SEO tool that researches keywords, writes and publishes one article a day to your site, finds articles that underperform for a rewrite, and builds backlinks through an exchange between customers.",
+  "signIn": "Sign in at outrank.so and start the 3-day trial with a payment card. Connect a CMS or create a free hosted blog. Agents connect to the hosted MCP server at outrank.so/api/mcp with browser sign-in, or run the outrank-cli package locally with an API key. Only organization admins can connect.",
+  "tools": "30 articles a month on the Organic Growth plan, or 60 and 90 with add-ons, with keyword research, AI images, YouTube embeds, 150+ languages, unlimited AI rewrites, the backlink exchange and a list of underperforming articles to rewrite. The MCP server and CLI have 260+ tools in toolsets for keywords, articles, improvements, backlinks, the hosted blog, free tools and the link marketplace.",
+  "dataSources": [
+    "Its own keyword research with search volume and difficulty",
+    "Google Search Console",
+    "Research sources linked in each article"
+  ],
+  "clients": [
+    "Web app",
+    "Outrank Blogs (free hosted blog)",
+    "WordPress",
+    "WordPress.com",
+    "Webflow",
+    "Shopify",
+    "Wix",
+    "Framer",
+    "Notion",
+    "Ghost",
+    "Next.js",
+    "Custom webhook",
+    "Claude",
+    "Claude Code",
+    "ChatGPT",
+    "Cursor",
+    "Codex"
+  ],
+  "webChat": "Yes. Claude and ChatGPT add the hosted MCP server as a custom connector.",
+  "free": "No free plan. A 3-day free trial of the Organic Growth plan that needs a payment card. A $1 charge verifies the card and is refunded. The plan is charged when the trial ends unless you cancel. Trial articles carry an Outrank watermark and trial accounts get no exchange backlinks. First-time subscribers can get a full refund within 7 days of the first payment. The hosted blog is free up to 10,000 visits a month.",
+  "price": "Organic Growth $99 a month or $999 a year for 30 articles a month. 60 articles a month cost $85 a month more and 90 cost $160 more. Human Curated Service $1,399 a month. Backlink plans $199, $899 and $1,899 a month. Free Tools Builder $99 a month. Premium Images $49 a month. Directory Submission Service $500 once. Volume discounts are 10% for 2 to 4 sites, 15% for 5 to 19 and 20% for 20 or more. Prices in USD.",
+  "freeShort": "3-day trial, card needed",
+  "priceFrom": "$99 a month (Organic Growth)",
+  "writeActions": "Yes. Auto-publish is on by default and publishes an article a day to your CMS. Turn it off and articles wait in Outrank, or send them as drafts to WordPress, WordPress.com, Webflow, Shopify, Wix or Ghost. The exchange places links in your articles and on other customers' sites automatically, with no approval of each link. You can turn it off per site or block up to 5 domains. MCP tools can publish posts and push edits to the CMS, and tools that charge your card need an explicit confirmation.",
+  "dataStorage": "Not stated on the pages read. You can export articles as Markdown or HTML, and you keep them after you cancel.",
+  "history": "Not stated.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want an article a day on autopilot and a list of older articles to rewrite.",
+    "you have no blog yet and want a free hosted one that Outrank publishes to.",
+    "you want 60 or 90 articles a month on one site.",
+    "you want your agent to run the whole account through 260+ MCP tools."
+  ],
+  "answer": "BlogSEO is the closest match, with 30 articles a month for $97 and more CMS integrations. Distribb also writes 30 articles a month for $97 and adds Google review replies and drafted outreach pitches. SEObot suits a smaller site, from $49 a month for 9 articles. Koala AI and Byword suit people who want to steer each article themselves, and both let you start free with no card.",
+  "sources": [
+    {
+      "fact": "Organic Growth plan, add-ons, backlink plans, volume discounts, trial with card, cancel and refund",
+      "url": "https://www.outrank.so/pricing"
+    },
+    {
+      "fact": "Trial card check and watermark, 7-day refund, drafts and auto-publish default, 10 platforms, exchange controls, quality checks, export",
+      "url": "https://www.outrank.so/faq"
+    },
+    {
+      "fact": "One article a day, refresh of underperforming articles, 150+ languages, 260+ tools, free hosted blog",
+      "url": "https://www.outrank.so/"
+    },
+    {
+      "fact": "MCP connector URL, browser sign-in, API key, toolsets, publishing tools, confirmation for purchases, admins only",
+      "url": "https://www.outrank.so/mcp"
+    }
+  ]
+}

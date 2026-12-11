@@ -1,0 +1,92 @@
+{
+  "slug": "blogseo",
+  "name": "BlogSEO",
+  "url": "https://www.blogseo.io/",
+  "kind": "ai writer",
+  "checked": "2026-12-11",
+  "summary": "BlogSEO is an AI blogging tool from Paris that crawls your site, plans a content calendar, writes about one article a day and publishes it to your CMS, with backlinks from an exchange between customers.",
+  "signIn": "Create a BlogSEO account with email or Google and enter your website URL. Once it has analysed the site you can start the 3-day trial, then connect a CMS from the integrations page. The MCP server at mcp.blogseo.io connects with OAuth 2.1 sign-in and no API key.",
+  "tools": "30 articles a month on the Ambition plan, with a full crawl of your site, keyword research, a content calendar, internal links, up to 3 HD images per article, brand voice matching, rank tracking and the backlink exchange. The MCP server has 52 tools for articles, the calendar, keywords, Search Console rankings, SEO scoring, backlinks and publishing.",
+  "dataSources": [
+    "Its own crawl of your website",
+    "Keyword research with volume, trend, competition and search intent",
+    "Google Search Console",
+    "Bing Webmaster Tools",
+    "AI answers from ChatGPT, Claude, Gemini, Perplexity, Copilot and Google AI (paid add-on)"
+  ],
+  "clients": [
+    "Web app",
+    "Hosted blog on a subdomain",
+    "WordPress",
+    "Shopify",
+    "Webflow",
+    "Wix",
+    "Framer",
+    "Ghost",
+    "HubSpot",
+    "Contentful",
+    "Strapi",
+    "Drupal",
+    "BigCommerce",
+    "Custom webhook",
+    "Claude",
+    "Claude Code",
+    "ChatGPT",
+    "Cursor",
+    "Codex CLI",
+    "Gemini CLI",
+    "VS Code",
+    "Windsurf"
+  ],
+  "webChat": "Yes. The MCP server works in Claude and ChatGPT, and BlogSEO is listed in the Claude directory.",
+  "free": "No free plan for articles. A 3-day free trial in which BlogSEO writes about one article a day. Its pages do not say whether a card is needed. The backlink exchange stays disabled during the trial. Separately, the MCP server's Search Console tools work with a free account and no card.",
+  "price": "Ambition $97 a month, or $74.08 a month billed yearly (a saving of $275 a year), per website, with 30 articles, 100 backlink credits and 15 AI Brain Credits a month. Enterprise is custom. Add-ons are the AI Visibility tracker at $89 a month per website, Premium Backlinks at $149 a month per website, extra article languages at $29 a month each or $265 a year, and extra AI Brain Credits from $18.90. Prices in USD.",
+  "freeShort": "3-day trial",
+  "priceFrom": "$97 a month (Ambition)",
+  "writeActions": "Yes. With auto-publish on, articles go live on your CMS on their scheduled dates. You can turn it off and publish each article yourself, or send drafts on CMSs that have them, such as HubSpot. Shopify has no draft state for blog posts, so its docs say to keep manual publish on there. In HubSpot, Sync to CMS overwrites edits you made in HubSpot. The backlink exchange inserts links to your site in other members' articles, and its docs say you cannot directly choose which sites link to you. Through the MCP, an assistant can schedule, rewrite and publish articles.",
+  "dataStorage": "Not stated. It shows Search Console rankings, clicks and impressions per keyword and article, and the MCP queries Search Console live.",
+  "history": "Not stated.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you publish on a CMS few other tools reach, such as Drupal, Strapi, Contentful or BigCommerce.",
+    "you want 30 articles a month, rank tracking and Bing Webmaster Tools data in one price.",
+    "you run several client sites and want one MCP connection that reaches all of them.",
+    "you want to read your Search Console data in Claude or ChatGPT before you pay anything."
+  ],
+  "answer": "Outrank is the closest match, with an article a day for $99 a month and a rewrite step for articles that slip. Distribb suits a business that also wants Google review replies and drafted outreach pitches, at $97 a month. SEObot suits a small site that wants fewer articles for less, from $49 a month for 9. Koala AI suits someone who wants to steer each article and try it free first.",
+  "sources": [
+    {
+      "fact": "Ambition plan, monthly and yearly price, add-ons, what the subscription includes, 3-day trial with an article a day",
+      "url": "https://www.blogseo.io/pricing"
+    },
+    {
+      "fact": "Auto-published articles, backlink exchange, free 3-day trial",
+      "url": "https://www.blogseo.io/"
+    },
+    {
+      "fact": "25 integrations, hosted blog, MCP with OAuth and 52 tools",
+      "url": "https://www.blogseo.io/integrations"
+    },
+    {
+      "fact": "MCP clients, server URL, tools, free Search Console access with no card, OAuth 2.1, multi-site connection",
+      "url": "https://www.blogseo.io/seo-mcp"
+    },
+    {
+      "fact": "Backlink credits, DR-based cost, no control over linking sites, exchange disabled during the trial",
+      "url": "https://www.blogseo.io/docs/features/backlinks"
+    },
+    {
+      "fact": "Getting started, trial starts after site analysis, list of CMS docs",
+      "url": "https://www.blogseo.io/docs"
+    },
+    {
+      "fact": "Shopify has no draft state, keep manual publish on",
+      "url": "https://www.blogseo.io/docs/integrations/shopify"
+    },
+    {
+      "fact": "HubSpot drafts option, one-way sync overwrites HubSpot edits",
+      "url": "https://www.blogseo.io/docs/integrations/hubspot"
+    }
+  ]
+}

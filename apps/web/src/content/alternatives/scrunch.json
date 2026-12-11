@@ -1,0 +1,64 @@
+{
+  "slug": "scrunch",
+  "name": "Scrunch",
+  "url": "https://scrunch.com/pricing",
+  "kind": "ai visibility",
+  "checked": "2026-12-11",
+  "summary": "Scrunch is a hosted AI search platform that collects AI answers daily, reports brand presence, citations and sentiment, and optimizes and generates pages to close the gaps.",
+  "signIn": "Start the 7-day trial of the Core plan at app.scrunchai.com, which needs a credit card, or book a call for Enterprise. Google single sign-on works on Core. The MCP signs in with your Scrunch account over OAuth, with no API key.",
+  "tools": "Presence, position, sentiment and citations for your brand and competitors, by country, language, persona and funnel stage. AI search trends, signals, AI referrals and AI agent traffic. Citation targets and fact-checked pages. Page optimization and page generation, plus Agent Pages on Enterprise. An MCP server with 59 tools on every plan, and API keys and Data Studio on Enterprise.",
+  "dataSources": [
+    "AI answers from 8 platforms (ChatGPT, Perplexity, Gemini, Google AI Overviews, Google AI Mode, Microsoft Copilot, Grok and Meta AI)",
+    "Claude as an Enterprise add-on",
+    "AI agent traffic (1 domain on Core)",
+    "AI referrals"
+  ],
+  "clients": [
+    "Scrunch web app",
+    "Claude",
+    "ChatGPT (developer mode)",
+    "Perplexity",
+    "Grok",
+    "Microsoft Copilot Studio",
+    "Cursor",
+    "VS Code",
+    "Codex",
+    "Devin",
+    "Other remote MCP clients"
+  ],
+  "webChat": "Yes. Claude on any Claude plan, and ChatGPT Plus, Pro, Team, Enterprise or Edu with developer mode. The MCP works on any Scrunch plan.",
+  "free": "No free plan. A 7-day free trial of the Core plan with all Core features. It needs a credit card and becomes a paid plan when it ends unless you cancel. A free AI audit of your site needs no card.",
+  "price": "Core $250 a month, billed monthly (15,000 AI responses a month, daily collection, 8 platforms, 5 competitors, 1 brand, 5 seats, 10 pages optimized, 10 pages generated a month, MCP). Enterprise is custom and billed yearly, with daily or every-3-day collection, unlimited brands and seats, Claude as an add-on, API access, SSO and a dedicated success manager.",
+  "freeShort": "7-day trial, card needed",
+  "priceFrom": "$250 a month (Core)",
+  "writeActions": "Yes, inside Scrunch. Through the MCP your assistant can create and update brands, competitors, personas and prompts. Scrunch's own optimization and generation tools change and create pages, and Agent Pages serve pages on Enterprise.",
+  "dataStorage": "Yes. Scrunch collects the AI responses and keeps them in your account, with data exports on every plan. How long it keeps them is not stated.",
+  "history": "Not stated. Collection starts when you add prompts.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want pages optimized and generated for AI search in the same tool as tracking.",
+    "you want an MCP server that can also set up brands and prompts, on the entry plan.",
+    "you want Microsoft Copilot, Grok and Meta AI tracked on the entry plan.",
+    "you want answers split by persona, country and funnel stage."
+  ],
+  "answer": "Peec AI is the best Scrunch alternative for a lower monthly price, with a trial that needs no card and MCP on every plan. Otterly.AI is the cheapest place to start, and AthenaHQ has a free plan and its own content agent. Profound suits large brands that want AI agents to draft content at scale.",
+  "sources": [
+    {
+      "fact": "Plans, prices, responses, platforms, features by plan, MCP and API by plan, free audit with no card",
+      "url": "https://scrunch.com/pricing"
+    },
+    {
+      "fact": "Trial includes Core features, card needed, automatic upgrade",
+      "url": "https://scrunch.com/faqs/what-features-are-included-in-scrunchs-free-trial"
+    },
+    {
+      "fact": "MCP on any plan, clients, 59 tools, configuration writes, known limits",
+      "url": "https://developers.scrunch.com/mcp/overview"
+    },
+    {
+      "fact": "MCP server URL and OAuth setup",
+      "url": "https://developers.scrunch.com/mcp/setup"
+    }
+  ]
+}

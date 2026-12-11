@@ -1,0 +1,47 @@
+{
+  "slug": "moz-mcp",
+  "name": "Moz MCP",
+  "url": "https://moz.com/api/docs/guides/mcp-servers",
+  "kind": "hosted",
+  "checked": "2026-12-11",
+  "summary": "Moz MCP is Moz's own hosted MCP server, in beta. Its Data endpoint gives your agent Moz API data on site metrics, links, keywords and rankings, and needs a paid Moz Data API plan.",
+  "signIn": "Add Moz Data from Claude's connector directory, or add https://api.moz.com/mcp/v1/data to another client and sign in with OAuth. Clients without OAuth can send the Moz API key as a bearer token. During the beta, access is limited to account owners, not seated users.",
+  "tools": "No count stated. The Data endpoint exposes Moz Data API tools for site metrics, links, keywords, rankings and more. A separate Local endpoint covers Moz Local.",
+  "dataSources": [
+    "Site metrics and Brand Authority",
+    "Links, linking domains and anchor text",
+    "Keyword metrics, difficulty, volume, intent and suggestions",
+    "SERPs",
+    "Ranking keywords and top pages",
+    "Site competitors",
+    "Moz Local locations and listings (separate endpoint)"
+  ],
+  "clients": ["Claude Desktop", "Claude Code", "ChatGPT Desktop"],
+  "webChat": "Yes",
+  "free": "No free MCP. The Moz API free tier (50 rows a month, one request every ten seconds) does not list MCP access, and Moz Pro plans include no paid API access. MCP is in beta on paid Moz Data API plans, for account owners.",
+  "price": "Moz Data API, where every paid plan lists MCP access as beta enabled. Starter Medium $20 a month (3,000 rows, no overages). Starter Large $75 a month (15,000 rows, $5 per 1,000 extra). Growth $125 a month (50,000 rows), $250 a month (120,000 rows) or $500 a month (500,000 rows). Enterprise is custom, over 4 million rows. A row is usually one result object, and some endpoints count more. Prices in USD. The Local endpoint needs a Moz Local subscription.",
+  "freeShort": "No free MCP",
+  "priceFrom": "$20 a month (API Starter Medium)",
+  "writeActions": "No write actions stated for the Data endpoint. The Local endpoint manages business locations and listings, with a Moz Local subscription.",
+  "dataStorage": "Not stated.",
+  "history": "The Moz API pages say 20 years of data. Site metric histories are one of its API methods.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You want the cheapest paid entry to an SEO data MCP, at $20 a month.",
+    "You want Moz site metrics and Brand Authority in your agent.",
+    "You manage business listings in Moz Local and want your agent to work on them too.",
+    "You want to pay for a fixed number of rows each month rather than a full suite."
+  ],
+  "answer": "The best Moz MCP alternatives are the other official SEO data servers. Mangools MCP works on a permanent free plan and its tools return Moz and Majestic link metrics, and DataForSEO MCP bills raw data by use with a $1 trial credit. SE Ranking MCP comes with a 14-day trial with no card, and Ahrefs MCP and Semrush MCP suit teams that already pay for those suites.",
+  "sources": [
+    {
+      "fact": "Endpoints, beta, account owners only, OAuth or bearer token, clients, Claude directory",
+      "url": "https://moz.com/api/docs/guides/mcp-servers"
+    },
+    {
+      "fact": "API plans, rows, overages, MCP beta on every paid plan, free tier, no API in Moz Pro, 20 years of data",
+      "url": "https://moz.com/products/api/pricing"
+    }
+  ]
+}

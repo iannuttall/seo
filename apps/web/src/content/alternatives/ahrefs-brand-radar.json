@@ -1,0 +1,59 @@
+{
+  "slug": "ahrefs-brand-radar",
+  "name": "Ahrefs Brand Radar",
+  "url": "https://ahrefs.com/brand-radar",
+  "kind": "ai visibility",
+  "checked": "2026-12-11",
+  "summary": "Ahrefs Brand Radar measures AI visibility with an index of 614 million prompts built from Ahrefs' keyword data, so you can look up any brand, and with custom prompts you track yourself.",
+  "signIn": "Create an Ahrefs account and add Brand Radar or a custom prompt package, or use the AI prompts included in a paid Ahrefs plan. Brand Radar can be bought on its own, and that includes an Ahrefs Free account.",
+  "tools": "Mentions, citations, AI share of voice and estimated impressions for any brand in the AI Visibility Index. Custom prompt tracking with AI-generated prompt ideas, fan-out queries and tags. Cited pages and domains, and sentiment per mention in the API. Brand Radar data is in the Ahrefs API and MCP server from the Lite plan, and custom prompt data costs no API units.",
+  "dataSources": [
+    "AI Visibility Index of 614 million+ prompts in AI Overviews, AI Mode, ChatGPT, Gemini and Perplexity",
+    "Custom prompts on the same platforms plus Claude",
+    "Ahrefs keyword database (search demand behind each prompt)"
+  ],
+  "clients": [
+    "Ahrefs web app",
+    "Ahrefs MCP server (Lite plan and up)",
+    "Ahrefs API (Lite plan and up)"
+  ],
+  "webChat": "Yes, through the Ahrefs MCP server, which needs the Lite plan or higher. Brand Radar endpoints are marked API and MCP in its docs.",
+  "free": "No free trial. Ahrefs says it never runs discounts or trials. Ahrefs Free needs no card and is permanent, but its page lists no Brand Radar access.",
+  "price": "Custom prompt packages from $50 a month (Basic, 2,500 checks), $100 (Growth, 7,000 checks) or $250 (Scale, 25,000 checks), with overage from $0.010 to $0.020 a check. The AI Visibility Index is $199 a month, and $699 a month covers all models. One check is one prompt on one platform in one location, and Claude uses 8 checks per update. Paid Ahrefs plans include daily prompts, 5 on Lite at $129 a month, 10 on Standard at $249 and 20 on Advanced at $449. Prices exclude tax.",
+  "freeShort": "No free plan or trial",
+  "priceFrom": "$50 a month (Custom prompts Basic)",
+  "writeActions": "No. It reports on AI answers and does not change your site.",
+  "dataStorage": "Yes. Ahrefs runs the prompts and stores every response.",
+  "history": "The index has responses back to 2025 and re-tests its question sets monthly on a 90-day reporting window. Custom prompts collect data from when you start, daily, weekly or monthly per platform.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you already pay for Ahrefs, which includes a few tracked prompts.",
+    "you want to see any brand's AI visibility without choosing prompts first.",
+    "you want AI visibility data in the same API and MCP server as your SEO data.",
+    "you want the lowest monthly price for tracking your own prompts."
+  ],
+  "answer": "Semrush's AI Visibility Toolkit is the closest Ahrefs Brand Radar alternative, with a prompt database for any domain and a free AI visibility score. Peec AI and Otterly.AI suit teams that want a daily tracking dashboard with sentiment, and both have 7-day trials with no card. AthenaHQ has a free plan for running your own prompts.",
+  "sources": [
+    {
+      "fact": "Two ways to track, index size, prices, platforms, cadence, metrics, history back to 2025",
+      "url": "https://ahrefs.com/brand-radar"
+    },
+    {
+      "fact": "Custom prompt packages, checks, overage, prompts included in paid plans",
+      "url": "https://ahrefs.com/ai-prompt-tracking"
+    },
+    {
+      "fact": "Plan prices, API and MCP from Lite, no trials, standalone Brand Radar",
+      "url": "https://ahrefs.com/pricing"
+    },
+    {
+      "fact": "Ahrefs Free tools, no card",
+      "url": "https://ahrefs.com/free"
+    },
+    {
+      "fact": "Brand Radar API and MCP endpoints, plan and add-on needs, custom prompts at 0 units",
+      "url": "https://docs.ahrefs.com/en/api/reference/brand-radar/post-ai-responses"
+    }
+  ]
+}

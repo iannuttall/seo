@@ -1,0 +1,74 @@
+{
+  "slug": "notfair-plugin",
+  "name": "NotFair Plugin",
+  "url": "https://github.com/nowork-studio/notfair-plugin",
+  "kind": "skill",
+  "checked": "2026-12-11",
+  "summary": "The NotFair Plugin is a free pack of 46 SEO, AI search and paid ads skills that reads live Search Console and Google Analytics through NotFair's hosted MCP connection.",
+  "signIn": "Browser OAuth to NotFair's hosted MCP server when you install the plugin. Each platform, such as Search Console or Google Analytics, is then connected in your NotFair workspace through its own authorization screen. Some skills work from a URL or a supplied export with no connection.",
+  "tools": "46 skills, 19 of them in the SEO and AI search group, including seo-analysis, seo-page, keyword-research, content-planner, geo-optimizer, schema-markup-generator, sitemap-audit and seo-drift. Its Search Console page lists 10 tools on the hosted server.",
+  "dataSources": [
+    "Google Search Console",
+    "Google Analytics 4",
+    "Google Ads",
+    "Meta Ads",
+    "Google Business Profile",
+    "WordPress",
+    "Other ad platforms and CRM"
+  ],
+  "clients": [
+    "Claude Code",
+    "Codex",
+    "Gemini CLI",
+    "Cursor",
+    "Hermes",
+    "Grok Bot",
+    "Claude (web connector)",
+    "ChatGPT"
+  ],
+  "webChat": "Yes, for the hosted connector, which is listed in the Claude directory and as a ChatGPT plugin. The skill files themselves install in coding agents.",
+  "free": "The skills are free and MIT licensed. The hosted connection is free with no card, unlimited for 7 days and then 300 operations a month. Search Console and Google Analytics properties are unlimited and do not use the 2 ad-account spots.",
+  "price": "Growth is $99 a month, or $950 a year (about $79 a month), with unlimited operations and 5 ad-account spots. Extra spots $10 a month. You can cancel any time, and prices are in USD.",
+  "freeShort": "Free plan, 300 operations a month",
+  "priceFrom": "$99 a month (Growth)",
+  "writeActions": "Yes, through the connector. Its Search Console page lists approval-gated sitemap changes, and ad, WordPress and Business Profile changes are proposed in chat and need your approval.",
+  "dataStorage": "Tool requests go to NotFair and results come back to your AI client. Storage and retention are in its privacy policy and not stated on the pages read. It says it does not sell connected-account data or use it to train general AI models.",
+  "history": "Not stated",
+  "licence": "MIT",
+  "github": {
+    "repo": "nowork-studio/notfair-plugin",
+    "stars": 4397,
+    "lastCommit": "2026-12-01",
+    "version": "0.27.25",
+    "read": "2026-12-11"
+  },
+  "setup": "In Claude Code run /plugin marketplace add nowork-studio/notfair-plugin and /plugin install notfair@nowork-studio, then finish the OAuth sign-in. Codex and Gemini CLI have their own one-line installs. Connect Search Console and Google Analytics in your NotFair workspace.",
+  "pickIf": [
+    "you want SEO skills that read live Search Console and Google Analytics without a Google Cloud project.",
+    "you also run paid ads and want them in the same agent.",
+    "300 operations a month is enough, or you will pay for Growth."
+  ],
+  "answer": "Claude SEO is the strongest free pick for full site audits in Claude Code, reading Google data through your own Google Cloud keys. Marketing Skills and Aaron Marketing Skills are free packs that need no account and work from your site and pasted data. SE Ranking's skills suit teams that want third-party keyword and backlink data on an SE Ranking plan.",
+  "sources": [
+    {
+      "fact": "46 skills, SEO skill list, install commands, hosted OAuth MCP, data sources, privacy, MIT",
+      "url": "https://github.com/nowork-studio/notfair-plugin"
+    },
+    {
+      "fact": "Free plan, 7 unlimited days then 300 operations, Growth price, account spots, unlimited Search Console and Analytics",
+      "url": "https://notfair.co/pricing.md"
+    },
+    {
+      "fact": "Claude directory and ChatGPT listing, data not sold or used for training",
+      "url": "https://notfair.co/"
+    },
+    {
+      "fact": "10 Search Console tools, approval-gated sitemap changes",
+      "url": "https://notfair.co/google-search-console-mcp"
+    },
+    {
+      "fact": "Plugin version 0.27.25",
+      "url": "https://github.com/nowork-studio/notfair-plugin/blob/main/plugin.json"
+    }
+  ]
+}

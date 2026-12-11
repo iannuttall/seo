@@ -1,0 +1,58 @@
+{
+  "slug": "make",
+  "name": "Make",
+  "url": "https://help.make.com/make-mcp-server",
+  "kind": "developer platform",
+  "checked": "2026-12-11",
+  "summary": "Make is a visual automation platform with over 3,500 apps. Its MCP server turns scenarios you build into tools, so an agent can run Search Console and Google Analytics modules through them.",
+  "signIn": "Connect Search Console or Google Analytics in Make with a Google sign-in. Build a scenario with the modules you want, set it active with on-demand scheduling and define its inputs and outputs. Then add Make's MCP server to the client with OAuth or an MCP token and pick the scopes.",
+  "tools": "No fixed count. Each active on-demand scenario becomes a tool, and paid plans add tools to manage scenarios, connections, webhooks and data stores. Its Search Console app has 7 modules.",
+  "dataSources": [
+    "Google Search Console modules: Run a Report, Inspect a URL, List, Get, Submit and Delete Sitemaps, Make an API Call",
+    "Google Analytics 4 modules: reports, pivot reports, events and API calls",
+    "3,500+ other apps"
+  ],
+  "clients": ["Claude", "Claude Desktop", "ChatGPT", "Cursor"],
+  "webChat": "Yes",
+  "free": "A Free plan at $0 with 1,000 credits a month and a 15-minute minimum interval between runs. MCP scenario run tools work on the Free plan, while management tools need a paid plan. Each module action uses one credit.",
+  "price": "Free $0. Core $12 a month billed yearly for 10,000 credits. Pro $21 and Teams $38 a month billed yearly at the same credit level. Enterprise custom. Monthly billing costs more, as the yearly prices are marked 25% off. Prices in USD.",
+  "freeShort": "Free plan, 1,000 credits a month",
+  "priceFrom": "$12 a month, billed yearly (Core)",
+  "writeActions": "Yes, if you build them into a scenario. The Search Console app can submit and delete sitemaps, and the Google Analytics 4 app can create events. On paid plans the MCP can also change your Make scenarios and connections.",
+  "dataStorage": "Not stated for Search Console data. Make keeps execution logs and data stores sized by credits.",
+  "history": "Not stated",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You already automate with Make and want your agent to run the same scenarios.",
+    "You want to control exactly what each tool does and returns.",
+    "You want Search Console reports sent on to Sheets, Slack or a task tool in the same scenario."
+  ],
+  "answer": "Activepieces is the closest match, with ready-made Search Console tools on a free plan and a self-hosted option. Composio suits developers building their own agents, with a free tier of 100,000 tool calls a month, and Pipedream gives Search Console actions free in an AI assistant. Zapier fits teams already on it, though it lists Google Analytics 4 and not Search Console.",
+  "sources": [
+    {
+      "fact": "Scenarios as tools, scopes by plan, OAuth or MCP token",
+      "url": "https://help.make.com/make-mcp-server"
+    },
+    {
+      "fact": "MCP tools, management scopes on paid plans",
+      "url": "https://developers.make.com/mcp-server"
+    },
+    {
+      "fact": "Clients with OAuth setup pages",
+      "url": "https://developers.make.com/mcp-server/connect-using-oauth"
+    },
+    {
+      "fact": "Search Console modules and Google sign in",
+      "url": "https://apps.make.com/google-search-console"
+    },
+    {
+      "fact": "Google Analytics 4 modules",
+      "url": "https://apps.make.com/google-analytics-4"
+    },
+    {
+      "fact": "Plans, prices, credits, MCP server per plan",
+      "url": "https://www.make.com/en/pricing"
+    }
+  ]
+}

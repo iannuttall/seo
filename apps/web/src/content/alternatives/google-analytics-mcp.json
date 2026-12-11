@@ -39,7 +39,7 @@
     "You need realtime and funnel reports, or your custom dimensions and metrics.",
     "You want to read account settings such as Google Ads links and annotations."
   ],
-  "answer": "SEO Skill fits if you want Google Analytics in your agent with nothing to install. Google's own server is experimental, runs on your machine and needs a Google Cloud project with the Analytics APIs turned on. SEO Skill needs one URL and a Google sign-in, works in web chat, and adds Search Console, URL Inspection and Clicky. Pick Google's server if you need realtime and funnel reports, your custom dimensions and metrics, or account settings such as Google Ads links.",
+  "answer": "The best Google Analytics MCP alternatives are surendranb's server, Stape and getmcpads. surendranb's server is free and open source, with built-in recipes for traffic drops, attribution and AI referral traffic. Stape hosts a read-only fork of Google's own server with nothing to install, and getmcpads puts ad platforms and Google Analytics behind one URL, with a free plan for one account. Stay with Google's server if you need realtime and funnel reports, or your custom dimensions and metrics.",
   "sources": [
     {
       "fact": "README, tools, setup, write flag",

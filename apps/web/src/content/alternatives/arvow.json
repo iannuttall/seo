@@ -1,0 +1,80 @@
+{
+  "slug": "arvow",
+  "name": "Arvow",
+  "url": "https://arvow.com/",
+  "kind": "ai writer",
+  "checked": "2026-12-11",
+  "summary": "Arvow is an AI SEO writer whose Autoblog turns keywords, news topics, YouTube channels or RSS feeds into articles and publishes them to your CMS on a schedule you set.",
+  "signIn": "Sign in at app.arvow.com, choose a plan and connect your website's CMS. ChatGPT connects to the MCP server at api.arvow.com/mcp with OAuth sign-in. Claude, Claude Code and Codex use your Arvow API key in an x-api-key header.",
+  "tools": "Every plan includes Autoblog, AI Chat, Site Optimizer, internal and external linking, images, YouTube videos, automatic keyword research, 150+ languages, API access and the MCP. Business adds Automatic Backlinks, LLM brand visibility tracking, a Local SEO Booster, the AI SEO Editor, knowledge bases and webhooks. The MCP has 49 tools for research, Search Console, Autoblogs, article batches, publishing and AI visibility.",
+  "dataSources": [
+    "Keyword and domain research (volume, CPC, difficulty, competitors, backlink totals)",
+    "Google Search Console (read-only)",
+    "News, YouTube and RSS feeds",
+    "AI answers from ChatGPT, Claude, Gemini, Perplexity and Grok (Business and above)"
+  ],
+  "clients": [
+    "Web app",
+    "WordPress",
+    "Blogger",
+    "Ghost",
+    "Shopify",
+    "Webflow",
+    "Framer",
+    "HighLevel",
+    "Wix",
+    "Squarespace (manual publishing)",
+    "Lovable",
+    "Zapier",
+    "Webhooks",
+    "API",
+    "ChatGPT",
+    "Claude",
+    "Claude Code",
+    "Codex",
+    "Cursor"
+  ],
+  "webChat": "Yes. ChatGPT connects with OAuth through a custom connector, which may need developer mode, and Claude connects with an API key header.",
+  "free": "No free plan or free trial is stated on its pricing page. Its terms say payments are non-refundable, and first subscription terms and monthly plans are not eligible for a refund. Only an automatic yearly renewal can be refunded, within 7 days and if no plan credits were used.",
+  "price": "Solo $69 a month, or $39 a month billed yearly, with 1,000 credits a month and 1 website. Business $169 a month, or $69 a month billed yearly, with 3,000 credits and 5 websites. Ultimate $449 a month, or $249 a month billed yearly, with 9,000 credits and unlimited websites. A standard article costs 15 credits, or 25 from a feed, and images cost extra. Monthly credits expire at the end of the month, and top-up credits do not. A Human + AI SEO Service starts at $2,000 a month. Prices in USD.",
+  "freeShort": "No free plan or trial",
+  "priceFrom": "$69 a month (Solo)",
+  "writeActions": "Yes. Each Autoblog source can wait for you to approve each draft, or auto-publish to your CMS on its schedule. Through the MCP, an assistant can put articles on the calendar as drafts or set them to publish, and publish to a connected CMS. Its Search Console access is read-only. Automatic Backlinks on Business and above places contextual links from matched sites, with one verified backlink a day included and more at 15 credits each.",
+  "dataStorage": "Not stated.",
+  "history": "Not stated.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want to turn a YouTube channel, RSS feed or news topic into articles automatically.",
+    "you run several sites and want one credit balance across them.",
+    "you publish on Blogger, HighLevel or Lovable.",
+    "you want a low yearly price for a large number of articles."
+  ],
+  "answer": "Outrank and BlogSEO suit someone who wants one site on autopilot with a set 30 articles a month, at $99 and $97. SEObot suits a small site that wants a few articles from $49 a month, with a refund option after the first one. Koala AI and Byword suit people who want to try before paying, since both start free with no card and Arvow states no free trial.",
+  "sources": [
+    {
+      "fact": "Solo, Business and Ultimate prices, credits, websites, features by plan, credit costs, Human + AI service",
+      "url": "https://arvow.com/pricing"
+    },
+    {
+      "fact": "Autoblog sources, approve drafts or auto-publish, schedules, CMS list",
+      "url": "https://arvow.com/autoblog"
+    },
+    {
+      "fact": "49 MCP tools, connection methods, read-only Search Console, MCP on every plan",
+      "url": "https://arvow.com/mcp"
+    },
+    {
+      "fact": "CMS and connection list, Automatic Backlinks",
+      "url": "https://arvow.com/"
+    },
+    {
+      "fact": "Credit cost per article, monthly credits expire, top-up credits do not, included daily backlink",
+      "url": "https://arvow.com/blog/arvow-credits-explained"
+    },
+    {
+      "fact": "Payments and refunds",
+      "url": "https://arvow.com/tos"
+    }
+  ]
+}

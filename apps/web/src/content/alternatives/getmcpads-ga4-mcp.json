@@ -1,0 +1,69 @@
+{
+  "slug": "getmcpads-ga4-mcp",
+  "name": "getmcpads Google Analytics 4 MCP",
+  "url": "https://www.getmcpads.com/tools/ga4",
+  "kind": "hosted",
+  "checked": "2026-12-11",
+  "summary": "getmcpads is a hosted MCP gateway for ad platforms, Search Console and Google Analytics 4, with 27 read-only GA4 tools. The same tools are also open source to run yourself.",
+  "signIn": "Open the getmcpads dashboard, choose Google Analytics 4 and approve Google's consent screen for the analytics.readonly scope. Then tick the properties your assistant may read and paste the endpoint into your AI client. The open-source version instead needs your own Google Cloud OAuth client and a refresh token.",
+  "tools": "27 read-only GA4 tools, covering reports, pivots, funnels, realtime, key events, custom definitions, audiences, and ecommerce, BigQuery export and server-side tagging diagnostics. It supports 51 metrics and 62 dimensions.",
+  "dataSources": [
+    "Google Analytics",
+    "Google Search Console",
+    "Google Ads",
+    "Meta Ads",
+    "Microsoft Advertising",
+    "LinkedIn Ads",
+    "TikTok Ads",
+    "Other ad platforms"
+  ],
+  "clients": [
+    "Claude",
+    "ChatGPT",
+    "Codex",
+    "Claude Code",
+    "Claude Desktop",
+    "Cursor"
+  ],
+  "webChat": "Yes. Its guides cover Claude and ChatGPT, and the README points to the hosted option for ChatGPT.",
+  "free": "Free plan at $0 with no card, for 1 user and 1 account, read only. The pricing page does not say whether a GA4 property counts as that account. Pro and Team include a 7-day trial with a card required. The self-hosted server is free under Apache 2.0.",
+  "price": "Pro $39 a month or $384 a year (1 user, 4 accounts). Team $99 a month or $984 a year (5 users, 12 accounts). Enterprise by contract. Extra accounts $10 a month. Also priced in EUR (Pro €35, Team €89). Paid plans include unlimited tool calls, subject to rate limits.",
+  "freeShort": "Free plan, 1 account read only",
+  "priceFrom": "$39 a month (Pro)",
+  "writeActions": "None on Google Analytics. Its guide says the gateway exposes no tool that changes anything there, and the open-source server has no write tools at all.",
+  "dataStorage": "The hosted gateway stores an encrypted refresh token, never a password. Storage of report data is not stated. The self-hosted server never logs or writes the client secret or refresh token to disk.",
+  "history": "Not stated",
+  "licence": "Hosted service, with an Apache 2.0 self-hosted version",
+  "github": {
+    "repo": "getmcpads-com/google-analytics-mcp-server",
+    "stars": 0,
+    "lastCommit": "2026-09-20",
+    "version": "v2.0.0",
+    "read": "2026-12-11"
+  },
+  "setup": "Hosted: connect Google Analytics 4 in the dashboard, tick the properties to expose and add https://mcp.getmcpads.com/ga4/mcp to your client. Self-hosted: enable the Analytics Data and Admin APIs in a Google Cloud project, create a desktop OAuth client, get a refresh token, then run npx @getmcpads/google-analytics-mcp-server with Node.js 22.12 or newer.",
+  "pickIf": [
+    "you want ecommerce, key event and server-side tagging checks on your GA4 setup.",
+    "you want to choose exactly which properties the assistant can read.",
+    "you want ad platforms and Google Analytics behind one URL, or the same tools to run yourself."
+  ],
+  "answer": "Stape hosts Google's own read-only toolset with a Google sign-in and no stated price, which suits anyone who only needs reports. Ryze AI is a paid hosted connector that adds AI referral reports and suits teams already running ads with it. Google's own server and surendranb's server are free for people who can run a local server with Google Cloud credentials.",
+  "sources": [
+    {
+      "fact": "Hosted endpoint, 27 tools, 0 writes, 51 metrics, 62 dimensions",
+      "url": "https://www.getmcpads.com/tools/ga4"
+    },
+    {
+      "fact": "Connection steps, encrypted refresh token, property selection, read-only scope",
+      "url": "https://www.getmcpads.com/guides/sources/ga4"
+    },
+    {
+      "fact": "Plans, prices, free plan limits, trial with card, sources",
+      "url": "https://www.getmcpads.com/pricing"
+    },
+    {
+      "fact": "Self-hosted server, OAuth refresh token setup, clients, no writes, security, Apache 2.0",
+      "url": "https://github.com/getmcpads-com/google-analytics-mcp-server"
+    }
+  ]
+}

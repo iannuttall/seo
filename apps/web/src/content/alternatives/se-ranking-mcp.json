@@ -1,0 +1,64 @@
+{
+  "slug": "se-ranking-mcp",
+  "name": "SE Ranking MCP",
+  "url": "https://seranking.com/mcp.html",
+  "kind": "hosted",
+  "checked": "2026-12-11",
+  "summary": "SE Ranking MCP is SE Ranking's own hosted MCP server. It gives your agent more than 180 tools for keyword, backlink, domain, SERP and audit data, plus your SE Ranking projects, on every SE Ranking plan and its free trial.",
+  "signIn": "Add SE Ranking from the Claude or ChatGPT directory, or add https://api.seranking.com/mcp to another client and sign in to SE Ranking with OAuth 2.1. Headless clients can send an API key in an X-Api-Key header, which has the same access as your account. Read-only keys are not available yet. API access sits with the master account, so sub-accounts cannot connect through sign-in yet.",
+  "tools": "More than 180 tools, per its MCP page. They cover the Data API (keywords, backlinks, domain analysis and SERPs), the Project API (projects, rank tracking, audits and competitors), the Local Marketing API and the SE Visible AI visibility API. Which tools you see depends on your subscription.",
+  "dataSources": [
+    "Keyword research (5.5B keyword database, 188 country databases)",
+    "Backlinks",
+    "Domain analysis, organic and paid",
+    "SERPs",
+    "Website audits",
+    "Your SE Ranking projects, rank tracking and competitors",
+    "Local Marketing locations, local rankings, Google Business Profile, listings and reviews",
+    "SE Visible AI visibility projects"
+  ],
+  "clients": [
+    "Claude",
+    "Claude Desktop",
+    "Claude Code",
+    "ChatGPT",
+    "Codex",
+    "Cursor",
+    "VS Code",
+    "v0",
+    "Windsurf",
+    "Zed",
+    "Gemini CLI"
+  ],
+  "webChat": "Yes",
+  "free": "No permanent free plan. A 14-day free trial with no card includes MCP, and its MCP page says the trial comes with 100K API credits. The trial has up to 10 projects, 750 tracked keywords a day, 20 AI prompts a day and AI competitive research for up to 3 domains.",
+  "price": "MCP is included in every plan and runs on the plan's API credits. Core $129 a month, or $103.20 a month billed annually, with 25K API credits. Growth $279 a month, or $223.20 a month billed annually, with 100K API credits. Enterprise is custom. Annual billing saves 20% and is paid upfront. An API add-on starts at $45 a month on annual billing for 3M credits. MCP also works without a subscription on the pay-as-you-go API from $50 per 250K credits, or the standalone API plan from $179 a month on annual billing. Prices in USD.",
+  "freeShort": "14-day trial, no card",
+  "priceFrom": "$129 a month (Core)",
+  "writeActions": "Not on your site. The MCP reaches the Project API for your projects, rank tracking, audits and competitors, and the Local Marketing API for locations, listings and reviews. Its MCP pages do not say which tools change data. An API key has the same access as your account.",
+  "dataStorage": "Not stated for MCP requests.",
+  "history": "Not stated on its MCP pages.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You want to try an SEO data MCP for 14 days without a card.",
+    "You want MCP on the cheapest plan of a full suite, with no add-on to buy.",
+    "You want local SEO and AI visibility data in the same connector as keywords and backlinks.",
+    "You only want the data, on a pay-as-you-go API plan without the suite."
+  ],
+  "answer": "The best SE Ranking MCP alternatives are the other official SEO data servers. Mangools MCP works on a permanent free plan with paid plans from $61 a month, which suits small sites. DataForSEO MCP suits people who want raw data billed by use, and Ahrefs MCP from $129 a month and Semrush MCP from $199 a month suit teams that want those larger suites.",
+  "sources": [
+    {
+      "fact": "180+ tools, MCP on every plan, trial with 100K credits and no card, clients, pay-as-you-go API, database sizes",
+      "url": "https://seranking.com/mcp.html"
+    },
+    {
+      "fact": "Endpoint, OAuth 2.1, API key header, sub-accounts, APIs covered, clients",
+      "url": "https://seranking.com/api/integrations/mcp"
+    },
+    {
+      "fact": "Plans, prices, API credits per plan, trial limits, API add-on, standalone API",
+      "url": "https://seranking.com/subscription.html"
+    }
+  ]
+}

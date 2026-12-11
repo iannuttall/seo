@@ -1,0 +1,52 @@
+{
+  "slug": "two-minute-reports",
+  "name": "Two Minute Reports",
+  "url": "https://twominutereports.com/mcp/google-search-console",
+  "kind": "connector",
+  "checked": "2026-12-11",
+  "summary": "Two Minute Reports is a reporting tool for agencies with dashboards, Google Sheets and Looker Studio connectors. Its hosted MCP server lets Claude, ChatGPT and Manus read Search Console, GA4 and over 30 other sources.",
+  "signIn": "Create a Two Minute Reports account and connect Search Console. Then add Two Minute Reports from the AI tool's connector list, or as a custom MCP server by URL, and approve the connection with OAuth. Its help page says Claude Pro or Team, or ChatGPT Plus or Team, is needed.",
+  "tools": "Not stated",
+  "dataSources": [
+    "Google Search Console search performance by query, page, country, device and date",
+    "Google Search Console URL inspection",
+    "Google Search Console sitemaps",
+    "Google Analytics 4",
+    "38+ connectors in all, such as Google Ads, Facebook Ads and Shopify"
+  ],
+  "clients": ["Claude", "ChatGPT", "Manus", "Cursor", "VS Code"],
+  "webChat": "Yes",
+  "free": "14-day free trial, no credit card needed. No free plan stated.",
+  "price": "One All-in plan priced by accounts per connector. $81 a month billed yearly or $97 monthly for 3 accounts, $248 or $297 for 30, $498 or $597 for 100. Every plan includes all connectors, unlimited seats, the four destinations and API and MCP access. Enterprise is custom. Prices in USD.",
+  "freeShort": "14-day trial, no card",
+  "priceFrom": "$81 a month, billed yearly (All-in)",
+  "writeActions": "None for Search Console. Its Search Console MCP page says access to your properties is read-only and the AI cannot create, edit, pause or delete anything.",
+  "dataStorage": "Its MCP page says it does not store your advertising data on its servers and data is never used to train AI models. Its pricing page also lists Speedboost, which stores data history on every connector.",
+  "history": "Google's 16 months, per its Search Console MCP page. It suggests sending data to Google Sheets on a schedule to keep more.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You run an agency and want client dashboards and reports from the same data your AI reads.",
+    "You want a connector that is read-only on your Search Console properties.",
+    "You want Search Console and GA4 lined up by page in one chat."
+  ],
+  "answer": "Porter Metrics is the closest match, with a free plan that includes its MCP and live Search Console reads. Dataslayer suits people who want the lowest paid price for unlimited AI queries, and Windsor.ai has a forever free plan for one source. Supermetrics and Funnel fit larger teams that need many sources and compliance certificates.",
+  "sources": [
+    {
+      "fact": "Search Console MCP data, read-only, setup, data storage, 16 months",
+      "url": "https://twominutereports.com/mcp/google-search-console"
+    },
+    {
+      "fact": "Plan, prices, 14-day trial, 38+ connectors, MCP access, Speedboost",
+      "url": "https://twominutereports.com/pricing"
+    },
+    {
+      "fact": "Supported AI tools, server URL, paid AI plan prerequisite",
+      "url": "https://twominutereports.com/help/mcp"
+    },
+    {
+      "fact": "OAuth sign in for Claude",
+      "url": "https://twominutereports.com/help/mcp/claude"
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 import {
+  AiChat02Icon,
   Analytics02Icon,
   CloudServerIcon,
   CodeFolderIcon,
   DatabaseIcon,
   GithubIcon,
   PlugSocketIcon,
+  QuillWrite01Icon,
   Robot01Icon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons'
@@ -29,6 +31,8 @@ export type Competitor = {
     | 'skill'
     | 'seo suite'
     | 'agency'
+    | 'ai writer'
+    | 'ai visibility'
   checked: string
   summary: string
   signIn: string
@@ -57,7 +61,7 @@ export type Competitor = {
   setup?: string
   /** Each item finishes the sentence "Pick {name} if". */
   pickIf: string[]
-  /** The page's question answered in two to four sentences, shown at the top as the short answer. */
+  /** The best other tools for the same job and when to stay, shown after SEO Skill's line in the short answer. */
   answer: string
   sources: { fact: string; url: string }[]
   /** Title tag and meta description written for this page's own searches, in place of the shared pattern. */
@@ -79,6 +83,12 @@ const shortNames: Record<string, string> = {
   'search-console-mcp': 'search-console-mcp',
   mcpsearchconsole: 'mcpsearchconsole',
   'screaming-frog': 'Screaming Frog',
+  'surendranb-ga4-mcp': 'surendranb GA4 MCP',
+  'stape-ga4-mcp': 'Stape GA4 MCP',
+  'getmcpads-ga4-mcp': 'getmcpads GA4 MCP',
+  'ryze-ga4-mcp': 'Ryze GA4 MCP',
+  'seranking-seo-skills': 'SE Ranking SEO skills',
+  'semrush-ai-toolkit': 'Semrush AI toolkit',
 }
 
 /** The groups on the hub, most searched first, each with its icon. */
@@ -94,6 +104,18 @@ export const groups = [
     title: 'Done-for-you SEO and AI visibility services',
     text: 'A team that does the work on your site for a monthly fee, compared with running the same work through your own AI agent.',
     icon: UserGroupIcon,
+  },
+  {
+    kind: 'ai visibility',
+    title: 'AI visibility trackers',
+    text: 'Tools that track how often ChatGPT, Gemini and Google’s AI answers mention or cite your brand.',
+    icon: AiChat02Icon,
+  },
+  {
+    kind: 'ai writer',
+    title: 'AI article writers',
+    text: 'Tools that write blog articles and publish them to your site, most of them on a schedule.',
+    icon: QuillWrite01Icon,
   },
   {
     kind: 'hosted',
@@ -387,6 +409,117 @@ export const pickSuits: Record<string, string> = {
   answerthepublic: 'question ideas from autocomplete, three searches a day',
   openseo:
     'hosting a whole research app yourself, or paying by usage instead of a subscription',
+  askwatch:
+    'Search Console in your agent for free with no setup beyond a personal link',
+  'mcp-gsc':
+    'developers happy to run a free Python server with their own Google Cloud project',
+  mcpsearchconsole:
+    'a few Search Console pulls a day from a hosted server, with no card',
+  'search-console-mcp':
+    'a free local server and CLI that also reads Bing, GA4 and AdSense',
+  'mcp-server-gsc':
+    'a small free local server that reads Search Console through a service account',
+  'suganthan-gsc-mcp': 'a free local server for Claude Desktop and Claude Code',
+  'advanced-gsc':
+    'Search Console and GA4 next to SERP, keyword and backlink tools in one hosted server',
+  'gsc-wizard':
+    'more than 16 months of history, with Bing and Merchant Center in the same connector',
+  'mangools-mcp':
+    'small sites wanting keyword, SERP, backlink and Search Console data on a free plan',
+  'se-ranking-mcp':
+    'trying a full suite’s keyword, backlink and local data in your agent without a card',
+  'dataforseo-mcp':
+    'raw SEO data in your agent, paid by the call with no subscription',
+  chatseo:
+    'a chat app that runs its own SEO agents on your Search Console and market data',
+  'moz-mcp':
+    'low-cost access to Moz link and keyword metrics, paid by the row with no suite',
+  'ahrefs-mcp':
+    'teams already paying for Ahrefs who want its index and rank tracking in their agent',
+  'semrush-mcp':
+    'teams already paying for Semrush who want its traffic, keyword and backlink data in agents',
+  'google-analytics-mcp':
+    'developers who want Google’s own read-only Analytics server on their machine',
+  'surendranb-ga4-mcp':
+    'developers who want a free local server with built-in analysis recipes and schema checks',
+  'stape-ga4-mcp':
+    'adding Google’s read-only Analytics tools to Claude or ChatGPT with only a Google sign-in',
+  'getmcpads-ga4-mcp':
+    'deep GA4 setup checks across 27 read-only tools, hosted or self-hosted',
+  'ryze-ga4-mcp':
+    'marketers who want GA4, Search Console and ad accounts in one paid connector',
+  'claude-seo':
+    'Claude Code users who want free site audits from a large set of SEO skills and agents',
+  marketingskills:
+    'founders who want free SEO audit, schema and AI search skills with no account',
+  'aaron-marketing-skills':
+    'teams who want free SEO skills with quality gates, run on pasted first-party data',
+  'notfair-plugin':
+    'reading live Search Console and GA4 in your agent without a Google Cloud project',
+  'seranking-seo-skills':
+    'SE Ranking customers who want finished briefs, audits and backlink gap reports',
+  indexed:
+    'SaaS teams wanting links, technical SEO and pipeline reporting from their CRM',
+  'arobis-ai':
+    'funded B2B SaaS teams wanting placements, pull-request changes and a nightly portal',
+  doodleweb:
+    'B2B SaaS on a smaller budget who want to approve every page first',
+  firstindex:
+    'software companies that want a team shipping changes to their site every day',
+  answerfolk:
+    'bootstrapped SaaS on code-built sites who want the founder shipping weekly changes',
+  byword:
+    'teams writing many articles at once from keyword lists, datasets or templates',
+  'koala-ai':
+    'writers who steer each article themselves and want a cheap plan with a free start',
+  blogseo:
+    'daily autopilot articles on an unusual CMS, with Bing and Search Console tracking included',
+  outrank:
+    'an article a day on autopilot, plus rewrites of articles that start slipping',
+  distribb:
+    'local businesses wanting articles, review replies and Business Profile posts in one plan',
+  seobot:
+    'small sites wanting a few hands-off articles a month at the lowest entry price',
+  arvow:
+    'agencies turning keywords, RSS feeds or YouTube channels into scheduled articles across many sites',
+  athenahq:
+    'trying AI answer tracking free, with Search Console data and content agents alongside',
+  'semrush-ai-toolkit':
+    'Semrush users wanting any domain’s AI mentions next to their keyword rankings',
+  'otterly-ai':
+    'small teams wanting the cheapest daily AI answer tracking with a no-card trial',
+  'peec-ai':
+    'marketing teams wanting a daily multi-engine dashboard with unlimited users and an MCP server',
+  scrunch:
+    'teams wanting pages optimized and generated for AI search alongside daily tracking',
+  'ahrefs-brand-radar':
+    'Ahrefs users wanting any brand’s AI visibility without choosing prompts first',
+  profound:
+    'large brands needing SSO, content agents and bot-log analytics in one product',
+  'porter-metrics':
+    'marketers who want a free Search Console MCP that keeps working after the trial',
+  windsor:
+    'querying Search Console next to GA4 and ad platforms, with a small forever free plan',
+  coupler:
+    'importing Search Console into sheets or a warehouse, then asking your AI about it',
+  dataslayer:
+    'teams wanting Search Console in Sheets, Looker Studio and Claude on one cheap plan',
+  supermetrics:
+    'marketing teams that already report on many ad and analytics sources',
+  'two-minute-reports':
+    'agencies wanting client dashboards and AI answers from the same Search Console data',
+  funnel:
+    'larger marketing teams already storing data in Funnel with shared metric definitions',
+  composio:
+    'developers building agents who want 9 ready-made Search Console tools on a large free plan',
+  treg: 'developers who want one key for thousands of APIs, with their own Search Console calls unmetered',
+  pipedream:
+    'developers who already build workflows in Pipedream and want its Search Console actions',
+  activepieces:
+    'builders who want ready-made Search Console tools free, on cloud or self-hosted',
+  make: 'teams already automating with Make who want to define each tool themselves',
+  'zapier-mcp':
+    'Zapier users wanting GA4 reports next to Gmail, Slack and their CRM',
   neuronwriter:
     'a week of a full content editor with SERP-based terms and a content score, with no card',
   frase:
@@ -397,7 +530,7 @@ export const pickSuits: Record<string, string> = {
 
 /**
  * Picks with no fact file of their own, each from the vendor's own pages:
- * Google's Search Console help, openseo.so's pricing page and repository,
+ * Google's Search Console help,
  * neuronwriter.com/pricing, frase.io/pricing and clearscope.io/pricing.
  * A pick with no review page here links to the vendor.
  */
@@ -419,14 +552,6 @@ export const listPicks: Record<
     priceFrom: 'No paid plan',
     href: 'https://search.google.com/search-console',
     link: 'Open Search Console',
-  },
-  openseo: {
-    name: 'OpenSEO',
-    freeShort: '$0.50 trial credit, or host it yourself',
-    free: 'The hosted app gives $0.50 of trial credit with no card, then needs a plan. The whole app is MIT licensed, so you can host it yourself and pay DataForSEO directly for the data.',
-    priceFrom: '$10 a month (Base)',
-    href: '/alternatives/openseo',
-    link: 'SEO Skill vs OpenSEO',
   },
   neuronwriter: {
     name: 'NeuronWriter',
@@ -452,6 +577,157 @@ export const listPicks: Record<
     href: 'https://clearscope.io/pricing',
     link: 'Clearscope pricing',
   },
+}
+
+/**
+ * Every other alternatives page ranks the rest of its group, in this order:
+ * permanent free versions first, then trials, then by how much of the job
+ * the free version does. A tool sits in one group only, and a group holds
+ * only tools that do the same job (Signpost decision \"Ranked alternatives
+ * lists compare only tools that do the same job\"). SEO Skill is never in a
+ * group. `ours` is what SEO Skill does for that job, shown in the card
+ * under the list.
+ */
+export const rankedGroups: {
+  job: string
+  ours: string
+  /** Finishes \"a good fit if\" in the short answer's SEO Skill sentence. */
+  fit: string
+  slugs: string[]
+}[] = [
+  {
+    job: 'Search Console in your AI agent',
+    fit: 'you want Search Console in your agent for free, with no Google Cloud project',
+    ours: 'Every tool your agent calls on demand is free with no usage cap, behind one URL and a read-only Google sign-in, with Search Console, Google Analytics, URL Inspection and index checks.',
+    slugs: [
+      'askwatch',
+      'mcp-gsc',
+      'mcpsearchconsole',
+      'search-console-mcp',
+      'mcp-server-gsc',
+      'suganthan-gsc-mcp',
+      'advanced-gsc',
+      'gsc-wizard',
+    ],
+  },
+  {
+    job: 'SEO data in your AI agent',
+    fit: 'you want your own Search Console next to keyword and backlink data in your agent',
+    ours: 'Search Console and Google Analytics in your agent at no cost. Keyword, SERP and competitor research runs on your plan’s usage, $1 of it free once, or on your own DataForSEO or Ahrefs key with nothing added.',
+    slugs: [
+      'mangools-mcp',
+      'se-ranking-mcp',
+      'dataforseo-mcp',
+      'openseo',
+      'chatseo',
+      'moz-mcp',
+      'ahrefs-mcp',
+      'semrush-mcp',
+    ],
+  },
+  {
+    job: 'Google Analytics in your AI agent',
+    fit: 'you want Google Analytics and Search Console in your agent, with nothing to install',
+    ours: 'Google Analytics and Search Console in your agent at no cost, behind one URL and a Google sign-in, with nothing to install.',
+    slugs: [
+      'google-analytics-mcp',
+      'surendranb-ga4-mcp',
+      'stape-ga4-mcp',
+      'getmcpads-ga4-mcp',
+      'ryze-ga4-mcp',
+    ],
+  },
+  {
+    job: 'SEO in coding agents',
+    fit: 'you want an SEO skill that works from your live Search Console data',
+    ours: 'One skill and one hosted MCP server, free for every tool your agent calls on demand, so the skill works from your live Search Console and Google Analytics.',
+    slugs: [
+      'claude-seo',
+      'marketingskills',
+      'aaron-marketing-skills',
+      'notfair-plugin',
+      'seranking-seo-skills',
+    ],
+  },
+  {
+    job: 'done-for-you SEO for software companies',
+    fit: 'you want your own AI agent to do the work, with you approving each change',
+    ours: 'Search Console reports, page checks and index checks are free on demand. Your own agent makes the changes you approve, and the weekly audit and AI answer check run on paid plans.',
+    slugs: ['indexed', 'arobis-ai', 'doodleweb', 'firstindex', 'answerfolk'],
+  },
+  {
+    job: 'AI blog articles published to your site',
+    fit: 'you want your agent to pick each page from your Search Console and check the draft',
+    ours: 'Your agent picks the page to write from your own Search Console, writes it with the model you already use, and checks the draft with seo lint before you read it. Every on-demand tool is free.',
+    slugs: [
+      'byword',
+      'koala-ai',
+      'blogseo',
+      'outrank',
+      'distribb',
+      'seobot',
+      'arvow',
+    ],
+  },
+  {
+    job: 'tracking your brand in AI answers',
+    fit: 'you want your agent to check AI answers and fix the pages that should be cited',
+    ours: 'A free AI visibility checker on the web, and AI answer checks in your agent on your plan’s usage. The weekly AI answer check runs on paid plans.',
+    slugs: [
+      'athenahq',
+      'semrush-ai-toolkit',
+      'otterly-ai',
+      'peec-ai',
+      'scrunch',
+      'ahrefs-brand-radar',
+      'profound',
+    ],
+  },
+  {
+    job: 'marketing data in reports and AI',
+    fit: 'you only need Search Console and Google Analytics in your agent, with no data flow to set up',
+    ours: 'Search Console, Google Analytics and Clicky in your agent at no cost, read live on each request, with no data flow to set up.',
+    slugs: [
+      'porter-metrics',
+      'windsor',
+      'coupler',
+      'dataslayer',
+      'supermetrics',
+      'two-minute-reports',
+      'funnel',
+    ],
+  },
+  {
+    job: 'Search Console tools for agents you build',
+    fit: 'you want a server built for SEO questions rather than a general tool platform',
+    ours: 'A server built for SEO questions, free for every tool your agent calls on demand, with no workspace or data flow to set up first.',
+    slugs: [
+      'composio',
+      'treg',
+      'pipedream',
+      'activepieces',
+      'make',
+      'zapier-mcp',
+    ],
+  },
+]
+
+/** The same, on SEO suite pages. */
+const suiteFit =
+  'you want free lookups with no account and your own Search Console in your agent'
+
+/** The ranked list on a page: its own suite list, or the rest of its group. */
+export const rankingFor = (slug: string) => {
+  const own = suiteRanked[slug]
+  if (own) return { ...own, fit: suiteFit }
+  const group = rankedGroups.find((entry) => entry.slugs.includes(slug))
+  if (!group) return undefined
+  return {
+    job: group.job,
+    ours: group.ours,
+    fit: group.fit,
+    picks: group.slugs.filter((other) => other !== slug),
+  }
 }
 
 export const kindIcon = (kind: string) =>

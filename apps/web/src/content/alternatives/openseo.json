@@ -1,0 +1,90 @@
+{
+  "slug": "openseo",
+  "name": "OpenSEO",
+  "url": "https://openseo.so/",
+  "kind": "seo suite",
+  "checked": "2026-12-11",
+  "summary": "OpenSEO is an open source SEO app from EveryApp with a web app and a hosted MCP server. It gives your agent keyword, SERP, backlink, rank tracking, site audit and AI visibility data from DataForSEO, billed by usage, plus your Search Console and Google Analytics.",
+  "signIn": "Add OpenSEO from the ChatGPT or Claude directory, or add https://app.openseo.so/mcp to any MCP client and sign in to OpenSEO with OAuth. Headless clients can send a personal API key as a bearer token or x-api-key header. Each connection is tied to one workspace. Search Console and Google Analytics connect in project settings through Google sign-in, with no Google Cloud project to set up on the hosted app.",
+  "tools": "More than 80 tools, per its MCP page. They cover keyword research, live SERPs, domain overviews and ranking keywords, backlinks, saved keywords, rank tracking, site audits, local SEO, AI visibility, Search Console, Google Analytics, IndexNow, reports and shared project context.",
+  "dataSources": [
+    "DataForSEO keyword research, SERPs, domain and backlink data",
+    "Rank tracking on desktop and mobile",
+    "Site audit crawler",
+    "AI visibility and prompt research",
+    "Google Maps, Local Finder and Google Business Profile",
+    "Google Search Console performance and URL Inspection",
+    "Google Analytics 4",
+    "IndexNow (submission)"
+  ],
+  "clients": [
+    "ChatGPT",
+    "Claude",
+    "Claude Code",
+    "Claude Cowork",
+    "Codex",
+    "Cursor",
+    "OpenClaw",
+    "OpenCode",
+    "Gemini",
+    "Hermes",
+    "Grok Bot"
+  ],
+  "webChat": "Yes",
+  "free": "No permanent free plan on the hosted app. The free trial gives $0.50 of credits with no card. After that, or to use rank checks and Prompt Research, you need a paid plan. Its pricing page does not say whether the trial includes the MCP. Self-hosting the MIT licensed app is free, with your own DataForSEO key (new DataForSEO accounts get $1 of credit, and the minimum top-up is $50).",
+  "price": "Base $10 a month with $10 of usage. Pro $30 a month with $36 of usage. Max $100 a month with $120 of usage. Yearly billing gives two months free. Every plan includes the MCP, unlimited projects and no fee per teammate. Usage costs what the data costs OpenSEO plus 28%, so a keyword search is about $0.05 and a rank check up to 1.5 cents a keyword. Plan usage resets each billing cycle. Top-ups never expire and can only be bought on a paid plan. Search Console and Google Analytics reads use no credits. Prices in USD.",
+  "freeShort": "$0.50 trial credit, no card",
+  "priceFrom": "$10 a month (Base)",
+  "writeActions": "Inside OpenSEO, the MCP can save keywords, set up rank trackers, site audits and AI visibility tracking, update a project's shared context and bind a Search Console site or Analytics property to a project. It can tell Bing and other IndexNow engines which pages on your site changed. Search Console and Google Analytics access is read-only.",
+  "dataStorage": "Yes. Projects, saved results, exports and agent reports are kept in your OpenSEO workspace, and data already fetched costs no credits to read again. Whether Search Console data is stored is not stated.",
+  "history": "Search Console reads go up to 16 months back, with AI search data from May 18, 2026. Rank tracking history builds from when a tracker starts. How long saved data is kept is not stated.",
+  "licence": "MIT",
+  "github": {
+    "repo": "every-app/open-seo",
+    "stars": 30338,
+    "lastCommit": "2026-12-09",
+    "version": "0.1.35 (release v0.1.35)",
+    "read": "2026-12-11"
+  },
+  "pickIf": [
+    "You want to host the whole app yourself, with Docker or on Cloudflare, and pay DataForSEO directly.",
+    "You want research priced by usage from $10 a month, with no fee per teammate.",
+    "You want keyword, backlink and SERP data in the same connector as your Search Console and Google Analytics.",
+    "You want your agent to set up rank tracking and AI visibility tracking that runs on a schedule."
+  ],
+  "answer": "The best OpenSEO alternatives are the official MCP servers from SEO suites and data providers. Mangools MCP is the cheapest way in, with MCP on its permanent free plan and paid plans from $61 a month. DataForSEO MCP suits people who want the same raw data billed by use, and SE Ranking MCP comes with every SE Ranking plan and a 14-day trial with no card. Ahrefs MCP and Semrush MCP suit teams that already pay for those suites and want their larger indexes.",
+  "sources": [
+    {
+      "fact": "Product, DataForSEO data, open source, clients, ChatGPT and Claude directories, no card",
+      "url": "https://openseo.so/"
+    },
+    {
+      "fact": "Plans, usage included, 28% fee, trial credit, credits, top-ups, subscription needed after trial",
+      "url": "https://openseo.so/pricing"
+    },
+    {
+      "fact": "MCP endpoint, OAuth, API keys, workspaces, clients",
+      "url": "https://openseo.so/docs/mcp"
+    },
+    {
+      "fact": "More than 80 tools, tool groups, read-only Search Console tools",
+      "url": "https://openseo.so/features/mcp"
+    },
+    {
+      "fact": "Tools that bind properties, IndexNow, project context, credit use",
+      "url": "https://openseo.so/docs/mcp-tools"
+    },
+    {
+      "fact": "Search Console and Analytics connection, read-only, 16 months, AI search data",
+      "url": "https://openseo.so/docs/google-integrations"
+    },
+    {
+      "fact": "Self-hosting with Docker or Cloudflare, own DataForSEO key, $1 credit, $50 top-up",
+      "url": "https://openseo.so/docs/self-hosting"
+    },
+    {
+      "fact": "Licence, stars, last commit, release",
+      "url": "https://github.com/every-app/open-seo"
+    }
+  ]
+}

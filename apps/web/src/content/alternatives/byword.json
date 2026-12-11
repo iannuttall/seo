@@ -1,0 +1,74 @@
+{
+  "slug": "byword",
+  "name": "Byword",
+  "url": "https://byword.ai/",
+  "kind": "ai writer",
+  "checked": "2026-12-11",
+  "summary": "Byword is an AI article writer for SEO at scale. It researches each keyword, writes articles in your voice one at a time, in bulk or from a template, and publishes them to your CMS.",
+  "signIn": "Start onboarding at byword.ai with no card. Connect your CMS, Search Console or analytics as each workflow needs. The MCP at api.byword.ai/mcp uses OAuth sign-in, and you pick the access scopes.",
+  "tools": "Keyword research and competitor analysis, article generation with GPT-5.4, Claude Opus 4.6 or Gemini 3.1 Pro, voice matching, real-time optimization scoring, internal linking, programmatic SEO from datasets, bulk generation and Google indexing. The MCP covers research, planning, generation, optimization, CMS publishing and indexing. Its pages describe bulk and on-demand generation and do not mention a recurring publishing schedule.",
+  "dataSources": [
+    "Google search results for each keyword",
+    "Its keyword database (2.4B+ keywords)",
+    "Google Search Console",
+    "Analytics, through the MCP",
+    "Your existing content, for voice matching"
+  ],
+  "clients": [
+    "Web app",
+    "WordPress",
+    "Webflow",
+    "Shopify",
+    "Ghost",
+    "HubSpot",
+    "Notion",
+    "Medium",
+    "GoHighLevel",
+    "Google Docs",
+    "Google Sheets",
+    "Airtable",
+    "Webhooks",
+    "Zapier",
+    "API (Standard and above)",
+    "Claude",
+    "Claude Code",
+    "Cursor",
+    "Codex",
+    "ChatGPT (eligible workspaces)"
+  ],
+  "webChat": "Yes. Its MCP setup covers Claude and eligible ChatGPT workspaces.",
+  "free": "5 free articles for every new account, with no card and full article features. Its pages do not say whether the free articles expire.",
+  "price": "Starter $99 a month for 25 articles, $3.50 per extra article, 5 domains. Standard $299 a month for 80 articles, $3.00 per extra article, 3 team seats and API access. Scale $999 a month for 300 articles, $2.50 per extra article, 10 team seats. Annual billing saves 17%, which the pricing page shows as $83, $249 and $833 a month. Article credits accumulate. Unlimited runs on your own AI keys and is listed at $966 a month on the pricing page and $1,999 a month in its llms.txt file. Prices in USD.",
+  "freeShort": "5 free articles, no card",
+  "priceFrom": "$99 a month (Starter)",
+  "writeActions": "Yes. It publishes articles to a connected CMS in one click and can submit URLs for indexing. Publishes to a remote CMS through the MCP default to draft. Sites are autonomous by default, and you can turn on MCP review so spending and publishing need approval in Byword.",
+  "dataStorage": "Not stated.",
+  "history": "Not stated.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want to write many articles at once from a keyword list or a dataset.",
+    "you want to test 5 full articles free with no card.",
+    "you want to pick the AI model for each article or batch.",
+    "you need programmatic SEO pages built from a template."
+  ],
+  "answer": "Koala AI is the closest match, a writer you steer that also starts free with no card and adds scheduled autopilot on its Boost plan. Outrank, BlogSEO and Distribb suit someone who wants topics picked and an article published every day, from $97 a month. Arvow suits agencies that want scheduled articles from keywords, RSS feeds or YouTube across several sites.",
+  "sources": [
+    {
+      "fact": "Plans, articles a month, extra article prices, seats, domains, annual prices, Unlimited at $966, 5 free articles with no card",
+      "url": "https://byword.ai/pricing"
+    },
+    {
+      "fact": "Monthly prices, models, CMS list, MCP, credits never expire, Unlimited at $1,999",
+      "url": "https://byword.ai/llms.txt"
+    },
+    {
+      "fact": "Research, bulk generation, integrations list, 5 free articles",
+      "url": "https://byword.ai/"
+    },
+    {
+      "fact": "MCP URL, OAuth scopes, clients, draft default, autonomous sites and MCP review",
+      "url": "https://byword.ai/docs/mcp/"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "funnel",
+  "name": "Funnel",
+  "url": "https://funnel.io/funnel-mcp",
+  "kind": "connector",
+  "checked": "2026-12-11",
+  "summary": "Funnel is a marketing data hub that stores and prepares data from over 600 sources. Its MCP server lets AI tools query that stored data, Search Console included, with your own metric definitions.",
+  "signIn": "Connect Search Console as a data source in Funnel, then add the Funnel MCP server to the AI client and authorize with OAuth 2.0. Funnel is in the Claude connector directory and the ChatGPT directory. Global and EU accounts use different server URLs.",
+  "tools": "No count stated. Its quick start guide lists read tools for workspaces, fields, queries and charts, plus write tools for custom fields, exports, data sources, dashboards, portals, budgets, scheduled tasks and workspaces.",
+  "dataSources": [
+    "Google Search Console (clicks, impressions, page, query)",
+    "Google Analytics 4",
+    "100+ connectors on Starter, 600+ on Business, 650+ on Enterprise"
+  ],
+  "clients": [
+    "Claude",
+    "ChatGPT",
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "Gemini CLI",
+    "Antigravity",
+    "GitHub Copilot in VS Code",
+    "Lovable",
+    "Perplexity"
+  ],
+  "webChat": "Yes",
+  "free": "14-day free trial of the Data Hub with all features, connectors and destinations, and no credit card. No free plan stated.",
+  "price": "Starter from $300 a month billed annually. Business from $600 a month billed annually. Enterprise custom. Capacity is bought in Flexpoints (a connector is 50, an account such as a Search Console property is 5, a visualization destination is 150). MCP is on all plans and does not use Flexpoints. Prices in USD.",
+  "freeShort": "14-day trial, no card",
+  "priceFrom": "$300 a month, billed yearly (Starter)",
+  "writeActions": "No Search Console write actions stated. Write tools change your Funnel account, such as custom fields, exports, data sources, dashboards and budgets, and each change runs only after you approve it in the conversation.",
+  "dataStorage": "Yes. Funnel downloads and stores source data in its Data Hub, and the MCP queries the stored, prepared data. Data leaves Funnel only when you run a query. GDPR, CCPA, SOC 2 and ISO 27001, with an EU data center available.",
+  "history": "Not stated",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "Your marketing team already keeps its data in Funnel with shared metric definitions.",
+    "You want your AI to build dashboards, exports and budgets as well as read data.",
+    "You need SOC 2, ISO 27001 and an EU data center."
+  ],
+  "answer": "Supermetrics is the closest match for large teams, with many sources and enterprise security. Porter Metrics suits people who want a free plan that includes its MCP and reads Search Console live, and Dataslayer has the lowest paid price for unlimited AI queries. Windsor.ai and Coupler.io fit smaller teams that want Search Console next to ad channels at a lower price.",
+  "sources": [
+    {
+      "fact": "MCP clients, write changes with approval, stored data, security standards",
+      "url": "https://funnel.io/funnel-mcp"
+    },
+    {
+      "fact": "OAuth 2.0, tool groups, clients, regions, MCP on all plans, no Flexpoints",
+      "url": "https://help.funnel.io/en/articles/15014203-quick-start-guide-using-funnel-mcp"
+    },
+    {
+      "fact": "Plans, prices, 14-day trial, Flexpoints, connector counts",
+      "url": "https://funnel.io/pricing"
+    },
+    {
+      "fact": "Search Console connector, fields and plans",
+      "url": "https://funnel.io/all-data-sources/google-search-console"
+    }
+  ]
+}

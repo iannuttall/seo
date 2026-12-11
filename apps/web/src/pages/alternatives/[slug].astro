@@ -8,6 +8,7 @@ import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import {
   type CompetitorEntry,
   agencyRows,
@@ -17,14 +18,13 @@ import {
   seoSkillAsTool,
   suiteRows,
   competitors,
-  kindIcon,
   reasonsFor,
   searchConsoleRows,
   seoSkill,
   seoSkillBrief,
   listPicks,
   pickSuits,
-  suiteRanked,
+  rankingFor,
   suiteTools,
 } from '@/content/alternatives'
 import { toolIcon } from '@/content/tool-icons'
@@ -51,30 +51,28 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 const suite = item.kind === 'seo suite'
 // Done-for-you services are compared with running the same work yourself.
 const agency = item.kind === 'agency'
-// The ranked list of free alternatives, from each pick's own facts.
-const ranked = suiteRanked[item.slug]
-const picks = (ranked?.picks ?? []).map((slug) => {
+// The ranked list of other tools for the same job, from each pick's own
+// facts. SEO Skill is never in it.
+const ranked = rankingFor(item.slug)
+if (!ranked) throw new Error(`${item.slug} is in no ranked group in alternatives.ts`)
+const picks = ranked.picks.map((slug) => {
   if (listPicks[slug]) return { ...listPicks[slug], suits: pickSuits[slug] }
   const other = competitors.find((entry) => entry.slug === slug)
   if (!other) throw new Error(`Unknown pick ${slug} on ${item.slug}`)
-  return { name: other.short, freeShort: other.freeShort, free: other.free, priceFrom: other.priceFrom, href: `/alternatives/${other.slug}`, link: `SEO Skill vs ${other.short}`, suits: pickSuits[slug] }
+  return { name: other.short, freeShort: other.freeShort, free: other.free, priceFrom: other.priceFrom, href: `/alternatives/${other.slug}`, link: `More about ${other.short}`, suits: pickSuits[slug] }
 })
+// "Paid from $29 a month", or the vendor's own words when there is no price.
+const paidLine = (price: string) => (/^[$€£\d]/.test(price) ? `Paid from ${price}` : price)
+// Suites are searched as "free X alternative"; other tools as "X alternatives".
+const free = suite ? 'free ' : ''
+// SEO Skill first, then the page's own answer on the best other tools for
+// the same job, so the short answer can be quoted whole.
+const shortAnswer = `SEO Skill is ${suite ? 'a free alternative' : 'an alternative'} to ${item.short} that does the SEO work for you, a good fit if ${ranked.fit}. ${item.answer}`
 const freeTools = (suiteTools[item.slug] ?? []).flatMap((id) => tools.filter((tool) => tool.id === id))
 const leadNames = picks.length > 3
-  ? `${picks.slice(0, 3).map((pick) => pick.name).join(', ')} and more`
+  ? `${picks[0].name}, ${picks[1].name} and more`
   : `${picks.slice(0, -1).map((pick) => pick.name).join(', ')} and ${picks.at(-1)?.name}, the`
-const description = item.description ?? (picks.length
-  ? `Compare ${leadNames} free ${item.short} alternatives for ${ranked.job}, with limits and prices.`
-  : suite
-  ? `A free ${item.short} alternative with backlink, keyword and traffic tools, plus your own Search Console data in your AI agent, compared on features and price.`
-  : `Compare ${item.short} with the free SEO Skill MCP server on setup, tools, AI clients, price and data handling.`)
-// The next four of the same kind, wrapping round, so every page in a kind
-// gets links from its siblings instead of the first four getting them all.
-const sameKind = competitors.filter((other) => other.kind === item.kind)
-const pool = sameKind.length > 1 ? sameKind : competitors
-const start = pool.findIndex((other) => other.slug === item.slug)
-const others = [...pool.slice(start + 1), ...pool.slice(0, start)].slice(0, 4)
-
+const description = item.description ?? `Compare ${leadNames} ${free}${item.short} alternatives for ${ranked.job}, with limits and prices.`
 // A link to the feature page closest to what this alternative does.
 const featureLinks: Record<string, { anchor: string; href: string }> = {
   'claude-seo': { anchor: 'Claude SEO skill', href: '/features/claude-seo' },
@@ -119,7 +117,8 @@ const faq = [
   { question: `Is ${item.short} free?`, answer: item.free },
   { question: `Does ${item.short} store my data?`, answer: `${item.dataStorage} SEO Skill fetches your Search Console and analytics rows on each request and does not keep them, apart from the issues list and business context your agent saves. For sites in its paid weekly audit it also keeps the crawls and index checks with each page's clicks and impressions.` },
   { question: `Can ${item.short} change anything?`, answer: agency ? `${item.writeActions} With SEO Skill, your own agent makes the changes and nothing ships until you approve it. SEO Skill signs in to Google with read-only access.` : `${item.writeActions} SEO Skill signs in to Google with read-only access.` },
-  ...(agency
+  // FirstIndex's own facts, so only on its page.
+  ...(item.slug === 'firstindex'
     ? [
         {
           question: `Does ${item.short} write content for you?`,
@@ -142,23 +141,18 @@ const faq = [
 ]
 ---
 
-<BaseLayout title={item.title ?? (picks.length ? `Best free ${item.short} alternatives` : suite ? `Free ${item.short} alternative` : `${item.short} alternative for your AI agent`)} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} dateModified={item.checked} framed={false}>
+<BaseLayout title={item.title ?? `Best ${free}${item.short} alternatives`} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} dateModified={item.checked} framed={false}>
   <main data-agent-content>
     <LandingHero
-      title={suite ? `Free ${item.short} alternatives` : agency ? `${item.short} alternative` : `SEO Skill vs ${item.short}`}
-      lead={
-        agency
-          ? `Your own AI agent makes the fixes you approve, compared with ${item.short}'s done-for-you team.`
-          : ranked
-          ? `The free tools for ${ranked.job}, ranked by what each one does without paying.`
-          : suite
-          ? `Free tools for the everyday ${item.short} lookups, and your own search data in your AI agent.`
-          : `Your own Search Console and analytics in your AI agent, compared with ${item.short} on setup, price and data.`
-      }
-      answer={item.answer}
+      title={suite ? `Free ${item.short} alternatives` : `${item.short} alternatives`}
+      lead={`The ${suite ? 'free tools' : 'options'} for ${ranked.job}, ranked by what each one gives you before you pay.`}
       setupId="alternative-setup"
       author
     />
+    {/* Below the setup prompt, so the way into the app comes first. */}
+    <div class="site-frame mt-10 sm:mt-12">
+      <ShortAnswer text={shortAnswer} />
+    </div>
 
 
     {
@@ -166,8 +160,10 @@ const faq = [
         <section class="site-frame mt-24 sm:mt-32" aria-labelledby="ranked-heading">
           <SectionHeading
             id="ranked-heading"
-            title={`The ${picks.length} best free ${item.short} alternatives`}
-            text={`Ranked by how much of ${ranked.job} each one does for free. Permanent free versions come ahead of trials, and the facts come from each product's own pages.`}
+            title={`The ${picks.length} best ${free}${item.short} alternatives`}
+            text={agency
+              ? `Ranked by what each service shows you before you sign up. The facts come from each service's own pages.`
+              : `Ranked by how much each one does before you pay. Permanent free versions come ahead of trials, and the facts come from each product's own pages.`}
           />
           <ol class="space-y-2">
             {picks.map((pick, index) => (
@@ -176,13 +172,13 @@ const faq = [
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h3 class="text-xl font-medium -tracking-[0.2px] text-foreground">{pick.name}</h3>
-                    <p class="text-sm text-foreground-muted">Paid from {pick.priceFrom}</p>
+                    <p class="text-sm text-foreground-muted">{paidLine(pick.priceFrom)}</p>
                   </div>
                   <p class="mt-2 text-base leading-7 text-foreground">Best for {pick.suits}.</p>
                   <p class="mt-4"><span class="inline-flex rounded-md bg-background px-2.5 py-1 text-sm font-medium text-foreground">{pick.freeShort}</span></p>
                   <details class="group mt-4">
                     <summary class="inline-flex cursor-pointer list-none items-center gap-1 text-sm text-foreground-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
-                      What the free version includes
+                      {agency ? 'What you get before you pay' : 'What the free version includes'}
                       <HugeIcon icon={ArrowDown01Icon} class="size-3.5 transition-transform group-open:rotate-180" />
                     </summary>
                     <p class="mt-2 max-w-2xl text-sm leading-6 text-foreground-muted">{pick.free}</p>
@@ -195,7 +191,7 @@ const faq = [
           <aside class="mt-10 rounded-lg bg-muted p-6 sm:p-8" aria-labelledby="ours-heading">
             <h3 id="ours-heading" class="text-xl font-medium -tracking-[0.2px] text-foreground">Where SEO Skill fits</h3>
             <p class="mt-2 max-w-2xl text-base leading-7 text-foreground">
-              We make SEO Skill, so we left it out of the list. It does the SEO work for you. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing, and you approve each change.
+              SEO Skill is also an alternative to {item.short}. We make it, so we kept it out of the list to keep the ranking fair. It does the SEO work for you. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing, and you approve each change.
             </p>
             <p class="mt-4 max-w-2xl text-sm leading-6 text-foreground-muted">{ranked.ours} Paid plans start at $10 a month.</p>
             <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
@@ -364,23 +360,6 @@ const faq = [
         />
         <div class="max-w-3xl">
           <PlanSteps steps={switchSteps} />
-        </div>
-      </section>
-
-      <section class="site-frame" aria-labelledby="more-heading">
-        <SectionHeading id="more-heading" title="What are the other alternatives?" text="These give your agent search data too, each compared with SEO Skill." />
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {
-            others.map((other) => (
-              <HomeCard
-                title={other.short}
-                text={`${other.summary} Paid plans start at ${other.priceFrom}.`}
-                icon={kindIcon(other.kind)}
-                href={`/alternatives/${other.slug}`}
-                link={other.kind === 'seo suite' ? `Free ${other.short} alternative` : other.kind === 'agency' ? `${other.short} alternative` : `SEO Skill vs ${other.short}`}
-              />
-            ))
-          }
         </div>
       </section>
 

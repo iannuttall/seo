@@ -36,7 +36,7 @@
     "You want your agent to submit and delete sitemaps and send Indexing API notifications.",
     "You want the tool code to be public on GitHub."
   ],
-  "answer": "SEO Skill fits if you want a server built for SEO questions. Pipedream puts Search Console among thousands of APIs as a handful of actions, while SEO Skill gives your agent reports such as quick wins, low CTR, content decay and traffic drops, plus Google Analytics, free with no usage cap. Pick Pipedream if you already build on it, or want your agent to submit and delete sitemaps and send Indexing API notifications.",
+  "answer": "The best Pipedream alternatives are Composio, treg and Activepieces. Composio suits developers building their own agents, with a free tier of 100,000 tool calls a month and 9 Search Console tools. treg never meters calls on your own Search Console account, and Activepieces has a free plan of 1,000 credits a month and can be self-hosted. Stay with Pipedream if you already build on it, or want your agent to submit and delete sitemaps and send Indexing API notifications.",
   "sources": [
     {
       "fact": "8 tools, tool descriptions, server URL",

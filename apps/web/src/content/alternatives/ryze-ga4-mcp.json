@@ -1,0 +1,59 @@
+{
+  "slug": "ryze-ga4-mcp",
+  "name": "Ryze AI Google Analytics MCP",
+  "url": "https://www.get-ryze.ai/google-analytics-mcp",
+  "kind": "hosted",
+  "checked": "2026-12-11",
+  "summary": "Ryze AI is a paid ads and SEO automation service whose hosted MCP connector reads Google Analytics 4 alongside Google Ads, Meta Ads, TikTok, Search Console and Shopify.",
+  "signIn": "Add https://connector.get-ryze.ai/mcp to your AI client and sign in through OAuth with Google. A Ryze AI account with a plan or free trial is needed, and the account is created during the OAuth step if you do not have one. Google Analytics is connected once per Ryze workspace, and one connection maps to one workspace.",
+  "tools": "9 read-only Google Analytics tools on its product page: listAccountSummaries, runRawReport, runPivotReport, runRealtimeReport, runAdminRead and four AI referral reports (getAIReferrals, getAiLandingPages, getAiTrafficByEngine, getAiTrafficDaily). The same endpoint carries more than 150 tools in total across its other platforms. Its GitHub README lists 20+ GA4 tools, so the two counts differ.",
+  "dataSources": [
+    "Google Analytics",
+    "Google Search Console",
+    "Google Ads",
+    "Meta Ads",
+    "TikTok Ads",
+    "Shopify"
+  ],
+  "clients": [
+    "Claude (web and Desktop)",
+    "Claude Code",
+    "ChatGPT",
+    "Cursor",
+    "Windsurf",
+    "VS Code",
+    "Gemini CLI",
+    "n8n"
+  ],
+  "webChat": "Yes. Claude needs a Pro, Team or Max plan for custom connectors, and ChatGPT needs Plus, Pro or Business with Developer mode.",
+  "free": "No free plan. Paid Ads and Agency start with a 7-day free trial and SEO Starter with a 3-day free trial. Whether a card is needed for the trial is not stated.",
+  "price": "The MCP connector is included in every plan. Paid Ads $89 a month, SEO Starter $129 a month, Agency $279 a month, Traffic Printer $599 a month and Shopify CRO $1,499 a month. Annual billing takes 30% off the first year. No contract. Prices in USD.",
+  "freeShort": "7-day trial",
+  "priceFrom": "$89 a month (Paid Ads)",
+  "writeActions": "None on Google Analytics. All nine tools read, and runAdminRead rejects create, update and delete paths. Write tools on the same endpoint exist only for ad platforms, behind an approval step.",
+  "dataStorage": "Not stated for Google Analytics data. Google tokens are refreshed on Ryze's servers. Its GitHub README says the server does not store ad data or credentials.",
+  "history": "Not stated",
+  "licence": "Hosted service",
+  "github": null,
+  "setup": "In Claude Code run claude mcp add --transport http ryze https://connector.get-ryze.ai/mcp, or add the URL as a custom connector in Claude, ChatGPT or Cursor. Sign in, pick your Ryze workspace, and connect Google Analytics under Workspace Settings, Integrations if it is not connected yet.",
+  "pickIf": [
+    "you want Google Analytics, Search Console and your ad accounts in one hosted connector.",
+    "you want ready-made reports on traffic from ChatGPT, Perplexity, Gemini and other AI engines.",
+    "you already pay for Ryze AI to run your ads or SEO."
+  ],
+  "answer": "Stape hosts a read-only Google Analytics MCP server with Google's own toolset and no stated price, which suits anyone who only needs analytics. getmcpads is the closest paid match, with ad platforms, Search Console and 27 GA4 tools behind one URL and a free plan. Google's own server and surendranb's server are free if you can run a local server with Google Cloud credentials.",
+  "sources": [
+    {
+      "fact": "Endpoint, OAuth, 9 read-only tools, AI referral reports, platforms, clients, client plan needs, workspace setup",
+      "url": "https://www.get-ryze.ai/google-analytics-mcp"
+    },
+    {
+      "fact": "Plans, prices, trial lengths, MCP on every plan, annual discount, no contract",
+      "url": "https://www.get-ryze.ai/pricing"
+    },
+    {
+      "fact": "20+ GA4 tools, no data storage claim",
+      "url": "https://github.com/irinabuht12-oss/google-ads-meta-ads-mcp"
+    }
+  ]
+}

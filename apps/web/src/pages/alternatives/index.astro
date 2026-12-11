@@ -7,8 +7,8 @@ import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
-import { AiChat02Icon, GithubIcon, MoneyBag02Icon, QuillWrite01Icon } from '@hugeicons/core-free-icons'
-import { competitors, groups } from '@/content/alternatives'
+import { MoneyBag02Icon } from '@hugeicons/core-free-icons'
+import { competitors, groups, rankedGroups } from '@/content/alternatives'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
@@ -25,8 +25,10 @@ const why = [
 
 const suites = competitors.filter((item) => item.kind === 'seo suite')
 const names = (list: typeof competitors) => list.map((item) => item.short).join(', ')
-const webChat = competitors.filter((item) => item.webChat === 'Yes')
-const openSource = competitors.filter((item) => item.kind === 'self-hosted')
+// The Search Console servers, for the two questions about them.
+const searchConsole = competitors.filter((item) => rankedGroups[0].slugs.includes(item.slug))
+const webChat = searchConsole.filter((item) => item.webChat === 'Yes')
+const openSource = searchConsole.filter((item) => item.kind === 'self-hosted')
 const faqs = [
   { question: 'What is the best free alternative to Ahrefs or Semrush?', answer: 'For the everyday lookups, SEO Skill\'s free web tools check backlinks, Domain Rating, competitor keywords, SERPs and traffic estimates with no account. For your own site, its free MCP server gives your AI agent your real Search Console and Google Analytics data, which no index estimate can match.' },
   { question: 'Which SEO tools are compared here?', answer: `${names(suites)}, plus ${competitors.length - suites.length} MCP servers, skills and connectors that give an AI agent SEO data.` },
@@ -72,10 +74,10 @@ const faqs = [
                 {items.map((item) => (
                   <HomeCard
                     title={item.short}
-                    text={`${item.summary} Paid plans start at ${item.priceFrom}.`}
+                    text={/^[$€£\d]/.test(item.priceFrom) ? `${item.summary} Paid plans start at ${item.priceFrom}.` : item.summary}
                     icon={group.icon}
                     href={`/alternatives/${item.slug}`}
-                    link={item.kind === 'seo suite' ? `Free ${item.short} alternative` : item.kind === 'agency' ? `${item.short} alternative` : `SEO Skill vs ${item.short}`}
+                    link={item.kind === 'seo suite' ? `Free ${item.short} alternatives` : `${item.short} alternatives`}
                   />
                 ))}
                 {group.kind === 'agency' ? (
@@ -101,44 +103,6 @@ const faqs = [
           )
         })
       }
-
-      <section class="site-frame" aria-labelledby="group-ai-visibility">
-        <SectionHeading
-          id="group-ai-visibility"
-          title="AI visibility trackers"
-          text="Tools that track how often ChatGPT, Gemini and Google's AI answers mention or cite you, compared on what they measure and who does the work."
-        />
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <HomeCard title="Peec AI" text="A simpler daily tracker than Profound for marketing teams, with an MCP server and Looker Studio." icon={AiChat02Icon} href="/alternatives/peec-ai" link="Peec AI alternatives" />
-          <HomeCard title="Profound" text="Ten engines, bot logs and agents that draft the content, for large teams." icon={AiChat02Icon} href="/alternatives/profound" link="Profound alternatives" />
-        </div>
-      </section>
-
-      <section class="site-frame" aria-labelledby="group-ai-writers">
-        <SectionHeading
-          id="group-ai-writers"
-          title="AI article writers"
-          text="Tools that write and publish blog articles for you, compared with writing in your own agent from your Search Console data."
-        />
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <HomeCard title="BlogSEO" text="An AI article a day and a backlink exchange, from $59 a month for 15 articles." icon={QuillWrite01Icon} href="/alternatives/blogseo" link="BlogSEO alternatives" />
-          <HomeCard title="SEObot" text="Autopilot blog articles from $49 a month for 9, published to your CMS every week." icon={QuillWrite01Icon} href="/alternatives/seobot" link="SEObot alternatives" />
-          <HomeCard title="Outrank" text="An AI article a day on autopilot, from $99 a month for 30 articles." icon={QuillWrite01Icon} href="/alternatives/outrank" link="Outrank alternatives" />
-          <HomeCard title="Distribb" text="Up to 30 AI articles a month, a backlink exchange and Google review replies, from $97 a month." icon={QuillWrite01Icon} href="/alternatives/distribb" link="Distribb alternatives" />
-        </div>
-      </section>
-
-      <section class="site-frame" aria-labelledby="group-open-source-apps">
-        <SectionHeading
-          id="group-open-source-apps"
-          title="Open source SEO apps"
-          text="SEO tools whose code you can run yourself with your own DataForSEO key, compared on what each runs and what it costs hosted."
-        />
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <HomeCard title="OpenSEO" text="An open source research suite with rank tracking and an MCP server, hosted from $10 a month." icon={GithubIcon} href="/alternatives/openseo" link="OpenSEO alternatives" />
-          <HomeCard title="SEO Skill" text="All of it is open source under Apache 2.0, the hosted MCP server included. Run the CLI and local MCP server yourself with your own key." icon={GithubIcon} href="/docs/cli" link="Read the CLI docs" />
-        </div>
-      </section>
 
       <section class="site-frame" aria-labelledby="group-pricing">
         <SectionHeading

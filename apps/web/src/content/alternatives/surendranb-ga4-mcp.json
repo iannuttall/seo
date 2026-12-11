@@ -1,0 +1,58 @@
+{
+  "slug": "surendranb-ga4-mcp",
+  "name": "Google Analytics 4 MCP Server (surendranb)",
+  "url": "https://github.com/surendranb/google-analytics-mcp",
+  "kind": "self-hosted",
+  "checked": "2026-12-11",
+  "summary": "A free, community Google Analytics 4 MCP server that runs on your machine. It adds schema search and built-in analysis recipes so an agent can work out which fields to ask for before it pulls data.",
+  "signIn": "A Google Cloud service account JSON key, passed as GOOGLE_APPLICATION_CREDENTIALS, plus your GA4 property ID. The service account has to be added to the property in Google Analytics. The server can walk you through a broken setup with its setup_ga4_access tool.",
+  "tools": "12 tools listed in the README, including get_ga4_data for reports with server-side totals, list_properties, search_schema, get_property_schema, category browsing for dimensions and metrics, search_skills for analysis recipes, a troubleshooting guide, setup_ga4_access and check_for_updates.",
+  "dataSources": ["Google Analytics"],
+  "clients": [
+    "Claude Code",
+    "Claude Desktop",
+    "Cursor",
+    "Google Antigravity",
+    "VS Code (Cline, Roo Code, Continue)",
+    "Zed",
+    "Windsurf",
+    "OpenCode"
+  ],
+  "webChat": "No. It is a local stdio server.",
+  "free": "Free and open source under MIT, with no paid plan.",
+  "price": "Free and open source",
+  "freeShort": "Open source",
+  "priceFrom": "No paid plan",
+  "writeActions": "None. Its site describes it as read-only.",
+  "dataStorage": "Runs on your machine, and its site says nothing leaves your machine except calls to the Google Analytics API. Telemetry is on by default and sends tool names, status, row counts and the intent string and field names you pass, with property IDs and URLs scrubbed. Set DO_NOT_TRACK=1 to turn it off.",
+  "history": "Not stated",
+  "licence": "MIT",
+  "github": {
+    "repo": "surendranb/google-analytics-mcp",
+    "stars": 242,
+    "lastCommit": "2026-12-03",
+    "version": "v2.12.6",
+    "read": "2026-12-11"
+  },
+  "setup": "Run the one-line installer from ga4mcp.com, which configures several clients, or add uvx google-analytics-mcp (or npx @surendranb/google-analytics-mcp) to your client's MCP config. Then create a service account, add it to your Google Analytics property, and set the key path and property ID.",
+  "pickIf": [
+    "you want a free server with built-in recipes for traffic drops, attribution, ecommerce and AI referral traffic.",
+    "you want the agent to check field names against your property before a query runs.",
+    "you are fine setting up a service account and running a local server."
+  ],
+  "answer": "Google's own Google Analytics MCP server is the closest free option, with funnel reports and property settings that this server does not cover. Stape hosts a read-only copy of Google's toolset, so you sign in with Google and install nothing. Ryze AI and getmcpads are paid hosted options for teams that want ad platforms in the same chat.",
+  "sources": [
+    {
+      "fact": "README, tools, install commands, service account config, telemetry, MIT licence",
+      "url": "https://github.com/surendranb/google-analytics-mcp"
+    },
+    {
+      "fact": "Read-only, local stdio, nothing leaves the machine but API calls, client list, skills",
+      "url": "https://ga4mcp.com/"
+    },
+    {
+      "fact": "Latest release v2.12.6",
+      "url": "https://github.com/surendranb/google-analytics-mcp/releases/latest"
+    }
+  ]
+}

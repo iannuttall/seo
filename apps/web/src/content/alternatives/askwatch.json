@@ -21,7 +21,7 @@
   "webChat": "Yes",
   "free": "Free with no card and every tool open. The only hard limit is 20 calls a minute. Past 300 calls in a day, answers carry a notice and slow down slightly. URL inspection has a smaller daily budget.",
   "price": "No paid plan for this server, per its page. AskWatch's separate AI visibility product starts with a Monitor plan from $50 a month.",
-  "freeShort": "Yes, 20 calls a minute",
+  "freeShort": "Free, 20 calls a minute",
   "priceFrom": "No paid plan",
   "writeActions": "It is read-only, per its page. The webmasters.readonly grant cannot submit a sitemap, request indexing, remove a URL or change a property.",
   "dataStorage": "Some of it. AskWatch stores encrypted Google tokens, the list of readable properties, Google's answers cached for 30 minutes to 30 days depending on the age of the data, and daily call counts per tool. The link is stored as a hash. Disconnecting deletes the grant and the cache.",
@@ -39,7 +39,7 @@
     "You want to add it from the ChatGPT plugins directory or the Cursor Directory.",
     "You want every answer to state its date window and use only finalised Google data."
   ],
-  "answer": "Both are free hosted Search Console servers, so the choice comes down to what else you need. SEO Skill connects with one URL and a Google sign-in, not a personal link that works like a password, and adds Google Analytics, URL Inspection, Clicky and keyword research with your own key. Pick AskWatch if you only need Search Console and want a server with no paid tier at all.",
+  "answer": "The best AskWatch alternatives are mcp-gsc and mcpsearchconsole, with search-console-mcp close behind. mcp-gsc is free and open source, for people happy to run it with their own Google Cloud project. mcpsearchconsole is hosted with a free plan of 15 data pulls a day, and search-console-mcp is a free open source server that adds Bing, GA4 and AdSense. Stay with AskWatch if you want a free Search Console server with no paid tier at all.",
   "sources": [
     {
       "fact": "11 tools, sign-in, clients, read-only, storage, limits, free",

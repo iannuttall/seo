@@ -1,0 +1,69 @@
+{
+  "slug": "seranking-seo-skills",
+  "name": "SE Ranking Claude SEO Skills",
+  "url": "https://github.com/seranking/seo-skills",
+  "kind": "skill",
+  "checked": "2026-12-11",
+  "summary": "SE Ranking's 26 free, open-source SEO skills turn data from its MCP server into finished work such as content briefs, audits, backlink gap lists and AI search share of voice.",
+  "signIn": "The SE Ranking MCP server registers when you install the plugin, and you sign in with OAuth through /mcp. An SE Ranking account is needed for data. The optional seo-google skill needs a Google Cloud project with an API key and a service account.",
+  "tools": "26 skills, including seo-content-brief, seo-ai-search-share-of-voice, seo-backlink-gap, seo-keyword-cluster, seo-technical-audit, seo-drift, seo-plan and seo-google. They draw on SE Ranking's MCP server, which its page says has more than 180 tools.",
+  "dataSources": [
+    "SE Ranking (keywords, backlinks, SERPs, audits, AI search)",
+    "Google Search Console (optional extension)",
+    "Google Analytics 4 (optional extension)",
+    "PageSpeed Insights and CrUX (optional extension)",
+    "Firecrawl (optional extension)"
+  ],
+  "clients": [
+    "Claude Desktop",
+    "Claude (web)",
+    "Claude Code",
+    "Cursor",
+    "Any agent that supports Agent Skills and MCP"
+  ],
+  "webChat": "Yes. The plugin installs from Claude on the web or desktop on paid Claude plans.",
+  "free": "The skills are free and MIT licensed. SE Ranking data comes with a 14-day free trial with no card, including 100,000 API credits and MCP access. After the trial, data needs a paid SE Ranking plan or pay-as-you-go API credits.",
+  "price": "Skills are free. SE Ranking Core is $129 a month with 25K API credits and MCP, Growth $279 a month with 100K credits. MCP on its own runs on pay-as-you-go API credits from $50 per 250K. Large skills can use thousands of credits on a big domain.",
+  "freeShort": "14-day data trial, no card",
+  "priceFrom": "$129 a month (SE Ranking Core)",
+  "writeActions": "The seo-api skill can set up SE Ranking projects, keywords and audits with explicit confirmation. The optional Google extension can submit URLs to Google's Indexing API.",
+  "dataStorage": "Each skill saves its result in a folder named with the date it ran, so earlier reports are kept. Data comes from SE Ranking's servers.",
+  "history": "Not stated for the skills. Historical data depends on the SE Ranking plan.",
+  "licence": "MIT",
+  "github": {
+    "repo": "seranking/seo-skills",
+    "stars": 230,
+    "lastCommit": "2026-11-25",
+    "version": "v2.11.6",
+    "read": "2026-12-11"
+  },
+  "setup": "In Claude Code run /plugin marketplace add seranking/seo-skills, then /plugin install seo-skills@seranking, then sign in to SE Ranking through /mcp. In Claude on the web or desktop, add the marketplace from the Plugins screen. The seo-google skill and Firecrawl need a local clone and install.sh.",
+  "pickIf": [
+    "you already pay for SE Ranking or want its keyword, backlink and AI search data.",
+    "you want finished deliverables such as content briefs and backlink gap lists.",
+    "you want to install from the Claude app with no terminal."
+  ],
+  "answer": "Claude SEO is a free plugin for full site audits that needs no paid data plan, and SE Ranking's own seo-google skill is adapted from it. Marketing Skills and Aaron Marketing Skills are free packs that work from your site and the data you give them. NotFair connects live Search Console and GA4 for free within a monthly allowance, which suits people who want first-party data without an SEO suite.",
+  "sources": [
+    {
+      "fact": "26 skills, install paths, OAuth MCP, 14-day trial with 100K credits, extensions, credit costs, MIT",
+      "url": "https://github.com/seranking/seo-skills"
+    },
+    {
+      "fact": "No card for the trial, install from Claude app, paid Claude plans",
+      "url": "https://seranking.com/claude-seo-skills.html"
+    },
+    {
+      "fact": "MCP included in every plan, 180+ tools, pay-as-you-go from $50 per 250K credits",
+      "url": "https://seranking.com/mcp.html"
+    },
+    {
+      "fact": "Core and Growth prices and credits",
+      "url": "https://seranking.com/subscription.html"
+    },
+    {
+      "fact": "Skill folders saved by date",
+      "url": "https://help.seranking.com/hc/en-us/articles/29485358470300-Skills-library"
+    }
+  ]
+}

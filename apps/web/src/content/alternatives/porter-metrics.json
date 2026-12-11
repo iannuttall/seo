@@ -1,0 +1,64 @@
+{
+  "slug": "porter-metrics",
+  "name": "Porter Metrics",
+  "url": "https://portermetrics.com/en/connectors/mcp/google-search-console",
+  "kind": "connector",
+  "checked": "2026-12-11",
+  "summary": "Porter Metrics is a marketing reporting tool with a hosted MCP server. It reads Search Console live from Google's API, next to GA4, Google Ads and over 30 other sources.",
+  "signIn": "Create a Porter account and connect Search Console with a Google sign-in, then pick the properties. Add Porter's MCP server URL to the AI client and sign in with the Porter account. There is no API key or Google Cloud project to set up. In ChatGPT it is also an app in the app directory.",
+  "tools": "No total count stated. Its Search Console MCP page lists 6 Search Console actions, which list properties, query search performance, inspect a URL, list sitemaps, submit a sitemap and remove a sitemap.",
+  "dataSources": [
+    "Google Search Console search performance (27 fields, up to 25,000 rows per request)",
+    "Google Search Console URL inspection",
+    "Google Search Console sitemaps",
+    "Google Analytics 4",
+    "Google Ads",
+    "30+ other data sources (its pricing FAQ says 40+)"
+  ],
+  "clients": [
+    "Claude",
+    "ChatGPT",
+    "Claude Code",
+    "Cursor",
+    "VS Code",
+    "Codex",
+    "Windsurf",
+    "Cline",
+    "Zed"
+  ],
+  "webChat": "Yes",
+  "free": "A Free plan at $0 forever with no card. New accounts get 14 days of full access first. The Free plan then keeps 30 days of history (15 days in AI chats), all sources and destinations, data blending and write actions. The pricing page says the Free plan covers 3 data source accounts, while the Search Console MCP page says unlimited connected accounts. The MCP is included on the Free plan.",
+  "price": "Reporting is billed per connected account, and each Search Console site counts as one account. From $15 per account a month billed monthly, or $12.50 a month billed annually ($149.94 a year for one account). The price per account falls as you add accounts (its calculator shows 5 accounts at $40 a month billed monthly). Enterprise is custom. Porter AI credit packages are sold separately from $41.67 a month billed annually, and MCP use does not consume credits. Prices in USD.",
+  "freeShort": "Free plan, 30 days of history",
+  "priceFrom": "$12.50 a site a month, billed yearly",
+  "writeActions": "Submit a sitemap and remove a sitemap, each only after you approve it in the chat. Indexing requests, user management and site verification are not available.",
+  "dataStorage": "Not stated for Search Console data. Its MCP page says answers come from Google's Search Console API live, and access lives in the Google connection in Porter, which you can disconnect at any time.",
+  "history": "Paid plans and the 14-day trial read whatever Google's API returns, which is 16 months. The Free plan keeps 30 days, and 15 days in AI chats.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You want a Search Console MCP on a free plan that keeps working after the trial.",
+    "You want one prompt to compare every client property at once.",
+    "You want your agent to submit or remove sitemaps, each after your approval.",
+    "You want the same connection to feed Looker Studio, Sheets and BigQuery."
+  ],
+  "answer": "Windsor.ai is the closest match, with a forever free plan for one source and Search Console next to paid ad channels. Dataslayer suits teams who want Search Console in Sheets or Looker Studio and in Claude on one low-priced plan. Coupler.io and Supermetrics fit teams that already move marketing data through them, and Two Minute Reports suits agencies that want client dashboards with the same data.",
+  "sources": [
+    {
+      "fact": "MCP data, fields, actions, write approval, clients, setup, history, MCP pricing",
+      "url": "https://portermetrics.com/en/connectors/mcp/google-search-console"
+    },
+    {
+      "fact": "Plans, prices, free plan limits, credits, MCP does not use credits",
+      "url": "https://portermetrics.com/en/pricing/"
+    },
+    {
+      "fact": "Claude setup steps",
+      "url": "https://portermetrics.com/en/connectors/claude/google-search-console"
+    },
+    {
+      "fact": "Search Console destinations and setup",
+      "url": "https://portermetrics.com/en/connectors/google-search-console"
+    }
+  ]
+}

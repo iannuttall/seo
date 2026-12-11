@@ -1,0 +1,45 @@
+{
+  "slug": "arobis-ai",
+  "name": "Arobis AI",
+  "url": "https://arobis.ai/pricing",
+  "kind": "agency",
+  "checked": "2026-12-11",
+  "summary": "Arobis AI is a done-for-you AI search and SEO agency for B2B SaaS. A strategist, an implementer and a writer audit your site, ship fixes and earn placements from $2,500 a month.",
+  "signIn": "Request a free audit preview on its site, which arrives within 24 hours with a tier recommendation. It then asks for read-only Search Console and Google Analytics access, plus a CMS editor seat or a pull-request workflow, and never production credentials.",
+  "tools": "Foundation includes an audit of 40 buyer prompts across ChatGPT, Gemini, Claude and Perplexity, a competitive gap map, fixes on your site (schema, entity pages, llms.txt, page structure, internal links), rewrites of comparison, alternatives, pricing and home pages, monthly third-party placements, a monthly report, a client portal updated every night and a working session every two weeks. AI Search Growth adds new comparison and answer pages, entity work on Wikidata, Crunchbase and G2, weekly AI answer re-checks and lead attribution.",
+  "dataSources": [
+    "Your Search Console",
+    "Your Google Analytics",
+    "AI answers from ChatGPT, Claude, Gemini, Perplexity, Copilot and Google AI",
+    "Your CRM (AI Search Growth and Enterprise)"
+  ],
+  "clients": [
+    "B2B SaaS and software companies, plus some other B2B companies. It says ecommerce, local businesses and small businesses on a tight budget are not a fit."
+  ],
+  "webChat": "No. It is a service, not a tool you add to Claude or ChatGPT.",
+  "free": "No free plan. The audit preview and an AI visibility checker on its site are free. A full single-domain audit is $399, credited against the first month if you start within 60 days.",
+  "price": "Foundation $2,500 a month and AI Search Growth $5,000 a month, each with a 3-month minimum, then month to month with 30 days' notice. Enterprise is custom. Paid media is separate, from $2,000 a month per campaign. Prices in USD.",
+  "freeShort": "Free audit preview",
+  "priceFrom": "$2,500 a month (Foundation)",
+  "writeActions": "Yes. Its implementer publishes approved changes through your CMS or as pull requests your developers review, each logged with the URL and the reason. You approve each step.",
+  "dataStorage": "Not stated. The client portal shows your Search Console and AI visibility data, updated every night.",
+  "history": "Nightly portal updates from the start. Weekly AI answer re-checks on AI Search Growth.",
+  "licence": "Done-for-you service",
+  "github": null,
+  "pickIf": [
+    "you are a funded B2B SaaS team and want placements on the sites AI engines quote.",
+    "you want a portal that updates every night instead of waiting for the monthly report.",
+    "you want changes as pull requests your developers review."
+  ],
+  "answer": "FirstIndex is the closest match for software companies, with a team shipping daily changes for $2,000 a month and a $1,000 one-off report. AnswerFolk charges the same $2,000 a month and suits bootstrapped SaaS that want to work with the founder directly. DoodleWeb starts at $1,200 a month with approval before anything goes live, and Indexed starts at $2,500 a month with a $2,000 one-off sprint.",
+  "sources": [
+    {
+      "fact": "Plans, prices, 3-month minimum, notice period, what each plan includes, fit, access requested, how changes ship, $399 audit, paid media fees, client portal",
+      "url": "https://arobis.ai/pricing"
+    },
+    {
+      "fact": "Free audit preview",
+      "url": "https://arobis.ai/ai-visibility-audit"
+    }
+  ]
+}

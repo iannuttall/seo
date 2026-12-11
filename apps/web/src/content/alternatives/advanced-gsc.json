@@ -48,7 +48,7 @@
     "You want Google Ads data next to Search Console and GA4, on its Pro and Max plans.",
     "You want team seats where teammates only see the properties you pin for them."
   ],
-  "answer": "SEO Skill is a free alternative to Advanced GSC for reading Search Console and Google Analytics in your AI agent. Both are hosted and sign in with Google read only, but every SEO Skill tool your agent calls is free with no usage cap, while Advanced GSC is paid with a limited free version. Pick Advanced GSC if you want SERP, keyword and backlink data in the same subscription without a separate provider key.",
+  "answer": "The best Advanced GSC alternatives are AskWatch, mcp-gsc and mcpsearchconsole. AskWatch is a free hosted server with no paid plan, which suits people who only need Search Console. mcp-gsc is the free open source server from the same author, and mcpsearchconsole is hosted with a free plan of 15 data pulls a day. Stay with Advanced GSC if you want SERP, keyword and backlink data in the same subscription, without a separate provider key.",
   "sources": [
     {
       "fact": "Features, plans, prices, clients, free version, setup",

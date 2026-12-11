@@ -1,0 +1,62 @@
+{
+  "slug": "stape-ga4-mcp",
+  "name": "Stape MCP Server for Google Analytics 4",
+  "url": "https://stape.io/blog/mcp-server-for-google-analytics",
+  "kind": "hosted",
+  "checked": "2026-12-11",
+  "summary": "Stape's hosted Google Analytics MCP server is a read-only fork of Google's own server. You add one URL to your AI client and sign in with Google, with nothing to install.",
+  "signIn": "Google OAuth built into the server. Clients that handle OAuth themselves (Claude Desktop, Claude Code, VS Code, Copilot CLI, Cursor, ChatGPT) connect straight to https://mcp-google-analytics.stape.io/mcp and sign you in with Google the first time. Other clients go through the mcp-remote bridge. The server asks only for the analytics.readonly scope.",
+  "tools": "9 read-only tools listed in the README: get_account_summaries, get_property_details, list_google_ads_links, list_property_annotations, get_custom_dimensions_and_metrics, run_report, run_realtime_report, run_funnel_report and run_conversions_report.",
+  "dataSources": ["Google Analytics"],
+  "clients": [
+    "Claude (web and Desktop)",
+    "Claude Code",
+    "ChatGPT",
+    "VS Code",
+    "GitHub Copilot",
+    "Copilot CLI",
+    "Cursor",
+    "Antigravity (through mcp-remote)"
+  ],
+  "webChat": "Yes. The README says the custom connector also works on claude.ai, and ChatGPT on the web can add it as a custom MCP server.",
+  "free": "No price is stated for the MCP server. The README and setup guide describe signing in with Google only, and neither mentions a Stape account or plan. The code is open source under Apache 2.0.",
+  "price": "Not stated. Stape's pricing page covers its server-side tagging plans and does not mention the MCP server.",
+  "freeShort": "No price stated, open source",
+  "priceFrom": "No paid plan stated",
+  "writeActions": "None. The README says every tool is read-only with the analytics.readonly scope and can never modify anything.",
+  "dataStorage": "Not stated. The server runs on Stape's infrastructure. With mcp-remote, credentials are cached on your machine in ~/.mcp-auth.",
+  "history": "Not stated",
+  "licence": "Apache 2.0",
+  "github": {
+    "repo": "stape-io/google-analytics-mcp",
+    "stars": 7,
+    "lastCommit": "2026-11-05",
+    "version": "0.6.0",
+    "read": "2026-12-11"
+  },
+  "setup": "Add https://mcp-google-analytics.stape.io/mcp as a custom connector or HTTP MCP server in your client, then sign in with the Google account that can read your Google Analytics property. Clients without OAuth support use npx mcp-remote with the same URL.",
+  "pickIf": [
+    "you want Google's own toolset without running anything on your machine.",
+    "you want to add it in Claude or ChatGPT on the web with one URL and a Google sign-in.",
+    "you want a server that cannot change anything in Google Analytics."
+  ],
+  "answer": "Google's own Google Analytics MCP server has the same tools but runs on your machine with a Google Cloud project, which suits developers. surendranb's server is free and adds analysis recipes for agents that need to reason about the numbers. Ryze AI and getmcpads host the connection like Stape does and add ad platforms and Search Console on paid plans, which suits marketers who want ads and analytics in one chat.",
+  "sources": [
+    {
+      "fact": "Hosted endpoint, Google OAuth, read-only scope, 9 tools, clients, mcp-remote cache, fork of Google's server, Apache 2.0",
+      "url": "https://github.com/stape-io/google-analytics-mcp"
+    },
+    {
+      "fact": "Setup guide, HTTP connection steps, Google account sign-in",
+      "url": "https://stape.io/blog/mcp-server-for-google-analytics"
+    },
+    {
+      "fact": "Stape plans cover server-side tagging, no MCP price listed",
+      "url": "https://stape.io/price"
+    },
+    {
+      "fact": "Package version 0.6.0",
+      "url": "https://github.com/stape-io/google-analytics-mcp/blob/main/pyproject.toml"
+    }
+  ]
+}

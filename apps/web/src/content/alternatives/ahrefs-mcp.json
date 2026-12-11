@@ -47,7 +47,7 @@
     "You want to choose which Ahrefs tool groups your agent sees, for clients that limit how many tools they load.",
     "You build in Copilot Studio or n8n, which Ahrefs has setup guides for."
   ],
-  "answer": "SEO Skill fits if you want your own Search Console and Google Analytics data in your agent for free. Ahrefs MCP gives your agent the Ahrefs API and only works on paid Ahrefs plans from Lite up, while SEO Skill needs one URL and a Google sign-in, with every on-demand tool free. You can also save an Ahrefs key in SEO Skill for keyword research. Pick Ahrefs MCP if you already pay for Ahrefs and want its full backlink, keyword and rank tracking data in your agent.",
+  "answer": "The best Ahrefs MCP alternatives are Mangools MCP, SE Ranking MCP and DataForSEO MCP. Mangools MCP works on a free plan that never expires. SE Ranking MCP comes with every SE Ranking plan and a 14-day trial with no card, and DataForSEO MCP bills raw data by use with a $1 trial credit. Stay with Ahrefs MCP if you already pay for Ahrefs and want its full backlink, keyword and rank tracking data in your agent.",
   "sources": [
     {
       "fact": "Hosted server, Lite and up, sign in, clients, API units",

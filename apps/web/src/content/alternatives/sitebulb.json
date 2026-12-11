@@ -36,7 +36,7 @@
     "you want to ask Claude or ChatGPT on the web about your crawl data through a read-only MCP.",
     "your team needs cloud crawling of very large sites with shared audit data."
   ],
-  "answer": "SEO Skill is a free Sitebulb alternative for quick technical checks. Its web tools check robots.txt, sitemaps, canonicals and schema with no account, the SEO Skill CLI adds a site crawler, and your AI agent reads your own Search Console and Google Analytics data at no cost. Sitebulb has a free trial but no free version. Pick Sitebulb if you want technical audits explained in plain words, with prioritized Hints and visual crawl maps.",
+  "answer": "Screaming Frog is the best free Sitebulb alternative, a desktop crawler that is free up to 500 URLs a crawl with no sign up. Ahrefs' free account gives limited Site Audit access for sites you verify, and SEO PowerSuite's free desktop version crawls and audits 500 URLs. Stay with Sitebulb if you want technical audits explained in plain words, with prioritized Hints and visual crawl maps.",
   "sources": [
     {
       "fact": "Plans, prices in GBP and USD, URL limits, features by plan, free trial with no card, payment methods, Windows and Mac",

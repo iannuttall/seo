@@ -1,0 +1,64 @@
+{
+  "slug": "peec-ai",
+  "name": "Peec AI",
+  "url": "https://peec.ai/pricing",
+  "kind": "ai visibility",
+  "checked": "2026-12-11",
+  "summary": "Peec AI is a hosted AI search analytics tool that runs your prompts every day on the AI engines you pick and reports how often answers mention and cite your brand and your competitors.",
+  "signIn": "Sign up at app.peec.ai to start the free trial, or talk to sales for Enterprise. The MCP server signs in with OAuth 2.0, or with a personal access token sent as a bearer header for clients without OAuth.",
+  "tools": "Visibility, position, sentiment and share of voice against competitors, tracked daily. Source analytics with domain and URL detail, fan-out queries, retrievals and citation share. Gap analysis, recommended actions, brand attribute scoring and fact checks on claims about your brand. AI Shopping with SKU-level tracking, an ads library, a crawlability audit across 40+ AI bots, AI referrals and crawl insights from CDN logs. Peec Agent runs on monthly agent credits. MCP and CSV exports on every plan, the API from Pro, and a Looker Studio connector from Advanced.",
+  "dataSources": [
+    "AI answers from 3 engines you choose on self-serve plans (ChatGPT, Perplexity, AI Overviews, AI Mode, Gemini, Naver AI Briefing, ERNIE, Bing AI Mode and Meta AI)",
+    "Up to 26 models on Enterprise, including Claude, Grok, DeepSeek, Qwen, Mistral and Exa through their APIs",
+    "CDN and log providers (Cloudflare, Vercel, Fastly, Akamai, AWS CloudFront, Google Cloud CDN, Netlify, WordPress, webhook or file upload)",
+    "Google Analytics (AI referrals)",
+    "Product catalogs from Shopify, Google Merchant Center or CSV"
+  ],
+  "clients": [
+    "Peec AI web app",
+    "ChatGPT (plugin directory)",
+    "Claude Desktop and Claude web",
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "VS Code (GitHub Copilot)",
+    "Windsurf",
+    "Other MCP clients over Streamable HTTP",
+    "Looker Studio (Advanced and up)"
+  ],
+  "webChat": "Yes. ChatGPT through its plugin directory and Claude web as a connector. The pricing table lists MCP on every plan.",
+  "free": "No free plan. A 7-day free trial with no credit card needed, per Peec's own comparison page. The pricing page does not state the trial's limits. A free one-time GEO report needs no account and no card, and checks how Claude, ChatGPT, Perplexity and Google AI Overviews answer prompts Peec generates for your brand.",
+  "price": "Starter $95 a month (50 prompts, 3 models, 1 project, 1 country, daily). Pro $245 a month (150 prompts, 3 models, 2 projects, 3 countries, API). Advanced $495 a month (350 prompts, 3 models, 5 projects, 3 countries, Looker Studio). Enterprise is custom and annual, with unlimited prompts, all models, daily or weekly tracking, SSO and API. Unlimited users on every plan. Annual billing takes 15% off. One extra model costs $30, $70 or $140 a month on annual billing, by plan.",
+  "freeShort": "7-day trial, no card",
+  "priceFrom": "$95 a month (Starter)",
+  "writeActions": "No changes to your site stated. Peec Agent generates actions from your data with pre-built and custom skills. The MCP setup page says a token can act as you in Peec, with the same project access as the dashboard, but does not list which tools write.",
+  "dataStorage": "Yes. Peec runs the prompts and keeps the AI answers in your projects, with CSV exports on every plan. How long it keeps them is not stated.",
+  "history": "Not stated. Tracking starts when you add a prompt, and each prompt runs once a day on every model you pick.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want a daily dashboard of mentions, position and sentiment across several engines, with unlimited users on every plan.",
+    "you want an MCP server on the cheapest plan, so Claude, ChatGPT or Cursor can read your tracking data.",
+    "you track products and want SKU-level visibility in AI shopping answers.",
+    "you report to clients and want Looker Studio or shareable dashboards."
+  ],
+  "answer": "Otterly.AI is the closest Peec AI alternative for a small budget, with a cheaper entry plan and a 7-day trial that needs no card. AthenaHQ has a free plan with a few hundred credits if you want to try tracking before you pay. Scrunch suits teams that want pages optimized and generated in the same tool, and Ahrefs Brand Radar or Semrush's AI Visibility Toolkit suit people who already use those suites and want any brand's AI visibility without setting up prompts first.",
+  "sources": [
+    {
+      "fact": "Plans, prices, prompts, models, features by plan, MCP and API by plan, annual discount, add-on models",
+      "url": "https://peec.ai/pricing"
+    },
+    {
+      "fact": "7-day trial with no credit card",
+      "url": "https://peec.ai/comparison/peec-ai-vs-ahrefs-brand-radar"
+    },
+    {
+      "fact": "Free GEO report, engines it checks, no account or card, 7-day trial, daily runs",
+      "url": "https://peec.ai/geo-report"
+    },
+    {
+      "fact": "MCP server URL, OAuth and token sign-in, clients",
+      "url": "https://docs.peec.ai/mcp/setup"
+    }
+  ]
+}

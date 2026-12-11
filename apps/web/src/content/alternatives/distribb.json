@@ -1,0 +1,97 @@
+{
+  "slug": "distribb",
+  "name": "Distribb",
+  "url": "https://distribb.io/",
+  "kind": "ai writer",
+  "checked": "2026-12-11",
+  "summary": "Distribb is an AI SEO platform that researches keywords, writes and publishes up to 30 articles a month on Pro, runs a backlink exchange, and replies to Google reviews and posts to your Business Profile.",
+  "signIn": "Start the 3-day trial at distribb.io and add a card. Connect your CMS from Integrations and connect Search Console with Google sign-in. Claude, ChatGPT, Cursor and other MCP clients connect to distribb.io/mcp, and you approve access on a Distribb page with no API key. An API key and an agent skill are also available.",
+  "tools": "Pro includes keyword research, 30 articles a month, AI images, YouTube embeds, 150+ languages, a content calendar, the backlink exchange, and link outreach research with drafted pitches. Each site on Pro picks 5 premium, 8 premium or 30 regular articles a month. Premium articles are around 2,800 words and the others around 1,800. Accelerator adds 90 articles a month, done-for-you videos, Medium articles, Instagram carousels and outreach campaigns. Through the connector, Claude can research keywords, plan and publish articles, read Search Console, check backlinks and AI visibility, and reply to Google reviews.",
+  "dataSources": [
+    "Its own keyword research",
+    "Google Search Console",
+    "AI answers from ChatGPT, Gemini, Perplexity and Google AI (AI visibility tracker)",
+    "Google Business Profile reviews",
+    "Data it scrapes for each article's research table"
+  ],
+  "clients": [
+    "Web app",
+    "WordPress",
+    "Webflow",
+    "Shopify",
+    "Wix",
+    "Ghost",
+    "Notion",
+    "Framer",
+    "GoHighLevel",
+    "Squarespace (import file)",
+    "Custom webhook",
+    "Claude",
+    "Claude Code",
+    "ChatGPT",
+    "Cursor"
+  ],
+  "webChat": "Yes. Distribb is listed in ChatGPT and has a Claude connector.",
+  "free": "No free plan. A 3-day free trial with a card added at the start. The first payment is taken when the trial ends unless you cancel. A full refund is available if you ask within 14 days of the first payment. Renewals are not refunded.",
+  "price": "Pro $97 a month, or $79 a month billed $948 a year. Accelerator $495 a month ($395 if you add it during the trial), or $399 a month billed $4,788 a year. The help center also mentions a $9 first month offer, after which Pro is $97 a month. Each extra website is a project with its own plan. Prices in USD.",
+  "freeShort": "3-day trial, card needed",
+  "priceFrom": "$97 a month (Pro)",
+  "writeActions": "Yes. New projects start on Publish Immediately, so articles go live on your site on their day. You can switch to drafts in Distribb or drafts in your CMS. The backlink exchange is off until you switch it on, and once it is on your articles carry links to partners. You can list forbidden domains you never want a link from. It also replies to Google reviews and publishes Business Profile posts, and on Accelerator it posts videos, Medium articles and carousels on accounts it runs.",
+  "dataStorage": "Not stated.",
+  "history": "Not stated.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you run a local business and want Google review replies and Business Profile posts in the same plan.",
+    "you want support calls with the founders on every plan.",
+    "you want pitches to best-of lists that leave you out drafted for you.",
+    "you want videos, Medium articles and carousels made and posted for you on Accelerator."
+  ],
+  "answer": "Outrank and BlogSEO are the closest matches, each writing 30 articles a month for about the same price, without the review replies and social posts. SEObot suits a small site that wants fewer articles for less, from $49 a month for 9. Koala AI suits someone who wants to steer each article and can start free with 5,000 words and no card. Arvow suits agencies that run several sites on one credit balance.",
+  "sources": [
+    {
+      "fact": "Pro and Accelerator plans and what they include, 3-day trial, founder support, platforms, MCP and skill",
+      "url": "https://distribb.io/"
+    },
+    {
+      "fact": "Monthly and yearly prices, no free plan, articles a month and word counts, 14-day refund",
+      "url": "https://distribb.io/help/billing/plans-and-prices"
+    },
+    {
+      "fact": "Trial length, card at the start, first charge, $9 first month offer",
+      "url": "https://distribb.io/help/start/trial-and-first-charge"
+    },
+    {
+      "fact": "Publish Immediately default and the two draft options",
+      "url": "https://distribb.io/help/publishing/drafts-or-automatic"
+    },
+    {
+      "fact": "Exchange is off until switched on, forbidden domains, your articles carry links to partners",
+      "url": "https://distribb.io/help/backlinks/backlink-exchange"
+    },
+    {
+      "fact": "MCP URL and approval in Cursor, Claude Code and other clients",
+      "url": "https://distribb.io/help/agents/connect-cursor"
+    },
+    {
+      "fact": "Claude connector and what Claude can do",
+      "url": "https://distribb.io/help/agents/connect-claude"
+    },
+    {
+      "fact": "Distribb listed in ChatGPT",
+      "url": "https://distribb.io/help/agents/connect-chatgpt"
+    },
+    {
+      "fact": "Search Console connection with Google sign-in",
+      "url": "https://distribb.io/help/start/connect-search-console"
+    },
+    {
+      "fact": "Wix, Ghost, Framer, Notion, GoHighLevel and Squarespace import file",
+      "url": "https://distribb.io/help/publishing/connect-other-cms"
+    },
+    {
+      "fact": "Refund rule for the first payment, renewals not refunded",
+      "url": "https://distribb.io/help/billing/refunds"
+    }
+  ]
+}

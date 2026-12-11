@@ -1,0 +1,59 @@
+{
+  "slug": "dataslayer",
+  "name": "Dataslayer",
+  "url": "https://www.dataslayer.ai/mcp",
+  "kind": "connector",
+  "checked": "2026-12-11",
+  "summary": "Dataslayer is a marketing data connector for Google Sheets, Looker Studio, Power BI and warehouses. Its hosted MCP server lets Claude, ChatGPT and other assistants query Search Console, GA4 and over 75 other platforms.",
+  "signIn": "Connect Search Console in Dataslayer with a Google sign-in and add the property. Then add Dataslayer from the Claude connector directory or the ChatGPT app directory, or as a custom MCP server in other clients, and sign in to the Dataslayer account with OAuth 2.1.",
+  "tools": "Not stated",
+  "dataSources": [
+    "Google Search Console (Web, Image, Video, News, Discover and Google News search types)",
+    "Google Analytics 4",
+    "Google Ads",
+    "75+ other marketing platforms"
+  ],
+  "clients": [
+    "Claude",
+    "Claude Code",
+    "ChatGPT",
+    "Gemini",
+    "Copilot",
+    "Mistral",
+    "Any MCP client (custom setup)"
+  ],
+  "webChat": "Yes",
+  "free": "A Free plan at €0 forever with 1 connector, 1 user, 1 account and a manual daily refresh. A 15-day free trial of one destination with full access, including MCP, and no credit card. The pricing FAQ lists MCP among what paid plans include, and does not say whether the Free plan includes it.",
+  "price": "With MCP as the destination, Starter €17 a month billed yearly (3 connectors, 20 accounts per query, unlimited AI queries), Advanced €83, Pro €216, Business by quote. With a general destination such as Google Sheets or Looker Studio, Starter €29 a month billed yearly (3 connectors), Advanced €99, Pro €299, and MCP is included up to 500 queries a day. Monthly billing costs about 20% more. Prices also shown in USD.",
+  "freeShort": "Free plan, 1 connector",
+  "priceFrom": "€17 a month, billed yearly (Starter)",
+  "writeActions": "Its MCP page says access is read-only and the AI cannot edit campaigns, budgets or source accounts. The same page also says the AI only makes changes where you have granted write access. No Search Console write actions are stated.",
+  "dataStorage": "Its pricing FAQ says it does not store your marketing data and processes it in real time on the way to the destination, except in its Atlas BI warehouse. Platform credentials stay with Dataslayer and are not shared with the AI provider. ISO 27001 and ISO 27701 certified.",
+  "history": "Not stated. Its MCP page says limits on dates come from each platform's API.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You want Search Console in Sheets or Looker Studio and in Claude on one plan.",
+    "You want the cheapest paid plan that gives your AI unlimited queries.",
+    "You want to install it from the Claude or ChatGPT directory in one click."
+  ],
+  "answer": "Porter Metrics is the closest match, with a free plan that includes its MCP and live Search Console reads, plus sitemap tools. Windsor.ai suits people who want a forever free plan and Search Console next to paid ad channels. Coupler.io and Supermetrics fit teams already reporting through them, and Two Minute Reports suits agencies that want client dashboards from the same data.",
+  "sources": [
+    {
+      "fact": "MCP clients, OAuth 2.1, read-only, MCP plans and query limits, 75+ platforms",
+      "url": "https://www.dataslayer.ai/mcp"
+    },
+    {
+      "fact": "Plans, prices, free plan, 15-day trial, MCP queries, data not stored, ISO certificates",
+      "url": "https://www.dataslayer.ai/pricing"
+    },
+    {
+      "fact": "Search Console connector and destinations",
+      "url": "https://www.dataslayer.ai/connectors/search-console"
+    },
+    {
+      "fact": "Claude setup, Claude Code, Search Console search types",
+      "url": "https://www.dataslayer.ai/blog/how-to-connect-google-search-console-to-claude"
+    }
+  ]
+}

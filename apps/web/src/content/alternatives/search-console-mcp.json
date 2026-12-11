@@ -37,7 +37,7 @@
     "You want the same tools as CLI commands with JSON, CSV or table output.",
     "You want Google and Bing performance compared side by side."
   ],
-  "answer": "SEO Skill fits if you want Search Console in your agent with nothing to install. search-console-mcp is free and open source but runs on your own machine, while SEO Skill needs one URL and a Google sign-in and works in claude.ai, ChatGPT and Le Chat on the web. Both read Search Console and Google Analytics. Pick search-console-mcp if you want Bing and AdSense data next to Search Console on your own machine, or the same tools as CLI commands.",
+  "answer": "The best search-console-mcp alternatives are AskWatch, mcp-gsc and mcpsearchconsole. AskWatch suits people who want a free hosted server with no paid plan, limited to 20 calls a minute. mcp-gsc is free and open source and runs on your own machine with your own Google Cloud project, and mcpsearchconsole is hosted with a free plan of 15 data pulls a day. Stay with search-console-mcp if you want Bing and AdSense data next to Search Console.",
   "sources": [
     {
       "fact": "README, tools, data sources, security",

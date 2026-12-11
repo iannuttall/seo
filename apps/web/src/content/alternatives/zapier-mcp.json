@@ -1,0 +1,60 @@
+{
+  "slug": "zapier-mcp",
+  "name": "Zapier MCP",
+  "url": "https://zapier.com/apps/google-analytics-4/integrations",
+  "kind": "developer platform",
+  "checked": "2026-12-11",
+  "summary": "Zapier MCP gives an AI agent actions across over 10,000 apps through one hosted server. Google Analytics 4 is one of them, with 8 tools. Zapier does not list a Search Console app.",
+  "signIn": "Add Zapier's MCP server URL to the client and sign in to Zapier with OAuth. Then ask the agent to connect Google Analytics 4, and approve Google's sign-in once.",
+  "tools": "8 Google Analytics 4 tools, 3 of them read only, stated on its Google Analytics 4 page.",
+  "dataSources": [
+    "Google Analytics 4: run a report for a property, find conversion, new conversion event, API GET request",
+    "10,000+ other apps"
+  ],
+  "clients": [
+    "Claude",
+    "Claude Code",
+    "ChatGPT",
+    "Codex",
+    "Cursor",
+    "VS Code",
+    "OpenCode",
+    "Grok Build",
+    "Zed",
+    "Warp"
+  ],
+  "webChat": "Yes",
+  "free": "A Free plan with 100 tasks a month and Zapier MCP. MCP tool calls use no tasks until 5 January 2027, and Free and trial accounts get 250 tool calls a day until then. After that each successful call uses 1 task. New accounts also get a 14-day Professional trial with no card.",
+  "price": "Free $0 with 100 tasks a month. Professional from $19.99 a month billed yearly or $29.99 monthly for 750 tasks. Team from $69 a month billed yearly for 2,000 tasks. Enterprise pricing is custom, and prices are in USD.",
+  "freeShort": "Free plan, 100 tasks a month",
+  "priceFrom": "$19.99 a month, billed yearly (Professional)",
+  "writeActions": "Yes for Google Analytics 4. Create a conversion event, create a Measurement Protocol secret and send measurement events. Zapier lists Run Report as a write action too.",
+  "dataStorage": "App logins stay with Zapier and are kept out of the model. Zapier records every run. Storage of query results is not stated.",
+  "history": "Not stated",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You already automate with Zapier and want your agent to use the same app connections.",
+    "You want Google Analytics 4 reports next to Gmail, Slack and your CRM.",
+    "You want workflows your agent builds to keep running after the chat ends."
+  ],
+  "answer": "For Search Console, Activepieces, Composio and Pipedream all list ready-made tools, and Activepieces and Composio have free plans. Pipedream suits developers who also want Indexing API actions, and treg suits people who want their own Search Console calls unmetered. Make fits people who want to build each tool as a scenario.",
+  "sources": [
+    {
+      "fact": "8 GA4 tools, read and write actions, OAuth, clients, free MCP offer",
+      "url": "https://zapier.com/apps/google-analytics-4/integrations"
+    },
+    {
+      "fact": "10,000+ apps, clients, credentials kept out of the model, task use from 5 January 2027",
+      "url": "https://zapier.com/mcp"
+    },
+    {
+      "fact": "Plans, prices, tasks, 14-day trial, MCP tool call cost",
+      "url": "https://zapier.com/pricing"
+    },
+    {
+      "fact": "No Search Console app page (returns 404)",
+      "url": "https://zapier.com/apps/google-search-console/integrations"
+    }
+  ]
+}

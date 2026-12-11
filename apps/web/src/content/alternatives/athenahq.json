@@ -1,0 +1,63 @@
+{
+  "slug": "athenahq",
+  "name": "AthenaHQ",
+  "url": "https://athenahq.ai/pricing",
+  "kind": "ai visibility",
+  "checked": "2026-12-11",
+  "summary": "AthenaHQ is a hosted AI search platform that runs your prompts on a schedule across AI engines, shows where answers mention and cite you and your competitors, and gives on-page and off-page actions.",
+  "signIn": "Sign up at app.athenahq.ai to start on the free Essential plan, or book a demo for Enterprise. Google and Microsoft OAuth sign-in. The MCP signs in with your AthenaHQ account in Claude.ai and ChatGPT, or uses an API key in other clients such as Claude Code.",
+  "tools": "Prompt and response analysis, sources and competitor insights, sentiment, prompt volume estimates and content recommendations. An Athena AI agent and a content optimization agent, on-page and off-page actions, outreach that finds the authors of cited pages and drafts pitches, and robots.txt and llms.txt management for AI crawlers. CMS publishing to Shopify, WordPress, Webflow and others. A hosted MCP server and REST API.",
+  "dataSources": [
+    "AI answers from ChatGPT, Perplexity, Google AI Overviews, Gemini and Copilot on Essential",
+    "Google AI Mode, Claude, Grok, DeepSeek, Meta AI and Mistral added on Starter (11 models)",
+    "Google Analytics 4",
+    "Google Search Console"
+  ],
+  "clients": [
+    "AthenaHQ web app",
+    "ChatGPT (official plugin)",
+    "Claude.ai",
+    "Claude Code",
+    "Optimizely Opal",
+    "Other MCP clients with an API key"
+  ],
+  "webChat": "Yes. ChatGPT through the official AthenaHQ plugin and Claude.ai as a custom connector, signed in with your AthenaHQ account. Whether this works on the free plan is not stated.",
+  "free": "Free Essential plan with 300 credits, shown as $25 of free credit. One credit is one AI response. It covers ChatGPT, Perplexity, AI Overviews, Gemini and Copilot, with unlimited users, prompt and response analysis, sources and competitor insights, content recommendations and the Athena AI agent. The page does not state whether the 300 credits renew each month or whether a card is needed. API access is locked on the free plan.",
+  "price": "Starter $295 a month (3,600 credits a month, 11 models, unlimited topics, prompts and competitors, 1-month credit rollover, a single country and language). API access and extra credits are paid add-ons on Starter, priced on request. Enterprise is custom, with API included, SSO, audit logs and multi-region support. Annual billing takes 17% off.",
+  "freeShort": "Free plan, 300 credits",
+  "priceFrom": "$295 a month (Starter)",
+  "writeActions": "Yes, inside AthenaHQ. MCP write tools create, update and delete prompts and locations and start response runs, on API-key connections or for signed-in users whose role allows it. Writes are validated and audit-logged. It can publish to a connected CMS, and outreach drafts pitches but sends nothing.",
+  "dataStorage": "Yes. AthenaHQ runs the prompts and keeps the responses in your workspace, with CSV export on Starter. How long it keeps them is not stated.",
+  "history": "Not stated. Prompts run on a weekly or monthly schedule you set, or once when you choose.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you want to try AI answer tracking on a free plan before you pay.",
+    "you want Search Console and Google Analytics next to your AI visibility data.",
+    "you want a content agent and outreach drafts for the pages AI answers cite.",
+    "you want to publish content from the same tool to WordPress, Shopify or Webflow."
+  ],
+  "answer": "Otterly.AI and Peec AI are the best AthenaHQ alternatives for daily tracking at a lower monthly price, and both have 7-day trials with no card. Scrunch suits teams that want pages optimized and generated, and Profound suits large brands that want AI agents at scale. Semrush's AI Visibility Toolkit suits Semrush users who want to look up any domain's AI visibility.",
+  "sources": [
+    {
+      "fact": "Plans, prices, credits, models by plan, features, add-ons, annual discount",
+      "url": "https://athenahq.ai/pricing"
+    },
+    {
+      "fact": "MCP server, sign-in and API key, clients, write tools, ChatGPT plugin",
+      "url": "https://docs.athenahq.ai/api-reference/mcp"
+    },
+    {
+      "fact": "Weekly or monthly schedules, one-off runs",
+      "url": "https://docs.athenahq.ai/setting-up-prompts"
+    },
+    {
+      "fact": "API access locked on the free plan",
+      "url": "https://docs.athenahq.ai/llms-full.txt"
+    },
+    {
+      "fact": "Google Analytics, Search Console, CMS and MCP integrations",
+      "url": "https://athenahq.ai/integrations"
+    }
+  ]
+}

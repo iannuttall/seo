@@ -1,0 +1,60 @@
+{
+  "slug": "semrush-ai-toolkit",
+  "name": "Semrush AI Visibility Toolkit",
+  "url": "https://www.semrush.com/pricing/ai/",
+  "kind": "ai visibility",
+  "checked": "2026-12-11",
+  "summary": "Semrush's AI Visibility Toolkit shows how any domain appears in AI answers from Semrush's prompt database, and tracks your own prompts daily in ChatGPT Search, Google AI Mode and Gemini.",
+  "signIn": "Create a Semrush account with an email and password, then subscribe to the AI Visibility toolkit, or to a Semrush One plan that bundles it with the SEO toolkit. The Free plan needs no credit card.",
+  "tools": "Visibility Overview, Competitor Research and Prompt Research for any domain, from the Semrush Prompt Database. Brand Performance reports on share of voice, sentiment, perception and narrative drivers for one domain. Prompt Tracking for your own prompts, with cited sources and SERP snapshots. AI search checks in Site Audit for blocked AI crawlers.",
+  "dataSources": [
+    "Semrush Prompt Database (Visibility Overview, Competitor Research, Prompt Research)",
+    "Prompt Tracking in ChatGPT Search, Google AI Mode and Gemini",
+    "Brand Performance prompts in Google AI Overviews, AI Mode, ChatGPT, Perplexity and Gemini",
+    "Semrush Site Audit"
+  ],
+  "clients": ["Semrush web app"],
+  "webChat": "Not stated. The Semrush MCP comes with Semrush One Starter and up, and its docs list SEO, traffic, market and project data, not AI visibility data.",
+  "free": "The toolkit itself has no free trial, per Semrush's help centre. The Semrush Free plan, with no card, shows AI mentions, citations and an AI visibility score for any domain in Domain Overview, and audits 100 pages for AI readiness. It does not include Prompt Tracking on AI platforms.",
+  "price": "AI Visibility toolkit $99 a month per domain (1 project, 1 Brand Performance domain, 25 tracked prompts, 300 AI Analysis reports a day, 1,000 Prompt Research queries a day, AI search checks for 100 pages, 10 CSV exports a day). Extra prompts cost $60 a month for 50, and each extra domain or location $99 a month. Each extra user needs their own $99 licence. Semrush One bundles it with the SEO toolkit at $199 a month for Starter (50 prompts), $299 for Pro+ (100 prompts) and $549 for Advanced (200 prompts), with lower annual prices. Prices in USD.",
+  "freeShort": "Free plan, AI visibility snapshot",
+  "priceFrom": "$99 a month (AI Visibility)",
+  "writeActions": "No. It reports on AI answers and does not change your site.",
+  "dataStorage": "Yes. Semrush runs the prompts and keeps the results in your project, with CSV and scheduled email exports. How long it keeps them is not stated.",
+  "history": "Not stated for AI visibility data. Prompt Tracking and the research reports update daily, and Brand Performance updates weekly.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "you already use Semrush and want AI visibility next to your keyword rankings.",
+    "you want to look up any domain's AI mentions and citations without setting up prompts.",
+    "you want a free AI visibility score for a domain before you pay for anything.",
+    "you want sentiment and narrative reports for one brand, updated weekly."
+  ],
+  "answer": "Ahrefs Brand Radar is the closest alternative, with a database of AI answers for any brand and cheap custom prompt packages. Peec AI and Otterly.AI suit teams that want daily tracking on more engines, and both have trials with no card. AthenaHQ has a free plan with credits for running your own prompts.",
+  "sources": [
+    {
+      "fact": "$99 per domain, what's inside, 25 prompts, engines named",
+      "url": "https://www.semrush.com/pricing/ai/"
+    },
+    {
+      "fact": "Price, no trial, limits, add-ons, Semrush One prompt limits, update frequency",
+      "url": "https://www.semrush.com/kb/1493-ai-visibility-toolkit"
+    },
+    {
+      "fact": "Features, which plans include each, Free plan AI features, Brand Performance engines",
+      "url": "https://www.semrush.com/kb/1626-ai-visibility-features"
+    },
+    {
+      "fact": "Prompt Tracking engines, metrics, sources, exports, limits",
+      "url": "https://www.semrush.com/kb/1503-prompt-tracking"
+    },
+    {
+      "fact": "Semrush One prices and prompts, Free plan with no card, MCP on Starter",
+      "url": "https://www.semrush.com/prices/"
+    },
+    {
+      "fact": "MCP data types",
+      "url": "https://developer.semrush.com/api/v4/introduction/semrush-mcp"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "aaron-marketing-skills",
+  "name": "Aaron Marketing Skills",
+  "url": "https://github.com/aaron-he-zhu/aaron-marketing-skills",
+  "kind": "skill",
+  "checked": "2026-12-11",
+  "summary": "Aaron Marketing Skills is a free pack of 120 marketing skills, 16 of them for SEO and AI search, that run on data you paste or pull from free first-party sources.",
+  "signIn": "None for the default tier. Every skill runs with data you provide. Optional connector scripts use free or keyed sources such as PageSpeed, Firecrawl and Tavily.",
+  "tools": "16 SEO and AI search skills in four phases: keyword-research, competitor-analysis, serp-analysis, content-gap-analysis, content-writer, geo-content-optimizer, serp-markup-builder, page-play-builder, content-quality-auditor, technical-seo-checker, on-page-seo-checker, site-structure-optimizer, domain-authority-auditor, rank-tracker, performance-monitor and offsite-signal-analyzer. It adds nothing to /mcp.",
+  "dataSources": [
+    "Data you paste",
+    "Your own Search Console and Google Analytics exports",
+    "PageSpeed Insights and CrUX",
+    "Wikidata and the Wayback Machine",
+    "Firecrawl and Tavily (optional connectors)"
+  ],
+  "clients": [
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "OpenCode",
+    "Antigravity",
+    "Gemini CLI",
+    "Copilot CLI",
+    "OpenClaw",
+    "Hermes",
+    "Grok Bot"
+  ],
+  "webChat": "Not stated",
+  "free": "Free under Apache 2.0, with no account. Its SEO guide says no paid SEO suite is ever required.",
+  "price": "Free and open source",
+  "freeShort": "Open source",
+  "priceFrom": "No paid plan",
+  "writeActions": "An optional connector can submit URLs through IndexNow. Otherwise the skills produce content, plans and audits for you to apply.",
+  "dataStorage": "Skills and outputs stay on your machine, and a local dashboard script reads your own skill runs. Data the agent reads goes to your AI provider.",
+  "history": "Not stated",
+  "licence": "Apache 2.0",
+  "github": {
+    "repo": "aaron-he-zhu/aaron-marketing-skills",
+    "stars": 3255,
+    "lastCommit": "2026-12-10",
+    "version": "v20.2.0",
+    "read": "2026-12-11"
+  },
+  "setup": "In Claude Code run /plugin marketplace add aaron-he-zhu/aaron-marketing-skills, then /plugin install aaron-marketing@aaron. Other agents use npx skills add aaron-he-zhu/aaron-marketing-skills.",
+  "pickIf": [
+    "you want scored quality gates that return ship, fix or block on a page before it goes live.",
+    "you want SEO skills alongside email, social, ads and launch skills from one free pack.",
+    "you are happy to paste or export your own data rather than connect accounts."
+  ],
+  "answer": "Claude SEO is the strongest free pick for full site audits in Claude Code, and it reads Search Console and Google Analytics with your own Google Cloud keys. Marketing Skills is a free library with a shorter, focused set of SEO skills and no account. NotFair connects live Search Console and GA4 within a free monthly allowance, and SE Ranking's skills suit teams that pay for SE Ranking data.",
+  "sources": [
+    {
+      "fact": "120 skills, install commands, hosts, nothing added to /mcp, Tier 1 with your own data, Apache 2.0",
+      "url": "https://github.com/aaron-he-zhu/aaron-marketing-skills"
+    },
+    {
+      "fact": "16 SEO and AI search skills, first-party sources, no paid suite required, connectors including IndexNow",
+      "url": "https://github.com/aaron-he-zhu/aaron-marketing-skills/blob/main/seo-geo/README.md"
+    },
+    {
+      "fact": "Latest release v20.2.0",
+      "url": "https://github.com/aaron-he-zhu/aaron-marketing-skills/releases/latest"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "activepieces",
+  "name": "Activepieces",
+  "url": "https://www.activepieces.com/mcp/google-search-console",
+  "kind": "developer platform",
+  "checked": "2026-12-11",
+  "summary": "Activepieces is an open source automation platform with one MCP server for over 770 apps. Google Search Console is one of them, with 9 tools.",
+  "signIn": "Connect Google Search Console in Activepieces with OAuth 2.0, then open MCP in the sidebar, pick your client and sign in over OAuth. It runs on Activepieces cloud or a self-hosted install.",
+  "tools": "9 Google Search Console tools, stated on its Search Console MCP page.",
+  "dataSources": [
+    "Google Search Console search analytics: clicks, impressions, CTR, position",
+    "Google Search Console URL inspection",
+    "Google Search Console sites and sitemaps",
+    "770+ other apps"
+  ],
+  "clients": ["Claude", "Cursor", "ChatGPT", "Any MCP client"],
+  "webChat": "Yes",
+  "free": "A Free plan at $0 forever with no card. It gives 1,000 credits a month, unlimited flows, up to 5 users, and MCP. Runs past the monthly credits wait until the next month. Self-hosting is free.",
+  "price": "Free $0. Plus $16 a month billed yearly or $20 monthly, with 10,000 credits a month, then $0.007 a credit. Team $166 a month billed yearly or $200 monthly, with 50,000 credits. Ultimate custom. Each agent tool call is 1 credit. Prices in USD.",
+  "freeShort": "Free plan, 1,000 credits a month",
+  "priceFrom": "$16 a month, billed yearly (Plus)",
+  "writeActions": "Yes. Submit a Sitemap, Delete a Sitemap, Add a Site and Delete a Site, plus a Custom API Call to any Search Console endpoint.",
+  "dataStorage": "Connections use OAuth 2.0 with limited scopes and are stored with 256-bit encryption, with no API to read them back. Storage of query results is not stated.",
+  "history": "Not stated",
+  "licence": "MIT for the core, with the packages/ee directories under a separate enterprise licence (LICENSE file).",
+  "github": {
+    "repo": "activepieces/activepieces",
+    "stars": 26019,
+    "lastCommit": "2026-12-10",
+    "version": "0.94.0-hotfix.1",
+    "read": "2026-12-11"
+  },
+  "pickIf": [
+    "You want to self-host the server and keep the Google connection on your own machines.",
+    "You want Search Console tools and automated flows on one free plan.",
+    "You want your agent to manage Search Console sites and sitemaps."
+  ],
+  "answer": "Composio is the closest match, with a free tier of 100,000 tool calls a month and 9 Search Console tools. Pipedream suits developers who want Search Console free in an AI assistant and Indexing API tools, and treg suits people who want their own Search Console calls unmetered. Make and Zapier fit people who already automate with them, though Zapier only lists Google Analytics 4.",
+  "sources": [
+    {
+      "fact": "9 tools, tool list, OAuth, 770+ apps, encryption, setup",
+      "url": "https://www.activepieces.com/mcp/google-search-console"
+    },
+    {
+      "fact": "Plans, prices, credits, free plan, tool call cost, self-hosting",
+      "url": "https://www.activepieces.com/pricing"
+    },
+    {
+      "fact": "Licence terms",
+      "url": "https://github.com/activepieces/activepieces/blob/main/LICENSE"
+    },
+    {
+      "fact": "Stars, last commit and latest release",
+      "url": "https://github.com/activepieces/activepieces"
+    }
+  ]
+}

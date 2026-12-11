@@ -615,6 +615,18 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   `migrations/0042_signup_found.sql`, `0047_signup_found_asked.sql`). No
   IP address, country or email
   (`migrations/0003_signup_sources.sql`, `src/signup.ts`).
+- one testimonial row per account (`migrations/0048_testimonials.sql`,
+  `src/testimonial.ts`): once a site has a measured win, read from the
+  progress points, issues lists and AI answer checks above, the result of
+  `seo_next` or `seo_report` (or the Monday summary, whichever comes first)
+  asks once, with 180 days before it can ask again without a reply. The
+  agent answers through `seo_account` with `testimonial` (or `seo account
+  --testimonial`): the person's words, the name to show and only the site
+  URL, revenue or screenshot they agreed to show, or a no, or a withdrawal
+  that clears it. Each answer goes to the maintainer's feedback thread.
+  `pnpm --filter @seo/hosted-mcp run testimonials` lists them to approve;
+  nothing reaches seoskill.dev until one is added to
+  `apps/web/src/content/testimonials.ts` by hand.
 
 Tokens and keys are sealed with AES-GCM under `SEAL_KEY` before they are
 written. They are used only to fetch your own data when you ask. The token

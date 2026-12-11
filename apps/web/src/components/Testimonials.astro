@@ -1,0 +1,56 @@
+---
+// The home page's testimonials, in the person's own words, each with only
+// the parts they agreed to show. Draws nothing until one is approved.
+import SectionHeading from './SectionHeading.astro'
+import { testimonials } from '@/content/testimonials'
+---
+
+{
+  testimonials.length ? (
+    <section class="site-frame" aria-labelledby="testimonials-heading">
+      <SectionHeading
+        id="testimonials-heading"
+        title="What people say after the work pays off"
+        text="Each one is from someone whose site grew while their agent used SEO Skill, in their own words and with the numbers they chose to share."
+      />
+      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {testimonials.map((item) => (
+          <li class="flex flex-col rounded-lg bg-muted p-6">
+            <blockquote class="text-pretty text-lg/8 font-medium -tracking-[0.15px] text-foreground">
+              <p>&ldquo;{item.quote}&rdquo;</p>
+            </blockquote>
+            {item.screenshot ? (
+              <img
+                class="mt-6 w-full rounded-md bg-background"
+                src={item.screenshot.src}
+                alt={item.screenshot.alt}
+                width={item.screenshot.width}
+                height={item.screenshot.height}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : null}
+            <div class="mt-auto pt-6">
+              <p class="text-base leading-7 font-medium text-foreground">{item.name}</p>
+              {item.site ? (
+                <a class="text-sm leading-6 text-foreground-muted underline-offset-4 hover:text-foreground" href={item.site.url}>
+                  {item.site.label}
+                </a>
+              ) : null}
+              {item.result || item.revenue ? (
+                <ul class="mt-3 flex flex-wrap gap-2">
+                  {item.result ? (
+                    <li class="rounded-md bg-background px-2 py-0.5 text-sm leading-6 text-foreground-muted">{item.result}</li>
+                  ) : null}
+                  {item.revenue ? (
+                    <li class="rounded-md bg-background px-2 py-0.5 text-sm leading-6 text-foreground-muted">{item.revenue}</li>
+                  ) : null}
+                </ul>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null
+}

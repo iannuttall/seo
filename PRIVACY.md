@@ -53,6 +53,13 @@ encrypted before they are written.
   as totals, in a weekly message to the maintainer and on the public
   [stats page](https://seoskill.dev/stats), where any value shared by fewer
   than three sign-ups shows as Other.
+- **Testimonial, if you're asked for one.** When SEO Skill asked, once,
+  after one of your sites had a measured win, and the win it named. If you
+  send a testimonial, your words, the name to show and only the site URL,
+  revenue or Search Console screenshot you agreed to show. A no keeps only
+  that you said no, and withdrawing deletes what you sent. Nothing goes on
+  seoskill.dev until the maintainer approves it. Kept until you delete
+  your account.
 - **Issues lists.** For any site you ask about, the issues the checks
   found, with what you marked each one and the before and after Search
   Console numbers for fixed ones. Kept until you delete your account.

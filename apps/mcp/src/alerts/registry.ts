@@ -5,6 +5,8 @@ import {
   redirectUnindexed,
   SUBMISSION_USD,
   siteName,
+  type TestimonialWin,
+  testimonialEmail,
   type UpdateImpact,
   type WeekData,
   weekMarkdown,
@@ -216,6 +218,8 @@ const autopilot = (account: string, site: string | null) =>
 export type WeeklySummary = WeekData & {
   index_changes?: IndexSiteChanges[]
   submission_results?: WeekSubmissions | null
+  // The account's one testimonial ask, on the first summary that claims it.
+  testimonial?: TestimonialWin | null
 }
 
 export type WeekSubmissions = {
@@ -291,7 +295,10 @@ const weeklySummary: AlertType<WeeklySummary> = {
     const sent = data.submission_results
       ? submissionLines(data.submission_results)
       : ''
-    const markdown = `${weekMarkdown(data, true)}${index}${sent}${first}${data.sites.length ? autopilot(data.account, one && data.sites[0] ? siteName(data.sites[0].property) : null) : ''}`
+    const ask = data.testimonial
+      ? `\n\n${testimonialEmail(data.testimonial)}`
+      : ''
+    const markdown = `${weekMarkdown(data, true)}${index}${sent}${first}${ask}${data.sites.length ? autopilot(data.account, one && data.sites[0] ? siteName(data.sites[0].property) : null) : ''}`
     // The site's numbers for the inbox preview, else the verdict line.
     const preview = weekPreview(data) ?? markdown.split('\n')[2] ?? ''
     const site = data.sites.length === 1 && data.sites[0]

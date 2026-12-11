@@ -60,6 +60,7 @@ import {
   removeCliLink,
   setKey,
 } from './store.ts'
+import { saveTestimonial } from './testimonial.ts'
 
 // What an agent does with the person's seoskill.dev account through
 // seo_account: read what is connected, remove a connection, and make a
@@ -441,6 +442,7 @@ export function accountAccess(env: Env, userId: string): AccountAccess {
         .run()
       return meta.changes > 0
     },
+    testimonial: (input) => saveTestimonial(env, userId, input),
     connect: (kind, site) => createLink(env, userId, kind, site),
     remove: (kind, id) => remove(env, userId, kind, id),
     removeSite: async (property) => {

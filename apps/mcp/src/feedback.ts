@@ -238,6 +238,26 @@ export async function reportProblem(
   }
 }
 
+// A testimonial, a no or a withdrawal (testimonial.ts), sent to the thread
+// the day it arrives so Ian can review it.
+export async function sendTestimonialNote(
+  env: Env,
+  userId: string,
+  summary: string,
+  details: string,
+): Promise<void> {
+  await forward(
+    env,
+    { summary, details },
+    {
+      surface: 'hosted',
+      client: null,
+      version: SEO_VERSION,
+      account: { id: userId, email: await emailOf(env, userId) },
+    },
+  )
+}
+
 // The weekly failure message (failure-report.ts), also sent to the thread.
 export function sendWeeklyReport(env: Env, text: string): Promise<void> {
   return forward(

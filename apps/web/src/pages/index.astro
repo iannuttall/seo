@@ -18,6 +18,7 @@ import FaqAccordion from '@/components/FaqAccordion.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
+import Testimonials from '@/components/Testimonials.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import { features } from '@/content/features'
 import { toolIcon } from '@/content/tool-icons'
@@ -283,6 +284,8 @@ const faqs = [
           }
         </div>
       </section>
+
+      <Testimonials />
 
       <section class="site-frame" aria-labelledby="sources-heading">
         <SectionHeading

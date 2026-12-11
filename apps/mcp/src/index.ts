@@ -50,6 +50,7 @@ import {
   sendSubmissionResults,
   settleSubmissions,
 } from './submissions.ts'
+import { cliTestimonial } from './testimonial.ts'
 import type { Tool } from './tools/registry.ts'
 import { sendWelcomeEmails } from './welcome.ts'
 
@@ -181,6 +182,9 @@ async function route(
       env,
       pathname === '/account/cli/issues' ? 'issues' : 'context',
     )
+  }
+  if (pathname === '/account/cli/testimonial' && method === 'GET') {
+    return cliTestimonial(request, env)
   }
   if (pathname === '/account/cli/progress') {
     return cliProgress(request, env)

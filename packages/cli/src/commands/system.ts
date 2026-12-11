@@ -258,6 +258,39 @@ export const accountCommand = defineCommand({
       description:
         'Only when seo login asks, once: how you came to SEO Skill, one of the answers it lists.',
     },
+    testimonial: {
+      type: 'string',
+      description:
+        "Only after seo next or seo report asks for one: the operator's testimonial in their own words. Needs --testimonial-name.",
+    },
+    'testimonial-name': {
+      type: 'string',
+      description: 'With --testimonial: the name to show, as they want it.',
+    },
+    'testimonial-site': {
+      type: 'string',
+      description:
+        'With --testimonial, only when they agree to show it: their site URL, linked from the seoskill.dev home page.',
+    },
+    'testimonial-revenue': {
+      type: 'string',
+      description:
+        'With --testimonial, only when they agree to show it: their revenue in their own words.',
+    },
+    'testimonial-screenshot': {
+      type: 'boolean',
+      description:
+        'With --testimonial, only when they agree to show a Search Console screenshot, which they email to support@seoskill.dev.',
+    },
+    'testimonial-declined': {
+      type: 'boolean',
+      description:
+        'The operator said no to a testimonial. They are not asked again.',
+    },
+    'testimonial-withdraw': {
+      type: 'boolean',
+      description: 'Takes down the testimonial the operator sent.',
+    },
     json: { type: 'boolean', default: false },
   },
   run: async ({ args }) => {
@@ -321,6 +354,7 @@ export const accountCommand = defineCommand({
         billing: args.billing ? true : undefined,
         delete_account: args['delete-account'] ? true : undefined,
         found: stringArg(args.found),
+        testimonial: testimonialOf(args),
       }).filter(([, value]) => value !== undefined),
     )
     const result = await cloudAccount(input)
@@ -339,3 +373,20 @@ export const accountCommand = defineCommand({
     }
   },
 })
+
+// seo account's testimonial flags as seo_account's testimonial, or
+// undefined when none is given.
+function testimonialOf(args: Record<string, unknown>) {
+  const value = Object.fromEntries(
+    Object.entries({
+      quote: stringArg(args.testimonial),
+      name: stringArg(args['testimonial-name']),
+      site_url: stringArg(args['testimonial-site']),
+      revenue: stringArg(args['testimonial-revenue']),
+      screenshot: args['testimonial-screenshot'] ? true : undefined,
+      declined: args['testimonial-declined'] ? true : undefined,
+      withdraw: args['testimonial-withdraw'] ? true : undefined,
+    }).filter(([, item]) => item !== undefined),
+  )
+  return Object.keys(value).length ? value : undefined
+}

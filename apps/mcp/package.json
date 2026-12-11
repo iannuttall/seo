@@ -9,6 +9,7 @@
     "dev": "wrangler dev",
     "gift": "node scripts/gift.mjs",
     "signups": "node scripts/signups.mjs",
+    "testimonials": "node scripts/testimonials.mjs",
     "test": "node --test src/*.test.ts",
     "typecheck": "wrangler types src/worker-configuration.d.ts --include-runtime false --env-file .dev.vars.example --check && tsc -p tsconfig.json",
     "types": "wrangler types src/worker-configuration.d.ts --include-runtime false --env-file .dev.vars.example"

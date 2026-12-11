@@ -115,6 +115,7 @@ export {
 } from './surfaces.js'
 export * from './teardown.js'
 export * from './telemetry-report.js'
+export * from './testimonial.js'
 export * from './title-words.js'
 export * from './tools.js'
 export * from './types.js'

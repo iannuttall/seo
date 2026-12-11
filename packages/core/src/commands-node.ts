@@ -12,6 +12,7 @@ import {
   cloudKeys,
   cloudLinked,
   cloudProgress,
+  cloudTestimonialWin,
   cloudUsage,
   cloudWeek,
 } from './cloud.js'
@@ -115,7 +116,12 @@ export function nodeCommandDeps(options: {
     submit: localSubmitAccess(),
     feedback: cloudFeedback,
     ...(cloudLinked()
-      ? { week: cloudWeek, usage: cloudUsage, accountRemote: cloudAccount }
+      ? {
+          week: cloudWeek,
+          usage: cloudUsage,
+          accountRemote: cloudAccount,
+          testimonialWin: cloudTestimonialWin,
+        }
       : {}),
   }
 }

@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'New',
+    title: 'Share your results and get a link from our home page',
+    text: 'Once one of your sites has a clear win, your agent asks you once for a short testimonial. Share your site and it gets a link from the seoskill.dev home page. Nothing goes up until you say yes.',
+    link: {
+      href: '/docs/next#share-a-testimonial-when-the-work-pays-off',
+      label: 'Share a testimonial when the work pays off',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'Improved',
     title: 'See which pages AI assistants read for people',
     text: 'The log file analyzer now gives each AI crawler its own row and says what it fetched for: training, an AI search index, or a page ChatGPT, Claude or Perplexity opened to answer someone.',

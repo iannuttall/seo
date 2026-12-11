@@ -13,6 +13,7 @@ import {
   SHARED_TOOLS,
   type SharedTool,
   SKILL_RESOURCE,
+  testimonialAsk,
   toolAnnotations,
 } from '@seo/core/commands'
 import { SEO_VERSION, typesafeDecisionModel } from '@seo/core/hosted'
@@ -42,6 +43,7 @@ import {
   recordFailedRun,
 } from './runs.ts'
 import { countRun } from './telemetry.ts'
+import { claimTestimonialAsk } from './testimonial.ts'
 import { internalLinksTool } from './tool-internal-links.ts'
 import { deps } from './tools/deps.ts'
 import { type Tool, type ToolContext, ToolError } from './tools/registry.ts'
@@ -237,13 +239,21 @@ export async function serveMcp(
           count(null)
           // The first result a new account's agent gets opens with the
           // one-time question about how it found SEO Skill.
-          const [problem, ask] = await Promise.all([
+          // seo_next and seo_report end with the one testimonial ask, once
+          // the account has a measured win.
+          const [problem, ask, win] = await Promise.all([
             payment,
             claimFoundQuestion(context.env, context.userId).catch(() => false),
+            tool.name === 'seo_next' || tool.name === 'seo_report'
+              ? claimTestimonialAsk(context.env, context.userId, 'agent').catch(
+                  () => null,
+                )
+              : null,
           ])
-          const text = ask
+          const asked = ask
             ? `${foundQuestion("seo_account's found")}\n\n${result}`
             : result
+          const text = win ? `${asked}\n\n${testimonialAsk(win, false)}` : asked
           return {
             content: [
               {

@@ -12,6 +12,7 @@ import type { IssueStore } from './issues.js'
 import type { LiveCheck } from './page-facts.js'
 import type { ProgressStore } from './progress.js'
 import type { SubmitAccess } from './submit.js'
+import type { TestimonialWin } from './testimonial.js'
 import type { UpdateLogStore } from './updates.js'
 import type { Usage } from './usage.js'
 import type { WeekData } from './week.js'
@@ -297,6 +298,10 @@ export type CommandDeps = {
   // On a machine linked with seo login: runs seo_account on the hosted
   // server for the linked account and returns its answer.
   accountRemote?: (input: Record<string, unknown>) => Promise<CommandResult>
+  // The account's win to ask a testimonial about, claimed once: the
+  // hosted server checks its own, a linked machine asks it. null when there
+  // is none or the account was asked.
+  testimonialWin?: () => Promise<TestimonialWin | null>
   now?: () => Date
 }
 

@@ -1,0 +1,52 @@
+---
+// Headline numbers at the top of a teardown so a reader gets the situation
+// in 15 seconds. Strictly two columns at most to follow apps/web/AGENTS.md.
+type Tone = 'accent' | 'neutral' | 'warn'
+
+type Stat = {
+  value: string
+  label: string
+  detail?: string
+  tone?: Tone
+}
+
+type Props = {
+  items: Stat[]
+  caption?: string
+}
+
+const { items, caption } = Astro.props
+
+const barTone: Record<Tone, string> = {
+  accent: 'bg-primary',
+  neutral: 'bg-foreground-soft',
+  warn: 'bg-destructive',
+}
+
+const valueTone: Record<Tone, string> = {
+  accent: 'text-primary',
+  neutral: 'text-foreground',
+  warn: 'text-foreground',
+}
+---
+
+<figure class="mt-6 mb-8 min-w-0">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    {
+      items.map((item) => {
+        const tone = item.tone ?? 'accent'
+        return (
+          <div class="flex min-w-0 flex-col rounded-lg bg-muted px-5 py-4">
+            <span class:list={['h-0.5 w-8 rounded-full', barTone[tone]]} aria-hidden="true" />
+            <p class:list={['mt-3 text-2xl/tight font-medium tracking-[-0.02em] tabular-nums sm:text-[1.75rem]/tight', valueTone[tone]]}>
+              {item.value}
+            </p>
+            <p class="mt-1.5 text-sm/5 font-medium text-foreground">{item.label}</p>
+            {item.detail ? <p class="mt-1 text-xs/5 text-foreground-muted">{item.detail}</p> : null}
+          </div>
+        )
+      })
+    }
+  </div>
+  {caption ? <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">{caption}</figcaption> : null}
+</figure>

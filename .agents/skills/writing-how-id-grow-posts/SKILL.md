@@ -9,7 +9,7 @@ metadata:
 
 One post a week: an AI search (AEO) and SEO teardown of a company people know, built from SEO Skill data, written as interactive MDX in `apps/web/src/content/blog/<slug>.mdx`, and shared from `@seoskilldev` on X with the company tagged ("How I'd grow @every with SEO"). SEO and AEO are the same work, and AI search is the hook that gets people's attention, so the lead, meta description, opening section and X post lead with it. Every post markets SEO Skill and Index My Site by showing how it was made and ending with both.
 
-Read `CONTENT.md`, `apps/web/AGENTS.md` and `apps/web/POSITIONS.md` before drafting. Use `apps/web/src/content/blog/how-id-grow-every.mdx` (portfolio company) and `how-id-grow-monologue.mdx` (single product inside a portfolio) as the reference for voice and exhibits, and `apps/web/src/pages/alternatives/[slug].astro` as the reference for honest comparison and alternatives pages. Where the November posts differ from this skill (for example putting AI search near the end or recommending brand-owned best-of lists), this skill wins.
+Read `CONTENT.md`, `apps/web/AGENTS.md` and `apps/web/POSITIONS.md` before drafting. Use `apps/web/src/content/blog/how-id-grow-trigger-dev.mdx` as the reference for the scannable layout (`SummaryStats`, `PromptCard`, `ActionCards` and multi-page `SearchResult`), `how-id-grow-every.mdx` (portfolio company) and `how-id-grow-monologue.mdx` (single product inside a portfolio) for voice and additional exhibits, and `apps/web/src/pages/alternatives/[slug].astro` for honest comparison and alternatives pages. Where the November posts differ from this skill (for example putting AI search near the end, recommending brand-owned best-of lists, or stacking long prose blocks), this skill wins.
 
 ## 1. Pick the company
 
@@ -105,13 +105,16 @@ Voice (from Ian, November 2026; applies to every blog post):
 - **Keep the description and lead short and plain.** Say what the post is about in the words you'd use out loud. Don't stack the finding, the method and the promise into one sentence.
 - **Don't open on whatever prompted the post.** A tweet, a thread or a conversation can be the idea without being cited, credited or dated in the opening. If it earns a mention, put it lower down.
 - **Not every point needs a number or a date.** Use one where it changes what the reader believes. A paragraph can just be an opinion, an example or what Ian would do. Avoid a date or count in every sentence and every heading.
-- **Skip the formula.** No key findings box unless the post is a long data report, no heading that is a stat with a count, and no "N things" framing when plain words work. Vary the shape of sections; they don't all need claim, source, number, steps.
+- **Skip the formula in prose.** No heading that is a stat with a count, and no "N things" framing when plain words work. Vary the shape of sections; they don't all need claim, source, number, steps. (Teardowns do open with a 2×2 `SummaryStats` strip and a short "The short version" `Callout` so a founder sees the upside in 30 seconds; skip key-findings boxes on essay posts.)
 - **Say only what the reader needs.** No background, history or naming for its own sake: "AEO, also called GEO" is enough, not which term is older. Cut any sentence that doesn't help the reader understand the point or act on it.
 - **Headings name the thing.** Every H2 says plainly what the section is about: "Where AEO and SEO actually differ", not "So what actually changed?". No teaser or rhetorical headings. They don't have to carry a keyword, and never stuff one in.
 - **Sources back up a point; they aren't the structure.** Quote one or two lines that make the point better than paraphrase, link the rest.
 
 Series rules:
 
+- **Make the value scannable in 30 seconds.** Open with one or two plain sentences on the company and the gap, then a 2×2 `SummaryStats` strip with the four headline numbers, then a short `Callout` ("The short version") stating what we found and where to start. Never stack more than two short paragraphs in a row anywhere in the post: break up prose with an exhibit, a card, a table, or a short list so the page never reads as a wall of text.
+- **Show AI prompts in `PromptCard`, never in bare count tables or raw query dumps.** Put each buyer question you feature inside a `PromptCard` (engine label, exact question, what happens to the company today on the left, who AI cites today on the right, plain-English verdicts). Never invent unmeasured "after" results inside a prompt card. Never use cryptic slash-count tables (`6/0/4/2`), dense `<small>` statistical footnotes (`±10 points`), or raw ChatGPT fan-out query strings: state the sample size plainly once in prose, and turn repeated fan-out sub-questions into plain-English buyer questions inside an exhibit or `ActionCards` item.
+- **Put every page title rewrite in one `SearchResult` toggle.** When several product or landing pages need new `<title>` tags and meta descriptions, put all of them into a single `SearchResult` with the `pages` prop so readers can toggle between pages in one block instead of hunting through paragraphs.
 - **Lead with AI search, then prove it with search and brand data.** AI search (ChatGPT, Gemini, Google AI Mode, AI Overviews) is the hook that gets readers in; SEO and AEO are the same work underneath.
 - **Check whether AI has the right product facts, and surface them consistently.** Test whether AI answers describe the company's products, pricing, limits and audience accurately. When AI gets facts wrong or stays vague, trace why and show where to surface the same plain, current facts consistently across the company's own key pages (home, product, pricing, About, docs) and the off-site profiles, directories, reviews and third-party lists AI reads.
 - **Quality over quantity, product pages first.** Recommend fewer, deeper pages aimed at buying searches and buyer questions, starting with the company's product, pricing, feature and use-case pages. Do not recommend blog volume or self-ranking "best X" listicles as default wins. Treat programmatic pages as a nuanced, later call only when each page has unique product data or utility.
@@ -132,18 +135,19 @@ Series rules:
 - Load the `writing-research-led-content` skill for the research and accuracy standard. Where its structure rules (counts in headings, key findings, a date on every claim) conflict with the voice rules above or `apps/web/AGENTS.md`, the voice rules and `apps/web/AGENTS.md` win.
 - **Real tables, not code blocks.** Never line up columns with spaces in a code block. Use `UrlMap`, `KeywordTable` or a Markdown table, and check it at 390px.
 
-Sections, in this order, adjusted to the company (omit any section with no real finding):
+Sections, in this order, adjusted to the company (omit any section with no real finding). Keep each section visual and scannable: lead with what we found, then what to do, with at most two short paragraphs in a row.
 
-1. **Intro:** what the company sells, how it makes money, and the AI search and non-brand upside. For a media company or newsletter, "revenue lines" are what brings readers and sponsors: subscribers from search, consulting/training, apps, and evergreen pages sponsors pay for.
-2. **AI search today (the hook):** what ChatGPT, Gemini, Google AI Mode and Google AI Overviews say on the pre-written buyer questions (step 1), reported by engine and question kind, beside the top competitor; **whether AI gets the company's product facts right** (positioning, pricing, plans, features, limits) and where wrong or stale facts come from; what Google's AI Overviews already quote (`ai_overview: true`), the repeated web searches ChatGPT runs (query fan-out), the third-party lists and competitor pages cited instead, and whether AI crawlers can read the site's money pages (step 2). Pair access with citations.
-3. **Where search traffic lands, and whether it converts:** the `TrafficMap`, 24-month trend when it tells a story, non-brand share, and whether search and AI visits reach pages that can turn into sign-ups or dead-end on brand, glossary or off-topic pages.
-4. **Product pages and revenue lines first:** audit the existing product, pricing, feature, security, integration, About and use-case pages (plain-HTML buyer facts, consistent positioning and current pricing across pages, search demand, who ranks, page-two buying searches at positions 11 to 20 that the page doesn't address yet), plus portfolio/sister-site cross-links when the company owns multiple domains.
-5. **Honest comparisons and alternatives:** the `"vs"` and `"alternatives"` buying searches competitors or third-party sites win today, with proposed head-to-head pages (real side-by-side tests and trade-offs) and `/alternatives`-style pages (honest ranking of rivals with the company in a separate "Where \<Company\> fits" callout).
-6. **Brand, original expertise, tools and earned mentions:** fewer, higher-leverage assets built from what only the company owns: expert-authored buying guides, original data reports with quotable draft headlines, free tools (only where SERPs reward tools, built as full landing pages), evergreen social posts worth web pages, and programmatic pages only as a selective, later call. Pair with off-site brand consistency and links (step 8): updating stale third-party profiles, reviews, directories and cited lists so every source AI reads repeats the same current facts, alongside `link_gap` targets, dead competitor pages with links, unlinked mentions and founder/staff profiles.
-7. **Technical fixes, closest to revenue first:** only live-verified issues that affect crawling, indexing, AI reading or revenue pages. Each gets an `###` subsection: what it is in plain words, an exhibit that shows it, **The fix:** with best practice, and how to confirm it worked. Housekeeping/spam cleanup goes last.
-8. **The plan and conversion checks:** under a heading that states what the company gets in plain words ("What I'd change to win AI answers and product sign-ups"), never a bare "The plan": every change as a numbered list (`PlanSteps`, no "Agent 1" labels), then how to check results (`PlanSteps` with `marker: "Day 0"`, `"Day 3"`, `"Day 7"`, `"Day 14"`, `"Day 30"`). Measure real outcomes: indexing, product and comparison impressions, **sign-ups and conversions by page type and from AI assistants** (in Google Analytics, Clicky or Simple Analytics via SEO Skill), Google AI Overviews and AI Mode clicks, rerunning the fixed AI question set (noting margin of error), and checking whether AI answers now state the product facts accurately. No implementation timelines, sprints or parallel-agent hype.
-9. **Get the changes seen quickly:** Index My Site (`https://indexmysite.app/`, or `seo_submit` on a paid SEO Skill plan, plus free IndexNow for Bing and Copilot) for changed, retitled and redirected URLs.
-10. **How I ran this:** one prompt for the reader's agent, not setup steps or terminal commands. Wrap the audit prompt as `<CodeBlock prompt value={taskPrompt(`...`, 'research', true)} />` (import `taskPrompt` from `@/content/setup-prompts`). In the prose above it, explain that SEO Skill sets up the free hosted MCP and CLI crawl automatically, new accounts get $1 of free research credit once Search Console is connected (or can connect their own DataForSEO or Ahrefs key on `/account`, never in chat), and running it on their own site adds what an external teardown cannot see: real Search Console clicks including AI Overviews and AI Mode, conversions by page type, AI assistant referral sign-ups, weekly AI share-of-voice tracking, monthly AI fact-checking, and the free [AEO readiness checker](/tools/aeo-readiness-checker) and [reverse-engineer tool](/tools/reverse-engineer-seo). No disclosure line: it's a product site, so readers can see we build the tools.
+1. **Opening (30-second view):** one or two plain sentences on what the company sells and the main AI search / non-brand gap, followed immediately by a 2×2 `SummaryStats` strip of the four headline numbers and a `Callout` titled "The short version" stating the gap and the first move.
+2. **What we found in AI search (the hook):** two to four `PromptCard` blocks showing the real buyer questions across ChatGPT, Gemini, Google AI Mode and Google AI Overviews — what happens to the company today beside who AI cites today — plus one visual (`CompareBars` or `TrafficMap`) showing how the company stacks up against its main rivals on citations and non-brand traffic, and a short note on **whether AI gets the company's product facts right** (pricing, plans, features, limits) and whether AI crawlers can read the site's money pages. Never dump raw fan-out strings or bare `6/0/4/2` tables here.
+3. **Where search traffic lands, and whether it converts:** `TrafficMap` (and 24-month trend when it tells a story) showing non-brand share and whether search and AI visits reach pages that can turn into sign-ups or dead-end on brand, docs or off-topic pages.
+4. **What to do first (numbered action sections, closest to revenue first):** break the concrete fixes into clear, scannable sections rather than one long narrative:
+   - **Product pages and revenue lines first:** show missed buying searches (`KeywordTable`) and put every suggested title and meta description rewrite into one tabbed `SearchResult` (`pages` prop), with the key buyer facts each page should state in plain HTML (including repeated fan-out sub-questions as sections on that page). Include portfolio/sister-site cross-links when the company owns multiple domains.
+   - **Technical fixes that affect revenue or AI reading:** only live-verified issues (canonical conflicts, redirects, crawler blocks, rendering gaps), each shown with `BeforeAfter`, `BrowserFrame` or `UrlMap` and a short **The fix:** line. Put housekeeping/spam cleanup last.
+   - **Honest comparisons and alternatives:** show the `"vs"` and `"alternatives"` buying searches competitors win today in `ActionCards` or `KeywordTable`, proposing real head-to-head pages (tested trade-offs) and `/alternatives`-style pages (honest ranking of rivals with the company in a separate "Where \<Company\> fits" callout).
+   - **Brand, original expertise, tools and off-site consistency:** show fewer, higher-leverage plays in `ActionCards` (expert-authored buying guides, original data reports, free tools where SERPs reward tools, evergreen social posts worth web pages, and updating stale third-party profiles, directories, reviews and cited lists so every source AI reads repeats the same current facts). Keep programmatic pages as a selective, later call.
+5. **The plan and conversion checks:** under a heading that states what the company gets in plain words (for example "What I'd change to win AI answers and developer sign-ups"), never a bare "The plan": every change as a numbered list (`PlanSteps`, no "Agent 1" labels), then how to check results (`PlanSteps` with `marker: "Day 0"`, `"Day 3"`, `"Day 7"`, `"Day 14"`, `"Day 30"`). Measure real outcomes: indexing, product and comparison impressions, **sign-ups and conversions by page type and from AI assistants** (in Google Analytics, Clicky or Simple Analytics via SEO Skill), Google AI Overviews and AI Mode clicks, rerunning the fixed AI question set (noting margin of error), and checking whether AI answers now state the product facts accurately. No implementation timelines, sprints or parallel-agent hype.
+6. **Get the changes seen quickly:** Index My Site (`https://indexmysite.app/`, or `seo_submit` on a paid SEO Skill plan, plus free IndexNow for Bing and Copilot) for changed, retitled and redirected URLs.
+7. **How I ran this:** one prompt for the reader's agent, not setup steps or terminal commands. Wrap the audit prompt as `<CodeBlock prompt value={taskPrompt(`...`, 'research', true)} />` (import `taskPrompt` from `@/content/setup-prompts`). In the prose above it, explain that SEO Skill sets up the free hosted MCP and CLI crawl automatically, new accounts get $1 of free research credit once Search Console is connected (or can connect their own DataForSEO or Ahrefs key on `/account`, never in chat), and running it on their own site adds what an external teardown cannot see: real Search Console clicks including AI Overviews and AI Mode, conversions by page type, AI assistant referral sign-ups, weekly AI share-of-voice tracking, monthly AI fact-checking, and the free [AEO readiness checker](/tools/aeo-readiness-checker) and [reverse-engineer tool](/tools/reverse-engineer-seo). No disclosure line: it's a product site, so readers can see we build the tools.
 
 Rules that came from Ian's reviews:
 
@@ -159,10 +163,13 @@ Rules that came from Ian's reviews:
 
 ## 4. Exhibits
 
-Every exhibit must show something the prose can't: which pages, who ranks, where traffic lands, what changes. No stat-card rows and no decoration. All stay inside the prose column. Components (in `apps/web/src/components/blog`, available in posts without imports):
+Every exhibit must show something the prose can't: what AI answers actually say, which pages, who ranks, where traffic lands, what changes. Use `SummaryStats` once at the top for the four headline numbers (2×2 grid); never scatter extra stat cards or decoration through the post. All stay inside the prose column. Components (in `apps/web/src/components/blog`, available in posts without imports):
 
 | Component | Use it for |
 |---|---|
+| `SummaryStats` | Four headline numbers in a 2×2 grid at the top of a teardown |
+| `PromptCard` | One buyer AI prompt: dark header band over 2 columns (company today vs who AI cites today) with plain verdicts |
+| `ActionCards` | Structured 1- or 2-column recommendation cards with metric pills and target outcomes |
 | `TrafficMap` | Where a site's search traffic lands, by kind of page |
 | `CompareBars` | Ranking sites or pages by one number |
 | `VerticalBars` | A number over time, with markers for events |
@@ -171,12 +178,12 @@ Every exhibit must show something the prose can't: which pages, who ranks, where
 | `SerpLadder` | Who ranks for one search, and where the company would slot in |
 | `PageGrid` | Every page on a site, grouped, with the ones that matter lit |
 | `UrlMap` | A set of URLs and what to do with each (keep, 301, fix) |
-| `SearchResult` | How a page looks in Google: title, address and description, today and after the fix |
+| `SearchResult` | How one or more pages look in Google (`before`/`after` for one page, or `pages` toggle for several pages in one block) |
 | `BrowserFrame` | What a visitor sees at an address: tab title, address bar, status and the page |
 | `TitleSheet` | Title tags across many pages, with length, duplicates flagged and the fix; sortable |
 | `BeforeAfter` | Code, redirects, headers or link markup before and after a fix |
-| `PlanSteps` | The parallel jobs, and the dated checks |
-| `Callout`, `Exhibit` | Anything else, wrapped in the same panel |
+| `PlanSteps` | The numbered action plan, and the Day 0 to Day 30 checks |
+| `Callout`, `Exhibit` | Short summary ("The short version") or anything else wrapped in the same panel |
 
 ### Pick the exhibit for each finding
 
@@ -184,8 +191,11 @@ When a draft names a concrete thing a reader could look at, show it; don't only 
 
 | The finding is about | Show it with |
 |---|---|
-| A title tag, meta description or how a page reads in Google | `SearchResult` with `before` and `after` |
+| The four headline numbers at the top of the teardown | `SummaryStats` (2×2 grid) followed by a `Callout` ("The short version") |
+| What ChatGPT, Gemini, AI Mode or AI Overviews answer on a buyer prompt | `PromptCard` (one card per prompt, company today vs who AI cites today; never invent an unmeasured after state) |
+| Title tags and meta descriptions on one or more product pages | `SearchResult` (`pages` prop when rewriting 2+ pages so all rewrites live in one tabbed block) |
 | Titles across many pages, duplicates or a template pattern | `TitleSheet` |
+| Structured recommendations (comparison pages, off-site targets, original research plays) | `ActionCards` |
 | What a visitor gets at an address (soft 404, wrong page, sign-in wall) | `BrowserFrame` |
 | A redirect chain, status code, canonical, robots line or header | `BeforeAfter` with the request and response in a `<pre>` |
 | Markup or a link that changes | `BeforeAfter` with `code` |
@@ -209,7 +219,7 @@ Check every exhibit in the dev server (`amp orb service start blog-dev --command
 - `set viewport 1280 900 2` and `390 844 2` for the two widths, and `set media dark` for dark mode (the site follows the system setting).
 - Scroll each exhibit into view and wait a second, because exhibits fill in on scroll. If it still captures empty, run `document.documentElement.classList.remove('motion')` first so every exhibit shows its final state.
 - Capture the viewport, not the element: element captures below the fold come out blank.
-- Click the second tab of each `BeforeAfter` and capture that too. `PlanSteps` renders as `ol.plan-steps`, not a figure.
+- Click every page tab in a multi-page `SearchResult` and the second tab of each `BeforeAfter` and capture those too. `PlanSteps` renders as `ol.plan-steps`, not a figure.
 
 ## 5. Gates before Ian sees it
 

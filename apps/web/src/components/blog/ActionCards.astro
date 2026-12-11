@@ -1,0 +1,46 @@
+---
+// Structured cards for concrete pages, guides, comparisons or outreach actions
+// to ship. Keeps recommendations scannable without long runs of prose.
+// Strictly two columns at most (apps/web/AGENTS.md).
+type Item = {
+  title: string
+  metric?: string
+  body: string
+  outcome?: string
+}
+
+type Props = {
+  items: Item[]
+  columns?: 1 | 2
+}
+
+const { items, columns = 2 } = Astro.props
+---
+
+<div class:list={['mt-6 mb-8 grid grid-cols-1 gap-3', columns === 2 && 'sm:grid-cols-2']}>
+  {
+    items.map((item) => (
+      <div class="flex min-w-0 flex-col justify-between gap-3 rounded-lg bg-muted p-5">
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p class="flex items-center gap-2 text-base/6 font-medium text-foreground">
+              <span class="inline-block size-2 shrink-0 rounded-[2px] bg-primary" aria-hidden="true" />
+              <span>{item.title}</span>
+            </p>
+            {item.metric ? (
+              <span class="rounded-md bg-background px-2 py-0.5 text-xs/5 text-foreground-muted tabular-nums">
+                {item.metric}
+              </span>
+            ) : null}
+          </div>
+          <p class="mt-2.5 text-[0.9375rem]/6 text-foreground-muted">{item.body}</p>
+        </div>
+        {item.outcome ? (
+          <p class="rounded-md bg-background px-3 py-2 text-xs/5 font-medium text-foreground">
+            {item.outcome}
+          </p>
+        ) : null}
+      </div>
+    ))
+  }
+</div>

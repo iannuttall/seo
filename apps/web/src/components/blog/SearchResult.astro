@@ -1,10 +1,10 @@
 ---
 // A Google search result as a searcher sees it, for title and description
-// findings. Give `before` alone to show one result, or `before` and `after`
-// to toggle between today and the fix. The title is cut where Google cuts
-// it on desktop (about 600px of 20px Arial) and wraps to two lines on
-// phones; the description shows two lines. The character counts under each
-// side are worked out here, so the post never states them by hand.
+// findings. Pass `before` alone for one result, `before` and `after` to
+// toggle between today and the fix, or `pages` to toggle between several
+// pages in one block (each showing Today and After the fix together).
+// The title is cut where Google cuts it on desktop (about 600px of 20px
+// Arial) and wraps to two lines on phones; the description shows two lines.
 import BeforeAfter from './BeforeAfter.astro'
 import Exhibit from './Exhibit.astro'
 
@@ -19,14 +19,22 @@ type Result = {
   note?: string
 }
 
-type Props = {
+type PageFix = {
+  label: string
   before: Result
+  after: Result
+  note?: string
+}
+
+type Props = {
+  before?: Result
   after?: Result
+  pages?: PageFix[]
   title?: string
   caption?: string
 }
 
-const { before, after, title, caption } = Astro.props
+const { before, after, pages, title, caption } = Astro.props
 
 const escape = (value: string) =>
   value
@@ -46,31 +54,74 @@ function html(result: Result) {
   return `<div class="serp-result">
   <div class="serp-site">
     <span class="serp-icon" aria-hidden="true">${escape(result.site.slice(0, 1))}</span>
-    <span><span class="serp-name">${escape(result.site)}</span><span class="serp-crumb">${escape(crumb(result.url))}</span></span>
+    <span><span class="serp-name">${escape(result.site)}</span> <span class="serp-crumb">${escape(crumb(result.url))}</span></span>
   </div>
   <p class="serp-title">${escape(result.title)}</p>
   <p class="serp-description">${escape(result.description)}</p>
 </div>
 <p class="serp-counts">${escape(result.note ? `${counts} ${result.note}` : counts)}</p>`
 }
+
+const pageSides = pages?.map((page) => ({
+  label: page.label,
+  html: `<div class="serp-pair">
+  <div class="serp-pair-item">
+    <p class="serp-pair-label">${escape(page.before.label ?? 'Today')}</p>
+    ${html(page.before)}
+  </div>
+  <div class="serp-pair-item serp-pair-after">
+    <p class="serp-pair-label serp-pair-label-after">${escape(page.after.label ?? 'After the fix')}</p>
+    ${html(page.after)}
+  </div>
+</div>`,
+  note: page.note,
+}))
 ---
 
 {
-  after ? (
+  pageSides?.length ? (
+    <BeforeAfter title={title} caption={caption} sides={pageSides} />
+  ) : before && after ? (
     <BeforeAfter
       title={title}
       caption={caption}
       before={{ label: before.label ?? 'Today', html: html(before) }}
       after={{ label: after.label ?? 'After the fix', html: html(after) }}
     />
-  ) : (
+  ) : before ? (
     <Exhibit title={title} caption={caption}>
       <div class="rounded-lg bg-background p-4" set:html={html(before)} />
     </Exhibit>
-  )
+  ) : null
 }
 
 <style is:global>
+  .serp-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .serp-pair-item {
+    border-radius: 0.5rem;
+    background: var(--muted);
+    padding: 0.875rem 1rem;
+  }
+  .serp-pair-after {
+    background: var(--primary-soft);
+  }
+  .serp-pair-label {
+    margin: 0 0 0.5rem;
+    color: var(--foreground-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+  .serp-pair-label-after {
+    color: var(--primary);
+  }
+  .serp-pair-item .serp-icon {
+    background: var(--background);
+  }
   .serp-result {
     max-width: 600px;
     font-family: Arial, sans-serif;

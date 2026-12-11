@@ -1,0 +1,106 @@
+---
+// One AI prompt shown as a high-contrast card, modelled on FirstIndex's
+// prompt cards: small engine label and large buyer question on top, then
+// two columns below comparing what AI says today for the company against
+// rivals or the missing page/fix. Never claim an unmeasured result.
+type Tone = 'neutral' | 'accent' | 'good' | 'warn'
+
+type Side = {
+  label: string
+  quote?: string
+  body?: string
+  verdict?: string
+  tone?: Tone
+}
+
+type Props = {
+  engine: string
+  question: string
+  left: Side
+  right: Side
+  caption?: string
+}
+
+const { engine, question, left, right, caption } = Astro.props
+
+const dotTone: Record<Tone, string> = {
+  neutral: 'bg-foreground',
+  accent: 'bg-primary',
+  good: 'bg-success',
+  warn: 'bg-destructive',
+}
+
+const verdictTone: Record<Tone, string> = {
+  neutral: 'text-foreground-muted',
+  accent: 'text-primary',
+  good: 'text-success',
+  warn: 'text-destructive',
+}
+
+const sides = [left, right]
+---
+
+<figure class="mt-6 mb-8 min-w-0">
+  <div class="overflow-hidden rounded-xl bg-muted">
+    <div class="prompt-card-head px-5 py-5 sm:px-6 sm:py-6">
+      <p class="prompt-card-engine text-xs/5">{engine}</p>
+      <p class="prompt-card-question mt-2 text-lg/7 font-medium tracking-[-0.01em] sm:text-xl/8">
+        “{question}”
+      </p>
+    </div>
+    <div class="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4">
+      {
+        sides.map((side) => {
+          const tone = side.tone ?? 'neutral'
+          return (
+            <div class="flex min-w-0 flex-col justify-between gap-3 rounded-lg bg-background p-4 sm:p-5">
+              <div>
+                <p class="flex items-center gap-2 text-sm/5 font-medium text-foreground">
+                  <span class:list={['inline-block size-2.5 shrink-0 rounded-[2px]', dotTone[tone]]} aria-hidden="true" />
+                  <span>{side.label}</span>
+                </p>
+                {side.quote ? (
+                  <p class="mt-3 text-[0.9375rem]/6 text-foreground">“{side.quote}”</p>
+                ) : null}
+                {side.body ? (
+                  <p class:list={['text-[0.9375rem]/6 text-foreground-muted', side.quote ? 'mt-2' : 'mt-3']}>
+                    {side.body}
+                  </p>
+                ) : null}
+              </div>
+              {side.verdict ? (
+                <p class:list={['text-sm/5 font-medium', verdictTone[tone]]}>{side.verdict}</p>
+              ) : null}
+            </div>
+          )
+        })
+      }
+    </div>
+  </div>
+  {caption ? <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">{caption}</figcaption> : null}
+</figure>
+
+<style>
+  .prompt-card-head {
+    background: oklch(18% 0 0);
+  }
+
+  .prompt-card-engine {
+    color: oklch(75% 0 0);
+  }
+
+  .prompt-card-question {
+    color: oklch(98.5% 0 0);
+    text-wrap: pretty;
+  }
+
+  :global(:root[data-theme='dark']) .prompt-card-head {
+    background: oklch(14% 0 0);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .prompt-card-head {
+      background: oklch(14% 0 0);
+    }
+  }
+</style>

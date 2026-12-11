@@ -6,6 +6,9 @@ export const entries: ChangelogEntry[] = [
     kind: 'Fixed',
     title: 'Post ideas skip searches a viral post showed for once',
     text: 'Ask what to post next on a social account, and your agent now suggests only searches Google shows you for most days. Searches from a post that took off for a few days are listed apart, and a post with an average position of 6 is no longer called 6th.',
+    points: [
+      'A report on a social account no longer suggests rewriting the titles of posts nobody will go back and edit. Your agent points you to what to post next instead.',
+    ],
     link: {
       href: '/docs/next#grow-a-social-profile-in-ai-search',
       label: 'Grow a social profile in AI search',

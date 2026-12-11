@@ -14,7 +14,12 @@ import { strikingDistanceWith } from '../analyze/striking-distance-report.js'
 import { changeWindow } from '../analyze/traffic-anomaly-analysis.js'
 import { trafficAnomalyWith } from '../analyze/traffic-anomaly-report.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
-import { notForProfile, propertyOf } from '../gsc/property.js'
+import {
+  isPlatformProperty,
+  notForProfile,
+  propertyLabel,
+  propertyOf,
+} from '../gsc/property.js'
 import {
   analyticsBeside,
   organicPages,
@@ -159,6 +164,24 @@ const PAGE_CHECKS = new Set<SectionId>([
   'cannibalization',
   'image-search',
 ])
+
+// Sections that judge a page by its average position or click-through rate
+// so its title and snippet can be rewritten. A social profile skips them:
+// nobody goes back and edits a post, and a post's position averages only
+// the times someone saw it, often in a row of posts. The issues list and
+// the teardown are built from them, so a profile skips those too.
+const TITLE_SECTIONS = new Set<string>([
+  'quick-wins',
+  'low-ctr',
+  'high-ctr',
+  'striking-distance',
+  'second-page',
+  ISSUES_SECTION,
+  TEARDOWN_SECTION,
+])
+
+const forPosts = (site: string, call: Caller) =>
+  `${propertyLabel(propertyOf(site))} is a social profile, so the report leaves out quick-wins, low-ctr, high-ctr, striking-distance, second-page, issues and teardown: they rank pages by average position and click-through rate so their titles can be rewritten, and nobody goes back and edits a post. A post's average position counts only the times someone saw it, often in a row of posts, so it is not where the post ranks. For what to post next, run ${call('next', { site })}.`
 
 // Page sections whose rows put the pages that convert first, from Google
 // Analytics key events for the same dates.
@@ -464,8 +487,12 @@ async function allSections(
   const origin = originOf(input.site)
   const bing = once(() => bingFor(deps, input.site))
   const confirmed = await brandOf(deps, input.site)
+  const profile = isPlatformProperty(input.site)
   // A surface without Bing leaves the bing section out.
-  const ids = SECTION_IDS.filter((id) => id !== 'bing' || deps.bing)
+  const ids = SECTION_IDS.filter(
+    (id) =>
+      (id !== 'bing' || deps.bing) && !(profile && TITLE_SECTIONS.has(id)),
+  )
   const range = dateWindow(input, DEFAULT_DAYS.overview)
   const analytics = analyticsBeside(
     deps.analytics,
@@ -571,12 +598,16 @@ async function allSections(
     )
     sections[AUDIT_SECTION] = { line: audit }
   }
-  // null: this surface keeps no list for the site.
-  const kept = await keptIssues(deps, input.site)
-  parts.push(
-    `## ${ISSUES_SECTION}\n${issuesPreview(kept, deps.call, input.site)}`,
-  )
-  sections[ISSUES_SECTION] = { total: kept?.length ?? null, stored: !!kept }
+  if (profile) {
+    parts.push(forPosts(input.site, deps.call))
+  } else {
+    // null: this surface keeps no list for the site.
+    const kept = await keptIssues(deps, input.site)
+    parts.push(
+      `## ${ISSUES_SECTION}\n${issuesPreview(kept, deps.call, input.site)}`,
+    )
+    sections[ISSUES_SECTION] = { total: kept?.length ?? null, stored: !!kept }
+  }
   const saved = await week
   if (deps.siteProgress) {
     parts.push(
@@ -586,7 +617,7 @@ async function allSections(
   const names = [
     ...ids,
     ...(deps.audit ? [AUDIT_SECTION] : []),
-    ISSUES_SECTION,
+    ...(profile ? [] : [ISSUES_SECTION]),
     UPDATES_SECTION,
     ...(deps.siteProgress ? [PROGRESS_SECTION, CITED_PAGES_SECTION] : []),
   ]
@@ -808,6 +839,16 @@ export function runReport(
       },
       deps,
     )
+  }
+  if (
+    input.section &&
+    TITLE_SECTIONS.has(input.section) &&
+    isPlatformProperty(input.site)
+  ) {
+    return Promise.resolve({
+      text: forPosts(input.site, deps.call),
+      data: { site: input.site, section: input.section, rows: null },
+    })
   }
   if (input.section === ISSUES_SECTION) {
     const now = deps.now ?? (() => new Date())

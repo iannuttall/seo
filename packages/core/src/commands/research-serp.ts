@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import type { ResearchRows } from './research-providers.js'
+import type { CommandResult } from './types.js'
+import { INCLUDED_NOTE, onIncludedUsage } from './usage.js'
 
 // Rows from one DataForSEO live SERP, for serp and the index check.
 
@@ -122,7 +125,7 @@ export const RESOLVE_INPUT = {
     .boolean()
     .optional()
     .describe(
-      "serp only, DataForSEO: follow Google's redirect links so every row has its exact ranking URL instead of a shortened breadcrumb. Same price, but the call takes one to two minutes instead of seconds, so ask for one or two keywords.",
+      "serp only, DataForSEO: follow Google's redirect links so every row has its exact ranking URL instead of a shortened breadcrumb. A little cheaper, but the searches take one to two minutes on DataForSEO's queue: a call returns within a minute, and when they are not back yet it says so; call again with the same input to read them at no cost.",
     ),
 }
 
@@ -305,7 +308,7 @@ export function dataForSeoSerp(
 // Results whose page is unknown because the provider returned a Google
 // redirect link instead of the page.
 export function unresolvedNote(count: number, total: number): string {
-  return `${count} of ${total} results have no exact page: DataForSEO returned Google redirect links for them. Their domain and url_hint come from Google's breadcrumb, which is shortened. For exact pages, ask again with resolve true (same price, one to two minutes) or use provider ahrefs.`
+  return `${count} of ${total} results have no exact page: DataForSEO returned Google redirect links for them. Their domain and url_hint come from Google's breadcrumb, which is shortened. For exact pages, ask again with resolve true (a little cheaper; the results take one to two minutes, so call again to read them) or use provider ahrefs.`
 }
 
 // Keywords whose organic results DataForSEO took from Google's Web tab.
@@ -357,4 +360,33 @@ export function aiOverviewNote(
     return `${overview.keyword}: ${overview.references.length} sources${sites.length ? ` (${sites.slice(0, 6).join(', ')}${sites.length > 6 ? ', …' : ''})` : ''}${unknown ? `, ${unknown} behind Google redirect links` : ''}`
   })
   return `AI Overview shown for ${overviews.length} of ${keywords} keyword${keywords === 1 ? '' : 's'}. ${each.join('; ')}. The full list is in the JSON as aiOverviews.`
+}
+
+// serp with resolve whose queued searches are not all back yet: no rows,
+// what it cost to queue them, and the call that reads them back.
+export function serpWaiting(
+  provider: string,
+  country: string,
+  result: ResearchRows,
+  keys: Headers,
+  again: string,
+): CommandResult {
+  const waiting = result.waiting ?? []
+  const cost = onIncludedUsage(keys)
+    ? INCLUDED_NOTE
+    : `DataForSEO cost: $${result.costUsd ?? 0}.`
+  return {
+    text: [
+      `${provider} serp with resolve, ${country}: no results yet. ${waiting.length === 1 ? 'One Google search is' : `${waiting.length} Google searches are`} still on DataForSEO's queue: ${waiting.join(', ')}.`,
+      `Following Google's redirect links to the exact pages takes DataForSEO one to two minutes a search, sometimes up to four, so the searches run on its queue. Call again with the same input in a minute to read the results at no cost: ${again}.`,
+      cost,
+    ].join('\n\n'),
+    data: {
+      provider,
+      action: 'serp',
+      country,
+      costUsd: result.costUsd,
+      waiting,
+    },
+  }
 }

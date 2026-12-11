@@ -1,8 +1,18 @@
 import { z } from 'zod'
-import { dataForSeoTask } from './dataforseo-api.js'
+import {
+  DATAFORSEO_NO_RESULTS,
+  type DataForSeoQueued,
+  dataForSeoTask,
+} from './dataforseo-api.js'
+import { type QueueInbox, readTasks, sendTasks } from './dataforseo-queue.js'
 import { isLinkList } from './link-lists.js'
 import { eachKeyword, LIVE_PARALLEL } from './parallel.js'
 import { ahrefs } from './research-ahrefs.js'
+import {
+  RESEARCH_TTL_SECONDS,
+  type ResearchStore,
+  researchKey,
+} from './research-cache.js'
 import { competitorRows, competitorsTask } from './research-competitors.js'
 import {
   dataForSeoLanguage,
@@ -92,8 +102,15 @@ export type ResearchInput = {
   depth?: number
   // serp: leave out DataForSEO's paid domain_rank lookup.
   noRank?: boolean
-  // serp from DataForSEO: follow goto links (free, about a minute each).
+  // serp from DataForSEO: follow goto links, on the queue (queuedSerps).
   resolveGoto?: boolean
+  // serp with resolveGoto: where the queued searches are kept between
+  // calls, the inbox their results arrive in, and how long to wait.
+  queue?: {
+    store: ResearchStore | null
+    inbox?: QueueInbox | null
+    waitMs?: number
+  }
   // serp from DataForSEO: desktop (default) or mobile.
   device?: ResearchDevice
   // serp from DataForSEO: how many People Also Ask questions to open for
@@ -292,6 +309,9 @@ export type ResearchRows = {
   localPacks?: LocalPack[]
   // serp from an installed provider package: its own quality warnings.
   warnings?: string[]
+  // serp with resolveGoto: keywords whose queued search is not back yet.
+  // While any are, there are no rows; the next call reads them back.
+  waiting?: string[]
 }
 
 // A provider's monthly organic traffic estimate for the whole target, in
@@ -345,7 +365,9 @@ async function dataForSeo(
     costUsd: Math.round(spent.cost * 10_000) / 10_000,
     partial: spent.partial,
     missed: spent.missed,
-    noData: withoutData(input, rows, spent.missed, 700),
+    noData: spent.waiting?.length
+      ? []
+      : withoutData(input, rows, spent.missed, 700),
     ...(spent.available !== undefined ? { available: spent.available } : {}),
     ...(spent.siteTotal ? { siteTotal: spent.siteTotal } : {}),
     ...(spent.aiOverviews ? { aiOverviews: spent.aiOverviews } : {}),
@@ -353,6 +375,7 @@ async function dataForSeo(
     ...(spent.localPacks ? { localPacks: spent.localPacks } : {}),
     ...(spent.fromWeb ? { fromWeb: spent.fromWeb } : {}),
     ...(spent.rankFailed ? { rankFailed: true } : {}),
+    ...(spent.waiting?.length ? { waiting: spent.waiting } : {}),
   }
 }
 
@@ -368,7 +391,7 @@ export function noDataNote(
     return `Not compared: ${provider} got no organic results for ${list}, so pairs with ${keywords.length === 1 ? 'it' : 'them'} would read as no overlap. Google sometimes shows no results for rare or filtered searches and shows them on the next request. Ask again later.`
   }
   if (action === 'serp') {
-    return `No results: ${provider} got an empty results page for ${list}${provider === 'dataforseo' ? ', twice' : ''}. Google sometimes shows no results for rare or filtered searches and shows them on the next request, so this does not mean nothing ranks. Ask again later${provider === 'dataforseo' ? ', or use provider ahrefs' : ''}.`
+    return `No results: ${provider} got an empty results page for ${list}. Google sometimes shows no results for rare or filtered searches and shows them on the next request, so this does not mean nothing ranks. Ask again later${provider === 'dataforseo' ? ', or use provider ahrefs' : ''}.`
   }
   return `No data: ${provider} has no metrics for ${keywords.length} of the keywords asked for (${list}). Their volume is unknown, not zero.`
 }
@@ -417,6 +440,7 @@ type Spent = {
   peopleAlsoAsk?: PeopleAlsoAsk[]
   localPacks?: LocalPack[]
   fromWeb?: string[]
+  waiting?: string[]
 }
 
 async function dataForSeoRows(
@@ -597,29 +621,41 @@ async function dataForSeoRows(
     const overviews = new Map<string, AiOverview>()
     const asked = new Map<string, PeopleAlsoAsk>()
     const packs = new Map<string, LocalPack>()
+    const task = (keyword: string) => ({
+      keyword,
+      depth: serpDepth(input),
+      device: input.device ?? 'desktop',
+      ...CHECKED_SERP,
+      ...(input.peopleAlsoAskDepth
+        ? {
+            people_also_ask_click_depth: Math.min(
+              4,
+              Math.max(1, Math.round(input.peopleAlsoAskDepth)),
+            ),
+          }
+        : {}),
+    })
+    const queued = input.resolveGoto
+      ? await queuedSerps(
+          keys,
+          keywords,
+          keywords.map((keyword) => ({
+            ...market,
+            ...task(keyword),
+            resolve_goto_urls: true,
+          })),
+          input.queue,
+          spent,
+        )
+      : null
+    if (spent.waiting?.length) return []
     const rows = await eachKeyword(
       keywords,
       spent.missed,
       async (keyword) => {
-        const items = await post(
-          'v3/serp/google/organic/live/advanced',
-          {
-            keyword,
-            depth: serpDepth(input),
-            device: input.device ?? 'desktop',
-            ...CHECKED_SERP,
-            ...(input.resolveGoto ? { resolve_goto_urls: true } : {}),
-            ...(input.peopleAlsoAskDepth
-              ? {
-                  people_also_ask_click_depth: Math.min(
-                    4,
-                    Math.max(1, Math.round(input.peopleAlsoAskDepth)),
-                  ),
-                }
-              : {}),
-          },
-          2,
-        )
+        const items = queued
+          ? queuedItems(queued.get(keyword), spent)
+          : await post('v3/serp/google/organic/live/advanced', task(keyword), 2)
         const found = dataForSeoSerp(keyword, items)
         if (found.overview) overviews.set(keyword, found.overview)
         if (found.questions) asked.set(keyword, found.questions)
@@ -774,6 +810,87 @@ const siteOf = (url: unknown) => {
   } catch {
     return ''
   }
+}
+
+// How long a call waits for queued searches before saying to call again:
+// within what an MCP client waits.
+const SERP_QUEUE_WAIT_MS = 40_000
+
+// serp with resolve: following Google's redirect links takes DataForSEO
+// one to four minutes a search, longer than an MCP client waits for a live
+// answer. So the searches go on its high-priority queue, their references
+// are kept before the wait, and a call that runs out of time leaves the
+// rest for the next call with the same input to read back at no cost.
+// Each keyword's finished task, null where it could not be queued; the
+// keywords still waiting go in spent.waiting.
+async function queuedSerps(
+  keys: string[],
+  keywords: string[],
+  tasks: Record<string, unknown>[],
+  queue: ResearchInput['queue'],
+  spent: Spent,
+): Promise<Map<string, DataForSeoQueued | null>> {
+  const store = queue?.store ?? null
+  const inbox = queue?.inbox ?? null
+  const key = await researchKey([
+    'serp_queue',
+    keys[0],
+    inbox?.scope ?? '',
+    tasks,
+  ])
+  const saved = await store?.get(key).catch(() => null)
+  let refs = saved ? (JSON.parse(saved) as (string | null)[]) : null
+  if (!refs) {
+    const sent = await sendTasks(keys, 'organic', tasks, {
+      mode: 'priority',
+      inbox,
+      waitMs: 0,
+    })
+    spent.cost += sent.cost
+    refs = sent.refs
+    await store
+      ?.put(key, JSON.stringify(refs), RESEARCH_TTL_SECONDS)
+      .catch(() => undefined)
+  }
+  const live = refs.filter((ref): ref is string => ref !== null)
+  const read = await readTasks(keys, live, {
+    inbox,
+    waitMs: queue?.waitMs ?? SERP_QUEUE_WAIT_MS,
+    ...(saved ? {} : { postedAt: Date.now() }),
+  })
+  const found = new Map<string, DataForSeoQueued | null>()
+  keywords.forEach((keyword, index) => {
+    const ref = refs[index] ?? null
+    if (ref && !read.ready.has(ref)) {
+      spent.waiting = [...(spent.waiting ?? []), keyword]
+    }
+    found.set(keyword, ref ? (read.ready.get(ref) ?? null) : null)
+  })
+  return found
+}
+
+// A finished queued search's results, as the live search returns them.
+function queuedItems(
+  task: DataForSeoQueued | null | undefined,
+  spent: Spent,
+): Record<string, unknown>[] {
+  if (!task) {
+    throw new CommandError(
+      'PROVIDER_ERROR',
+      'dataforseo did not queue the search.',
+      'dataforseo queue refused',
+    )
+  }
+  if (task.status_code === DATAFORSEO_NO_RESULTS) return []
+  if (task.status_code >= 40000 && task.status_code !== 40106) {
+    throw new CommandError(
+      'PROVIDER_ERROR',
+      `dataforseo: ${task.status_message}`,
+      `dataforseo ${task.status_code}`,
+    )
+  }
+  spent.partial ||= task.status_code === 40106
+  return (task.result?.items as Record<string, unknown>[] | undefined) ?? []
 }
 
 export const serpKeywords = (input: ResearchInput) =>

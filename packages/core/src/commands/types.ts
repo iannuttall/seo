@@ -114,6 +114,13 @@ export type PageFacts = {
   // for Google, says nosnippet or max-snippet:0, which keeps the page out of
   // Google's AI features. Left out otherwise.
   google_nosnippet?: true
+  // The smallest max-snippet above 0 Google may use, which caps how much of
+  // the page its AI features can quote. Left out when there is none.
+  google_snippet_limit?: number
+  // Bing's noarchive (not linked in Copilot) or nocache (only the URL,
+  // title and snippet in Copilot), from the robots or bingbot meta tag or
+  // the X-Robots-Tag header. Left out when the page has neither.
+  bing_ai?: 'noarchive' | 'nocache'
   // The WWW-Authenticate header, sent when the server asks for sign-in.
   www_authenticate?: string
   // Image facts from the HTML as served, when asked for.

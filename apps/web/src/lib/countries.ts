@@ -43,3 +43,7 @@ export function countryName(code: string): string {
     return code.toUpperCase()
   }
 }
+
+// The two-letter code research takes, or null for an unknown region.
+export const countryCode = (code: string): string | null =>
+  TWO.get(code.toLowerCase()) ?? null

@@ -1,0 +1,289 @@
+---
+import Card from '@/components/Card.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import Select from '@/components/ui/select.astro'
+import { getButtonClasses } from '@/components/ui/button'
+
+// The agent prompt's placeholder, swapped for the site the check ran on.
+const SITE = 'my site'
+const task = `Make ${SITE} ready for AI search with SEO Skill. Check whether AI crawlers and Google can read its key pages, which questions people bring from AI chats in Search Console, what ChatGPT, Gemini, AI Mode and AI Overviews say for them with seo_research ai_answers, and which competitors they name instead. Then tell me the changes to make first, in order, and help me make them.`
+---
+
+<section data-aeo class="space-y-6">
+  <Card>
+    <div class="space-y-5 p-5 sm:p-6">
+      <div class="space-y-1">
+        <h2 class="text-lg font-medium">Audit your site for AI search</h2>
+        <p class="text-sm leading-6 text-foreground-muted">
+          Whether AI engines can read your pages, how you do in AI answers
+          today, and what to change first.
+        </p>
+      </div>
+      <div class="rounded-lg bg-muted p-5">
+        <div class="space-y-4">
+          <div class="min-w-0 max-w-2xl space-y-1">
+            <p class="text-sm font-medium">Start from your own Search Console</p>
+            <p data-detail class="text-xs leading-5 text-foreground-muted">
+              Sign in with Google and pick a property, with nothing to export.
+              The free checks spend nothing. Remove the Google account from
+              your account page at any time.
+            </p>
+          </div>
+          <form data-signin method="post" action="/account/signin">
+            <input type="hidden" name="next" value="/tools/aeo-readiness-checker" />
+            <button type="submit" class={getButtonClasses('default', 'default')}>Sign in with Google</button>
+          </form>
+          <div data-pick hidden class="flex min-w-0 flex-col gap-2 sm:flex-row">
+            <div class="min-w-0 sm:w-80">
+              <Select data-property aria-label="Search Console property" fullWidth />
+            </div>
+            <button data-load type="button" class={getButtonClasses('default', 'default')}>Check AEO readiness</button>
+          </div>
+        </div>
+        <p data-error hidden class="mt-3 text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+      </div>
+    </div>
+  </Card>
+
+  <div data-report hidden class="space-y-20 pt-10 sm:space-y-28 sm:pt-16">
+    <p data-report-loading class="text-sm text-foreground-muted" role="status">Reading robots.txt, your key pages, Search Console and Google Analytics. This takes up to a minute…</p>
+    <div data-fixes></div>
+    <div data-ready class="space-y-20 sm:space-y-28"></div>
+    <div data-performance class="space-y-20 sm:space-y-28"></div>
+    <div data-live hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="max-w-2xl space-y-3">
+        <h2 class="text-2xl font-medium -tracking-[0.4px] text-foreground">Ask the AI engines your questions</h2>
+        <p data-live-text class="text-base leading-7 text-foreground-muted"></p>
+        <button data-live-run type="button" class={getButtonClasses('default', 'default')}>Run the live check</button>
+        <p data-live-status hidden class="text-sm leading-6 text-foreground-muted" role="status"></p>
+        <p data-live-error hidden class="text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+      </div>
+    </div>
+    <div data-paid class="space-y-20 sm:space-y-28"></div>
+
+    <section class="space-y-8" aria-labelledby="aeo-fix-with-agent">
+      <div class="flex max-w-2xl flex-col gap-3">
+        <h2 id="aeo-fix-with-agent" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+          Make these changes with your agent
+        </h2>
+        <p class="text-pretty text-xl/7 font-medium -tracking-[0.15px] text-foreground-muted xl:text-2xl/8 xl:-tracking-[0.3px]">
+          SEO Skill checks the same questions every week and fixes the pages
+          with you.
+        </p>
+      </div>
+      <SetupPrompts id="aeo-full" task={task} site={SITE} />
+    </section>
+  </div>
+</section>
+
+<script>
+  import type { AiBreakdown, AiSearchFree, AiSearchPaid } from '@seo/core/commands'
+  import { fixSection, paidSections, performanceSections, readinessSections } from '@/lib/aeo-readiness'
+  import { propertyLabel, type Section } from '@/lib/ai-traffic'
+  import { countryCode } from '@/lib/countries'
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.initialised === 'true') return
+    root.dataset.initialised = 'true'
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)
+    const signin = $<HTMLFormElement>('[data-signin]')
+    const pick = $<HTMLElement>('[data-pick]')
+    const property = $<HTMLSelectElement>('[data-property]')
+    const load = $<HTMLButtonElement>('[data-load]')
+    const detail = $<HTMLElement>('[data-detail]')
+    const error = $<HTMLElement>('[data-error]')
+    const report = $<HTMLElement>('[data-report]')
+    const loading = $<HTMLElement>('[data-report-loading]')
+    const fixes = $<HTMLElement>('[data-fixes]')
+    const ready = $<HTMLElement>('[data-ready]')
+    const performance = $<HTMLElement>('[data-performance]')
+    const live = $<HTMLElement>('[data-live]')
+    const liveText = $<HTMLElement>('[data-live-text]')
+    const liveRun = $<HTMLButtonElement>('[data-live-run]')
+    const liveStatus = $<HTMLElement>('[data-live-status]')
+    const liveError = $<HTMLElement>('[data-live-error]')
+    const paidList = $<HTMLElement>('[data-paid]')
+    const prompts = $<HTMLElement>('[data-setup-prompts]')
+    if (!signin || !pick || !property || !load || !detail || !error || !report || !loading || !fixes || !ready || !performance) return
+    if (!live || !liveText || !liveRun || !liveStatus || !liveError || !paidList) return
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', value = '') => {
+      const node = document.createElement(tag)
+      if (className) node.className = className
+      if (value) node.textContent = value
+      return node
+    }
+
+    // One finding in the home page's two-column layout: what it says on
+    // the left, the rows behind it in a muted list on the right.
+    const section = (item: Section, first = false) => {
+      const block = el('section', 'space-y-8')
+      const grid = el('div', 'grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start')
+      const left = el('div', 'min-w-0 sm:sticky sm:top-24')
+      left.append(
+        el('h2', first ? 'text-pretty text-3xl font-medium -tracking-[0.6px] text-foreground xl:text-4xl xl:-tracking-[0.8px]' : 'text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]', item.title),
+        el('p', 'mt-4 text-base leading-7 text-foreground-muted', item.text),
+      )
+      grid.append(left)
+      if (item.rows.length) {
+        const rows = el('ul', 'min-w-0 divide-y divide-border overflow-hidden rounded-lg bg-muted px-6')
+        for (const row of item.rows) {
+          const line = el('li', 'py-4')
+          const top = el('div', 'flex items-baseline justify-between gap-4')
+          if (row.href) {
+            const link = el('a', 'min-w-0 truncate font-mono text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground', row.title)
+            link.href = row.href
+            link.title = row.href
+            link.rel = 'nofollow noopener'
+            link.target = '_blank'
+            top.append(link)
+          } else top.append(el('span', 'min-w-0 text-base font-medium text-foreground', row.title))
+          if (row.value) top.append(el('span', 'shrink-0 font-mono text-sm text-foreground', row.value))
+          line.append(top)
+          if (row.text) line.append(el('p', 'mt-1 text-sm leading-6 text-foreground-muted', row.text))
+          rows.append(line)
+        }
+        grid.append(rows)
+      }
+      block.append(grid)
+      return block
+    }
+
+    const json = async <T,>(response: Response) => {
+      const body = (await response.json().catch(() => null)) as (T & { error?: string }) | null
+      if (!response.ok || !body) throw new Error(body?.error ?? 'The check did not answer. Try again.')
+      return body
+    }
+    const money = (usd: number) => `$${usd.toFixed(2)}`
+    const failure = (caught: unknown, fallback: string) =>
+      caught instanceof Error && caught.name !== 'TimeoutError' ? caught.message : fallback
+
+    let current = ''
+    let site = ''
+    let data: AiBreakdown | null = null
+
+    // The account page's cookie goes with these same-origin calls; signed
+    // out, the sign-in button stays.
+    fetch('/account/tools/session', { credentials: 'same-origin', signal: AbortSignal.timeout(15000) })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((session: { signedIn?: boolean; properties?: string[] } | null) => {
+        if (!session?.signedIn) return
+        signin.hidden = true
+        const names = session.properties ?? []
+        if (!names.length) {
+          detail.textContent = 'None of the Google accounts on your SEO Skill account can read a Search Console property. Add another one on your account page.'
+          return
+        }
+        property.replaceChildren(
+          ...names.map((name) => {
+            const option = el('option', '', propertyLabel(name))
+            option.value = name
+            return option
+          }),
+        )
+        detail.textContent = 'Pick a property. The free checks spend nothing, and the live check asks before it uses any of your credit.'
+        pick.hidden = false
+      })
+      .catch(() => {})
+
+    load.addEventListener('click', async () => {
+      const name = property.value
+      if (!name) return
+      current = name
+      error.hidden = true
+      load.disabled = true
+      load.textContent = 'Checking…'
+      report.hidden = false
+      loading.hidden = false
+      for (const node of [fixes, ready, performance, paidList]) node.replaceChildren()
+      live.hidden = true
+      liveError.hidden = true
+      liveStatus.hidden = true
+      report.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      try {
+        const query = `property=${encodeURIComponent(name)}`
+        const [breakdown, free] = await Promise.all([
+          fetch(`/account/tools/search-console/ai?${query}`, { credentials: 'same-origin', signal: AbortSignal.timeout(60000) })
+            .then((response) => json<AiBreakdown>(response))
+            .catch(() => null),
+          fetch(`/account/tools/ai-search/free?${query}`, { credentials: 'same-origin', signal: AbortSignal.timeout(90000) }).then((response) =>
+            json<AiSearchFree>(response),
+          ),
+        ])
+        if (current !== name) return
+        data = breakdown?.current ? breakdown : null
+        site = free.site
+        prompts?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: site }))
+        fixes.replaceChildren(section(fixSection(free.fixes, data), true))
+        ready.replaceChildren(...readinessSections(free).map((item) => section(item)))
+        performance.replaceChildren(...performanceSections(free, data).map((item) => section(item)))
+        if (free.usage.on) {
+          live.hidden = false
+          liveText.textContent = `We ask ChatGPT, Gemini, Google AI Mode and AI Overviews the questions people bring from AI chats, read which of your pages Google's AI Overviews cite, and count your AI citations against your competitors. It takes about a minute and uses about $0.65 of usage. You have ${money(free.usage.left)} left${free.usage.left < 1.01 ? ', from your free credit' : ''}. We email you the report when it's done.`
+          liveRun.disabled = free.usage.left <= 0
+          if (free.usage.left <= 0) {
+            liveStatus.innerHTML = 'Your account has no usage left. Pick a plan or top up on your <a class="underline" href="/account#plan">account page</a>, then come back.'
+            liveStatus.hidden = false
+          }
+        }
+      } catch (caught) {
+        error.textContent = failure(caught, 'The checks did not answer in time. Try again.')
+        error.hidden = false
+        report.hidden = true
+      } finally {
+        loading.hidden = true
+        load.disabled = false
+        load.textContent = 'Check AEO readiness'
+      }
+    })
+
+    liveRun.addEventListener('click', async () => {
+      const name = current
+      if (!name) return
+      liveRun.disabled = true
+      liveError.hidden = true
+      liveStatus.hidden = false
+      const top = data?.countries[0]?.country
+      const country = (top && countryCode(top)) || 'us'
+      try {
+        let paid: AiSearchPaid | null = null
+        // Answers not ready in time are read back at no cost on the next try.
+        for (let attempt = 0; attempt < 5; attempt++) {
+          liveStatus.textContent = attempt ? 'Some answers are still coming. Reading them…' : 'Asking the AI engines. This takes about a minute…'
+          paid = await json<AiSearchPaid>(
+            await fetch(`/account/tools/ai-search/answers?property=${encodeURIComponent(name)}&country=${country}`, {
+              method: 'POST',
+              credentials: 'same-origin',
+              signal: AbortSignal.timeout(150000),
+            }),
+          )
+          if (!paid.pending) break
+        }
+        if (!paid || current !== name) return
+        paidList.replaceChildren(...paidSections(paid, site).map((item) => section(item)))
+        fixes.replaceChildren(section(fixSection(paid.fixes, data), true))
+        const notes = [
+          paid.pending ? 'Some answers were still not ready. Run the check again later today to read them at no cost.' : '',
+          ...paid.errors.map((item) => item.message),
+          paid.spent ? `This used ${money(paid.spent)} of usage.` : '',
+          paid.emailed ? 'We emailed you this report.' : '',
+          'The changes at the top now include what the live check found.',
+        ].filter(Boolean)
+        liveStatus.textContent = notes.join(' ')
+        paidList.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } catch (caught) {
+        liveStatus.hidden = true
+        liveError.textContent = failure(caught, 'The AI engines did not answer in time. Try again; answers already paid for are read back free.')
+        liveError.hidden = false
+      } finally {
+        liveRun.disabled = false
+      }
+    })
+  }
+
+  const initialiseAll = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-aeo]')) initialise(root)
+  }
+  initialiseAll()
+  document.addEventListener('astro:page-load', initialiseAll)
+</script>

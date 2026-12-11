@@ -141,12 +141,25 @@ export function mainMarkdownFrom(html: string): string {
   return blocks.join('\n\n')
 }
 
-// Fetches one page, following redirects, and returns its main content as
-// Markdown, cut at limit characters on a line break.
-export async function readPageMarkdown(
-  url: string,
-  limit: number,
-): Promise<PageMarkdown> {
+// Signs in the HTML as served that scripts build the page: an empty
+// element an app mounts into, or a note asking people to turn on
+// JavaScript. Deterministic, but only telling when the page also has
+// little text: a page with its text in the HTML is fine either way.
+const EMPTY_MOUNT =
+  /<(div|main|section)\b[^>]*\sid\s*=\s*(["']?)(root|app|__next|__nuxt|___gatsby|svelte|q-app)\2(?=[\s/>])[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*<\/\1>/i
+const EMPTY_ANGULAR = /<app-root\b[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*<\/app-root>/i
+const TURN_ON_JS =
+  /<noscript[^>]*>(?:(?!<\/noscript>)[\s\S])*?\b(?:enable|turn on|requires?)\s+javascript/i
+
+export function scriptShell(html: string): string | null {
+  const mount = EMPTY_MOUNT.exec(html)
+  if (mount) return `an empty <${mount[1]?.toLowerCase()} id="${mount[3]}">`
+  if (EMPTY_ANGULAR.test(html)) return 'an empty <app-root>'
+  if (TURN_ON_JS.test(html)) return 'a note asking people to turn on JavaScript'
+  return null
+}
+
+async function fetchHtml(url: string): Promise<string | { error: string }> {
   const response = await fetch(url, {
     headers: {
       'user-agent': SEO_CRAWLER_USER_AGENT,
@@ -164,7 +177,18 @@ export async function readPageMarkdown(
     await response.body?.cancel()
     return { error: `The page is ${type.split(';')[0]}, not HTML.` }
   }
-  const markdown = mainMarkdownFrom(await boundedText(response, MAX_BYTES))
+  return boundedText(response, MAX_BYTES)
+}
+
+// Fetches one page, following redirects, and returns its main content as
+// Markdown, cut at limit characters on a line break.
+export async function readPageMarkdown(
+  url: string,
+  limit: number,
+): Promise<PageMarkdown> {
+  const html = await fetchHtml(url)
+  if (typeof html !== 'string') return html
+  const markdown = mainMarkdownFrom(html)
   if (markdown.length <= limit) {
     return { markdown, characters: markdown.length, truncated: false }
   }
@@ -175,4 +199,14 @@ export async function readPageMarkdown(
     characters: markdown.length,
     truncated: true,
   }
+}
+
+// How much main text a page carries before any script runs, and any sign
+// that scripts build it.
+export async function readPageText(
+  url: string,
+): Promise<{ characters: number; shell: string | null } | { error: string }> {
+  const html = await fetchHtml(url)
+  if (typeof html !== 'string') return html
+  return { characters: mainMarkdownFrom(html).length, shell: scriptShell(html) }
 }

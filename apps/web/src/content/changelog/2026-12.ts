@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'New',
+    title: 'Audit how ready your site is for AI search',
+    text: 'The new AEO readiness checker tests whether AI crawlers can reach your key pages, past robots.txt and firewalls, checks them for indexing, snippet limits and JavaScript-only content, and shows how you do in AI answers today.',
+    points: [
+      'A live check, paid from your free credit, asks ChatGPT, Gemini, AI Mode and AI Overviews the questions your visitors bring from AI chats, shows who they name instead of you and emails you the report.',
+    ],
+    link: {
+      href: '/tools/aeo-readiness-checker',
+      label: 'AEO readiness checker',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'Fixed',
     title: 'Post ideas skip searches a viral post showed for once',
     text: 'Ask what to post next on a social account, and your agent now suggests only searches Google shows you for most days. Searches from a post that took off for a few days are listed apart, and a post with an average position of 6 is no longer called 6th.',

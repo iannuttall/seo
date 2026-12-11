@@ -1,0 +1,190 @@
+---
+import {
+  AiSearchIcon,
+  Analytics01Icon,
+  ChartLineData01Icon,
+  Robot01Icon,
+  SparklesIcon,
+} from '@hugeicons/core-free-icons'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import SplitList from '@/components/SplitList.astro'
+import AeoReadinessChecker from '@/components/tools/AeoReadinessChecker.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'AEO readiness checker' },
+]
+
+const ready = [
+  { title: 'AI crawlers in robots.txt', text: 'Your robots.txt read as each AI search crawler and Googlebot would read it. Crawlers that only collect pages for model training are kept apart, since blocking them is a choice. Google-Extended is the exception we flag, because blocking it also keeps you out of Gemini’s answers.' },
+  { title: 'Firewalls that turn AI crawlers away', text: 'Your home page asked for as OAI-SearchBot, ChatGPT-User, PerplexityBot and Claude-SearchBot, and as a browser. A 403 or a bot check for a crawler that robots.txt allows usually means a CDN rule, such as Cloudflare’s AI crawler setting.' },
+  { title: 'Google index status', text: 'Each key page checked in Google’s URL Inspection. A page has to be indexed to show in AI Overviews or AI Mode.' },
+  { title: 'noindex and snippet limits', text: 'A noindex tag, nosnippet or a max-snippet limit on a key page. Google only links pages in its AI features that can show a snippet, and quotes no more than the limit.' },
+  { title: 'Copilot controls', text: 'Bing’s noarchive, which keeps a page from being linked in Copilot, and nocache, which shows only its title and snippet. Many sites set them for old cache reasons.' },
+  { title: 'Canonical tags', text: 'A key page that names another URL as its canonical, so Google may show that URL instead.' },
+  { title: 'Pages built by JavaScript', text: 'How much main text each page carries before any script runs, and signs that scripts build it, such as an empty <div id="root">. ChatGPT’s, Claude’s and Perplexity’s crawlers don’t run JavaScript, so they see only that.' },
+  { title: 'Pages that answer with an error', text: 'A key page that returns an error or redirect instead of the page.' },
+]
+
+const performance = [
+  { title: 'Google’s AI numbers', text: 'Clicks and impressions from AI Overviews and AI Mode for the last 28 days, from Search Console’s own AI data.' },
+  { title: 'Questions from AI chats', text: 'Up to 10 Search Console searches that read like questions typed into AI Mode or an assistant, with the page Google showed.' },
+  { title: 'Visits from AI assistants', text: 'Sessions from ChatGPT, Perplexity, Claude, Gemini and Copilot in Google Analytics, with key events such as sign-ups.' },
+  { title: 'Live AI answers', text: 'With the live check, those questions asked once each in ChatGPT, Gemini, Google AI Mode and AI Overviews, with which answers cite or mention you and which competitors they name instead.' },
+  { title: 'AI Overview citations', text: 'With the live check, the searches whose AI Overview cites one of your pages, biggest first, and how often AI answers cite you against your competitors.' },
+]
+
+const next = [
+  { title: 'AI Overview traffic checker', text: 'Your AI Overviews and AI Mode clicks by day, page and country, with the pages losing AI impressions.', href: '/tools/ai-overview-traffic-checker', icon: ChartLineData01Icon, link: 'Check AI traffic' },
+  { title: 'AI visibility checker', text: 'Ask ChatGPT, Gemini, AI Mode and AI Overviews your own questions about any site.', href: '/tools/ai-visibility-checker', icon: AiSearchIcon, link: 'Check AI visibility' },
+  { title: 'Robots.txt validator', text: 'Check every rule in your robots.txt and test a URL against any crawler.', href: '/tools/robots-txt-validator', icon: Robot01Icon, link: 'Validate robots.txt' },
+  { title: 'Track your AI visibility', text: 'Have your agent ask the same questions every week, so one answer’s swing doesn’t mislead you.', href: '/docs/ai-visibility', icon: SparklesIcon, link: 'AI visibility docs' },
+]
+
+const faq = [
+  {
+    question: 'What is an AEO readiness checker?',
+    answer:
+      'AEO, answer engine optimization, means getting your site cited in AI answers such as ChatGPT, Gemini and Google’s AI Overviews and AI Mode. This checker audits your own site for it: whether AI crawlers and Google can read your key pages, how you do in AI search today from your own Search Console and Google Analytics, and, with the live check, what AI answers say on your visitors’ questions. Then it lists the changes to make first.',
+  },
+  {
+    question: 'Is there a score?',
+    answer:
+      'No. A single number hides what to do. The checker says what it found on each page and in each answer, and lists the changes in order, access first, because an AI engine has to read a page before it can cite it.',
+  },
+  {
+    question: 'Which pages does it check?',
+    answer:
+      'Up to 8 that matter in AI search: the pages Google’s AI numbers flag, the pages with the most AI clicks, the pages Google showed for questions from AI chats, and your home page.',
+  },
+  {
+    question: 'What does the live check cost?',
+    answer:
+      'About $0.65 of usage, which the $1 of free credit on a new account covers. Nothing is spent until you press the button. We email you the report when it finishes, once a day at most for each site.',
+  },
+  {
+    question: 'Why do I need to sign in?',
+    answer:
+      'The checker starts from your own data: the questions people bring to your site from AI chats, Google’s AI numbers and your AI assistant visits. Only Search Console and Google Analytics have those, and only for sites you can see.',
+  },
+  {
+    question: 'Does it keep my data?',
+    answer:
+      'No. The page reads your data through your free SEO Skill account. The live check emails you its report and keeps nothing else. Remove the Google account on your account page to stop it.',
+  },
+  {
+    question: 'Does llms.txt make my site ready for AI search?',
+    answer:
+      'Not for Google. Google says its Search doesn’t use llms.txt, AI features included. The checker looks at what Google and AI crawlers do read: robots.txt, indexing, snippet rules and the text in your HTML.',
+  },
+]
+---
+
+<BaseLayout
+  title="AEO readiness checker: audit your site for AI search"
+  description="Check whether ChatGPT, Gemini and Google's AI can read your pages, how your site does in AI answers today, and the changes to make first. No score."
+  canonicalPath="/tools/aeo-readiness-checker"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          AEO readiness checker
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
+          Audit how ready your site is for AI search. See whether AI engines
+          can read your pages, how you do in AI answers today, and what to
+          change first.
+        </p>
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <AeoReadinessChecker />
+      </div>
+      <div class="site-frame mt-10 sm:mt-12">
+        <ShortAnswer text="The AEO readiness checker from SEO Skill is a free tool that audits a website for AI search. It checks whether ChatGPT, Claude, Perplexity, Copilot and Google’s AI Overviews and AI Mode can read and cite the site’s key pages, from robots.txt and firewall blocks to Google indexing, snippet limits and pages built by JavaScript. Sign in with Google and pick a site from your Search Console, and it adds your clicks from AI Overviews and AI Mode and your visits from AI assistants, then lists what to fix first. An optional live check, paid from the $1 free credit, asks ChatGPT, Gemini and Google’s AI the questions your visitors ask." />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="ready-heading"
+        title="What does the AI search readiness audit check?"
+        text="Whether AI engines can read the pages that matter. Each check is one an AI engine or Google needs to pass before it can cite a page."
+        items={ready}
+      />
+
+      <SplitList
+        id="performance-heading"
+        title="How does it measure your AI search performance?"
+        text="From your own accounts first, then live answers. Readiness says whether you can be cited; performance says whether you are."
+        items={performance}
+      />
+
+      <section class="site-frame" aria-labelledby="source-heading">
+        <SectionHeading
+          id="source-heading"
+          title="Where do the checks come from?"
+          text="Google's own guidance on its AI features, and the crawlers the AI companies publish."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard
+            title="AI features and your website"
+            text="Google's guidance: a page must be indexed and able to show a snippet to appear in AI Overviews and AI Mode."
+            href="https://developers.google.com/search/docs/appearance/ai-features"
+            icon={SparklesIcon}
+            link="Read the guidance"
+          />
+          <HomeCard
+            title="Google's Search Analytics API reference"
+            text="Where Google describes the generative AI data behind the AI numbers."
+            href="https://developers.google.com/webmaster-tools/v1/searchanalytics/query"
+            icon={Analytics01Icon}
+            link="Read the reference"
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="next-heading">
+        <SectionHeading
+          id="next-heading"
+          title="What should you check next?"
+          text="The detail behind each part of the audit."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {next.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            AEO readiness questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="aeo-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Get ready for AI search every week"
+          text="Add SEO Skill to your agent, sign in with Google and ask it to make your site ready for AI search. It asks the same questions every week and fixes the pages with you."
+        />
+        <SetupPrompts id="aeo-setup" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

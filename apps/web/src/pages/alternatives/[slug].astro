@@ -8,7 +8,6 @@ import HomeCard from '@/components/HomeCard.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
-import ShortAnswer from '@/components/ShortAnswer.astro'
 import {
   type CompetitorEntry,
   agencyRows,
@@ -146,13 +145,10 @@ const faq = [
     <LandingHero
       title={suite ? `Free ${item.short} alternatives` : `${item.short} alternatives`}
       lead={`The ${suite ? 'free tools' : 'options'} for ${ranked.job}, ranked by what each one gives you before you pay.`}
+      answer={shortAnswer}
       setupId="alternative-setup"
       author
     />
-    {/* Below the setup prompt, so the way into the app comes first. */}
-    <div class="site-frame mt-10 sm:mt-12">
-      <ShortAnswer text={shortAnswer} />
-    </div>
 
 
     {

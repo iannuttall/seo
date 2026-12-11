@@ -6,7 +6,7 @@
 // needs, and a "note" slot for one line under the lead. `author` shows the
 // blog's "Written by AI and Ian Nuttall" badge above the title, for pages
 // that state Ian's own opinions. `answer` shows the page's short answer
-// between the lead and the setup box.
+// under the setup box, so the way into the app comes first.
 import FounderBadge from './FounderBadge.astro'
 import SetupPrompts from './SetupPrompts.astro'
 import ShortAnswer from './ShortAnswer.astro'
@@ -27,10 +27,17 @@ const hasSetup = Astro.slots.has('default')
       {lead}
     </p>
     <slot name="note" />
-    {answer ? <ShortAnswer text={answer} class="mt-10 sm:mt-12" /> : null}
   </div>
 
   <div id={setupId} class="site-frame mt-10 scroll-mt-24 sm:mt-12">
     {hasSetup ? <slot /> : <SetupPrompts id={setupId} client={setupClient} clients={setupClients} extraSteps={setupSteps} />}
   </div>
+
+  {
+    answer ? (
+      <div class="site-frame mt-12 sm:mt-16">
+        <ShortAnswer text={answer} />
+      </div>
+    ) : null
+  }
 </section>

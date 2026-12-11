@@ -50,7 +50,7 @@
     "You want Search Console next to over 400 other sources, queried with SQL on Coupler.io's side.",
     "You want saved business context that later conversations reuse."
   ],
-  "answer": "The best Coupler.io alternatives are Porter Metrics, Windsor.ai and Dataslayer. Porter Metrics has a free plan that includes its MCP and reads Search Console live from Google's API. Windsor.ai has a forever free plan for one data source and suits people who want Search Console next to paid ad channels, and Dataslayer puts Search Console in Sheets, Looker Studio and Claude on one plan. Stay with Coupler.io if you already move marketing data through it.",
+  "answer": "The best Coupler.io alternatives are Porter Metrics, which has a free plan that includes its MCP and reads Search Console live from Google's API, Windsor.ai and Dataslayer. Windsor.ai has a forever free plan for one data source and suits people who want Search Console next to paid ad channels, and Dataslayer puts Search Console in Sheets, Looker Studio and Claude on one plan. Stay with Coupler.io if you already move marketing data through it.",
   "sources": [
     {
       "fact": "GSC MCP data, token sign in, Professional plan requirement",

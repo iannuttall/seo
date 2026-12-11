@@ -45,7 +45,7 @@ export const cmsList: Cms[] = [
       'Which WordPress MCP server to use, how to connect it, and how SEO Skill finds the fixes in your Search Console for it to make as drafts.',
     lead: 'Choose a WordPress MCP server and connect it so your agent can make the fixes SEO Skill finds.',
     answer:
-      'There are two official WordPress MCP servers: the WordPress.com MCP server for WordPress.com and Jetpack sites, and the free MCP Adapter plugin for self-hosted sites. Use SEO Skill with either. SEO Skill finds the posts that need work in your own Search Console, and the WordPress MCP rewrites their titles, content or a single section, as drafts if you ask for them. It works on WordPress.com sites on any plan, and on self-hosted sites through Jetpack with Jetpack AI or the free MCP Adapter plugin. SEO Skill itself never changes your site.',
+      'There are two official WordPress MCP servers: the WordPress.com MCP server for WordPress.com and Jetpack sites, and the free MCP Adapter plugin for self-hosted sites. With either, SEO Skill finds the posts that need work in your own Search Console, and the WordPress MCP rewrites their titles, content or a single section, as drafts if you ask for them. It works on WordPress.com sites on any plan, and on self-hosted sites through Jetpack with Jetpack AI or the free MCP Adapter plugin. SEO Skill itself never changes your site.',
     mcp: 'WordPress.com MCP server',
     options: [
       {

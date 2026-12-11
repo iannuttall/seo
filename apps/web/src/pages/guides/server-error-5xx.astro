@@ -1,0 +1,230 @@
+---
+import {
+  Clock01Icon,
+  CloudServerIcon,
+  DatabaseIcon,
+  FilterIcon,
+  Robot01Icon,
+  SecurityBlockIcon,
+} from '@hugeicons/core-free-icons'
+import BeforeAfter from '@/components/blog/BeforeAfter.astro'
+import UrlMap from '@/components/blog/UrlMap.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import StatusGuides from '@/components/StatusGuides.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Server error (5xx)' },
+]
+
+// An illustration on example.com of URLs Search Console can list as a
+// server error, and what each one returns when checked again.
+const urls = [
+  { url: 'example.com/search?q=kettles&sort=price', action: '504', tone: 'remove' as const, note: 'A slow search page with a long parameter list. It times out at the CDN on every request.' },
+  { url: 'example.com/products/blue-kettle', action: '500', tone: 'remove' as const, note: 'The product template breaks when a field is empty, so a few products fail on every visit.' },
+  { url: 'example.com/blog/kettle-guide', action: '200', tone: 'change' as const, note: 'Works now. It failed during a deploy on the day Google crawled it.' },
+  { url: 'example.com/kettles', action: '200', tone: 'keep' as const, note: 'Answers 200 every time. This is what Google wants to see.' },
+]
+
+const codes = {
+  before: {
+    label: 'Broken',
+    code: `GET /products/blue-kettle\nHTTP/2 500\ncontent-type: text/html\n\n<h1>Something went wrong</h1>`,
+    note: 'An error Google did not expect. Google ignores the content, and if it keeps happening the URL drops out of the index.',
+  },
+  after: {
+    label: 'Planned downtime',
+    code: `GET /products/blue-kettle\nHTTP/2 503\nretry-after: 3600\n\n<h1>Back in an hour</h1>`,
+    note: 'For a short, planned outage. Google slows its crawling and comes back. Keep it under a day or two.',
+  },
+}
+
+const causes = [
+  { title: 'Slow pages that time out', text: 'Search, filter and other database-heavy pages that take too long, so the server or CDN gives up with a 504.', icon: DatabaseIcon },
+  { title: 'A firewall or bot rule', text: 'A CDN, WAF or security plugin that answers Googlebot with an error because it sends more requests than a person.', icon: SecurityBlockIcon },
+  { title: 'Code that fails on some pages', text: 'A template that crashes on missing data, so the same URLs fail on every visit.', icon: FilterIcon },
+  { title: 'Deploys and restarts', text: 'Short windows where the app is down. Google happened to crawl during one.', icon: Clock01Icon },
+  { title: 'Not enough server', text: 'A host that runs out of memory or workers when traffic and crawling peak together.', icon: CloudServerIcon },
+  { title: 'Too many crawlable URLs', text: 'Endless filter and sort combinations that make Googlebot request far more pages than the site needs.', icon: Robot01Icon },
+]
+
+const faq = [
+  {
+    question: 'What does Server error (5xx) mean in Search Console?',
+    answer:
+      'Google’s Page indexing report help says your server returned a 500-level error when Googlebot requested the page. Googlebot could not access the URL, the request timed out, or the site was busy, so it gave up and did not index the page.',
+  },
+  {
+    question: 'How do I fix a 5xx server error?',
+    answer:
+      'Find out whether the URL still fails. If it does, read your server and application logs at the time of the request and fix the error, timeout or firewall rule behind it. If it works now, it failed when Google crawled, so look at your logs for that time. Then click Validate fix in Search Console.',
+  },
+  {
+    question: 'Do 5xx errors hurt SEO?',
+    answer:
+      'They can. Google’s documentation says 5xx and 429 responses make its crawlers slow down across the whole hostname, and URLs that keep returning a server error are eventually dropped from the index. A one-off error during a deploy does little harm.',
+  },
+  {
+    question: 'The page works in my browser. Why does Google get a 5xx?',
+    answer:
+      'Your browser is not Googlebot. Server errors can be short-lived, and a firewall or CDN can treat a crawler differently from a person. Check your access logs for Googlebot’s requests to that URL and the status each one got.',
+  },
+  {
+    question: 'What should I return when my site is down for maintenance?',
+    answer:
+      'A 503, ideally with a Retry-After header. Google says a 500, 503 or 429 slows its crawling for a short time, and warns that doing it for more than a day or two may drop URLs from the index.',
+  },
+  {
+    question: 'What happens if robots.txt returns a 5xx?',
+    answer:
+      'Google stops crawling the whole site for the first 12 hours while it retries robots.txt, then uses the last good copy it has for up to 30 days. Make sure /robots.txt answers 200, or 404 if you have none.',
+  },
+]
+---
+
+<BaseLayout
+  title="Server error (5xx) in Search Console: find the cause"
+  description="What Server error (5xx) means in Search Console, what usually causes it, and how to find every URL that fails for Googlebot across your site."
+  canonicalPath="/guides/server-error-5xx"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Server error (5xx)"
+      lead="Find out whether your server still fails for Google, which pages it fails on, and why."
+      answer="Server error (5xx) means your server answered Googlebot with a 500-level error or timed out, so Google could not crawl the page. First check whether the URL still fails. If it does, your logs show the error, timeout or firewall rule behind it. If it works now, it failed when Google crawled, so look at your logs for that time and fix what was down."
+      setupId="server-error-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="meaning-heading">
+        <SectionHeading
+          id="meaning-heading"
+          title="What does Server error (5xx) mean?"
+          text="Server error (5xx) means Googlebot asked for the page and your server failed to send it. Google ignores whatever came back with the error, so the page is not indexed from that crawl."
+        />
+        <div class="max-w-3xl">
+          <UrlMap
+            rows={urls}
+            title="URLs listed as server error, checked again, on example.com"
+            caption="An example shop. Some URLs fail every time, one failed only on the day Google came."
+          />
+          <BeforeAfter
+            before={codes.before}
+            after={codes.after}
+            title="Two kinds of 5xx"
+            caption="Both slow Google's crawling. Only one tells Google the outage is planned and when to come back."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="cost-heading">
+        <SectionHeading
+          id="cost-heading"
+          title="Why does a 5xx matter beyond one page?"
+          text="Because Google reads a run of server errors as a sign your site is struggling, and crawls all of it less."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Google's{' '}
+            <a href="https://developers.google.com/crawling/docs/troubleshooting/http-status-codes" target="_blank" rel="noreferrer">guide to HTTP status codes</a>{' '}
+            says 5xx and 429 responses make its crawlers slow down, and the
+            cut grows with the number of URLs that fail. Its page on{' '}
+            <a href="https://developers.google.com/crawling/docs/crawlers-fetchers/reduce-crawl-rate" target="_blank" rel="noreferrer">reducing the crawl rate</a>{' '}
+            adds that the slowdown covers the whole hostname, so pages that
+            work get crawled less too. Pages already in the index stay for a
+            while, but URLs that keep returning a server error are dropped.
+          </p>
+          <p>
+            A 5xx on <code>/robots.txt</code> is worse. Google's{' '}
+            <a href="https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec" target="_blank" rel="noreferrer">robots.txt rules</a>{' '}
+            say it stops crawling the site for the first 12 hours while it
+            retries the file. A broken robots.txt can pause your whole site in
+            Google.
+          </p>
+          <p>
+            Once the errors stop, Google raises the crawl rate again on its
+            own. So the job is to find what fails and fix it. There is nothing
+            to request from Google first.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="cause-heading">
+        <SectionHeading
+          id="cause-heading"
+          title="What usually causes it?"
+          text="One of these. Whether the same URLs fail every time, or random ones fail at busy times, tells you which."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {causes.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="check-heading">
+        <SectionHeading
+          id="check-heading"
+          title="How do you find every 5xx on your site?"
+          text="With SEO Skill, which checks the URLs Google lists as server errors live, crawls the rest of your site for pages that fail, and reads your server logs for what Googlebot got."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill to your agent, then ask:</p>
+          <CodeBlock prompt value="Which URLs on example.com does Google list as Server error (5xx)? Check what each one returns now, tell me which still fail and what they have in common, and crawl the site for other pages that return a 5xx or time out." wrap />
+          <p>Or run the index check in a terminal:</p>
+          <CodeBlock value="seo index --site example.com" />
+          <p>
+            Each URL comes back with Google's reason, the date Google last
+            crawled it and what it returns now. A URL that still fails is a
+            fault on your server today. One that answers 200 now failed when
+            Google crawled, so the crawl date tells you where to look in your
+            logs. A failing URL your sitemap lists is labelled fix.
+          </p>
+          <p>
+            The live check sends SEO Skill's own user agent, so a firewall
+            rule that only blocks Googlebot passes here. Your access logs show
+            what Googlebot itself got. Load them into the free{' '}
+            <a href="/tools/server-log-analyzer">server log analyzer</a>,
+            which groups every crawler request by crawler, page and status
+            code in your browser, without uploading the file.
+          </p>
+          <p>
+            For the pages Google has not reported yet, the{' '}
+            <a href="/docs/crawl">site crawl</a> runs on your own machine and
+            lists every page that answers 5xx or cannot be fetched at all, and
+            flags slow responses.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="server-error-faq">
+        <SectionHeading
+          id="server-error-faq"
+          title="Questions about 5xx server errors"
+          text="These are the follow-ups people ask after they see it in Search Console."
+        />
+        <FaqAccordion items={faq} id="server-error-faq-list" />
+      </section>
+
+      <StatusGuides current="/guides/server-error-5xx" />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Find your server errors with your agent"
+          text="Add SEO Skill to your agent, sign in with Google and ask which pages still fail for Google."
+        />
+        <SetupPrompts id="server-error-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

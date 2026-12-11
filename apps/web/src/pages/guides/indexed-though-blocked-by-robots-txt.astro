@@ -1,0 +1,205 @@
+---
+import {
+  Link01Icon,
+  Robot01Icon,
+  TaskDone01Icon,
+  ViewOffIcon,
+} from '@hugeicons/core-free-icons'
+import BeforeAfter from '@/components/blog/BeforeAfter.astro'
+import UrlMap from '@/components/blog/UrlMap.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import StatusGuides from '@/components/StatusGuides.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Indexed, though blocked by robots.txt' },
+]
+
+// An illustration on example.com of how a blocked URL gets indexed: Google
+// never fetches it, but links elsewhere tell it the URL exists.
+const urls = [
+  { url: 'another-site.example/kettle-reviews', action: 'Link', tone: 'change' as const, note: 'Links to example.com/compare?ids=1,2 with the anchor text "kettle comparison".' },
+  { url: 'example.com/robots.txt', action: 'Disallow', tone: 'remove' as const, note: 'Disallow: /compare, so Googlebot never fetches the page.' },
+  { url: 'example.com/compare?ids=1,2', action: 'Indexed', tone: 'remove' as const, note: 'Indexed from the link alone. The result shows the URL and little or no description.' },
+]
+
+const fixes = {
+  before: {
+    label: 'Blocked',
+    code: `# robots.txt\nUser-agent: *\nDisallow: /compare\n\n# The page's own tag, which Google never reads\n<meta name="robots" content="noindex">`,
+    note: 'Google cannot crawl the page, so it never sees the noindex. The URL can stay indexed.',
+  },
+  after: {
+    label: 'Crawlable with noindex',
+    code: `# robots.txt\nUser-agent: *\nAllow: /\n\n# The page's own tag, which Google now reads\n<meta name="robots" content="noindex">`,
+    note: 'Google crawls the page, reads noindex and drops it from search.',
+  },
+}
+
+const decide = [
+  { title: 'You want it out of Google', text: 'Remove the robots.txt rule and add noindex to the page or its X-Robots-Tag header. Leave it crawlable until it drops out.', icon: ViewOffIcon },
+  { title: 'You want it in Google', text: 'Remove or narrow the rule that blocks it, so Google can read the page and show a proper result.', icon: TaskDone01Icon },
+  { title: 'It is private', text: 'Put it behind a sign-in. Neither robots.txt nor noindex keeps a page private.', icon: Robot01Icon },
+  { title: 'You link to it yourself', text: 'Your own links and sitemap are often how Google finds it. Drop them for pages you want out.', icon: Link01Icon },
+]
+
+const faq = [
+  {
+    question: 'What does Indexed, though blocked by robots.txt mean?',
+    answer:
+      'Google indexed the URL even though robots.txt stops it crawling the page. Google’s Page indexing report help says Google respects robots.txt but can still index a URL using information from pages that link to it. Because it never read the page, any snippet will probably be very limited.',
+  },
+  {
+    question: 'Is Indexed, though blocked by robots.txt bad?',
+    answer:
+      'It means robots.txt and your intent disagree. If you wanted the page out of Google, the block isn’t doing that. If you wanted it in, Google shows a weak result because it can’t read the page. Either way, one of the two needs to change.',
+  },
+  {
+    question: 'How do I fix Indexed, though blocked by robots.txt?',
+    answer:
+      'Decide whether the page belongs in Google. To keep it out, remove the robots.txt block and add noindex. To keep it in, remove the block so Google can crawl it. Then click Validate fix in Search Console.',
+  },
+  {
+    question: 'Why doesn’t adding noindex fix it?',
+    answer:
+      'Because Google can’t crawl the page to see the noindex. Google says a robots.txt block prevents noindex from being seen. Allow crawling first, and leave the page crawlable until it drops out.',
+  },
+  {
+    question: 'Why not just remove it with the Removals tool?',
+    answer:
+      'A removal request in Search Console only hides a URL for a while. Use it when you need the page gone now, and add noindex and allow crawling so the page stays out once the removal ends.',
+  },
+]
+---
+
+<BaseLayout
+  title="Indexed, though blocked by robots.txt: what to change"
+  description="What Indexed, though blocked by robots.txt means in Search Console, why the block doesn't keep pages out of Google, and how to fix each page across your site."
+  canonicalPath="/guides/indexed-though-blocked-by-robots-txt"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Indexed, though blocked by robots.txt"
+      lead="Decide whether each page belongs in Google, then make robots.txt and the page agree."
+      answer="Indexed, though blocked by robots.txt means Google indexed the URL from links to it, without crawling the page, because robots.txt stops it reading the page. To keep the page out of Google, remove the block and add noindex. To keep it in, remove the block so Google can read the page and show a proper result."
+      setupId="indexed-blocked-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="meaning-heading">
+        <SectionHeading
+          id="meaning-heading"
+          title="What does Indexed, though blocked by robots.txt mean?"
+          text="Indexed, though blocked by robots.txt means Google knows the URL from links to it and put it in the index without reading the page. Search Console lists it as a warning, because the block and the index disagree."
+        />
+        <div class="max-w-3xl">
+          <UrlMap
+            rows={urls}
+            title="How a blocked URL gets indexed, on example.com"
+            caption="An example. Google never fetches the page, but a link elsewhere is enough to index the URL."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="why-heading">
+        <SectionHeading
+          id="why-heading"
+          title="Why doesn't robots.txt keep a page out of Google?"
+          text="Because robots.txt stops crawling, and a URL can be indexed without being crawled."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Google's{' '}
+            <a href="https://developers.google.com/search/docs/crawling-indexing/robots/intro" target="_blank" rel="noreferrer">introduction to robots.txt</a>{' '}
+            says the file manages crawler traffic and is not a way to keep a
+            page out of Google. A disallowed URL can still be indexed when
+            other pages link to it, and its result shows no description.
+          </p>
+          <p>
+            The block also hides the one signal that would remove it. A{' '}
+            <code>noindex</code> tag only works when Google crawls the page
+            and reads it, and robots.txt stops that crawl.
+          </p>
+          <BeforeAfter
+            before={fixes.before}
+            after={fixes.after}
+            title="The block hides the noindex"
+            caption="The same page tag. Only the second robots.txt lets Google read it."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="decide-heading">
+        <SectionHeading
+          id="decide-heading"
+          title="How do you fix each page?"
+          text="Decide what the page should be, then change robots.txt, the page or both to match."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {decide.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="check-heading">
+        <SectionHeading
+          id="check-heading"
+          title="How do you check every blocked page on your site?"
+          text="With SEO Skill, which counts the URLs Google reports under this reason, then reads each one live for a noindex and crawls your site for every page your rules block."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill to your agent, then ask:</p>
+          <CodeBlock prompt value="Which URLs on example.com does Google list as Indexed, though blocked by robots.txt? For each one, tell me which robots.txt rule blocks it, whether the page has noindex, and whether it should be in Google. Then fix our robots.txt and pages in the codebase." wrap />
+          <p>Or run the index check in a terminal:</p>
+          <CodeBlock value="seo index --site example.com" />
+          <p>
+            The index check groups the URLs it inspects by Google's reason,
+            this one included, and shows what each page returns now and
+            whether robots.txt blocked Google at its last check. The{' '}
+            <a href="/docs/page">page check</a> reads one URL's robots meta
+            tag and <code>X-Robots-Tag</code> header, so you can see whether
+            a noindex is waiting behind the block.
+          </p>
+          <p>
+            To find the rule, paste the URL into the free{' '}
+            <a href="/tools/robots-txt-validator">robots.txt checker</a>. It
+            shows whether Googlebot can read it and the line that decides.
+            For the whole site, the <a href="/docs/crawl">site crawl</a>{' '}
+            lists every page your rules stop it from fetching, so you catch
+            the next one before Google indexes it.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="indexed-blocked-faq">
+        <SectionHeading
+          id="indexed-blocked-faq"
+          title="Questions about Indexed, though blocked by robots.txt"
+          text="These are the follow-ups people ask after they see it in Search Console."
+        />
+        <FaqAccordion items={faq} id="indexed-blocked-faq-list" />
+      </section>
+
+      <StatusGuides current="/guides/indexed-though-blocked-by-robots-txt" />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Check your blocked pages with your agent"
+          text="Add SEO Skill to your agent, sign in with Google and ask which blocked pages are in Google."
+        />
+        <SetupPrompts id="indexed-blocked-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

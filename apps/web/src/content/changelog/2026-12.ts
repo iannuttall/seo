@@ -14,6 +14,20 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
     kind: 'Fixed',
+    title: 'AI answers that fail no longer use your usage',
+    text: 'When ChatGPT, Gemini, AI Mode or AI Overviews fails to answer one of your questions, that answer now costs nothing, and the result names it so your agent can ask just that question and engine again.',
+    points: [
+      'Paging through keyword ideas for several seeds keeps the same total on every page and never pays again.',
+      'An overlap check leaves out a keyword whose search came back with no results, instead of showing it as no overlap.',
+    ],
+    link: {
+      href: '/docs/ai-visibility#when-an-answer-fails',
+      label: 'When an answer fails',
+    },
+  },
+  {
+    date: '2026-12-11',
+    kind: 'Fixed',
     title: 'Long date ranges no longer compare against empty months',
     text: 'Ask your agent for Search Console rows over a long range and the previous period no longer shows 0 for months Google no longer keeps. Those numbers stay empty, and the result says which dates the comparison covers.',
     points: [

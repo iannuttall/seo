@@ -277,6 +277,9 @@ export async function dataForSeoPost(
 // Task in queue (40601 handed, 40602 in queue): not ready yet.
 export const DATAFORSEO_NOT_READY = new Set([40601, 40602])
 export const DATAFORSEO_NO_RESULTS = NO_RESULTS
+// The engine failed after DataForSEO's own retries. DataForSEO gives the
+// task's cost back, so it is not charged on.
+export const DATAFORSEO_ENGINE_FAILED = SE_ERRORS
 
 // A queued task's state and, once it is done, its first result.
 export async function dataForSeoGet(

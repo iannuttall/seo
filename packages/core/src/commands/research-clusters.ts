@@ -82,6 +82,12 @@ export async function clusterOptions(
     queueWaitMs: surface.queueWaitMs,
     decisionModel: (await surface.decisionModel?.()) ?? null,
     business: context?.text ?? null,
+    // A site with no business context gets no fits label; say why.
+    ...(site && !context?.text
+      ? {
+          fitsNote: `fits is empty: ${site} has no business context saved, which fits is judged against. Write it with ${surface.deps.call('next', { site })}, then call again with the same keywords: the searches are read back at no cost and each cluster gets fits.`,
+        }
+      : {}),
   }
 }
 
@@ -206,6 +212,8 @@ export async function runClusters(
     detail: Detail
     // The target site's business context, for the fits label.
     business?: string | null
+    // Why fits is empty when the target has no business context.
+    fitsNote?: string
   },
   headers: Headers,
   options: {
@@ -395,6 +403,7 @@ export async function runClusters(
     runner
       ? `intent, page_type${business ? ' and fits' : ''} are TypeSafe's Jev judgements from each cluster's keywords and top pages${business ? ' and the business context' : ''}, with how sure it was (fits is the probability, 0 to 1). They are labels to review, not data.${failedLabels ? ` ${failedLabels} clusters have no labels: the model did not answer.` : ''}`
       : 'No decision model is set up here, so the clusters have no intent or page type labels.',
+    ...(runner && !business && input.fitsNote ? [input.fitsNote] : []),
     fresh ? costNote : 'Read back from the earlier run at no cost.',
   ]
   return {

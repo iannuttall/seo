@@ -329,7 +329,8 @@ test('keyword_metrics lists a keyword with a null volume as no data', async () =
 })
 
 // Reading the next page, or the same rows in full, asked the provider again
-// and paid again.
+// and paid again. With several seeds, the saved rows pass the limit asked
+// of each seed, and pages past it asked again too, with a growing total.
 test('paging a research result reads the saved rows at no new cost', async () => {
   let calls = 0
   globalThis.fetch = (async () => {
@@ -362,7 +363,7 @@ test('paging a research result reads the saved rows at no new cost', async () =>
     runResearch(
       {
         action: 'keyword_ideas',
-        keywords: ['seed'],
+        keywords: ['seed a', 'seed b', 'seed c'],
         offset,
         detail,
       },
@@ -370,14 +371,23 @@ test('paging a research result reads the saved rows at no new cost', async () =>
       { call: () => '', store },
     )
   const first = (await ask(0, 'rows')).data as Record<string, unknown>
-  const second = (await ask(50, 'rows')).data as Record<string, unknown>
+  const pages = []
+  for (const offset of [50, 100, 150, 200]) {
+    const page = (await ask(offset, 'rows')).data as Record<string, unknown>
+    pages.push([page.costUsd, page.next])
+  }
   const full = (await ask(0, 'full')).data as Record<string, unknown>
-  assert.equal(calls, 1)
-  assert.deepEqual([first.costUsd, first.next], [0.05, 50])
-  assert.deepEqual([second.costUsd, second.next], [0, null])
+  assert.equal(calls, 3)
+  assert.deepEqual([first.costUsd, first.next], [0.15, 50])
+  assert.deepEqual(pages, [
+    [0, 100],
+    [0, 150],
+    [0, 200],
+    [0, null],
+  ])
   assert.deepEqual(
     [(full.rows as unknown[]).length, full.next, full.rowsLeftOut],
-    [80, null, 0],
+    [240, null, 0],
   )
 })
 
@@ -483,7 +493,8 @@ test('zero-volume keywords tell a zero from unknown', () => {
 
 // DataForSEO started returning every organic result as a google.com/goto
 // redirect, so serp_overlap compared no pages at all and every pair read
-// shared_pages 0. Breadcrumbs still name the site and path.
+// shared_pages 0. Breadcrumbs still name the site and path. A keyword whose
+// page had no organic results was paired as 0 overlap with every other.
 test('serp_overlap matches redirect results by their breadcrumb', async () => {
   const goto = (crumb: string, rank: number) => ({
     type: 'organic',
@@ -513,6 +524,16 @@ test('serp_overlap matches redirect results by their breadcrumb', async () => {
       goto('https://shop.example › grinders', 4),
       goto('https://example.com › guides › burr', 5),
     ],
+    // No organic results, only a featured snippet: nothing to compare.
+    'grinder deals': [
+      {
+        type: 'featured_snippet',
+        rank_group: 1,
+        rank_absolute: 1,
+        url: 'https://example.com/deals/',
+        domain: 'example.com',
+      },
+    ],
   }
   globalThis.fetch = (async (input: Request) => {
     const [task] = (await input.json()) as { keyword: string }[]
@@ -530,7 +551,7 @@ test('serp_overlap matches redirect results by their breadcrumb', async () => {
 
   const out = await research('dataforseo', dataForSeo, {
     action: 'serp_overlap',
-    keywords: ['coffee grinder', 'burr grinder'],
+    keywords: ['coffee grinder', 'burr grinder', 'grinder deals'],
     target: '',
     country: 'us',
     limit: 100,
@@ -541,6 +562,9 @@ test('serp_overlap matches redirect results by their breadcrumb', async () => {
   assert.equal(out.rows[0]?.shared_sites, 4)
   assert.equal(out.rows[0]?.pages_compared_a, 2)
   assert.equal(out.rows[0]?.pages_compared_b, 3)
+  // The page with no organic results is named, not paired as no overlap.
+  assert.equal(out.rows.length, 1)
+  assert.deepEqual(out.noData, ['grinder deals'])
 })
 
 // A video result behind a redirect link has a breadcrumb of views and age,

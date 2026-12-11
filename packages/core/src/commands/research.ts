@@ -66,6 +66,7 @@ import {
   dataForSeoLanguage,
   FILTER_INPUTS,
   GAP_COMPETITORS,
+  noDataNote,
   OVERLAP_KEYWORDS,
   type ResearchAction as ProviderAction,
   RESEARCH_DEVICES,
@@ -293,6 +294,7 @@ export async function runResearch(
     decisionModel?: DecisionModel | null
     queueWaitMs?: number
     business?: string | null
+    fitsNote?: string
     dismissed?: Parameters<typeof runLinkPages>[0]['dismissed']
   },
 ): Promise<CommandResult> {
@@ -411,6 +413,7 @@ export async function runResearch(
         offset,
         detail: input.detail ?? 'summary',
         business: options.business,
+        fitsNote: options.fitsNote,
       },
       keys,
       {
@@ -921,20 +924,6 @@ const SCOPE_TEXT: Record<ResearchScope, string> = {
   domain: 'the whole site with its subdomains',
   prefix: 'every URL under this path',
   exact: 'this page only',
-}
-
-// Why some keywords have no rows: the provider has no data for them, or
-// Google showed no results, which is not the same as nobody ranking.
-function noDataNote(
-  provider: string,
-  action: ResearchAction,
-  keywords: string[],
-): string {
-  const list = keywords.join(', ')
-  if (action === 'serp') {
-    return `No results: ${provider} got an empty results page for ${list}${provider === 'dataforseo' ? ', twice' : ''}. Google sometimes shows no results for rare or filtered searches and shows them on the next request, so this does not mean nothing ranks. Ask again later${provider === 'dataforseo' ? ', or use provider ahrefs' : ''}.`
-  }
-  return `No data: ${provider} has no metrics for ${keywords.length} of the keywords asked for (${list}). Their volume is unknown, not zero.`
 }
 
 // How many link_gap rows get a Domain Rating to sort by when the gap comes

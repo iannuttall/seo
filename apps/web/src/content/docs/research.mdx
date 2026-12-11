@@ -262,7 +262,7 @@ Cluster these keywords into pages for example.com: keyword clustering, keyword c
 
 Each keyword is one Google search of the top 10 results. A keyword joins a cluster when at least 3 of its top 10 pages also rank for the cluster's first keyword, and a cluster is named after that first keyword. Pass the keywords by search volume, highest first, so each cluster leads with its biggest search. Keywords that share too few pages with any other become a cluster of their own.
 
-Your agent gets labels for each cluster from Jev, a model from TypeSafe: what the searcher wants (to learn, to buy and so on) and the kind of page that ranks (a guide, a tool, a comparison), each with how sure it was. With one of your sites as the target, Jev also judges whether a page for the cluster would bring people who could become your customers, from the site's [business context](/docs/next#write-the-business-context). The labels are judgements to review, not data. On the hosted MCP they come with the result. In the CLI they need a TypeSafe key, saved on your [account page](/docs/keys) or on your machine.
+Your agent gets labels for each cluster from Jev, a model from TypeSafe: what the searcher wants (to learn, to buy and so on) and the kind of page that ranks (a guide, a tool, a comparison), each with how sure it was. With one of your sites as the target, Jev also judges whether a page for the cluster would bring people who could become your customers, from the site's [business context](/docs/next#write-the-business-context). When the site has no business context, the result says so and that judgement stays empty. Write the context, then ask for the same keywords again to get it without paying for the searches again. The labels are judgements to review, not data. On the hosted MCP they come with the result. In the CLI they need a TypeSafe key, saved on your [account page](/docs/keys) or on your machine.
 
 The searches run on DataForSEO's queue, about {usage(1000 * COST.clusterKeyword)} of your [plan's usage](/docs/usage) for 1,000 keywords. They take about five minutes on average, and longer when DataForSEO is busy. Your agent gets back how many searches are done and calls again with the same keywords to read the clusters at no cost. In a terminal the command waits up to 10 minutes.
 
@@ -282,7 +282,7 @@ A page can be indexed and still not show for a `site:` search, so `not found` is
 
 ## Repeat a request without paying again
 
-A research result is kept for a day. The next page, and the same rows in full, are read from it at no new cost, and the result says so. Asking for the full detail gives every row that was read. In a terminal you can also ask the provider again instead of reading the kept result.
+A research result is kept for a day. The next page, and the same rows in full, are read from it at no new cost, and the result says so. Keyword ideas for several seed keywords page through one kept result too, so the total stays the same from the first page to the last. Asking for the full detail gives every row that was read. In a terminal you can also ask the provider again instead of reading the kept result.
 
 A DataForSEO request that matches one from the last hour, such as the same search results, index check, keyword lookup or backlinks call, gets that answer again at no cost instead of paying twice, and so does a request sent while the same one is still running. An empty, partial or failed answer is never reused, so asking again after one of those pays for a fresh answer. AI answer checks have their own rules, [below](#check-whether-ai-answers-cite-your-site). The free tools on this site reuse a result for the same input for an hour too.
 
@@ -298,7 +298,7 @@ When a provider has more rows than one request reads, the result says how many i
 
 ## When a result is empty
 
-An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Ask for the exact pages, or use Ahrefs, when you need the full URLs.
+An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. In an overlap check, a keyword whose page had no organic results is left out of the pairs and named, so it never reads as no overlap. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Ask for the exact pages, or use Ahrefs, when you need the full URLs.
 
 ## Check whether AI answers cite your site
 

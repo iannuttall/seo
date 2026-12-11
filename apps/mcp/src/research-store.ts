@@ -25,9 +25,15 @@ export function researchStore(env: Pick<Env, 'DB'>): ResearchStore {
   }
 }
 
-// The hourly cleanup.
+// The hourly cleanup, with the ai_answers charges past the 31 days a task
+// can be read back in (migrations/0050_answer_charges.sql).
 export async function deleteExpiredResearch(env: Env, now: number) {
-  await env.DB.prepare('DELETE FROM research_cache WHERE expires_at <= ?1')
-    .bind(now)
-    .run()
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM research_cache WHERE expires_at <= ?1').bind(
+      now,
+    ),
+    env.DB.prepare('DELETE FROM answer_charges WHERE at <= ?1').bind(
+      now - 31 * 86_400_000,
+    ),
+  ])
 }

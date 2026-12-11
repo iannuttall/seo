@@ -1,13 +1,13 @@
 ---
 name: writing-how-id-grow-posts
-description: "Researches, writes and launches a \"How I'd grow <company>\" AI search and SEO teardown on the seoskill.dev blog: SEO Skill data for every domain the company owns, an interactive MDX post, seo lint, a sceptical review, an Amp draft document for Ian's review, and a Typefully X draft tagging the company. Use when asked to write, draft, update or publish a How I'd grow post or teardown, or to pick the next company for the series."
+description: "Researches, writes and launches a \"How I'd grow <company>\" AI search and SEO teardown on the seoskill.dev blog: SEO Skill data for every domain the company owns, an interactive MDX post, seo lint, a sceptical review, an Amp draft document for Ian's review, and an @seoskilldev X post tagging the company. Use when asked to write, draft, update or publish a How I'd grow post or teardown, or to pick the next company for the series."
 metadata:
   internal: true
 ---
 
 # Writing How I'd grow posts
 
-One post a day while there's a backlog: an AI search (AEO) and SEO teardown of a company people know, built from SEO Skill data, written as interactive MDX in `apps/web/src/content/blog/<slug>.mdx`, and shared on X with the company tagged ("How I'd grow @every with SEO"). SEO and AEO are the same work, and AI search is the hook that gets people's attention, so the lead, opening section and findings lead with it. Every post markets SEO Skill and Index My Site by showing how it was made and ending with both.
+One post a week: an AI search (AEO) and SEO teardown of a company people know, built from SEO Skill data, written as interactive MDX in `apps/web/src/content/blog/<slug>.mdx`, and shared from `@seoskilldev` on X with the company tagged ("How I'd grow @every with SEO"). SEO and AEO are the same work, and AI search is the hook that gets people's attention, so the lead, meta description, opening section and X post lead with it. Every post markets SEO Skill and Index My Site by showing how it was made and ending with both.
 
 Read `CONTENT.md`, `apps/web/AGENTS.md` and `apps/web/POSITIONS.md` before drafting. Use `apps/web/src/content/blog/how-id-grow-every.mdx` (portfolio company) and `how-id-grow-monologue.mdx` (single product inside a portfolio) as the reference for voice and exhibits, and `apps/web/src/pages/alternatives/[slug].astro` as the reference for honest comparison and alternatives pages. Where the November posts differ from this skill (for example putting AI search near the end or recommending brand-owned best-of lists), this skill wins.
 
@@ -17,6 +17,7 @@ Read `CONTENT.md`, `apps/web/AGENTS.md` and `apps/web/POSITIONS.md` before draft
 - Good targets: a company Ian's audience knows, a founder active on X, a clear gap between authority or product reputation and non-brand search / AI visibility, and ideally several brands or domains. Portfolio links and weak product pages are where the fastest wins usually sit.
 - List every domain and brand it owns before any research. Check whether a "small" site actually moved domain by following redirects from the old one. Check alternate TLDs (.app, .net, .ai) for full mirrors that return 200, not only redirects. Leave out a domain you can't tie to the company.
 - Note related companies that are not owned, such as a former parent or spin-out. Their links to the company still count, but describe them as a separate company.
+- Check whether the company's current search or AI traffic relies on a working tactic that public attention could hurt (for example a single list page carrying most of their traffic, or an outsourced AI answers hub). Never pick a company just to expose a working tactic, and never single out or dissect one in the post; count that traffic in the totals and focus on the upside the company is missing.
 - Read the X handle from the company's own site (footer, author pages). Never guess one. It goes in frontmatter `x.company`: the account that speaks for the brand. When there is no company account and the founder is the brand (a personal newsletter), use the founder's handle there.
 
 ## 2. Pull the data with SEO Skill
@@ -73,11 +74,11 @@ Call third-party numbers estimates, and treat a small estimate as a floor becaus
 Frontmatter:
 
 ```yaml
-title: How I'd grow <Company> with SEO        # 30 to 60 characters
-description: ...                              # one plain sentence, 70 to 160 characters
+title: How I'd grow <Company> with SEO        # 30 to 60 characters; keep this exact format
+description: ...                              # one plain sentence, 70 to 160 characters; lead with AI search
 heading: How I'd grow <Company>
-lead: One or two short sentences, as you'd say it out loud.
-date: 'YYYY-MM-DD'                            # the day it ships; the post goes live as soon as it's approved
+lead: One or two short sentences, as you'd say it out loud, leading with AI search.
+date: 'YYYY-MM-DD'                            # the day it ships on the weekly cadence
 topic: teardowns
 company: <Company>
 x:
@@ -120,6 +121,7 @@ Series rules:
 - **One domain beats subdomains; less is more.** Recommend folding subdomains and side sites into subfolders on the main domain, or into the platform's post path when it can't serve folders, with a 301 from every old address. Make an exception only with evidence against it, and say what the evidence is.
 - **Turn the best social posts into lasting pages.** When step 7 finds evergreen social posts with strong reach and no ranking web copy, propose the playbook: the long version on the web, a short post that links to it, and the link in a reply under the original post.
 - **Lead with the upside.** The title, the lead and the opening section open on what the company could win (AI recommendations, buying searches, proprietary data, what already works), never on spam, penalties or link-profile cleanup. Put spam or hijacked pages last in a short neutral housekeeping note, and keep the numbers. Order fixes by the revenue growth they bring.
+- **Never expose a working tactic that could hurt the company.** A teardown never singles out or dissects a tactic that is working for the company today when drawing public attention to it could hurt them (for example a list page that carries most of their traffic, or an outsourced AI answers hub). The post can count that traffic in its totals, and it focuses on the upside the company is missing.
 - **An Ahrefs or DataForSEO count is a minimum.** A count of ranking pages, spam accounts or links is the floor, not the total: write "starting with the 24 that rank", not "the 24 accounts".
 - **Brand search is a strength, not a problem.** Call searches for the company's own name brand searches (or brand search, brand demand), never "people typing its name". Frame the gap as non-brand search: people who need the product and don't know the brand yet. Leave brand searches out of keyword gap tables and say so in the caption. When the name is an ordinary word (Amp, Linear, Notion), say what else the word means and count only clearly branded searches as brand.
 - **Say "mentions" and "cites", never "names" (`CONTENT.md`).** An AI answer or page **mentions** a brand when it uses its name and **cites** it when it links to it.
@@ -214,7 +216,7 @@ Check every exhibit in the dev server (`amp orb service start blog-dev --command
 1. The post renders in the dev server with no errors (a broken JSX attribute passes lint but crashes the page) and screenshots at desktop (1280×900) and phone (390×844) in light and dark mode are inspected.
 2. `node dist/cli.js lint apps/web/src/content/blog/<slug>.mdx` shows 0 errors and 0 warnings. Read every "to review" item (`absolute` and standalone-section items especially) and change any line that fails the question.
 3. Every number traces to `sources.md`, and no run or research dates appear in post prose or exhibit captions.
-4. **Sceptical subagent review (`apps/web/AGENTS.md`):** Before publishing (and before Ian's review of a finished draft), hand a separate subagent that has not seen the drafting the draft, `apps/web/POSITIONS.md`, live posts on the same topic, and `sources.md`. Do not tell it the post is right. Ask it to flag any claim that contradicts `POSITIONS.md` or another live post, goes further than its source, gives a number without a source, or recommends advice another post argues against. Fix every finding or record why it stands before publishing.
+4. **Sceptical subagent review (`apps/web/AGENTS.md`):** Before publishing (and before Ian's review of a finished draft), hand a separate subagent that has not seen the drafting the draft, `apps/web/POSITIONS.md`, live posts on the same topic, and `sources.md`. Do not tell it the post is right. Ask it to flag any claim that contradicts `POSITIONS.md` or another live post, goes further than its source, gives a number without a source, recommends advice another post argues against, or singles out or dissects a working tactic whose public exposure could hurt the company (such as a list page carrying most of their traffic or an outsourced AI answers hub). Fix every finding or record why it stands before publishing.
 5. `pnpm build`, `pnpm typecheck`, `pnpm test` and `pnpm lint` pass, and the post stays out of `dist` and the sitemap while `draft: true`.
 
 ## 6. Feed it back into SEO Skill
@@ -229,13 +231,13 @@ Then raise the list with Ian. Only changes any SEO Skill user would want go into
 
 ## 7. Ian's review
 
-Turn the post into Markdown with `node .agents/skills/writing-how-id-grow-posts/scripts/mdx-to-markdown.mjs apps/web/src/content/blog/<slug>.mdx` and publish it as an Amp document artifact titled "Draft: How I'd grow <Company>" in the folder "How I'd grow". Read the artifact's comments before each update, and reply to each comment you address.
+Turn the post into Markdown with `node .agents/skills/writing-how-id-grow-posts/scripts/mdx-to-markdown.mjs apps/web/src/content/blog/<slug>.mdx` and publish it as an Amp document artifact titled "Draft: How I'd grow <Company>" in the folder "How I'd grow". Include the proposed `@seoskilldev` X post text at the end of the draft document so Ian can review it alongside the post. Read the artifact's comments before each update, and reply to each comment you address.
 
 ## 8. Publish and launch
 
 Only after Ian approves the post:
 
 1. Before merging, re-pull the headline numbers and recheck that the issues are still live. Update anything that changed.
-2. Publish as soon as it's approved: set `date` to today and `draft: false`, run all four repo gates, and ship through a PR to `main`. Don't hold a ready post for a later date; only the X posts are spaced out.
+2. Ship on the weekly cadence: set `date` to the day it ships and `draft: false`, run all four repo gates, and ship through a PR to `main`.
 3. Submit the post URL to Index My Site once it's live.
-4. Draft the X post in Typefully as a plain post draft (not an X Article, and no `plan_at` or `publish_at`), in the shape of the Ben's Bites, Amp and Every posts, which did much better than title-and-link posts: `How I'd grow @handle with SEO` (the company's X handle from `x.company`), a blank line, one line that states the AI search and revenue upside with a number, a blank line, `What I found:` and four or five short bullets (`- `) that each carry a number from the post (leading with the AI search finding), then a blank line, `The full teardown, with the fixes I'd ship:` and the bare post link `https://seoskill.dev/blog/<slug>` with no utm parameters. Every number must be in the published post. Run the text through `seo lint`. X builds the card from the post's cover. Ian schedules it himself, for 13:15 UK time on the next free day in the X queue (one teardown a day), and only once the post returns 200.
+4. The company-tagging X post goes out from `@seoskilldev`, never from Ian's personal account, and nothing goes into Typefully for Ian. Keep the X post text in the Amp draft document, written to `@seoskilldev`'s rules (short bullets, no colons anywhere outside `https://`, standalone post, aiming for roughly 80 words or fewer): `How I'd grow @handle with SEO` (using `x.company`), a blank line, one short line stating the AI search and revenue upside with a number, a blank line, 2 to 4 short bullets (`- `) that each carry a specific number from the published post and lead with the AI search finding (no colon-led labels and no `What I found:` heading), a blank line, and a plain closing line with no colon followed by the bare link `https://seoskill.dev/blog/<slug>` (no utm parameters). Every number must appear in the published post. Lint the X post text as a `.md` file with `seo lint` (0 errors and 0 warnings; `.txt` flattens bullets). X builds the card from the post's cover. Only once the live post returns 200, send the approved X post text and live URL via `send_thread_message` to the `@seoskilldev` scheduling thread (`T-01a2417b-b65b-77b7-b998-8ffa593be80a`, https://ampcode.com/threads/T-01a2417b-b65b-77b7-b998-8ffa593be80a) so that thread schedules it.

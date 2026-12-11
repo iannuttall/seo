@@ -43,6 +43,12 @@ the time (Ahrefs). They may not keep working. The credible version tests
 each option, says who it suits and ranks a competitor first when it's
 better. A list that puts the publisher first every time is spam.
 
+Readers are free to publish them. The conservative option, offered as an
+option and not as a rule, is to leave your own product out of the list and
+mention it in a separate note. SEO Skill does that on its own lists because
+Ian chose to, not because data shows it works better. Don't present talk of
+Google clamping down on brands' own lists as proven.
+
 - Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo.
 
 ## AEO is mostly SEO

@@ -17,24 +17,14 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
     kind: 'Fixed',
-    title: 'Post ideas skip searches a viral post showed for once',
-    text: 'Ask what to post next on a social account, and your agent now suggests only searches Google shows you for most days. Searches from a post that took off for a few days are listed apart, and a post with an average position of 6 is no longer called 6th.',
+    title: 'Post ideas now skip searches from a brief viral spike',
+    text: 'Ask what to post next on a social account, and your agent now suggests only searches where Google shows your posts on most days. Searches where a post appeared for only a few days, while it went viral, are listed separately. An average position of 6 is no longer described as ranking 6th.',
     points: [
       'A report on a social account no longer suggests rewriting the titles of posts nobody will go back and edit. Your agent points you to what to post next instead.',
     ],
     link: {
       href: '/docs/next#grow-a-social-profile-in-ai-search',
       label: 'Grow a social profile in AI search',
-    },
-  },
-  {
-    date: '2026-12-11',
-    kind: 'New',
-    title: 'Share your results and get a link from our home page',
-    text: 'Once one of your sites has a clear win, your agent asks you once for a short testimonial. Share your site and it gets a link from the seoskill.dev home page. Nothing goes up until you say yes.',
-    link: {
-      href: '/docs/next#share-a-testimonial-when-the-work-pays-off',
-      label: 'Share a testimonial when the work pays off',
     },
   },
   {

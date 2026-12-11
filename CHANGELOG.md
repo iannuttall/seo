@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.65.0
+
+### Changed
+
+- AI user agents share one list, by purpose: training, AI search index,
+  or a fetch for a person (such as ChatGPT-User). The free log file
+  analyzer on seoskill.dev uses it to give each AI crawler its own row.
+  `seo crawl` output is unchanged.
+
 ## 0.64.0
 
 ### Changed

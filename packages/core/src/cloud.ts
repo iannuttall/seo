@@ -12,6 +12,7 @@ import type { IssueStore, StoredIssue } from './commands/issues.js'
 import { bingRouter, LinkedAccounts } from './commands/linked.js'
 import type { ProgressPoint, ProgressStore } from './commands/progress.js'
 import type { ProgressRun } from './commands/progress-track.js'
+import type { TestimonialWin } from './commands/testimonial.js'
 import type { Usage } from './commands/usage.js'
 import type { WeekData } from './commands/week.js'
 import { SeoError } from './errors.js'
@@ -523,4 +524,16 @@ export async function cloudAccount(
     )
   }
   return { text: result.body.text, data: null }
+}
+
+// After seo next or seo report on a linked machine: the account's win to
+// ask a testimonial about, claimed once on the hosted server, or null.
+export async function cloudTestimonialWin(): Promise<TestimonialWin | null> {
+  const token = cloudToken()
+  if (!token) return null
+  const result = await call<{ win?: TestimonialWin | null }>(
+    '/account/cli/testimonial',
+    { token },
+  )
+  return result.ok ? (result.body.win ?? null) : null
 }

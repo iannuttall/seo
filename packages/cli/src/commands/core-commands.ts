@@ -56,6 +56,7 @@ import {
   teardownBrief,
   tracksProgress,
   UPDATES_SECTION,
+  withTestimonialAsk,
 } from '@seo/core/commands'
 import { defineCommand } from 'citty'
 import { booleanArg, csvArg, jsonFlag, numberArg, stringArg } from '../args.js'
@@ -361,17 +362,21 @@ export const reportCommand = defineCommand({
             return null
           })
     if (site === null) return
-    await run(args, (deps) =>
-      runReport(
-        {
-          site,
-          section: section as SectionId | undefined,
-          startDate: stringArg(args['start-date']),
-          endDate: stringArg(args['end-date']),
-          detail: detailArg(args),
-          offset: numberArg(args.offset),
-        },
+    await run(args, async (deps) =>
+      withTestimonialAsk(
+        await runReport(
+          {
+            site,
+            section: section as SectionId | undefined,
+            startDate: stringArg(args['start-date']),
+            endDate: stringArg(args['end-date']),
+            detail: detailArg(args),
+            offset: numberArg(args.offset),
+          },
+          deps,
+        ),
         deps,
+        true,
       ),
     )
   },

@@ -12,8 +12,9 @@ lead: The hosted MCP encrypts and keeps your linked accounts and any keys you sa
 | Your Google sign-ins | The encrypted email and tokens for each Google account you link. Used only to fetch your own data when you ask. |
 | API keys | Encrypted if you save them on your [account page](https://seoskill.dev/account). A key sent as a header is used for that request only and never saved. |
 | Reports, site lists and request logs | Not kept. Request logs are turned off. |
-| Issues lists | For any site you ask about, from the hosted MCP or a CLI linked to your account: the issues the checks found, what you marked each one and the before and after numbers for fixed ones. Kept until you delete your account. |
-| Business context | The notes your agent saves for a site with `seo next`, from the hosted MCP or a linked CLI: what it sells, who buys it, its conversion pages, brand names, competitors. Kept for any site until you delete your account, with the last 20 earlier versions so your agent can put one back. |
+| Issues lists | For any site you ask about, from the hosted MCP or a CLI linked to your account, we keep the issues the checks found, what you marked each one and the before and after numbers for fixed ones. Kept until you delete your account. |
+| Business context | The notes your agent saves for a site with `seo next`, from the hosted MCP or a linked CLI. They say what it sells, who buys it, its conversion pages, brand names and competitors. Kept for any site until you delete your account, with the last 20 earlier versions so your agent can put one back. |
+| Testimonial | If your agent asks for one, we keep when it asked and the win it named. If you send one, your words, the name to show and only the site URL, revenue or screenshot you agreed to show. A no keeps only that you said no. Withdrawing deletes what you sent. Kept until you delete your account. |
 | How you signed up | Written once: the sign-in path, the agent or app, and the site that sent you. No IP address or email. |
 | Sites in the weekly audit | The last two crawls, Google's index check for each known page with its clicks and impressions, alerts from the last 30 days, the weekly competitor check, and the latest two results of the weekly AI answer check for each question. Deleted when you remove the site. |
 | Internal linking tool runs | When you run it on the website, the crawl is deleted once the result is ready, and the result after 24 hours. Page text goes to TypeSafe so Jev can judge links. |
@@ -30,7 +31,7 @@ Sign in on your [account page](https://seoskill.dev/account) and choose **Delete
 
 ## The CLI
 
-The CLI runs on your machine. Your Google tokens, Bing key, settings and cached responses are files on your computer, and they stay there. Reports and crawls are not saved, except the issues list you ask for and the business context `seo next` saves. Those stay on your machine, unless you link the CLI to your seoskill.dev account with `seo login`: then they are kept with your account, as in the table above, so the CLI and the hosted MCP share them. Nothing else is sent to SEO Skill except the anonymous usage counts below.
+The CLI runs on your machine. Your Google tokens, Bing key, settings and cached responses are files on your computer, and they stay there. Reports and crawls are not saved, except the issues list you ask for and the business context `seo next` saves. Those stay on your machine, unless you link the CLI to your seoskill.dev account with `seo login`. Then they are kept with your account, as in the table above, so the CLI and the hosted MCP share them. Nothing else is sent to SEO Skill except the anonymous usage counts below.
 
 ## Anonymous usage counts
 

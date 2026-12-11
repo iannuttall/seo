@@ -31,6 +31,7 @@ import {
   SHARED_TOOLS,
   telemetryReportFor,
   toolAnnotations,
+  withTestimonialAsk,
 } from '@seo/core/commands'
 import * as z from 'zod/v4'
 import { executeReport } from './reports.js'
@@ -134,7 +135,13 @@ export function registerSharedTools(
       async (input: Record<string, unknown>) =>
         counted(shared.command, input, options.telemetry, async () => {
           const result = await runSharedTool(shared, surface, input, true)
-          return text(result.text)
+          // seo_next and seo_report end with the one testimonial ask on a
+          // linked machine, once the account has a measured win.
+          return text(
+            shared.name === 'seo_next' || shared.name === 'seo_report'
+              ? (await withTestimonialAsk(result, surface.deps)).text
+              : result.text,
+          )
         }),
     )
   }

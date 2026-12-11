@@ -22,6 +22,7 @@ import { siteContext } from '../context.ts'
 import { directory, signInHint } from '../google.ts'
 import { accountsOf, keysOf } from '../store.ts'
 import { weekSubmissions } from '../submissions.ts'
+import { claimTestimonialAsk } from '../testimonial.ts'
 import { withWeekUpdates } from './google-updates.ts'
 import { isMonday, unsentIndexChanges } from './index-roundup.ts'
 import { auditSites, siteId, siteIssues, siteObject } from './schedule.ts'
@@ -372,6 +373,9 @@ async function sendSummaries(
   const withUpdates = await withWeekUpdates(env, userId, summary, now).catch(
     () => summary,
   )
+  // The account's one testimonial ask goes in the first Monday summary
+  // queued after it is claimed, never in a first summary.
+  let asked = first
   for (const site of withUpdates.sites) {
     if (!properties.includes(site.property)) continue
     const data = {
@@ -399,9 +403,18 @@ async function sendSummaries(
       .bind(userId, site.property, first ? 'first' : week.start, now)
       .first()
     if (!claimed) continue
+    const testimonial = asked
+      ? null
+      : await claimTestimonialAsk(env, userId, 'email', now).catch(() => null)
+    asked = true
     const queued = await queueAlert(
       env,
-      { userId, type: 'weekly-summary', site: site.property, data },
+      {
+        userId,
+        type: 'weekly-summary',
+        site: site.property,
+        data: testimonial ? { ...data, testimonial } : data,
+      },
       now,
     ).catch(() => null)
     if (queued && unsent) await unsent.markSent([site.property])

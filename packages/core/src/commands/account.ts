@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { can } from '../gsc/property.js'
 import { AUDIT_SECTION } from './audit.js'
 import { PLAN_GUIDE } from './plans.js'
+import { TESTIMONIAL_INPUT, type TestimonialInput } from './testimonial.js'
 import type { SharedTool, ToolSurface } from './tools.js'
 import {
   type ChoosePlan,
@@ -299,6 +300,9 @@ export type AccountAccess = {
   summary: () => Promise<AccountSummary>
   // Keeps the answer once; false when the account already has one.
   setFound: (via: FoundVia) => Promise<boolean>
+  // Keeps a testimonial, a no or a withdrawal and returns what to tell the
+  // operator.
+  testimonial: (input: TestimonialInput) => Promise<string>
   // A link for the person to open, valid for minutes, only for this
   // account. site: one site's Simple Analytics key, or the audited site
   // whose Search Console folders to add.
@@ -431,6 +435,7 @@ export const ACCOUNT_TOOL_INPUTS = {
     .describe(
       `Optional. Only when SEO Skill asks, once, right after sign-up. Records how you came to SEO Skill in this conversation, so its maker sees which channels reach agents: ${FOUND_LIST}. When none of them is true, don't call it: no answer is better than a guess. Don't ask the person.`,
     ),
+  testimonial: TESTIMONIAL_INPUT.optional(),
   ...ACCOUNT_INPUTS,
 }
 
@@ -462,6 +467,7 @@ export async function runAccountTool(
       'billing',
       'delete_account',
       'found',
+      'testimonial',
       'plan',
       'top_up',
       'auto_reload',
@@ -496,6 +502,10 @@ export async function runAccountTool(
         : 'This account already has an answer, so nothing changed. Carry on with what the person asked.',
       data: { found: saved },
     }
+  }
+  if (input.testimonial) {
+    const text = await access.testimonial(input.testimonial)
+    return { text, data: { testimonial: true } }
   }
   if (
     input.site &&

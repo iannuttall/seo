@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { SeoError } from '@seo/core'
-import { runNext } from '@seo/core/commands'
+import { runNext, withTestimonialAsk } from '@seo/core/commands'
 import { defineCommand } from 'citty'
 import { booleanArg, strictNumberArg, stringArg } from '../args.js'
 import { requireSite } from '../selection.js'
@@ -84,10 +84,14 @@ export const nextCommand = defineCommand({
         : strictNumberArg(asked, '--history')
     const restore = strictNumberArg(args.restore, '--restore')
     const confirm = booleanArg(args.confirm)
-    await run(args, (deps) =>
-      runNext(
-        { site, context, confirm, history, restore, questions, autopilot },
+    await run(args, async (deps) =>
+      withTestimonialAsk(
+        await runNext(
+          { site, context, confirm, history, restore, questions, autopilot },
+          deps,
+        ),
         deps,
+        true,
       ),
     )
   },

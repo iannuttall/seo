@@ -265,16 +265,16 @@ Console site the account can see and the seo_next message to send the
 agent, or, when it sees none, how to fix the Google account. Replies go to
 `ALERT_REPLY_TO`. Accounts from before it was added never get it.
 
-Three days after sign-up, an account that has run no hosted tool beyond
-setup (`seo_sites`, `seo_account`, `seo_feedback`), and used no linked CLI
-more than two hours after linking it, gets one win-back email
+Three days or more after sign-up, an account that has run no hosted tool
+beyond setup (`seo_sites`, `seo_account`, `seo_feedback`), used no linked
+CLI more than two hours after linking it, and has no progress points,
+issues list, business context or plan, gets one win-back email
 (`src/win-back.ts`), in the same layout and daily limit. It says where and
 when the person signed up, the site the account can see and the seo_next
 message to send, or how to fix an account that sees none. Half the
 accounts get each of two subjects, and the weekly sign-up report counts how
-many used SEO Skill within 7 days of it. Accounts created before tool runs
-were counted per account (2 December 2026) or more than 30 days ago never
-get it.
+many used SEO Skill within 7 days of it. An account whose Google sign-in
+no longer answers is skipped.
 
 ### Alert webhooks
 

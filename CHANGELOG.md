@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.67.0
+
+### Added
+
+- Page checks read two more AI search controls: the tightest `max-snippet`
+  limit above 0, which caps how much Google's AI features can quote, and
+  Bing's `noarchive` and `nocache`, which keep a page from being linked in
+  Copilot or cut it to its title and snippet. Page facts carry them as
+  `google_snippet_limit` and `bing_ai`.
+- The library exports the AEO readiness checks behind
+  seoskill.dev/tools/aeo-readiness-checker: robots.txt read as each AI
+  crawler, the home page fetched as four AI crawlers to spot a possible
+  firewall block, and an empty app mount such as `<div id="root">` with
+  little text, as a sign that JavaScript builds the page.
+
+### Fixed
+
+- The one-time found-via question gives the exact call to answer it, on
+  its own line: `seo_account {"found": "<answer>"}` on the hosted MCP and
+  `seo account --found <answer>` in the CLI.
+
 ## 0.66.2
 
 ### Fixed

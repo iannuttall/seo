@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'Fixed',
+    title: 'Long date ranges no longer compare against empty months',
+    text: 'Ask your agent for Search Console rows over a long range and the previous period no longer shows 0 for months Google no longer keeps. Those numbers stay empty, and the result says which dates the comparison covers.',
+    points: [
+      'Sorting by best position puts days with no position last instead of first.',
+    ],
+    link: {
+      href: '/docs/data#the-previous-period',
+      label: 'The previous period',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'Improved',
     title: 'See what your fixes did, in the Monday email and from your agent',
     text: 'When fixes your agent made reach their 28 or 56 day result, the Monday summary now adds up their Google clicks before and after, such as 40 to 95, instead of only saying how many have results.',

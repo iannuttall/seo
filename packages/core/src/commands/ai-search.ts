@@ -434,7 +434,7 @@ export function aiSearchFixes(input: {
   }
   const answers = input.answers
   if (answers) {
-    // Questions where an answer names a competitor and not the site.
+    // Questions where an answer mentions a competitor and not the site.
     const lost = new Map<string, Set<string>>()
     for (const answer of answers.answers) {
       if (answer.result !== 'neither' || !answer.competitors.length) continue
@@ -447,7 +447,7 @@ export function aiSearchFixes(input: {
       .slice(0, 3)) {
       fixes.push({
         kind: 'competitor_named',
-        title: `AI answers name ${[...names].sort().join(', ')} for “${question}”, not you`,
+        title: `AI answers mention ${[...names].sort().join(', ')} for “${question}”, not you`,
         text: 'Give one page a direct answer to this question in its first paragraph, with facts only you have, such as prices, numbers or how it works. Then get onto the pages these answers cite.',
       })
     }
@@ -462,7 +462,7 @@ export function aiSearchFixes(input: {
       fixes.push({
         kind: 'cited_elsewhere',
         title: 'AI answers lean on a few other sites',
-        text: `${elsewhere.map((site) => `${site.host} (${site.answers})`).join(', ')}. These are often review sites, lists and forums. A page there that names your competitors and not you is worth a polite email.`,
+        text: `${elsewhere.map((site) => `${site.host} (${site.answers})`).join(', ')}. These are often review sites, lists and forums. A page there that mentions your competitors and not you is worth a polite email.`,
       })
     }
   }

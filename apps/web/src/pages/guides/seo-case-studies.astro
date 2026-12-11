@@ -27,7 +27,8 @@ const ilo = m(months, [4835, 10609, 45408, 57975, 28297, 12914])
 const moveMarkers = [
   { at: 'Aug', text: 'Content moved to ilo.so as a test' },
   { at: 'Sep', text: 'Content on ilo.so' },
-  { at: 'Oct', text: 'Content moved back to keep.md' },
+  { at: 'Oct', text: 'Content still on ilo.so' },
+  { at: 'Nov', text: 'Content moved back to keep.md on 13 November' },
 ]
 const seoskill = m(['Jul', 'Aug', 'Sep', 'Oct', 'Nov'], [8, 46, 255, 371, 602])
 
@@ -129,18 +130,18 @@ const faq = [
         <SectionHeading
           id="move-heading"
           title="What happened when keep.md moved its content to another domain?"
-          text="Its clicks fell from 11,962 in July to 1,566 in September while the content lived on ilo.so. After it moved back in October, keep.md had 14,902 clicks in the first 23 days of November."
+          text="Its clicks fell from 11,962 in July to 1,566 in September while the content lived on ilo.so. After it moved back on 13 November, keep.md had 14,902 clicks in the first 23 days of November."
         />
         <div class="grid grid-cols-1 gap-10">
-          <VerticalBars data={keep} markers={moveMarkers} unit="clicks" title="keep.md Google clicks a month" caption="The shaded months are when the content lived on ilo.so as a test. November runs to the 23rd." />
+          <VerticalBars data={keep} markers={moveMarkers} unit="clicks" title="keep.md Google clicks a month" caption="The shaded months are the test: the move to ilo.so in August, the months there and the move back on 13 November. November runs to the 23rd." />
           <VerticalBars data={ilo} markers={moveMarkers} unit="clicks" title="ilo.so Google clicks a month" caption="ilo.so has its own pages too, so its rise is not only keep.md's content." />
         </div>
         <p class="mt-6 max-w-2xl text-base leading-7 text-foreground-muted">
           Added together, the two sites had more clicks in August and
           September than in July. ilo.so's own pages make up part of that, so
           these numbers can't say how much of keep.md's traffic followed its
-          content. They do show keep.md's clicks returning in the month after
-          the content moved back.
+          content. They do show keep.md's clicks returning within days of the
+          content moving back on 13 November.
         </p>
       </section>
 

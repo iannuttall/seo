@@ -33,7 +33,7 @@ import { testimonials } from '@/content/testimonials'
             <div class="mt-auto pt-6">
               <p class="text-base leading-7 font-medium text-foreground">{item.name}</p>
               {item.site ? (
-                <a class="text-sm leading-6 text-foreground-muted underline-offset-4 hover:text-foreground" href={item.site.url}>
+                <a class="text-sm leading-6 text-foreground-muted underline-offset-4 hover:text-foreground" href={item.site.url} target="_blank" rel="nofollow noreferrer">
                   {item.site.label}
                 </a>
               ) : null}

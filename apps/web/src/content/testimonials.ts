@@ -1,8 +1,9 @@
 // Testimonials on the home page. Each one comes from a person who sent it
 // through their agent or by email, and Ian approved it. Every field past
 // quote and name is shown only because that person agreed to show it:
-// leave a field out when they didn't. A site gets a followed link from the
-// home page. To take one down, delete its entry.
+// leave a field out when they didn't. A site's link is always nofollow: the
+// link is never something we give in return for a testimonial. To take one
+// down, delete its entry.
 export type Testimonial = {
   quote: string
   // As they asked to be named, such as "Sam, founder of Example".

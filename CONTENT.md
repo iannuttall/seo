@@ -48,6 +48,10 @@ belong on the page.
 - **Audit** describes work that is genuinely an audit. Do not rename analysis,
   monitoring, measurement, or export tools as audits just to make the language
   consistent.
+- A search, an AI answer or a page **mentions** a site, brand or product when
+  it uses its name, and **cites** it when it links to it. Never say it
+  "names" one: "searches that don't mention it", "answers that cite your
+  site", not "searches that don't name it" or "answers that name you".
 
 Use the exact term a user will see in the interface or command. Do not switch
 between report, tool, check, command, and audit in the same section unless the

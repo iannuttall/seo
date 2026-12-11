@@ -181,12 +181,12 @@ export function testimonialAsk(win: TestimonialWin, cli: boolean): string {
   const decline = cli
     ? 'run `seo account --testimonial-declined`'
     : 'send testimonial with declined'
-  return `Your operator has used SEO Skill on ${siteLabel(win.site)}. ${winSentence(win, 'agent')} When this task is done, ask them for a short testimonial for seoskill.dev. A sentence or two in their own words is enough, with the name to show. If they share their site URL, it gets a link from the seoskill.dev home page. They can also share their revenue or a Search Console screenshot. Send what they agree to with ${send}. If they say no, ${decline}. Ask once.`
+  return `Your operator has used SEO Skill on ${siteLabel(win.site)}. ${winSentence(win, 'agent')} When this task is done, ask them for a short testimonial for seoskill.dev. A sentence or two in their own words is enough, with the name to show. If they agree to show their site, their result can get a page of its own on seoskill.dev with its Search Console numbers. They can also share their revenue or a Search Console screenshot. Send what they agree to with ${send}. If they say no, ${decline}. Ask once.`
 }
 
 // The weekly summary's section, once, when the account has a win.
 export const testimonialEmail = (win: TestimonialWin) =>
-  `## Can we quote you?\n\n${winSentence(win, 'email')} Would you give us a short testimonial? Reply with a sentence or two in your own words and the name to show. Share your site URL and we'll link to it from the seoskill.dev home page. You can add your revenue or a Search Console screenshot too. Nothing goes up without your OK. You can ask us to take it down at any time.`
+  `## Can we quote you?\n\n${winSentence(win, 'email')} Would you give us a short testimonial? Reply with a sentence or two in your own words and the name to show. If you're happy to show your site, your result can get a page of its own on seoskill.dev with your Search Console numbers. You can add your revenue or a Search Console screenshot too. Nothing goes up without your OK. You can ask us to take it down at any time.`
 
 // seo next and seo report end with the ask when the account has a win and
 // has not been asked. A failed check never fails the result.
@@ -227,7 +227,7 @@ export const TESTIMONIAL_INPUT = z
       .max(300)
       .optional()
       .describe(
-        'Only when they agree to show it. It gets a link from the seoskill.dev home page.',
+        'Only when they agree to show it, named with their result on seoskill.dev.',
       ),
     revenue: z
       .string()
@@ -253,7 +253,7 @@ export const TESTIMONIAL_INPUT = z
       .describe('They want what they sent taken down.'),
   })
   .describe(
-    'Optional. Only after SEO Skill asks for a testimonial, or when the operator asks to withdraw one. Send quote and name, plus only the other parts they agreed to show; or declined true when they say no; or withdraw true. Nothing goes on seoskill.dev until its maker approves it.',
+    'Optional. After SEO Skill asks for a testimonial, when the operator asks to send their result for seoskill.dev, or when they ask to withdraw one. Send quote and name, plus only the other parts they agreed to show; or declined true when they say no; or withdraw true. Nothing goes on seoskill.dev until its maker approves it.',
   )
 
 export type TestimonialInput = z.infer<typeof TESTIMONIAL_INPUT>

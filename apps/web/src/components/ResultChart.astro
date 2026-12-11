@@ -1,0 +1,20 @@
+---
+// A win's weeks as columns, with the days a change went live marked, then
+// what else happened in the same weeks.
+import VerticalBars from './blog/VerticalBars.astro'
+import { type ResultEntry, readResult } from '@/content/results'
+
+type Props = { entry: ResultEntry }
+
+const { entry } = Astro.props
+const result = readResult(entry)
+---
+
+<VerticalBars
+  data={result.columns}
+  markers={result.markers}
+  unit="clicks"
+  title={`${entry.name}: ${entry.metric}`}
+  caption="Each column is a week from Monday to Sunday. The marked weeks are when a change went live."
+/>
+<p class="max-w-2xl text-base leading-7 text-foreground-muted">{entry.context}</p>

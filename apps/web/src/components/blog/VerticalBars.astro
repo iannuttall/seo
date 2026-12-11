@@ -8,7 +8,9 @@ import { compactNumber, formatNumber, niceTop } from './chart'
 import Exhibit from './Exhibit.astro'
 
 type Column = { label: string; value: number; note?: string }
-type Marker = { at: string; text: string }
+// `day` names the exact day in the list under the chart when a column
+// covers more than one, such as a week.
+type Marker = { at: string; text: string; day?: string }
 
 type Props = {
   data: Column[]
@@ -39,7 +41,7 @@ const ticks = (index: number, step: number) => index === last || (index % step =
 // in its panel instead of squeezing bars and labels together.
 const minColumn = labelled ? 4.5 : 1.25
 const columns = data.map((column, index) => {
-  const notes = markers.filter((marker) => marker.at === column.label).map((marker) => marker.text)
+  const notes = markers.filter((marker) => marker.at === column.label).map((marker) => (marker.day ? `${marker.day}: ${marker.text}` : marker.text))
   return {
     ...column,
     index,
@@ -149,7 +151,7 @@ const summary = `${title ?? 'Column chart'}. Use the left and right arrow keys t
             <li class="flex items-baseline gap-2">
               <span class="size-2.5 shrink-0 translate-y-px rounded-sm bg-warning" />
               <span>
-                <span class="text-foreground">{marker.at}</span>: {marker.text}
+                <span class="text-foreground">{marker.day ?? marker.at}</span>: {marker.text}
               </span>
             </li>
           ))}

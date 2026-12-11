@@ -25,7 +25,7 @@ import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
 export const CITED_PAGES_SECTION = 'cited-pages'
 export const CITED_PAGES_SECTION_TEXT =
-  "every page on another site that the latest AI answer check of the business context's questions cites, most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live), which competitors in the business context it names, and the next step for it. Pages that name a competitor but not the site come first, with how to find a topical reason to pitch each one. Spends no provider credit."
+  "every page on another site that the latest AI answer check of the business context's questions cites, most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live), which competitors in the business context it mentions, and the next step for it. Pages that mention a competitor but not the site come first, with how to find a topical reason to pitch each one. Spends no provider credit."
 
 // Pages read live each time, most cited first.
 const MAX_READ = 20
@@ -216,7 +216,7 @@ function nextStep(
       return mentioned === 'mentioned'
         ? 'It mentions the site: keep it accurate, and send the editor an update when the facts change.'
         : mentioned === 'not_mentioned'
-          ? `${rivals.length ? `It names ${rivals.join(', ')} but not the site. ` : ''}Pitch the editor with one topical reason to add the site, under Outreach in the notes: a product or section the page lacks, a fact that is out of date, a stat or tool the site has, or a comparison the page lacks. A free trial is fine with no conditions, disclosed by the editor; never pay for the mention or offer a link back.${type === 'article' ? ' Only where the product fits the article.' : ''}`
+          ? `${rivals.length ? `It mentions ${rivals.join(', ')} but not the site. ` : ''}Pitch the editor with one topical reason to add the site, under Outreach in the notes: a product or section the page lacks, a fact that is out of date, a stat or tool the site has, or a comparison the page lacks. A free trial is fine with no conditions, disclosed by the editor; never pay for the mention or offer a link back.${type === 'article' ? ' Only where the product fits the article.' : ''}`
           : 'Read it. If it leaves the site out, pitch the editor with a real reason to add it.'
     case 'directory':
     case 'app_store':
@@ -389,7 +389,7 @@ export async function runCitedPages(
       next_step: nextStep(type, mentioned, question, named ?? []),
     }
   })
-  // Pages that name a competitor but not the site first, the ones to pitch,
+  // Pages that mention a competitor but not the site first, the ones to pitch,
   // then the rest; each group keeps the most cited first.
   const gap = (row: (typeof unsorted)[number]) =>
     row.mentions_site === 'not_mentioned' &&
@@ -412,14 +412,14 @@ export async function runCitedPages(
     `By type: ${tally(rows.map((row) => row.type))}. Types are a guess from the URL and title; reading the page tells them apart.`,
     `Mentions the site, on the ${others.length} pages not run by a competitor or another product: ${tally(others.map((row) => row.mentions_site))}. ${read.length} of the most cited were read live; the rest are unknown, not unmentioned.${ownPages ? ` ${ownPages} cited ${ownPages === 1 ? 'page is' : 'pages are'} on the site itself and left out.` : ''}`,
     competitors.length
-      ? `Names a competitor but not the site: ${gaps} ${gaps === 1 ? 'page' : 'pages'}, listed first. names_competitors reads the same pages for the competitors in the business context, by domain and the name beside it; unknown where the page was not read or could not be judged.`
-      : 'The business context lists no competitors, so names_competitors says none. Add them under "## Competitors" to see which pages name them but not the site.',
+      ? `Mentions a competitor but not the site: ${gaps} ${gaps === 1 ? 'page' : 'pages'}, listed first. names_competitors reads the same pages for the competitors in the business context, by domain and the name beside it; unknown where the page was not read or could not be judged.`
+      : 'The business context lists no competitors, so names_competitors says none. Add them under "## Competitors" to see which pages mention them but not the site.',
     `Each answer is one sample and the cited pages change from check to check, so work on the pages cited again and again first. Never pay for a mention, offer a link back or post as anyone but yourself.`,
     `Outreach: ${OUTREACH_GUIDE}`,
   ]
   return {
     text: rowsText({
-      title: `Pages on other sites cited by the AI answers to ${site}'s ${latest.questions?.length ?? new Set(latest.answers.map((a) => a.question)).size} AI questions, from the check of ${latest.ran_at.slice(0, 10)}${prior ? ` against ${prior.ran_at.slice(0, 10)}` : ''}: pages that name a competitor but not the site first, then most cited first.`,
+      title: `Pages on other sites cited by the AI answers to ${site}'s ${latest.questions?.length ?? new Set(latest.answers.map((a) => a.question)).size} AI questions, from the check of ${latest.ran_at.slice(0, 10)}${prior ? ` against ${prior.ran_at.slice(0, 10)}` : ''}: pages that mention a competitor but not the site first, then most cited first.`,
       rows,
       offset: input.offset ?? 0,
       limit: PAGE_SIZE,

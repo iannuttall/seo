@@ -45,7 +45,7 @@ test('a readable page is mentioned or not_mentioned from its visible text', () =
   )
 })
 
-// Pages that name a competitor but not the site go first as pitches, so a
+// Pages that mention a competitor but not the site go first as pitches, so a
 // page that could not be judged must never say it names none.
 test('a page names competitors only from what could be read', () => {
   const rivals = [

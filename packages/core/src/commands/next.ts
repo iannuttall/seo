@@ -300,6 +300,16 @@ export async function runNext(
   const drafted = toBuild.filter((line) => /https?:\/\//.test(line))
   const fixed = list.issues.filter((issue) => issue.mark === 'fixed')
   const measured = fixed.filter((issue) => issue.measures?.length)
+  // Each fix's latest 28 or 56 day result, added up; 7-day checks are only
+  // early warnings.
+  const results = measured.flatMap((issue) => {
+    const latest = (issue.measures ?? [])
+      .filter((m) => m.days !== 7)
+      .sort((a, b) => b.days - a.days)[0]
+    return latest ? [latest] : []
+  })
+  const clicksBefore = results.reduce((sum, m) => sum + m.before.clicks, 0)
+  const clicksAfter = results.reduce((sum, m) => sum + m.after.clicks, 0)
   const checked = lastCheck(list.issues)
   const due = (id: NextStep) => (id === step ? ' (due now)' : '')
   const links = internalLinks(list.issues, now)
@@ -330,7 +340,7 @@ export async function runNext(
     `- Google Favorites: ${favorites ? FAVORITES_STATE[favorites] : step === 'unblock' ? 'after the step above' : 'due now, once'}.`,
     `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : `${growState}${growing ? '' : ', or sooner when the person asks for links'}`}.`,
     `- Autopilot: ${autopilot === 'on' ? 'on, with the rules under "## Autopilot" in the business context' : autopilot === 'off' ? 'off' : 'not set up'}.`,
-    `- Results: ${measured.length} fixed ${measured.length === 1 ? 'issue' : 'issues'} measured, ${fixed.length - measured.length} waiting for 28 days of Search Console data${measured.length ? `; ${call('report', { site, section: ISSUES_SECTION })} shows them` : ''}.`,
+    `- Results: ${measured.length} fixed ${measured.length === 1 ? 'issue' : 'issues'} measured, ${fixed.length - measured.length} waiting for 28 days of Search Console data${results.length ? `. Search Console clicks for the ${results.length === 1 ? 'fix with a 28 or 56 day result' : `${results.length} fixes with a 28 or 56 day result`} went from ${clicksBefore.toLocaleString('en')} to ${clicksAfter.toLocaleString('en')}, each over its latest result's days after the fix against the same number of days before. This shows timing, not proof the fixes caused it. Give the person this total in one line` : ''}${measured.length ? `; ${call('report', { site, section: ISSUES_SECTION })} shows each one` : ''}.`,
   ]
 
   return {

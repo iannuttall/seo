@@ -35,7 +35,7 @@ import {
   runsText,
 } from './progress-track.js'
 import { BRAND_DATA_FROM, rowTextFilters } from './rows.js'
-import { realIsoDate } from './shared.js'
+import { KEPT_DAYS, realIsoDate } from './shared.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
 // A site's progress: one point of Search Console numbers a week, saved the
@@ -72,10 +72,6 @@ export type ProgressStore = {
   // Adds a run, or replaces the one with the same id.
   saveRun: (site: string, run: ProgressRun) => Promise<void>
 }
-
-// Search Console keeps 16 months; older days come back empty, which would
-// look like zero.
-const KEPT_DAYS = 480
 
 const now = (deps: CommandDeps) => deps.now?.() ?? new Date()
 

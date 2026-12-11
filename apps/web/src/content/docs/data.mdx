@@ -18,6 +18,12 @@ Ask your agent for the rows you want, in plain words. You can group rows by up t
 Show me the queries on example.com that contain "pricing"
 ```
 
+### The previous period
+
+The previous period is the same number of days just before your dates. Search Console [keeps 16 months of data](https://support.google.com/webmasters/answer/7576553), so a long date range can reach back before it. Days Search Console no longer keeps are missing, not zero: their previous numbers and the change stay empty, and the result says which dates the comparison covers. When the whole previous period is older than 16 months, the result says there's no comparison, instead of showing every row gaining all of its clicks.
+
+The same goes for a site with more rows than Search Console lists. A row missing from one period might sit below the cut, so its numbers there stay empty rather than 0.
+
 ### Image, video, news and Discover
 
 Search Console counts web search apart from image search, video search, the News tab, Discover and Google News, and the report and these rows show web search unless you ask. Ask for another surface by name:
@@ -76,7 +82,7 @@ You can also split rows into brand and not brand. Google classifies brand search
 
 ### Sort the rows
 
-Rows come with the most clicks first. To rank them another way, ask your agent, such as "queries on example.com with the most impressions" or "pages with the lowest click-through rate and at least 100 impressions". You can sort by clicks, impressions, highest or lowest click-through rate, best position, or the biggest gain or loss in clicks or impressions, and leave out rows seen too rarely to judge. Each row also shows its impressions in the previous period and the change.
+Rows come with the most clicks first. To rank them another way, ask your agent, such as "queries on example.com with the most impressions" or "pages with the lowest click-through rate and at least 100 impressions". You can sort by clicks, impressions, highest or lowest click-through rate, best position, or the biggest gain or loss in clicks or impressions, and leave out rows seen too rarely to judge. Rows with no position, such as days with no impressions, go after every row that has one. Each row also shows its impressions in the previous period and the change.
 
 Search Console hands rows over with the most clicks first. On a very large site, the rows with the fewest clicks may not make the list, and the result says so; add a page or query filter to see them.
 

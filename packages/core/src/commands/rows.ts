@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { collapseFragmentPageRows } from '../analyze/page-fragments.js'
 import { SeoError } from '../errors.js'
 import type { SearchAnalyticsRequest } from '../gsc/client/types.js'
+import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import { isPlatformProperty } from '../gsc/property.js'
 import type { Detail } from './present.js'
 import { table } from './present.js'
@@ -10,6 +11,7 @@ import {
   dateWindow,
   earlierRange,
   FACTS_ONLY,
+  KEPT_DAYS,
   originOf,
 } from './shared.js'
 import type { CommandDeps, CommandResult } from './types.js'
@@ -238,15 +240,23 @@ const SORT_VALUE: Record<Sort, (row: Row) => number> = {
   impressions: (row) => Number(row.impressions ?? 0),
   ctr: (row) => Number(row.ctr ?? 0),
   ctr_low: (row) => -Number(row.ctr ?? 0),
-  // Best (lowest) position first; rows with no position go last.
+  // Best (lowest) position first; rows with no position go last. Position
+  // starts at 1, so 0 is no position too.
   position: (row) =>
-    row.position === null || row.position === undefined
-      ? Number.NEGATIVE_INFINITY
-      : -Number(row.position),
-  clicks_gain: (row) => Number(row.clicks_change ?? 0),
-  clicks_loss: (row) => -Number(row.clicks_change ?? 0),
-  impressions_gain: (row) => Number(row.impressions_change ?? 0),
-  impressions_loss: (row) => -Number(row.impressions_change ?? 0),
+    Number(row.position ?? 0) > 0
+      ? -Number(row.position)
+      : Number.NEGATIVE_INFINITY,
+  // A change that could not be measured (null) goes last.
+  clicks_gain: (row) => known(row.clicks_change),
+  clicks_loss: (row) => known(row.clicks_change, -1),
+  impressions_gain: (row) => known(row.impressions_change),
+  impressions_loss: (row) => known(row.impressions_change, -1),
+}
+
+function known(value: unknown, sign = 1): number {
+  return value === null || value === undefined
+    ? Number.NEGATIVE_INFINITY
+    : sign * Number(value)
 }
 
 // Search Console takes RE2 expressions of at most 4,096 characters.
@@ -532,6 +542,10 @@ export async function runRows(
   }
   const range = dateWindow(input, 28)
   const previous = earlierRange(range)
+  // Search Console keeps 16 months, so days before keptFrom are missing,
+  // not zero. An earlier period wholly before it is not read.
+  const keptFrom = shiftIsoDate(latestFinalGscDate(deps.now?.()), 1 - KEPT_DAYS)
+  const beforeGone = previous.endDate < keptFrom
   const query: Omit<SearchAnalyticsRequest, 'startDate' | 'endDate'> = {
     dimensions,
     type: SEARCH_TYPES[searchType],
@@ -551,7 +565,9 @@ export async function runRows(
   }
   const [current, before] = await Promise.all([
     deps.searchAnalytics(input.site, { ...query, ...range }),
-    deps.searchAnalytics(input.site, { ...query, ...previous }),
+    beforeGone
+      ? null
+      : deps.searchAnalytics(input.site, { ...query, ...previous }),
   ])
   const pageAt = dimensions.indexOf('page')
   // Page URLs with #fragments are one page; their rows merge.
@@ -560,7 +576,14 @@ export async function runRows(
       ? rows
       : collapseFragmentPageRows(rows, { pageKeyIndex: pageAt }).rows
   const now = merge(current.rows)
-  const then = merge(before.rows)
+  const then = merge(before?.rows ?? [])
+  // A row missing from a period is a zero only when that period's read
+  // was whole: no row limit hit and no days before keptFrom. Otherwise its
+  // values are unknown, so null.
+  const nowCapped = current.rowsFetched >= ROWS
+  const thenCapped = (before?.rowsFetched ?? 0) >= ROWS
+  const nowPartial = range.startDate < keptFrom
+  const thenPartial = previous.startDate < keptFrom
   const name = (keys: string[]) => keys.join('\u0000')
   // Dates never match across periods, so a date row pairs with the date the
   // same number of days into the earlier period.
@@ -583,10 +606,26 @@ export async function runRows(
   const at = (position: number | null) => (noQueries ? {} : { position })
   const before_ = (position: number | null) =>
     noQueries ? {} : { previous_position: position }
+  // The earlier day a date row pairs with.
+  const pairedDate = (date: string) =>
+    shiftIsoDate(
+      previous.startDate,
+      Math.round((Date.parse(date) - Date.parse(range.startDate)) / 86_400_000),
+    )
   const rows: Row[] = now.map((row) => {
     const key = keyOf(row.keys, range.startDate)
     seen.add(key)
     const old = earlier.get(key)
+    // A date row's earlier value rests on its paired day alone.
+    const unknown =
+      !old &&
+      (thenCapped ||
+        (dateAt >= 0
+          ? pairedDate(row.keys[dateAt] ?? '') < keptFrom
+          : thenPartial))
+    const was = (value: number | undefined) => (unknown ? null : (value ?? 0))
+    const clicksBefore = was(old?.clicks)
+    const impressionsBefore = was(old?.impressions)
     return {
       ...Object.fromEntries(dimensions.map((d, i) => [d, row.keys[i]])),
       clicks: row.clicks,
@@ -594,26 +633,28 @@ export async function runRows(
       ctr: row.ctr,
       ...at(row.position),
       ...(dateAt >= 0 ? { previous_date: old?.keys[dateAt] ?? null } : {}),
-      previous_clicks: old?.clicks ?? 0,
-      clicks_change: row.clicks - (old?.clicks ?? 0),
-      previous_impressions: old?.impressions ?? 0,
-      impressions_change: row.impressions - (old?.impressions ?? 0),
+      previous_clicks: clicksBefore,
+      clicks_change: clicksBefore === null ? null : row.clicks - clicksBefore,
+      previous_impressions: impressionsBefore,
+      impressions_change:
+        impressionsBefore === null ? null : row.impressions - impressionsBefore,
       ...before_(old?.position ?? null),
     }
   })
   if (dateAt < 0) {
+    const unknown = nowCapped || nowPartial
     for (const old of then) {
       if (seen.has(keyOf(old.keys, previous.startDate))) continue
       rows.push({
         ...Object.fromEntries(dimensions.map((d, i) => [d, old.keys[i]])),
-        clicks: 0,
-        impressions: 0,
-        ctr: 0,
+        clicks: unknown ? null : 0,
+        impressions: unknown ? null : 0,
+        ctr: unknown ? null : 0,
         ...at(null),
         previous_clicks: old.clicks,
-        clicks_change: -old.clicks,
+        clicks_change: unknown ? null : -old.clicks,
         previous_impressions: old.impressions,
-        impressions_change: -old.impressions,
+        impressions_change: unknown ? null : -old.impressions,
         ...before_(old.position),
       })
     }
@@ -663,13 +704,22 @@ export async function runRows(
   if (!dimensions.includes('query') && !dimensions.includes('page')) {
     const sum = (key: string) =>
       rows.reduce((total, row) => total + Number(row[key] ?? 0), 0)
+    const whole = (key: string) => rows.every((row) => row[key] !== null)
     notes.push(
-      `Totals: clicks ${sum('clicks')}, impressions ${sum('impressions')}; previous period clicks ${sum('previous_clicks')}, impressions ${sum('previous_impressions')}.`,
+      `Totals: clicks ${sum('clicks')}, impressions ${sum('impressions')}; ${whole('previous_clicks') ? `previous period clicks ${sum('previous_clicks')}, impressions ${sum('previous_impressions')}` : 'no previous period total, since some of its days are missing'}.`,
     )
   }
+  const kept16 = `Search Console keeps only 16 months, from ${keptFrom}`
   notes.push(
-    `Compared with ${previous.startDate} to ${previous.endDate}${before.rowsFetched >= ROWS ? ' (earlier period hit the row limit)' : ''}. ${noQueries ? '0 clicks and 0 impressions' : '0 clicks with no position'} means the row had no impressions in the current period.`,
+    beforeGone
+      ? `No comparison: the previous period, ${previous.startDate} to ${previous.endDate}, is before ${keptFrom}. ${kept16}, so previous values and changes are empty, not zero.`
+      : `Compared with ${previous.startDate} to ${previous.endDate}${thenPartial ? `. ${kept16}, so the previous numbers cover only ${keptFrom} to ${previous.endDate}; ${dateAt >= 0 ? 'days paired with earlier dates' : 'rows missing from those days'} have empty previous values and changes, not zero` : ''}${thenCapped ? '. The earlier period hit the row limit, so rows missing from it have empty previous values and changes, not zero' : ''}. ${noQueries ? '0 clicks and 0 impressions' : '0 clicks with no position'} means the row had no impressions in the current period.`,
   )
+  if (nowPartial) {
+    notes.push(
+      `${kept16}, so this period's numbers cover only ${keptFrom} to ${range.endDate}.${dateAt < 0 ? ' Rows seen only in the previous period have empty current values, not zero.' : ''}`,
+    )
+  }
   const surfaceNote = SURFACE_NOTES[searchType]
   if (surfaceNote) notes.push(surfaceNote)
   if (brandSplit) {
@@ -698,7 +748,7 @@ export async function runRows(
   }
   if (current.rowsFetched >= ROWS) {
     notes.push(
-      `Search Console has more than ${ROWS} rows; add a filter to narrow it.${sort && sort !== 'clicks' ? ` It returns rows by clicks, so the rows left out are those with the fewest clicks, often ones with impressions but no clicks; this ${sort} order covers only the ${ROWS} rows read, not the whole site.` : ''}`,
+      `Search Console has more than ${ROWS} rows; add a filter to narrow it.${sort && sort !== 'clicks' ? ` It returns rows by clicks, so the rows left out are those with the fewest clicks, often ones with impressions but no clicks; this ${sort} order covers only the ${ROWS} rows read, not the whole site.` : ''}${dateAt < 0 ? ' Rows seen only in the previous period have empty current values, not zero.' : ''}`,
     )
   }
   if (!noQueries) {
@@ -741,6 +791,9 @@ export async function runRows(
     data: {
       range,
       comparisonRange: previous,
+      // The first day Search Console still keeps, when these dates reach
+      // back before it.
+      ...(nowPartial || thenPartial ? { keptFrom } : {}),
       searchType,
       ...(ai ? { generativeAi: true } : {}),
       ...(input.brand ? { brand: input.brand } : {}),

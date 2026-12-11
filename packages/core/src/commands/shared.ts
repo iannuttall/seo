@@ -37,6 +37,10 @@ export function factsOnly(value: unknown): unknown {
 
 export type DateInput = { startDate?: string; endDate?: string }
 
+// Search Console keeps 16 months; older days come back empty, which would
+// look like zero.
+export const KEPT_DAYS = 480
+
 // A YYYY-MM-DD date that exists on the calendar, so 2026-02-30 fails.
 export function realIsoDate(value: string): boolean {
   return (

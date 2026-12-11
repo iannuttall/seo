@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 8 December 2026
+Last updated: 11 December 2026
 
 This policy covers SEO Skill: the `seo` command-line tool and library, the
 local and hosted MCP servers, your account at seoskill.dev, its paid plans
@@ -152,8 +152,9 @@ browser so we can read what JavaScript builds. For each site we keep:
 alerts sent in the last 30 days. Alert and weekly emails go to your first
 Google account's address through our email provider, PostShiba. So does one
 welcome email, an hour after you create an account, which says which Search
-Console site we can see and what to ask your agent first. We record when it
-was sent so it goes once.
+Console site we can see and what to ask your agent first. If you haven't
+used SEO Skill three days after you created your account, one more email
+says the same again. We record when each was sent so each goes once.
 
 **Competitor check.** Each paid site gets a weekly check for keywords its
 competitors rank for and it does not. It runs on our own provider accounts,

@@ -103,23 +103,19 @@ export async function sendWelcomeEmails(env: Env, now = Date.now()) {
   }
 }
 
-async function welcome(env: Env, userId: string, now: number) {
+// What an email to the account can say now: the first Google address, the
+// Search Console sites it can see with the busiest first, and whether all
+// of the free credit is still there. null when Google answered for none of
+// its accounts, so the caller tries again later; to is null when the
+// account has no email address.
+export async function accountSites(
+  env: Env,
+  userId: string,
+  now: number,
+): Promise<{ to: string | null; sites: string[]; credit: boolean } | null> {
   const accounts = await accountsOf(env, userId)
   const to = accounts.find((account) => account.provider === 'google')?.label
-  const claim = () =>
-    env.DB.prepare(
-      'UPDATE users SET welcomed_at = ? WHERE id = ? AND welcomed_at IS NULL',
-    )
-      .bind(now, userId)
-      .run()
-  const release = () =>
-    env.DB.prepare('UPDATE users SET welcomed_at = NULL WHERE id = ?')
-      .bind(userId)
-      .run()
-  if (!to?.includes('@')) {
-    await claim()
-    return
-  }
+  if (!to?.includes('@')) return { to: null, sites: [], credit: false }
   const linked = directory(env, accounts)
   // Decides a credit still pending, so the email says what is true now.
   await settleCredit(env, userId, linked)
@@ -128,8 +124,7 @@ async function welcome(env: Env, userId: string, now: number) {
       .accounts()
       .map((account) => readableSites(account.google, '').catch(() => null)),
   )
-  // Google answered for none of them: try again next hour.
-  if (!lists.some((list) => list)) return
+  if (!lists.some((list) => list)) return null
   // Each property with the first linked Google account that reads it.
   const found = new Map<string, GoogleFetch>()
   linked.accounts().forEach((account, index) => {
@@ -147,12 +142,38 @@ async function welcome(env: Env, userId: string, now: number) {
   )
     .bind(userId)
     .first<{ state: string; credit: number | null }>()
-  const message = welcomeEmail({
-    email: to,
+  return {
+    to,
     sites,
     credit:
       credit?.state === 'granted' &&
       (credit.credit ?? 0) >= FREE_CREDIT_USD * 1_000_000,
+  }
+}
+
+async function welcome(env: Env, userId: string, now: number) {
+  const claim = () =>
+    env.DB.prepare(
+      'UPDATE users SET welcomed_at = ? WHERE id = ? AND welcomed_at IS NULL',
+    )
+      .bind(now, userId)
+      .run()
+  const release = () =>
+    env.DB.prepare('UPDATE users SET welcomed_at = NULL WHERE id = ?')
+      .bind(userId)
+      .run()
+  const found = await accountSites(env, userId, now)
+  // Google answered for none of its accounts: try again next hour.
+  if (!found) return
+  const { to, sites, credit } = found
+  if (!to) {
+    await claim()
+    return
+  }
+  const message = welcomeEmail({
+    email: to,
+    sites,
+    credit,
     accountUrl: accountUrl(env),
   })
   if (!(await claim()).meta.changes) return

@@ -2,9 +2,11 @@
 // from, sent to Ian's Telegram chat by the cron trigger. Counts only, the
 // same groupings as scripts/signups.mjs, never a row for one person. A paid
 // audit is counted from the day its plan first became active (billing
-// paid_at), by the person's first site visit.
+// paid_at), by the person's first site visit. It ends with how the
+// win-back emails did (src/win-back.ts).
 
 import { ACTIVE_SQL } from './billing.ts'
+import { winBackLines } from './win-back.ts'
 
 const DAYS = 7
 const TOP = 5
@@ -133,6 +135,7 @@ export async function signupReport(db: D1Database, now: Date): Promise<string> {
     paidAgent,
     paidReferrer,
     paidLanding,
+    winBack,
   ] = await Promise.all([
     total?.week ? counts(db, 'entry', since) : [],
     total?.week ? agentCounts(db, since, false) : [],
@@ -152,6 +155,7 @@ export async function signupReport(db: D1Database, now: Date): Promise<string> {
     total?.paid
       ? paidCounts(db, "COALESCE(landing_path, '(no site visit)')", since)
       : [],
+    winBackLines(db, now.getTime()),
   ])
   return [
     head,
@@ -166,6 +170,7 @@ export async function signupReport(db: D1Database, now: Date): Promise<string> {
     line('Paid by agent', paidAgent),
     line('Paid by referrer', paidReferrer),
     line('Paid by landing page', paidLanding),
+    winBack,
   ]
     .filter(Boolean)
     .join('\n')

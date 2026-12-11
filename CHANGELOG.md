@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.66.2
+
+### Fixed
+
+- `seo report` on a social profile leaves out quick-wins, low-ctr,
+  high-ctr, striking-distance, second-page, issues and teardown, which rank
+  pages by average position and click-through rate so their titles can be
+  rewritten. Nobody edits a post after the fact, so the report says why and
+  points to `seo next` for what to post instead. Websites are unchanged.
+
 ## 0.66.1
 
 ### Fixed

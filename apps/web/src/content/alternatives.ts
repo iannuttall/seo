@@ -239,11 +239,11 @@ export const suiteTools: Record<string, string[]> = {
 /**
  * The ranked list of free alternatives at the top of each SEO suite's page.
  * `job` finishes "free alternatives for", `ours` is SEO Skill's free offer
- * for that job, and `picks` are competitor slugs (their facts come from
- * their own JSON files), plus 'seo-skill' and 'search-console', ranked by
- * how much of the job each free version covers, with permanent free
- * versions ahead of trials. Rank a competitor first when its free version
- * does more (POSITIONS.md, self-ranking lists). List a tool only when its
+ * for that job, shown apart from the list, and `picks` are competitor slugs
+ * (their facts come from their own JSON files), plus 'search-console',
+ * ranked by how much of the job each free version covers, with permanent
+ * free versions ahead of trials. SEO Skill never ranks itself in these
+ * lists, because we make it. List a tool only when its
  * free version does the same job: Ahrefs' free account covers only sites
  * you verify, and Search Console only your own site, so neither belongs in
  * a list about researching other sites.
@@ -255,66 +255,46 @@ export const suiteRanked: Record<
   semrush: {
     job: 'keyword, competitor and backlink research',
     ours: 'Free with no account, 3 checks a day each, for competitor keywords, SERPs, traffic estimates and backlinks for any domain. Your own Search Console in your AI agent at no cost.',
-    picks: [
-      'seo-skill',
-      'ubersuggest',
-      'spyfu',
-      'mangools',
-      'moz',
-      'se-ranking',
-    ],
+    picks: ['ubersuggest', 'spyfu', 'mangools', 'moz', 'openseo', 'se-ranking'],
   },
   ahrefs: {
     job: 'backlink and competitor research',
     ours: 'Free with no account, 3 checks a day each, for backlinks, Domain Rating by Ahrefs, competitor keywords and traffic estimates for any domain. Your own Search Console in your AI agent at no cost.',
     picks: [
-      'seo-skill',
       'semrush',
       'ubersuggest',
       'majestic',
       'seo-powersuite',
       'moz',
+      'spyfu',
+      'openseo',
+      'se-ranking',
     ],
   },
   moz: {
     job: 'authority, link and keyword checks',
     ours: 'Free with no account, 3 checks a day each, for Domain Rating by Ahrefs, spam score, backlinks and competitor keywords for any domain.',
-    picks: [
-      'seo-skill',
-      'semrush',
-      'ubersuggest',
-      'majestic',
-      'mangools',
-      'seo-powersuite',
-    ],
+    picks: ['semrush', 'ubersuggest', 'majestic', 'mangools', 'seo-powersuite'],
   },
   similarweb: {
     job: 'traffic estimates for any website',
     ours: 'Free with no account, 3 checks a day each, for traffic estimates, competitor keywords, Domain Rating by Ahrefs and domain age for any domain. Your own Search Console and Google Analytics in your AI agent at no cost.',
-    picks: ['seo-skill', 'semrush', 'ubersuggest', 'spyfu', 'se-ranking'],
+    picks: ['semrush', 'ubersuggest', 'spyfu', 'se-ranking'],
   },
   ubersuggest: {
     job: 'keyword ideas, site audits and competitor checks',
     ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, traffic estimates and SERPs. A site crawl of up to 10,000 pages in the CLI, on your own machine.',
-    picks: [
-      'seo-skill',
-      'semrush',
-      'mangools',
-      'answerthepublic',
-      'spyfu',
-      'moz',
-    ],
+    picks: ['semrush', 'mangools', 'answerthepublic', 'spyfu', 'moz'],
   },
   spyfu: {
     job: 'competitor keyword research',
     ours: 'Free with no account, 3 checks a day each, for the organic keywords a competitor ranks for, SERPs, traffic estimates and backlinks. No ad history.',
-    picks: ['semrush', 'seo-skill', 'ubersuggest', 'mangools', 'se-ranking'],
+    picks: ['semrush', 'ubersuggest', 'mangools', 'se-ranking'],
   },
   mangools: {
     job: 'keyword research and SERP checks',
     ours: 'Free with no account, 3 checks a day each, for competitor keywords, SERPs, backlinks and Domain Rating by Ahrefs. Keyword volumes in your AI agent on your plan’s usage.',
     picks: [
-      'seo-skill',
       'semrush',
       'ubersuggest',
       'answerthepublic',
@@ -327,48 +307,33 @@ export const suiteRanked: Record<
     job: 'all-round SEO research and tracking',
     ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, SERPs and traffic estimates. Your own Search Console reports in your AI agent at no cost.',
     picks: [
-      'seo-skill',
       'semrush',
       'ubersuggest',
       'mangools',
       'seo-powersuite',
       'moz',
+      'openseo',
     ],
   },
   majestic: {
     job: 'backlink research',
     ours: 'Free with no account, 3 checks a day each, for backlinks, Domain Rating by Ahrefs, spam score and domain age for any domain.',
-    picks: ['seo-skill', 'semrush', 'seo-powersuite', 'ubersuggest', 'moz'],
+    picks: ['semrush', 'seo-powersuite', 'ubersuggest', 'moz'],
   },
   'seo-powersuite': {
     job: 'rank checks, site audits and backlinks',
     ours: 'A free site crawl of up to 10,000 pages in the CLI on your own machine, and backlinks and SERPs on the web with no account. Your real positions from your own Search Console in your AI agent.',
-    picks: [
-      'seo-skill',
-      'screaming-frog',
-      'semrush',
-      'ubersuggest',
-      'ahrefs',
-      'mangools',
-    ],
+    picks: ['screaming-frog', 'semrush', 'ubersuggest', 'ahrefs', 'mangools'],
   },
   'screaming-frog': {
     job: 'technical site crawls',
     ours: 'A free site crawl of up to 10,000 pages, run by the CLI on your own machine (usually through your AI agent, with no window to click around in). Free robots.txt, sitemap and canonical checks on the web.',
-    picks: [
-      'seo-skill',
-      'ahrefs',
-      'seo-powersuite',
-      'sitebulb',
-      'ubersuggest',
-      'semrush',
-    ],
+    picks: ['ahrefs', 'seo-powersuite', 'sitebulb', 'ubersuggest', 'semrush'],
   },
   sitebulb: {
     job: 'technical site audits',
     ours: 'A free site crawl of up to 10,000 pages, run by the CLI on your own machine (usually through your AI agent, with no visual reports). Free robots.txt, sitemap, canonical and schema checks on the web.',
     picks: [
-      'seo-skill',
       'screaming-frog',
       'ahrefs',
       'seo-powersuite',
@@ -381,7 +346,6 @@ export const suiteRanked: Record<
     ours: 'Your own Search Console positions, free in your AI agent, with before and after comparisons. Checking named searches on Google uses your plan’s usage.',
     picks: [
       'search-console',
-      'seo-skill',
       'ubersuggest',
       'semrush',
       'seo-powersuite',
@@ -391,19 +355,17 @@ export const suiteRanked: Record<
   answerthepublic: {
     job: 'finding the questions people search',
     ours: 'A free People Also Ask tool and competitor keyword lookup with no account (3 checks a day each), and a free word combiner. The questions your own site already shows for, from Search Console, in your AI agent.',
-    picks: ['seo-skill', 'ubersuggest', 'semrush', 'mangools'],
+    picks: ['ubersuggest', 'semrush', 'mangools'],
   },
   'surfer-seo': {
     job: 'content research and optimization',
     ours: 'A free content brief generator and SERP checker with no account (3 checks a day each), and a free SEO content checker. Your agent can also check new copy with seo lint before you publish.',
-    picks: ['seo-skill', 'ubersuggest', 'ahrefs'],
+    picks: ['ubersuggest', 'ahrefs', 'neuronwriter', 'frase', 'clearscope'],
   },
 }
 
 /** Who each tool in a ranked list suits, finishing "Best for". */
 export const pickSuits: Record<string, string> = {
-  'seo-skill':
-    'people who want quick lookups with no account, and their own Search Console answered in Claude, ChatGPT or Codex',
   'search-console':
     'anyone with a site: the real clicks, positions and searches for your own pages, which no third-party index has',
   semrush:
@@ -423,14 +385,73 @@ export const pickSuits: Record<string, string> = {
     'two weeks of a full desktop audit with visual explanations, with no card',
   'se-ranking': 'two weeks of a full SEO suite, with no card',
   answerthepublic: 'question ideas from autocomplete, three searches a day',
+  openseo:
+    'hosting a whole research app yourself, or paying by usage instead of a subscription',
+  neuronwriter:
+    'a week of a full content editor with SERP-based terms and a content score, with no card',
+  frase:
+    'a week of briefs and content scoring for Google and AI search, with no card',
+  clearscope:
+    'two weeks of content grading for teams already set on a premium tool',
 }
 
-/** Google Search Console as a pick, from Google's own help pages. */
-export const searchConsolePick = {
-  name: 'Google Search Console',
-  freeShort: 'Free',
-  free: 'Free for sites you verify. It shows your own clicks, impressions, average position and searches for the last 16 months, plus index status and URL Inspection.',
-  priceFrom: 'No paid plan',
+/**
+ * Picks with no fact file of their own, each from the vendor's own pages:
+ * Google's Search Console help, openseo.so's pricing page and repository,
+ * neuronwriter.com/pricing, frase.io/pricing and clearscope.io/pricing.
+ * A pick with no review page here links to the vendor.
+ */
+export const listPicks: Record<
+  string,
+  {
+    name: string
+    freeShort: string
+    free: string
+    priceFrom: string
+    href: string
+    link: string
+  }
+> = {
+  'search-console': {
+    name: 'Google Search Console',
+    freeShort: 'Free',
+    free: 'Free for sites you verify. It shows your own clicks, impressions, average position and searches for the last 16 months, plus index status and URL Inspection.',
+    priceFrom: 'No paid plan',
+    href: 'https://search.google.com/search-console',
+    link: 'Open Search Console',
+  },
+  openseo: {
+    name: 'OpenSEO',
+    freeShort: '$0.50 trial credit, or host it yourself',
+    free: 'The hosted app gives $0.50 of trial credit with no card, then needs a plan. The whole app is MIT licensed, so you can host it yourself and pay DataForSEO directly for the data.',
+    priceFrom: '$10 a month (Base)',
+    href: '/alternatives/openseo',
+    link: 'SEO Skill vs OpenSEO',
+  },
+  neuronwriter: {
+    name: 'NeuronWriter',
+    freeShort: '7-day trial, no card',
+    free: 'A 7-day free trial on Gold plan terms with no credit card, which covers 75 Content Writer analyses, the Content Designer and the content planner. No free plan after the trial.',
+    priceFrom: '$23 a month (Bronze)',
+    href: 'https://neuronwriter.com/pricing',
+    link: 'NeuronWriter pricing',
+  },
+  frase: {
+    name: 'Frase',
+    freeShort: '7-day trial, no card',
+    free: 'A 7-day free trial of the Professional features with no credit card, including SERP research, briefs and SEO and AI-search scoring, capped at trial quantities. Nothing is billed if you don’t pick a plan.',
+    priceFrom: '$55 a month billed yearly, or $69 monthly (Starter)',
+    href: 'https://www.frase.io/pricing',
+    link: 'Frase pricing',
+  },
+  clearscope: {
+    name: 'Clearscope',
+    freeShort: '14-day trial',
+    free: 'A 14-day free trial. Its pricing page doesn’t say whether it needs a card or what the trial caps. No free plan.',
+    priceFrom: '$129 a month (Essentials)',
+    href: 'https://clearscope.io/pricing',
+    link: 'Clearscope pricing',
+  },
 }
 
 export const kindIcon = (kind: string) =>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.66.1
+
+### Fixed
+
+- `seo next` on a social profile suggests a search to post about only when
+  it showed the account on at least 10 of the 28 days. Searches seen on
+  fewer days, such as while one post went viral, are listed apart as short
+  bursts, each row says its days seen, and the text no longer reads a
+  post's average position as where it ranks.
+
 ## 0.66.0
 
 ### Added

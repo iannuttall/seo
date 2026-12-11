@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.70.0
+
+### Added
+
+- `seo research ai_answers --engines` (and `engines` in `seo_research`)
+  asks only the engines named, such as the ones an answer failed on.
+
+### Fixed
+
+- `seo research keyword_ideas` with several seeds reads every page from
+  the kept result. It asked the provider again for each page past row 100,
+  paid again, and the total grew by 50 rows a page.
+- `serp_overlap` pairs leave out a keyword whose results page had no
+  organic results, and the notes name it, instead of showing it as 0
+  overlap with every other keyword.
+- `serp_overlap` clustering says why `fits` is empty when the target site
+  has no business context, with the `seo next` call that writes one.
+- `ai_answers` no longer charges answers the engine failed on (DataForSEO
+  40101 or 50000), which DataForSEO does not charge for. On the hosted
+  server, a failure found by a later read-back gives its charge back once.
+  The notes name each failed question and engine and how to ask just
+  those again.
+
 ## 0.69.0
 
 ### Changed

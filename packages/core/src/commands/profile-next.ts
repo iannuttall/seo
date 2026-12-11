@@ -6,7 +6,13 @@ import type { GscRow } from '../types.js'
 import type { SiteContext } from './context.js'
 import { table } from './present.js'
 import { AI_DATA_FROM } from './rows.js'
-import { dateWindow, earlierRange, FACTS_ONLY } from './shared.js'
+import {
+  dateWindow,
+  earlierRange,
+  escapeRegex,
+  FACTS_ONLY,
+  regexBatches,
+} from './shared.js'
 import { aiFeatureTotals } from './surfaces.js'
 import type { Caller, CommandResult, DateRange } from './types.js'
 
@@ -27,6 +33,13 @@ const LOW_SHARE = 0.05
 // Searches worth a post: seen this often, at these average positions.
 const MIN_QUERY_IMPRESSIONS = 20
 const GAP_POSITIONS = [5, 20] as const
+// A post shown for a search on fewer days than this was a short burst,
+// such as a post going viral, not a lasting place in the results. Search
+// Console records a position only when someone sees the post, so a burst
+// can average a top-10 position while the post is not found most days.
+const MIN_DAYS_SEEN = 10
+// Candidate searches whose days are read, so that read stays bounded.
+const GAP_CANDIDATES = 50
 // YouTube titles read live, at most this many, each within this time.
 const TITLES = SHOWN
 const TITLE_TIMEOUT_MS = 5_000
@@ -205,7 +218,9 @@ export async function profileNext(
       top_searches: topQueries(post.url),
     }))
 
-  // 3. Searches that reach the profile but no post ranks near the top for.
+  // 3. Searches the profile shows for on most days, where its best post's
+  // average position is 5 to 20. Position counts only the times someone
+  // saw a post, often in a row of posts, so it is never read as a rank.
   const best = new Map<string, GscRow>()
   for (const row of queries.rows) {
     const query = row.keys[1] ?? ''
@@ -217,7 +232,7 @@ export async function profileNext(
     const query = row.keys[1] ?? ''
     impressionsOf.set(query, (impressionsOf.get(query) ?? 0) + row.impressions)
   }
-  const gaps = [...best.values()]
+  const candidates = [...best.values()]
     .filter(
       (row) =>
         (impressionsOf.get(row.keys[1] ?? '') ?? 0) >= MIN_QUERY_IMPRESSIONS &&
@@ -230,14 +245,56 @@ export async function profileNext(
           (impressionsOf.get(a.keys[1] ?? '') ?? 0) ||
         String(a.keys[1]).localeCompare(String(b.keys[1])),
     )
+    .slice(0, GAP_CANDIDATES)
+  // On how many days the account showed for each candidate search.
+  const daysSeen = new Map<string, number>()
+  await Promise.all(
+    regexBatches(candidates.map((row) => row.keys[1] ?? '')).map(
+      async (batch) => {
+        const found = await read(site, {
+          ...range,
+          dimensions: ['query', 'date'],
+          type: 'web',
+          dataState: 'final',
+          maxRows: batch.length * DAYS,
+          dimensionFilterGroups: [
+            {
+              filters: [
+                {
+                  dimension: 'query',
+                  operator: 'includingRegex',
+                  expression: `^(?:${batch.map(escapeRegex).join('|')})$`,
+                },
+              ],
+            },
+          ],
+        })
+        for (const row of found.rows) {
+          if (row.impressions <= 0) continue
+          const query = row.keys[0] ?? ''
+          daysSeen.set(query, (daysSeen.get(query) ?? 0) + 1)
+        }
+      },
+    ),
+  )
+  const gapRow = (row: GscRow) => ({
+    search: row.keys[1],
+    shape: queryShape(row.keys[1] ?? '') ?? '',
+    impressions: impressionsOf.get(row.keys[1] ?? '') ?? 0,
+    days_seen: daysSeen.get(row.keys[1] ?? '') ?? 0,
+    best_position: Math.round(row.position * 10) / 10,
+    best_post: row.keys[0],
+  })
+  const steady = (row: GscRow) =>
+    (daysSeen.get(row.keys[1] ?? '') ?? 0) >= MIN_DAYS_SEEN
+  const gaps = candidates
+    .filter(steady)
     .slice(0, SHOWN * 2)
-    .map((row) => ({
-      search: row.keys[1],
-      shape: queryShape(row.keys[1] ?? '') ?? '',
-      impressions: impressionsOf.get(row.keys[1] ?? '') ?? 0,
-      best_position: Math.round(row.position * 10) / 10,
-      best_post: row.keys[0],
-    }))
+    .map(gapRow)
+  const bursts = candidates
+    .filter((row) => !steady(row))
+    .slice(0, SHOWN)
+    .map(gapRow)
 
   // 4. AI impressions that moved most against the previous period.
   // No row is not a measured zero, so a post with a row in only one period
@@ -307,7 +364,7 @@ export async function profileNext(
     ? `AI Overviews and AI Mode, ${range.startDate} to ${range.endDate}: ${totals.current.clicks} clicks and ${totals.current.impressions} impressions${totals.previousIncomplete ? ` (the earlier dates reach back before ${AI_DATA_FROM}, when Google's data starts, so there is no full comparison)` : totals.previous ? `, against ${totals.previous.clicks} clicks and ${totals.previous.impressions} impressions in the ${DAYS} days before` : ', with no AI rows reported in the days before'}. They already count inside web search, so never add the two.`
     : `AI Overviews and AI Mode: Google returned no rows for ${range.startDate} to ${range.endDate}, which it does when it has no AI impressions to report for the account. That is not a measured zero.`
 
-  const guide = `Turn these rows into posts with the person. The searches beside each post say what it is about, since the posts themselves are not read. The posts AI shows most, and the formats with the highest AI share, are the examples to learn from: say what they share, such as answering one how-to question in the opening line. A post with web demand and no AI reach is one to follow up with a post that answers its top search outright. Each search Google shows the account for with no post near the top is an idea for a new post, one post for each group of rewordings; questions and comparisons come first. Rising and fading posts show which topics are gaining. To see who AI answers cite instead, ask the top questions with ${call('research', { action: 'ai_answers', target: "<the person's website, else the platform's domain>", keywords: '<the questions>' })}, which costs usage, so tell the person first: the notes rank the sites each answer cites. Show the person at most 5 post ideas, each with its search, its impressions and why, and let them choose. For one post's searches and AI numbers run ${call('page', { url: '<post URL>' })}, and for any other cut ${call('data', { site, generative_ai: true, dimensions: 'page' })}. A heuristic throughout: Search Console links a post to searches, not to why AI chose it.`
+  const guide = `Turn these rows into posts with the person. The searches beside each post say what it is about, since the posts themselves are not read. The posts AI shows most, and the formats with the highest AI share, are the examples to learn from: say what they share, such as answering one how-to question in the opening line. A post with web demand and no AI reach is one to follow up with a post that answers its top search outright. Each search to post about next is an idea for a new post, one post for each group of rewordings; questions and comparisons come first. Talk about a search by its impressions and the days it showed the account, never as a post ranking at a position: Search Console averages position only over the times someone saw the post, often in a row of posts, so a post with position 6 may not be found for that search most days. A short burst is a post that took off for a few days; say so, and don't offer it as a post idea. Rising and fading posts show which topics are gaining. To see who AI answers cite instead, ask the top questions with ${call('research', { action: 'ai_answers', target: "<the person's website, else the platform's domain>", keywords: '<the questions>' })}, which costs usage, so tell the person first: the notes rank the sites each answer cites. Show the person at most 5 post ideas, each with its search, its impressions and why, and let them choose. For one post's searches and AI numbers run ${call('page', { url: '<post URL>' })}, and for any other cut ${call('data', { site, generative_ai: true, dimensions: 'page' })}. A heuristic throughout: Search Console links a post to searches, not to why AI chose it.`
 
   return {
     text: [
@@ -321,7 +378,10 @@ export async function profileNext(
         ? `## Posts with demand and little AI reach\nAt least ${MIN_WEB} web impressions and under ${LOW_SHARE * 100}% from AI features. "none reported" means Google returned no AI row for the post, not a measured zero:\n${tableOf(unreached)}`
         : null,
       gaps.length
-        ? `## Searches to post about next\nSearches with at least ${MIN_QUERY_IMPRESSIONS} impressions where the account's best post averages position ${GAP_POSITIONS[0]} to ${GAP_POSITIONS[1]}. A heuristic: no post ranks near the top yet, so a post that answers it outright is a candidate:\n${tableOf(gaps)}`
+        ? `## Searches to post about next\nSearches with at least ${MIN_QUERY_IMPRESSIONS} impressions that showed the account on at least ${MIN_DAYS_SEEN} of the ${DAYS} days, where the best post's average position is ${GAP_POSITIONS[0]} to ${GAP_POSITIONS[1]}. Position is the average place on the page on the days someone saw a post for the search, often in a row of posts; it is not where the post ranks, and on other days it may not show at all. A heuristic: Google shows the account for these most days without a post that answers them, so a post that answers one outright is a candidate:\n${tableOf(gaps)}`
+        : null,
+      bursts.length
+        ? `## Short bursts, not post ideas\nSearches that would fit above but showed the account on fewer than ${MIN_DAYS_SEEN} of the ${DAYS} days, such as while one post was taking off. Their position comes from those few days only, so it says nothing about where the post ranks now:\n${tableOf(bursts)}`
         : null,
       rising.length || fading.length
         ? `## AI reach that moved\nAI impressions against the previous ${DAYS} days; "none reported" means no AI row for that period, and the change then says new or gone instead of a number.\n${rising.length ? `Rising:\n${tableOf(rising)}` : 'No post gained AI impressions.'}\n${fading.length ? `Fading:\n${tableOf(fading)}` : 'No post lost AI impressions.'}`
@@ -352,6 +412,7 @@ export async function profileNext(
       cited: citedRows,
       unreached,
       gaps,
+      bursts,
       rising,
       fading,
       formats: formatRows,

@@ -75,6 +75,29 @@ export function originOf(property: string): string {
 export const escapeRegex = (value: string) =>
   value.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&')
 
+// Search Console caps a filter expression at 4,096 characters.
+const REGEX_CHARS = 4000
+
+// Keys in groups whose exact-match regex fits one filter expression.
+export function regexBatches(keys: string[]): string[][] {
+  const batches: string[][] = []
+  let batch: string[] = []
+  let size = 6
+  for (const key of keys) {
+    const length = escapeRegex(key).length + 1
+    if (length + 6 > REGEX_CHARS) continue
+    if (batch.length && size + length > REGEX_CHARS) {
+      batches.push(batch)
+      batch = []
+      size = 6
+    }
+    batch.push(key)
+    size += length
+  }
+  if (batch.length) batches.push(batch)
+  return batches
+}
+
 export const pct = (now: number, before: number) =>
   before === 0 ? null : Math.round(((now - before) / before) * 1000) / 10
 

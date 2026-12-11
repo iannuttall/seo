@@ -35,15 +35,31 @@ Gemini add years to many of their searches.
 
 - Posts: how-to-get-cited-by-chatgpt, query-fan-out.
 
-## Self-ranking "best X" lists work today, done credibly
+## Honest best-of lists still work, without ranking yourself
 
-They get cited: when ChatGPT cites a software company's own site for a
-buying question, it's a "best" list on the company's blog about a third of
-the time (Ahrefs). They may not keep working. The credible version tests
-each option, says who it suits and ranks a competitor first when it's
-better. A list that puts the publisher first every time is spam.
+Honest, tested best-of lists stay in the toolkit because they still work on
+Ian's sites and still get cited in ChatGPT, where Ahrefs found a "best" list
+on a software company's blog made up about a third of citations to the
+company's own site on buying questions. Google's AI answers moved the other
+way: in AirOps' December 2026 research (Jason Saltzman's AirOps Research
+chart, x.com/saltzman_jason/status/2130790891753197753; companion report at
+airops.com/research/what-happened-in-ai-search-in-2026), citations to brands'
+own "best of" lists across Google AI Overviews and AI Mode dropped 69% from
+January 2026 (down to index 31; 28 on AI Mode and 39 on AI Overviews in the
+report), while product pages rose 35% and comparison pages stayed nearly
+flat.
 
-- Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo.
+Keep best-of and alternatives pages credible. Test each option, say who it
+suits, and follow the `/alternatives` pattern on seoskill.dev by leaving the
+publisher out of the ranked list and mentioning your own product in a separate
+callout. A list that puts the publisher first every time is spam.
+
+- Never call best-of lists dead, and claim only what AirOps measured (a 69%
+  drop in Google AI Overviews and AI Mode citations to brands' own "best of"
+  lists, not every engine or every list).
+- Keep Signpost decision `93bcc5b7` (honest, tested best-of lists stay) and
+  `c175bbff` (SEO Skill never ranks itself inside its own lists).
+- Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo, alternatives.
 
 ## AEO is mostly SEO
 

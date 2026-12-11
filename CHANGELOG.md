@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.68.0
+
+### Added
+
+- `seo next` adds up the Search Console clicks of every fix with a 28 or
+  56 day result, using each fix's latest result, and asks the agent to
+  give the person that total in one line, with the note that it shows
+  timing, not proof the fixes caused it.
+- The weekly summary's brief line for earlier fixes gives the same total
+  for the fixes measured that week, instead of only how many have results.
+
 ## 0.67.1
 
 ### Fixed

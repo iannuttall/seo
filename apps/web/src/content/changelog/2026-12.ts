@@ -4,6 +4,19 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
     kind: 'Fixed',
+    title: 'Exact ranking pages no longer time out',
+    text: 'Ask for the exact pages ranking for a search and your agent gets them, even for five searches at once. Before, the wait could outlast your agent, so the call failed.',
+    points: [
+      'AI answer checks now count an AI Overview that links to your site as cited, with the page it links. Before, its links were hidden behind Google, so it could only count as a mention.',
+    ],
+    link: {
+      href: '/docs/research#get-the-exact-ranking-pages',
+      label: 'Get the exact ranking pages',
+    },
+  },
+  {
+    date: '2026-12-11',
+    kind: 'Fixed',
     title: 'Pages Google indexes behind a robots.txt block get flagged',
     text: 'Ask your agent why pages aren’t indexed and a page Google lists as indexed, though blocked by robots.txt, now needs a look, or a fix when your sitemap lists it, with what to change. Before, it could pass as indexed.',
     points: ['The weekly site audit lists these pages too.'],

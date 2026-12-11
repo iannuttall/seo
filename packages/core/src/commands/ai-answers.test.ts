@@ -394,6 +394,57 @@ test('ai_answers reads back today’s run of the same questions instead of payin
   assert.equal(posts.length, 12)
 })
 
+// Answers that came back "Internal SE Server Error" stayed charged, though
+// DataForSEO does not charge for them, and the result gave no way to ask
+// just those again.
+test('ai_answers names answers the engine failed on and does not charge them', async () => {
+  globalThis.fetch = (async (input: Request) => {
+    const failed = input.url.includes('/gemini/')
+    return Response.json({
+      tasks: [
+        {
+          id: input.url.split('/').pop(),
+          status_code: failed ? 40101 : 40102,
+          status_message: failed
+            ? 'Internal SE Server Error.'
+            : 'No Search Results.',
+          cost: 0.0024,
+          data: { keyword: 'best crm for a small team' },
+          result: null,
+        },
+      ],
+    })
+  }) as typeof fetch
+  const out = await runAiAnswers(
+    {
+      site: 'example.com',
+      country: 'us',
+      detail: 'rows',
+      offset: 0,
+      tasks: [
+        'gemini:00000000-0000-0000-0000-000000000001',
+        'google_ai_overview:00000000-0000-0000-0000-000000000002',
+      ],
+      store: null,
+    },
+    new Headers({
+      'x-dataforseo-login': 'login',
+      'x-dataforseo-password': 'password',
+    }),
+    {} as CommandDeps,
+    () => 'next page',
+  )
+  const data = out.data as { costUsd: number; failedTasks: string[] }
+  assert.equal(data.costUsd, 0)
+  assert.deepEqual(data.failedTasks, [
+    'gemini:00000000-0000-0000-0000-000000000001',
+  ])
+  assert.match(
+    out.text,
+    /One answer failed on the engine's side .*"best crm for a small team" in gemini.*keywords \["best crm for a small team"\], engines \["gemini"\] and refresh true/,
+  )
+})
+
 // Share of voice: the competitors in the site's business context are
 // judged on the same answers, by the name beside each domain, so a brand
 // whose domain does not spell its name (Wispr Flow on wisprflow.example)

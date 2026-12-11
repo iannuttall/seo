@@ -100,7 +100,11 @@ export async function researchKey(parts: unknown[]): Promise<string> {
 }
 
 // A saved result that has at least the rows asked for: as many as the
-// limit, or every row the provider had.
+// limit, or every row the provider had. Fewer rows than the limit means
+// the provider had no more. More rows than the limit means the limit was
+// per keyword, as in keyword_ideas, so asking again with a higher one
+// would only add rows to keywords that reached it and grow the total
+// between pages.
 export async function readResearch(
   store: ResearchStore | null,
   key: string,
@@ -111,7 +115,7 @@ export async function readResearch(
     const text = await store.get(key)
     if (!text) return null
     const saved = JSON.parse(text) as SavedResearch
-    const complete = saved.result.rows.length < saved.limit
+    const complete = saved.result.rows.length !== saved.limit
     return saved.limit >= limit || complete ? saved : null
   } catch {
     return null

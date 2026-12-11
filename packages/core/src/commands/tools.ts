@@ -4,6 +4,7 @@ import { ACCOUNT_TOOL } from './account.js'
 import {
   AI_ANSWER_DOMAINS,
   AI_ANSWER_ENGINES,
+  AI_ANSWER_INPUTS,
   AI_ANSWER_MAX_QUESTIONS,
   AI_ANSWER_SAMPLES,
   AI_ANSWER_TASK_PATTERN,
@@ -656,15 +657,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         .describe(
           "ai_answers and mentions: the brand names that count as a mention, such as Datadog for datadoghq.com. Default: each domain's name for ai_answers; mentions searches the domain itself plus up to 3 names. ranked_keywords: the names that make a search a brand search, such as Hevy for hevyapp.com. Default: the business context's brand names, else the domain name.",
         ),
-      samples: z
-        .number()
-        .int()
-        .min(1)
-        .max(AI_ANSWER_SAMPLES)
-        .optional()
-        .describe(
-          'ai_answers only: how many times to ask each question, to report how often answers cite or mention the site. Each sample costs a full run.',
-        ),
+      ...AI_ANSWER_INPUTS,
       refresh: z
         .boolean()
         .default(false)
@@ -715,6 +708,7 @@ export const SHARED_TOOLS: SharedTool[] = [
             store: surface.researchStore,
             refresh: input.refresh,
             samples: input.samples,
+            engines: input.engines,
             resolveSite: surface.resolveSite,
           },
           await surface.keys(),

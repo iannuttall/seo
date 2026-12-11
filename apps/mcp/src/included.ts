@@ -124,6 +124,48 @@ async function spend(context: ToolContext, costUsd: number, ceiling: number) {
   return result
 }
 
+// ai_answers on included usage records what each task it queued charged,
+// and gives the charge back as a top-up, once, for a task the engine
+// failed on: DataForSEO does not charge for those. A failure found in the
+// call that queued the task is not charged at all (ai-answers.ts), so only
+// one found by a later read-back has a charge to give back.
+async function settleAnswers(
+  context: ToolContext,
+  data: unknown,
+  charged: boolean,
+): Promise<void> {
+  const { taskCosts, failedTasks } = (data ?? {}) as {
+    taskCosts?: Record<string, number>
+    failedTasks?: string[]
+  }
+  const { env, userId } = context
+  const now = Date.now()
+  const statements = [
+    ...(charged ? Object.entries(taskCosts ?? {}) : []).map(([task, usd]) =>
+      env.DB.prepare(
+        `INSERT INTO answer_charges (task, user_id, micro, at) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT (task) DO NOTHING`,
+      ).bind(task, userId, Math.round(usd * MARKUP * 1_000_000), now),
+    ),
+    ...(failedTasks ?? []).flatMap((task) => [
+      env.DB.prepare(
+        `UPDATE answer_charges SET refunded_at = ?3
+         WHERE task = ?1 AND user_id = ?2 AND refunded_at IS NULL`,
+      ).bind(task, userId, now),
+      env.DB.prepare(
+        `UPDATE balances SET
+           topup = topup + (SELECT micro FROM answer_charges WHERE task = ?2),
+           updated_at = ?3
+         WHERE user_id = ?1 AND changes() = 1`,
+      ).bind(userId, task, now),
+    ]),
+  ]
+  if (!statements.length) return
+  await env.DB.batch(statements).catch((error: unknown) =>
+    reportProblem(env, { kind: 'ai answer refund', error, userId }),
+  )
+}
+
 // Runs a research call on SEO Skill's DataForSEO account when this is
 // included usage, or as it is otherwise. Included usage prices the call at
 // its worst case before it runs (research-ceiling.ts) and holds that much:
@@ -223,7 +265,9 @@ export async function runResearch(
   if (tracking && researchCeilingUsd(asked) > left / 1_000_000 / MARKUP) {
     keys.set(READBACK_HEADER, '1')
     try {
-      return { result: await run(keys, asked), included: true }
+      const result = await run(keys, asked)
+      await settleAnswers(context, result.data, false)
+      return { result, included: true }
     } catch (error) {
       if (error instanceof CommandError && error.code === 'USAGE_LIMIT') {
         throw await limit()
@@ -257,10 +301,14 @@ export async function runResearch(
       throw error
     }
     const costUsd = costOf(result.data)
+    let charged = false
     // The data is fetched and paid for, so a failed charge still returns it.
     const notice = costUsd
       ? await spend(context, costUsd, ceiling).then(
-          (charged) => charged.notice,
+          (spent) => {
+            charged = true
+            return spent.notice
+          },
           async (error: unknown) => {
             await reportProblem(context.env, {
               kind: 'research charge',
@@ -271,6 +319,9 @@ export async function runResearch(
           },
         )
       : null
+    if (asked.action === 'ai_answers') {
+      await settleAnswers(context, result.data, charged)
+    }
     // A later call with the whole list reads this run back.
     if (clustering && fit.kept < fit.asked) {
       await saveClusterAlias(

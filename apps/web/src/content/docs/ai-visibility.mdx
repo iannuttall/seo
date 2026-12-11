@@ -37,6 +37,14 @@ Answers come from DataForSEO's queue and usually take about 15 seconds. Through 
 
 Each answer is one sample, and the same question can get a different answer an hour later. To see how often answers cite or mention you, ask for more samples, from 1 to 5. Each question is asked that many times, and the notes give the rate and the questions where the samples disagreed. Each sample costs a full run, so 3 samples of 10 questions use about {usage(30 * COST.aiQuestion)} of usage.
 
+### When an answer fails
+
+Sometimes an engine fails to answer even after DataForSEO has tried again. That answer shows as unavailable, and it costs nothing: DataForSEO doesn't charge for it, and if it was already taken from your [plan's usage](/docs/usage), the read that finds the failure gives it back. The result names each failed question and engine and tells your agent how to ask just those again.
+
+```prompt
+Ask Gemini again for the AI answers that failed
+```
+
 ### Share of voice against your competitors
 
 When the target is one of your sites and its business context lists competitors under `## Competitors`, each answer is also checked for them, by domain and the name beside it, at no extra cost. Each row lists the competitors it cites or mentions, and the notes give the share of voice, which is how many answers cite or mention you and each competitor, and how often each is mentioned first. Each row also gives your place among those sites in that answer, such as 2 of 3, by where the answer first mentions each one. It counts only you and your competitors, not every brand the answer mentions. List up to 10 competitors, the ones buyers compare you with first. Each answer is checked for all of them at the same cost.

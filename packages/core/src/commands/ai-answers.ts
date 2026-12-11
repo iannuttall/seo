@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { aiQueriesReport } from '../analyze/ai-queries.js'
 import { queryShape } from '../analyze/query-shape.js'
 import { brandTerms, isBrandQuery, registrableDomain } from '../brand.js'
@@ -12,6 +13,7 @@ import {
 import { marketLanguage } from './research-location.js'
 import { dataForSeoCountry } from './research-place.js'
 import {
+  DATAFORSEO_ENGINE_FAILED,
   DATAFORSEO_NO_RESULTS,
   DATAFORSEO_NOT_READY,
   type DataForSeoQueued,
@@ -225,6 +227,32 @@ const ENGINES: Engine[] = [
 
 // How many engines each question is asked of.
 export const AI_ANSWER_ENGINES = ENGINES.length
+// Their names, to ask only some of them.
+export const AI_ANSWER_ENGINE_NAMES = ENGINES.map((engine) => engine.name) as [
+  string,
+  ...string[],
+]
+
+// seo_research's ai_answers options.
+export const AI_ANSWER_INPUTS = {
+  samples: z
+    .number()
+    .int()
+    .min(1)
+    .max(AI_ANSWER_SAMPLES)
+    .optional()
+    .describe(
+      'ai_answers only: how many times to ask each question, to report how often answers cite or mention the site. Each sample costs a full run.',
+    ),
+  engines: z
+    .array(z.enum(AI_ANSWER_ENGINE_NAMES))
+    .min(1)
+    .max(AI_ANSWER_ENGINES)
+    .optional()
+    .describe(
+      `ai_answers only: ask only these engines (${AI_ANSWER_ENGINE_NAMES.join(', ')}), such as the ones an answer failed on. Default: all four.`,
+    ),
+}
 
 // The answer's own words: citation pills such as [1](url) or
 // [example.com](url) and bare links go, so a citation is never also counted
@@ -600,6 +628,14 @@ type Waiting = {
   id: string
 }
 
+// Names the answers the engine failed on and how to ask just those again.
+function failedNote(failed: Row[]): string {
+  const pairs = failed.map((row) => `"${row.question}" in ${row.engine}`)
+  const questions = [...new Set(failed.map((row) => row.question))]
+  const engines = [...new Set(failed.map((row) => String(row.engine)))]
+  return `${failed.length === 1 ? 'One answer' : `${failed.length} answers`} failed on the engine's side after DataForSEO's own retries: ${pairs.slice(0, 10).join(', ')}${pairs.length > 10 ? `, and ${pairs.length - 10} more` : ''}. DataForSEO does not charge for them, so they cost nothing. To ask just these again, call ai_answers with the same target, keywords ${JSON.stringify(questions)}, engines ${JSON.stringify(engines)} and refresh true${questions.length > 1 && engines.length > 1 ? '; that asks each of these questions on each of these engines' : ''}.`
+}
+
 export async function runAiAnswers(
   input: {
     site: string
@@ -697,6 +733,8 @@ export async function runAiAnswers(
   const range = dateWindow({}, QUESTION_DAYS)
   const rows: Row[] = []
   const waiting: Waiting[] = []
+  // Answers the engine failed on, which DataForSEO does not charge for.
+  const failed: Row[] = []
   const blank = (question: string, impressions: number | null) => ({
     question,
     impressions,
@@ -904,6 +942,10 @@ export async function runAiAnswers(
                 }
               : {}),
           })
+          if (DATAFORSEO_ENGINE_FAILED.has(task.status_code)) {
+            item.row.cost_usd = 0
+            failed.push(item.row)
+          }
         } catch (error) {
           if (error instanceof CommandError && error.code === 'NO_KEY') {
             throw error
@@ -1059,6 +1101,7 @@ export async function runAiAnswers(
     ...(rows.length
       ? [
           `Cited ${count('cited')}, mentioned ${count('mentioned')}, neither ${count('neither')}, no answer shown ${count('no_answer')}, unavailable ${count('unavailable')}, not ready ${count('pending')}. ${included ? INCLUDED_NOTE : `DataForSEO cost: $${cost}.`}`,
+          ...(failed.length ? [failedNote(failed)] : []),
           ...(questionCount
             ? [
                 `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}: a share of these answers that cite or mention the site is accurate to about ±${marginPoints(questionCount)} points. ${MARGIN_NOTE}`,
@@ -1156,6 +1199,15 @@ export async function runAiAnswers(
       // Every answer's task: pass them as tasks to page through these
       // answers again at no cost.
       tasks: refs,
+      // What each task queued by this call cost, and the tasks the engine
+      // failed on, so the hosted server can give back a charge for a task
+      // that failed after the call that paid for it.
+      taskCosts: Object.fromEntries(
+        rows.flatMap((row) =>
+          row.ref && row.cost_usd > 0 ? [[row.ref, row.cost_usd]] : [],
+        ),
+      ),
+      failedTasks: failed.flatMap((row) => (row.ref ? [row.ref] : [])),
       // The site and each competitor judged on the same answers.
       shareOfVoice,
       // With several samples: each question and engine's answers read, and

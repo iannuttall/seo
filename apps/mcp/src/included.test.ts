@@ -304,3 +304,60 @@ test('a tracked-search check with too little usage only reads back what an earli
   assert.equal(seen[1]?.has('x-seo-readback'), false)
   assert.equal(planUsed(), 140_000)
 })
+
+// ai_answers charged for answers the engine failed on after the call that
+// queued them, though DataForSEO does not charge SEO Skill for those.
+test('an AI answer the engine fails on gives its charge back once, to its own account', async () => {
+  const { db, context, planUsed } = account()
+  const topup = (user = 'u1') =>
+    (
+      (db.prepare('SELECT topup FROM balances WHERE user_id = ?').get(user) as
+        | { topup: number }
+        | undefined) ?? { topup: 0 }
+    ).topup
+  const answers = (data: Record<string, unknown>) => async () => ({
+    text: 'Answers.',
+    data: { costUsd: 0, ...data },
+  })
+  await runResearch(
+    context,
+    {
+      action: 'ai_answers',
+      keywords: ['which crm is best'],
+      target: 'example.com',
+    },
+    answers({
+      costUsd: 0.0048,
+      taskCosts: { 'gemini:a1': 0.0024, 'google_ai_overview:b2': 0.0024 },
+    }),
+  )
+  assert.equal(planUsed(), 9_600)
+  const readBack = {
+    action: 'ai_answers' as const,
+    keywords: [],
+    tasks: ['gemini:a1', 'google_ai_overview:b2'],
+    target: 'example.com',
+  }
+  // Another account naming the same task gets nothing back.
+  db.prepare('INSERT INTO users (id, created_at) VALUES (?, ?)').run('u2', 0)
+  db.prepare(
+    'INSERT INTO balances (user_id, topup, updated_at) VALUES (?, 1000000, 0)',
+  ).run('u2')
+  await runResearch(
+    { ...context, userId: 'u2' },
+    readBack,
+    answers({ failedTasks: ['gemini:a1'] }),
+  )
+  assert.equal(topup('u2'), 1_000_000)
+  // The read-back that finds the failure gives the $0.0048 charge back;
+  // reading it again gives nothing more.
+  for (let read = 0; read < 2; read += 1) {
+    await runResearch(
+      context,
+      readBack,
+      answers({ failedTasks: ['gemini:a1'] }),
+    )
+    assert.equal(topup(), 4_800)
+  }
+  assert.equal(planUsed(), 9_600)
+})

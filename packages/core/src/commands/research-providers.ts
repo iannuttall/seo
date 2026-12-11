@@ -40,6 +40,7 @@ import { CommandError } from './types.js'
 
 export {
   call,
+  DATAFORSEO_ENGINE_FAILED,
   DATAFORSEO_NO_RESULTS,
   DATAFORSEO_NOT_READY,
   type DataForSeoQueued,
@@ -353,6 +354,23 @@ async function dataForSeo(
     ...(spent.fromWeb ? { fromWeb: spent.fromWeb } : {}),
     ...(spent.rankFailed ? { rankFailed: true } : {}),
   }
+}
+
+// Why some keywords have no rows: the provider has no data for them, or
+// Google showed no results, which is not the same as nobody ranking.
+export function noDataNote(
+  provider: string,
+  action: string,
+  keywords: string[],
+): string {
+  const list = keywords.join(', ')
+  if (action === 'serp_overlap') {
+    return `Not compared: ${provider} got no organic results for ${list}, so pairs with ${keywords.length === 1 ? 'it' : 'them'} would read as no overlap. Google sometimes shows no results for rare or filtered searches and shows them on the next request. Ask again later.`
+  }
+  if (action === 'serp') {
+    return `No results: ${provider} got an empty results page for ${list}${provider === 'dataforseo' ? ', twice' : ''}. Google sometimes shows no results for rare or filtered searches and shows them on the next request, so this does not mean nothing ranks. Ask again later${provider === 'dataforseo' ? ', or use provider ahrefs' : ''}.`
+  }
+  return `No data: ${provider} has no metrics for ${keywords.length} of the keywords asked for (${list}). Their volume is unknown, not zero.`
 }
 
 // The keywords asked for that got no row and did not fail: the provider
@@ -813,9 +831,14 @@ async function serpOverlap(
       ] as const
     }),
   )
+  // A results page with no organic results, such as one with only a
+  // featured snippet, has nothing to compare: counting it would read as no
+  // overlap, so it is left out and named like an empty page.
+  const empty = keywords.filter((keyword) => !top.get(keyword)?.results)
+  const compared = keywords.filter((keyword) => !empty.includes(keyword))
   const rows: Row[] = []
-  for (const [i, a] of keywords.entries()) {
-    for (const b of keywords.slice(i + 1)) {
+  for (const [i, a] of compared.entries()) {
+    for (const b of compared.slice(i + 1)) {
       const left = top.get(a)
       const right = top.get(b)
       if (!left || !right) continue
@@ -844,6 +867,7 @@ async function serpOverlap(
   return {
     ...serps,
     rows,
+    noData: [...serps.noData, ...empty],
     compared: {
       results: results.reduce((sum, item) => sum + item.results, 0),
       withPage: results.reduce((sum, item) => sum + item.pages.size, 0),

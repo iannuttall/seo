@@ -16,23 +16,6 @@ cover:
 
 import { taskPrompt } from '@/content/setup-prompts'
 
-export const beforeCanonical = `<pre>GET /product/realtime
-200 OK
-
-&lt;head&gt;
-  &lt;title&gt;Realtime | Trigger.dev&lt;/title&gt;
-  (no canonical tag)
-&lt;/head&gt;</pre>`
-
-export const afterCanonical = `<pre>GET /product/realtime
-200 OK
-
-&lt;head&gt;
-  &lt;title&gt;Realtime | Trigger.dev&lt;/title&gt;
-  &lt;link rel="canonical"
-    href="https://trigger.dev/product/realtime"&gt;
-&lt;/head&gt;</pre>`
-
 <SummaryStats
   items={[
     {
@@ -299,17 +282,9 @@ Breaking into "best platform to run AI agents in production" takes off-site proo
   ]}
 />
 
-## 4. Preventative housekeeping: add canonical tags to 56+ product pages
+## 4. Housekeeping: add canonical tags to 56+ product pages
 
-Checking Google (`site:trigger.dev inurl:?` and Ahrefs ranking URLs) found **zero parameterised or duplicate product URLs indexed**, so this is preventative housekeeping. It takes one edit to the shared product layout before those pages pick up more links and AI citations.
-
-External sites already link to parameterised URLs on Trigger.dev (DataForSEO shows `?utm_source=coolify.io` from 11 referring domains and `?ref=trycomp.ai` from 11 more), which the homepage absorbs cleanly because it sends a canonical tag. By contrast, a 600-page crawl found at least 56 product pages with no canonical tag, including the AI agents page (54 referring domains) and Realtime: `/product/realtime`, `/product/realtime/` and `/product/realtime?utm_source=newsletter` all return `200 OK` with no canonical. [Google treats canonicals as a strong signal](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), and adding one in the shared product layout stops future UTM or AI referral tags from splitting signals.
-
-<BeforeAfter
-  caption="The head of the Realtime page today (identical on /product/realtime, /product/realtime/ and ?utm_source=newsletter), and with a self-referencing canonical."
-  before={{ label: 'Today', html: beforeCanonical }}
-  after={{ label: 'With a canonical', html: afterCanonical }}
-/>
+A 600-page crawl found at least 56 product pages without a canonical tag, including the AI agents and Realtime pages. [Google recommends a self-referencing canonical as best practice](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), so add one to the shared product layout to keep future URL variants consolidated.
 
 ## What I'd change to win AI answers and developer sign-ups
 

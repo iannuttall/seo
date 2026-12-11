@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.70.2
+
+### Fixed
+
+- `seo index` labels a page Google lists as "Indexed, though blocked by
+  robots.txt" check, or fix when the sitemap lists it, instead of indexed.
+  Its reason says Google indexed it without reading the page and how to
+  fix it: allow it in robots.txt, and add noindex if it should stay out.
+
 ## 0.70.1
 
 ### Fixed

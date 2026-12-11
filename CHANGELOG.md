@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.66.0
+
+### Added
+
+- Once one of an account's sites has a measured win (clicks up since the
+  baseline, a fix that worked at its 28-day check, or more AI citations),
+  `seo next` and `seo report` end with a one-time request to ask the
+  operator for a testimonial. A site whose latest 4 weeks of clicks fell is
+  never asked about. `seo account --testimonial` sends their words and only
+  the parts they agree to show. `--testimonial-declined` records a no, and
+  `--testimonial-withdraw` takes it down. `seo_account` has a matching
+  `testimonial` option.
+
 ## 0.65.0
 
 ### Changed

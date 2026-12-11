@@ -107,18 +107,20 @@ export async function sendWelcomeEmails(env: Env, now = Date.now()) {
 // Search Console sites it can see with the busiest first, and whether all
 // of the free credit is still there. null when Google answered for none of
 // its accounts, so the caller tries again later; to is null when the
-// account has no email address.
+// account has no email address. signedUpAt grants the credit outside the
+// daily cap (settleCredit).
 export async function accountSites(
   env: Env,
   userId: string,
   now: number,
+  signedUpAt?: number,
 ): Promise<{ to: string | null; sites: string[]; credit: boolean } | null> {
   const accounts = await accountsOf(env, userId)
   const to = accounts.find((account) => account.provider === 'google')?.label
   if (!to?.includes('@')) return { to: null, sites: [], credit: false }
   const linked = directory(env, accounts)
   // Decides a credit still pending, so the email says what is true now.
-  await settleCredit(env, userId, linked)
+  await settleCredit(env, userId, linked, signedUpAt)
   const lists = await Promise.all(
     linked
       .accounts()

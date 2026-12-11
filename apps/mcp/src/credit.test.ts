@@ -208,6 +208,19 @@ test('past the daily cap credits wait for the next day and Ian is told once', as
     assert.equal(credit(`u${DAILY_CAP}`), 0)
     assert.equal(alerts, 1)
 
+    // The win-back email grants a held or undecided credit outside the cap.
+    const signedUpAt = realNow() - 60 * 86_400_000
+    await settleCredit(env, `u${DAILY_CAP + 1}`, google({}), signedUpAt)
+    user('old')
+    await settleCredit(
+      env,
+      'old',
+      google({ 'sc-domain:old.example': 3 }),
+      signedUpAt,
+    )
+    assert.equal(credit(`u${DAILY_CAP + 1}`), 1_000_000)
+    assert.equal(credit('old'), 1_000_000)
+
     const tomorrow = realNow() + 86_400_000
     Date.now = () => tomorrow
     await settleCredit(env, `u${DAILY_CAP}`, google({}))

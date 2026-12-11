@@ -7,7 +7,9 @@ import { accountSites } from './welcome.ts'
 // more after sign-up, to an account that shows no sign of using SEO Skill
 // (usedSql), however old it is. It says where and when the person signed up, the
 // site their agent can see and the one message to send it, or how to fix
-// an account that sees no site. Sent once, from the hourly cron, inside
+// an account that sees no site. An account that qualifies for the $1 free
+// credit and never had it gets it now, outside the daily cap, and the
+// email says so. Sent once, from the hourly cron, inside
 // the shared daily email allowance. Half the accounts get each subject.
 
 const DAY_MS = 86_400_000
@@ -107,7 +109,7 @@ export function winBackEmail(input: {
     markdown: [
       'Hi,',
       '',
-      `${when}, and it can see ${site} in Search Console.${input.credit ? ' Your $1 of free research is still there too.' : ''}`,
+      `${when}, and it can see ${site} in Search Console.${input.credit ? " I've added $1 of free research to your account too." : ''}`,
       '',
       "If you haven't asked your agent anything yet, this is the one message to send it:",
       '',
@@ -173,7 +175,7 @@ async function winBack(env: Env, row: Due, now: number) {
     )
       .bind(row.id)
       .run()
-  const found = await accountSites(env, row.id, now)
+  const found = await accountSites(env, row.id, now, row.created_at)
   // Google answered for none of its accounts, such as a sign-in revoked
   // long ago: skip it, so it never holds up the accounts behind it.
   if (!found?.to) {

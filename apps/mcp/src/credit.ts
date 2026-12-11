@@ -244,15 +244,18 @@ export async function noteSignIn(
 // Decides a pending credit once the account has a Search Console site:
 // grants it, holds it for a card or a qualifying site, or refuses it for a
 // group of sites that already had one. Safe to call often; does nothing
-// once decided. Never throws.
+// once decided. Never throws. signedUpAt, from the win-back email, grants
+// it as of the account's sign-up, outside the daily cap, so older accounts
+// that never had it leave the day's room to new ones.
 export async function settleCredit(
   env: Env,
   userId: string,
   directory: LinkedAccounts,
+  signedUpAt?: number,
 ): Promise<void> {
   if (!creditOn(env)) return
   try {
-    await settle(env, userId, directory, Date.now())
+    await settle(env, userId, directory, Date.now(), signedUpAt)
   } catch (error) {
     console.error('credit settle', String(error))
   }
@@ -263,6 +266,7 @@ async function settle(
   userId: string,
   directory: LinkedAccounts,
   now: number,
+  signedUpAt?: number,
 ): Promise<void> {
   const row = await env.DB.prepare(
     'SELECT state, human, ip_hash, checked_at FROM credits WHERE user_id = ?',
@@ -283,7 +287,7 @@ async function settle(
   // Decided, or waiting for a card: nothing to do here.
   if (state === 'granted' || state === 'linked' || state === 'held_card') return
   if (state === 'held_cap') {
-    await grant(env, userId, row?.ip_hash ?? null, now)
+    await grant(env, userId, row?.ip_hash ?? null, now, signedUpAt)
     return
   }
   const wait = state === 'held_site' ? RECHECK_SITE_MS : RECHECK_PENDING_MS
@@ -347,7 +351,7 @@ async function settle(
     await setState(env, userId, 'held_card', now)
     return
   }
-  await grant(env, userId, row?.ip_hash ?? null, now)
+  await grant(env, userId, row?.ip_hash ?? null, now, signedUpAt)
 }
 
 type Site = {
@@ -438,19 +442,28 @@ const utcDayStart = (at: number) => at - (at % DAY_MS)
 
 // Grants the credit when today's cap allows, in one conditional UPDATE so
 // two calls cannot both grant it or pass the cap; otherwise holds it for
-// the cap and tells Ian once that day.
+// the cap and tells Ian once that day. A grant as of signedUpAt skips the
+// cap and does not count toward it.
 async function grant(
   env: Env,
   userId: string,
   ipHash: string | null,
   now: number,
+  signedUpAt?: number,
 ): Promise<void> {
   const granted = await env.DB.prepare(
-    `UPDATE credits SET state = 'granted', granted_at = ?2, updated_at = ?2
+    `UPDATE credits SET state = 'granted', granted_at = ?5, updated_at = ?2
      WHERE user_id = ?1 AND state NOT IN ('granted', 'linked')
-       AND (SELECT COUNT(*) FROM credits WHERE granted_at >= ?3) < ?4`,
+       AND (?6 OR (SELECT COUNT(*) FROM credits WHERE granted_at >= ?3) < ?4)`,
   )
-    .bind(userId, now, utcDayStart(now), DAILY_CAP)
+    .bind(
+      userId,
+      now,
+      utcDayStart(now),
+      DAILY_CAP,
+      signedUpAt ?? now,
+      signedUpAt === undefined ? 0 : 1,
+    )
     .run()
   if (granted.meta.changes) {
     await addFreeCredit(env, userId)

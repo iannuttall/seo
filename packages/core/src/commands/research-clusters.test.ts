@@ -218,3 +218,92 @@ test('a clustering call trimmed to fit usage keeps clustering, or does not run',
   // Fewer than 11 would turn into a live pair comparison: it stops instead.
   assert.equal(fitResearch({ action: 'serp_overlap', keywords }, 0.012), null)
 })
+
+// A live serp with resolve waits one to four minutes for DataForSEO to
+// follow Google's redirect links, and the MCP client gave up first
+// (seen 11 Dec 2026). Queued, the first call returns before the client's
+// wait and the next reads the searches back at no cost.
+test('serp with resolve queues the searches and reads them back on the next call', async () => {
+  const posted: Record<string, unknown>[] = []
+  const byId = new Map<string, string>()
+  let ready = false
+  globalThis.fetch = (async (input: Request) => {
+    if (input.url.includes('/task_post')) {
+      const tasks = (await input.json()) as Record<string, unknown>[]
+      posted.push(...tasks)
+      return Response.json({
+        tasks: tasks.map((task, i) => {
+          const id = `00000000-0000-0000-0000-${String(posted.length - tasks.length + i).padStart(12, '0')}`
+          byId.set(id, String(task.keyword))
+          return {
+            id,
+            status_code: 20100,
+            status_message: 'Created.',
+            cost: 0.0012,
+          }
+        }),
+      })
+    }
+    if (input.url.includes('/task_get/')) {
+      const id = input.url.split('/').pop() as string
+      const keyword = byId.get(id) as string
+      return Response.json({
+        tasks: [
+          ready
+            ? {
+                id,
+                status_code: 20000,
+                status_message: 'Ok.',
+                data: { keyword },
+                result: [{ items: items(keyword) }],
+              }
+            : { id, status_code: 40602, status_message: 'Task In Queue.' },
+        ],
+      })
+    }
+    // domain_rank for the rows.
+    return Response.json({
+      tasks: [
+        { status_code: 20000, status_message: 'Ok.', cost: 0, result: [] },
+      ],
+    })
+  }) as typeof fetch
+  const store = memoryStore()
+  const call = () =>
+    runResearch(
+      {
+        action: 'serp',
+        provider: 'dataforseo',
+        keywords: ['crm', 'crm tools'],
+        depth: 10,
+        resolve: true,
+      },
+      dataForSeo,
+      { store, call: () => 'again', queueWaitMs: 0 },
+    )
+
+  const first = await call()
+  assert.equal(posted.length, 2)
+  assert.equal(posted[0]?.priority, 2)
+  assert.equal(posted[0]?.resolve_goto_urls, true)
+  const waiting = first.data as { costUsd: number; waiting: string[] }
+  assert.deepEqual(waiting.waiting, ['crm', 'crm tools'])
+  assert.ok(Math.abs(waiting.costUsd - 0.0024) < 1e-9)
+
+  ready = true
+  const second = await call()
+  assert.equal(posted.length, 2)
+  const data = second.data as {
+    costUsd: number
+    rows: { keyword: string; url: string | null }[]
+    noDataKeywords: string[]
+  }
+  assert.equal(data.costUsd, 0)
+  assert.deepEqual(data.noDataKeywords, [])
+  assert.deepEqual(
+    data.rows
+      .filter((row) => row.keyword === 'crm tools')
+      .map((row) => row.url),
+    SERPS['crm tools']?.map(page),
+  )
+})

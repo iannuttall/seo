@@ -168,7 +168,7 @@ Every exhibit must show something the prose can't: what AI answers actually say,
 | Component | Use it for |
 |---|---|
 | `SummaryStats` | Four headline numbers in a 2×2 grid at the top of a teardown |
-| `PromptCard` | One buyer AI prompt: dark header band over 2 columns (company today vs who AI cites today) with plain verdicts |
+| `PromptCard` | One buyer AI prompt: prompt header over 2 columns (company today vs who AI cites today) with plain verdicts |
 | `ActionCards` | Structured 1- or 2-column recommendation cards with metric pills and target outcomes |
 | `TrafficMap` | Where a site's search traffic lands, by kind of page |
 | `CompareBars` | Ranking sites or pages by one number |

@@ -17,28 +17,21 @@ type Props = {
 
 const { items, caption } = Astro.props
 
-const barTone: Record<Tone, string> = {
-  accent: 'bg-primary',
-  neutral: 'bg-foreground-soft',
-  warn: 'bg-destructive',
-}
-
 const valueTone: Record<Tone, string> = {
   accent: 'text-primary',
   neutral: 'text-foreground',
-  warn: 'text-foreground',
+  warn: 'text-destructive',
 }
 ---
 
 <figure class="mt-6 mb-8 min-w-0">
-  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-summary-stats>
     {
       items.map((item) => {
         const tone = item.tone ?? 'accent'
         return (
           <div class="flex min-w-0 flex-col rounded-lg bg-muted px-5 py-4">
-            <span class:list={['h-0.5 w-8 rounded-full', barTone[tone]]} aria-hidden="true" />
-            <p class:list={['mt-3 text-2xl/tight font-medium tracking-[-0.02em] tabular-nums sm:text-[1.75rem]/tight', valueTone[tone]]}>
+            <p class:list={['text-2xl/tight font-medium tracking-[-0.02em] tabular-nums sm:text-[1.75rem]/tight', valueTone[tone]]}>
               {item.value}
             </p>
             <p class="mt-1.5 text-sm/5 font-medium text-foreground">{item.label}</p>

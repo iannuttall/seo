@@ -38,19 +38,19 @@ export const afterCanonical = `<pre>GET /product/realtime
     {
       value: '6 of 8',
       label: 'ChatGPT buying answers cite Trigger.dev',
-      detail: 'Level with Temporal (6) and close to Inngest (5 cited, 2 more mentioned)',
+      detail: 'Level with Temporal (6), with Inngest at 5',
       tone: 'accent',
     },
     {
-      value: '0 of 3 tries',
-      label: 'Durable execution answers mention Trigger.dev',
-      detail: 'On each of ChatGPT, AI Mode and AI Overviews (1 of 3 on Gemini)',
+      value: '0 mentions',
+      label: 'On "What is durable execution?"',
+      detail: '3 tries each on ChatGPT, AI Mode and AI Overviews',
       tone: 'warn',
     },
     {
       value: '22 visits',
       label: 'Estimated Google visits to product and pricing pages',
-      detail: 'Out of 870 monthly visits (589 land on the homepage)',
+      detail: 'Out of 870 monthly visits, with 589 landing on the homepage',
       tone: 'neutral',
     },
     {
@@ -63,14 +63,12 @@ export const afterCanonical = `<pre>GET /product/realtime
 />
 
 <Callout title="The short version">
-[Trigger.dev](https://trigger.dev/) is an open source TypeScript platform for running background jobs and AI agents, with free, $10, $50 and Enterprise cloud plans billed per compute-second plus a per-run fee. Tested AI crawler user agents get full HTML, and ChatGPT already cites Trigger.dev when developers compare tools. The fastest wins are rewriting three product pages in buyers' words, adding canonical tags to 56+ product pages, and publishing one durable execution guide plus two rival comparisons.
+AI search already cites [Trigger.dev](https://trigger.dev/) when developers compare background job tools, but misses it on the questions they ask earlier in the buying journey. Start by rewriting three product pages in buyers' words, adding canonical tags to 56+ product pages, and shipping one durable execution guide plus two rival comparisons.
 </Callout>
 
 ## Where AI answers miss Trigger.dev today
 
-ChatGPT and AI Mode already cite Trigger.dev on all six product questions I asked across 20 pre-written buyer questions (for Trigger.dev, Inngest and Temporal). ChatGPT, AI Mode and AI Overviews get the plans and no-timeout facts right (only Gemini skips exact prices), and the tested AI crawler user agents (OAI-SearchBot, GPTBot, ClaudeBot and PerplexityBot) get the same full HTML as a browser on the homepage, pricing and comparison pages.
-
-The gap is earlier in the buying journey, when developers ask how to solve the problem before they know which tools to compare.
+Across 20 buyer questions I asked on ChatGPT, Gemini, Google AI Mode and Google AI Overviews, Trigger.dev already gets cited when developers ask about the product or compare tools. The gap is earlier, when they ask how to solve the problem before they know which tools to shortlist.
 
 <PromptCard
   engine="ChatGPT, AI Mode and AI Overviews, 3 tries each"
@@ -78,7 +76,7 @@ The gap is earlier in the buying journey, when developers ask how to solve the p
   left={{
     label: 'Trigger.dev today',
     body: "Docs explain checkpoint-resume in detail, but no single guide owns the topic.",
-    verdict: 'Mentioned in 0 of 3 tries per engine (1 of 3 on Gemini)',
+    verdict: 'Missing from ChatGPT, AI Mode and AI Overviews',
     tone: 'warn',
   }}
   right={{
@@ -95,13 +93,13 @@ The gap is earlier in the buying journey, when developers ask how to solve the p
   left={{
     label: 'Trigger.dev today',
     body: "The Realtime page does this exact job, but gives search-backed engines one H2 under a headline about moving jobs \"to the foreground\".",
-    verdict: 'Missed on ChatGPT, Gemini and AI Mode',
+    verdict: 'Mentioned only in AI Overviews',
     tone: 'warn',
   }}
   right={{
     label: 'Who AI cites today',
     body: 'Gemini cites Redis and a developer blog, AI Mode cites a dev agency and Medium, and ChatGPT answered without searching.',
-    verdict: 'Only AI Overviews mentioned Trigger.dev',
+    verdict: 'Redis, dev blogs and Medium get the links',
     tone: 'accent',
   }}
 />
@@ -111,19 +109,19 @@ The gap is earlier in the buying journey, when developers ask how to solve the p
   question="What is the best platform to run AI agents in production?"
   left={{
     label: 'Trigger.dev today',
-    body: 'Even though the homepage is written for durable AI agents, AI search does not yet group Trigger.dev into this category.',
-    verdict: 'Mentioned in 0 of 3 tries per engine (2 of 3 on Gemini)',
+    body: 'Even though the homepage is written for durable AI agents, ChatGPT, AI Mode and AI Overviews do not yet group Trigger.dev into this category.',
+    verdict: 'Missing from ChatGPT, AI Mode and AI Overviews',
     tone: 'warn',
   }}
   right={{
     label: 'Who AI cites today',
     body: "ChatGPT cites LangChain, AWS, Azure, Google Cloud and Temporal. Its own web searches frame the category around cloud providers, LangChain and Temporal.",
-    verdict: 'Needs off-site mentions, not just a page edit',
+    verdict: 'Cloud providers, LangChain and Temporal lead',
     tone: 'accent',
   }}
 />
 
-On the 8 buying questions, Trigger.dev already holds its own: ChatGPT cites it in 6 of 8, AI Mode cites it in 4 of 8 (and mentions it in 1 more), Gemini mentions it in 7 of 8 (citing 1), and AI Overviews mention it in 6 of 8. For "Inngest vs Trigger.dev", ChatGPT, Gemini and AI Mode all cite Trigger.dev's own comparison page.
+Gemini did mention Trigger.dev on two of three tries for AI agents in production (and one of three for durable execution), without citing it. On the 8 buying questions, Trigger.dev already holds its own: ChatGPT cites it in 6 of 8, AI Mode cites it in 4 of 8 (and mentions it in 1 more), Gemini mentions it in 7 of 8 (citing 1), and AI Overviews mention it in 6 of 8. For "Inngest vs Trigger.dev", ChatGPT, Gemini and AI Mode all cite Trigger.dev's own comparison page.
 
 <CompareBars
   title="ChatGPT citations on 8 buying questions"
@@ -298,7 +296,7 @@ Breaking into "best platform to run AI agents in production" takes off-site proo
 Then check the results:
 
 <PlanSteps
-  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every retitled and new page to Index My Site, and to Bing through IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm the new pages are indexed and the product pages show their own address as the canonical."}, {"marker": "Day 7", "title": "First impressions", "body": "Look for impressions on \"llm observability\", \"durable execution\" and \"inngest vs temporal\" in Search Console."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare sign-ups from the product pages and comparison pages with the two weeks before, and count visits from ChatGPT, Gemini and Perplexity in analytics."}, {"marker": "Day 30", "title": "Ask the same 20 questions", "body": "Ask the AI answers the same 20 questions, check whether Gemini now states current pricing, and count a move only when it beats normal run-to-run noise or a new page is cited."}]}
+  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every retitled and new page to Index My Site, and to Bing through IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm the new pages are indexed and the product pages show their own address as the canonical."}, {"marker": "Day 7", "title": "First impressions", "body": "Look for impressions on \"llm observability\", \"durable execution\" and \"inngest vs temporal\" in Search Console."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare sign-ups from the product pages and comparison pages with the two weeks before, and count visits from ChatGPT, Gemini and Perplexity in analytics."}, {"marker": "Day 30", "title": "Ask the same 20 questions", "body": "Ask the AI answers the same 20 questions, check that they state current pricing and plans accurately, and count a move only when it beats normal run-to-run noise or a new page is cited."}]}
 />
 
 ## Get the changes seen quickly

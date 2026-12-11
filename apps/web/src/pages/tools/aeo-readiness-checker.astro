@@ -56,6 +56,11 @@ const faq = [
       'AEO, answer engine optimization, means getting your site cited in AI answers such as ChatGPT, Gemini and Google’s AI Overviews and AI Mode. This checker audits your own site for it: whether AI crawlers and Google can read your key pages, how you do in AI search today from your own Search Console and Google Analytics, and, with the live check, what AI answers say on your visitors’ questions. Then it lists the changes to make first.',
   },
   {
+    question: 'How is it different from other AEO checkers?',
+    answer:
+      'Most AEO checkers and AI SEO checkers score your home page, or ask a model what it remembers about your brand. This one starts from your own Search Console and Google Analytics, checks the pages AI search already sends people to, and asks live AI engines the questions your visitors ask. So each fix names a page and the evidence behind it.',
+  },
+  {
     question: 'Is there a score?',
     answer:
       'No. A single number hides what to do. The checker says what it found on each page and in each answer, and lists the changes in order, access first, because an AI engine has to read a page before it can cite it.',
@@ -89,8 +94,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title="AEO readiness checker: audit your site for AI search"
-  description="Check whether ChatGPT, Gemini and Google's AI can read your pages, how your site does in AI answers today, and the changes to make first. No score."
+  title="AEO readiness checker: free AEO audit for AI search"
+  description="A free AEO audit of your site: whether ChatGPT, Gemini and Google's AI can read your pages, how you do in AI answers today, and what to fix first."
   canonicalPath="/tools/aeo-readiness-checker"
   {breadcrumbs}
   framed={false}
@@ -119,7 +124,7 @@ const faq = [
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       <SplitList
         id="ready-heading"
-        title="What does the AI search readiness audit check?"
+        title="What does the AEO audit check?"
         text="Whether AI engines can read the pages that matter. Each check is one an AI engine or Google needs to pass before it can cite a page."
         items={ready}
       />

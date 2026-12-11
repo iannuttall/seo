@@ -12,7 +12,6 @@ import Accordion from '@/components/ui/accordion.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import Checkbox from '@/components/ui/checkbox.astro'
 import Select from '@/components/ui/select.astro'
-import StarIcon from '@/components/ui/star-icon.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
 const primary = getButtonClasses('default')
@@ -166,23 +165,6 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
             <button type="submit" class={primary}>Link this machine</button>
           </form>
           <a href="/account" data-href="/account" class={outline}>Cancel</a>
-        </div>
-      </div>
-
-      {/* Shown on one visit per account (claimStarAsk in
-          apps/mcp/src/store.ts). */}
-      <div class:list={[panel, 'mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4']} data-star hidden>
-        <div class="min-w-0">
-          <h2 class={heading}>SEO Skill is open source</h2>
-          <p class={note}>
-            If it saves you time, a star on GitHub helps other people find it.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <a href="https://github.com/iannuttall/seo" target="_blank" rel="noopener" class={outline} data-star-close>
-            <StarIcon class="size-4" /> Star on GitHub
-          </a>
-          <button type="button" class={quiet} data-star-close>No thanks</button>
         </div>
       </div>
 
@@ -1022,8 +1004,6 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       simpleAnalyticsSites?: string[]
       machines: { id: string; label: string; usedAt: number | null }[]
       login?: { code: string; label: string }
-      // The GitHub star card, on this one visit.
-      star?: boolean
       beta?: { id: string; title: string; text: string }[]
       audit?: {
         max: number
@@ -2080,13 +2060,6 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       } else {
         root.querySelector('[data-account-tab="plan"]')?.remove()
         root.querySelector('[data-account-panel="plan"]')?.remove()
-      }
-      if (account.star) {
-        const card = root.querySelector('[data-star]')
-        show(card)
-        for (const close of card?.querySelectorAll('[data-star-close]') ?? []) {
-          close.addEventListener('click', () => show(card, false))
-        }
       }
       if (account.login) {
         show(root.querySelector('[data-login]'))

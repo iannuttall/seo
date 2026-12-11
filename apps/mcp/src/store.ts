@@ -89,19 +89,6 @@ export async function deleteExpiredOAuthCodes(
     .run()
 }
 
-// True once per account: the first account page visit records the GitHub
-// star card and shows it; every later visit gets false. A failed write skips
-// the card rather than the page.
-export async function claimStarAsk(env: Env, userId: string): Promise<boolean> {
-  const claimed = await env.DB.prepare(
-    'UPDATE users SET star_asked_at = ? WHERE id = ? AND star_asked_at IS NULL',
-  )
-    .bind(Date.now(), userId)
-    .run()
-    .catch(() => null)
-  return Boolean(claimed?.meta.changes)
-}
-
 // The person who owns a Google or Bing account, if any.
 export async function ownerOf(
   env: Env,

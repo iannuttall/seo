@@ -3,6 +3,7 @@ import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import type { SearchUpdate } from '../updates/search-updates.js'
 import {
   type BrandSplit,
+  brandRelabelNote,
   brandSplit,
   NOT_BRAND_BY,
   notBrand,
@@ -496,7 +497,11 @@ function brandLine(split: BrandSplit): string | null {
   if (!side) {
     return 'Not brand: no split, because Google does not classify brand searches for this property or these dates and no brand names are saved in the business context.'
   }
-  return `Not brand (${NOT_BRAND_BY[side.by]}): clicks ${count(side.current.clicks)}, ${trend(side.current.clicks, side.previous.clicks)}; impressions ${count(side.current.impressions)}, ${trend(side.current.impressions, side.previous.impressions)}. Brand: clicks ${count(side.brand.clicks)}, ${trend(side.brand.clicks, side.previous_brand.clicks)}.`
+  const relabel =
+    side.by === 'google'
+      ? brandRelabelNote(split.current, split.previous)
+      : null
+  return `Not brand (${NOT_BRAND_BY[side.by]}): clicks ${count(side.current.clicks)}, ${trend(side.current.clicks, side.previous.clicks)}; impressions ${count(side.current.impressions)}, ${trend(side.current.impressions, side.previous.impressions)}. Brand: clicks ${count(side.brand.clicks)}, ${trend(side.brand.clicks, side.previous_brand.clicks)}.${relabel ? ` ${relabel}` : ''}`
 }
 
 // The brand split alone for a result, for the hosted alerts and the Monday

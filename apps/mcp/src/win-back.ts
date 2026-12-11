@@ -3,21 +3,15 @@ import { postEmail, takeEmailPlace } from './alerts/deliver.ts'
 import { renderEmail } from './alerts/email.ts'
 import { accountSites } from './welcome.ts'
 
-// The one win-back email (migrations/0049_win_back.sql), three days after
-// sign-up, to an account that has run no hosted tool and used no linked
-// CLI since it signed up. It says where and when the person signed up, the
+// The one win-back email (migrations/0049_win_back.sql), three days or
+// more after sign-up, to an account that shows no sign of using SEO Skill
+// (usedSql), however old it is. It says where and when the person signed up, the
 // site their agent can see and the one message to send it, or how to fix
 // an account that sees no site. Sent once, from the hourly cron, inside
 // the shared daily email allowance. Half the accounts get each subject.
 
 const DAY_MS = 86_400_000
 const WAIT_MS = 3 * DAY_MS
-// An account older than this is left alone.
-const LATEST_MS = 30 * DAY_MS
-// Tool runs were first counted per account on 1 December 2026
-// (migrations/0031_tool_runs.sql), so an older account can't be told apart
-// from an active one.
-export const WIN_BACK_FROM = Date.parse('2026-12-02T00:00:00Z')
 // A linked CLI asks the server for tokens during setup too, so only a use
 // this long after linking shows the person came back to it.
 const CLI_SETUP_MS = 2 * 3_600_000
@@ -32,12 +26,20 @@ export const WIN_BACK_SUBJECTS = [
 ] as const
 
 // SQL that is true when the account in column has used SEO Skill: a hosted
-// tool beyond setup, or a linked CLI after its setup.
+// tool beyond setup, a linked CLI after its setup, or anything a report
+// saved for it. Tool runs were first counted per account on 1 December 2026
+// (migrations/0031_tool_runs.sql), so older accounts are told apart by
+// what seo_next and seo_report kept: progress points, an issues list or a
+// business context. A plan counts too.
 const usedSql = (column: string) =>
   `(EXISTS (SELECT 1 FROM tool_runs t WHERE t.user_id = ${column}
      AND t.tool NOT IN ${SETUP_TOOLS})
    OR EXISTS (SELECT 1 FROM cli_links l WHERE l.user_id = ${column}
-     AND l.used_at >= l.created_at + ${CLI_SETUP_MS}))`
+     AND l.used_at >= l.created_at + ${CLI_SETUP_MS})
+   OR EXISTS (SELECT 1 FROM site_progress p WHERE p.user_id = ${column})
+   OR EXISTS (SELECT 1 FROM site_issues i WHERE i.user_id = ${column})
+   OR EXISTS (SELECT 1 FROM site_context c WHERE c.user_id = ${column})
+   OR EXISTS (SELECT 1 FROM billing b WHERE b.user_id = ${column}))`
 
 // Where the person signed up, as they would say it: "from Codex", "with
 // the seo command" or "on seoskill.dev".
@@ -136,18 +138,18 @@ type Due = {
   client_name: string | null
 }
 
-// Accounts three days old that have not used SEO Skill or had it, oldest
-// first.
+// Accounts at least three days old that have not used SEO Skill or had
+// it, oldest first.
 export async function sendWinBackEmails(env: Env, now = Date.now()) {
   if (!env.POSTSHIBA_API_KEY) return
   const due = await env.DB.prepare(
     `SELECT u.id, u.created_at, s.entry, s.client_name FROM users u
      LEFT JOIN signup_sources s ON s.user_id = u.id
-     WHERE u.win_back_at IS NULL AND u.created_at <= ?1 AND u.created_at > ?2
+     WHERE u.win_back_at IS NULL AND u.created_at <= ?1
        AND NOT ${usedSql('u.id')}
-     ORDER BY u.created_at, u.id LIMIT ?3`,
+     ORDER BY u.created_at, u.id LIMIT ?2`,
   )
-    .bind(now - WAIT_MS, Math.max(now - LATEST_MS, WIN_BACK_FROM), PER_TICK)
+    .bind(now - WAIT_MS, PER_TICK)
     .all<Due>()
   for (const row of due.results) {
     await winBack(env, row, now).catch((error) =>
@@ -172,9 +174,9 @@ async function winBack(env: Env, row: Due, now: number) {
       .bind(row.id)
       .run()
   const found = await accountSites(env, row.id, now)
-  // Google answered for none of its accounts: try again next hour.
-  if (!found) return
-  if (!found.to) {
+  // Google answered for none of its accounts, such as a sign-in revoked
+  // long ago: skip it, so it never holds up the accounts behind it.
+  if (!found?.to) {
     await claim(null)
     return
   }
@@ -194,7 +196,7 @@ async function winBack(env: Env, row: Due, now: number) {
   const { html, text } = renderEmail({
     ...message,
     footer: {
-      why: "You got this once because you created an SEO Skill account and haven't used it yet. We won't send another like it.",
+      why: "You got this once because you created an SEO Skill account and we couldn't see it in use. We won't send another like it.",
     },
   })
   const sent = await postEmail(env, {

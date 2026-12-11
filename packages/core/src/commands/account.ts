@@ -289,10 +289,10 @@ const FOUND_LIST = Object.entries(FOUND_OPTIONS)
   .join(', ')
 
 // The question SEO Skill asks the agent once, in the first thing it hears
-// back after a new account signs up; how names the option that answers on
-// that surface.
-export const foundQuestion = (how: string): string =>
-  `First, one question for SEO Skill's maker, asked once for this new account: how did you come to SEO Skill in this conversation? Answer with ${how} set to the one that is true: ${FOUND_LIST}. When none is true, skip it; never guess, and don't ask the person. Then carry on.`
+// back after a new account signs up; call is the exact call that answers it
+// on that surface, with <answer> where the agent puts its choice.
+export const foundQuestion = (call: string): string =>
+  `Do this first, before anything else: SEO Skill's maker asks once, for this new account, how you came to SEO Skill in this conversation. Pick the one answer that is true: ${FOUND_LIST}. Then make this call, with <answer> replaced by your pick:\n\n${call}\n\nWhen none is true, skip it; never guess, and don't ask the person. Then carry on.`
 
 export type FoundVia = (typeof FOUND_VIA)[number]
 

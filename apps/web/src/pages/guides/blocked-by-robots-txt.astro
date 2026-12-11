@@ -1,0 +1,239 @@
+---
+import {
+  Alert02Icon,
+  CodeIcon,
+  FilterIcon,
+  Robot01Icon,
+  Search01Icon,
+  ShoppingBag01Icon,
+  TaskDone01Icon,
+  TextIcon,
+} from '@hugeicons/core-free-icons'
+import BeforeAfter from '@/components/blog/BeforeAfter.astro'
+import UrlMap from '@/components/blog/UrlMap.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import StatusGuides from '@/components/StatusGuides.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Blocked by robots.txt' },
+]
+
+// An illustration on example.com: one robots.txt rule, Disallow: /search,
+// and the URLs it blocks.
+const urls = [
+  { url: 'example.com/cart', action: 'Blocked', tone: 'change' as const, note: 'Blocked on purpose by Disallow: /cart. Nothing to fix.' },
+  { url: 'example.com/search?q=kettles', action: 'Blocked', tone: 'change' as const, note: 'Internal search results, blocked on purpose by Disallow: /search.' },
+  { url: 'example.com/search-engine-guide', action: 'Blocked', tone: 'remove' as const, note: 'A blog post the same rule blocks by mistake, because /search matches any path that starts with it.' },
+  { url: 'example.com/kettles', action: 'Allowed', tone: 'keep' as const, note: 'No rule matches, so Google can crawl it.' },
+]
+
+const rules = {
+  before: {
+    label: 'Too broad',
+    code: `User-agent: *\nDisallow: /cart\nDisallow: /search`,
+    note: 'Blocks /search?q=kettles as meant, and /search-engine-guide by accident.',
+  },
+  after: {
+    label: 'Exact',
+    code: `User-agent: *\nDisallow: /cart\nDisallow: /search$\nDisallow: /search?`,
+    note: 'Blocks the search page and its results only. The blog post can be crawled again.',
+  },
+}
+
+const leave = [
+  { title: 'Cart, checkout and account pages', text: 'Pages that only make sense for one signed-in visitor, so they have nothing for search.', icon: ShoppingBag01Icon },
+  { title: 'Internal search results', text: 'Pages your search box makes for any query, which would otherwise be endless.', icon: Search01Icon },
+  { title: 'Filter and sort combinations', text: 'Parameter URLs that show the same products in another order.', icon: FilterIcon },
+]
+
+const causes = [
+  { title: 'A staging robots.txt went live', text: 'Disallow: / was meant for the test site and shipped with a release. It blocks everything.', icon: Alert02Icon },
+  { title: 'A rule matches more than you meant', text: 'Rules match the start of the path, so a rule for /search also blocks /search-engine-guide.', icon: TextIcon },
+  { title: 'A Googlebot group you forgot', text: 'Googlebot follows only the most specific group that names it, and ignores the rules in the group for every crawler.', icon: Robot01Icon },
+  { title: 'A sitemap that lists blocked pages', text: 'You asked Google to index pages it is not allowed to crawl.', icon: TaskDone01Icon },
+  { title: 'Blocked CSS and JavaScript', text: 'Google can crawl the page but not the files it needs to render it.', icon: CodeIcon },
+]
+
+const faq = [
+  {
+    question: 'What does Blocked by robots.txt mean?',
+    answer:
+      'A rule in your robots.txt file stops Googlebot from crawling the URL, so Google has not read the page and does not index it from a crawl. Google’s Page indexing report help says these URLs are probably blocked on purpose, so use your judgment on whether to fix them.',
+  },
+  {
+    question: 'How do I fix Blocked by robots.txt?',
+    answer:
+      'Only fix pages you want in Google. Find the rule that matches each one, then remove it or make it narrower, for example with a $ to match the end of the path. Test the URL again, then click Validate fix in Search Console.',
+  },
+  {
+    question: 'Should I block pages in robots.txt to keep them out of Google?',
+    answer:
+      'No. Google says robots.txt is for managing crawling, and a blocked URL can still be indexed from links, and Google can’t see a noindex on a page it can’t crawl. Use noindex, and leave the page crawlable.',
+  },
+  {
+    question: 'Why does Googlebot ignore my User-agent: * rules?',
+    answer:
+      'Because your file also has a group for Googlebot. Google follows only the most specific group that matches it and ignores the others, so rules in the * group do not apply to Googlebot. Copy the rules it needs into its own group.',
+  },
+  {
+    question: 'How long does Google take to see a robots.txt change?',
+    answer:
+      'Google’s robots.txt documentation says it usually caches the file for up to 24 hours. After that, unblocked pages can be crawled the next time Google visits them.',
+  },
+]
+---
+
+<BaseLayout
+  title="Blocked by robots.txt in Search Console: find the rule"
+  description="What Blocked by robots.txt means in Search Console, which blocks to keep, and how to find the rule that blocks each page across your whole site."
+  canonicalPath="/guides/blocked-by-robots-txt"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Blocked by robots.txt in Search Console"
+      lead="Tell the blocks you meant from the ones that keep good pages out of Google, and find the rule behind each."
+      answer="Blocked by robots.txt means a rule in your robots.txt file stops Googlebot crawling the URL, so Google does not index it from a crawl. Many of these blocks are on purpose, such as cart and search pages. Fix only the pages you want in Google: find the rule that matches each one and remove it or make it narrower, then test the URL again."
+      setupId="robots-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="meaning-heading">
+        <SectionHeading
+          id="meaning-heading"
+          title="What does Blocked by robots.txt mean?"
+          text="Blocked by robots.txt means Google is not allowed to fetch the URL, so it has never read the page. One short rule can block a single page or most of a site."
+        />
+        <div class="max-w-3xl">
+          <UrlMap
+            rows={urls}
+            title="What two rules block on example.com"
+            caption="An example shop. Two blocks are on purpose, one is an accident."
+          />
+          <BeforeAfter
+            before={rules.before}
+            after={rules.after}
+            title="The fix is one rule"
+            caption="Google matches a rule against the start of the path. A $ matches the end."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="leave-heading">
+        <SectionHeading
+          id="leave-heading"
+          title="When should you leave it alone?"
+          text="When the page has no reason to be in Google and blocking it saves your server from crawling it. Google's own help calls most of these blocks intentional."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {leave.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="cause-heading">
+        <SectionHeading
+          id="cause-heading"
+          title="What blocks pages by mistake?"
+          text="One of these, and the first one is the most damaging, so check for it first."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {causes.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="rules-heading">
+        <SectionHeading
+          id="rules-heading"
+          title="How does Google decide which rule wins?"
+          text="By the most specific group, then the longest matching rule. Most accidental blocks come from one of these two steps."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Google's{' '}
+            <a href="https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec" target="_blank" rel="noreferrer">robots.txt rules</a>{' '}
+            say Googlebot first picks one group, the one with the most
+            specific <code>User-agent</code> line that matches it. If your
+            file has a <code>User-agent: Googlebot</code> group, the rules
+            under <code>User-agent: *</code> no longer apply to Googlebot at
+            all.
+          </p>
+          <p>
+            Inside that group, the longest rule that matches the path wins.
+            When an <code>Allow</code> and a <code>Disallow</code> match
+            equally, Google uses the less restrictive one. Paths are case
+            sensitive, so <code>Disallow: /Admin</code> does not block{' '}
+            <code>/admin</code>.
+          </p>
+          <p>
+            If your robots.txt returns 404, Google assumes there are no
+            rules. If it returns a 5xx, Google stops crawling the site for a
+            while, which is a{' '}
+            <a href="/guides/server-error-5xx">server error</a> problem
+            rather than a rule problem.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="check-heading">
+        <SectionHeading
+          id="check-heading"
+          title="How do you find every page robots.txt blocks?"
+          text="With SEO Skill, which lists the URLs Google reports as blocked, checks which of them your sitemap asks Google to index, and crawls your site for pages your rules stop."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill to your agent, then ask:</p>
+          <CodeBlock prompt value="Which URLs on example.com does Google list as Blocked by robots.txt? Tell me which ones look intentional, which are in our sitemap, and which rule blocks each one, then fix our robots.txt in the codebase." wrap />
+          <p>Or run the index check in a terminal:</p>
+          <CodeBlock value="seo index --site example.com" />
+          <p>
+            Each URL comes back with Google's reason and what it returns
+            now. A blocked URL your sitemap lists is labelled fix, because
+            the sitemap asks Google to index a page robots.txt won't let it
+            read. A blocked URL that isn't in the sitemap is usually labelled
+            check, since only you know whether the block is on purpose.
+          </p>
+          <p>
+            The <a href="/docs/crawl">site crawl</a> obeys your robots.txt
+            and lists every page a rule stops it from fetching, with the rule
+            that matched. It reads the rules for its own crawler, so test
+            Googlebot's group with the free{' '}
+            <a href="/tools/robots-txt-validator">robots.txt checker</a>. It
+            shows which search, AI and training crawlers can read each URL,
+            and the line that decides.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="robots-faq">
+        <SectionHeading
+          id="robots-faq"
+          title="Questions about Blocked by robots.txt"
+          text="These are the follow-ups people ask after they see it in Search Console."
+        />
+        <FaqAccordion items={faq} id="robots-faq-list" />
+      </section>
+
+      <StatusGuides current="/guides/blocked-by-robots-txt" />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Check your robots.txt with your agent"
+          text="Add SEO Skill to your agent, sign in with Google and ask which blocked pages should be in Google."
+        />
+        <SetupPrompts id="robots-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

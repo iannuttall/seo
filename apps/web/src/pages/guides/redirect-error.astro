@@ -1,0 +1,225 @@
+---
+import {
+  ArrowReloadHorizontalIcon,
+  Globe02Icon,
+  Link01Icon,
+  RepeatIcon,
+  Route01Icon,
+  Unlink01Icon,
+} from '@hugeicons/core-free-icons'
+import BeforeAfter from '@/components/blog/BeforeAfter.astro'
+import UrlMap from '@/components/blog/UrlMap.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import StatusGuides from '@/components/StatusGuides.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Redirect error' },
+]
+
+// An illustration on example.com of a redirect loop: two rules that each
+// undo the other.
+const loop = [
+  { url: 'http://example.com/pricing', action: '301', tone: 'change' as const, to: 'https://example.com/pricing', note: 'The host forces https.' },
+  { url: 'https://example.com/pricing', action: '301', tone: 'change' as const, to: 'https://example.com/pricing/', note: 'The app adds a trailing slash.' },
+  { url: 'https://example.com/pricing/', action: '301', tone: 'remove' as const, to: 'http://example.com/pricing', note: 'A CDN rule strips the slash and sends it back to http://. The loop starts again.' },
+]
+
+const chains = {
+  before: {
+    label: 'Chain',
+    code: `GET http://example.com/old-pricing\nHTTP/1.1 301  location: https://example.com/old-pricing\nHTTP/2 301    location: https://www.example.com/old-pricing\nHTTP/2 301    location: https://www.example.com/pricing\nHTTP/2 301    location: https://www.example.com/pricing/\nHTTP/2 200`,
+    note: 'Four hops, one per rule added over the years. Each new move adds another.',
+  },
+  after: {
+    label: 'One hop',
+    code: `GET http://example.com/old-pricing\nHTTP/1.1 301  location: https://www.example.com/pricing/\nHTTP/2 200`,
+    note: 'Every old URL redirects straight to the page it ends on.',
+  },
+}
+
+const causes = [
+  { title: 'Two rules that undo each other', text: 'The host, the app, a CDN or a plugin each normalise the URL differently, such as adding and removing a trailing slash.', icon: RepeatIcon },
+  { title: 'Chains from past moves', text: 'Each migration redirected to the last one instead of to the final page.', icon: ArrowReloadHorizontalIcon },
+  { title: 'http, https and www rules that disagree', text: 'One layer forces https, another forces http:// or the bare domain.', icon: Globe02Icon },
+  { title: 'A redirect that builds a longer URL', text: 'A rule that appends a parameter or path on every hop until the URL is too long.', icon: Link01Icon },
+  { title: 'A bad or empty target', text: 'A Location header that is empty, malformed or points to a host that does not exist.', icon: Unlink01Icon },
+  { title: 'Redirects by country, device or cookie', text: 'Googlebot has no cookie and crawls mostly from the US, so it can get a different path than you do.', icon: Route01Icon },
+]
+
+const faq = [
+  {
+    question: 'What does Redirect error mean in Search Console?',
+    answer:
+      'Google’s Page indexing report help lists four causes: a redirect chain that was too long, a redirect loop, a redirect URL that grew past the maximum URL length, or a bad or empty URL in the chain. In each case Googlebot never reached a page, so it could not index one.',
+  },
+  {
+    question: 'How do I fix a redirect error?',
+    answer:
+      'Trace the URL hop by hop and find where it goes wrong. Break a loop by making every layer agree on one form of the URL. Shorten a chain so the old URL redirects straight to the final page. Then click Validate fix in Search Console.',
+  },
+  {
+    question: 'How many redirects will Googlebot follow?',
+    answer:
+      'Google’s guide to HTTP status codes says its crawlers follow up to 10 redirect hops by default. Keep it to one where you can. Every hop is another request and another rule that can break in the next migration.',
+  },
+  {
+    question: 'The URL works in my browser. Why does Google see a redirect error?',
+    answer:
+      'Your browser may remember an old 301 or your site’s https setting and skip a hop, and it sends cookies Googlebot doesn’t have. Check the URL with a tool that asks the server fresh, and look for rules that depend on cookies, country or user agent.',
+  },
+  {
+    question: 'Is Redirect error the same as Page with redirect?',
+    answer:
+      'No. Page with redirect means the redirect worked and Google indexes the page it ends on, which is usually fine. Redirect error means the redirect never reached a page, which always needs a fix if you want the URL in Google.',
+  },
+]
+---
+
+<BaseLayout
+  title="Redirect error in Search Console: fix loops and chains"
+  description="What Redirect error means in Search Console, the loops and chains that cause it, and how to trace every redirect that fails across your site."
+  canonicalPath="/guides/redirect-error"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Redirect error in Search Console"
+      lead="Trace each failing redirect hop by hop, find the rule that breaks it, and get every old URL to its page in one step."
+      answer="Redirect error means Googlebot followed a redirect and never reached a page: the redirects loop, the chain is too long, the URL grows past the length limit, or a hop points to an empty or bad URL. Trace the URL hop by hop to see which. Break loops by making every layer agree on one URL, and send every old URL straight to its final page with a single 301."
+      setupId="redirect-error-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="meaning-heading">
+        <SectionHeading
+          id="meaning-heading"
+          title="What does Redirect error mean?"
+          text="Redirect error means the redirect failed before Google reached a page. Unlike Page with redirect, there is no page at the end for Google to index."
+        />
+        <div class="max-w-3xl">
+          <UrlMap
+            rows={loop}
+            title="A redirect loop on example.com"
+            caption="An example of three layers that each change the URL, so it never settles."
+          />
+          <BeforeAfter
+            before={chains.before}
+            after={chains.after}
+            title="A chain and its fix"
+            caption="Google follows up to 10 hops. One hop leaves room for the next move."
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="cause-heading">
+        <SectionHeading
+          id="cause-heading"
+          title="What usually causes a redirect error?"
+          text="Almost always two parts of your stack that disagree about the right URL, or redirects added one move at a time."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {causes.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="layers-heading">
+        <SectionHeading
+          id="layers-heading"
+          title="Where do the redirects come from?"
+          text="From up to four places at once, and a loop usually means two of them want different URLs."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            A request can be redirected by your DNS or CDN, by the web server,
+            by the app and by a CMS plugin, in that order. Each one may force
+            https, add or remove <code>www</code>, or add or remove a trailing
+            slash. When two layers pick a different form, each undoes the
+            other and the URL loops.
+          </p>
+          <p>
+            Pick one form for every URL: one protocol, one host, and with or
+            without the slash. Set it in one layer and turn it off in the
+            others. Then send each old URL straight to its final page, and
+            point your internal links, canonicals and sitemap at the final
+            URL too, so they never start a chain.
+          </p>
+          <p>
+            Google's{' '}
+            <a href="https://developers.google.com/crawling/docs/troubleshooting/http-status-codes" target="_blank" rel="noreferrer">guide to HTTP status codes</a>{' '}
+            says Google uses a 301 or 308 as a strong signal that the target
+            is the page to index, and a 302 or 307 as a weak one. Use a
+            permanent redirect for a page that has moved for good.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="check-heading">
+        <SectionHeading
+          id="check-heading"
+          title="How do you find every redirect error on your site?"
+          text="With SEO Skill, which takes the URLs Google lists as redirect errors and follows each one live, hop by hop, then crawls your site for chains and loops Google hasn't found yet."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>Connect SEO Skill to your agent, then ask:</p>
+          <CodeBlock prompt value="Which URLs on example.com does Google list as Redirect error? Trace each one hop by hop, tell me which loop, which chain and which end on a bad URL, and fix the redirect rules in our codebase." wrap />
+          <p>Or run the index check in a terminal:</p>
+          <CodeBlock value="seo index --site example.com" />
+          <p>
+            Each URL comes back with every hop and where it ends now. A loop,
+            or a chain that is still redirecting after 10 hops, is labelled
+            fix, and so is a same-host 302 or 307. A chain that ends on a URL
+            that can't be fetched is labelled check, with the error it got.
+            A URL that now redirects cleanly to a working page was fixed
+            after Google crawled it.
+          </p>
+          <p>
+            To trace one URL by hand, or check up to 200 old URLs against the
+            pages they should reach, use the free{' '}
+            <a href="/tools/redirect-checker">redirect checker</a>. It asks
+            the server fresh each time, so a redirect your browser remembers
+            can't hide the problem. The <a href="/docs/crawl">site crawl</a>{' '}
+            finds chains and redirects whose target points back across the
+            rest of the site.
+          </p>
+          <p>
+            The live checks send SEO Skill's own user agent. If a URL
+            redirects cleanly here but Google still reports an error, look for
+            rules that depend on user agent, country or cookies, and test it
+            with URL Inspection in Search Console.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="redirect-error-faq">
+        <SectionHeading
+          id="redirect-error-faq"
+          title="Questions about redirect errors"
+          text="These are the follow-ups people ask after they see it in Search Console."
+        />
+        <FaqAccordion items={faq} id="redirect-error-faq-list" />
+      </section>
+
+      <StatusGuides current="/guides/redirect-error" />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Trace your redirects with your agent"
+          text="Add SEO Skill to your agent, sign in with Google and ask which redirects fail for Google."
+        />
+        <SetupPrompts id="redirect-error-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

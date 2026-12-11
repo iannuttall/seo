@@ -5,7 +5,11 @@ import {
   FileNotFoundIcon,
   GitCompareIcon,
   HierarchyIcon,
+  RepeatIcon,
+  Robot01Icon,
   Route01Icon,
+  ServerStack01Icon,
+  ViewIcon,
   ViewOffIcon,
 } from '@hugeicons/core-free-icons'
 
@@ -35,6 +39,30 @@ export const statusGuides = [
     title: "Excluded by 'noindex' tag",
     text: 'The page or its server told Google not to index it.',
     icon: ViewOffIcon,
+  },
+  {
+    path: '/guides/redirect-error',
+    title: 'Redirect error',
+    text: 'A redirect loops, runs too long or points nowhere, so Google never reaches a page.',
+    icon: RepeatIcon,
+  },
+  {
+    path: '/guides/server-error-5xx',
+    title: 'Server error (5xx)',
+    text: 'Your server failed or timed out when Googlebot asked for the page.',
+    icon: ServerStack01Icon,
+  },
+  {
+    path: '/guides/blocked-by-robots-txt',
+    title: 'Blocked by robots.txt',
+    text: 'A robots.txt rule stops Google crawling the page, on purpose or by mistake.',
+    icon: Robot01Icon,
+  },
+  {
+    path: '/guides/indexed-though-blocked-by-robots-txt',
+    title: 'Indexed, though blocked by robots.txt',
+    text: 'Google indexed the URL from links without reading the page.',
+    icon: ViewIcon,
   },
   {
     path: '/guides/soft-404',

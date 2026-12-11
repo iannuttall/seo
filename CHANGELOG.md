@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.70.1
+
+### Fixed
+
+- The brand split no longer tells agents that Google's brand count is the
+  one to go by. Google's branded classification can label a search for
+  the service itself as brand, so the report and the business context
+  guide save such a search as a brand name only when it is about the
+  business.
+- The brand split in `seo report`, `seo compare` and the Google update
+  report warns when the compared dates cross 5 December 2026, when Google
+  started counting fewer searches as brand.
+
 ## 0.70.0
 
 ### Added

@@ -360,7 +360,7 @@ export const suiteRanked: Record<
   'surfer-seo': {
     job: 'content research and optimization',
     ours: 'A free content brief generator and SERP checker with no account (3 checks a day each), and a free SEO content checker. Your agent can also check new copy with seo lint before you publish.',
-    picks: ['ubersuggest', 'ahrefs'],
+    picks: ['ubersuggest', 'ahrefs', 'neuronwriter', 'frase', 'clearscope'],
   },
 }
 
@@ -387,22 +387,71 @@ export const pickSuits: Record<string, string> = {
   answerthepublic: 'question ideas from autocomplete, three searches a day',
   openseo:
     'hosting a whole research app yourself, or paying by usage instead of a subscription',
+  neuronwriter:
+    'a week of a full content editor with SERP-based terms and a content score, with no card',
+  frase:
+    'a week of briefs and content scoring for Google and AI search, with no card',
+  clearscope:
+    'two weeks of content grading for teams already set on a premium tool',
 }
 
-/** Google Search Console as a pick, from Google's own help pages. */
-export const searchConsolePick = {
-  name: 'Google Search Console',
-  freeShort: 'Free',
-  free: 'Free for sites you verify. It shows your own clicks, impressions, average position and searches for the last 16 months, plus index status and URL Inspection.',
-  priceFrom: 'No paid plan',
-}
-
-/** OpenSEO as a pick, from openseo.so's pricing page and its repository. */
-export const openseoPick = {
-  name: 'OpenSEO',
-  freeShort: '$0.50 trial credit, or host it yourself',
-  free: 'The hosted app gives $0.50 of trial credit with no card, then needs a plan. The whole app is MIT licensed, so you can host it yourself and pay DataForSEO directly for the data.',
-  priceFrom: '$10 a month (Base)',
+/**
+ * Picks with no fact file of their own, each from the vendor's own pages:
+ * Google's Search Console help, openseo.so's pricing page and repository,
+ * neuronwriter.com/pricing, frase.io/pricing and clearscope.io/pricing.
+ * A pick with no review page here links to the vendor.
+ */
+export const listPicks: Record<
+  string,
+  {
+    name: string
+    freeShort: string
+    free: string
+    priceFrom: string
+    href: string
+    link: string
+  }
+> = {
+  'search-console': {
+    name: 'Google Search Console',
+    freeShort: 'Free',
+    free: 'Free for sites you verify. It shows your own clicks, impressions, average position and searches for the last 16 months, plus index status and URL Inspection.',
+    priceFrom: 'No paid plan',
+    href: 'https://search.google.com/search-console',
+    link: 'Open Search Console',
+  },
+  openseo: {
+    name: 'OpenSEO',
+    freeShort: '$0.50 trial credit, or host it yourself',
+    free: 'The hosted app gives $0.50 of trial credit with no card, then needs a plan. The whole app is MIT licensed, so you can host it yourself and pay DataForSEO directly for the data.',
+    priceFrom: '$10 a month (Base)',
+    href: '/alternatives/openseo',
+    link: 'SEO Skill vs OpenSEO',
+  },
+  neuronwriter: {
+    name: 'NeuronWriter',
+    freeShort: '7-day trial, no card',
+    free: 'A 7-day free trial on Gold plan terms with no credit card, which covers 75 Content Writer analyses, the Content Designer and the content planner. No free plan after the trial.',
+    priceFrom: '$23 a month (Bronze)',
+    href: 'https://neuronwriter.com/pricing',
+    link: 'NeuronWriter pricing',
+  },
+  frase: {
+    name: 'Frase',
+    freeShort: '7-day trial, no card',
+    free: 'A 7-day free trial of the Professional features with no credit card, including SERP research, briefs and SEO and AI-search scoring, capped at trial quantities. Nothing is billed if you don’t pick a plan.',
+    priceFrom: '$55 a month billed yearly, or $69 monthly (Starter)',
+    href: 'https://www.frase.io/pricing',
+    link: 'Frase pricing',
+  },
+  clearscope: {
+    name: 'Clearscope',
+    freeShort: '14-day trial',
+    free: 'A 14-day free trial. Its pricing page doesn’t say whether it needs a card or what the trial caps. No free plan.',
+    priceFrom: '$129 a month (Essentials)',
+    href: 'https://clearscope.io/pricing',
+    link: 'Clearscope pricing',
+  },
 }
 
 export const kindIcon = (kind: string) =>

@@ -22,9 +22,8 @@ import {
   searchConsoleRows,
   seoSkill,
   seoSkillBrief,
-  openseoPick,
+  listPicks,
   pickSuits,
-  searchConsolePick,
   suiteRanked,
   suiteTools,
 } from '@/content/alternatives'
@@ -55,8 +54,7 @@ const agency = item.kind === 'agency'
 // The ranked list of free alternatives, from each pick's own facts.
 const ranked = suiteRanked[item.slug]
 const picks = (ranked?.picks ?? []).map((slug) => {
-  if (slug === 'search-console') return { ...searchConsolePick, href: 'https://search.google.com/search-console', link: 'Open Search Console', suits: pickSuits[slug] }
-  if (slug === 'openseo') return { ...openseoPick, href: '/alternatives/openseo', link: 'SEO Skill vs OpenSEO', suits: pickSuits[slug] }
+  if (listPicks[slug]) return { ...listPicks[slug], suits: pickSuits[slug] }
   const other = competitors.find((entry) => entry.slug === slug)
   if (!other) throw new Error(`Unknown pick ${slug} on ${item.slug}`)
   return { name: other.short, freeShort: other.freeShort, free: other.free, priceFrom: other.priceFrom, href: `/alternatives/${other.slug}`, link: `SEO Skill vs ${other.short}`, suits: pickSuits[slug] }

@@ -1,46 +1,460 @@
 ---
-// One win on the results page: the site and its weeks, the two numbers the
-// sentence compares, a small chart of every week and the sentence, linking
-// to the full chart.
+// One result card on the results page: site name, sentence-case category
+// badge, headline numbers, a mini visual shaped to the win type (column bars
+// for Google search and Bing, area line for Google AI, per-engine share bars
+// for live AI answers, 28-day before/after comparison for one changed page),
+// plain sentence and link.
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
 import HugeIcon from './HugeIcon.astro'
-import { type ResultEntry, readResult } from '@/content/results'
+import AiIcon from './ui/ai-icon.astro'
+import ChartIcon from './ui/chart-icon.astro'
+import ChatIcon from './ui/chat-icon.astro'
+import FileIcon from './ui/file-icon.astro'
+import SearchIcon from './ui/search-icon.astro'
+import SparklesIcon from './ui/sparkles-icon.astro'
+import {
+  type ResultSite,
+  type ResultWin,
+  readWin,
+  resultCategoryLabel,
+} from '@/content/results'
 
-type Props = { entry: ResultEntry; href: string; link: string }
+type Props = {
+  site: ResultSite
+  win: ResultWin
+  href: string
+  link: string
+  wide?: boolean
+  extraNote?: string
+}
 
-const { entry, href, link } = Astro.props
-const result = readResult(entry)
-const top = Math.max(1, ...result.spark.map((week) => week.value))
+const { site, win, href, link, wide = false, extraNote } = Astro.props
+const data = readWin(site, win)
+const spark = data.kind === 'answers' ? [] : data.spark
+const top = Math.max(1, ...spark.map((week) => week.value))
+const r = (value: number) => value.toFixed(1)
+
+// Search, Bing & page mini-bars as three compact SVG paths.
+const buildBars = (height: number, topPad: number) => {
+  const n = Math.max(1, spark.length)
+  const step = 280 / n
+  const gap = Math.min(3, step * 0.24)
+  const barW = Math.max(2, step - gap)
+  const plotH = height - topPad
+  let dim = ''
+  let focus = ''
+  let marks = ''
+  spark.forEach((week, i) => {
+    const x = i * step + gap / 2
+    const barH = Math.max(2, (week.value / top) * plotH)
+    const y = height - barH
+    const rect = `M${r(x)},${r(y)}h${r(barW)}v${r(barH)}h-${r(barW)}Z`
+    if (week.compared) focus += rect
+    else dim += rect
+    if (week.marked) {
+      marks += `M${r(x)},0h${r(barW)}v4h-${r(barW)}Z`
+    }
+  })
+  return { dim, focus, marks }
+}
+
+// AI trend curve as a soft filled area + crisp line + change-week ticks.
+const buildCurve = () => {
+  const n = spark.length
+  const points = spark.map((week, i) => ({
+    x: n > 1 ? 6 + (i / (n - 1)) * 268 : 140,
+    y: 58 - (week.value / top) * 46,
+    marked: week.marked,
+    isFrom: week.isFrom,
+    isTo: week.isTo,
+  }))
+  const line = points
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${r(p.x)},${r(p.y)}`)
+    .join(' ')
+  const area =
+    points.length > 0
+      ? `${line} L${r(points[points.length - 1].x)},60 L${r(points[0].x)},60 Z`
+      : ''
+  const guides = points
+    .filter((p) => p.marked)
+    .map((p) => `M${r(p.x)},6V60`)
+    .join(' ')
+  const caps = points
+    .filter((p) => p.marked)
+    .map((p) => `M${r(p.x - 3)},0h6v4h-6Z`)
+    .join(' ')
+  const dots = points.filter((p) => p.isFrom || p.isTo)
+  return { line, area, guides, caps, dots }
+}
+
+const searchBars =
+  win.category === 'search' || win.category === 'bing' ? buildBars(64, 10) : null
+const aiCurve =
+  win.category === 'ai' || win.category === 'chatgpt' ? buildCurve() : null
+const pageBars = win.category === 'page' ? buildBars(38, 8) : null
+const pageMax =
+  data.kind === 'page' ? Math.max(1, data.beforeValue, data.afterValue) : 1
+const beforePct =
+  data.kind === 'page'
+    ? data.beforeValue === 0
+      ? 0
+      : Math.max(4, (data.beforeValue / pageMax) * 100)
+    : 0
+const afterPct =
+  data.kind === 'page'
+    ? data.afterValue === 0
+      ? 0
+      : Math.max(4, (data.afterValue / pageMax) * 100)
+    : 0
+const answerMaxPct =
+  data.kind === 'answers'
+    ? Math.max(25, ...data.engines.map((item) => item.pct))
+    : 100
 ---
 
-<a
-  class="group flex w-full flex-col rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20"
-  href={href}
->
-  <div class="flex items-baseline justify-between gap-4 text-sm/6">
-    <span class="font-medium text-foreground">{entry.name}</span>
-    <span class="text-right text-foreground-soft">{result.range}</span>
+<a class="rc-card group" href={href}>
+  <div class="rc-head">
+    <span class="font-medium text-foreground">{site.name}</span>
+    <span class="sr-only">, </span>
+    <span class={`rc-badge rc-badge-${win.category}`}>
+      {win.category === 'ai' ? (
+        <SparklesIcon class="size-3" />
+      ) : win.category === 'chatgpt' ? (
+        <ChatIcon class="size-3" />
+      ) : win.category === 'bing' ? (
+        <ChartIcon class="size-3" />
+      ) : win.category === 'answers' ? (
+        <AiIcon class="size-3" />
+      ) : win.category === 'page' ? (
+        <FileIcon class="size-3" />
+      ) : (
+        <SearchIcon class="size-3" />
+      )}
+      {resultCategoryLabel[win.category]}
+    </span>
   </div>
-  <p class="mt-6 text-4xl font-medium -tracking-[0.8px] text-foreground tabular-nums">
-    <span class="text-foreground-muted">{result.from}</span> → {result.to}
-  </p>
-  <p class="mt-1 text-sm/6 text-foreground-muted">{entry.metric}</p>
-  <div class="mt-6 flex h-16 items-end gap-[3px]" aria-hidden="true">
-    {
-      result.spark.map((week) => (
-        <span class="relative flex h-full min-w-0 flex-1 items-end">
-          {week.marked ? <span class="absolute inset-x-0 top-0 h-1 rounded-full bg-warning" /> : null}
-          <span
-            class:list={['w-full rounded-t-[2px]', week.compared ? 'bg-primary' : 'bg-primary/30']}
-            style={`height: ${Math.max(2, (week.value / top) * 100)}%`}
-          />
-        </span>
-      ))
-    }
-  </div>
-  <p class="mt-6 text-pretty text-base/7 text-foreground-muted">{entry.sentence}</p>
-  <span class="mt-auto flex items-center gap-1 pt-6 text-sm/6 font-medium text-foreground">
+
+  {
+    data.kind === 'answers' ? (
+      <div class:list={['mt-5 grid grid-cols-1 gap-6', wide && 'sm:grid-cols-2 sm:items-center']}>
+        <div>
+          <p class="rc-num">
+            {data.previousMatched !== null ? (
+              <>
+                <span class="text-foreground-muted">{data.from}</span> → {data.to}
+                <span class="text-lg font-normal text-foreground-muted"> of {data.total}</span>
+              </>
+            ) : (
+              <>
+                {data.matched} <span class="text-lg font-normal text-foreground-muted">of {data.total} ({data.sharePct}%)</span>
+              </>
+            )}
+          </p>
+          <p class="rc-metric">{win.metric}</p>
+          <p class="rc-range">{data.range}</p>
+          <p class="rc-copy mt-4">{win.sentence}</p>
+        </div>
+
+        <div class="rounded-md bg-background p-4" aria-hidden="true">
+          <div class="space-y-2.5">
+            {data.engines.map((item) => (
+              <div>
+                <div class="flex items-baseline justify-between gap-3 text-xs/5">
+                  <span class="text-foreground">{item.engine}</span>
+                  <span class="shrink-0 whitespace-nowrap font-medium text-foreground-muted tabular-nums">
+                    {item.pct}% · {item.matched}/{item.total}
+                    {item.cited > 0 ? ` (${item.cited} linked)` : ''}
+                  </span>
+                </div>
+                <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted">
+                  {item.pct > 0 ? (
+                    <div
+                      class="rc-answers-fill h-full rounded-full"
+                      style={`width:${Math.max(6, (item.pct / answerMaxPct) * 100).toFixed(1)}%`}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    ) : data.kind === 'page' ? (
+      <div class:list={['mt-5 grid grid-cols-1 gap-6', wide && 'sm:grid-cols-2 sm:items-center']}>
+        <div>
+          <p class="rc-num">
+            <span class="text-foreground-muted">{data.from}</span> → {data.to}
+          </p>
+          <p class="rc-metric">{win.metric}</p>
+          <p class="rc-range">{data.range}</p>
+          <p class="rc-copy mt-4">{win.sentence}</p>
+        </div>
+
+        <div class="rounded-md bg-background p-4" aria-hidden="true">
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-baseline justify-between gap-3 text-xs/5">
+                <span class="text-foreground-muted">Before, {data.beforeRange}</span>
+                <span class="shrink-0 whitespace-nowrap font-medium text-foreground-muted tabular-nums">{data.from} {data.unit}</span>
+              </div>
+              <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted">
+                {beforePct > 0 ? <div class="h-full rounded-full bg-foreground-soft" style={`width:${beforePct.toFixed(1)}%`} /> : null}
+              </div>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between gap-3 text-xs/5">
+                <span class="text-foreground">After, {data.afterRange}</span>
+                <span class="shrink-0 whitespace-nowrap font-medium text-foreground tabular-nums">{data.to} {data.unit}</span>
+              </div>
+              <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted">
+                {afterPct > 0 ? <div class="rc-page-fill h-full rounded-full" style={`width:${afterPct.toFixed(1)}%`} /> : null}
+              </div>
+            </div>
+          </div>
+          {pageBars ? (
+            <svg viewBox="0 0 280 38" class="mt-4 h-10 w-full" preserveAspectRatio="none">
+              <path d={pageBars.dim} class="rc-page-dim" />
+              <path d={pageBars.focus} class="rc-page-bar" />
+              <path d={pageBars.marks} class="rc-mark" />
+            </svg>
+          ) : null}
+        </div>
+      </div>
+    ) : (
+      <>
+        <p class="rc-num mt-5">
+          <span class="text-foreground-muted">{data.from}</span> → {data.to}
+        </p>
+        <p class="rc-metric">{win.metric}</p>
+        <p class="rc-range">{data.range}</p>
+
+        {searchBars ? (
+          <svg viewBox="0 0 280 64" class="mt-5 h-16 w-full" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="63.5" x2="280" y2="63.5" class="rc-base" />
+            <path d={searchBars.dim} class={win.category === 'bing' ? 'rc-bing-dim' : 'rc-dim'} />
+            <path d={searchBars.focus} class={win.category === 'bing' ? 'rc-bing-bar' : 'rc-bar'} />
+            <path d={searchBars.marks} class="rc-mark" />
+          </svg>
+        ) : aiCurve ? (
+          <svg viewBox="0 0 280 64" class="mt-5 h-16 w-full" aria-hidden="true">
+            <line x1="0" y1="60" x2="280" y2="60" class="rc-base" />
+            {aiCurve.guides ? <path d={aiCurve.guides} class="rc-ai-guide" /> : null}
+            {aiCurve.caps ? <path d={aiCurve.caps} class="rc-mark" /> : null}
+            <path d={aiCurve.area} class={win.category === 'chatgpt' ? 'rc-gpt-area' : 'rc-ai-area'} />
+            <path d={aiCurve.line} class={win.category === 'chatgpt' ? 'rc-gpt-line' : 'rc-ai-line'} />
+            {aiCurve.dots.map((dot) => (
+              <circle
+                cx={r(dot.x)}
+                cy={r(dot.y)}
+                r="3.5"
+                class={
+                  win.category === 'chatgpt'
+                    ? dot.isTo
+                      ? 'rc-gpt-dot'
+                      : 'rc-gpt-dot-muted'
+                    : dot.isTo
+                      ? 'rc-ai-dot'
+                      : 'rc-ai-dot-muted'
+                }
+              />
+            ))}
+          </svg>
+        ) : null}
+
+        <p class="rc-copy mt-5">{win.sentence}</p>
+      </>
+    )
+  }
+
+  {extraNote ? <p class="mt-3 text-sm/6 text-foreground-soft">{extraNote}</p> : null}
+
+  <span class="rc-link">
     {link}
     <HugeIcon icon={ArrowUpRight01Icon} class="size-4 text-foreground-soft transition-colors group-hover:text-foreground" />
   </span>
 </a>
+
+<style is:global>
+  .rc-card {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    background-color: var(--muted);
+    padding: 1.5rem;
+    text-decoration: none;
+    transition: background-color 150ms;
+  }
+
+  .rc-card:hover {
+    background-color: var(--secondary-hover);
+  }
+
+  .rc-card:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 20%, transparent);
+  }
+
+  .rc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+  }
+
+  .rc-num {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    font-weight: 500;
+    letter-spacing: -0.8px;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width >= 40rem) {
+    .rc-num {
+      font-size: 2.25rem;
+      line-height: 2.5rem;
+    }
+  }
+
+  .rc-metric {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--foreground-muted);
+  }
+
+  .rc-range {
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--foreground-soft);
+  }
+
+  .rc-copy {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--foreground-muted);
+    text-wrap: pretty;
+  }
+
+  .rc-link {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  .rc-card .rc-base {
+    stroke: color-mix(in oklch, var(--foreground) 12%, transparent);
+    stroke-width: 1;
+  }
+
+  .rc-card .rc-mark {
+    fill: var(--warning);
+  }
+
+  .rc-card .rc-bar {
+    fill: var(--primary);
+  }
+
+  .rc-card .rc-dim {
+    fill: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+
+  .rc-card .rc-bing-bar {
+    fill: var(--info);
+  }
+
+  .rc-card .rc-bing-dim {
+    fill: color-mix(in oklch, var(--info) 30%, transparent);
+  }
+
+  .rc-card .rc-answers-fill {
+    background-color: var(--warning);
+  }
+
+  .rc-card .rc-ai-area {
+    fill: color-mix(in oklch, var(--success) 16%, transparent);
+  }
+
+  .rc-card .rc-ai-line {
+    fill: none;
+    stroke: var(--success);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rc-card .rc-ai-guide {
+    fill: none;
+    stroke: color-mix(in oklch, var(--warning) 45%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+
+  .rc-card .rc-ai-dot {
+    fill: var(--success);
+  }
+
+  .rc-card .rc-ai-dot-muted {
+    fill: var(--background);
+    stroke: var(--success);
+    stroke-width: 2;
+  }
+
+  .rc-card .rc-gpt-area {
+    fill: color-mix(in oklch, var(--warning) 18%, transparent);
+  }
+
+  .rc-card .rc-gpt-line {
+    fill: none;
+    stroke: var(--warning);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rc-card .rc-gpt-dot {
+    fill: var(--warning);
+  }
+
+  .rc-card .rc-gpt-dot-muted {
+    fill: var(--background);
+    stroke: var(--warning);
+    stroke-width: 2;
+  }
+
+  .rc-card .rc-page-fill,
+  .rc-card .rc-page-bar {
+    background-color: var(--warning);
+    fill: var(--warning);
+  }
+
+  .rc-card .rc-page-dim {
+    fill: color-mix(in oklch, var(--warning) 30%, transparent);
+  }
+
+  [data-results-grid] > li[hidden] {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) [data-results-filter] [data-state='on'] {
+      background-color: var(--background);
+    }
+  }
+
+  :root[data-theme='dark'] [data-results-filter] [data-state='on'] {
+    background-color: var(--background);
+  }
+</style>

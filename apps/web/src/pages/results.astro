@@ -5,47 +5,66 @@ import ResultChart from '@/components/ResultChart.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
-import { customerWins, ownWins } from '@/content/results'
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import {
+  type ResultCategory,
+  customerWins,
+  heroCards,
+  ownSites,
+  resultAnchor,
+} from '@/content/results'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
 const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Results' }]
 
+const cards = heroCards(ownSites)
+const categoryCount = (category: ResultCategory) =>
+  cards.filter((card) => card.win.category === category).length
+const filters = (
+  [
+    { value: 'all', label: 'All results', count: cards.length },
+    { value: 'search', label: 'Google search', count: categoryCount('search') },
+    { value: 'ai', label: 'Google AI', count: categoryCount('ai') },
+    { value: 'chatgpt', label: 'ChatGPT', count: categoryCount('chatgpt') },
+    { value: 'bing', label: 'Bing', count: categoryCount('bing') },
+    { value: 'answers', label: 'AI answers', count: categoryCount('answers') },
+    { value: 'page', label: 'One page', count: categoryCount('page') },
+  ] as Array<{ value: 'all' | ResultCategory; label: string; count: number }>
+).filter((item) => item.count > 0)
+
+const lowerLead = (text: string) =>
+  /^(Google|Bing|ChatGPT|Clicky|AI)\b/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1)
+
 // The prompt for someone whose site did well with SEO Skill. Their agent
 // sets SEO Skill up when it's missing, then checks the numbers.
 const joinTask =
-  'Look at how my site has done since SEO Skill saved its baseline: its clicks against the weeks before, and any fix with its 28 day result. If there is a clear rise, show me the numbers and the weeks they cover. If I want it on seoskill.dev/results, ask me for a sentence in my own words and the name to show, then send only what I agree to show, with my site URL, to SEO Skill with seo_account.'
-
-const anchor = (name: string) => name.replace(/\W+/g, '-')
-const headings: Record<string, string> = {
-  'keep.md': 'keep.md’s clicks came back with its X tools',
-  'seoskill.dev': 'seoskill.dev’s clicks from searches that don’t mention it',
-  'indexmysite.app': 'indexmysite.app’s clicks after its indexing guides went live',
-}
+  'Look at how my site has done since SEO Skill saved its baseline: clicks from searches that don’t mention it, Google AI Overviews and AI Mode impressions and clicks, ChatGPT or AI assistant visits from Clicky or analytics, Bing clicks or impressions, and any fix with its 28 day result. If there is a clear rise, show me the numbers and the weeks they cover. If I want it on seoskill.dev/results, ask whether to show my site or keep it anonymous, ask for a sentence in my own words and the name to show, then send only what I agree to show to SEO Skill with seo_account.'
 
 const reading = [
   {
-    title: 'Every number is from Search Console',
-    text: 'Clicks come from each site’s own Google Search Console, final data only. Weeks run Monday to Sunday, and a week that hasn’t finished is left off.',
+    title: 'Where each number comes from',
+    text: 'Google search and Google AI numbers come from each site’s own Search Console, final data only, Monday to Sunday. ChatGPT numbers are weekly visits from chatgpt.com in each site’s own Clicky analytics, counting visitors who click a link and send a referrer. Bing numbers come from Bing Webmaster Tools for the same weeks; Bing lists only its top pages, so pages missing from Bing’s list are unknown rather than zero.',
   },
   {
     title: 'A marker is the day a change went live',
-    text: 'The day the change merged and the site deployed it. The chart marks the week that day falls in, and the list under it gives the day.',
+    text: 'The day the change merged and the site deployed it. Each chart marks the week that day falls in, and the list under it gives the exact day.',
   },
   {
     title: 'Other things happen in the same weeks',
-    text: 'Each result lists the Google updates and other changes on the same dates. A rise after a change isn’t proof that the change caused it.',
+    text: 'Each result lists the Google updates and site moves on the same dates. A rise after a change isn’t proof that the change caused it.',
   },
   {
-    title: 'Weeks that went down are shown too',
-    text: 'Every week is on the chart as Search Console reported it, including the weeks right after a change.',
+    title: 'Every week stays in, and two sites stay anonymous',
+    text: 'Every week is plotted as Search Console, Clicky or Bing reported it, including weeks that went down. Two of my own sites are shown without their names or topics, using their real numbers and merge dates.',
   },
 ]
 ---
 
 <BaseLayout
-  title="SEO results from Search Console, week by week"
-  description="Google clicks a week for keep.md, seoskill.dev and indexmysite.app from Search Console, with the day each change went live marked and the dips left in."
+  title="SEO results across Google, ChatGPT and Bing"
+  description="Weekly before-and-after results from five sites across Google search, Google AI Overviews and AI Mode, ChatGPT visits and Bing."
   canonicalPath="/results"
   {breadcrumbs}
   framed={false}
@@ -53,15 +72,38 @@ const reading = [
   <main data-agent-content>
     <LandingHero
       title="SEO results"
-      lead="Google clicks a week for three of my own sites, from their Search Console, with the day each change went live marked on the chart."
+      lead="Weekly Google search, Google AI, ChatGPT and Bing results from five of my own sites, with the day each change went live marked."
       setupId="results-wins"
       author
     >
-      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div class="mb-4 flex justify-center" data-results-filter data-agent-markdown="exclude">
+        <ToggleGroup type="single" class="h-auto flex-wrap justify-center p-1" aria-label="Filter results by type">
+          {filters.map((filter, index) => (
+            <ToggleGroupItem
+              type="button"
+              value={filter.value}
+              data-state={index === 0 ? 'on' : 'off'}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              class="h-8 px-3"
+            >
+              <span>{filter.label}</span>
+              <span class="text-xs text-foreground-soft tabular-nums">{filter.count}</span>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+
+      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2" data-results-grid>
         {
-          ownWins.map((entry, index) => (
-            <li class:list={['flex', index === 0 && ownWins.length % 2 === 1 && 'sm:col-span-2']}>
-              <ResultCard entry={entry} href={`#${anchor(entry.name)}`} link="See the chart" />
+          cards.map(({ site, win, wide }) => (
+            <li class:list={['flex', wide && 'sm:col-span-2']} data-category={win.category}>
+              <ResultCard
+                site={site}
+                win={win}
+                wide={wide}
+                href={`#${resultAnchor(site, win)}`}
+                link="See the chart"
+              />
             </li>
           ))
         }
@@ -70,10 +112,14 @@ const reading = [
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       {
-        ownWins.map((entry) => (
-          <section class="site-frame scroll-mt-24" id={anchor(entry.name)} aria-labelledby={`${anchor(entry.name)}-heading`}>
-            <SectionHeading id={`${anchor(entry.name)}-heading`} title={headings[entry.name] ?? entry.name} text={entry.sentence} />
-            <ResultChart entry={entry} />
+        ownSites.map((site) => (
+          <section class="site-frame scroll-mt-24" id={site.slug} aria-labelledby={`${site.slug}-heading`}>
+            <SectionHeading id={`${site.slug}-heading`} title={site.heading} text={site.summary} />
+            <div class="space-y-14">
+              {site.wins.map((win) => (
+                <ResultChart site={site} win={win} />
+              ))}
+            </div>
           </section>
         ))
       }
@@ -84,14 +130,27 @@ const reading = [
             <SectionHeading
               id="customers-heading"
               title="Results from people who use SEO Skill"
-              text="Each one is their site’s own Search Console numbers, shown with their OK, with a page of its own for the chart."
+              text="Each one is their site’s own Search Console numbers, shown with their OK, named or anonymous, with a page of its own for the charts."
             />
             <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {customerWins.map((win) => (
-                <li class="flex">
-                  <ResultCard entry={win} href={`/results/${win.slug}`} link={`Read ${win.name}’s result`} />
-                </li>
-              ))}
+              {customerWins.map((site) => {
+                const [lead, ...rest] = site.wins
+                const extraNote =
+                  rest.length > 0
+                    ? `This page also shows ${rest.map((item) => lowerLead(item.title)).join(' and ')}.`
+                    : undefined
+                return (
+                  <li class="flex">
+                    <ResultCard
+                      site={site}
+                      win={lead}
+                      href={`/results/${site.slug}`}
+                      link={site.anonymous ? 'Read this result' : `Read ${site.name}’s result`}
+                      extraNote={extraNote}
+                    />
+                  </li>
+                )
+              })}
             </ul>
           </section>
         ) : null
@@ -101,7 +160,7 @@ const reading = [
         <SectionHeading
           id="join-heading"
           title="Get your own result on this page"
-          text="If your site’s clicks went up while your agent used SEO Skill, send us the numbers. Each approved result gets a card here, a page of its own with the weekly chart and a link to your site."
+          text="If your site’s clicks or AI feature impressions went up while your agent used SEO Skill, send us the numbers. Each approved result gets a card here and a page of its own with the weekly charts."
         />
         <SetupPrompts id="results-join" task={joinTask} />
         <p class="mt-6 max-w-2xl text-base leading-7 text-foreground-muted">
@@ -113,7 +172,7 @@ const reading = [
       <SplitList
         id="reading-heading"
         title="How to read these results"
-        text="Each chart puts a site’s weeks side by side so you can see what moved after each change and what didn’t."
+        text="Each section puts a site’s weeks side by side so you can see what moved after each change and what didn’t."
         items={reading}
       >
         <p class="mt-4 text-base leading-7 text-foreground-muted">
@@ -124,3 +183,26 @@ const reading = [
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  const filterBar = document.querySelector<HTMLElement>('[data-results-filter]')
+  const grid = document.querySelector<HTMLElement>('[data-results-grid]')
+  if (filterBar && grid) {
+    const buttons = [...filterBar.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')]
+    const items = [...grid.querySelectorAll<HTMLLIElement>(':scope > li')]
+    const apply = (selected: string) => {
+      for (const button of buttons) {
+        const active = button.dataset.toggleItem === selected
+        button.dataset.state = active ? 'on' : 'off'
+        button.setAttribute('aria-pressed', active ? 'true' : 'false')
+      }
+      for (const item of items) {
+        const show = selected === 'all' || item.dataset.category === selected
+        item.hidden = !show
+      }
+    }
+    for (const button of buttons) {
+      button.addEventListener('click', () => apply(button.dataset.toggleItem ?? 'all'))
+    }
+  }
+</script>

@@ -133,6 +133,8 @@ export type ResultSite = {
   url?: string
   // True when the site is kept anonymous: no domain, URL or identifying text.
   anonymous?: boolean
+  // What kind of product an anonymous site is, such as "B2B property compliance tool".
+  type?: string
   // Section heading on /results.
   heading: string
   // Short line under the section heading introducing the charts for this site.
@@ -806,9 +808,10 @@ export const ownSites: ResultSite[] = [
     slug: 'site-a',
     name: 'Site A',
     anonymous: true,
+    type: 'B2C healthcare tool',
     heading: 'Site A’s clicks jumped after its main pages were rebuilt',
     summary:
-      'One of my own sites, kept anonymous here. Clicks from searches that don’t mention it reached 1,809 a week, and 797 of its 1,823 Google clicks that week came from Google AI Overviews and AI Mode.',
+      'A healthcare tool I run, kept anonymous here. Clicks from searches that don’t mention it reached 1,809 a week, and 797 of its 1,823 Google clicks that week came from Google AI Overviews and AI Mode.',
     wins: [
       {
         kind: 'weekly',
@@ -873,9 +876,10 @@ export const ownSites: ResultSite[] = [
     slug: 'site-b',
     name: 'Site B',
     anonymous: true,
+    type: 'B2B property compliance tool',
     heading: 'Site B’s clicks climbed after new pages went live',
     summary:
-      'Another of my own sites, kept anonymous here. Clicks from searches that don’t mention it rose from 85 to 368 a week, and 208 of its 370 Google clicks that week came from Google AI Overviews and AI Mode.',
+      'A property compliance tool I run for landlords and letting agents, kept anonymous here. Clicks from searches that don’t mention it rose from 85 to 368 a week, and 208 of its 370 Google clicks that week came from Google AI Overviews and AI Mode.',
     wins: [
       {
         kind: 'weekly',

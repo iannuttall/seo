@@ -104,7 +104,10 @@ const answerMaxPct =
 
 <a class="rc-card group" href={href}>
   <div class="rc-head">
-    <span class="font-medium text-foreground">{site.name}</span>
+    <span class="flex flex-col">
+      <span class="font-medium text-foreground">{site.name}</span>
+      {site.type && <span class="text-xs text-foreground-muted">{site.type}</span>}
+    </span>
     <span class="sr-only">, </span>
     <ResultBadge category={win.category} />
   </div>

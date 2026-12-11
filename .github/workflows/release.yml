@@ -53,7 +53,7 @@ jobs:
           version="$(node --print "require('./package.json').version")"
           tag="v${version}"
 
-          if npm view "seo@${version}" version >/dev/null 2>&1; then
+          if curl --fail --silent --output /dev/null "https://registry.npmjs.org/seo/${version}"; then
             published="true"
           else
             published="false"

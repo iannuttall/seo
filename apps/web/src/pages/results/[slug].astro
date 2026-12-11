@@ -1,66 +1,80 @@
 ---
-// One approved customer win, from customerWins in src/content/results.ts.
-// Their site is linked with nofollow: the page is about their result, and
-// the link is no payment for it.
+// One approved customer's results, from customerWins in src/content/results.ts.
+// A named customer's site opens in a new tab as a plain link. An anonymous
+// customer gets no site name, no outbound link and no identifying URL.
 import ResultChart from '@/components/ResultChart.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
-import { type CustomerWin, customerWins, readResult } from '@/content/results'
+import { type CustomerWin, customerWins, readSite } from '@/content/results'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
 export function getStaticPaths() {
-  return customerWins.map((win) => ({ params: { slug: win.slug }, props: { win } }))
+  return customerWins.map((site) => ({ params: { slug: site.slug }, props: { site } }))
 }
 
-const { win } = Astro.props as { win: CustomerWin }
-const result = readResult(win)
+const { site } = Astro.props as { site: CustomerWin }
+const { lead } = readSite(site)
+const pageTitle = site.anonymous ? 'Anonymous SEO result from Search Console' : `${site.name}’s SEO result from Search Console`
+const pageHeading = site.anonymous ? site.name : `${site.name}’s SEO result`
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
   { label: 'Results', href: '/results' },
-  { label: win.name },
+  { label: site.name },
 ]
 ---
 
 <BaseLayout
-  title={`${win.name}’s SEO result from Search Console`}
-  description={win.sentence}
-  canonicalPath={`/results/${win.slug}`}
+  title={pageTitle}
+  description={lead.win.sentence}
+  canonicalPath={`/results/${site.slug}`}
   {breadcrumbs}
   framed={false}
 >
   <main data-agent-content>
     <section class="site-frame pt-14 sm:pt-20">
       <h1 class="max-w-3xl text-pretty text-2xl font-medium tracking-normal text-foreground xl:text-3xl">
-        {win.name}’s SEO result
+        {pageHeading}
       </h1>
       <p class="mt-6 text-4xl/tight font-medium -tracking-[0.8px] text-foreground tabular-nums xl:text-5xl/tight xl:-tracking-[1px]">
-        {result.from} → {result.to}
+        {lead.data.kind === 'answers' ? lead.data.headline : `${lead.data.from} → ${lead.data.to}`}
       </p>
-      <p class="mt-2 text-base/7 text-foreground-muted">{win.metric}, {result.range}</p>
-      <p class="mt-2 text-sm/6 text-foreground-muted">
-        <a class="underline underline-offset-4 hover:text-foreground" href={win.url} target="_blank" rel="nofollow noreferrer">Visit {win.name}</a>
-      </p>
-      <p class="mt-6 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground">{win.sentence}</p>
+      <p class="mt-2 text-base/7 text-foreground-muted">{lead.win.metric}, {lead.data.range}</p>
       {
-        win.quote ? (
+        !site.anonymous && site.url ? (
+          <p class="mt-2 text-sm/6 text-foreground-muted">
+            <a class="underline underline-offset-4 hover:text-foreground" href={site.url} target="_blank" rel="noreferrer">Visit {site.name}</a>
+          </p>
+        ) : null
+      }
+      <p class="mt-6 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground">{lead.win.sentence}</p>
+      {
+        site.quote ? (
           <figure class="mt-8 max-w-2xl rounded-lg bg-muted p-6">
             <blockquote class="text-pretty text-lg/8 font-medium -tracking-[0.15px] text-foreground">
-              <p>&ldquo;{win.quote}&rdquo;</p>
+              <p>&ldquo;{site.quote}&rdquo;</p>
             </blockquote>
-            <figcaption class="mt-4 text-sm/6 text-foreground-muted">{win.person}</figcaption>
+            <figcaption class="mt-4 text-sm/6 text-foreground-muted">{site.person}</figcaption>
           </figure>
         ) : (
-          <p class="mt-4 text-sm/6 text-foreground-muted">{win.person}</p>
+          <p class="mt-4 text-sm/6 text-foreground-muted">{site.person}</p>
         )
       }
     </section>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       <section class="site-frame" aria-labelledby="chart-heading">
-        <SectionHeading id="chart-heading" title="Week by week, with each change marked" text={`${win.name}’s own Search Console numbers, from its first week to its latest full week.`} />
-        <ResultChart entry={win} />
-        <p class="mt-6 text-base leading-7 text-foreground-muted">
+        <SectionHeading
+          id="chart-heading"
+          title="Week by week, with each change marked"
+          text={site.summary}
+        />
+        <div class="space-y-14">
+          {site.wins.map((win) => (
+            <ResultChart site={site} win={win} />
+          ))}
+        </div>
+        <p class="mt-10 text-base leading-7 text-foreground-muted">
           <a class="underline underline-offset-4" href="/results">See every result</a>
         </p>
       </section>

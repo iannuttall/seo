@@ -1,20 +1,239 @@
 ---
-// A win's weeks as columns, with the days a change went live marked, then
-// what else happened in the same weeks.
+// One result chart inside a site's section: headline numbers, plain sentence,
+// weekly column chart with change markers (or a four-engine AI answer
+// breakdown), and what else happened on those dates.
 import VerticalBars from './blog/VerticalBars.astro'
-import { type ResultEntry, readResult } from '@/content/results'
+import AiIcon from './ui/ai-icon.astro'
+import ChartIcon from './ui/chart-icon.astro'
+import ChatIcon from './ui/chat-icon.astro'
+import FileIcon from './ui/file-icon.astro'
+import SearchIcon from './ui/search-icon.astro'
+import SparklesIcon from './ui/sparkles-icon.astro'
+import {
+  type ResultSite,
+  type ResultWin,
+  readWin,
+  resultAnchor,
+  resultCategoryLabel,
+} from '@/content/results'
 
-type Props = { entry: ResultEntry }
+type Props = { site: ResultSite; win: ResultWin }
 
-const { entry } = Astro.props
-const result = readResult(entry)
+const { site, win } = Astro.props
+const result = readWin(site, win)
+const externalPage =
+  win.kind === 'page' && !site.anonymous && win.pageUrl && /^https?:\/\//.test(win.pageUrl)
+const answerMaxPct =
+  result.kind === 'answers'
+    ? Math.max(25, ...result.engines.map((item) => item.pct))
+    : 100
+const competitorMaxPct =
+  result.kind === 'answers' && result.competitors.length
+    ? Math.max(25, ...result.competitors.map((item) => item.pct))
+    : 100
 ---
 
-<VerticalBars
-  data={result.columns}
-  markers={result.markers}
-  unit="clicks"
-  title={`${entry.name}: ${entry.metric}`}
-  caption="Each column is a week from Monday to Sunday. The marked weeks are when a change went live."
-/>
-<p class="max-w-2xl text-base leading-7 text-foreground-muted">{entry.context}</p>
+<div id={resultAnchor(site, win)} class="scroll-mt-24 space-y-4">
+  <div class="max-w-2xl space-y-2">
+    <span class={`rc-badge rc-badge-${win.category}`}>
+      {win.category === 'ai' ? (
+        <SparklesIcon class="size-3" />
+      ) : win.category === 'chatgpt' ? (
+        <ChatIcon class="size-3" />
+      ) : win.category === 'bing' ? (
+        <ChartIcon class="size-3" />
+      ) : win.category === 'answers' ? (
+        <AiIcon class="size-3" />
+      ) : win.category === 'page' ? (
+        <FileIcon class="size-3" />
+      ) : (
+        <SearchIcon class="size-3" />
+      )}
+      {resultCategoryLabel[win.category]}
+    </span>
+    <h3 class="text-pretty text-xl/7 font-medium -tracking-[0.2px] text-foreground">
+      {win.title}
+    </h3>
+    <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <span class="text-2xl font-medium -tracking-[0.4px] text-foreground tabular-nums">
+        {result.kind === 'answers' ? (
+          result.previousMatched !== null ? (
+            <>
+              <span class="text-foreground-muted">{result.from}</span> → {result.to}
+              <span class="text-base font-normal text-foreground-muted"> of {result.total}</span>
+            </>
+          ) : (
+            <>
+              {result.matched}{' '}
+              <span class="text-base font-normal text-foreground-muted">
+                of {result.total} ({result.sharePct}%)
+              </span>
+            </>
+          )
+        ) : (
+          <>
+            <span class="text-foreground-muted">{result.from}</span> → {result.to}
+          </>
+        )}
+      </span>
+      <span class="sr-only">, </span>
+      <span class="text-sm/6 text-foreground-muted">{win.metric}</span>
+      <span class="sr-only">, </span>
+      <span class="text-sm/6 text-foreground-soft">{result.range}</span>
+    </p>
+    {
+      win.kind === 'page' && result.kind === 'page' ? (
+        <p class="text-sm/6 text-foreground-soft">
+          {result.windowNote}
+          {!site.anonymous && win.pageUrl ? (
+            <>
+              {' · '}
+              <a
+                class="underline underline-offset-4 hover:text-foreground"
+                href={win.pageUrl}
+                target={externalPage ? '_blank' : undefined}
+                rel={externalPage ? 'noreferrer' : undefined}
+              >
+                Open {win.pageLabel ?? 'the page'}
+              </a>
+            </>
+          ) : null}
+        </p>
+      ) : null
+    }
+    <p class="text-pretty text-base/7 text-foreground-muted">{win.sentence}</p>
+  </div>
+
+  {
+    result.kind === 'answers' ? (
+      <div class:list={['grid grid-cols-1 gap-4', result.competitors.length > 0 && 'sm:grid-cols-2']}>
+        <div class="rounded-lg border border-border bg-card p-5">
+          <p class="text-sm/6 font-medium text-foreground">Share by engine</p>
+          <p class="mt-0.5 text-xs/5 text-foreground-soft">
+            {result.questions} {result.country} buyer questions each, ±{result.marginPoints} percentage points
+          </p>
+          <dl class="mt-4 space-y-3">
+            {result.engines.map((item) => (
+              <div>
+                <div class="flex items-baseline justify-between gap-3 text-sm/6">
+                  <dt class="text-foreground">{item.engine}</dt>
+                  <dd class="shrink-0 whitespace-nowrap font-medium text-foreground tabular-nums">
+                    {item.pct}%
+                    <span class="font-normal text-foreground-muted">
+                      {' '}({item.matched} of {item.total}{item.cited > 0 ? `, ${item.cited} linked` : ''})
+                    </span>
+                  </dd>
+                </div>
+                <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                  {item.pct > 0 ? (
+                    <div
+                      class="rc-answers-bar h-full rounded-full"
+                      style={`width:${Math.max(5, (item.pct / answerMaxPct) * 100).toFixed(1)}%`}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        {result.competitors.length > 0 ? (
+          <div class="rounded-lg border border-border bg-card p-5">
+            <p class="text-sm/6 font-medium text-foreground">Same {result.total} answers, tracked sites</p>
+            <p class="mt-0.5 text-xs/5 text-foreground-soft">
+              Cited or mentioned across all four engines on {result.checkedDay}
+            </p>
+            <dl class="mt-4 space-y-3">
+              {result.competitors.map((item) => (
+                <div>
+                  <div class="flex items-baseline justify-between gap-3 text-sm/6">
+                    <dt class:list={[item.isSelf ? 'font-medium text-foreground' : 'text-foreground-muted']}>
+                      {item.name}
+                    </dt>
+                    <dd
+                      class:list={[
+                        'shrink-0 whitespace-nowrap tabular-nums',
+                        item.isSelf ? 'font-medium text-foreground' : 'text-foreground-muted',
+                      ]}
+                    >
+                      {item.matched} of {item.total} ({item.pct}%)
+                    </dd>
+                  </div>
+                  <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                    {item.pct > 0 ? (
+                      <div
+                        class:list={[
+                          'h-full rounded-full',
+                          item.isSelf ? 'rc-answers-bar' : 'bg-foreground-soft/50',
+                        ]}
+                        style={`width:${Math.max(3, (item.pct / competitorMaxPct) * 100).toFixed(1)}%`}
+                      />
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
+      </div>
+    ) : (
+      <VerticalBars
+        data={result.columns}
+        markers={result.markers}
+        unit={result.unit}
+        title={result.chartTitle}
+        caption={result.caption}
+      />
+    )
+  }
+
+  <p class="max-w-2xl text-base leading-7 text-foreground-muted">{win.context}</p>
+</div>
+
+<style is:global>
+  .rc-badge {
+    display: inline-flex;
+    width: fit-content;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+  }
+
+  .rc-badge-search {
+    border-color: color-mix(in oklch, var(--primary) 20%, transparent);
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .rc-badge-ai {
+    border-color: color-mix(in oklch, var(--success) 20%, transparent);
+    background-color: var(--success-soft);
+    color: var(--success);
+  }
+
+  .rc-badge-bing {
+    border-color: color-mix(in oklch, var(--info) 24%, transparent);
+    background-color: var(--info-soft);
+    color: var(--info);
+  }
+
+  .rc-badge-chatgpt,
+  .rc-badge-answers,
+  .rc-badge-page {
+    border-color: color-mix(in oklch, var(--warning) 24%, transparent);
+    background-color: var(--warning-soft);
+    color: var(--warning-foreground);
+  }
+
+  .rc-answers-bar {
+    background-color: var(--warning);
+  }
+</style>

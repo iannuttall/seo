@@ -134,10 +134,12 @@ jobs:
             echo "The MCP Registry already lists ${RELEASE_VERSION}."
             exit 0
           fi
-          for attempt in $(seq 1 40); do
-            npm view "seo@${RELEASE_VERSION}" version >/dev/null 2>&1 && break
-            [ "$attempt" = 40 ] && { echo "npm does not list seo@${RELEASE_VERSION} after 10 minutes." >&2; exit 1; }
-            sleep 15
+          # The MCP Registry checks npm's per-version address, which answers
+          # minutes before the package listing that npm view reads.
+          for attempt in $(seq 1 120); do
+            curl --fail --silent --output /dev/null "https://registry.npmjs.org/seo/${RELEASE_VERSION}" && break
+            [ "$attempt" = 120 ] && { echo "npm does not list seo@${RELEASE_VERSION} after 10 minutes." >&2; exit 1; }
+            sleep 5
           done
           base="https://github.com/modelcontextprotocol/registry/releases/download/v${MCP_PUBLISHER_VERSION}"
           curl --fail --silent --show-error --location --remote-name "${base}/mcp-publisher_linux_amd64.tar.gz"

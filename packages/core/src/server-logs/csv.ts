@@ -71,6 +71,7 @@ function tableFor(
       headers: [
         'crawler',
         'category',
+        'purpose',
         'requests',
         'success_2xx',
         'redirect_3xx',
@@ -82,6 +83,7 @@ function tableFor(
       rows: evidence.crawlers.map((row) => [
         row.family,
         row.category,
+        row.purpose ?? '',
         row.requests,
         row.success,
         row.redirect,
@@ -97,6 +99,7 @@ function tableFor(
       headers: [
         'crawler',
         'category',
+        'purpose',
         'path',
         'requests',
         'success_2xx',
@@ -109,6 +112,7 @@ function tableFor(
       rows: evidence.crawlerPaths.map((row) => [
         row.family,
         row.category,
+        row.purpose ?? '',
         row.path,
         row.requests,
         row.success,
@@ -125,6 +129,7 @@ function tableFor(
       headers: [
         'crawler',
         'category',
+        'purpose',
         'path',
         'requests',
         'client_error_4xx',
@@ -134,6 +139,7 @@ function tableFor(
       rows: serverLogErrorPaths(evidence).map((row) => [
         row.family,
         row.category,
+        row.purpose ?? '',
         row.path,
         row.requests,
         row.clientError,

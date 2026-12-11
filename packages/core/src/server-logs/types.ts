@@ -1,3 +1,5 @@
+import type { AiBotPurpose } from '../ai-bots.js'
+
 export type ServerLogFormat = 'combined' | 'jsonl'
 
 export type CrawlerCategory = 'search' | 'ai'
@@ -12,6 +14,9 @@ export type ServerLogRecord = {
   crawler?: {
     family: string
     category: CrawlerCategory
+    // AI user agents only: training, search, user (a fetch because a person
+    // asked the assistant) or other.
+    purpose?: AiBotPurpose
   }
 }
 
@@ -26,6 +31,7 @@ export type StatusBreakdown = {
 export type CrawlerSummary = StatusBreakdown & {
   family: string
   category: CrawlerCategory
+  purpose?: AiBotPurpose
   requests: number
   lastSeenAt: string
 }
@@ -33,6 +39,7 @@ export type CrawlerSummary = StatusBreakdown & {
 export type CrawlerPathSummary = StatusBreakdown & {
   family: string
   category: CrawlerCategory
+  purpose?: AiBotPurpose
   path: string
   requests: number
   lastSeenAt: string

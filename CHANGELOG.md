@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.66.3
+
+### Fixed
+
+- The one-time question about how an agent found SEO Skill, in the
+  `seo login` output and the first hosted tool result, now ends with the
+  exact call to answer it: `seo account --found <answer>` or
+  `seo_account {"found": "<answer>"}`.
+
 ## 0.66.2
 
 ### Fixed

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.69.0
+
+### Changed
+
+- The testimonial ask, in `seo next`, `seo report` and the Monday email,
+  no longer offers a link from the seoskill.dev home page. It says the
+  person's result can get a page of its own on seoskill.dev. Any link to a
+  person's site there is nofollow.
+- `seo_account`'s testimonial also accepts a result the person chose to
+  send without being asked, such as from the prompt on seoskill.dev/results.
+  `--testimonial-site` help says the site is named with their result.
+- Results and guidance say an AI answer or page mentions a site or
+  competitor, instead of "names" it: the AI answers and cited pages
+  results, the link targets brief and the `seo next` link step.
+
 ## 0.68.1
 
 ### Fixed

@@ -49,21 +49,21 @@ export const afterCanonical = `<pre>GET /product/realtime
     },
     {
       value: '22 visits',
-      label: 'Estimated Google visits to product and pricing pages',
-      detail: 'Out of 870 monthly visits, with 589 landing on the homepage',
-      tone: 'neutral',
+      label: 'Google visits to product and pricing pages',
+      detail: 'Compared with 240 on Inngest and 1,101 on Temporal (Ahrefs)',
+      tone: 'warn',
     },
     {
-      value: '56+ pages',
-      label: 'Product pages missing a canonical tag',
-      detail: 'Includes AI agents, Realtime and webhook pages',
-      tone: 'warn',
+      value: '#12',
+      label: 'Rank for "inngest alternatives"',
+      detail: 'Behind Diagrid (DR 58) and ZenML (DR 69), despite DR 74',
+      tone: 'neutral',
     },
   ]}
 />
 
 <Callout title="The short version">
-AI search already cites [Trigger.dev](https://trigger.dev/) when developers compare background job tools, but misses it on the questions they ask earlier in the buying journey. Start by rewriting three product pages in buyers' words, adding canonical tags to 56+ product pages, and shipping one durable execution guide plus two rival comparisons.
+AI search already cites [Trigger.dev](https://trigger.dev/) when developers compare background job tools, but misses it on the questions they ask earlier, and its product pages pull 22 Google visits a month against 240 on Inngest and 1,101 on Temporal. Start by rewriting three product pages for searches real competitors already rank on, then publish one durable execution guide and three honest comparison pages.
 </Callout>
 
 ## Where AI answers miss Trigger.dev today
@@ -135,12 +135,26 @@ Gemini did mention Trigger.dev on two of three tries for AI agents in production
   ]}
 />
 
-## Product pages get only 22 Google visits a month
+## Product pages get 22 visits a month against 240 on Inngest and 1,101 on Temporal
 
-Ahrefs estimates trigger.dev gets about 870 Google visits a month with a [Domain Rating by Ahrefs](https://ahrefs.com/) of 74. Inngest has a similar Domain Rating (75) and gets about 5,900 visits, while Temporal (80) gets about 18,100.
+Ahrefs estimates trigger.dev gets about 870 Google visits a month with a [Domain Rating by Ahrefs](https://ahrefs.com/) of 74. Inngest has almost the same Domain Rating (75) and gets about 5,900 visits, while Temporal (80) gets about 18,100.
+
+Look at product, feature and pricing pages side by side and the gap is starker: Trigger.dev's product and pricing pages pull an estimated **22 visits a month**, compared with **240** on Inngest (11 times more, led by its pricing and AI pages) and **1,101** on Temporal (50 times more, across its how-it-works, AI solutions, cloud and pricing pages). Outside product pages, Inngest's technical blog brings in another 193 visits a month and Temporal's blog brings in 2,084 (over 1,000 from one durable execution and idempotency post alone).
+
+<CompareBars
+  title="Estimated Google visits to product and pricing pages"
+  caption="Sum of product, feature, solutions, cloud and pricing pages in Ahrefs top pages (all countries). Much of Inngest and Temporal's product-page traffic is branded demand they also capture with clearer pages."
+  highlight="Trigger.dev"
+  unit="visits/mo"
+  rows={[
+    { label: 'Temporal', value: 1101, note: 'DR 80: how it works (558), AI solutions (230), cloud (155), pricing (106), agentic AI (52)' },
+    { label: 'Inngest', value: 240, note: 'DR 75: pricing (165), AI (68), durable execution platform (7)' },
+    { label: 'Trigger.dev', value: 22, note: 'DR 74: product pages (15) and pricing (7) out of 870 total visits' },
+  ]}
+/>
 
 <TrafficMap
-  caption="Estimated Google visits to trigger.dev by kind of page (Ahrefs top pages, all countries). Blue pages sell something."
+  caption="Where trigger.dev's 870 estimated Google visits land (Ahrefs top pages, all countries). Blue pages sell something."
   items={[
     { label: 'Homepage', value: 589, tone: 'other', note: 'Its top search is the word "trigger" (17,000 searches a month), where it ranks fourth' },
     { label: 'Comparison pages', value: 122, tone: 'sells', note: 'Trigger.dev against Temporal, Inngest, BullMQ and n8n' },
@@ -151,24 +165,28 @@ Ahrefs estimates trigger.dev gets about 870 Google visits a month with a [Domain
   ]}
 />
 
-Two in three estimated visits hit the homepage (its top search is the ordinary word "trigger", where it ranks fourth), while product and pricing pages bring in an estimated 22 visits a month combined. Outside data can't show sign-ups, so Trigger.dev's own analytics should judge every change below by sign-ups from product and comparison pages.
+Two in three estimated visits hit the homepage, while the AI agents page (54 referring domains in DataForSEO) gets an estimated 4 Google visits a month and the observability page (39 referring domains) gets 0. Outside data can't show sign-ups, so Trigger.dev's own analytics should judge every change below by sign-ups from product and comparison pages.
 
-## 1. Rewrite 3 product pages in buyers' words
+## 1. Rewrite 3 product pages for searches real competitors already win
 
-Trigger.dev already has pages for observability, Realtime and AI agents, written for developers who already know the product. People searching for the job miss them, and Trigger.dev sits outside Google's top 20 on each search below.
+Trigger.dev already has pages for observability, Realtime and AI agents, written for developers who know the product. Instead of chasing broad enterprise terms owned by IBM or BMC, target the searches where direct competitors (Temporal, Inngest, Restate, Langfuse, BullMQ) and lower-authority peers already rank in Google's top 10.
 
 <KeywordTable
-  caption="Ahrefs, US. Trigger.dev isn't in the top 20 for any of these product-category searches."
+  caption="Ahrefs US volume and KD; top-10 rivals verified on Ahrefs and DataForSEO. Trigger.dev sits outside Google's top 10 on every row above (at #12 for 'inngest alternatives')."
   sortBy="volume"
-  columns={[{ key: 'keyword', label: 'Search', format: 'text' }, { key: 'volume', label: 'US searches', format: 'number' }, { key: 'difficulty', label: 'Difficulty', format: 'number', short: 'KD' }, { key: 'who', label: 'Who ranks', format: 'text' }]}
+  columns={[{ key: 'keyword', label: 'Search', format: 'text' }, { key: 'volume', label: 'US searches', short: 'US', format: 'number' }, { key: 'difficulty', label: 'Difficulty', format: 'number', short: 'KD' }, { key: 'who', label: 'Direct rivals in top 10', short: 'Rivals', format: 'text' }]}
   rows={[
-    { keyword: 'ai agent orchestration', volume: 1900, difficulty: 15, who: 'IBM, Databricks' },
-    { keyword: 'llm observability', volume: 1400, difficulty: 12, who: 'Datadog, Langfuse' },
-    { keyword: 'workflow orchestration', volume: 1400, difficulty: 3, who: 'IBM, BMC' },
+    { keyword: 'llm observability', volume: 1400, difficulty: 12, who: 'Langfuse, Datadog' },
+    { keyword: 'ai agent observability', volume: 1300, difficulty: 24, who: 'LangChain, Langfuse' },
+    { keyword: 'human in the loop ai agents', volume: 700, difficulty: 18, who: 'Temporal, Elementum' },
+    { keyword: 'durable execution', volume: 300, who: 'Temporal, Restate' },
+    { keyword: 'inngest vs temporal', volume: 150, who: 'Inngest, Temporal' },
+    { keyword: 'inngest alternatives', volume: 100, who: 'Diagrid, ZenML' },
+    { keyword: 'workflow orchestrator', volume: 100, difficulty: 5, who: 'Inngest, LlamaIndex' },
   ]}
 />
 
-None of these three fixes need new URLs. Toggle between the three product pages below to see the exact title, description and page changes to ship first.
+None of the three product page fixes below need new URLs. Toggle between the three pages to see the exact title, description and page changes to ship first.
 
 <SearchResult
   title="Three product pages to rewrite first"
@@ -188,7 +206,7 @@ None of these three fixes need new URLs. Toggle between the three product pages 
         title: 'LLM and agent observability for TypeScript | Trigger.dev',
         description: 'Trace every LLM call, tool call and retry in your AI agents, with the model, tokens, cost and latency of each. Built into every Trigger.dev run.',
       },
-      note: 'Covers both "llm observability" (1,400/mo, Ahrefs) and "ai agent observability" (1,300/mo), and removes the H2 repeated three times on the live page.',
+      note: 'Already has 39 referring domains (DataForSEO) and 0 estimated Google visits. Covers both "llm observability" (1,400/mo) and "ai agent observability" (1,300/mo) where Langfuse ranks, and removes the H2 repeated three times on the live page.',
     },
     {
       label: 'Realtime',
@@ -218,54 +236,48 @@ None of these three fixes need new URLs. Toggle between the three product pages 
         url: 'https://trigger.dev/product/ai-agents',
         site: 'Trigger.dev',
         title: 'Durable AI agent platform for TypeScript | Trigger.dev',
-        description: 'Run TypeScript AI agents with tool calls, human approval, retries and no time limit. Paused runs snapshot automatically and cost nothing while waiting.',
+        description: 'Run TypeScript AI agents with tool calls, human-in-the-loop approvals, retries and no time limit. Paused runs snapshot automatically and cost nothing while waiting.',
       },
-      note: 'Opens the page with what it runs (tool calls, human approval and no time limit) instead of the generic H1 "Drop-in AI agent infrastructure".',
+      note: 'Already has 54 referring domains (DataForSEO) and 4 visits/mo. Adds a dedicated human-in-the-loop approvals section linking to the wait-token docs (52 referring domains) to compete with Temporal on "human in the loop ai agents" (700/mo).',
     },
   ]}
 />
 
-## 2. Add canonical tags to 56+ product pages
+## 2. Publish 1 guide and 3 honest comparison pages
 
-A 600-page crawl found at least 56 product pages with no canonical tag, including the AI agents, Realtime, chat agent and webhook integration pages. The comparison pages, pricing page and observability page already send one, so the fix likely sits in the layout the other product pages share.
-
-[Google treats canonicals as a strong signal](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls). Without one, URLs reached with tracking parameters, such as the source tags ChatGPT adds to cited links, can split signals across duplicates.
-
-<BeforeAfter
-  caption="The head of the Realtime page today, and with a self-referencing canonical."
-  before={{ label: 'Today', html: beforeCanonical }}
-  after={{ label: 'With a canonical', html: afterCanonical }}
-/>
-
-## 3. Publish 1 guide and 2 honest comparisons
-
-Before writing general blog posts that don't match buyer searches, three focused pages close the biggest gaps across Google and AI search. Each one targets a real buying or evaluation search where rivals currently win.
+Before writing general blog posts that don't match buyer searches, four focused pages target buying and evaluation searches where direct rivals (Temporal, Inngest, Restate) and lower-DR peers currently win.
 
 <ActionCards
-  columns={1}
+  columns={2}
   items={[
     {
       title: 'Durable execution guide for AI agents',
       metric: '300 US searches/mo, Ahrefs',
       body: 'Combine what already sits across Trigger.dev docs and comparison pages into one TypeScript guide comparing checkpoint-resume against Temporal replay, with the same agent in each and a plain note on when replay fits better. Cover retries, idempotency and human approval as sections on the same page.',
-      outcome: 'Target: enter the top results alongside Temporal, Restate and Inngest, and give AI answers one page to cite.',
+      outcome: 'Target: compete directly with Temporal (#1), Restate (DR 65, #2) and Inngest (DR 75, #3).',
+    },
+    {
+      title: 'Inngest alternatives for TypeScript teams',
+      metric: '100 US searches/mo, currently #12',
+      body: 'Trigger.dev already sits at #12 for "inngest alternatives" via its Inngest comparison page, behind Diagrid (DR 58, #1), BuildMVPfast (DR 55, #6), ZenML (DR 69, #4) and Encore (DR 72, #9). Publish an honest alternatives page ranking Temporal, Restate, BullMQ, Hatchet and DBOS by who each suits, with Trigger.dev in a separate "Where Trigger.dev fits" panel.',
+      outcome: 'Target: move from page two into the top 5 with Trigger.dev\'s DR 74 authority.',
     },
     {
       title: 'Temporal vs Inngest',
-      metric: '150 US searches/mo, KD 1, Ahrefs',
+      metric: '150 US searches/mo, Ahrefs',
       body: 'Build the same agent on Temporal and Inngest, compare steps, retries, waits and cost at several run volumes, and say plainly where each wins. Mention Trigger.dev only as a short note at the end so developers trust the comparison.',
-      outcome: 'Target: compete directly where Inngest currently ranks first.',
+      outcome: 'Target: compete directly where Inngest (#1), Akka (#2) and Temporal (#3) rank today.',
     },
     {
       title: 'Temporal alternatives for TypeScript teams',
       metric: '100 US searches/mo, Ahrefs',
       body: 'Rank Inngest, Restate, DBOS, Hatchet and BullMQ by who each suits, following the format of our alternatives pages. Keep Trigger.dev outside the ranked list in a separate "Where Trigger.dev fits" panel.',
-      outcome: 'Target: compete on a buying query currently held by StackShare and Restack without ranking yourself first.',
+      outcome: 'Target: compete on a buying query held by Restack (DR 62) and directory listings.',
     },
   ]}
 />
 
-## 4. Earn mentions on the comparisons developers and AI read
+## 3. Earn mentions on the comparisons developers and AI read
 
 Breaking into "best platform to run AI agents in production" takes off-site proof alongside on-site copy. Trigger.dev's site mentions users with runs lasting more than six months and traces every LLM call, cost, retry and wait, while DataForSEO finds at least 440 sites linking to two or more of Inngest, Temporal and Restate without linking to Trigger.dev.
 
@@ -287,16 +299,28 @@ Breaking into "best platform to run AI agents in production" takes off-site proo
   ]}
 />
 
+## 4. Preventative housekeeping: add canonical tags to 56+ product pages
+
+Checking Google (`site:trigger.dev inurl:?` and Ahrefs ranking URLs) found **zero parameterised or duplicate product URLs indexed**, so this is preventative housekeeping. It takes one edit to the shared product layout before those pages pick up more links and AI citations.
+
+External sites already link to parameterised URLs on Trigger.dev (DataForSEO shows `?utm_source=coolify.io` from 11 referring domains and `?ref=trycomp.ai` from 11 more), which the homepage absorbs cleanly because it sends a canonical tag. By contrast, a 600-page crawl found at least 56 product pages with no canonical tag, including the AI agents page (54 referring domains) and Realtime: `/product/realtime`, `/product/realtime/` and `/product/realtime?utm_source=newsletter` all return `200 OK` with no canonical. [Google treats canonicals as a strong signal](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), and adding one in the shared product layout stops future UTM or AI referral tags from splitting signals.
+
+<BeforeAfter
+  caption="The head of the Realtime page today (identical on /product/realtime, /product/realtime/ and ?utm_source=newsletter), and with a self-referencing canonical."
+  before={{ label: 'Today', html: beforeCanonical }}
+  after={{ label: 'With a canonical', html: afterCanonical }}
+/>
+
 ## What I'd change to win AI answers and developer sign-ups
 
 <PlanSteps
-  steps={[{"title": "Product page titles", "body": "Retitle the observability page for LLM and agent observability, and rewrite the top of the Realtime and AI agents pages to say what each does in plain words."}, {"title": "Realtime sections", "body": "Add sections to the Realtime page for streaming LLM tokens to React, showing a long run's progress and surviving a refresh."}, {"title": "Canonical tags", "body": "Add a self-referencing canonical to every product page that lacks one."}, {"title": "Durable execution guide", "body": "Write the guide comparing checkpoint-resume and replay for AI agents in TypeScript, with the same agent in each."}, {"title": "Two comparison pages", "body": "Publish Temporal vs Inngest and Temporal alternatives for TypeScript teams, with Trigger.dev outside the ranking."}, {"title": "Agent run report", "body": "Publish a yearly report on production agent runs from anonymised totals, with a quotable headline for each finding."}, {"title": "Outreach", "body": "Read the pages that compare Inngest, Temporal and Restate without Trigger.dev, and send each author the comparison or data their article is missing."}]}
+  steps={[{"title": "Product page titles and sections", "body": "Retitle the observability page for LLM and agent observability (where Langfuse ranks), rewrite the top of the Realtime page around streaming LLM tokens to React, and add a human-in-the-loop approvals section on the AI agents page linking to the wait-token docs."}, {"title": "Durable execution guide", "body": "Write one TypeScript guide comparing checkpoint-resume and Temporal replay with the same agent in each, targeting the SERP owned by Temporal, Restate and Inngest."}, {"title": "Three honest comparison pages", "body": "Publish Inngest alternatives (moving up from #12 behind DR 55 to 73 sites), Temporal vs Inngest, and Temporal alternatives for TypeScript teams, with Trigger.dev outside the rankings."}, {"title": "Agent run report", "body": "Publish a yearly report on production agent runs from anonymised totals, with a quotable headline for each finding."}, {"title": "Comparison outreach", "body": "Read the pages that compare Inngest, Temporal and Restate without Trigger.dev, and send each author the comparison or data their article is missing."}, {"title": "Product page canonicals (housekeeping)", "body": "Add a self-referencing canonical to the shared product layout so the 56+ product pages consolidate trailing-slash and UTM variants as they pick up links and AI citations."}]}
 />
 
 Then check the results:
 
 <PlanSteps
-  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every retitled and new page to Index My Site, and to Bing through IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm the new pages are indexed and the product pages show their own address as the canonical."}, {"marker": "Day 7", "title": "First impressions", "body": "Look for impressions on \"llm observability\", \"durable execution\" and \"inngest vs temporal\" in Search Console."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare sign-ups from the product pages and comparison pages with the two weeks before, and count visits from ChatGPT, Gemini and Perplexity in analytics."}, {"marker": "Day 30", "title": "Ask the same 20 questions", "body": "Ask the AI answers the same 20 questions, check that they state current pricing and plans accurately, and count a move only when it beats normal run-to-run noise or a new page is cited."}]}
+  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every retitled and new page to Index My Site, and to Bing through IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm the new pages are indexed and the product pages show their own address as the canonical."}, {"marker": "Day 7", "title": "First impressions", "body": "Look for impressions on \"llm observability\", \"human in the loop ai agents\", \"durable execution\" and \"inngest alternatives\" in Search Console."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare sign-ups from the product pages and comparison pages with the two weeks before, and count visits from ChatGPT, Gemini and Perplexity in analytics."}, {"marker": "Day 30", "title": "Ask the same 20 questions", "body": "Ask the AI answers the same 20 questions, check that they state current pricing and plans accurately, and count a move only when it beats normal run-to-run noise or a new page is cited."}]}
 />
 
 ## Get the changes seen quickly

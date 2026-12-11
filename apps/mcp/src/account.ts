@@ -365,6 +365,7 @@ export async function account(
   request: Request,
   env: Env,
   path: string,
+  waitUntil: (promise: Promise<unknown>) => void = () => {},
 ): Promise<Response> {
   const home = `${env.PUBLIC_URL}/account`
   if (request.method === 'GET' && path === '/account') {
@@ -473,7 +474,13 @@ export async function account(
   }
   // JSON for the site's tool pages, read with the account page's cookie.
   if (path.startsWith('/account/tools/')) {
-    return toolRoute(request, env, path, await sessionUser(request, env))
+    return toolRoute(
+      request,
+      env,
+      path,
+      await sessionUser(request, env),
+      waitUntil,
+    )
   }
   if (request.method !== 'POST') {
     return new Response('Not found', { status: 404 })

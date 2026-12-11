@@ -1,6 +1,7 @@
 import { Parser } from 'htmlparser2'
 import { SEO_CRAWLER_USER_AGENT } from '../fetch/crawler-identity.js'
 import {
+  bingAiControl,
   effectiveSnippetControl,
   hasMetaRobotsDirective,
   hasXRobotsDirective,
@@ -66,6 +67,8 @@ export function headFacts(
   | 'robots'
   | 'google_noindex'
   | 'google_nosnippet'
+  | 'google_snippet_limit'
+  | 'bing_ai'
 > & { images: ImageFacts; favorites?: FavoritesFacts } {
   const favorites: FavoritesFacts = {
     button: false,
@@ -94,6 +97,7 @@ export function headFacts(
   let canonical: string | null = null
   const robots: string[] = []
   const google: string[] = []
+  const bing: string[] = []
   const parser = new Parser(
     {
       onopentag(name, attributes) {
@@ -132,6 +136,9 @@ export function headFacts(
             if (metaName === 'robots' || metaName === 'googlebot') {
               google.push(content)
             }
+            if (metaName === 'robots' || metaName === 'bingbot') {
+              bing.push(content)
+            }
           }
         }
         if (
@@ -168,6 +175,8 @@ export function headFacts(
   )
   parser.write(html)
   parser.end()
+  const snippet = effectiveSnippetControl({ metaRobots: google })
+  const bingAi = bingAiControl(bing)
   return {
     title: clean(title),
     description: clean(description),
@@ -175,9 +184,13 @@ export function headFacts(
     canonical,
     robots: robots.length ? robots.join(', ') : null,
     google_noindex: hasMetaRobotsDirective(google, 'noindex'),
-    ...(effectiveSnippetControl({ metaRobots: google }).status === 'blocked'
+    ...(snippet.status === 'blocked'
       ? { google_nosnippet: true as const }
       : {}),
+    ...(snippet.status === 'limited' && snippet.maxCharacters
+      ? { google_snippet_limit: snippet.maxCharacters }
+      : {}),
+    ...(bingAi ? { bing_ai: bingAi } : {}),
     images,
     ...(favorites.button || favorites.link || favorites.old_wording
       ? { favorites }
@@ -266,12 +279,15 @@ async function facts(
       headerRobots ?? undefined,
       'noindex',
     )
-    if (
-      effectiveSnippetControl({ xRobotsTag: headerRobots ?? undefined })
-        .status === 'blocked'
-    ) {
-      out.google_nosnippet = true
+    const headerSnippet = effectiveSnippetControl({
+      xRobotsTag: headerRobots ?? undefined,
+    })
+    if (headerSnippet.status === 'blocked') out.google_nosnippet = true
+    if (headerSnippet.status === 'limited' && headerSnippet.maxCharacters) {
+      out.google_snippet_limit = headerSnippet.maxCharacters
     }
+    const headerBing = bingAiControl([], headerRobots ?? undefined)
+    if (headerBing) out.bing_ai = headerBing
     const auth = response.headers.get('www-authenticate')
     if (auth) out.www_authenticate = auth.slice(0, 200)
     if (
@@ -292,6 +308,18 @@ async function facts(
     }
     out.robots = [headerRobots, head.robots].filter(Boolean).join(', ') || null
     out.google_noindex = headerNoindex || head.google_noindex
+    // Header and tag together: the tighter limit, and nocache over
+    // noarchive, as Bing reads both.
+    if (out.google_nosnippet) delete out.google_snippet_limit
+    else if (headerSnippet.maxCharacters && head.google_snippet_limit) {
+      out.google_snippet_limit = Math.min(
+        headerSnippet.maxCharacters,
+        head.google_snippet_limit,
+      )
+    }
+    if (headerBing === 'nocache' || head.bing_ai === 'nocache') {
+      out.bing_ai = 'nocache'
+    }
   } catch (error) {
     out.error = error instanceof Error ? error.message : 'fetch failed'
   }

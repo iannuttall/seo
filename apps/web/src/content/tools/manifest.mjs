@@ -54,6 +54,15 @@ export const tools = [
     kind: 'protected',
   },
   {
+    id: 'aeo-readiness-checker',
+    path: '/tools/aeo-readiness-checker',
+    title: 'AEO readiness checker',
+    action: 'Open the AEO readiness checker',
+    description:
+      'Audit whether AI engines can read your key pages, how you do in AI answers today, and the changes to make first.',
+    kind: 'browser',
+  },
+  {
     id: 'ai-overview-traffic-checker',
     path: '/tools/ai-overview-traffic-checker',
     title: 'AI Overview traffic checker',

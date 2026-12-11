@@ -24,6 +24,20 @@ The crawl stops at 500 pages unless you ask for more (up to 10,000). When your s
 Do a quick health check of the pages in https://example.com/sitemap.xml
 ```
 
+### Crawl one folder, or leave paths out
+
+To audit just one part of a site, such as the blog, start the crawl in that folder and ask for only its URLs. To skip parts you don't care about, such as tag pages or a forum, name them to leave out:
+
+```prompt
+Crawl https://example.com/blog/ with seo crawl --include /blog/ and tell me what to fix first
+```
+
+```prompt
+Crawl https://example.com with seo crawl --exclude /tag/,/forum/ and tell me what to fix first
+```
+
+Separate several patterns with commas. A URL matches when it contains the text, and a `*` stands for any run of characters, so `/blog/*/amp` matches every AMP copy of a post. With `--include`, the crawl only fetches URLs that match at least one pattern, and that counts the start URL too, so start inside the folder. `--exclude` wins over `--include`. Links and sitemap URLs that don't fit are skipped and counted in the result, so you can see how many were left out.
+
 ## What comes back
 
 The crawl fetches your pages and lists what it finds, such as pages that return errors, redirects, missing or duplicate titles and descriptions, canonical and robots tags, and broken internal links. To trace one redirect hop by hop, use the [redirect checker](/tools/redirect-checker). Nothing is saved. The result comes back in full, and your agent keeps what it needs (or writes it to a file when you ask).

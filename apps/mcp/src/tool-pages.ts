@@ -4,6 +4,7 @@ import {
   CommandError,
   dateWindow,
 } from '@seo/core/commands'
+import { aiSearchFree, aiSearchPaid, forgetAiSearch } from './ai-search.ts'
 import { propertyChoices } from './audit/choices.ts'
 import { directory } from './google.ts'
 import { accountsOf } from './store.ts'
@@ -28,6 +29,7 @@ export function forgetToolData(userId: string): void {
   for (const key of aiCache.keys()) {
     if (key.startsWith(`${userId} `)) aiCache.delete(key)
   }
+  forgetAiSearch(userId)
 }
 
 const json = (body: unknown, status = 200) =>
@@ -38,8 +40,12 @@ export async function toolRoute(
   env: Env,
   path: string,
   userId: string | null,
+  waitUntil: (promise: Promise<unknown>) => void = () => {},
 ): Promise<Response> {
-  if (request.method !== 'GET') return json({ error: 'not_found' }, 404)
+  const paid = path === '/account/tools/ai-search/answers'
+  if (request.method !== (paid ? 'POST' : 'GET')) {
+    return json({ error: 'not_found' }, 404)
+  }
   if (path === '/account/tools/session') {
     if (!userId) return json({ signedIn: false })
     const found = await propertyChoices(
@@ -59,20 +65,46 @@ export async function toolRoute(
     return json({ error: 'Pick a Search Console property.' }, 400)
   }
   if (path === '/account/tools/search-console/ai') {
-    const key = `${userId} ${property}`
-    const hit = aiCache.get(key)
-    if (hit && Date.now() - hit.at < AI_TTL_MS) return json(hit.body)
     try {
-      const body = await aiBreakdown(
-        directory(env, await accountsOf(env, userId)).searchAnalytics(),
-        property,
+      return json(await breakdownOf(env, userId, property))
+    } catch (error) {
+      return failed(error)
+    }
+  }
+  if (path === '/account/tools/ai-search/free') {
+    try {
+      const breakdown = await breakdownOf(env, userId, property).catch(
+        () => null,
       )
-      aiCache.delete(key)
-      if (aiCache.size >= AI_MAX_CACHED) {
-        aiCache.delete(aiCache.keys().next().value ?? '')
-      }
-      aiCache.set(key, { at: Date.now(), body })
-      return json(body)
+      return json(await aiSearchFree(env, userId, property, breakdown))
+    } catch (error) {
+      return failed(error)
+    }
+  }
+  if (paid) {
+    // Spends the account's usage, so only from the site's own page: the
+    // cookie is SameSite=Lax, and the Origin must be this server's.
+    if (request.headers.get('origin') !== new URL(env.PUBLIC_URL).origin) {
+      return json({ error: 'not_found' }, 404)
+    }
+    const country = new URL(request.url).searchParams.get('country') ?? 'us'
+    if (!/^[a-z]{2}$/.test(country)) {
+      return json({ error: 'Pick a country.' }, 400)
+    }
+    try {
+      const breakdown = await breakdownOf(env, userId, property).catch(
+        () => null,
+      )
+      return json(
+        await aiSearchPaid(
+          env,
+          userId,
+          property,
+          country,
+          breakdown,
+          waitUntil,
+        ),
+      )
     } catch (error) {
       return failed(error)
     }
@@ -105,9 +137,36 @@ export async function toolRoute(
   return json({ error: 'not_found' }, 404)
 }
 
+// The AI traffic checker's breakdown, kept a few minutes per person and
+// property so the report's other parts do not ask Google again.
+async function breakdownOf(
+  env: Env,
+  userId: string,
+  property: string,
+): Promise<AiBreakdown> {
+  const key = `${userId} ${property}`
+  const hit = aiCache.get(key)
+  if (hit && Date.now() - hit.at < AI_TTL_MS) return hit.body
+  const body = await aiBreakdown(
+    directory(env, await accountsOf(env, userId)).searchAnalytics(),
+    property,
+  )
+  aiCache.delete(key)
+  if (aiCache.size >= AI_MAX_CACHED) {
+    aiCache.delete(aiCache.keys().next().value ?? '')
+  }
+  aiCache.set(key, { at: Date.now(), body })
+  return body
+}
+
 function failed(error: unknown): Response {
   if (error instanceof CommandError) {
-    const status = error.code === 'NO_ACCESS' ? 403 : 502
+    const status =
+      error.code === 'NO_ACCESS'
+        ? 403
+        : error.code === 'USAGE_LIMIT' || error.code === 'INVALID_INPUT'
+          ? 400
+          : 502
     return json({ error: firstSentence(error.message) }, status)
   }
   throw error

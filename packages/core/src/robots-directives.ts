@@ -126,6 +126,23 @@ export function hasXRobotsDirective(
   return xRobotsDirectives(value).has(directive)
 }
 
+// Bing's controls for Copilot and Bing's AI answers, from the robots and
+// bingbot meta tags and the X-Robots-Tag header: noarchive keeps a page from
+// being linked in Copilot, nocache shows only its URL, title and snippet.
+// Bing treats a page with both as nocache.
+export function bingAiControl(
+  meta: string[],
+  header?: string,
+): 'noarchive' | 'nocache' | null {
+  const tokens = [
+    ...metaDirectiveTokens(meta),
+    ...xDirectiveTokens(header, 'bingbot'),
+  ].map((token) => token.trim().toLowerCase())
+  if (tokens.includes('nocache')) return 'nocache'
+  if (tokens.includes('noarchive')) return 'noarchive'
+  return null
+}
+
 export function effectiveRobotsDirectives(input: {
   metaRobots?: string | string[]
   xRobotsTag?: string | string[]

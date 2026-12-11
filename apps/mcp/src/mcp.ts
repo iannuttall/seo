@@ -3,20 +3,18 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
   AUDIT_TOOLS,
-  type CeilingInput,
   CLI_LINK,
   commandErrorFrom,
   foundQuestion,
   MCP_INSTRUCTIONS,
   MCP_SERVER_INFO,
-  runSharedTool,
   SHARED_TOOLS,
   type SharedTool,
   SKILL_RESOURCE,
   testimonialAsk,
   toolAnnotations,
 } from '@seo/core/commands'
-import { SEO_VERSION, typesafeDecisionModel } from '@seo/core/hosted'
+import { SEO_VERSION } from '@seo/core/hosted'
 import { z } from 'zod'
 // The same skills/seo/SKILL.md that `npx skills add` installs, bundled as
 // text by the Text rule in wrangler.jsonc.
@@ -26,14 +24,10 @@ import {
   paymentNoticeForAgent,
   paymentProblem,
 } from './billing.ts'
-import { refreshClicky } from './clicky.ts'
 import { reportFailure } from './feedback.ts'
 import { claimFoundQuestion } from './found.ts'
-import { signInHint } from './google.ts'
-import { chargedBy, includedOn, ownKey, runResearch } from './included.ts'
+import { chargedBy, includedOn, ownKey } from './included.ts'
 import { ownKeyRefusal, refusalMessage } from './own-key.ts'
-import { queueInbox } from './queue-inbox.ts'
-import { researchStore } from './research-store.ts'
 import {
   inputShape,
   internalReason,
@@ -42,12 +36,11 @@ import {
   type RunFailure,
   recordFailedRun,
 } from './runs.ts'
+import { runShared } from './shared-tool.ts'
 import { countRun } from './telemetry.ts'
 import { claimTestimonialAsk } from './testimonial.ts'
 import { internalLinksTool } from './tool-internal-links.ts'
-import { deps } from './tools/deps.ts'
 import { type Tool, type ToolContext, ToolError } from './tools/registry.ts'
-import { addUsage } from './usage.ts'
 
 // The shared tools from core, run with the person's linked accounts and keys.
 function sharedTool(shared: SharedTool): Tool {
@@ -57,84 +50,8 @@ function sharedTool(shared: SharedTool): Tool {
     title: shared.title,
     description: shared.description,
     input: shared.input,
-    async run(context, input) {
-      const runWith = (keys: Headers, args: unknown = input) =>
-        runSharedTool(
-          shared,
-          {
-            // Conversions read Clicky and Simple Analytics from these keys.
-            deps: { ...deps(context), analyticsKeys: async () => keys },
-            resolveSite: (site) => context.directory.resolve(site),
-            keys: async () => keys,
-            refreshClicky: async () => {
-              const change = await refreshClicky(context.env, context.userId)
-              if (!change) return null
-              const keys = new Headers(context.headers)
-              for (const name of change.removed) keys.delete(name)
-              for (const [name, value] of Object.entries(change.set)) {
-                keys.set(name, value)
-              }
-              return keys
-            },
-            drKey: context.env.AHREFS_DR_KEY,
-            researchStore: researchStore(context.env),
-            queueInbox: queueInbox(context.env, context.userId),
-            decisionModel: async () =>
-              context.env.TYPESAFE_API_KEY
-                ? typesafeDecisionModel({
-                    apiKey: context.env.TYPESAFE_API_KEY,
-                  })
-                : null,
-            accounts: async () => context.directory.accounts(),
-            signIn: signInHint(context.env),
-            connect: `seo_account with connect, which returns a link for the person. Crawls run in the CLI. ${CLI_LINK}`,
-          },
-          args,
-        )
-      // seo_research is the one shared tool that spends DataForSEO money on
-      // the keys it is given, so it alone can run on included usage.
-      const { result, included } =
-        shared.name === 'seo_research'
-          ? await runResearch(context, input as CeilingInput, runWith)
-          : { result: await runWith(context.headers), included: false }
-      // Jev's labels on keyword clusters run on SEO Skill's TypeSafe key and
-      // are not charged to the account; their cost is recorded.
-      const jev = (
-        result.data as { decisionUsage?: { costUsd?: number } } | null
-      )?.decisionUsage?.costUsd
-      if (shared.name === 'seo_research' && jev && jev > 0) {
-        context.waitUntil(
-          addUsage(context.env, context.userId, {
-            included_typesafe_microusd: jev * 1_000_000,
-          }).catch(() => undefined),
-        )
-      }
-      // Research on the person's own key; this counts logical calls that
-      // returned, by provider: one per seo_research call, or one per serp
-      // keyword. Never per fetch, so a retry is not counted twice. Included
-      // usage is recorded by its cost instead (included.ts).
-      const { provider, action, keywords } = (input ?? {}) as {
-        provider?: unknown
-        action?: unknown
-        keywords?: unknown
-      }
-      if (
-        shared.name === 'seo_research' &&
-        !included &&
-        (provider === 'dataforseo' || provider === 'ahrefs')
-      ) {
-        const calls =
-          action === 'serp' && Array.isArray(keywords)
-            ? Math.max(1, keywords.length)
-            : 1
-        context.waitUntil(
-          addUsage(context.env, context.userId, {
-            [`research_${provider}_calls`]: calls,
-          }).catch(() => undefined),
-        )
-      }
-      return result.text
-    },
+    run: async (context, input) =>
+      (await runShared(shared, context, input)).text,
   }
 }
 

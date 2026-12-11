@@ -209,7 +209,7 @@ async function route(
     return connectRoute(request, env, pathname)
   }
   if (pathname === '/account' || pathname.startsWith('/account/')) {
-    return account(request, env, pathname)
+    return account(request, env, pathname, (promise) => ctx.waitUntil(promise))
   }
   if (pathname === '/oauth/token' && method === 'POST') {
     return token(request, env)

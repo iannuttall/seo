@@ -8,9 +8,10 @@ import { countryName } from './countries'
 
 type Totals = { clicks: number; impressions: number }
 
-const whole = (value: number) => Math.round(value).toLocaleString('en-GB')
+export const whole = (value: number) =>
+  Math.round(value).toLocaleString('en-GB')
 // A count with its noun, singular for exactly 1.
-const count = (value: number, one: string, many = `${one}s`) =>
+export const count = (value: number, one: string, many = `${one}s`) =>
   `${whole(value)} ${Math.round(value) === 1 ? one : many}`
 const percent = (part: number, of: number) => {
   if (of <= 0) return null
@@ -43,7 +44,7 @@ export const dates = (range: { startDate: string; endDate: string }) =>
 
 // A page by its path, since every page is on the property's own host. A
 // URL that does not parse shows whole.
-const pagePath = (page: string) => {
+export const pagePath = (page: string) => {
   try {
     const url = new URL(page)
     return `${url.pathname}${url.search}`
@@ -53,9 +54,9 @@ const pagePath = (page: string) => {
 }
 
 // Signed percentage change, or null when there is nothing to compare.
-const moved = (now: number, before: number | undefined) =>
+export const moved = (now: number, before: number | undefined) =>
   before ? Math.round(((now - before) / before) * 100) : null
-const upDown = (change: number) =>
+export const upDown = (change: number) =>
   change === 0 ? 'level' : `${change > 0 ? 'up' : 'down'} ${Math.abs(change)}%`
 
 export type Row = {
@@ -104,7 +105,7 @@ const FIX: Record<
   },
 }
 
-function actionNumbers(action: AiAction): string {
+export function actionNumbers(action: AiAction): string {
   const ai = action.ai
   const web = action.web
   if (action.kind === 'low_ctr' && ai && web) {

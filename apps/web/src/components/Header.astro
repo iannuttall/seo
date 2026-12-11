@@ -1,6 +1,5 @@
 ---
 import Logo from './Logo.astro'
-import { getButtonClasses } from './ui/button'
 import { site } from '@/lib/site'
 
 const navClass =
@@ -18,13 +17,5 @@ const navClass =
     <a class={navClass} href="/blog">Blog</a>
     <a class:list={[navClass, 'hidden sm:inline']} href="/pricing">Pricing</a>
     <a class={navClass} href="/account">Account</a>
-    <a
-      class:list={[getButtonClasses('secondary', 'sm'), 'max-sm:hidden']}
-      href={site.repository}
-      target="_blank"
-      rel="noreferrer"
-    >
-      GitHub
-    </a>
   </nav>
 </header>

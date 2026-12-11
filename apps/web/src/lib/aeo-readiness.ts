@@ -192,8 +192,8 @@ export function paidSections(paid: AiSearchPaid, site: string): Section[] {
     const hits = read.filter((answer) => named(answer.result)).length
     sections.push({
       key: 'answers',
-      title: `AI answers named ${site} in ${hits} of ${count(read.length, 'answer')}`,
-      text: 'We asked ChatGPT, Gemini, Google AI Mode and AI Overviews your questions once each. Cited means the answer links your site. Mentioned means it names you without a link. One run is a snapshot, since the same question can get another answer an hour later.',
+      title: `AI answers mentioned ${site} in ${hits} of ${count(read.length, 'answer')}`,
+      text: 'We asked ChatGPT, Gemini, Google AI Mode and AI Overviews your questions once each. Cited means the answer links your site. Mentioned means it mentions you without a link. One run is a snapshot, since the same question can get another answer an hour later.',
       rows: ENGINES.flatMap(([engine, name]) => {
         const rows = read.filter((answer) => answer.engine === engine)
         if (!rows.length) return []
@@ -214,7 +214,7 @@ export function paidSections(paid: AiSearchPaid, site: string): Section[] {
     sections.push({
       key: 'by-question',
       title: 'Question by question',
-      text: 'Which engines named you, and the competitors they named instead.',
+      text: 'Which engines mentioned you, and the competitors they mentioned instead.',
       rows: questions.map((question) => {
         const rows = read.filter((answer) => answer.question === question)
         const engines = rows
@@ -227,14 +227,14 @@ export function paidSections(paid: AiSearchPaid, site: string): Section[] {
         return {
           title: question,
           value: `${engines.length} of ${rows.length}`,
-          text: `${engines.length ? `Named by ${engines.join(', ')}.` : 'No engine named you.'}${rivals.length ? ` Competitors named: ${rivals.join(', ')}.` : ''}`,
+          text: `${engines.length ? `Mentioned by ${engines.join(', ')}.` : 'No engine mentioned you.'}${rivals.length ? ` Competitors mentioned: ${rivals.join(', ')}.` : ''}`,
         }
       }),
     })
     if (found.shareOfVoice.length > 1) {
       sections.push({
         key: 'voice',
-        title: 'Who AI answers name on your questions',
+        title: 'Who AI answers mention on your questions',
         text: 'You and the competitors saved for this site, judged on the same answers.',
         rows: found.shareOfVoice.map((voice) => ({
           title: voice.domain,
@@ -247,7 +247,7 @@ export function paidSections(paid: AiSearchPaid, site: string): Section[] {
       sections.push({
         key: 'cited',
         title: 'The sites AI answers cite most on your questions',
-        text: 'These pages are what the engines read to write the answer. Review sites, lists and forums often lead. One that names your competitors and not you is worth a polite email.',
+        text: 'These pages are what the engines read to write the answer. Review sites, lists and forums often lead. One that mentions your competitors and not you is worth a polite email.',
         rows: found.citedSites.slice(0, 8).map((row) => ({
           title: row.host,
           value: count(row.answers, 'answer'),

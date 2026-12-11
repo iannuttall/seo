@@ -52,12 +52,13 @@ const m = (labels: string[], values: number[]) =>
 const sites = [
   {
     title: 'keep.md',
-    caption: 'From 63 clicks in its first month to 14,902 in November. The shaded months are when its content moved to another site, before it came back.',
+    caption: 'From 63 clicks in its first month to 14,902 in November. The shaded months are when its content moved to another site, until it came back on 13 November.',
     data: m(['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], [63, 45, 808, 8559, 11962, 4082, 1566, 2504, 14902]),
     markers: [
       { at: 'Aug', text: 'Content moved to ilo.so as a test' },
       { at: 'Sep', text: 'Content on ilo.so' },
-      { at: 'Oct', text: 'Content moved back to keep.md' },
+      { at: 'Oct', text: 'Content still on ilo.so' },
+      { at: 'Nov', text: 'Content moved back to keep.md on 13 November' },
     ],
   },
   {

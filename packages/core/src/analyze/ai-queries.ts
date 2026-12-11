@@ -189,7 +189,7 @@ function pointsBack(text: string): boolean {
   )
 }
 
-// With the site's brand terms, a pronoun query that names the brand is not
+// With the site's brand terms, a pronoun query that mentions the brand is not
 // a follow-up: the person said who they meant.
 export function aiQueryKind(
   query: string,
@@ -647,11 +647,11 @@ export async function aiQueriesReport(
     caveats: [
       'A heuristic: these queries match the patterns of AI conversations and agent searches, and people type some of these too. Google gives AI Overviews and AI Mode clicks and impressions by page, not by query: seo_data with generative_ai has them.',
       'A minimum: Search Console leaves out rare queries, and these are rare by nature.',
-      'pronoun: it, they, this and the like with nothing named, under ten words. Queries that name the site (its brand terms, from its own top queries) and the "it" of time, weather and distance are not counted.',
+      'pronoun: it, they, this and the like with nothing named, under ten words. Queries that mention the site (its brand terms, from its own top queries) and the "it" of time, weather and distance are not counted.',
       'Rewordings of one question are grouped by their shared words; page is the page with the most impressions for it.',
       'Left out and counted, not shown: letters split by spaces, text broken by a wrong encoding, text pasted from a tool or an agent’s output, and a model’s instructions pasted in as a search.',
       'askable: a chat or long question that opens with a question word or a request such as "i need" or "best", ends with a question mark, or is a long request joined like a sentence that states nothing, so an AI engine can be asked it as it is. ai_answers checks the top askable questions that are not branded only.',
-      `branded: the question contains one of the brand terms (${brand.terms.join(', ') || 'none'}). It may name the business or use the same word in another sense; either way it is not a buying question to track.`,
+      `branded: the question contains one of the brand terms (${brand.terms.join(', ') || 'none'}). It may mention the business or use the same word in another sense; either way it is not a buying question to track.`,
       'Search Console’s Generative AI report is not in its API, so it is not here.',
       ...(capped
         ? [`Capped at the first ${MAX_ROWS} matching query and page rows.`]

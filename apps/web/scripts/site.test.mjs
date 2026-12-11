@@ -18,6 +18,7 @@ const { integrationPaths } = await import(
   resolve(appRoot, 'src/content/integrations.ts')
 )
 const { cmsPaths } = await import(resolve(appRoot, 'src/content/cms.ts'))
+const { resultPaths } = await import(resolve(appRoot, 'src/content/results.ts'))
 const { changelogPaths } = await import(
   resolve(appRoot, 'src/content/changelog/index.ts')
 )
@@ -95,6 +96,10 @@ const expectedPages = new Map([
   ['pricing/index.html', 'https://seoskill.dev/pricing'],
   ['about/index.html', 'https://seoskill.dev/about'],
   ['stats/index.html', 'https://seoskill.dev/stats'],
+  ...resultPaths().map((path) => [
+    pagePath(path),
+    `https://seoskill.dev${path}`,
+  ]),
   ...changelogPaths().map((path) => [
     pagePath(path),
     `https://seoskill.dev${path}`,
@@ -369,6 +374,7 @@ test('sitemap is exact and contains only indexable canonical pages', () => {
         path === 'pricing/index.html' ||
         path === 'about/index.html' ||
         path === 'stats/index.html' ||
+        path.startsWith('results/') ||
         path.startsWith('changelog/') ||
         path === 'telemetry/index.html',
     )

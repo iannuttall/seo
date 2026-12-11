@@ -177,7 +177,7 @@ I asked ChatGPT search, Google AI Mode and Google's AI Overviews ten questions a
 
 AI crawlers already get everything. GPTBot, OAI-SearchBot, ClaudeBot and PerplexityBot user agents get the same full pages a browser gets, and Dub's docs and help centre (on Mintlify) serve Markdown to the search bots. So the gaps are in what the pages say.
 
-Rewardful gets cited with an article ("Rewardful vs PartnerStack") and its homepage. Bitly gets cited for conversion tracking with its Google Analytics 4 integration page. Dub has a help article on conversion tracking, and it opens with "Data is the lifeblood of any business." An AI answer quotes a section that makes sense on its own, so a section should start with a sentence that names Dub and answers the question.
+Rewardful gets cited with an article ("Rewardful vs PartnerStack") and its homepage. Bitly gets cited for conversion tracking with its Google Analytics 4 integration page. Dub has a help article on conversion tracking, and it opens with "Data is the lifeblood of any business." An AI answer quotes a section that makes sense on its own, so a section should start with a sentence that mentions Dub and answers the question.
 
 The About page has the same gap. It opens with a slogan, and nothing in its first lines says what Dub is or who it's for.
 
@@ -189,7 +189,7 @@ The About page has the same gap. It opens with a slogan, and nothing in its firs
 
 **The fix:**
 
-- Start each help and docs article with one sentence that answers its title and names Dub, starting with conversion tracking, attribution and the Partners overview. Docs and help pages earn a large share of AI citations for developer tools, and Dub has more than 260 of them.
+- Start each help and docs article with one sentence that answers its title and mentions Dub, starting with conversion tracking, attribution and the Partners overview. Docs and help pages earn a large share of AI citations for developer tools, and Dub has more than 260 of them.
 - Open the About page with what Dub is, who it's for and who uses it.
 - Add the product pages (Partners, pricing, the comparisons and the marketplace) to llms.txt. Today it lists only docs and help pages.
 - The comparison pages and marketplace pages above are the pages that would be cited for the three affiliate questions where Dub is missing.
@@ -255,7 +255,7 @@ To confirm it worked, request a made-up dub.sh link and check for a 404, then wa
 Here's every change I'd make:
 
 <PlanSteps
-  steps={[{"title": "One home for each program", "body": "Add the marketplace to dub.co's sitemap, point partners.dub.co program pages' canonicals at their marketplace pages, and noindex the login and apply views."}, {"title": "Program pages worth reading", "body": "Fill each marketplace page with the commission, duration, cookie length, payout method and category from program data, with the answer in the first sentence."}, {"title": "Comparisons in one place", "body": "Move the Rewardful, PartnerStack, FirstPromoter and Tolt comparisons to /compare with 301s from the blog, each opening with a verdict."}, {"title": "The commission report", "body": "Draft affiliate marketing statistics from Dub's payout data, then email the list editors and statistics page writers."}, {"title": "Answer-first docs", "body": "A first sentence that names Dub and answers the title on the conversion tracking, attribution and Partners help articles, a new About page opening, and product pages in llms.txt."}, {"title": "Site 404s", "body": "Return a 404 from the catch-all route and build a real tools index."}, {"title": "Real 404s for dead links", "body": "Return a 404 with noindex for missing links on dub.sh, dub.link and the branded domains, keeping the Link not found page. Update the redirect test that expects a 307."}]}
+  steps={[{"title": "One home for each program", "body": "Add the marketplace to dub.co's sitemap, point partners.dub.co program pages' canonicals at their marketplace pages, and noindex the login and apply views."}, {"title": "Program pages worth reading", "body": "Fill each marketplace page with the commission, duration, cookie length, payout method and category from program data, with the answer in the first sentence."}, {"title": "Comparisons in one place", "body": "Move the Rewardful, PartnerStack, FirstPromoter and Tolt comparisons to /compare with 301s from the blog, each opening with a verdict."}, {"title": "The commission report", "body": "Draft affiliate marketing statistics from Dub's payout data, then email the list editors and statistics page writers."}, {"title": "Answer-first docs", "body": "A first sentence that mentions Dub and answers the title on the conversion tracking, attribution and Partners help articles, a new About page opening, and product pages in llms.txt."}, {"title": "Site 404s", "body": "Return a 404 from the catch-all route and build a real tools index."}, {"title": "Real 404s for dead links", "body": "Return a 404 with noindex for missing links on dub.sh, dub.link and the branded domains, keeping the Link not found page. Update the redirect test that expects a 307."}]}
 />
 
 Someone at Dub needs to choose which payout numbers to publish and review the comparison verdicts. The canonical, sitemap and redirect changes need only a quick check.

@@ -1,0 +1,46 @@
+---
+// One win on the results page: the site and its weeks, the two numbers the
+// sentence compares, a small chart of every week and the sentence, linking
+// to the full chart.
+import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
+import HugeIcon from './HugeIcon.astro'
+import { type ResultEntry, readResult } from '@/content/results'
+
+type Props = { entry: ResultEntry; href: string; link: string }
+
+const { entry, href, link } = Astro.props
+const result = readResult(entry)
+const top = Math.max(1, ...result.spark.map((week) => week.value))
+---
+
+<a
+  class="group flex w-full flex-col rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20"
+  href={href}
+>
+  <div class="flex items-baseline justify-between gap-4 text-sm/6">
+    <span class="font-medium text-foreground">{entry.name}</span>
+    <span class="text-right text-foreground-soft">{result.range}</span>
+  </div>
+  <p class="mt-6 text-4xl font-medium -tracking-[0.8px] text-foreground tabular-nums">
+    <span class="text-foreground-muted">{result.from}</span> → {result.to}
+  </p>
+  <p class="mt-1 text-sm/6 text-foreground-muted">{entry.metric}</p>
+  <div class="mt-6 flex h-16 items-end gap-[3px]" aria-hidden="true">
+    {
+      result.spark.map((week) => (
+        <span class="relative flex h-full min-w-0 flex-1 items-end">
+          {week.marked ? <span class="absolute inset-x-0 top-0 h-1 rounded-full bg-warning" /> : null}
+          <span
+            class:list={['w-full rounded-t-[2px]', week.compared ? 'bg-primary' : 'bg-primary/30']}
+            style={`height: ${Math.max(2, (week.value / top) * 100)}%`}
+          />
+        </span>
+      ))
+    }
+  </div>
+  <p class="mt-6 text-pretty text-base/7 text-foreground-muted">{entry.sentence}</p>
+  <span class="mt-auto flex items-center gap-1 pt-6 text-sm/6 font-medium text-foreground">
+    {link}
+    <HugeIcon icon={ArrowUpRight01Icon} class="size-4 text-foreground-soft transition-colors group-hover:text-foreground" />
+  </span>
+</a>

@@ -1,0 +1,126 @@
+---
+import LandingHero from '@/components/LandingHero.astro'
+import ResultCard from '@/components/ResultCard.astro'
+import ResultChart from '@/components/ResultChart.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import { customerWins, ownWins } from '@/content/results'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Results' }]
+
+// The prompt for someone whose site did well with SEO Skill. Their agent
+// sets SEO Skill up when it's missing, then checks the numbers.
+const joinTask =
+  'Look at how my site has done since SEO Skill saved its baseline: its clicks against the weeks before, and any fix with its 28 day result. If there is a clear rise, show me the numbers and the weeks they cover. If I want it on seoskill.dev/results, ask me for a sentence in my own words and the name to show, then send only what I agree to show, with my site URL, to SEO Skill with seo_account.'
+
+const anchor = (name: string) => name.replace(/\W+/g, '-')
+const headings: Record<string, string> = {
+  'keep.md': 'keep.md’s clicks came back with its X tools',
+  'seoskill.dev': 'seoskill.dev’s clicks from searches that don’t mention it',
+  'indexmysite.app': 'indexmysite.app’s clicks after its indexing guides went live',
+}
+
+const reading = [
+  {
+    title: 'Every number is from Search Console',
+    text: 'Clicks come from each site’s own Google Search Console, final data only. Weeks run Monday to Sunday, and a week that hasn’t finished is left off.',
+  },
+  {
+    title: 'A marker is the day a change went live',
+    text: 'The day the change merged and the site deployed it. The chart marks the week that day falls in, and the list under it gives the day.',
+  },
+  {
+    title: 'Other things happen in the same weeks',
+    text: 'Each result lists the Google updates and other changes on the same dates. A rise after a change isn’t proof that the change caused it.',
+  },
+  {
+    title: 'Weeks that went down are shown too',
+    text: 'Every week is on the chart as Search Console reported it, including the weeks right after a change.',
+  },
+]
+---
+
+<BaseLayout
+  title="SEO results from Search Console, week by week"
+  description="Google clicks a week for keep.md, seoskill.dev and indexmysite.app from Search Console, with the day each change went live marked and the dips left in."
+  canonicalPath="/results"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="SEO results"
+      lead="Google clicks a week for three of my own sites, from their Search Console, with the day each change went live marked on the chart."
+      setupId="results-wins"
+      author
+    >
+      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {
+          ownWins.map((entry, index) => (
+            <li class:list={['flex', index === 0 && ownWins.length % 2 === 1 && 'sm:col-span-2']}>
+              <ResultCard entry={entry} href={`#${anchor(entry.name)}`} link="See the chart" />
+            </li>
+          ))
+        }
+      </ul>
+    </LandingHero>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      {
+        ownWins.map((entry) => (
+          <section class="site-frame scroll-mt-24" id={anchor(entry.name)} aria-labelledby={`${anchor(entry.name)}-heading`}>
+            <SectionHeading id={`${anchor(entry.name)}-heading`} title={headings[entry.name] ?? entry.name} text={entry.sentence} />
+            <ResultChart entry={entry} />
+          </section>
+        ))
+      }
+
+      {
+        customerWins.length ? (
+          <section class="site-frame" aria-labelledby="customers-heading">
+            <SectionHeading
+              id="customers-heading"
+              title="Results from people who use SEO Skill"
+              text="Each one is their site’s own Search Console numbers, shown with their OK, with a page of its own for the chart."
+            />
+            <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {customerWins.map((win) => (
+                <li class="flex">
+                  <ResultCard entry={win} href={`/results/${win.slug}`} link={`Read ${win.name}’s result`} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null
+      }
+
+      <section class="site-frame" aria-labelledby="join-heading">
+        <SectionHeading
+          id="join-heading"
+          title="Get your own result on this page"
+          text="If your site’s clicks went up while your agent used SEO Skill, send us the numbers. Each approved result gets a card here, a page of its own with the weekly chart and a link to your site."
+        />
+        <SetupPrompts id="results-join" task={joinTask} />
+        <p class="mt-6 max-w-2xl text-base leading-7 text-foreground-muted">
+          Your agent checks your Search Console numbers first and sends only what you agree to show. Nothing goes up until
+          I’ve read it, and you can ask your agent to take it down at any time.
+        </p>
+      </section>
+
+      <SplitList
+        id="reading-heading"
+        title="How to read these results"
+        text="Each chart puts a site’s weeks side by side so you can see what moved after each change and what didn’t."
+        items={reading}
+      >
+        <p class="mt-4 text-base leading-7 text-foreground-muted">
+          The <a class="underline underline-offset-4" href="/guides/seo-case-studies">SEO case studies</a> tell the
+          longer stories behind some of these numbers.
+        </p>
+      </SplitList>
+    </div>
+  </main>
+</BaseLayout>

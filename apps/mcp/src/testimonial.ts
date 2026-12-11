@@ -204,7 +204,7 @@ export async function saveTestimonial(
     [
       `Quote: "${quote}"`,
       `Name to show: ${name}`,
-      `Site to show and link: ${site_url ?? 'not shared'}`,
+      `Site to show: ${site_url ?? 'not shared'}`,
       `Revenue to show: ${revenue ?? 'not shared'}`,
       `Search Console screenshot: ${screenshot ? 'agreed to show; they will email it to support@seoskill.dev' : 'not shared'}`,
       asked,

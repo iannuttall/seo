@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'New',
+    title: 'Put your site’s result on seoskill.dev',
+    text: 'If your clicks went up while your agent used SEO Skill, ask it to check your numbers and send your result. Once approved, it gets a card on the results page and a page of its own with your weekly chart.',
+    link: {
+      href: '/results#join-heading',
+      label: 'Get your own result on this page',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'Fixed',
     title: 'Long date ranges no longer compare against empty months',
     text: 'Ask your agent for Search Console rows over a long range and the previous period no longer shows 0 for months Google no longer keeps. Those numbers stay empty, and the result says which dates the comparison covers.',
@@ -160,8 +170,8 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-09',
     kind: 'Improved',
-    title: 'Find cited pages that name competitors but not you',
-    text: 'Ask your agent which pages AI answers cite, and the pages that name your competitors but leave you out now come first. For each one, your agent quotes where you fit and gives one reason its readers are better off with you.',
+    title: 'Find cited pages that mention competitors but not you',
+    text: 'Ask your agent which pages AI answers cite, and the pages that mention your competitors but leave you out now come first. For each one, your agent quotes where you fit and gives one reason its readers are better off with you.',
     link: {
       href: '/docs/ai-visibility#turn-cited-pages-into-outreach',
       label: 'Turn cited pages into outreach',

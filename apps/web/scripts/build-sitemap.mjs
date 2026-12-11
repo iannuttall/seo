@@ -5,6 +5,7 @@ import { changelogPaths } from '../src/content/changelog/index.ts'
 import { cmsPaths } from '../src/content/cms.ts'
 import { docsPaths } from '../src/content/docs-nav.mjs'
 import { integrationPaths } from '../src/content/integrations.ts'
+import { resultPaths } from '../src/content/results.ts'
 import { toolPaths } from '../src/content/tools/manifest.mjs'
 
 const site = (process.env.SITE_URL ?? 'https://seoskill.dev').replace(/\/$/, '')
@@ -79,6 +80,7 @@ const paths = [
   '/pricing',
   '/about',
   '/stats',
+  ...resultPaths(),
   ...changelogPaths(),
   '/telemetry',
 ]

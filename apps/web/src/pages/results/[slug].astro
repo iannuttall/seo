@@ -1,0 +1,78 @@
+---
+// One approved customer win, from customerWins in src/content/results.ts.
+// Their site is linked with nofollow: the page is about their result, and
+// the link is no payment for it.
+import ResultChart from '@/components/ResultChart.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import { type CustomerWin, customerWins, readResult } from '@/content/results'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+export function getStaticPaths() {
+  return customerWins.map((win) => ({ params: { slug: win.slug }, props: { win } }))
+}
+
+const { win } = Astro.props as { win: CustomerWin }
+const result = readResult(win)
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Results', href: '/results' },
+  { label: win.name },
+]
+---
+
+<BaseLayout
+  title={`${win.name}’s SEO result from Search Console`}
+  description={win.sentence}
+  canonicalPath={`/results/${win.slug}`}
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="site-frame pt-14 sm:pt-20">
+      <h1 class="max-w-3xl text-pretty text-2xl font-medium tracking-normal text-foreground xl:text-3xl">
+        {win.name}’s SEO result
+      </h1>
+      <p class="mt-6 text-4xl/tight font-medium -tracking-[0.8px] text-foreground tabular-nums xl:text-5xl/tight xl:-tracking-[1px]">
+        {result.from} → {result.to}
+      </p>
+      <p class="mt-2 text-base/7 text-foreground-muted">{win.metric}, {result.range}</p>
+      <p class="mt-2 text-sm/6 text-foreground-muted">
+        <a class="underline underline-offset-4 hover:text-foreground" href={win.url} target="_blank" rel="nofollow noreferrer">Visit {win.name}</a>
+      </p>
+      <p class="mt-6 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground">{win.sentence}</p>
+      {
+        win.quote ? (
+          <figure class="mt-8 max-w-2xl rounded-lg bg-muted p-6">
+            <blockquote class="text-pretty text-lg/8 font-medium -tracking-[0.15px] text-foreground">
+              <p>&ldquo;{win.quote}&rdquo;</p>
+            </blockquote>
+            <figcaption class="mt-4 text-sm/6 text-foreground-muted">{win.person}</figcaption>
+          </figure>
+        ) : (
+          <p class="mt-4 text-sm/6 text-foreground-muted">{win.person}</p>
+        )
+      }
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="chart-heading">
+        <SectionHeading id="chart-heading" title="Week by week, with each change marked" text={`${win.name}’s own Search Console numbers, from its first week to its latest full week.`} />
+        <ResultChart entry={win} />
+        <p class="mt-6 text-base leading-7 text-foreground-muted">
+          <a class="underline underline-offset-4" href="/results">See every result</a>
+        </p>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Measure your own site the same way"
+          text="Add SEO Skill to your agent, sign in with the Google account that can read your Search Console, and mark each fix the day it goes live."
+        />
+        <SetupPrompts id="result-setup" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

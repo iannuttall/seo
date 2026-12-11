@@ -270,7 +270,7 @@ export const accountCommand = defineCommand({
     'testimonial-site': {
       type: 'string',
       description:
-        'With --testimonial, only when they agree to show it: their site URL, linked from the seoskill.dev home page.',
+        'With --testimonial, only when they agree to show it: their site URL, named with their result on seoskill.dev.',
     },
     'testimonial-revenue': {
       type: 'string',

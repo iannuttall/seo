@@ -899,6 +899,7 @@ function rowOut(row: CheckRow): AuditCheckRow {
     last_crawl: status.last_crawl,
     google_canonical: status.google_canonical,
     user_canonical: status.user_canonical,
+    robots_txt: status.robots_txt,
     prev_coverage: row.prev_coverage,
     changed_at: row.changed_at,
     error: row.error,
@@ -1140,7 +1141,9 @@ export function checksView(
      GROUP BY verdict, coverage ORDER BY coverage, verdict`,
     week,
   )
-  const listed = `transition_at > ? OR lost = 1 OR changed_at > ? OR (verdict IS NOT NULL AND verdict != 'PASS') OR error IS NOT NULL`
+  // A PASS behind a robots.txt block is listed too: Google indexed it
+  // without reading the page. The result is stored as compact JSON.
+  const listed = `transition_at > ? OR lost = 1 OR changed_at > ? OR (verdict IS NOT NULL AND verdict != 'PASS') OR (verdict = 'PASS' AND result LIKE '%"robotsTxtState":"DISALLOWED"%') OR error IS NOT NULL`
   const total =
     meter.one<{ n: number }>(
       `SELECT count(*) AS n FROM checks WHERE ${listed}`,

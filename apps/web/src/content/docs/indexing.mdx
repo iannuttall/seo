@@ -26,8 +26,8 @@ Each page also gets one of four labels, with the reason for it:
 
 | Label | What it means | Examples |
 |---|---|---|
-| fix | The evidence shows a fault on the site | A temporary redirect on the same site, a missing page your sitemap or your own pages still link to, a missing page that robots.txt blocks, a sitemap page Google will not index |
-| check | A person should look | [`Crawled - currently not indexed`](/guides/crawled-currently-not-indexed), [`Discovered - currently not indexed`](/guides/discovered-currently-not-indexed), Google choosing a different canonical, a noindex Google saw that the page no longer has, a page that redirects to the home page |
+| fix | The evidence shows a fault on the site | A temporary redirect on the same site, a missing page your sitemap or your own pages still link to, a missing page that robots.txt blocks, a sitemap page Google will not index, a sitemap page Google indexes though robots.txt blocks it |
+| check | A person should look | [`Crawled - currently not indexed`](/guides/crawled-currently-not-indexed), [`Discovered - currently not indexed`](/guides/discovered-currently-not-indexed), Google choosing a different canonical, a noindex Google saw that the page no longer has, a page that redirects to the home page, a page Google indexes though robots.txt blocks it |
 | expected | The site works as built | An http:// page that permanently redirects to the https:// page, a sign-in page that answers 401 |
 | indexed | Google indexes it and nothing looks wrong | |
 
@@ -36,6 +36,16 @@ A 404 or 410 on a page you removed on purpose isn't a fault, and gets no fix lab
 The labels come from simple rules over this evidence, not from Google. Where a rule guesses (a 403 on a path that looks like a sign-in area, for example) the result says so.
 
 The live check sees what your server sends. A browser can show "307 Internal Redirect" for an http:// page because it remembers your site uses https; that hop never reaches the server, so it never shows here.
+
+## Pages Google indexes though robots.txt blocks them
+
+Google [can index a page it isn't allowed to crawl](https://developers.google.com/search/docs/crawling-indexing/robots/intro#limitations) when other pages link to it, and lists it as [`Indexed, though blocked by robots.txt`](/guides/indexed-though-blocked-by-robots-txt). Ask:
+
+```prompt
+Which pages on example.com does Google index though robots.txt blocks them?
+```
+
+Each one gets check, or fix when your sitemap lists it, even when Google counts it as indexed. The reason says Google indexed it without reading the page. If the page should rank, allow it in robots.txt. If it should stay out of Google, allow it and add noindex: Google [never sees a noindex behind a robots.txt block](https://developers.google.com/search/docs/crawling-indexing/block-indexing). When Google also chose a different canonical, the reason says that too.
 
 ## Ask for a crawl of pages Google hasn't indexed
 
@@ -55,7 +65,7 @@ Once your agent runs this every week, you can turn off Search Console's indexing
 
 ## Sites in the weekly site audit
 
-For a site in your [weekly site audit](/docs/weekly-site-audit), the index check answers from the Google results we check for the site every day, covering every URL we know, with what dropped out or came back this week. A page Google lists as "Page with redirect" also says where the redirect ends now and whether Google indexes that page ([how to read it](/docs/alerts#pages-that-now-redirect)).
+For a site in your [weekly site audit](/docs/weekly-site-audit), the index check answers from the Google results we check for the site every day, covering every URL we know, with what dropped out or came back this week. Pages Google indexes though robots.txt blocks them are listed with the pages it doesn't index, with what to do about them. A page Google lists as "Page with redirect" also says where the redirect ends now and whether Google indexes that page ([how to read it](/docs/alerts#pages-that-now-redirect)).
 
 For any other site, it checks the usual sample of pages and keeps nothing, even when you have a plan. It never adds the site to the audit, so nothing starts in the background or uses your plan. The result ends by saying the site isn't in the audit. Your agent adds it only when you ask:
 

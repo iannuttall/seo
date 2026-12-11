@@ -1,0 +1,86 @@
+---
+// Sentence-case channel badge on /results cards and full-chart headings.
+// Google, ChatGPT and Bing use the brand marks shared with the home page;
+// multi-engine AI answers and single-page wins keep generic icons.
+import { type EngineMarkId, engineMarks } from '@/content/engine-marks'
+import { type ResultCategory, resultCategoryLabel } from '@/content/results'
+import AiIcon from './ui/ai-icon.astro'
+import FileIcon from './ui/file-icon.astro'
+
+type Props = { category: ResultCategory }
+
+const { category } = Astro.props
+
+const categoryMark: Partial<Record<ResultCategory, EngineMarkId>> = {
+  search: 'google',
+  ai: 'google',
+  chatgpt: 'chatgpt',
+  bing: 'bing',
+}
+
+const markId = categoryMark[category]
+const mark = markId ? engineMarks[markId] : null
+---
+
+<span class={`rc-badge rc-badge-${category}`}>
+  {mark ? (
+    <svg viewBox="0 0 24 24" class="rc-logo" aria-hidden="true">
+      {mark.paths.map((path) => <path fill={path.fill} d={path.d} />)}
+    </svg>
+  ) : category === 'answers' ? (
+    <AiIcon class="size-3" />
+  ) : (
+    <FileIcon class="size-3" />
+  )}
+  {resultCategoryLabel[category]}
+</span>
+
+<style is:global>
+  .rc-badge {
+    display: inline-flex;
+    width: fit-content;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3125rem;
+    white-space: nowrap;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+  }
+
+  .rc-logo {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    flex-shrink: 0;
+  }
+
+  .rc-badge-search {
+    border-color: color-mix(in oklch, var(--primary) 20%, transparent);
+    background-color: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .rc-badge-ai {
+    border-color: color-mix(in oklch, var(--success) 20%, transparent);
+    background-color: var(--success-soft);
+    color: var(--success);
+  }
+
+  .rc-badge-bing {
+    border-color: color-mix(in oklch, var(--info) 24%, transparent);
+    background-color: var(--info-soft);
+    color: var(--info);
+  }
+
+  .rc-badge-chatgpt,
+  .rc-badge-answers,
+  .rc-badge-page {
+    border-color: color-mix(in oklch, var(--warning) 24%, transparent);
+    background-color: var(--warning-soft);
+    color: var(--warning-foreground);
+  }
+</style>

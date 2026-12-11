@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.68.1
+
+### Fixed
+
+- `seo data` no longer shows 0 for the previous period where Search
+  Console can't support it. An earlier period wholly older than Search
+  Console's 16 months is not read, and its previous values and changes are
+  empty, with a note. When the earlier period only partly overlaps the 16
+  months, the note says which dates it covers. A row missing from a period
+  that hit the 25,000-row limit gets empty values instead of 0.
+- `seo data --sort position` puts rows with position 0, which is no
+  position, last instead of first. Gain and loss sorts put empty changes
+  last.
+
 ## 0.68.0
 
 ### Added

@@ -251,7 +251,7 @@ export async function serveMcp(
               : null,
           ])
           const asked = ask
-            ? `${foundQuestion("seo_account's found")}\n\n${result}`
+            ? `${foundQuestion('seo_account {"found": "<answer>"}')}\n\n${result}`
             : result
           const text = win ? `${asked}\n\n${testimonialAsk(win, false)}` : asked
           return {

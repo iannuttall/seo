@@ -36,7 +36,9 @@ async function linkedSummary() {
       name.startsWith(CLICKY_KEY_PREFIX),
     ).length,
     // A new account's agent is asked once how it found SEO Skill.
-    ...(askFound ? { question: foundQuestion('`seo account --found`') } : {}),
+    ...(askFound
+      ? { question: foundQuestion('seo account --found <answer>') }
+      : {}),
   }
 }
 

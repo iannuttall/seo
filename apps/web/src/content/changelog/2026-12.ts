@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'Fixed',
+    title: 'Post ideas skip searches a viral post showed for once',
+    text: 'Ask what to post next on a social account, and your agent now suggests only searches Google shows you for most days. Searches from a post that took off for a few days are listed apart, and a post with an average position of 6 is no longer called 6th.',
+    link: {
+      href: '/docs/next#grow-a-social-profile-in-ai-search',
+      label: 'Grow a social profile in AI search',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'New',
     title: 'Share your results and get a link from our home page',
     text: 'Once one of your sites has a clear win, your agent asks you once for a short testimonial. Share your site and it gets a link from the seoskill.dev home page. Nothing goes up until you say yes.',

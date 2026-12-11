@@ -5,7 +5,7 @@ import {
 } from '../analyze/likely-not-human.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
 import { table } from './present.js'
-import { escapeRegex, pct } from './shared.js'
+import { escapeRegex, pct, regexBatches } from './shared.js'
 import type { DateRange } from './types.js'
 
 // Page and query rows read per period for the lists.
@@ -14,28 +14,6 @@ const LIST_ROWS = 5000
 // and the most keys looked up per period each round.
 const LOOKUP_ROUNDS = 3
 const LOOKUP_KEYS = 250
-// Search Console caps a filter expression at 4,096 characters.
-const REGEX_CHARS = 4000
-
-// Keys in groups whose exact-match regex fits one filter expression.
-function regexBatches(keys: string[]): string[][] {
-  const batches: string[][] = []
-  let batch: string[] = []
-  let size = 6
-  for (const key of keys) {
-    const length = escapeRegex(key).length + 1
-    if (length + 6 > REGEX_CHARS) continue
-    if (batch.length && size + length > REGEX_CHARS) {
-      batches.push(batch)
-      batch = []
-      size = 6
-    }
-    batch.push(key)
-    size += length
-  }
-  if (batch.length) batches.push(batch)
-  return batches
-}
 
 // Totals, devices, top pages and top queries, now against before. With a
 // page filter, only pages whose URL contains it count.

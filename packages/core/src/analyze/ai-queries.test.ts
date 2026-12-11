@@ -79,6 +79,7 @@ test('ai-queries leaves out junk and asks only standalone questions', () => {
     'the domain you are trying to run the report on has less than 5 keywords.',
     'site:example.com "keyword" "volume"',
     'how to set up automated rank tracking reports?. my location is germany.',
+    '15036: where does my website rank in serp for keyword',
   ]) {
     assert.equal(askable(query, aiQueryKind(query) ?? undefined), false, query)
   }

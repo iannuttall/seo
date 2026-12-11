@@ -27,7 +27,12 @@ const RULES: [AiQueryKind, string][] = [
     'agent_prompt',
     '^(search the web for|browse the web|find sources)|do not invent|return the [0-9]+ most relevant|include source urls|context: location|do not include location|question: |reply only with|the model you are using',
   ],
-  ['tracker', '\\. ?my location is |\\?\\. ?my( |$)|^evaluate the .+ on '],
+  // A rank tracker's job number before the question, such as "15036: where
+  // does my website rank".
+  [
+    'tracker',
+    '\\. ?my location is |\\?\\. ?my( |$)|^evaluate the .+ on |^[0-9]{4,}: ',
+  ],
   [
     'reply',
     '^(yes|yeah|yep|ok|okay|sure|yes please|go on|continue|keep going|tell me more|why not|how so|really|exactly|show me|and then|thanks|thank you|got it|what else|anything else)[?!.,]*$',
@@ -50,7 +55,8 @@ const RULES: [AiQueryKind, string][] = [
 
 export const AI_QUERY_KINDS: Record<AiQueryKind, string> = {
   agent_prompt: 'text from an agent prompt, such as "search the web for"',
-  tracker: 'a visibility-tool probe, such as "my location is"',
+  tracker:
+    'a visibility-tool probe, such as "my location is" or a job number like "15036:"',
   reply: 'a bare reply, such as "yes" or "tell me more"',
   follow_up: 'a follow-up, such as "what about …"',
   operator: 'search operators, such as site:, before: or "a" or "b"',

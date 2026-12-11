@@ -1,0 +1,214 @@
+---
+title: How I'd grow Trigger.dev with SEO
+description: ChatGPT already cites Trigger.dev when developers compare job platforms. How I'd get it into the AI answers agent builders read before that.
+heading: How I'd grow Trigger.dev
+lead: ChatGPT already cites Trigger.dev when developers compare background job platforms. It's missing from most of the questions they ask before that, and that's where I'd start.
+date: '2026-12-18'
+topic: teardowns
+company: Trigger.dev
+x:
+  company: triggerdotdev
+draft: true
+cover:
+  alt: A stone lighthouse with a glowing lime triangle in its lamp lights up a few small boats near the shore, while larger ships pass unseen in the fog further out.
+  title: left
+---
+
+import { taskPrompt } from '@/content/setup-prompts'
+
+export const beforeCanonical = `<pre>GET /product/realtime
+200 OK
+
+&lt;head&gt;
+  &lt;title&gt;Realtime | Trigger.dev&lt;/title&gt;
+  (no canonical tag)
+&lt;/head&gt;</pre>`
+
+export const afterCanonical = `<pre>GET /product/realtime
+200 OK
+
+&lt;head&gt;
+  &lt;title&gt;Realtime | Trigger.dev&lt;/title&gt;
+  &lt;link rel="canonical"
+    href="https://trigger.dev/product/realtime"&gt;
+&lt;/head&gt;</pre>`
+
+[Trigger.dev](https://trigger.dev/) is an open source platform for running background jobs and AI agents in TypeScript. You write a task as a normal async function, deploy it, and it runs on Trigger.dev's machines for as long as it needs, with retries, queues and tracing. It makes money from its cloud plans (free, then $10 and $50 a month, then Enterprise) and bills compute by the second, so the bill grows as a customer's jobs grow.
+
+In AI search, ChatGPT and AI Mode cite Trigger.dev's own pages for every product question I asked, and ChatGPT cites it in 6 of 8 buying answers. The upside is earlier in the journey, in the questions people ask while they're still working out what they need, such as how durable execution works or how to stream an agent's output to a web app. Trigger.dev is missing from most of those answers, though its product does exactly those jobs.
+
+## AI answers cite Trigger.dev when developers compare tools
+
+ChatGPT and AI Mode cite Trigger.dev for all 6 product questions I asked. That comes from 20 questions a Trigger.dev buyer might ask, written before running anything and put to ChatGPT, Gemini, Google AI Mode and Google's AI Overviews. Six were about the product, six about the job it does, and eight were buying questions such as "best Temporal alternatives for TypeScript". Then I asked the same questions for Inngest and Temporal.
+
+| Engine | Product (6) | Job (6) | Buying (8) |
+|---|---|---|---|
+| ChatGPT | 6 / 0 | 2 / 1 | 6 / 0 |
+| Gemini | 4 / 2 | 0 / 2 | 1 / 7 |
+| AI Mode | 6 / 0 | 2 / 2 | 4 / 1 |
+| AI Overviews | ? / 6 | ? / 4 | ? / 6 |
+
+<small>Answers about Trigger.dev, one sample per question (DataForSEO, US), accurate to about ±10 points across all 20 questions and wider for each group of 6 or 8. Each cell is cited / mentioned. Cited means the answer links to trigger.dev; mentioned means it uses the name without a link. AI Overviews return their links through Google, so their links couldn't be read (shown as ?) and their counts show only whether the answer uses the name.</small>
+
+ChatGPT, AI Mode and AI Overviews got the plans right (free with $5 of credit and 20 concurrent runs, then $10 and $50), and every engine said there's no maximum run time. The pricing page states its numbers in plain HTML, and when I requested the homepage, pricing and a comparison page as GPTBot, OAI-SearchBot, ClaudeBot or PerplexityBot, each got the same text a browser does. Gemini is the exception. It mentioned Trigger.dev on both price questions but said it couldn't confirm the current figures and gave none.
+
+On buying questions, ChatGPT cites Trigger.dev in 6 of 8 answers, Inngest in 5 and Temporal in 6. For "Inngest vs Trigger.dev", ChatGPT, Gemini and AI Mode all cite Trigger.dev's own comparison page. ChatGPT's own searches for these questions already put the names side by side, such as "best temporal alternatives typescript inngest trigger.dev restate hatchet dbos comparison documentation". Trigger.dev is in the set it looks at.
+
+| Engine | Trigger.dev | Inngest | Temporal |
+|---|---|---|---|
+| ChatGPT | 6 / 0 | 5 / 2 | 6 / 1 |
+| Gemini | 1 / 7 | 3 / 4 | 0 / 7 |
+| AI Mode | 4 / 1 | 1 / 5 | 2 / 3 |
+| AI Overviews | ? / 6 | ? / 7 | ? / 4 |
+
+<small>Cited / mentioned on the same 8 buying questions, asked for each company's site (DataForSEO, US). One sample per question; AI Overview links unknown.</small>
+
+## The questions that come before the comparison
+
+The job column of the first table is the weakest for all three companies. ChatGPT cites or mentions Inngest in 3 of those 6 answers, Temporal in 3 and Trigger.dev in 3. These are the questions a developer asks before they know which tools to compare, so no one owns them yet, and three of them matter most to Trigger.dev.
+
+"What is durable execution?" is the idea Trigger.dev sells. I asked it three times per engine. ChatGPT, AI Mode and AI Overviews never mentioned Trigger.dev, and Gemini did once. ChatGPT and AI Mode cite Temporal's and Restate's guides instead, and in Google the top three results for "durable execution" are guides from Temporal, Restate and Inngest. Each rival has written the explainer for its own approach. None of the pages these answers cite, or Google's top three, are Trigger.dev's, though its docs describe checkpoint-resume as the thing that sets it apart.
+
+"How do I stream LLM responses from a background job to a React frontend?" is what Trigger.dev's Realtime product does. ChatGPT, Gemini and AI Mode didn't cite or mention it, and the AI Overview mentioned it. ChatGPT answered from training without searching, so no page would have been cited there. Gemini cited Redis and a personal blog, and AI Mode cited a dev agency and a Medium post. The Realtime page gives those engines little to quote. It has one heading, "Using our Realtime React hooks", under a headline about moving background jobs "to the foreground".
+
+"What is the best platform to run AI agents in production?" is the biggest question Trigger.dev's homepage is written for. Across three tries, ChatGPT, AI Mode and AI Overviews never mentioned it, and Gemini did in two of three. ChatGPT cited LangChain, AWS, Azure, Google Cloud and Temporal. Its own search shows how it frames the category:
+
+> best production ai agent platforms 2026 langgraph temporal aws bedrock agentcore azure ai foundry google vertex ai agent engine comparison
+
+That's a brand problem more than a page problem. AI answers recommend from what the model learned and from what its search finds, and in ChatGPT's answer and searches, "agents in production" means the cloud providers and LangChain. Trigger.dev gets into that list by being written about as agent infrastructure in the places those searches land. That work pays off slowly, and the sections below cover it.
+
+## Where Trigger.dev's search traffic lands
+
+Ahrefs estimates trigger.dev gets about 870 visits a month from Google, with a [Domain Rating by Ahrefs](https://ahrefs.com/) of 74. Inngest has a similar Domain Rating (75) and about 5,900 visits. Temporal (80) gets about 18,100.
+
+<TrafficMap
+  caption="Estimated Google visits to trigger.dev by kind of page (Ahrefs top pages, all countries). Blue pages sell something."
+  items={[
+    { label: "Homepage", value: 589, tone: "other", note: "Its top search is the word \"trigger\" (17,000 searches a month), where it ranks fourth" },
+    { label: "Comparison pages", value: 122, tone: "sells", note: "Trigger.dev against Temporal, Inngest, BullMQ and n8n" },
+    { label: "Docs", value: 70, tone: "other" },
+    { label: "Changelog and blog", value: 46, tone: "other" },
+    { label: "Product and pricing pages", value: 22, tone: "sells" },
+    { label: "Other pages", value: 21, tone: "other", note: "Guides, the brand page and the status page" },
+  ]}
+/>
+
+About 2 in 3 visits land on the homepage, whose top search is "trigger", an ordinary word with many meanings. The comparison pages bring in about 14% of the visits, which fits the AI answer results, where ChatGPT cites Trigger.dev in 6 of 8 buying answers.
+
+The product and pricing pages get about 22 visits a month between them. Those are the pages where a developer finds out whether Trigger.dev does the job, and they're also the pages that could answer the how-to questions above. What I can't see from outside is how many of these visits turn into sign-ups. Trigger.dev's own analytics can, and that's the number to judge every change below by.
+
+## Product pages for the searches agent builders make
+
+Trigger.dev has product pages for each job it does, but they're written for people who already know the product. People who don't know it search for the job instead.
+
+<KeywordTable
+  caption="Ahrefs, US. Trigger.dev isn't in the top 20 for any of these. Trigger.dev has an AI agents page and an observability page for the first two."
+  sortBy="volume"
+  columns={[{ key: 'keyword', label: 'Search', format: 'text' }, { key: 'volume', label: 'US searches', format: 'number' }, { key: 'difficulty', label: 'Difficulty', format: 'number', short: 'KD' }, { key: 'who', label: 'Who ranks', format: 'text' }]}
+  rows={[
+    { keyword: 'ai agent orchestration', volume: 1900, difficulty: 15, who: 'IBM, Databricks' },
+    { keyword: 'llm observability', volume: 1400, difficulty: 12, who: 'Datadog, Langfuse' },
+    { keyword: 'workflow orchestration', volume: 1400, difficulty: 3, who: 'IBM, BMC' },
+    { keyword: 'inngest vs temporal', volume: 150, difficulty: 1, who: 'Inngest, Hacker News' },
+    { keyword: 'temporal alternatives', volume: 100, difficulty: null, who: 'StackShare, Restack' },
+  ]}
+/>
+
+The observability page shows the gap most plainly. Its meta description already says "LLM and agent observability", and the product records every LLM call's model, tokens, cost and latency in one trace per run. But the title and headline say only "Agent observability", and the page repeats one heading three times. Langfuse and Datadog rank for "llm observability". "ai agent observability" is about the same size (1,300 US searches a month), so the new title keeps both phrases.
+
+<SearchResult
+  caption="The observability page in Google today, and with a title that uses the words its buyers search with."
+  before={{
+    url: "https://trigger.dev/product/observability-and-monitoring",
+    site: "Trigger.dev",
+    title: "Agent observability | Trigger.dev",
+    description: "LLM and agent observability on Trigger.dev. Every AI SDK call, tool call, retry and human wait lands in one trace, and every LLM call is timed and priced.",
+  }}
+  after={{
+    url: "https://trigger.dev/product/observability-and-monitoring",
+    site: "Trigger.dev",
+    title: "LLM and agent observability for TypeScript | Trigger.dev",
+    description: "Trace every LLM call, tool call and retry in your AI agents, with the model, tokens, cost and latency of each. Built into every Trigger.dev run.",
+  }}
+/>
+
+I'd do the same for the Realtime page, with a headline that says it streams LLM tokens and run status from a background task to React, then a section for each thing a developer asks, such as how to show a long agent run's progress and what happens when the user refreshes. The AI agents page opens on "Drop-in AI agent infrastructure". I'd have it say what it runs (agents with tool calls, human approval and no time limit) in its first lines.
+
+None of this needs new pages. These are the pages Trigger.dev already has, made clear enough that Google and the AI answers can tell what they're for.
+
+## A durable execution guide built on checkpoint-resume
+
+Trigger.dev's docs explain checkpoint-resume in detail. A waiting task is snapshotted, uses no compute, and resumes where it left off. Its comparison pages set that against Temporal's replay model, which needs deterministic workflow code. I'd take what's already written across the docs and comparison pages and make one guide to durable execution for AI agents: both models explained honestly, the same agent written each way in TypeScript, and a plain note on when replay is the better choice. That's the single page these questions should land on.
+
+It shouldn't open on a stock definition. Developers searching "durable execution" (about 300 US searches a month, Ahrefs) want to know how it works and which approach fits their code. The guide answers that, and the questions a developer asks next (retries, idempotency, human approval) become sections on the same page, linking to the docs that go deeper.
+
+## Honest comparisons Trigger.dev doesn't have yet
+
+Trigger.dev's comparison page is cited by three engines for "Inngest vs Trigger.dev", so the format works. The gap is the comparisons between rivals. "inngest vs temporal" has 150 US searches a month and a difficulty of 1, and Inngest's own comparison page ranks first. StackShare and Restack hold the top two results for "temporal alternatives".
+
+I'd add two pages:
+
+- **Temporal vs Inngest.** The same agent built on each, with how steps, retries and waits work in each, what each costs at a few run volumes, and where each one is the better choice. Trigger.dev appears only as a short note at the end, so the page stays a comparison people trust.
+- **Temporal alternatives for TypeScript teams.** Inngest, Restate, DBOS, Hatchet and BullMQ, ranked by who each suits, in the format of [our own alternatives pages](/alternatives). Trigger.dev sits in a separate "Where Trigger.dev fits" box outside the ranking.
+
+## Original data and earned mentions
+
+In ChatGPT's answers on running agents in production, the cited names are cloud providers and LangChain. Trigger.dev has traces from the TypeScript agent runs on its own platform. Its site mentions users with runs lasting more than six months, and every run records its LLM calls, cost, retries and time spent waiting.
+
+A yearly report built from anonymised totals would give AI answers and journalists something to quote under Trigger.dev's name. The questions it could answer:
+
+- How long do production agent runs last, and how much of that time is spent waiting on a person or a webhook?
+- How many LLM calls does a typical agent run make, and what does it cost?
+- How often do runs retry, and what fails?
+
+Each finding needs a plain headline at the top of its section, written so an AI answer could lift it alone. The report then becomes the reason to pitch the pages that rank for these questions.
+
+Those sites are the other half. DataForSEO finds at least 440 sites that link to two or more of Inngest, Temporal and Restate and not to Trigger.dev. Some pages already compare durable execution for long-running agents without mentioning it. One "Temporal vs Inngest vs Restate" guide on dreaming.press mentions Inngest 47 times and Trigger.dev none. I'd read each one first, then send the author the comparison or data the article is missing.
+
+## Most product pages have no canonical tag
+
+The crawl stopped at 600 pages and found at least 56 under the product section with no canonical tag. They include the AI agents, Realtime and chat.agent pages and the webhook integration pages it reached. The comparison pages, the pricing page and the observability page have one, so the fix sits in whichever template the other product pages share.
+
+A canonical tag tells Google which address is the main copy of a page. [Google treats it as a strong signal](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), and without it Google picks one on its own. That matters when the same page is reached with tracking parameters, such as the source tags ChatGPT adds to the links it cites.
+
+<BeforeAfter
+  caption="The head of the Realtime page today, and with a canonical tag."
+  before={{ label: "Today", html: beforeCanonical }}
+  after={{ label: "With a canonical", html: afterCanonical }}
+/>
+
+**The fix:** add a self-referencing canonical to the product pages that lack one, the same way the comparison pages have one. Then check one page in Search Console's URL Inspection, where the user-declared canonical should match the page's own address.
+
+## What I'd change to win AI answers and developer sign-ups
+
+<PlanSteps
+  steps={[{"title": "Product page titles", "body": "Retitle the observability page for LLM and agent observability, and rewrite the top of the Realtime and AI agents pages to say what each does in plain words."}, {"title": "Realtime sections", "body": "Add sections to the Realtime page for streaming LLM tokens to React, showing a long run's progress and surviving a refresh."}, {"title": "Canonical tags", "body": "Add a self-referencing canonical to every product page that lacks one."}, {"title": "Durable execution guide", "body": "Write the guide comparing checkpoint-resume and replay for AI agents in TypeScript, with the same agent in each."}, {"title": "Two comparison pages", "body": "Publish Temporal vs Inngest and Temporal alternatives for TypeScript teams, with Trigger.dev outside the ranking."}, {"title": "Agent run report", "body": "Publish a yearly report on production agent runs from anonymised totals, with a quotable headline for each finding."}, {"title": "Outreach", "body": "Read the pages that compare Inngest, Temporal and Restate without Trigger.dev, and send each author the comparison or data their article is missing."}]}
+/>
+
+Then check the results:
+
+<PlanSteps
+  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every retitled and new page to Index My Site, and to Bing through IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm the new pages are indexed and the product pages show their own address as the canonical."}, {"marker": "Day 7", "title": "First impressions", "body": "Look for impressions on \"llm observability\", \"durable execution\" and \"inngest vs temporal\" in Search Console."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare sign-ups from the product pages and comparison pages with the two weeks before, and count visits from ChatGPT, Gemini and Perplexity in analytics."}, {"marker": "Day 30", "title": "Ask the same 20 questions", "body": "Ask the AI answers the same 20 questions. Count a change only when it's bigger than about ±10 points across all 20, or when a new page is now cited."}]}
+/>
+
+## Get the changes seen quickly
+
+Google recrawls changed pages on its own schedule, and product pages that rarely change can wait weeks. I'd submit every retitled page and every new guide or comparison to [Index My Site](https://indexmysite.app/) as it ships, along with IndexNow for Bing, whose index feeds Copilot.
+
+## How I ran this
+
+Everything in this teardown came from SEO Skill, run by an agent. If SEO Skill isn't connected yet, the agent sets it up first, with the free hosted MCP server and the CLI for the crawl. New accounts get $1 of free research credit once Search Console is connected, or you can save your own DataForSEO or Ahrefs key on your [account page](/account), never in the chat.
+
+<CodeBlock prompt value={taskPrompt(`Audit my site and how AI answers talk about us.
+Write 20 buyer questions first: about our product,
+about the job it does, and buying questions such as
+best, vs and alternatives. Ask them in ChatGPT, Gemini,
+AI Mode and AI Overviews for us and our top competitor,
+and check whether the answers get our product facts right.
+Crawl the site, check what AI crawlers can read, and find
+the searches our buyers make that our product pages miss.
+Rank every fix by how close it sits to sign-ups.`, 'research', true)} />
+
+On your own site, you also get what an outside teardown can't see, such as your real Search Console clicks, including AI Overviews and AI Mode, sign-ups by page type, and sign-ups from AI assistants. It can track your share of AI answers each week and check every month that they still get your product facts right. The free [AEO readiness checker](/tools/aeo-readiness-checker) and [reverse-engineer tool](/tools/reverse-engineer-seo) are a quick place to start.
+
+If you're at Trigger.dev, I'm happy to talk any of this through.

@@ -6,18 +6,8 @@
 // plain sentence and link.
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
 import HugeIcon from './HugeIcon.astro'
-import AiIcon from './ui/ai-icon.astro'
-import ChartIcon from './ui/chart-icon.astro'
-import ChatIcon from './ui/chat-icon.astro'
-import FileIcon from './ui/file-icon.astro'
-import SearchIcon from './ui/search-icon.astro'
-import SparklesIcon from './ui/sparkles-icon.astro'
-import {
-  type ResultSite,
-  type ResultWin,
-  readWin,
-  resultCategoryLabel,
-} from '@/content/results'
+import ResultBadge from './ResultBadge.astro'
+import { type ResultSite, type ResultWin, readWin } from '@/content/results'
 
 type Props = {
   site: ResultSite
@@ -116,22 +106,7 @@ const answerMaxPct =
   <div class="rc-head">
     <span class="font-medium text-foreground">{site.name}</span>
     <span class="sr-only">, </span>
-    <span class={`rc-badge rc-badge-${win.category}`}>
-      {win.category === 'ai' ? (
-        <SparklesIcon class="size-3" />
-      ) : win.category === 'chatgpt' ? (
-        <ChatIcon class="size-3" />
-      ) : win.category === 'bing' ? (
-        <ChartIcon class="size-3" />
-      ) : win.category === 'answers' ? (
-        <AiIcon class="size-3" />
-      ) : win.category === 'page' ? (
-        <FileIcon class="size-3" />
-      ) : (
-        <SearchIcon class="size-3" />
-      )}
-      {resultCategoryLabel[win.category]}
-    </span>
+    <ResultBadge category={win.category} />
   </div>
 
   {

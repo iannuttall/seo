@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.67.1
+
+### Fixed
+
+- `seo report` section ai-queries treats a query that starts with a rank
+  tracker's job number, such as "15036: where does my website rank", as a
+  tracker probe. These were marked askable, so they reached the AI
+  questions and paid `ai_answers` runs.
+
 ## 0.67.0
 
 ### Added

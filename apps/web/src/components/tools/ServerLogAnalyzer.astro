@@ -253,6 +253,18 @@ import FormSelect from '@/components/FormSelect.astro'
       return element
     }
 
+    const PURPOSE_LABELS: Record<string, string> = {
+      training: 'AI training',
+      search: 'AI search index',
+      user: 'AI fetch for a person',
+      other: 'AI, other',
+    }
+
+    function crawlerType(row: CrawlerSummary): string {
+      if (row.purpose) return PURPOSE_LABELS[row.purpose] ?? row.purpose
+      return row.category === 'search' ? 'Search engine' : row.category
+    }
+
     function renderCrawlerRows(rows: CrawlerSummary[], complete: boolean): void {
       crawlerRows.replaceChildren()
       crawlerTable.hidden = rows.length === 0
@@ -267,7 +279,7 @@ import FormSelect from '@/components/FormSelect.astro'
         const tr = document.createElement('tr')
         tr.append(
           cell(row.family, 'font-mono'),
-          cell(row.category),
+          cell(crawlerType(row)),
           cell(number(row.requests), 'text-right font-mono'),
           cell(number(row.clientError), 'text-right font-mono'),
           cell(number(row.serverError), 'text-right font-mono'),

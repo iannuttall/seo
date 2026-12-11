@@ -21,7 +21,11 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 const grouping = [
   {
     title: 'Grouped by crawler, path and status',
-    text: 'The analyzer groups requests by crawler family, URL path, and HTTP status.',
+    text: 'The analyzer groups requests by crawler, URL path, and HTTP status.',
+  },
+  {
+    title: 'AI crawlers split by what they fetch for',
+    text: 'Each AI user agent gets its own row and type: AI training (such as GPTBot and ClaudeBot), AI search index (OAI-SearchBot, Claude-SearchBot, PerplexityBot) or AI fetch for a person (ChatGPT-User, Claude-User, Perplexity-User). A fetch for a person means someone asked the assistant a question and it read that page to answer.',
   },
   {
     title: 'Query strings removed',
@@ -269,6 +273,10 @@ const faq = [
           {
             title: 'Linked pages crawlers never reach',
             text: 'It can also find linked pages crawlers never reach.',
+          },
+          {
+            title: 'Pages AI assistants read for people',
+            text: 'The AI fetch for a person rows show which pages ChatGPT, Claude and Perplexity opened to answer someone, apart from the crawls that collect pages for training.',
           },
         ]}
       >

@@ -1,4 +1,5 @@
 import robotsParserModule from 'robots-parser'
+import { AI_BOTS, type AiBotPurpose } from '../../ai-bots.js'
 import { SEO_CRAWLER_USER_AGENT } from '../../fetch/crawler-identity.js'
 import {
   type publicHttpFetch,
@@ -30,29 +31,9 @@ type SignalInput = {
   signal?: AbortSignal
 }
 
-const AI_BOTS: Array<[string, CrawlAiBotAccess['purpose']]> = [
-  ['OAI-SearchBot', 'search'],
-  ['ChatGPT-User', 'search'],
-  ['Claude-SearchBot', 'search'],
-  ['Claude-User', 'search'],
-  ['PerplexityBot', 'search'],
-  ['Perplexity-User', 'search'],
-  ['DuckAssistBot', 'search'],
-  ['MistralAI-User', 'search'],
-  ['Meta-ExternalFetcher', 'search'],
-  ['Applebot', 'search'],
-  ['Bingbot', 'search'],
-  ['GPTBot', 'training'],
-  ['ClaudeBot', 'training'],
-  ['Google-Extended', 'training'],
-  ['Applebot-Extended', 'training'],
-  ['Meta-ExternalAgent', 'training'],
-  ['CCBot', 'training'],
-  ['Bytespider', 'training'],
-  ['cohere-ai', 'training'],
-  ['Amazonbot', 'other'],
-  ['Diffbot', 'other'],
-]
+// The crawl's robots.txt check counts a fetch for a person as search.
+const crawlPurpose = (purpose: AiBotPurpose): CrawlAiBotAccess['purpose'] =>
+  purpose === 'user' ? 'search' : purpose
 
 // Files that tell agents what a site offers. Each is optional.
 const AGENT_RESOURCE_PATHS = [
@@ -353,7 +334,7 @@ export async function checkRobotsAiAccess(input: SignalInput): Promise<{
         }),
     botAccess: AI_BOTS.map(([userAgent, purpose]) => ({
       userAgent,
-      purpose,
+      purpose: crawlPurpose(purpose),
       allowed: unknown ? null : isAllowed(input.url, userAgent),
       declared: declared.has(userAgent.toLowerCase()),
       coveredByWildcard: declared.has('*'),

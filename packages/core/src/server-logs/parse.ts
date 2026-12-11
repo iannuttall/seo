@@ -1,3 +1,4 @@
+import { AI_BOTS, type AiBotPurpose } from '../ai-bots.js'
 import type {
   CrawlerCategory,
   ServerLogRecord,
@@ -19,11 +20,16 @@ const MONTHS: Record<string, number> = {
   Dec: 11,
 }
 
-const CRAWLERS: ReadonlyArray<{
+type Crawler = {
   family: string
   category: CrawlerCategory
+  purpose?: AiBotPurpose
   patterns: readonly string[]
-}> = [
+}
+
+// Search engine crawlers. Applebot and Bingbot index for classic search, so
+// they stay here instead of among the AI user agents.
+const SEARCH_CRAWLERS: readonly Crawler[] = [
   {
     family: 'Googlebot',
     category: 'search',
@@ -39,25 +45,21 @@ const CRAWLERS: ReadonlyArray<{
   { family: 'YandexBot', category: 'search', patterns: ['yandexbot'] },
   { family: 'Baiduspider', category: 'search', patterns: ['baiduspider'] },
   { family: 'PetalBot', category: 'search', patterns: ['petalbot'] },
-  {
-    family: 'OpenAI',
-    category: 'ai',
-    patterns: ['gptbot', 'chatgpt-user', 'oai-searchbot'],
-  },
-  {
-    family: 'Anthropic',
-    category: 'ai',
-    patterns: ['claudebot', 'claude-searchbot', 'claude-user'],
-  },
-  {
-    family: 'Perplexity',
-    category: 'ai',
-    patterns: ['perplexitybot', 'perplexity-user'],
-  },
-  { family: 'Amazonbot', category: 'ai', patterns: ['amazonbot'] },
-  { family: 'Bytespider', category: 'ai', patterns: ['bytespider'] },
-  { family: 'CCBot', category: 'ai', patterns: ['ccbot'] },
-  { family: 'Cohere', category: 'ai', patterns: ['cohere-ai'] },
+]
+
+// Each AI user agent is its own row with its purpose, so a fetch for a
+// person (ChatGPT-User) is never folded into a training crawl (GPTBot).
+// They are matched first, so Applebot-Extended is not read as Applebot.
+const CRAWLERS: readonly Crawler[] = [
+  ...AI_BOTS.filter(([name]) => name !== 'Applebot' && name !== 'Bingbot').map(
+    ([family, purpose]): Crawler => ({
+      family,
+      category: 'ai',
+      purpose,
+      patterns: [family.toLowerCase()],
+    }),
+  ),
+  ...SEARCH_CRAWLERS,
 ]
 
 const COMBINED_LOG =
@@ -69,7 +71,12 @@ export function classifyCrawler(userAgent?: string) {
   const match = CRAWLERS.find((crawler) =>
     crawler.patterns.some((pattern) => value.includes(pattern)),
   )
-  return match ? { family: match.family, category: match.category } : undefined
+  if (!match) return undefined
+  return {
+    family: match.family,
+    category: match.category,
+    ...(match.purpose ? { purpose: match.purpose } : {}),
+  }
 }
 
 function logTimestamp(value: string): string | undefined {

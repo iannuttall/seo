@@ -178,6 +178,7 @@ function newCrawler(record: ServerLogRecord): CrawlerSummary {
   return {
     family: crawler.family,
     category: crawler.category,
+    ...(crawler.purpose ? { purpose: crawler.purpose } : {}),
     requests: 0,
     lastSeenAt: record.timestamp,
     ...emptyStatusBreakdown(),

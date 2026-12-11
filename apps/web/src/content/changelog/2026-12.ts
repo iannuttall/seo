@@ -2,6 +2,13 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-11',
+    kind: 'Improved',
+    title: 'See which pages AI assistants read for people',
+    text: 'The log file analyzer now gives each AI crawler its own row and says what it fetched for: training, an AI search index, or a page ChatGPT, Claude or Perplexity opened to answer someone.',
+    link: { href: '/tools/server-log-analyzer', label: 'Log file analyzer' },
+  },
+  {
     date: '2026-12-10',
     kind: 'New',
     title: 'See the sign-ups your SEO brings',

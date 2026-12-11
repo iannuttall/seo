@@ -3,6 +3,17 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'Fixed',
+    title: 'Pages Google indexes behind a robots.txt block get flagged',
+    text: 'Ask your agent why pages aren’t indexed and a page Google lists as indexed, though blocked by robots.txt, now needs a look, or a fix when your sitemap lists it, with what to change. Before, it could pass as indexed.',
+    points: ['The weekly site audit lists these pages too.'],
+    link: {
+      href: '/docs/indexing#pages-google-indexes-though-robotstxt-blocks-them',
+      label: 'Pages Google indexes though robots.txt blocks them',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'Improved',
     title: 'Brand splits warn about Google’s new brand labels',
     text: 'Google counts fewer searches as brand from 5 December. Compare dates across that day and the report now says part of a brand drop can be Google’s new labels, not fewer people searching for you.',

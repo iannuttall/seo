@@ -252,6 +252,41 @@ test('labels Google reasons from the URL Inspection payload and live checks', ()
   )
 })
 
+// A real page Google listed as "Indexed, though blocked by robots.txt" came
+// back check only for its canonical, and with matching canonicals it came
+// back indexed and left the summary. The robots.txt block has to show.
+test('flags a page Google indexes though robots.txt blocks it', () => {
+  const url = 'https://example.com/go/app/?s=7500&ct=modal'
+  const blocked = (googleCanonical: string) =>
+    inspection({
+      verdict: 'PASS',
+      coverageState: 'Indexed, though blocked by robots.txt',
+      robotsTxtState: 'DISALLOWED',
+      indexingState: 'INDEXING_ALLOWED',
+      pageFetchState: 'BLOCKED_ROBOTS_TXT',
+      googleCanonical,
+    })
+  const live = still(page(url))
+  const sitemap = new Set<string>()
+  const cases = [
+    { google: url, inSitemap: false, label: 'check' },
+    { google: 'https://example.com/go/app/', inSitemap: false, label: 'check' },
+    { google: url, inSitemap: true, label: 'fix' },
+  ]
+  for (const item of cases) {
+    const { label, why } = labelOf({
+      url,
+      status: blocked(item.google),
+      live,
+      inSitemap: item.inSitemap,
+      sitemap,
+    })
+    assert.equal(label, item.label, item.google)
+    assert.match(why, /indexed it without reading the page/)
+    assert.match(why, /add noindex/)
+  }
+})
+
 // seo page once said only "not available" when URL Inspection failed, on a
 // page with thousands of impressions. The reason has to reach the person.
 test('seo page keeps why the index status is missing', async (t) => {

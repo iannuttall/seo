@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-11',
+    kind: 'Fixed',
+    title: 'Rank tracker searches stay out of your AI questions',
+    text: 'Searches a rank tracker runs with its job number in front, such as “15036: where does my website rank”, no longer count as questions people asked AI, so live AI answer checks never pay to ask them.',
+    link: {
+      href: '/docs/report#questions-people-ask-ai',
+      label: 'Questions people ask AI',
+    },
+  },
+  {
+    date: '2026-12-11',
     kind: 'New',
     title: 'Audit how ready your site is for AI search',
     text: 'The new AEO readiness checker tests whether AI crawlers can reach your key pages, past robots.txt and firewalls, checks them for indexing, snippet limits and JavaScript-only content, and shows how you do in AI answers today.',

@@ -1,8 +1,8 @@
 ---
 title: How I'd grow Trigger.dev with SEO
-description: ChatGPT already cites Trigger.dev when developers compare background job platforms. How I'd win the AI answers and product searches before that.
+description: Unbranded AI searches cite Trigger.dev for background jobs, but never a product page. How I'd win the AI agent answers and buyer searches it misses.
 heading: How I'd grow Trigger.dev
-lead: ChatGPT already cites Trigger.dev when developers compare background job platforms. It's missing from the questions they ask before that, and its product pages get almost no Google traffic.
+lead: Unbranded AI answers cite Trigger.dev for TypeScript background jobs, but not one link lands on a product page, and AI agent buying questions miss it altogether.
 date: '2026-12-18'
 topic: teardowns
 company: Trigger.dev
@@ -19,15 +19,15 @@ import { taskPrompt } from '@/content/setup-prompts'
 <SummaryStats
   items={[
     {
-      value: 'All 4 AI engines',
-      label: 'Include Trigger.dev in buying answers',
-      detail: 'On 8 buying questions, ChatGPT cites 6, AI Overviews cite 5 and mention 2 more, AI Mode cites 4 and mentions 1 more, and Gemini cites 1 and mentions the other 7.',
-      tone: 'accent',
+      value: '0 product pages',
+      label: 'Cited across four AI engines',
+      detail: 'On 30 unbranded buying questions, ChatGPT cites Trigger.dev in 18 (4 mentions), AI Overviews in 17 (4), AI Mode in 9 (8) and Gemini in 6 (19). None link to a product page.',
+      tone: 'warn',
     },
     {
       value: '0 mentions',
-      label: 'On "What is durable execution?"',
-      detail: '3 tries each on ChatGPT, AI Mode and AI Overviews',
+      label: 'On observability, approvals and Temporal vs Inngest',
+      detail: '3 tries per engine across all 4 engines (1 AI Overview try unavailable on approvals)',
       tone: 'warn',
     },
     {
@@ -46,77 +46,82 @@ import { taskPrompt } from '@/content/setup-prompts'
 />
 
 <Callout title="The short version">
-AI search already includes [Trigger.dev](https://trigger.dev/) when developers compare job platforms, but misses it on the questions they ask earlier, and its product pages pull 22 estimated Google visits a month. Rewrite three product pages, publish four buying pages, then ship 13 more guides, commercial pages, a data report and a cron tool.
+Across 30 unbranded buying questions, AI answers already cite [Trigger.dev](https://trigger.dev/) for TypeScript background jobs, yet none of those citations land on a product page and none of the four engines include it on observability, human-in-the-loop approvals or "Temporal vs Inngest". Its product pages also pull 22 estimated Google visits a month. Rewrite three product pages, publish four buying pages, then ship 13 more guides, commercial pages, a data report and a cron tool.
 </Callout>
 
 ## Where AI answers miss Trigger.dev today
 
-Across 20 buyer questions I asked on ChatGPT, Gemini, AI Mode and AI Overviews, Trigger.dev holds its own on comparisons (all four engines cite trigger.dev for "Inngest vs Trigger.dev"). The gap is earlier, before developers know which platforms to shortlist.
+I asked 30 unbranded buying questions across ChatGPT, Gemini, Google AI Mode and Google AI Overviews, mentioning direct rivals where buyers compare them but never Trigger.dev (about ±8 points margin of error). Trigger.dev shows up unprompted on TypeScript background jobs through its homepage, docs and comparison pages, sits within noise of Inngest on ChatGPT and Gemini while trailing it in AI Mode and AI Overviews, and drops out on the AI agent buying questions it now leads with.
 
 <PromptCard
-  engine="ChatGPT, AI Mode and AI Overviews, 3 tries each"
-  question="What is durable execution?"
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="What is the best tool for LLM and AI agent observability?"
   left={{
     label: 'Trigger.dev today',
-    body: 'Docs explain checkpoint-resume, but no single guide owns the topic.',
-    verdict: 'Missing from ChatGPT, AI Mode and AI Overviews',
+    body: 'Its observability page has 39 referring domains, yet Trigger.dev appeared in 0 of 3 tries on each engine.',
+    verdict: 'Missing across all four engines',
     tone: 'warn',
   }}
   right={{
     label: 'Who AI cites today',
-    body: 'ChatGPT, AI Mode and AI Overviews cite Temporal and Restate. In Google, Temporal, Restate and Inngest hold the top three.',
-    verdict: 'Rival explainers own the question',
+    body: 'ChatGPT cites Langfuse, LangSmith and Arize Phoenix; Gemini and AI Mode cite Dash0, Laminar, Datadog and Langfuse.',
+    verdict: 'Dedicated tracing tools own the question',
     tone: 'accent',
   }}
 />
 
 <PromptCard
-  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 1 sample each"
-  question="How do I stream LLM responses from a background job to a React frontend?"
+  engine="ChatGPT, Gemini, AI Mode (3 tries) and AI Overviews (2 settled)"
+  question="Which AI agent platform has built-in human-in-the-loop approvals?"
   left={{
     label: 'Trigger.dev today',
-    body: 'Realtime does this exact job, buried under one H2 below a headline about moving jobs "to the foreground".',
-    verdict: 'Missing from all four engines',
+    body: 'Wait tokens are built in and the docs page has 52 referring domains, yet Trigger.dev appeared in 0 of 3 tries on ChatGPT, Gemini and AI Mode, and 0 of 2 settled on AI Overviews.',
+    verdict: 'Missing across all four engines',
     tone: 'warn',
   }}
   right={{
     label: 'Who AI cites today',
-    body: 'Gemini cites Redis and a dev blog, AI Overviews recommend Redis, AI Mode cites a dev agency and Medium, and ChatGPT skipped search.',
-    verdict: 'Redis, dev blogs and Medium get the answers',
+    body: 'AI Mode cites LangChain and Auth0, ChatGPT cites Microsoft and Airtable, and Gemini and AI Overviews cite Stack AI and Moxo.',
+    verdict: 'LangChain and workflow builders get the links',
     tone: 'accent',
   }}
 />
 
 <PromptCard
-  engine="ChatGPT, AI Mode and AI Overviews, 3 tries each"
-  question="What is the best platform to run AI agents in production?"
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="Temporal vs Inngest: which should I use?"
   left={{
     label: 'Trigger.dev today',
-    body: 'Despite targeting durable AI agents on the homepage, none of these three engines group Trigger.dev here yet.',
-    verdict: 'Missing from ChatGPT, AI Mode and AI Overviews',
+    body: 'When developers compare its two closest rivals, Trigger.dev appeared in 0 of 3 tries on each engine.',
+    verdict: 'Missing across all four engines',
     tone: 'warn',
   }}
   right={{
     label: 'Who AI cites today',
-    body: 'ChatGPT cites LangChain, AWS, Azure, Google Cloud and Temporal, framing its searches around those names.',
-    verdict: 'Cloud providers, LangChain and Temporal lead',
+    body: 'All four engines cite Inngest and Temporal comparison pages alongside Akka, Reddit and Hacker News.',
+    verdict: 'Rival comparisons own the debate',
     tone: 'accent',
   }}
 />
 
-Gemini mentioned Trigger.dev without citing it on two of three tries for AI agents in production and one of three for durable execution.
+One AI Overview try on human-in-the-loop approvals returned unavailable. Two more AI agent prompts showed the same split: on "What is the best platform to run AI agents in production?", ChatGPT cited Trigger.dev once in three tries, Gemini mentioned it in all three without citing it, and AI Mode and AI Overviews skipped it in all three; on LangGraph alternatives for TypeScript (1 sample per engine), none of the four engines included it.
 
 <CompareBars
-  title="ChatGPT citations on 8 buying questions"
-  caption="One sample per question across 8 buying prompts (DataForSEO, US); answers vary between runs."
+  title="ChatGPT citations on 30 unbranded buying questions"
+  caption="One sample per question across 30 unbranded buying prompts (DataForSEO, US; ±8 points margin of error). In total inclusion, Inngest leads beyond the margin in AI Mode (23 vs 17) and AI Overviews (25 vs 21), while ChatGPT (24 vs 22) and Gemini (26 vs 25) sit within noise."
   highlight="Trigger.dev"
-  unit="of 8"
+  unit="of 30"
   rows={[
-    { label: 'Trigger.dev', value: 6, note: 'Cited on 6 of 8' },
-    { label: 'Temporal', value: 6, note: 'Cited on 6 of 8, mentioned in 1 more' },
-    { label: 'Inngest', value: 5, note: 'Cited on 5 of 8, mentioned in 2 more' },
+    { label: 'Inngest', value: 21, note: 'Cited on 21 of 30, mentioned in 3 more' },
+    { label: 'Trigger.dev', value: 18, note: 'Cited on 18 of 30, mentioned in 4 more (0 product pages)' },
+    { label: 'Temporal', value: 18, note: 'Cited on 18 of 30, mentioned in 2 more' },
+    { label: 'Restate', value: 6, note: 'Cited on 6 of 30, mentioned in 2 more' },
   ]}
 />
+
+<Callout title="Product-fact accuracy check (separate from visibility)">
+Separately from the 30 unbranded buying questions, I ran five branded questions to check whether AI states Trigger.dev's live product facts accurately (never counted toward visibility or share of voice). All four engines accurately state the open-source license, self-hosting options, $5 monthly free credits and unlimited run duration. On the pricing question ("How much does Trigger.dev cost?"), concurrency limits are stale in two engines: Trigger.dev's live pricing page lists 20 concurrent runs on Free and 50 on Hobby, yet Gemini reports 10 and 25, and Google AI Overviews skips the pricing page to cite third-party directories repeating 10 on Free (all four got the 20-run Free limit right when asked directly about the free plan).
+</Callout>
 
 ## Where Trigger.dev loses ground on product pages
 
@@ -306,7 +311,7 @@ Winning category-level AI citations takes real production expertise and trace da
 
 ## 4. Earn mentions on the comparisons developers and AI read
 
-DataForSEO finds at least 440 sites linking to two or more of Inngest, Temporal and Restate without Trigger.dev. Read each page below first and send the author the missing code comparison or trace data.
+DataForSEO finds at least 440 sites linking to two or more of Inngest, Temporal and Restate without Trigger.dev. Read each page below first and send the author the missing code comparison or trace data, and update stale third-party directories (such as the ones Google AI Overviews cites for Trigger.dev pricing) so they reflect the live 20 Free and 50 Hobby concurrency limits.
 
 <UrlMap
   title="Seven live pages linking to Temporal, Inngest and Restate without Trigger.dev"
@@ -330,7 +335,7 @@ Trigger.dev already covers four of the seven checks for what agents can read (`l
   title="AI crawler, Markdown and crawl checklist"
   caption="Verified live with seo crawl and curl against trigger.dev."
   rows={[
-    { url: 'robots.txt', action: 'Pass', tone: 'keep', note: 'Allows AI search crawlers (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot) and training crawlers (GPTBot, ClaudeBot, Google-Extended) by name.' },
+    { url: 'robots.txt', action: 'Pass', tone: 'keep', note: 'Allows AI search crawlers (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot), training crawlers (GPTBot, ClaudeBot) and Google-Extended (which also controls Gemini grounding).' },
     { url: 'llms.txt, llms-full.txt & docs/llms.txt', action: 'Pass', tone: 'keep', note: 'All return 200 (12 KB index with a last-updated date and 20 of 20 sampled links live, 34 KB full file, 97 KB docs index).' },
     { url: '<url>.md & Accept header', action: 'Pass', tone: 'keep', note: 'Serves Markdown at .md URLs (with a canonical Link header back to HTML) and via Accept: text/markdown with Vary: Accept.' },
     { url: '/pricing structured data', action: 'Pass', tone: 'keep', note: 'SoftwareApplication with Offer pricing specs and FAQPage markup (21 questions) for Google rich results and entity clarity.' },
@@ -349,7 +354,7 @@ Trigger.dev already covers four of the seven checks for what agents can read (`l
 Then check the results:
 
 <PlanSteps
-  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every changed and new URL to Index My Site, and to Bing via IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm new pages are indexed and product pages show their own canonical URL."}, {"marker": "Day 7", "title": "First impressions", "body": "Check Search Console for \"llm observability\", \"human in the loop ai agents\", \"durable execution\" and \"inngest alternatives\"."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare product and comparison sign-ups with the two weeks before, and count AI assistant visits."}, {"marker": "Day 30", "title": "Ask the same 20 questions", "body": "Rerun the 20 prompts and count a move only when it beats noise or cites a new page."}]}
+  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every changed and new URL to Index My Site, and to Bing via IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm new pages are indexed and product pages show their own canonical URL."}, {"marker": "Day 7", "title": "First impressions", "body": "Check Search Console for \"llm observability\", \"human in the loop ai agents\", \"durable execution\" and \"inngest alternatives\"."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare product and comparison sign-ups with the two weeks before, and count AI assistant visits."}, {"marker": "Day 30", "title": "Ask the same 30 questions", "body": "Rerun the 30 unbranded buying prompts and count a move only when it beats the ±8-point margin or cites a new page, plus recheck pricing facts."}]}
 />
 
 ## Get the changes seen quickly
@@ -361,14 +366,15 @@ Product pages that rarely change can wait weeks for Google to recrawl them. Subm
 Everything above came from SEO Skill, run by an agent. New accounts get $1 of free research credit once Search Console is connected, or you can save a DataForSEO or Ahrefs key on your [account page](/account), never in the chat.
 
 <CodeBlock prompt value={taskPrompt(`Audit my site and how AI answers talk about us.
-Write 20 buyer questions first: about our product,
-about the job it does, and buying questions such as
-best, vs and alternatives. Ask them in ChatGPT, Gemini,
-AI Mode and AI Overviews for us and our top competitor,
-and check whether the answers get our product facts right.
-Crawl the site, check what AI crawlers can read, and find
-the searches our buyers make that our product pages miss.
-Rank every fix by how close it sits to sign-ups.`, 'research', true)} />
+Write 30 unbranded buying questions first (best for the job,
+alternatives and comparisons without our brand name, and
+use cases). Ask them in ChatGPT, Gemini, AI Mode and AI
+Overviews for us and our top competitors, then run a separate
+5-question branded check to verify whether AI gets our
+product facts right. Crawl the site, check what AI crawlers
+can read, and find the searches our buyers make that our
+product pages miss. Rank every fix by how close it sits to
+sign-ups.`, 'research', true)} />
 
 On your own site, SEO Skill adds Search Console clicks (including AI Overviews and AI Mode), sign-ups by page type, AI referral conversions, weekly AI share-of-voice tracking and monthly fact checks. Try the free [AEO readiness checker](/tools/aeo-readiness-checker) or [reverse-engineer tool](/tools/reverse-engineer-seo) first.
 

@@ -19,9 +19,9 @@ import { taskPrompt } from '@/content/setup-prompts'
 <SummaryStats
   items={[
     {
-      value: '5 to 8 of 8',
-      label: 'Buying answers include Trigger.dev',
-      detail: 'ChatGPT cites 6, AI Mode cites 4 and mentions 1 more, Gemini cites 1 and mentions the other 7, and AI Overviews mention 6 (links unread).',
+      value: 'All 4 AI engines',
+      label: 'Include Trigger.dev in buying answers',
+      detail: 'On 8 buying questions, ChatGPT cites 6, AI Overviews cite 5 and mention 2 more, AI Mode cites 4 and mentions 1 more, and Gemini cites 1 and mentions the other 7.',
       tone: 'accent',
     },
     {
@@ -51,7 +51,7 @@ AI search already includes [Trigger.dev](https://trigger.dev/) when developers c
 
 ## Where AI answers miss Trigger.dev today
 
-Across 20 buyer questions I asked on ChatGPT, Gemini, AI Mode and AI Overviews, Trigger.dev holds its own on comparisons (ChatGPT, Gemini and AI Mode all cite its page for "Inngest vs Trigger.dev"). The gap is earlier, before developers know which platforms to shortlist.
+Across 20 buyer questions I asked on ChatGPT, Gemini, AI Mode and AI Overviews, Trigger.dev holds its own on comparisons (all four engines cite trigger.dev for "Inngest vs Trigger.dev"). The gap is earlier, before developers know which platforms to shortlist.
 
 <PromptCard
   engine="ChatGPT, AI Mode and AI Overviews, 3 tries each"
@@ -64,7 +64,7 @@ Across 20 buyer questions I asked on ChatGPT, Gemini, AI Mode and AI Overviews, 
   }}
   right={{
     label: 'Who AI cites today',
-    body: 'ChatGPT and AI Mode cite Temporal and Restate. In Google, Temporal, Restate and Inngest hold the top three.',
+    body: 'ChatGPT, AI Mode and AI Overviews cite Temporal and Restate. In Google, Temporal, Restate and Inngest hold the top three.',
     verdict: 'Rival explainers own the question',
     tone: 'accent',
   }}
@@ -76,13 +76,13 @@ Across 20 buyer questions I asked on ChatGPT, Gemini, AI Mode and AI Overviews, 
   left={{
     label: 'Trigger.dev today',
     body: 'Realtime does this exact job, buried under one H2 below a headline about moving jobs "to the foreground".',
-    verdict: 'Mentioned only in AI Overviews',
+    verdict: 'Missing from all four engines',
     tone: 'warn',
   }}
   right={{
     label: 'Who AI cites today',
-    body: 'Gemini cites Redis and a dev blog, AI Mode cites a dev agency and Medium, and ChatGPT skipped search.',
-    verdict: 'Redis, dev blogs and Medium get the links',
+    body: 'Gemini cites Redis and a dev blog, AI Overviews recommend Redis, AI Mode cites a dev agency and Medium, and ChatGPT skipped search.',
+    verdict: 'Redis, dev blogs and Medium get the answers',
     tone: 'accent',
   }}
 />

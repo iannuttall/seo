@@ -20,7 +20,7 @@ const { items, caption } = Astro.props
 const valueTone: Record<Tone, string> = {
   accent: 'text-primary',
   neutral: 'text-foreground',
-  warn: 'text-destructive',
+  warn: 'summary-warn',
 }
 ---
 
@@ -43,3 +43,20 @@ const valueTone: Record<Tone, string> = {
   </div>
   {caption ? <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">{caption}</figcaption> : null}
 </figure>
+
+<style>
+  /* Warn stat values on bg-muted: >= 5.4:1 contrast in light and dark mode. */
+  .summary-warn {
+    color: oklch(48% 0.21 27);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .summary-warn {
+      color: oklch(74% 0.19 27);
+    }
+  }
+
+  :global(:root[data-theme='dark']) .summary-warn {
+    color: oklch(74% 0.19 27);
+  }
+</style>

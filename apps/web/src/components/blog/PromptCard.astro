@@ -25,9 +25,9 @@ const { engine, question, left, right, caption } = Astro.props
 
 const verdictTone: Record<Tone, string> = {
   neutral: 'bg-muted text-foreground-muted',
-  accent: 'bg-primary-soft text-primary',
-  good: 'bg-success-soft text-success',
-  warn: 'bg-destructive-soft text-destructive',
+  accent: 'bg-primary-soft',
+  good: 'bg-success-soft',
+  warn: 'bg-destructive-soft',
 }
 
 const sides = [left, right]
@@ -59,7 +59,10 @@ const sides = [left, right]
                 ) : null}
               </div>
               {side.verdict ? (
-                <p class:list={['rounded-md px-3 py-1.5 text-xs/5 font-medium', verdictTone[tone]]}>
+                <p
+                  class:list={['prompt-verdict rounded-md px-3 py-1.5 text-xs/5 font-medium', verdictTone[tone]]}
+                  data-verdict-tone={tone}
+                >
                   {side.verdict}
                 </p>
               ) : null}
@@ -71,3 +74,38 @@ const sides = [left, right]
   </div>
   {caption ? <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">{caption}</figcaption> : null}
 </figure>
+
+<style>
+  /* Verdict text on soft tinted fills: >= 6.6:1 contrast in light and >= 8.4:1 in dark. */
+  .prompt-verdict[data-verdict-tone='accent'] {
+    color: oklch(45% 0.22 262);
+  }
+  .prompt-verdict[data-verdict-tone='good'] {
+    color: oklch(42% 0.14 145);
+  }
+  .prompt-verdict[data-verdict-tone='warn'] {
+    color: oklch(44% 0.2 27);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .prompt-verdict[data-verdict-tone='accent'] {
+      color: oklch(88% 0.11 211.53);
+    }
+    :global(:root:not([data-theme='light'])) .prompt-verdict[data-verdict-tone='good'] {
+      color: oklch(86% 0.11 145);
+    }
+    :global(:root:not([data-theme='light'])) .prompt-verdict[data-verdict-tone='warn'] {
+      color: oklch(86% 0.11 27);
+    }
+  }
+
+  :global(:root[data-theme='dark']) .prompt-verdict[data-verdict-tone='accent'] {
+    color: oklch(88% 0.11 211.53);
+  }
+  :global(:root[data-theme='dark']) .prompt-verdict[data-verdict-tone='good'] {
+    color: oklch(86% 0.11 145);
+  }
+  :global(:root[data-theme='dark']) .prompt-verdict[data-verdict-tone='warn'] {
+    color: oklch(86% 0.11 27);
+  }
+</style>

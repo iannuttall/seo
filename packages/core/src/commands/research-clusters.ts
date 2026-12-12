@@ -60,11 +60,19 @@ export type ClusterSurface = {
 // What seo_research passes runResearch for clustering, from the surface:
 // nothing for any other call.
 export async function clusterOptions(
-  input: { action: string; keywords: string[]; target: string },
+  input: {
+    action: string
+    keywords: string[]
+    target: string
+    resolve?: boolean
+  },
   surface: ClusterSurface & Pick<ToolSurface, 'resolveSite' | 'deps'>,
 ) {
-  // outlines runs on the same queue.
-  if (input.action === 'outlines') {
+  // outlines and serp with resolve run on the same queue.
+  if (
+    input.action === 'outlines' ||
+    (input.action === 'serp' && input.resolve)
+  ) {
     return { queueInbox: surface.queueInbox, queueWaitMs: surface.queueWaitMs }
   }
   if (input.action !== 'serp_overlap' || input.keywords.length <= 10) {

@@ -656,7 +656,7 @@ export const researchCommand = defineCommand({
       type: 'boolean',
       default: false,
       description:
-        "serp only, DataForSEO: follow Google's redirect links so every row has its exact ranking URL. Same price, one to two minutes.",
+        "serp only, DataForSEO: follow Google's redirect links so every row has its exact ranking URL. A little cheaper, one to two minutes.",
     },
     ...detail,
     account: common.account,

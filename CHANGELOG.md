@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.70.3
+
+### Fixed
+
+- `seo research ai_answers` reads the sources a Google AI Overview cites.
+  DataForSEO had returned them as Google redirect links, so an AI Overview
+  could never count as citing the site, only as mentioning it.
+- `seo research serp --resolve` (and `resolve` in `seo_research`) no longer
+  times out in an MCP client. The searches run on DataForSEO's queue: a
+  call returns within about 40 seconds and says which searches are still
+  waiting, and the same call again reads them at no cost. The CLI waits
+  for them.
+
 ## 0.70.2
 
 ### Fixed

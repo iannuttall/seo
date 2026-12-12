@@ -188,7 +188,7 @@ Show the mobile Google results for feature flags
 
 ### Get the exact ranking pages
 
-DataForSEO returns most search results as Google redirect links, so a row normally has the site and the shortened path Google shows under the title, not the full page URL. Ask for the exact pages and DataForSEO follows each link to the page that ranks. It costs the same, but each search takes one to two minutes instead of a few seconds, so ask for one or two keywords at a time.
+DataForSEO returns most search results as Google redirect links, so a row normally has the site and the shortened path Google shows under the title, not the full page URL. Ask for the exact pages and DataForSEO follows each link to the page that ranks. It costs a little less, but each search takes one to two minutes on DataForSEO's queue instead of a few seconds. Through your agent, a call returns within a minute and says when the searches aren't back yet, and your agent calls again to read them at no cost. In a terminal the command waits for them.
 
 ```prompt
 Show the exact pages ranking on Google for feature flags in the UK
@@ -298,7 +298,7 @@ When a provider has more rows than one request reads, the result says how many i
 
 ## When a result is empty
 
-An empty result always says why. Search results with no rows mean Google showed an empty page twice, which happens for rare or filtered searches and doesn't mean nothing ranks. In an overlap check, a keyword whose page had no organic results is left out of the pairs and named, so it never reads as no overlap. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Ask for the exact pages, or use Ahrefs, when you need the full URLs.
+An empty result always says why. Search results with no rows mean Google showed an empty page, which happens for rare or filtered searches and doesn't mean nothing ranks. In an overlap check, a keyword whose page had no organic results is left out of the pairs and named, so it never reads as no overlap. Keywords with no metrics are listed as having no data, and their volume is unknown, not zero. An empty top pages, backlinks or ranked keywords list means the provider has nothing for that target in its database, which doesn't show the site has no traffic or links. DataForSEO returns many SERP results as Google redirect links. Those rows keep the domain and a shortened `url_hint`, and the notes count them. Ask for the exact pages, or use Ahrefs, when you need the full URLs.
 
 ## Check whether AI answers cite your site
 

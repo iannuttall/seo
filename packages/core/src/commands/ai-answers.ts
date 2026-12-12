@@ -218,6 +218,10 @@ const ENGINES: Engine[] = [
       keyword: question,
       depth: 10,
       load_async_ai_overview: true,
+      // On high priority DataForSEO leaves the Overview's sources as
+      // Google redirect links unless asked, and a citation can't be read
+      // from those. Same price; the answer takes up to 40 seconds longer.
+      resolve_goto_urls: true,
       ...market,
     }),
     shown: overview,
@@ -344,10 +348,13 @@ const NOT_SOURCES = [
   'googleusercontent.com',
   'ggpht.com',
 ]
-const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg)(\?|#|$)/i
+// An image, or a Google redirect link DataForSEO did not follow, which
+// hides the cited site.
+const NOT_PAGE =
+  /\.(png|jpe?g|gif|webp|avif|svg)(\?|#|$)|^https?:\/\/(www\.)?google\.[a-z.]+\/(goto|url)\?/i
 const isSource = (url: string) => {
   const host = hostOf(url)
-  if (!host || IMAGE.test(url) || isPlaceholder(host)) return false
+  if (!host || NOT_PAGE.test(url) || isPlaceholder(host)) return false
   return !NOT_SOURCES.some((name) => host === name || host.endsWith(`.${name}`))
 }
 

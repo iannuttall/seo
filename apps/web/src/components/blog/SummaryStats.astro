@@ -86,7 +86,7 @@ const secondaryFillClass = (category?: ResultCategory) => {
             ) : null}
 
             <p class:list={['text-3xl/tight font-medium -tracking-[0.8px] text-foreground tabular-nums sm:text-4xl/tight', (item.topic || item.category) && 'mt-4']}>
-              {item.value}
+              <span>{item.value}</span>
               {item.unit ? <span class="ml-1.5 text-base font-normal tracking-normal text-foreground-muted">{item.unit}</span> : null}
             </p>
             <p class="mt-1 text-sm/5 text-foreground-muted">{item.label}</p>
@@ -134,11 +134,11 @@ const secondaryFillClass = (category?: ResultCategory) => {
                   <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px]/4 text-foreground-soft">
                     <span class="inline-flex items-center gap-1.5">
                       <span class:list={['inline-block size-2 rounded-full', primaryFill]} />
-                      {item.visual.legend[0]}
+                      <span>{item.visual.legend[0]}</span>
                     </span>
                     <span class="inline-flex items-center gap-1.5">
                       <span class:list={['inline-block size-2 rounded-full', softFill]} />
-                      {item.visual.legend[1]}
+                      <span>{item.visual.legend[1]}</span>
                     </span>
                   </div>
                 ) : null}

@@ -79,16 +79,55 @@ function render(name, p, inner) {
   const out = []
   if (p.caption) out.push(`**Exhibit:** *${p.caption}*`, '')
   if (p.title) out.push(`**${p.title}**`, '')
-  if (name === 'StatCards')
+  if (name === 'StatCards' || name === 'SummaryStats')
     out.push(
       table(
         ['', ''],
-        p.cards.map((c) => [
+        (p.cards || p.items).map((c) => [
           `**${c.value}**`,
           c.label + (c.detail ? ` (${c.detail})` : ''),
         ]),
       ),
       inner ? `\n*${inner.trim()}*` : '',
+    )
+  if (name === 'PromptCard')
+    out.push(
+      `> **${p.engine}**  `,
+      `> **“${p.question}”**`,
+      '',
+      table(
+        [p.left.label, p.right.label],
+        [
+          [
+            [
+              p.left.quote ? `“${p.left.quote}”` : '',
+              p.left.body || '',
+              p.left.verdict ? `**${p.left.verdict}**` : '',
+            ]
+              .filter(Boolean)
+              .join(' '),
+            [
+              p.right.quote ? `“${p.right.quote}”` : '',
+              p.right.body || '',
+              p.right.verdict ? `**${p.right.verdict}**` : '',
+            ]
+              .filter(Boolean)
+              .join(' '),
+          ],
+        ],
+      ),
+    )
+  if (name === 'ActionCards')
+    out.push(
+      table(
+        ['Action', 'Signal', 'What to ship', 'Goal'],
+        p.items.map((item) => [
+          `**${item.title}**`,
+          item.metric || '',
+          item.body,
+          item.outcome || '',
+        ]),
+      ),
     )
   if (name === 'VerticalBars')
     out.push(
@@ -206,16 +245,24 @@ function render(name, p, inner) {
       '',
       strip(p.after.html || p.after.code || ''),
     )
-  if (name === 'SearchResult')
-    for (const side of [p.before, p.after].filter(Boolean))
-      out.push(
-        `*${side.label || (side === p.before && p.after ? 'Today' : 'After the fix')}*`,
-        '',
-        `> **${side.title}**  `,
-        `> ${side.url}  `,
-        `> ${side.description}`,
-        '',
-      )
+  if (name === 'SearchResult') {
+    const pages =
+      p.pages ||
+      (p.before ? [{ label: '', before: p.before, after: p.after }] : [])
+    for (const page of pages) {
+      if (page.label) out.push(`**${page.label}**`, '')
+      for (const side of [page.before, page.after].filter(Boolean))
+        out.push(
+          `*${side.label || (side === page.before && page.after ? 'Today' : 'After the fix')}*`,
+          '',
+          `> **${side.title}**  `,
+          `> ${side.url}  `,
+          `> ${side.description}`,
+          '',
+        )
+      if (page.note) out.push(page.note, '')
+    }
+  }
   if (name === 'TitleSheet')
     out.push(
       table(
@@ -248,7 +295,7 @@ function render(name, p, inner) {
   return out.join('\n')
 }
 const NAMES =
-  'TrafficMap|UrlMap|StatCards|VerticalBars|TrafficCurve|CompareBars|KeywordTable|SerpLadder|PageGrid|BeforeAfter|SearchResult|TitleSheet|BrowserFrame|PlanSteps|Exhibit|Callout'
+  'TrafficMap|UrlMap|StatCards|SummaryStats|PromptCard|ActionCards|VerticalBars|TrafficCurve|CompareBars|KeywordTable|SerpLadder|PageGrid|BeforeAfter|SearchResult|TitleSheet|BrowserFrame|PlanSteps|Exhibit|Callout'
 body = body.replace(
   new RegExp(`<(${NAMES})\\b([\\s\\S]*?)(?:/>|>([\\s\\S]*?)</\\1>)`, 'g'),
   (_, n, a, inner) => render(n, props(a.replace(/>$/, '')), inner || ''),

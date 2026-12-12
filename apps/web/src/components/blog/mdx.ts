@@ -1,4 +1,5 @@
 import CodeBlock from '@/components/CodeBlock.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
 import ActionCards from './ActionCards.astro'
 import AgentStep from './AgentStep.astro'
 import BeforeAfter from './BeforeAfter.astro'
@@ -40,6 +41,7 @@ export const blogMdxComponents = {
   RewriteExplorer,
   SearchResult,
   SerpLadder,
+  ShortAnswer,
   SlopDemo,
   SummaryStats,
   TitleSheet,

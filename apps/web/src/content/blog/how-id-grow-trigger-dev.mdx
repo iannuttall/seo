@@ -1,8 +1,8 @@
 ---
 title: How I'd grow Trigger.dev with SEO
-description: AI answers cite Trigger.dev for TypeScript background jobs, but never a product page. How I'd win the AI agent answers and buyer searches it misses.
+description: AI answers cite Trigger.dev for background jobs, yet its product pages get almost no traffic. How I'd win the AI agent searches and buyer clicks it misses.
 heading: How I'd grow Trigger.dev
-lead: AI answers cite Trigger.dev for TypeScript background jobs, but not one link lands on a product page, and it's missing from observability and human-in-the-loop questions on all four engines.
+lead: AI answers already cite Trigger.dev for TypeScript background jobs, yet its product pages get almost no Google traffic and AI agent buyers rarely see it. This is how I'd win those searches and send them to pages that convert.
 date: '2026-12-18'
 topic: teardowns
 company: Trigger.dev
@@ -19,35 +19,83 @@ import { taskPrompt } from '@/content/setup-prompts'
 <SummaryStats
   items={[
     {
-      value: '0 product pages',
-      label: 'Cited across four AI engines',
-      detail: 'On 30 buying questions asked without its name, ChatGPT cites Trigger.dev in 18 (4 mentions), AI Overviews in 17 (4), AI Mode in 9 (8) and Gemini in 6 (19). None link to a product page.',
-      tone: 'warn',
+      topic: 'Product page citations',
+      category: 'answers',
+      value: '0',
+      unit: 'product pages',
+      label: 'Linked across 30 buying questions',
+      visual: {
+        kind: 'bars',
+        max: 30,
+        legend: ['Linked', 'Mentioned only'],
+        rows: [
+          { label: 'ChatGPT', value: 18, secondary: 4, text: '18 + 4' },
+          { label: 'AI Overviews', value: 17, secondary: 4, text: '17 + 4' },
+          { label: 'AI Mode', value: 9, secondary: 8, text: '9 + 8' },
+          { label: 'Gemini', value: 6, secondary: 19, text: '6 + 19' },
+        ],
+      },
+      detail: 'Every citation lands on the homepage, docs or comparison pages.',
     },
     {
-      value: '0 mentions',
-      label: 'On observability, approvals and Temporal vs Inngest',
-      detail: 'Asked 3 times each across ChatGPT, Gemini, AI Mode and AI Overviews',
-      tone: 'warn',
+      topic: 'AI agent questions',
+      category: 'answers',
+      value: '0',
+      unit: 'mentions',
+      label: 'Across three key buyer questions',
+      visual: {
+        kind: 'matrix',
+        columns: ['GPT', 'Gem', 'Mode', 'AIO'],
+        rows: [
+          { label: 'Observability', cells: ['0/3', '0/3', '0/3', '0/3'] },
+          { label: 'Approvals', cells: ['0/3', '0/3', '0/3', '0/2'] },
+          { label: 'Temporal vs Inngest', cells: ['0/3', '0/3', '0/3', '0/3'] },
+        ],
+        footnote: '3 tries per engine · 2 AI Overviews returned for approvals',
+      },
+      detail: 'Dedicated tracing tools and rival comparison pages take every answer.',
     },
     {
-      value: '22 visits',
-      label: 'Product and pricing visits a month',
-      detail: 'Against 240 on Inngest and 1,101 on Temporal (Ahrefs)',
-      tone: 'warn',
+      topic: 'Product pages',
+      category: 'search',
+      value: '22',
+      unit: 'visits/mo',
+      label: 'Estimated Google visits to pages that sell',
+      visual: {
+        kind: 'bars',
+        rows: [
+          { label: 'Temporal', value: 1101, text: '1,101' },
+          { label: 'Inngest', value: 240, text: '240' },
+          { label: 'Trigger.dev', value: 22, text: '22', highlight: true },
+        ],
+      },
+      detail: 'Ahrefs monthly Google estimates for product and pricing pages.',
     },
     {
+      topic: '"inngest alternatives"',
+      category: 'search',
       value: '#12',
-      label: 'Rank for "inngest alternatives"',
-      detail: 'Behind Diagrid (DR 58) and ZenML (DR 69), despite DR 74',
-      tone: 'neutral',
+      unit: 'in Google',
+      label: 'Behind three weaker sites on page one',
+      visual: {
+        kind: 'bars',
+        max: 100,
+        rows: [
+          { label: 'Trigger.dev (#12)', value: 74, text: 'DR 74', highlight: true },
+          { label: 'ZenML (page 1)', value: 69, text: 'DR 69' },
+          { label: 'Diagrid (page 1)', value: 58, text: 'DR 58' },
+          { label: 'BuildMVPfast (page 1)', value: 55, text: 'DR 55' },
+        ],
+      },
+      detail: 'Higher Domain Rating by Ahrefs than the sites above it, so the gap is the page.',
     },
   ]}
 />
 
-<Callout title="The short version">
-Across 30 buying questions asked without naming Trigger.dev, AI answers already cite [Trigger.dev](https://trigger.dev/) for TypeScript background jobs, yet none of those citations land on a product page and none of the four engines include it on observability, human-in-the-loop approvals or "Temporal vs Inngest". Its product pages also pull 22 estimated Google visits a month. Rewrite three product pages, publish four buying pages, then ship 13 more guides, commercial pages, a data report and a cron tool.
-</Callout>
+<ShortAnswer
+  class="my-8"
+  text="Trigger.dev already gets cited by AI answers for TypeScript background jobs, but not one citation lands on a product page and all four engines miss it on observability, human-in-the-loop approvals and “Temporal vs Inngest”. Its product and pricing pages also pull 22 estimated Google visits a month, against 240 for Inngest and 1,101 for Temporal. Rewrite three product pages, publish four buying pages, then ship 13 more guides, commercial pages, a data report and a cron tool."
+/>
 
 ## Where AI answers miss Trigger.dev today
 

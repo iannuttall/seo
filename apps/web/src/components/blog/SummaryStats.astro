@@ -1,13 +1,46 @@
 ---
-// Headline numbers at the top of a teardown so a reader gets the situation
-// in 15 seconds. Strictly two columns at most to follow apps/web/AGENTS.md.
-type Tone = 'accent' | 'neutral' | 'warn'
+// Headline findings at the top of a teardown, styled in the same card language
+// as /results (ResultCard + ResultBadge): topic header with channel badge,
+// crisp figure, a white-inset mini visual (bars or engine matrix), and one
+// plain takeaway line. Strictly two columns at most (apps/web/AGENTS.md).
+import ResultBadge from '@/components/ResultBadge.astro'
+import type { ResultCategory } from '@/content/results'
+
+type BarRow = {
+  label: string
+  value: number
+  secondary?: number
+  text?: string
+  highlight?: boolean
+}
+
+type MatrixRow = {
+  label: string
+  cells: string[]
+}
+
+type Visual =
+  | {
+      kind: 'bars'
+      max?: number
+      legend?: [string, string]
+      rows: BarRow[]
+    }
+  | {
+      kind: 'matrix'
+      columns: string[]
+      rows: MatrixRow[]
+      footnote?: string
+    }
 
 type Stat = {
+  topic?: string
+  category?: ResultCategory
   value: string
+  unit?: string
   label: string
   detail?: string
-  tone?: Tone
+  visual?: Visual
 }
 
 type Props = {
@@ -17,25 +50,138 @@ type Props = {
 
 const { items, caption } = Astro.props
 
-const valueTone: Record<Tone, string> = {
-  accent: 'text-primary',
-  neutral: 'text-foreground',
-  warn: 'summary-warn',
+const fillClass = (category?: ResultCategory) => {
+  if (category === 'ai') return 'ss-fill-ai'
+  if (category === 'bing') return 'ss-fill-bing'
+  if (category === 'answers' || category === 'chatgpt' || category === 'page') return 'ss-fill-answers'
+  return 'ss-fill-search'
+}
+
+const secondaryFillClass = (category?: ResultCategory) => {
+  if (category === 'ai') return 'ss-fill-ai-soft'
+  if (category === 'bing') return 'ss-fill-bing-soft'
+  if (category === 'answers' || category === 'chatgpt' || category === 'page') return 'ss-fill-answers-soft'
+  return 'ss-fill-search-soft'
 }
 ---
 
-<figure class="mt-6 mb-8 min-w-0">
-  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-summary-stats>
+<figure class="not-prose mt-6 mb-8 min-w-0">
+  <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" data-summary-stats>
     {
       items.map((item) => {
-        const tone = item.tone ?? 'accent'
+        const primaryFill = fillClass(item.category)
+        const softFill = secondaryFillClass(item.category)
+        const barMax =
+          item.visual?.kind === 'bars'
+            ? (item.visual.max ??
+              Math.max(1, ...item.visual.rows.map((row) => row.value + (row.secondary ?? 0))))
+            : 1
         return (
-          <div class="flex min-w-0 flex-col rounded-lg bg-muted px-5 py-4">
-            <p class:list={['text-2xl/tight font-medium tracking-[-0.02em] tabular-nums sm:text-[1.75rem]/tight', valueTone[tone]]}>
+          <div class="flex min-w-0 flex-col rounded-lg bg-muted p-5 sm:p-6">
+            {(item.topic || item.category) ? (
+              <div class="flex flex-wrap items-center justify-between gap-2 text-sm/6">
+                {item.topic ? <span class="font-medium text-foreground">{item.topic}</span> : <span />}
+                {item.category ? <ResultBadge category={item.category} /> : null}
+              </div>
+            ) : null}
+
+            <p class:list={['text-3xl/tight font-medium -tracking-[0.8px] text-foreground tabular-nums sm:text-4xl/tight', (item.topic || item.category) && 'mt-4']}>
               {item.value}
+              {item.unit ? <span class="ml-1.5 text-base font-normal tracking-normal text-foreground-muted">{item.unit}</span> : null}
             </p>
-            <p class="mt-1.5 text-sm/5 font-medium text-foreground">{item.label}</p>
-            {item.detail ? <p class="mt-1 text-xs/5 text-foreground-muted">{item.detail}</p> : null}
+            <p class="mt-1 text-sm/5 text-foreground-muted">{item.label}</p>
+
+            {item.visual?.kind === 'bars' ? (
+              <div class="mt-4 rounded-md bg-background p-3.5" aria-hidden="true">
+                <div class="space-y-2.5">
+                  {item.visual.rows.map((row) => {
+                    const total = row.value + (row.secondary ?? 0)
+                    const primaryPct = row.value > 0 ? Math.max(4, (row.value / barMax) * 100) : 0
+                    const secondaryPct =
+                      row.secondary && row.secondary > 0
+                        ? Math.max(3, Math.min(100 - primaryPct, (row.secondary / barMax) * 100))
+                        : 0
+                    const isMuted = item.visual?.kind === 'bars' && item.visual.rows.some((r) => r.highlight) && !row.highlight
+                    return (
+                      <div>
+                        <div class="flex items-baseline justify-between gap-2 text-xs/5">
+                          <span class:list={['truncate', row.highlight ? 'font-medium text-foreground' : 'text-foreground-muted']}>
+                            {row.label}
+                          </span>
+                          <span class:list={['shrink-0 whitespace-nowrap tabular-nums', row.highlight ? 'font-medium text-foreground' : 'text-foreground-muted']}>
+                            {row.text ?? total.toLocaleString('en-US')}
+                          </span>
+                        </div>
+                        <div class="mt-1 flex h-2 w-full overflow-hidden rounded-full bg-muted">
+                          {primaryPct > 0 ? (
+                            <div
+                              class:list={['h-full', isMuted ? 'bg-foreground-soft/45' : primaryFill, secondaryPct === 0 ? 'rounded-full' : 'rounded-l-full']}
+                              style={`width:${primaryPct.toFixed(1)}%`}
+                            />
+                          ) : null}
+                          {secondaryPct > 0 ? (
+                            <div
+                              class:list={['h-full rounded-r-full', softFill]}
+                              style={`width:${secondaryPct.toFixed(1)}%`}
+                            />
+                          ) : null}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+                {item.visual.legend ? (
+                  <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px]/4 text-foreground-soft">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class:list={['inline-block size-2 rounded-full', primaryFill]} />
+                      {item.visual.legend[0]}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class:list={['inline-block size-2 rounded-full', softFill]} />
+                      {item.visual.legend[1]}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            ) : item.visual?.kind === 'matrix' ? (
+              <div class="mt-4 rounded-md bg-background p-3.5" aria-hidden="true">
+                <div class="flex items-center justify-between gap-2 pb-1.5 text-[11px]/4 font-medium text-foreground-soft">
+                  <span>Question</span>
+                  <div class="flex shrink-0 items-center gap-1">
+                    {item.visual.columns.map((col) => (
+                      <span class="w-7 text-center">{col}</span>
+                    ))}
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  {item.visual.rows.map((row) => (
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="min-w-0 truncate text-xs/5 text-foreground">{row.label}</span>
+                      <div class="flex shrink-0 items-center gap-1">
+                        {row.cells.map((cell) => {
+                          const isZero = cell.startsWith('0/')
+                          return (
+                            <span
+                              class:list={[
+                                'inline-flex h-6 w-7 items-center justify-center rounded-sm text-[11px] font-medium tabular-nums',
+                                isZero ? 'bg-muted text-foreground-muted' : 'ss-cell-hit',
+                              ]}
+                            >
+                              {cell}
+                            </span>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {item.visual.footnote ? (
+                  <p class="mt-3 text-[11px]/4 text-foreground-soft">{item.visual.footnote}</p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {item.detail ? <p class="mt-auto pt-4 text-sm/6 text-foreground-muted text-pretty">{item.detail}</p> : null}
           </div>
         )
       })
@@ -45,18 +191,32 @@ const valueTone: Record<Tone, string> = {
 </figure>
 
 <style>
-  /* Warn stat values on bg-muted: >= 5.4:1 contrast in light and dark mode. */
-  .summary-warn {
-    color: oklch(48% 0.21 27);
+  .ss-fill-search {
+    background-color: var(--primary);
   }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .summary-warn {
-      color: oklch(74% 0.19 27);
-    }
+  .ss-fill-search-soft {
+    background-color: color-mix(in oklch, var(--primary) 35%, transparent);
   }
-
-  :global(:root[data-theme='dark']) .summary-warn {
-    color: oklch(74% 0.19 27);
+  .ss-fill-answers {
+    background-color: var(--warning);
+  }
+  .ss-fill-answers-soft {
+    background-color: color-mix(in oklch, var(--warning) 38%, transparent);
+  }
+  .ss-fill-ai {
+    background-color: var(--success);
+  }
+  .ss-fill-ai-soft {
+    background-color: color-mix(in oklch, var(--success) 35%, transparent);
+  }
+  .ss-fill-bing {
+    background-color: var(--info);
+  }
+  .ss-fill-bing-soft {
+    background-color: color-mix(in oklch, var(--info) 35%, transparent);
+  }
+  .ss-cell-hit {
+    background-color: var(--primary-soft);
+    color: var(--primary);
   }
 </style>

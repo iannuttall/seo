@@ -109,10 +109,10 @@ Cover: every post gets illustrated art, saved as `apps/web/public/blog/covers/<s
 Voice (from Ian, November 2026; applies to every blog post):
 
 - **Write it like Ian talking to someone he respects, with an opinion.** The research makes the post right; it isn't the post. A teardown is still a person saying what they'd do and why, not a report.
-- **Keep the description and lead short and plain.** Say what the post is about in the words you'd use out loud. Don't stack the finding, the method and the promise into one sentence.
+- **Keep the description and lead short, plain and commercial.** Plain English never means a dry audit log. Write `lead` as a two-sentence marketing hook: sentence one credits what the company already won and exposes the commercial gap in buyer terms; sentence two promises the playbook ("This is how I'd win those searches and send them to pages that convert."). Leave feature lists and engine counts to the cards and body, and never stack the finding, method and promise into one run-on sentence.
 - **Don't open on whatever prompted the post.** A tweet, a thread or a conversation can be the idea without being cited, credited or dated in the opening. If it earns a mention, put it lower down.
 - **Not every point needs a number or a date.** Use one where it changes what the reader believes. A paragraph can just be an opinion, an example or what Ian would do. Avoid a date or count in every sentence and every heading.
-- **Skip the formula in prose.** No heading that is a stat with a count, and no "N things" framing when plain words work. Vary the shape of sections; they don't all need claim, source, number, steps. (Teardowns do open with a 2×2 `SummaryStats` strip and a short "The short version" `Callout` so a founder sees the upside in 30 seconds; skip key-findings boxes on essay posts.)
+- **Skip the formula in prose.** No heading that is a stat with a count, and no "N things" framing when plain words work. Vary the shape of sections; they don't all need claim, source, number, steps. (Teardowns do open with a 2×2 visual `SummaryStats` strip in `/results`'s card style and the site's `ShortAnswer` block so a founder sees the upside in 30 seconds; skip key-findings boxes on essay posts.)
 - **Say only what the reader needs.** No background, history or naming for its own sake: "AEO, also called GEO" is enough, not which term is older. Cut any sentence that doesn't help the reader understand the point or act on it.
 - **Headings name the thing.** Every H2 says plainly what the section is about: "Where AEO and SEO actually differ", not "So what actually changed?". No teaser or rhetorical headings. They don't have to carry a keyword, and never stuff one in.
 - **Sources back up a point; they aren't the structure.** Quote one or two lines that make the point better than paraphrase, link the rest.
@@ -120,7 +120,7 @@ Voice (from Ian, November 2026; applies to every blog post):
 Series rules:
 
 - **Target about 2,500 words (rendered content, not MDX props), all value and no filler.** Cut anything that restates a card, chart or table, along with background, hedges and any sentence a reader wouldn't act on. Before the sceptical review, run an explicit **cut pass**: for every paragraph, ask whether it gives a finding, a number or an action, and cut it if not.
-- **Make the value scannable in 30 seconds.** Open with a 2×2 `SummaryStats` strip with the four headline numbers (covering all four tested AI engines in plain words on the buying-answers card rather than hiding three engines in prose below), then a short `Callout` ("The short version") stating what we found and where to start. Never stack more than two short paragraphs in a row anywhere in the post: break up prose with an exhibit, a card, a table, or a short list so the page never reads as a wall of text.
+- **Make the value scannable in 30 seconds with real visual design.** Open with a 2×2 `SummaryStats` strip modeled on `/results` (`ResultCard` + `ResultBadge`): never render four bare gray boxes with big coloured numbers and no visual. Give each card a `topic` and `category` channel badge (`answers`, `search`, `ai`, `chatgpt`, `bing`, `page`), a crisp headline figure with `unit`, a data-driven white-inset `visual` (`bars` for per-engine citations/mentions or rival traffic/DR comparisons, or `matrix` for multi-engine question misses), and one concise takeaway line. Follow `SummaryStats` with the site's shared `<ShortAnswer text="..." />` component (blue left rule, "Short answer" heading, at most four sentences of plain prose without raw Markdown links) instead of a gray `Callout`. Never stack more than two short paragraphs in a row anywhere in the post: break up prose with an exhibit, a card, a table, or a short list so the page never reads as a wall of text.
 - **Show AI prompts in `PromptCard`, never in bare count tables, stats jargon or raw query dumps.** Put each unbranded buying question you feature inside a `PromptCard` (engine label, exact question, what happens to the company today on the left, who AI cites today on the right, plain-English verdicts), backed by `samples: 3` per engine so no featured card rests on a single try. Never invent unmeasured "after" results inside a prompt card. Never use cryptic slash-count tables (`6/0/4/2`), raw ChatGPT fan-out query strings, or statistical jargon (`margin of error`, `±`, `confidence`, `samples`, `overlapping`, `noise`, `unbranded`) anywhere in reader-facing copy (lead, description, cards, captions, prose, plan, audit prompt or X post): log the maths in `sources.md`, keep the claims honest to non-overlapping ranges underneath, and state the result in plain everyday words (`"30 buying questions asked without naming <Company>"`, `"3 tries each"`, `"about even"`). Turn repeated fan-out sub-questions into plain-English buyer questions inside an exhibit or `ActionCards` item.
 - **Put every page title rewrite in one `SearchResult` toggle.** When several product or landing pages need new `<title>` tags and meta descriptions, put all of them into a single `SearchResult` with the `pages` prop so readers can toggle between pages in one block instead of hunting through paragraphs.
 - **Prove every technical fix with live evidence, and keep preventative fixes brief.** Before recommending a technical fix such as missing canonical tags, redirects or crawl traps, check Google for actual evidence of the problem (such as indexed duplicates or parameterised URLs), and verify canonicals in both HTML and HTTP `Link` headers. When live evidence shows an active problem, show it with a dedicated exhibit. When a specific `seo crawl` finding has no active duplicate indexing (preventative best practice), leave it out of `SummaryStats` and skip any dedicated `BeforeAfter` exhibit; put it as a single concise `Fix` row inside the compact Section 5 `UrlMap` checklist (labeled as preventative best practice) or a 1-to-2 sentence housekeeping note at the end.
@@ -150,7 +150,7 @@ Series rules:
 
 Sections, in this order, adjusted to the company (omit any section with no real finding). Keep each section visual and scannable: lead with what we found, then what to do, with at most two short paragraphs in a row.
 
-1. **Opening (30-second view):** open directly with a 2×2 `SummaryStats` strip of the four headline numbers (covering all four tested AI engines in plain words on the buying-answers card), followed by a short `Callout` titled "The short version" stating the gap and the first move.
+1. **Opening (30-second view):** open directly with a 2×2 `SummaryStats` strip in `/results`'s card style (each card carries a `topic`, a `category` badge, a crisp headline figure, a white-inset `bars` or `matrix` visual covering all four tested AI engines or rival comparisons, and one short takeaway line), followed by the site's `<ShortAnswer text="..." />` block (at most four sentences of plain prose stating the gap and the first move).
 2. **What we found in AI search (the hook):** two to four `PromptCard` blocks showing unbranded buying questions across ChatGPT, Gemini, Google AI Mode and Google AI Overviews backed by `samples: 3` (what happens to the company today beside who AI cites today), plus one visual (`CompareBars` or `TrafficMap`) showing 20-to-30-question share of voice against main rivals in plain English (keeping the margin-of-error maths in `sources.md` and only calling a lead when ranges do not overlap), and a **separate, explicitly labelled product-fact check** (up to 5 direct brand questions, never counted in visibility). Never dump raw fan-out strings, bare `6/0/4/2` tables, or statistical jargon here.
 3. **Where search traffic lands, and whether it converts:** `TrafficMap` (and 24-month trend when it tells a story) showing non-brand share and whether search and AI visits reach pages that can turn into sign-ups or dead-end on brand, docs or off-topic pages.
 4. **What to do first (numbered action sections, closest to revenue first):** break the concrete fixes into clear, scannable sections rather than one long narrative:
@@ -181,7 +181,8 @@ Every exhibit must show something the prose can't: what AI answers actually say,
 
 | Component | Use it for |
 |---|---|
-| `SummaryStats` | Four headline numbers in a 2×2 grid at the top of a teardown |
+| `SummaryStats` | Four visual headline cards in a 2×2 grid at the top of a teardown, styled like `/results` (`topic`, `category` badge, figure, white-inset `bars` or `matrix` visual, one-line takeaway) |
+| `ShortAnswer` | The site's standard blue-ruled "Short answer" summary right under `SummaryStats` (at most 4 plain-prose sentences, no raw Markdown links) |
 | `PromptCard` | One buyer AI prompt: prompt header over 2 columns (company today vs who AI cites today) with plain verdicts |
 | `ActionCards` | Structured 1- or 2-column recommendation cards with metric pills and target outcomes |
 | `TrafficMap` | Where a site's search traffic lands, by kind of page |
@@ -197,7 +198,7 @@ Every exhibit must show something the prose can't: what AI answers actually say,
 | `TitleSheet` | Title tags across many pages, with length, duplicates flagged and the fix; sortable |
 | `BeforeAfter` | Code, redirects, headers or link markup before and after a fix |
 | `PlanSteps` | The numbered action plan, and the Day 0 to Day 30 checks |
-| `Callout`, `Exhibit` | Short summary ("The short version") or anything else wrapped in the same panel |
+| `Callout`, `Exhibit` | Separate boxed notes (such as the product-fact check) or anything else wrapped in the same panel |
 
 ### Pick the exhibit for each finding
 
@@ -205,7 +206,7 @@ When a draft names a concrete thing a reader could look at, show it; don't only 
 
 | The finding is about | Show it with |
 |---|---|
-| The four headline numbers at the top of the teardown | `SummaryStats` (2×2 grid) followed by a `Callout` ("The short version") |
+| The four headline findings at the top of the teardown | `SummaryStats` (2×2 grid of `/results`-style cards with channel badges and white-inset `bars` or `matrix` visuals) followed by `ShortAnswer` |
 | What ChatGPT, Gemini, AI Mode or AI Overviews answer on a buyer prompt | `PromptCard` (one card per prompt, company today vs who AI cites today; never invent an unmeasured after state) |
 | Title tags and meta descriptions on one or more product pages | `SearchResult` (`pages` prop when rewriting 2+ pages so all rewrites live in one tabbed block) |
 | Titles across many pages, duplicates or a template pattern | `TitleSheet` |

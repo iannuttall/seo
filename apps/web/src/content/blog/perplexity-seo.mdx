@@ -1,0 +1,588 @@
+---
+title: Perplexity SEO and how to get cited in its answers
+description: How Perplexity's own search index picks sources, what our 541-site robots.txt check found, and the practical steps to get cited and mentioned in its answers.
+heading: Perplexity SEO and how to get cited in its answers
+lead: Perplexity runs its own search index and links to its sources by default, and 28.6% of its cited URLs also rank in Google's top 10 in an Ahrefs study. Getting cited comes down to crawler access, clear passages and credible mentions across the web.
+date: '2026-12-13'
+topic: ai-answers
+draft: false
+cover:
+  alt: An archivist at a tall wooden card cabinet holds up a single matte teal index card and reads it under a brass lamp, while the dark hallway stretches quietly to the left.
+  title: left
+---
+
+import { taskPrompt } from '@/content/setup-prompts'
+
+export const robotsAllow = `User-agent: PerplexityBot
+Allow: /
+
+# Optional if you want to keep model training crawlers out
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /`
+
+export const cloudflareRule = `(http.user_agent contains "PerplexityBot" and ip.src in {<PerplexityBot IP ranges>})
+or (http.user_agent contains "Perplexity-User" and ip.src in {<Perplexity-User IP ranges>})`
+
+export const jsShellHtml = `<body>
+  <div id="root"></div>
+  <script src="/assets/app.js"></script>
+</body>`
+
+export const serverHtml = `<body>
+  <main>
+    <h1>Team billing plans</h1>
+    <p>Starter is $25 a month for up to 5 seats with unlimited invoices.
+    Pro is $75 a month for up to 20 seats with automatic tax exports.</p>
+  </main>
+</body>`
+
+export const vaguePassage = `## Pricing and plans
+
+We believe every growing business deserves flexible billing that scales
+with its ambitions. Our plans are built to meet you where you are, with
+options tailored for solo founders and larger teams alike.`
+
+export const clearPassage = `## How much Example Billing costs
+
+Example Billing costs $25 a month on Starter (up to 5 seats and unlimited
+invoices) and $75 a month on Pro (up to 20 seats, multi-currency billing
+and automatic tax exports). Every plan includes a 14-day free trial with
+no credit card required.`
+
+<SummaryStats
+  items={[
+    {
+      topic: 'Google top-10 overlap',
+      category: 'answers',
+      value: '28.6%',
+      unit: 'of cited URLs',
+      label: 'Rank in Google top 10 for the same prompt',
+      visual: {
+        kind: 'bars',
+        max: 40,
+        rows: [
+          { label: 'Perplexity', value: 28.6, text: '28.6%', highlight: true },
+          { label: 'Ahrefs average', value: 12.0, text: '12.0%' },
+          { label: 'ChatGPT (in-text)', value: 8.0, text: '8.0%' },
+          { label: 'ChatGPT (refs)', value: 6.1, text: '6.1%' },
+        ],
+      },
+      detail: 'Ahrefs study of 15,000 long-tail prompts. Closest match to Google among standalone AI assistants.',
+    },
+    {
+      topic: 'PerplexityBot blocks',
+      category: 'answers',
+      value: '16.6%',
+      unit: 'of top sites',
+      label: 'Block PerplexityBot in robots.txt',
+      visual: {
+        kind: 'bars',
+        max: 25,
+        rows: [
+          { label: 'PerplexityBot', value: 16.6, text: '90 / 541', highlight: true },
+          { label: 'Claude-SearchBot', value: 13.1, text: '71 / 541' },
+          { label: 'OAI-SearchBot', value: 11.5, text: '62 / 541' },
+          { label: 'Googlebot', value: 2.4, text: '13 / 541' },
+        ],
+      },
+      detail: '90 of 541 readable Tranco top-1,000 robots.txt files block PerplexityBot, against 0 of 48 B2B SaaS sites.',
+    },
+    {
+      topic: 'Cited page age',
+      category: 'answers',
+      value: '250',
+      unit: 'days newer',
+      label: 'Publish date than Google organic on average',
+      visual: {
+        kind: 'bars',
+        max: 1500,
+        rows: [
+          { label: 'Google organic', value: 1416, text: '1,416 d' },
+          { label: 'Perplexity', value: 1166, text: '1,166 d', highlight: true },
+          { label: 'Gemini', value: 1118, text: '1,118 d' },
+          { label: 'ChatGPT', value: 958, text: '958 d' },
+        ],
+      },
+      detail: 'Ahrefs study of 17 million cited URLs (1,166 vs 1,416 days since publication, and 53 days newer on last update).',
+    },
+    {
+      topic: 'Perplexity visit share',
+      category: 'answers',
+      value: '0.004%',
+      unit: 'from Perplexity',
+      label: 'Of tracked visits across 126,535 sites in a month',
+      visual: {
+        kind: 'bars',
+        max: 0.6,
+        rows: [
+          { label: 'All AI assistants together', value: 0.60, text: '0.60%' },
+          { label: 'ChatGPT', value: 0.47, text: '0.47%' },
+          { label: 'Meta AI', value: 0.10, text: '0.10%' },
+          { label: 'Perplexity', value: 0.004, text: '0.004%', highlight: true },
+        ],
+      },
+      detail: 'Ahrefs Web Analytics benchmark, latest month. Perplexity sent 47,723 of 1.15 billion visits. Search engines sent 26.57%.',
+    },
+  ]}
+/>
+
+<ShortAnswer
+  class="my-8"
+  text="Perplexity answers questions by searching its own web index, scoring individual passages by keyword and meaning, and linking to the sources it used. To get cited, keep PerplexityBot and Perplexity-User open in robots.txt and your firewall, serve your main text in plain HTML, and win page one in Google for the exact questions buyers ask. Keep your product and comparison pages genuinely current, and earn mentions across review sites, third-party lists and communities rather than betting on one platform."
+/>
+
+Most guides on Perplexity SEO recycle the same generic advice and tell you to add FAQ schema or refresh your pages every week. Perplexity actually tells us a lot more about how its search works than most AI engines do, and the real data points in a simpler direction.
+
+Good Perplexity SEO is still mostly good SEO, aimed at an engine that searches the web by default and picks passages to quote. Because all AI assistants combined still send 0.60% of tracked visits against 26.57% from search engines across 126,535 sites in [Ahrefs' AI vs Search benchmark](https://ahrefs.com/benchmarks/ai-vs-search), the sensible move is doing the work that pays off in Google and Perplexity together.
+
+## How Perplexity's own search index picks sources
+
+Perplexity doesn't just wrap Google or Bing APIs anymore. In its [Search API architecture post](https://www.perplexity.ai/hub/blog/architecting-and-evaluating-an-ai-first-search-api), Perplexity Research explains that its own search index tracks over 200 billion unique URLs, handles 200 million daily queries and processes tens of thousands of indexing operations a second.
+
+That architecture changes how a page wins a citation. Rather than handing an AI model whole web pages, Perplexity breaks each page into what it calls "self-contained spans, each of which can be individually retrieved and ranked at query time", preserving lists and tables where they carry structured facts.
+
+<PlanSteps
+  steps={[
+    {
+      marker: 'Stage 1',
+      title: 'Crawl and schedule recrawls',
+      body: 'PerplexityBot crawls allowed URLs, and a machine-learning model predicts how important each page is and how often it changes so high-value pages refresh more often.',
+    },
+    {
+      marker: 'Stage 2',
+      title: 'Parse into self-contained passages',
+      body: 'Dynamic AI-guided parsers extract the main text, lists and tables into separate sub-document spans so the model only receives relevant sections.',
+    },
+    {
+      marker: 'Stage 3',
+      title: 'Retrieve by keyword and meaning',
+      body: 'Every query searches both a lexical index and a semantic index, then merges the candidates. Matching the buyer’s literal wording still matters here.',
+    },
+    {
+      marker: 'Stage 4',
+      title: 'Prefilter stale pages and rerank passages',
+      body: 'Early filters drop clearly non-responsive or stale content, fast scorers narrow the pool, and cross-encoder rerankers score whole pages and individual spans.',
+    },
+    {
+      marker: 'Stage 5',
+      title: 'Write the answer with numbered citations',
+      body: 'Each answer includes numbered links back to the original sources, with Deep Research running dozens of searches and reading hundreds of sources.',
+    },
+  ]}
+/>
+
+Perplexity's Help Center on [how Perplexity works](https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work) backs up that last stage. Pro Search runs on its own on paid plans, and Deep Research builds a report from hundreds of sources in two to four minutes.
+
+One difference from ChatGPT matters. ChatGPT answers many how-to and definition questions from memory without searching. In [Suganthan Mohanadasan's captures](https://suganthan.com/blog/how-perplexity-picks-sources) of eight Pro queries, Perplexity searched the web every time, even for a how-to that ChatGPT answered from memory.
+
+His captures also show Perplexity's rewritten searches staying close to the words people type. The sample is one account and eight queries, so trust the pattern more than the exact counts.
+
+<Callout title="What Perplexity's source labels and publisher deals really mean">
+Perplexity's Help Center on [understanding source labels](https://www.perplexity.ai/help-center/en/articles/20260806-understanding-source-labels) explains the small shield icon next to some cited domains (Government, Academic or Trusted). Labels rate a whole domain on objective checks such as whether the site corrects mistakes, states who wrote each piece and separates news from advertising and opinion. Most domains have no label, and Perplexity says no label isn't a negative signal.
+
+Perplexity also states plainly that "Perplexity's partnerships, payments, and other business arrangements do not affect a site's label", so publisher deals such as the [Publishers' Program](https://www.perplexity.ai/hub/blog/introducing-the-perplexity-publishers-program) and [Comet Plus](https://www.perplexity.ai/hub/blog/introducing-comet-plus) don't buy a label. They are revenue-sharing programs for publishers, and Perplexity doesn't describe either as a way to earn citations.
+</Callout>
+
+## Let PerplexityBot and Perplexity-User through robots.txt and your firewall
+
+Perplexity runs two crawlers, and [its crawler docs](https://docs.perplexity.ai/guides/bots) give each one a different job.
+
+- **PerplexityBot** builds the search index. It follows robots.txt, and changes take up to 24 hours to reach it.
+- **Perplexity-User** fetches a page when someone asks Perplexity a question. Perplexity says it "generally ignores robots.txt rules."
+
+Perplexity says neither one is used to train AI models.
+
+To see how real sites treat them, I checked robots.txt on the top 1,000 sites in the public [Tranco list](https://tranco-list.eu/list/XNGVN), and 541 had a readable file. I also checked 50 B2B SaaS and developer-tool sites, and 48 had one. Big publishers block PerplexityBot far more often than ChatGPT's search bot. SaaS sites almost never block it.
+
+<CompareBars
+  title="Share of top sites blocking each crawler on their home page"
+  caption="Original check of 541 readable robots.txt files from the top 1,000 Tranco domains (list XNGVN), parsed against each site's final redirected home URL with robots-parser."
+  highlight="PerplexityBot (search)"
+  unit="% blocked"
+  rows={[
+    { label: 'GPTBot (training)', value: 21.3, note: '115 of 541 blocked (92 explicit, 23 catch-all)' },
+    { label: 'ClaudeBot (training)', value: 20.7, note: '112 of 541 blocked (87 explicit, 25 catch-all)' },
+    { label: 'Google-Extended (training and Gemini)', value: 18.1, note: '98 of 541 blocked (76 explicit, 22 catch-all)' },
+    { label: 'PerplexityBot (search)', value: 16.6, note: '90 of 541 blocked (67 explicit, 23 catch-all)' },
+    { label: 'Perplexity-User (user fetch)', value: 14.4, note: '78 of 541 blocked (46 explicit despite docs saying it generally ignores robots.txt)' },
+    { label: 'Claude-SearchBot (search)', value: 13.1, note: '71 of 541 blocked (44 explicit, 27 catch-all)' },
+    { label: 'ChatGPT-User (user fetch)', value: 12.9, note: '70 of 541 blocked (46 explicit, 24 catch-all)' },
+    { label: 'OAI-SearchBot (search)', value: 11.5, note: '62 of 541 blocked (38 explicit, 24 catch-all)' },
+    { label: 'Googlebot (search)', value: 2.4, note: '13 of 541 blocked (2 explicit, 11 catch-all)' },
+  ]}
+/>
+
+Four findings from that check change what you should do.
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: 'News sites block Perplexity more than ChatGPT',
+      metric: '30 sites vs 2',
+      body: '30 top sites let ChatGPT’s search bot in but block PerplexityBot, including Forbes, Bloomberg, the Washington Post, Wired, the FT, Reuters and the WSJ. Only 2 do the reverse. Of the 92 sites that block GPTBot by name, 51 still let ChatGPT’s search bot in, but only 38 let PerplexityBot in.',
+      outcome: 'If you block training bots, check you didn’t block PerplexityBot with them.',
+    },
+    {
+      title: 'Allow-lists shut Perplexity out',
+      metric: '11 of 23 catch-all blocks',
+      body: '11 of the 23 sites that block PerplexityBot with a catch-all rule still let Googlebot in by name. X, Pinterest, IMDb, Reuters and the WSJ work this way. Any crawler missing from their list is turned away.',
+      outcome: 'If you run an allow-list, add PerplexityBot to it.',
+    },
+    {
+      title: 'Some sites block a fetcher that ignores the rule',
+      metric: '46 of 541 sites',
+      body: '46 sites block Perplexity-User by name, including the New York Times, the BBC, CNN and Amazon. Perplexity says that fetcher generally ignores robots.txt.',
+      outcome: 'A robots.txt rule alone may not keep Perplexity-User out.',
+    },
+    {
+      title: 'SaaS sites already let Perplexity in',
+      metric: '0 of 48 block it',
+      body: 'None of the 48 SaaS sites block either Perplexity crawler, Stripe, Linear, Notion, Vercel and HubSpot among them. Figma, Loom and Canva block GPTBot for training and still leave every search bot open.',
+      outcome: 'Letting Perplexity in won’t put you ahead of rivals. A firewall block by mistake puts you behind.',
+    },
+  ]}
+/>
+
+Blocking PerplexityBot keeps your product specs, prices and page text out of Perplexity's index. Perplexity's [robots.txt help page](https://www.perplexity.ai/help-center/en/articles/10354969-how-does-perplexity-follow-robots-txt) says it may still index the domain, headline and a short summary of a blocked page.
+
+[Cloudflare reported](https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives) seeing undeclared browser-like fetches when Perplexity's bots were blocked. Perplexity [disputed](https://www.perplexity.ai/hub/blog/agents-or-bots-making-sense-of-ai-on-the-open-web) that report.
+
+### Check your firewall too
+
+Perplexity publishes its crawler addresses in two files. [perplexitybot.json](https://www.perplexity.ai/perplexitybot.json) lists 21 IPs and [perplexity-user.json](https://www.perplexity.ai/perplexity-user.json) lists 10, and none of them overlap. [Perplexity's crawler docs](https://docs.perplexity.ai/guides/bots) warn about two Cloudflare limits.
+
+- The Free plan allows one custom IP list, which isn't enough for both bots.
+- Bot Fight Mode can't be skipped with WAF custom rules.
+
+In the SaaS check, Algolia answered a request sent as PerplexityBot with a Cloudflare 403 challenge. A test like that doesn't come from Perplexity's own addresses, so the real crawler may still get through. Check your server logs or Cloudflare AI Crawl Control for what the real PerplexityBot gets, as our [AI crawler firewall guide](/blog/ai-crawlers-firewall) explains.
+
+<BeforeAfter
+  title="Four access checks to verify before touching your copy"
+  caption="Switch tabs for robots.txt, Cloudflare WAF, an empty JS shell and server-rendered HTML. Pull current IP ranges from perplexitybot.json (21 IPs) and perplexity-user.json (10 IPs)."
+  sides={[
+    {
+      label: 'robots.txt',
+      code: robotsAllow,
+      note: 'Allows PerplexityBot for search while keeping training bots optional. Changes take up to 24 hours to reach Perplexity.',
+    },
+    {
+      label: 'Cloudflare WAF',
+      code: cloudflareRule,
+      note: 'Set action to Skip above blocking rules, using each bot’s own IP list (0 IPs overlap). Bot Fight Mode cannot be skipped by custom WAF rules.',
+    },
+    {
+      label: 'Empty JS shell',
+      code: jsShellHtml,
+      note: 'What a client-side single-page app sends before JavaScript runs. Vercel found PerplexityBot did not render JavaScript, so a page like this may show it no product copy or pricing.',
+    },
+    {
+      label: 'Plain HTML',
+      code: serverHtml,
+      note: 'Server-rendered or prerendered HTML puts prices, seat caps and product facts directly in the first response.',
+    },
+  ]}
+/>
+
+Single-page apps need extra care. A React or Vue app built in the browser sends an empty shell until its scripts run. [Vercel's AI crawler study](https://vercel.com/blog/the-rise-of-the-ai-crawler) found PerplexityBot didn't render JavaScript, though a later [searchVIU test](https://www.searchviu.com/en/schema-markup-and-ai-in-2025-what-chatgpt-claude-perplexity-gemini-really-see/) saw Perplexity's index pick up a price only JavaScript showed.
+
+Either way, rendering is unreliable. Prerender or server-render every commercial and guide page so the text sits in the first HTML response.
+
+## What Perplexity actually cites, and why single-platform playbooks break
+
+Large citation studies on Perplexity disagree sharply with each other, and that disagreement is the most useful data point you can read before spending time on off-site work.
+
+<KeywordTable
+  title="What five large datasets say Perplexity cites most"
+  caption="Each study uses its own prompt mix, unit and time window, so figures cannot be averaged across rows."
+  sortBy="study"
+  columns={[
+    { key: 'study', label: 'Study', format: 'text' },
+    { key: 'sample', label: 'Sample', format: 'text' },
+    { key: 'leaders', label: 'Top cited domains', short: 'Leaders', format: 'text' },
+    { key: 'takeaway', label: 'What stands out', short: 'Note', format: 'text' },
+  ]}
+  rows={[
+    {
+      study: 'Ahrefs Top 50 US',
+      sample: '3.1M US queries',
+      leaders: 'Reddit (24.6%), YouTube (14.2%)',
+      takeaway: 'Share of top-50 citations. Wikipedia (7.2%) and Amazon (4.3%) next.',
+    },
+    {
+      study: 'Ahrefs UGC live',
+      sample: '435,998 responses',
+      leaders: 'Wikipedia (2.47%), Trustpilot (1.75%)',
+      takeaway: 'Cited % of one day of responses. The benchmark updates daily, so these shares move.',
+    },
+    {
+      study: 'Surfer AI Search',
+      sample: '10.37M citations',
+      leaders: 'Reddit (18.9%), LinkedIn (6.6%)',
+      takeaway: 'Share of top 50. Review and directory sites (Clutch, G2) took 21.6%.',
+    },
+    {
+      study: 'Profound',
+      sample: '680M citations (3 engines)',
+      leaders: 'Reddit (6.6%), YouTube (2.0%)',
+      takeaway: 'Share of all Perplexity citations, followed by Gartner (1.0%) and Yelp (0.8%).',
+    },
+    {
+      study: 'Semrush',
+      sample: '230K prompts (13 weeks)',
+      leaders: 'Reddit, LinkedIn, NIH',
+      takeaway: 'Wikipedia sat near 0.8% of responses while Reddit drifted down over the window.',
+    },
+  ]}
+/>
+
+Look closely at the two Ahrefs rows. In Ahrefs' [top-50 study](https://ahrefs.com/blog/most-cited-domains-perplexity) of 3.1 million US queries, Reddit and YouTube led. Ahrefs' [live benchmark](https://ahrefs.com/benchmarks/ugc-citations) tells a different story. Over 30 days, YouTube's cited share fell 91.2% to 0.12% of responses, while Trustpilot rose 202.4%, Reddit 188.8% and LinkedIn 128.6%.
+
+Read those swings loosely. The benchmark updates daily, and its Perplexity sample shrank about sixfold over the same 30 days.
+
+Anyone selling you a one-channel trick ("just post on Reddit" or "just publish YouTube videos") is chasing last month's snapshot.
+
+Studies from [Profound](https://www.tryprofound.com/blog/ai-platform-citation-patterns), [Surfer](https://surfer.ai/blog/most-cited-domains-perplexity/) and Ahrefs all show review platforms (Yelp, G2, Clutch, Trustpilot) among Perplexity's most-cited domains, next to community sites. [Semrush](https://www.semrush.com/blog/most-cited-domains-ai/) puts Reddit, LinkedIn and NIH on top instead.
+
+The safer bet is a spread of sources, meaning reviews, editorial roundups, community discussion and your own clear primary pages.
+
+One number points more clearly to traditional SEO. In Ahrefs' [15,000-prompt overlap study](https://ahrefs.com/blog/ai-search-overlap), Perplexity stood far closer to Google's top 10 than ChatGPT, Gemini or Copilot. The AI Overviews figure below comes from Ahrefs' [companion study](https://ahrefs.com/blog/search-rankings-ai-citations/).
+
+<CompareBars
+  title="Cited URLs that also rank in Google's top 10 for the same prompt"
+  caption="Ahrefs 15,000-prompt overlap study (with Google AI Overviews from Ahrefs' companion top-10 citation study). Perplexity aligns closest to Google among standalone AI assistants despite running its own index."
+  highlight="Perplexity"
+  unit="% in Google top 10"
+  rows={[
+    { label: 'Google AI Overviews', value: 76.0, note: 'Companion Ahrefs study, extension of Google Search' },
+    { label: 'Perplexity', value: 28.6, note: 'Nearly 3 in 10 cited URLs rank in Google top 10' },
+    { label: 'Ahrefs average', value: 12.0, note: 'Average of five citation types across Perplexity, ChatGPT, Gemini and Copilot' },
+    { label: 'ChatGPT (in-text citations)', value: 8.0, note: '92% do not rank in Google top 10 for the same prompt' },
+    { label: 'ChatGPT (references)', value: 6.1, note: 'Bottom-of-response reference links' },
+  ]}
+/>
+
+That 28.6% overlap isn't proof that Google rankings automatically cause Perplexity citations, because Perplexity builds its index with its own bot and partner crawlers and ranks with its own models. It does show that the fundamentals that put a page in Google's top 10 (clear topic match, real links, clean HTML, strong first-party facts) carry further into Perplexity than into ChatGPT.
+
+## Five practical changes that earn Perplexity citations
+
+Every change below improves the page for a real buyer first and lines up with how Perplexity retrieves and scores passages.
+
+On freshness, Ahrefs' [17-million-citation freshness study](https://ahrefs.com/blog/do-ai-assistants-prefer-to-cite-fresh-content) found Perplexity's cited pages averaged 250 days newer since original publication than Google organic results (and 53 days newer since last update), with newer pages tending to appear earlier in the answer.
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: '1. Match the literal search words on page one',
+      metric: '28.6% Google top-10 overlap (Ahrefs)',
+      body: 'Perplexity searches with both lexical and semantic indexes and keeps default query rewrites close to the words people type. Put the buyer’s plain phrasing in your title, H1 and section headings, and cover follow-up questions as sections on the same page rather than splitting them into thin pages.',
+      outcome: 'Gets your page into the retrieved candidate set on both Google and Perplexity.',
+    },
+    {
+      title: '2. Write self-contained sections Perplexity can quote',
+      metric: 'Sub-document span scoring (Perplexity)',
+      body: 'Because Perplexity splits pages into spans and reranks them with cross-encoders, treat every H2 section as a standalone answer. State the subject and the concrete fact, price or spec in the first sentence, and use clean HTML tables for side-by-side comparisons (a writing heuristic rather than a proven ranking rule).',
+      outcome: 'Helps your passage survive reranking against competing pages and snippets.',
+    },
+    {
+      title: '3. Keep commercial pages genuinely up to date',
+      metric: '53d newer updates, 250d publish (Ahrefs)',
+      body: 'Perplexity’s prefilter drops stale pages and its ML scheduler revisits pages that update meaningfully. Refresh pricing, plan limits, integrations and screenshots when they actually change, keep sitemap lastmod accurate, and put years in titles only when a page covers something that changes each year such as prices, rankings or rules, updating it when the year turns (never in URLs).',
+      outcome: 'Keeps core pages out of the stale filter and aligned with Perplexity’s recency bias.',
+    },
+    {
+      title: '4. Ship honest comparisons and broaden third-party proof',
+      metric: '21.6% of top-50 citations (Surfer)',
+      body: 'Publish tested head-to-head comparison pages that state fairly where each rival wins. For "best" lists, either test options honestly without putting yourself first every time, or take the cautious route of ranking rivals and placing your product in a separate note. Off-site, earn reviews on G2, Trustpilot or Clutch, pitch cited roundups, and join Reddit, LinkedIn and YouTube openly under your own name.',
+      outcome: 'Covers both first-party comparison queries and the off-site sources Perplexity rotates between.',
+    },
+  ]}
+/>
+
+A fifth move matters for complex B2B purchases. Perplexity says Deep Research runs dozens of searches and reads hundreds of sources. In Suganthan's capture it ran about 3 searches and read 2 to 4 chosen pages in full.
+
+So publish at least one deep reference or original data page for your core category. Give it real author bylines, a clear method and visible corrections when numbers change. That suits Deep Research and matches the editorial checks behind Perplexity's source labels.
+
+Local businesses have one more check. In Suganthan's captures, "near me" questions went through a separate maps search. Keep your business name, address, hours and categories accurate on the big map and review directories.
+
+Replacing vague slogans with literal product wording helps both Google and Perplexity's lexical retrieval find the page.
+
+<SearchResult
+  title="Rewriting vague product titles for literal retrieval"
+  caption="Switch tabs to compare example SaaS product and comparison titles. Clear buyer wording helps both Google and Perplexity's lexical retrieval."
+  pages={[
+    {
+      label: 'Pricing page',
+      before: {
+        url: 'https://example.com/pricing',
+        site: 'Example Billing',
+        title: 'Flexible plans for every stage | Example Billing',
+        description: 'Discover pricing designed to grow with your business. Pick the tier that fits your workflow and start scaling faster today.',
+      },
+      after: {
+        url: 'https://example.com/pricing',
+        site: 'Example Billing',
+        title: 'Invoicing software pricing and plans | Example Billing',
+        description: 'Starter is $25 a month for up to 5 seats with unlimited invoices. Pro is $75 a month for 20 seats and automatic tax exports. 14-day free trial.',
+      },
+      note: 'Replaces marketing filler with the category term and concrete plan prices in plain HTML.',
+    },
+    {
+      label: 'Comparison page',
+      before: {
+        url: 'https://example.com/compare/rival',
+        site: 'Example Billing',
+        title: 'Why teams switch from Rival | Example Billing',
+        description: 'See how Example Billing delivers a modern invoicing experience compared to legacy alternatives.',
+      },
+      after: {
+        url: 'https://example.com/compare/rival',
+        site: 'Example Billing',
+        title: 'Example Billing vs Rival for small teams',
+        description: 'Side-by-side comparison of Example Billing and Rival on seat pricing, multi-currency invoices, tax exports and where each tool fits best.',
+      },
+      note: 'Matches the literal "X vs Y" query Perplexity searches and signals an honest trade-off breakdown.',
+    },
+  ]}
+/>
+
+The same shift applies inside the page body. A passage that opens with concrete numbers gives Perplexity's span reranker an exact fact to cite, whereas a slogan opener gets skipped for a review site that actually states the price.
+
+<BeforeAfter
+  title="Turning a vague pricing section into a quotable span"
+  caption="A writing heuristic based on Perplexity's sub-document span retrieval. Concrete facts in plain HTML also save human buyers from hunting through tooltips."
+  before={{
+    label: 'Vague opener',
+    code: vaguePassage,
+    note: 'No prices, seat limits or product name in the opening lines, so a span scorer has nothing factual to extract.',
+  }}
+  after={{
+    label: 'Self-contained span',
+    code: clearPassage,
+    note: 'Mentions the product, states exact monthly prices, seat caps and trial terms in plain text right under the heading.',
+  }}
+/>
+
+When you do off-site work for Perplexity, keep it clean. If founders or staff reply on Reddit or LinkedIn about your category, say plainly who you work for under one real account. When pitching editors of roundup lists that Perplexity cites, send concrete product specs or offer an unconditional free trial with disclosure, never buy links for rankings and never join link exchanges.
+
+## What won't move your Perplexity citations
+
+Several common "Perplexity SEO" tactics either have no evidence behind them or contradict [Google's AI optimization guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: 'JSON-LD schema for AI citations',
+      metric: 'Keep for Google',
+      body: 'In Ahrefs’ 1,885-page test against 4,000 pages that did not add schema, JSON-LD produced no citation lift on ChatGPT, Google AI Mode or AI Overviews. Separately, searchVIU’s test found that no AI system, Perplexity included, read a price that existed only in JSON-LD.',
+      outcome: 'Keep structured data for Google rich results and entity clarity, not Perplexity citations.',
+    },
+    {
+      title: 'Publishing an llms.txt file',
+      metric: 'For agents',
+      body: 'Perplexity’s crawler and help docs never mention llms.txt as a source signal, and Google Search ignores it. Publish llms.txt to help coding and task agents read your docs rather than expecting Perplexity citations.',
+      outcome: 'Worth adding for agent docs, with no evidence of citation lift in Perplexity.',
+    },
+    {
+      title: 'Weekly date bumps without real edits',
+      metric: 'Skip',
+      body: 'Changing a visible "updated" date or dateModified without meaningful edits is the fake freshness Google’s helpful content guidance warns against, and it does not fix stale numbers inside the passage.',
+      outcome: 'Update dates only when facts, prices or examples actually change.',
+    },
+    {
+      title: 'One thin page per question wording',
+      metric: 'Skip',
+      body: 'Google’s AI guidance calls a separate page for every query variation scaled content abuse when it is done mainly to manipulate rankings or AI answers. Answer related buyer questions as clear H2 sections on one solid page.',
+      outcome: 'Concentrates links and authority on one page that serves the reader.',
+    },
+  ]}
+/>
+
+You can read the primary evidence behind those calls in [Ahrefs' schema citation study](https://ahrefs.com/blog/schema-ai-citations/), [searchVIU's live AI retrieval experiment](https://www.searchviu.com/en/schema-markup-and-ai-in-2025-what-chatgpt-claude-perplexity-gemini-really-see/) and our own [llms.txt SEO breakdown](/blog/llms-txt-seo).
+
+## How to check Perplexity access and measure Perplexity visits
+
+Measuring Perplexity takes three separate jobs, and no single tool covers all three.
+
+### 1. Check that Perplexity can read your pages
+
+- SEO Skill's [site crawl](/docs/crawl) checks robots.txt for both Perplexity crawlers. With JavaScript rendering on, it flags pages whose main text only appears after scripts run.
+- The [AEO readiness checker](/tools/aeo-readiness-checker) checks robots.txt once you sign in with Google. It flags up to eight key pages with thin HTML and asks for your home page as PerplexityBot to spot firewall blocks.
+- That request doesn't come from Perplexity's addresses. To see what the real crawlers get, drop a few days of access logs into the free [server log analyzer](/tools/server-log-analyzer).
+
+### 2. Count the visits Perplexity sends
+
+Connect your analytics, and your agent reports Perplexity visits in each tool's own terms. See the [report docs](/docs/report) and [data docs](/docs/data) for the details.
+
+<KeywordTable
+  title="What SEO Skill reads from each analytics tool"
+  sortBy="tool"
+  columns={[
+    { key: 'tool', label: 'Analytics tool', short: 'Tool', format: 'text' },
+    { key: 'counts', label: 'What it counts', short: 'Counts', format: 'text' },
+    { key: 'pages', label: 'Split by page', short: 'By page', format: 'text' },
+  ]}
+  rows={[
+    { tool: 'Clicky', counts: 'AI referral visits, site-wide', pages: 'No' },
+    { tool: 'Google Analytics', counts: 'Sessions and key events from Perplexity', pages: 'Yes' },
+    { tool: 'Simple Analytics', counts: 'AI visitors from referrers and utm tags, site-wide', pages: 'No' },
+  ]}
+/>
+
+Treat these totals as a floor. Visits from Perplexity's apps, or with the referrer stripped, land in Direct.
+
+### 3. Track citations yourself
+
+**SEO Skill's [AI visibility checker](/features/ai-visibility-checker) doesn't ask Perplexity.** It asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews. To track Perplexity citations, pick one of these.
+
+- Save 20 to 30 buying questions that don't mention your brand. Ask them in Perplexity once a month, and note which page gets cited and whether your facts are right.
+- Pair SEO Skill with a tracker that covers Perplexity, such as [Ahrefs Brand Radar](/alternatives/ahrefs-brand-radar) or [Peec AI](/alternatives/peec-ai).
+
+<PlanSteps
+  steps={[
+    {
+      marker: 'Day 0',
+      title: 'Verify crawler access and plain HTML',
+      body: 'Confirm robots.txt allows PerplexityBot, check server logs or Cloudflare AI Crawl Control for 403s on Perplexity’s published IPs, and confirm prices and specs render without JavaScript.',
+    },
+    {
+      marker: 'Day 3',
+      title: 'Rewrite titles and opening spans on top commercial pages',
+      body: 'Put literal buyer wording in titles and H1s, and open each H2 section with a standalone sentence stating the concrete fact, price or limit.',
+    },
+    {
+      marker: 'Day 7',
+      title: 'Publish one honest comparison page and refresh stale facts',
+      body: 'Ship a tested head-to-head comparison for your main rival, update outdated numbers on your pricing and docs pages, and submit changed URLs to Google and IndexNow.',
+    },
+    {
+      marker: 'Day 14',
+      title: 'Close third-party citation gaps',
+      body: 'Ask happy customers for honest reviews on the review sites Perplexity cites in your niche, and pitch the cited editorial roundups where your product is missing.',
+    },
+    {
+      marker: 'Day 30',
+      title: 'Recheck your fixed prompt list and analytics',
+      body: 'Re-run your 20 to 30 buying questions in Perplexity, compare cited pages and product-fact accuracy, and check Perplexity referral sessions and conversions in your analytics.',
+    },
+  ]}
+/>
+
+## Check your own site for Perplexity with SEO Skill
+
+SEO Skill can run the crawler, HTML and referral side of this checklist through your agent today, using your own crawl and analytics data.
+
+<CodeBlock prompt value={taskPrompt(`Check whether my site is ready for Perplexity and how much traffic Perplexity already sends. Crawl the site with JavaScript rendering on to check robots.txt for PerplexityBot and Perplexity-User and flag any key product, pricing or guide pages where main text only appears after JavaScript runs. Then pull my AI assistant sessions, landing pages and key events from Google Analytics (or site-wide AI visitors from Simple Analytics) over the last 28 days, and list the top three commercial pages to rewrite with clearer titles and self-contained opening sections.`, undefined, true)} />
+
+For a quick browser check first, run SEO Skill's [AEO readiness checker](/tools/aeo-readiness-checker) or paste your robots.txt into the free [robots.txt validator](/tools/robots-txt-validator).
+
+## How this was checked
+
+- The top-1,000 robots.txt check used public Tranco list [XNGVN](https://tranco-list.eu/list/XNGVN), parsed with robots-parser against each site's final redirected home URL. Of the 1,000 domains, 541 returned a readable robots.txt, 65 returned 404 or 410, 67 returned HTML or bot-check pages, 56 returned HTTP errors and 271 timed out or failed DNS or TLS.
+- The 50-site B2B SaaS and developer-tool check covered 50 well-known software domains. Of the 50, 48 returned readable robots.txt files (webflow.com and screamingfrog.co.uk errored), and 48 home pages loaded cleanly for a browser user agent (screamingfrog.co.uk and canva.com returned 403 challenges).
+- Official IP counts come from live reads of [perplexitybot.json](https://www.perplexity.ai/perplexitybot.json) (21 IPv4 prefixes) and [perplexity-user.json](https://www.perplexity.ai/perplexity-user.json) (10 IPv4 prefixes), with 0 overlapping prefixes.

@@ -33,7 +33,7 @@ out-of-date year in a title does more harm than none. Keep years out of URLs,
 so the page keeps its address and links when it's updated. ChatGPT and
 Gemini add years to many of their searches.
 
-- Posts: how-to-get-cited-by-chatgpt, query-fan-out.
+- Posts: how-to-get-cited-by-chatgpt, query-fan-out, perplexity-seo.
 
 ## Self-ranking "best X" lists work today, done credibly
 
@@ -49,7 +49,7 @@ mention it in a separate note. SEO Skill does that on its own lists because
 Ian chose to, not because data shows it works better. Don't present talk of
 Google clamping down on brands' own lists as proven.
 
-- Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo.
+- Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo, perplexity-seo.
 
 ## AEO is mostly SEO
 
@@ -59,7 +59,7 @@ GEO (generative engine optimization) is the same work under another label,
 and a page may answer GEO searches, such as GEO vs SEO and AEO vs GEO, by
 saying so. AEO spam is old SEO spam on new platforms.
 
-- Posts: aeo-vs-seo, how-to-get-cited-by-chatgpt, query-fan-out.
+- Posts: aeo-vs-seo, how-to-get-cited-by-chatgpt, query-fan-out, perplexity-seo.
 
 ## Pages are made for the reader first
 
@@ -84,7 +84,7 @@ recommend making the page that covers the topic serve its reader better.
 Cover related questions as sections on the page that already ranks. Google's
 guide calls a page for every fan-out query scaled content abuse.
 
-- Posts: query-fan-out, how-to-get-cited-by-chatgpt, keyword-clustering.
+- Posts: query-fan-out, how-to-get-cited-by-chatgpt, keyword-clustering, perplexity-seo.
 
 ## Publish at scale only with research and a person deciding
 
@@ -132,7 +132,7 @@ JavaScript shows is a bigger gap for agents than a missing llms.txt. Adding
 schema didn't increase AI citations in Ahrefs' study; keep it for Google's
 rich results and for making clear who you are.
 
-- Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo, llms-txt-seo, teardowns.
+- Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo, llms-txt-seo, teardowns, perplexity-seo.
 
 ## Agent standards are about agents using a site, not rankings
 

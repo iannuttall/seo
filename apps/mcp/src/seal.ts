@@ -75,6 +75,8 @@ export type Sealed =
   // a row in cli_links, so removing the row ends them.
   | { k: 'cli-device'; linkId: string; exp: number }
   | { k: 'cli'; linkId: string }
+  // A directory reviewer's browser, after /review-login (demo.ts).
+  | { k: 'reviewer'; exp: number }
   // A refresh token, access token or key kept in D1.
   | { k: 'secret'; value: string }
 

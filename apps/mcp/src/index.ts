@@ -23,6 +23,7 @@ import {
 import { connectRoute } from './connect.ts'
 import { checkCosts, sendCostReport } from './cost-report.ts'
 import { forgetCreditIps } from './credit.ts'
+import { reviewLogin } from './demo.ts'
 import { failureReport } from './failure-report.ts'
 import { cliFeedback, reportProblem, sendWeeklyReport } from './feedback.ts'
 import { directory } from './google.ts'
@@ -132,6 +133,9 @@ async function route(
   }
   if (pathname === '/oauth/authorize' && method === 'GET') {
     return authorize(request, env)
+  }
+  if (pathname === '/review-login') {
+    return reviewLogin(request, env)
   }
   if (pathname === '/oauth/google' && method === 'POST') {
     return toGoogle(request, env)
@@ -290,6 +294,7 @@ export default {
       !pathname.startsWith('/account/') &&
       !pathname.startsWith('/oauth/authorize') &&
       !pathname.startsWith('/oauth/google') &&
+      pathname !== '/review-login' &&
       !pathname.startsWith('/oauth/callback') &&
       !pathname.startsWith('/oauth/bing/') &&
       !pathname.startsWith('/oauth/indexmysite/')

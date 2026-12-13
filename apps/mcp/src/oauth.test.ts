@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
+import { reviewLogin } from './demo.ts'
 import { authorize, register, token } from './oauth.ts'
-import { seal, sha256Base64Url } from './seal.ts'
+import { seal, sha256Base64Url, unseal } from './seal.ts'
 import { revokeTokens } from './store.ts'
 
 const env = {
@@ -126,4 +127,85 @@ test('OAuth codes are single-use and revoking tokens invalidates refresh tokens'
   assert.equal((await refresh()).status, 200)
   await revokeTokens(dbEnv, 'u1')
   assert.equal((await refresh()).status, 400)
+})
+
+test('only a browser that signed in at /review-login skips Google, and only into the demo account', async () => {
+  const reviewerEnv = {
+    ...env,
+    REVIEWER_PASSWORD: 'p'.repeat(40),
+    DB: {
+      prepare: () => ({ bind: () => ({}) }),
+      batch: async () => [],
+    },
+  } as unknown as Env
+  const login = async (username: string, password: string) => {
+    const form = new FormData()
+    form.set('username', username)
+    form.set('password', password)
+    return reviewLogin(
+      new Request('https://seoskill.example/review-login', {
+        method: 'POST',
+        body: form,
+      }),
+      reviewerEnv,
+    )
+  }
+  for (const [username, password] of [
+    ['reviewer', 'p'.repeat(39)],
+    ['admin', 'p'.repeat(40)],
+  ]) {
+    const refused = await login(username, password)
+    assert.equal(refused.status, 401, username)
+    assert.equal(refused.headers.get('set-cookie'), null)
+  }
+  const mark = (await login('reviewer', 'p'.repeat(40))).headers
+    .get('set-cookie')
+    ?.split(';')[0]
+  assert.ok(mark?.startsWith('seo_reviewer='))
+
+  const signIn = async (redirectUri: string, cookie?: string) => {
+    const registered = await register(
+      new Request('https://seoskill.example/oauth/register', {
+        method: 'POST',
+        body: JSON.stringify({ redirect_uris: [redirectUri] }),
+      }),
+      reviewerEnv,
+    )
+    const { client_id } = (await registered.json()) as { client_id: string }
+    const url = new URL('https://seoskill.example/oauth/authorize')
+    for (const [key, value] of Object.entries({
+      client_id,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      state: 's',
+      code_challenge: 'c'.repeat(43),
+      code_challenge_method: 'S256',
+    })) {
+      url.searchParams.set(key, value)
+    }
+    return authorize(
+      new Request(url, cookie ? { headers: { cookie } } : {}),
+      reviewerEnv,
+    )
+  }
+  const chatgpt = 'https://chatgpt.com/connector_platform_oauth_redirect'
+  // No mark, a forged mark, or another client: the normal Google page.
+  for (const [redirectUri, cookie] of [
+    [chatgpt, undefined],
+    [chatgpt, 'seo_reviewer=forged'],
+    ['https://attacker.example/landing', mark],
+  ] as const) {
+    const page = await signIn(redirectUri, cookie)
+    assert.equal(page.headers.get('location'), null, `${redirectUri} ${cookie}`)
+  }
+  const skipped = await signIn(chatgpt, mark)
+  assert.equal(skipped.status, 302)
+  const back = new URL(skipped.headers.get('location') ?? '')
+  assert.equal(`${back.origin}${back.pathname}`, chatgpt)
+  const code = await unseal(
+    reviewerEnv.SEAL_KEY,
+    back.searchParams.get('code'),
+    'code',
+  )
+  assert.equal(code?.userId, 'demo-reviewer')
 })

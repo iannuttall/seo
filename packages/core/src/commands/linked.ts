@@ -75,7 +75,12 @@ export class LinkedAccounts {
 
   constructor(
     input: {
-      google: { email: string; token: () => Promise<string> }[]
+      // A token for Google's API, or a whole fetch, such as the hosted
+      // demo account's made-up Google (apps/mcp/src/demo.ts).
+      google: (
+        | { email: string; token: () => Promise<string> }
+        | { email: string; fetch: GoogleFetch }
+      )[]
       bing: BingCall[]
     },
     // What to do when a sign-in is missing or cannot read a site, such as
@@ -84,7 +89,7 @@ export class LinkedAccounts {
   ) {
     this.google = input.google.map((account) => ({
       email: account.email,
-      google: bearerFetch(account.token),
+      google: 'fetch' in account ? account.fetch : bearerFetch(account.token),
     }))
     this.bing = bingRouter(input.bing)
   }

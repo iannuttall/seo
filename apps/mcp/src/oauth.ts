@@ -1,5 +1,6 @@
 import { agentFromClientName } from '@seo/core/hosted'
 import { noteSignIn, turnstilePassed, turnstileSiteKey } from './credit.ts'
+import { ensureDemoUser, isReviewerBrowser, reviewerSignIn } from './demo.ts'
 import { view } from './page.ts'
 import { googleSignedIn, googleSignInUrl } from './providers.ts'
 import { type Sealed, seal, sha256Base64Url, unseal } from './seal.ts'
@@ -178,14 +179,26 @@ export async function authorize(request: Request, env: Env): Promise<Response> {
   ) {
     return fail('This sign-in link must use PKCE with S256.')
   }
-  const flow = await seal(env.SEAL_KEY, {
+  const opened: Flow = {
     k: 'flow',
     clientId,
     redirectUri,
     state: params.get('state'),
     challenge: challengeValue,
     exp: Date.now() + FLOW_TTL,
-  })
+  }
+  // A directory reviewer who signed in at /review-login (demo.ts) skips
+  // Google and gets the demo account. Nobody else sees any of it.
+  if (
+    reviewerSignIn(env, redirectUri) &&
+    (await isReviewerBrowser(request, env))
+  ) {
+    const back = new URL(redirectUri)
+    if (opened.state) back.searchParams.set('state', opened.state)
+    back.searchParams.set('iss', env.PUBLIC_URL)
+    return backWithCode(env, opened, back, await ensureDemoUser(env))
+  }
+  const flow = await seal(env.SEAL_KEY, opened)
   const host = new URL(redirectUri).host || new URL(redirectUri).protocol
   return view(env, {
     view: 'connect',
@@ -311,6 +324,18 @@ export async function callback(
   }
   // A flow that skipped the connect page's form has no Turnstile result.
   await noteSignIn(env, userId, request, flow.human === true)
+  return backWithCode(env, flow, back, userId)
+}
+
+type Flow = Extract<Sealed, { k: 'flow' }>
+
+// Sends the browser back to the agent with a one-time code for userId.
+async function backWithCode(
+  env: Env,
+  flow: Flow,
+  back: URL,
+  userId: string,
+): Promise<Response> {
   back.searchParams.set(
     'code',
     await seal(env.SEAL_KEY, {

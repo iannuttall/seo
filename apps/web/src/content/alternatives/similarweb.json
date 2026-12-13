@@ -41,7 +41,7 @@
     "you want AI brand visibility and ad intelligence in the same tool.",
     "you are on a Business or Enterprise package and want that data in Claude or ChatGPT through its connector."
   ],
-  "answer": "Semrush is the best free Similarweb alternative, with a free plan of 10 reports a day for competitor keyword, backlink and domain research. Ubersuggest's free account gives beginners 3 searches a day, and SpyFu's free version gives a first look at a competitor's paid and organic keywords. Stay with Similarweb if you need traffic, audience and channel estimates for competitor sites you cannot see in your own analytics.",
+  "answer": "Ahrefs is the closest Similarweb alternative, with a $99 a month Traffic Explorer add-on that shows total visits, traffic channels and countries for any site, on top of any Ahrefs plan including the free one. Semrush’s free traffic checker gives one look a day at any site’s visits and engagement with no account. No free tool shows a competitor’s full traffic and channel mix, so stay with Similarweb if you need audience and market data at scale.",
   "sources": [
     {
       "fact": "Self-service plans, prices, history per plan",
@@ -74,6 +74,21 @@
     {
       "fact": "10 years of historical data",
       "url": "https://www.similarweb.com/corp/about/"
+    },
+    {
+      "fact": "Ahrefs Traffic Explorer add-on, $99 a month, any plan including Free, free checker",
+      "url": "https://ahrefs.com/traffic-checker"
+    },
+    {
+      "fact": "Semrush Traffic & Market Pro $289 a month, free plan sample domains only",
+      "url": "https://www.semrush.com/kb/1121-semrush-traffic-and-market"
+    },
+    {
+      "fact": "Semrush free website traffic checker, once a day with no account",
+      "url": "https://www.semrush.com/website"
     }
-  ]
+  ],
+  "title": "Best Similarweb alternatives, free and paid",
+  "description": "Compare Ahrefs, Semrush, SpyFu and more Similarweb alternatives for website traffic estimates, free and paid, with what each one shows before you pay.",
+  "leadWithFree": false
 }

@@ -312,8 +312,14 @@ export const suiteRanked: Record<
   },
   similarweb: {
     job: 'traffic estimates for any website',
-    ours: 'Free with no account, 3 checks a day each, for traffic estimates, competitor keywords, Domain Rating by Ahrefs and domain age for any domain. Your own Search Console and Google Analytics in your AI agent at no cost.',
-    picks: ['semrush', 'ubersuggest', 'spyfu', 'se-ranking'],
+    ours: 'Free with no account, 3 checks a day each, for organic search traffic estimates, competitor keywords, Domain Rating by Ahrefs and domain age for any domain. It does not estimate total visits, traffic channels or audiences, so it does not replace Similarweb for those. Your own Search Console and Google Analytics in your AI agent at no cost.',
+    picks: [
+      'ahrefs-traffic-explorer',
+      'semrush-traffic',
+      'spyfu',
+      'ubersuggest',
+      'se-ranking',
+    ],
   },
   ubersuggest: {
     job: 'keyword ideas, site audits and competitor checks',
@@ -406,6 +412,10 @@ export const pickSuits: Record<string, string> = {
     'competitor keyword, backlink and domain research on a few domains a day',
   ahrefs:
     'auditing your own verified sites, and one AI Content Helper draft a month',
+  'ahrefs-traffic-explorer':
+    'total visits, 10+ traffic channels, countries and audience overlap for any domain, as an add-on to the free Ahrefs plan',
+  'semrush-traffic':
+    'a free daily look at any site’s visits and engagement, then full traffic and market data on a paid toolkit',
   ubersuggest: 'beginners who need a few keyword or site checks a day',
   mangools: 'quick keyword difficulty checks a few times a day',
   spyfu: 'a first look at a competitor’s paid and organic keywords',
@@ -564,6 +574,22 @@ export const listPicks: Record<
     priceFrom: 'No paid plan',
     href: 'https://search.google.com/search-console',
     link: 'Open Search Console',
+  },
+  'ahrefs-traffic-explorer': {
+    name: 'Ahrefs Traffic Explorer',
+    freeShort: 'Free traffic checker',
+    free: 'The free website traffic checker gives a traffic estimate for any website or page. Full Traffic Explorer reports are free only for sites you verify. Other domains need the Traffic Explorer add-on, which works on any Ahrefs plan, including the free one.',
+    priceFrom: '$99 a month (Traffic Explorer add-on)',
+    href: '/alternatives/ahrefs',
+    link: 'More about Ahrefs',
+  },
+  'semrush-traffic': {
+    name: 'Semrush Traffic & Market',
+    freeShort: '1 free traffic check a day',
+    free: 'The free website traffic checker estimates total visits, unique visitors, engagement, and organic and paid traffic for any domain, once a day with no account. A free account gets 10 reports a day, but its Traffic Analytics reports only show sample domains. Full traffic and market data for any domain needs the Traffic & Market toolkit.',
+    priceFrom: '$289 a month (Traffic & Market Pro)',
+    href: '/alternatives/semrush',
+    link: 'More about Semrush',
   },
   neuronwriter: {
     name: 'NeuronWriter',

@@ -134,7 +134,14 @@ export const openclaw: AgentGuide = {
       href: 'https://docs.openclaw.ai/automation/cron-jobs',
     },
   ],
-  related: [],
+  related: [
+    {
+      title: 'Hermes Agent SEO',
+      text: 'Another self-hosted agent, on a laptop, a VPS or a sandbox, with cron built in.',
+      href: '/guides/hermes-agent-seo',
+      link: 'Hermes Agent guide',
+    },
+  ],
   faq: [
     {
       question: 'Can OpenClaw do SEO on its own?',

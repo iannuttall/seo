@@ -88,6 +88,15 @@ const pricingGuides: Record<string, string> = {
 }
 const pricingGuide = pricingGuides[item.slug]
 
+// Suites with a head-to-head page, linked under the at-a-glance prices.
+const headToHeads: Record<string, { question: string; title: string; href: string; covers: string }> = {
+  ahrefs: { question: 'Choosing between Ahrefs and Semrush?', title: 'Ahrefs vs Semrush', href: '/alternatives/ahrefs-vs-semrush', covers: 'compares them on price, free use, history and agent access' },
+  semrush: { question: 'Choosing between Semrush and Ahrefs?', title: 'Ahrefs vs Semrush', href: '/alternatives/ahrefs-vs-semrush', covers: 'compares them on price, free use, history and agent access' },
+  spyfu: { question: 'Choosing between SpyFu and Ahrefs?', title: 'SpyFu vs Ahrefs', href: '/alternatives/spyfu-vs-ahrefs', covers: 'compares them on price, free use, ad and ranking history and backlinks' },
+  ubersuggest: { question: 'Weighing Ubersuggest against the bigger suites?', title: 'Ubersuggest vs Ahrefs and Semrush', href: '/alternatives/ubersuggest-vs-ahrefs', covers: 'compares the three on price, lifetime plans, free use and backlink data' },
+}
+const headToHead = headToHeads[item.slug]
+
 // An official MCP server whose vendor's suite has its own alternatives page.
 const suitePages: Record<string, string> = {
   'moz-mcp': 'moz',
@@ -234,6 +243,11 @@ const faq = [
         {pricingGuide ? (
           <p class="mt-6 text-base leading-7 text-foreground-muted">
             The <a class="underline underline-offset-4" href={pricingGuide}>{item.short} pricing guide</a> has every plan, what extra users cost and when to pay yearly.
+          </p>
+        ) : null}
+        {headToHead ? (
+          <p class="mt-6 text-base leading-7 text-foreground-muted">
+            {headToHead.question} <a class="underline underline-offset-4" href={headToHead.href}>{headToHead.title}</a> {headToHead.covers}.
           </p>
         ) : null}
         {suitePage ? (

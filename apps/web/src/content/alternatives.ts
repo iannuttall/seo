@@ -286,7 +286,15 @@ export const suiteRanked: Record<
   semrush: {
     job: 'keyword, competitor and backlink research',
     ours: 'Free with no account, 3 checks a day each, for competitor keywords, SERPs, traffic estimates and backlinks for any domain. Your own Search Console in your AI agent at no cost.',
-    picks: ['ubersuggest', 'spyfu', 'mangools', 'moz', 'openseo', 'se-ranking'],
+    picks: [
+      'ubersuggest',
+      'spyfu',
+      'mangools',
+      'moz',
+      'serpstat',
+      'openseo',
+      'se-ranking',
+    ],
   },
   ahrefs: {
     job: 'backlink and competitor research',
@@ -439,6 +447,8 @@ export const pickSuits: Record<string, string> = {
   sitebulb:
     'two weeks of a full desktop audit with visual explanations, with no card',
   'se-ranking': 'two weeks of a full SEO suite, with no card',
+  serpstat:
+    'ten keyword, site and link searches a day on a free account, with no card',
   answerthepublic: 'question ideas from autocomplete, three searches a day',
   openseo:
     'hosting a whole research app yourself, or paying by usage instead of a subscription',

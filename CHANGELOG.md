@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.71.1
+
+### Fixed
+
+- The `cited-pages` report section works for a site without a business
+  context. It reads the site's latest kept AI answer check of any
+  questions, matches the site by its domain name and leaves the competitor
+  columns empty. Before, it returned no data until a context was written.
+
 ## 0.71.0
 
 ### Added

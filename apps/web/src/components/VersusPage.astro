@@ -1,0 +1,156 @@
+---
+// One "X vs Y" page under /alternatives, from its entry in
+// src/content/comparisons.ts: the answer first, who each tool suits, the
+// facts side by side with the tool each row favours, a year's cost, then
+// where SEO Skill fits, said plainly because we make it.
+import { DatabaseIcon, MoneyBag02Icon, WebDesign01Icon } from '@hugeicons/core-free-icons'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import type { Comparison } from '@/content/comparisons'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+type Props = { page: Comparison }
+const { page } = Astro.props
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Alternatives', href: '/alternatives' },
+  { label: page.h1 },
+]
+const icon = (href: string) => (href.endsWith('-pricing') ? MoneyBag02Icon : href === '/alternatives' ? DatabaseIcon : WebDesign01Icon)
+const link = 'underline underline-offset-4'
+---
+
+<BaseLayout title={page.title} description={page.description} canonicalPath={`/alternatives/${page.slug}`} {breadcrumbs} dateModified={page.checked} framed={false}>
+  <main data-agent-content>
+    <LandingHero title={page.h1} lead={page.lead} answer={page.answer} setupId="versus-setup" author />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="pick-heading">
+        <SectionHeading
+          id="pick-heading"
+          title="Which one should you pick?"
+          text="Pick by the job you do most. Each reason comes from the facts in the table below."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            page.picks.map((side) => (
+              <div class="rounded-lg bg-muted p-6">
+                <h3 class="text-base font-medium text-foreground">{side.lead}</h3>
+                <ul class="mt-4 divide-y divide-border">
+                  {side.reasons.map((reason) => (
+                    <li class="py-3 text-base leading-7 text-foreground-muted">{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        page.matchups.map((matchup) => (
+          <section class="site-frame" aria-labelledby={`${matchup.id}-heading`}>
+            <SectionHeading id={`${matchup.id}-heading`} title={matchup.title} text={matchup.text} />
+            <div class="rounded-lg bg-muted px-6">
+              <div class="hidden gap-6 border-b border-border py-4 text-sm font-medium text-foreground sm:grid sm:grid-cols-[9rem_1fr_1fr]">
+                <span />
+                {matchup.tools.map((tool) => (
+                  <span>{tool.name}</span>
+                ))}
+              </div>
+              {matchup.rows.map((row) => (
+                <div class="grid gap-2 border-b border-border py-4 last:border-b-0 sm:grid-cols-[9rem_1fr_1fr] sm:gap-6">
+                  <span class="text-sm leading-6 font-medium text-foreground">{row.label}</span>
+                  {row.values.map((value, index) => (
+                    <div class="text-sm leading-6 text-foreground-muted">
+                      <div class="font-medium text-foreground sm:hidden">{matchup.tools[index].name}</div>
+                      <p>{value}</p>
+                      {row.ahead === index ? (
+                        <span class="mt-2 inline-flex rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">{matchup.tools[index].name} ahead</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p class="mt-6 text-base leading-7 text-foreground-muted">
+              The <a class={link} href={matchup.tools[0].href}>{matchup.tools[0].name} alternatives</a> and <a class={link} href={matchup.tools[1].href}>{matchup.tools[1].name} alternatives</a> pages rank the free tools for the same jobs.
+            </p>
+          </section>
+        ))
+      }
+
+      <section class="site-frame" aria-labelledby="cost-heading">
+        <SectionHeading
+          id="cost-heading"
+          title="What a year costs for one person"
+          text="The plan one person would pick on each, paid monthly. SEO Skill is on the chart too, because it is the cheaper way to do part of the job."
+        />
+        <div class="max-w-3xl">
+          <CompareBars
+            rows={page.yearCost}
+            prefix="$"
+            unit="a year"
+            keepOrder
+            highlight="One person on SEO Skill"
+            title="A year for one person, paid monthly"
+            caption={page.yearCaption}
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="ours-heading">
+        <div class="max-w-3xl rounded-lg bg-muted p-6 sm:p-8">
+          <h2 id="ours-heading" class="text-xl font-medium -tracking-[0.2px] text-foreground">Where SEO Skill fits</h2>
+          <p class="mt-2 text-base leading-7 text-foreground">
+            We make SEO Skill, so weigh this part with that in mind. It isn’t a copy of either tool and has no index of its own. Your AI agent reads your own Search Console and Google Analytics free, and runs keyword, SERP and competitor research by the request from a $10 a month plan, with unlimited sites and no fee per person.
+          </p>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">{page.ours} The <a class={link} href="/docs/keys">research keys guide</a> shows how.</p>
+          <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+            <a class={link} href="#versus-setup">Set up SEO Skill free</a>{' '}
+            <a class={link} href="/tools">Browse the free tools</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Questions about {page.h1}
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion id="versus-faq" items={page.faq} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="more-heading">
+        <SectionHeading
+          id="more-heading"
+          title="More SEO tool comparisons"
+          text="Each tool’s plans and starting price, next to SEO Skill."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {page.related.map((item) => (
+            <HomeCard title={item.title} text={item.text} icon={icon(item.href)} href={item.href} link={item.link} />
+          ))}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Try SEO Skill on your own site"
+          text="Add SEO Skill to your agent, sign in with Google and ask for your site's quick wins. It reads your Search Console live, so you can keep your other tools while you decide."
+        />
+        <SetupPrompts id="versus-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

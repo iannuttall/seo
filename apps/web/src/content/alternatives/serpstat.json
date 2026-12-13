@@ -1,0 +1,81 @@
+{
+  "slug": "serpstat",
+  "name": "Serpstat",
+  "url": "https://serpstat.com/page/pricing-plans/",
+  "kind": "seo suite",
+  "checked": "2026-12-13",
+  "summary": "Serpstat is a hosted SEO suite for keyword research, competitor and site analysis, backlinks, rank tracking, site audits and AI visibility, priced by daily searches.",
+  "signIn": "Create a Serpstat account. A Freemium account needs no card and has no time limit. Paid plans start with a 7-day free trial of Individual or Team, once per account. The trial needs a card, which is checked with a $1 charge that is returned, and it renews into the paid plan after 7 days unless you turn off automatic renewal. The MCP server signs in with your Serpstat account through OAuth, or with your API token.",
+  "tools": "Keyword research, site and competitor analysis, backlink analysis, rank tracking with daily updates, site audit and one-page audit, keyword clustering, text analysis, batch domain analysis, AI tools and AI Visibility tracking of brand mentions in ChatGPT, Claude, Gemini and other AI models (Team and up). The API and the Serpstat MCP server come with Team and higher, on that plan's API credits (200,000 a month on Team, 400,000 on Team x2, 2,000,000 on Agency), with each request using credits by method. Free single-purpose checkers on its site run 10 times a day each.",
+  "dataSources": [
+    "Serpstat's own databases: 8.79B keywords, 1.27B domains and 8.77M ads across its Google databases, per its database statistics page",
+    "Top-100 Google results, ads and search suggestions for keywords in its database",
+    "A Bing US database",
+    "Its own backlink index",
+    "AI answers from ChatGPT, Claude, Gemini and other models (AI Visibility)"
+  ],
+  "clients": [
+    "Serpstat web app",
+    "Browser extension (Chrome, Firefox, Opera, Edge)",
+    "Claude (web, desktop and mobile)",
+    "Claude Code",
+    "ChatGPT (web, mobile and Windows desktop)",
+    "Cursor",
+    "Gemini CLI",
+    "Codex CLI",
+    "Other MCP-compatible clients"
+  ],
+  "webChat": "Yes, on Team and higher plans",
+  "free": "Freemium account with no card and no time limit: 10 searches a day for sites, keywords and links, 10 results per report and 10 pages to audit, with no API, AI tools or batch analysis. Free checkers on its site (competitor comparison, Domain Rank, domain overview, AI content detection) run 10 times a day each. Paid plans have a one-time 7-day free trial that needs a card and renews into a charge.",
+  "price": "Individual $69 a month, or $50 a month billed annually (1 user, 5 projects, 100 searches a day, 10,000 position checks, 30,000 audit pages, no API). Team $129 a month, or $100 a month billed annually (3 users, unlimited projects, 500 searches a day, 50,000 position checks, API and MCP with 200,000 credits, 1,500 AI Visibility checks). Team x2 $209 a month, or $169 a month billed annually (6 users, 1,000 searches a day, 400,000 API credits). Agency $499 a month, or $410 a month billed annually (30 users, 5,000 searches a day, 2,000,000 API credits, white-label reports). Annual billing saves up to 27%. Prices in USD. Extra AI Visibility checks cost $40 per 1,000.",
+  "freeShort": "Freemium, 10 searches a day",
+  "priceFrom": "$69 a month (Individual)",
+  "writeActions": "Not on your site or in Google. Through the API and MCP it can work with projects inside Serpstat, such as rank tracking and audits. No Search Console write actions stated.",
+  "dataStorage": "Not stated on the pages checked.",
+  "history": "Domain history is a report in its domain analysis tools, but the length is not stated on its pricing page. Rank tracking history builds from when a project starts.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You want a full SEO suite with 100 searches a day for less than the largest suites charge.",
+    "You work on several country markets and want Google databases for many regions in one account.",
+    "You want API and MCP access in Claude or ChatGPT, with 3 users, on the Team plan.",
+    "You want AI Visibility checks included on Team instead of bought as an add-on."
+  ],
+  "answer": "Semrush is the best free Serpstat alternative, with a free plan of 10 reports a day for competitor keyword, backlink and domain research. Ubersuggest's free account gives beginners 3 searches a day, and Mangools' free plan gives 5 lookups a day for quick keyword difficulty checks. Stay with Serpstat if you want a full SEO suite with 100 searches a day for less than the largest suites charge.",
+  "title": "Best Serpstat alternatives, free and paid",
+  "leadWithFree": false,
+  "sources": [
+    {
+      "fact": "Plans, monthly and annual prices, limits, users, API credits, AI Visibility, trial and $1 card check",
+      "url": "https://serpstat.com/page/pricing-plans/"
+    },
+    {
+      "fact": "Freemium account with no card, 10 searches a day, 10 results per report, 10 pages to audit",
+      "url": "https://serpstat.com/page/trial-free"
+    },
+    {
+      "fact": "Trial once per account, renewal and cancellation",
+      "url": "https://serpstat.com/help"
+    },
+    {
+      "fact": "Free checkers, 10 a day each",
+      "url": "https://serpstat.com/page/free-seo-tools"
+    },
+    {
+      "fact": "Database sizes",
+      "url": "https://serpstat.com/stat"
+    },
+    {
+      "fact": "MCP on Team and higher, OAuth and API token sign-in, credits by method",
+      "url": "https://help.serpstat.com/en/articles/14968958-serpstat-mcp"
+    },
+    {
+      "fact": "MCP clients",
+      "url": "https://api-docs.serpstat.com/mcp/http-intro"
+    },
+    {
+      "fact": "MCP sign-in options and CLI clients",
+      "url": "https://api-docs.serpstat.com/mcp/getting-started"
+    }
+  ]
+}

@@ -63,7 +63,7 @@ const picks = ranked.picks.map((slug) => {
 // "Paid from $29 a month", or the vendor's own words when there is no price.
 const paidLine = (price: string) => (/^[$€£\d]/.test(price) ? `Paid from ${price}` : price)
 // Suites are searched as "free X alternative"; other tools as "X alternatives".
-const free = suite ? 'free ' : ''
+const free = suite && item.leadWithFree !== false ? 'free ' : ''
 // SEO Skill first, then the page's own answer on the best other tools for
 // the same job, so the short answer can be quoted whole.
 const shortAnswer = `SEO Skill is ${suite ? 'a free alternative' : 'an alternative'} to ${item.short} that does the SEO work for you, a good fit if ${ranked.fit}. ${item.answer}`
@@ -87,6 +87,12 @@ const pricingGuides: Record<string, string> = {
   semrush: '/alternatives/semrush-pricing',
 }
 const pricingGuide = pricingGuides[item.slug]
+
+// An official MCP server whose vendor's suite has its own alternatives page.
+const suitePages: Record<string, string> = {
+  'moz-mcp': 'moz',
+}
+const suitePage = competitors.find((entry) => entry.slug === suitePages[item.slug])
 
 const glance = [
   { label: 'Free use', ours: 'Every on-demand tool with no usage cap', theirs: item.freeShort },
@@ -143,8 +149,8 @@ const faq = [
 <BaseLayout title={item.title ?? `Best ${free}${item.short} alternatives`} {description} canonicalPath={`/alternatives/${item.slug}`} {breadcrumbs} dateModified={item.checked} framed={false}>
   <main data-agent-content>
     <LandingHero
-      title={suite ? `Free ${item.short} alternatives` : `${item.short} alternatives`}
-      lead={`The ${suite ? 'free tools' : 'options'} for ${ranked.job}, ranked by what each one gives you before you pay.`}
+      title={free ? `Free ${item.short} alternatives` : `${item.short} alternatives`}
+      lead={`The ${free ? 'free tools' : 'options'} for ${ranked.job}, ranked by what each one gives you before you pay.`}
       answer={shortAnswer}
       setupId="alternative-setup"
       author
@@ -228,6 +234,11 @@ const faq = [
         {pricingGuide ? (
           <p class="mt-6 text-base leading-7 text-foreground-muted">
             The <a class="underline underline-offset-4" href={pricingGuide}>{item.short} pricing guide</a> has every plan, what extra users cost and when to pay yearly.
+          </p>
+        ) : null}
+        {suitePage ? (
+          <p class="mt-6 text-base leading-7 text-foreground-muted">
+            Weighing up {suitePage.short} itself? The <a class="underline underline-offset-4" href={`/alternatives/${suitePage.slug}`}>{suitePage.short} alternatives</a> page ranks the other SEO suites by what they give you free.
           </p>
         ) : null}
       </section>

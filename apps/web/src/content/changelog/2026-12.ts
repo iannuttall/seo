@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-13',
+    kind: 'Fixed',
+    title: 'Cited pages work before you write a business context',
+    text: 'Ask which pages AI answers cite for your site and you get the list from your latest check, whatever questions it asked. Before, it said there was no data until you had written a business context.',
+    link: {
+      href: '/docs/ai-visibility#see-which-pages-ai-answers-cite',
+      label: 'See which pages AI answers cite',
+    },
+  },
+  {
     date: '2026-12-11',
     kind: 'Fixed',
     title: 'Exact ranking pages no longer time out',

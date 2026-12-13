@@ -18,14 +18,15 @@ import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 // The pages on other sites that the site's AI answer checks cite, as a list
 // to work through: every cited page, what kind of page it is, whether it
 // already mentions the site and the next step for it. Read from the latest
-// check of the business context's AI questions kept in progress, so it
+// AI answer check kept in progress, of the business context's AI questions
+// when it has one, else of whatever questions were asked, so it
 // spends no provider credit. The most cited pages are read live to see if
 // they mention the site; what was read is kept with the check, so the same
 // check is not read twice.
 
 export const CITED_PAGES_SECTION = 'cited-pages'
 export const CITED_PAGES_SECTION_TEXT =
-  "every page on another site that the latest AI answer check of the business context's questions cites, most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live), which competitors in the business context it mentions, and the next step for it. Pages that mention a competitor but not the site come first, with how to find a topical reason to pitch each one. Spends no provider credit."
+  "every page on another site that the latest AI answer check of the site cites (of the business context's AI questions when there is one, else of any questions), most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live), which competitors in the business context it mentions, and the next step for it. Pages that mention a competitor but not the site come first, with how to find a topical reason to pitch each one. Spends no provider credit."
 
 // Pages read live each time, most cited first.
 const MAX_READ = 20
@@ -247,29 +248,27 @@ export async function runCitedPages(
     )
   }
   const { site } = input
+  // Without a business context there are no competitors or brand names to
+  // judge by, but the site's own check still lists the pages it cites.
   const context = await deps.context.read(site)
-  if (!context) {
-    throw new CommandError(
-      'NO_DATA',
-      `${site} has no business context, which holds the AI questions and competitors. Write it first: ${deps.call('next', { site })}.`,
-    )
-  }
-  const { definition } = contextDefinition(site, context)
+  const definition = context
+    ? contextDefinition(site, context).definition
+    : undefined
   const runs = (await store.runs(site)).filter(
     (run): run is ProgressRun & AnswerRun => run.kind === 'ai_answers',
   )
-  const shares = answerShares(runs, definition.questions)
+  const shares = answerShares(runs, definition?.questions)
   const latest = shares?.latest
   const ask = deps.call('research', { action: 'ai_answers', target: site })
   if (!shares || !latest) {
     throw new CommandError(
       'NO_DATA',
-      `No AI answer check is kept for ${site} yet. Check its AI questions first: ${ask}.`,
+      `No AI answer check is kept for ${site} yet. Check its AI answers first: ${ask}.`,
     )
   }
   const prior = shares.runs.at(-2)
-  const own = siteFor(site, [], brandNames(context.text))
-  const rivals: Rival[] = (definition.competitors ?? []).map((c) => ({
+  const own = siteFor(site, [], context ? brandNames(context.text) : [])
+  const rivals: Rival[] = (definition?.competitors ?? []).map((c) => ({
     domain: c.domain.toLowerCase().replace(/^www\./, ''),
     site: siteFor(c.domain, [], c.brand ?? []),
   }))
@@ -413,7 +412,9 @@ export async function runCitedPages(
     `Mentions the site, on the ${others.length} pages not run by a competitor or another product: ${tally(others.map((row) => row.mentions_site))}. ${read.length} of the most cited were read live; the rest are unknown, not unmentioned.${ownPages ? ` ${ownPages} cited ${ownPages === 1 ? 'page is' : 'pages are'} on the site itself and left out.` : ''}`,
     competitors.length
       ? `Mentions a competitor but not the site: ${gaps} ${gaps === 1 ? 'page' : 'pages'}, listed first. names_competitors reads the same pages for the competitors in the business context, by domain and the name beside it; unknown where the page was not read or could not be judged.`
-      : 'The business context lists no competitors, so names_competitors says none. Add them under "## Competitors" to see which pages mention them but not the site.',
+      : context
+        ? 'The business context lists no competitors, so names_competitors says none. Add them under "## Competitors" to see which pages mention them but not the site.'
+        : `The site has no business context, so names_competitors says none and the site is matched by its domain name only. Write it to add competitors and brand names: ${deps.call('next', { site })}.`,
     `Each answer is one sample and the cited pages change from check to check, so work on the pages cited again and again first. Never pay for a mention, offer a link back or post as anyone but yourself.`,
     `Outreach: ${OUTREACH_GUIDE}`,
   ]

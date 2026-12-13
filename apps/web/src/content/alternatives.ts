@@ -235,6 +235,12 @@ export const suiteTools: Record<string, string[]> = {
     'serp-checker',
     'website-traffic-checker',
   ],
+  serpstat: [
+    'competitor-keyword-research',
+    'backlink-checker',
+    'serp-checker',
+    'website-traffic-checker',
+  ],
   majestic: [
     'backlink-checker',
     'domain-rating-checker',
@@ -348,6 +354,11 @@ export const suiteRanked: Record<
       'moz',
       'openseo',
     ],
+  },
+  serpstat: {
+    job: 'keyword, competitor and backlink research',
+    ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, SERPs and traffic estimates for any domain. Your own Search Console in your AI agent at no cost.',
+    picks: ['semrush', 'ubersuggest', 'mangools', 'spyfu', 'se-ranking'],
   },
   majestic: {
     job: 'backlink research',

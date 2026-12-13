@@ -7,8 +7,9 @@ import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
-import { MoneyBag02Icon } from '@hugeicons/core-free-icons'
+import { MoneyBag02Icon, WebDesign01Icon } from '@hugeicons/core-free-icons'
 import { competitors, groups, rankedGroups } from '@/content/alternatives'
+import { comparisons } from '@/content/comparisons'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
@@ -23,6 +24,12 @@ const why = [
   { title: 'Keyword and competitor research', text: 'Research on your plan’s usage, or your own DataForSEO or Ahrefs key, next to your own numbers and kept clearly apart from them.' },
 ]
 
+const comparisonCards = Object.values(comparisons).map((page) => ({
+  title: page.h1,
+  text: page.description,
+  href: `/alternatives/${page.slug}`,
+  link: `Read ${page.h1}`,
+}))
 const suites = competitors.filter((item) => item.kind === 'seo suite')
 const names = (list: typeof competitors) => list.map((item) => item.short).join(', ')
 // The Search Console servers, for the two questions about them.
@@ -113,6 +120,19 @@ const faqs = [
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <HomeCard title="Ahrefs pricing" text="Every Ahrefs plan monthly and yearly, how credits run out on Starter and Lite, and what the API costs." icon={MoneyBag02Icon} href="/alternatives/ahrefs-pricing" link="Read Ahrefs pricing" />
           <HomeCard title="Semrush pricing" text="Every Semrush plan, the free plan and 7-day trial, and what extra users, toolkits and the API add." icon={MoneyBag02Icon} href="/alternatives/semrush-pricing" link="Read Semrush pricing" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="group-versus">
+        <SectionHeading
+          id="group-versus"
+          title="SEO tools compared head to head"
+          text="Two suites side by side on price, free use, history and AI agent access, with where each one comes out ahead."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {comparisonCards.map((item) => (
+            <HomeCard title={item.title} text={item.text} icon={WebDesign01Icon} href={item.href} link={item.link} />
+          ))}
         </div>
       </section>
 

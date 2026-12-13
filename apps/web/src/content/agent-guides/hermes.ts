@@ -132,7 +132,14 @@ export const hermes: AgentGuide = {
       href: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/cron',
     },
   ],
-  related: [],
+  related: [
+    {
+      title: 'OpenClaw SEO',
+      text: 'Another self-hosted agent, on your machine or a server, that reports back on WhatsApp, Telegram or Slack.',
+      href: '/guides/openclaw-seo',
+      link: 'OpenClaw guide',
+    },
+  ],
   faq: [
     {
       question: 'Can Hermes Agent run SEO on its own?',

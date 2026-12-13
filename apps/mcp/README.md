@@ -21,6 +21,11 @@ Sign in with Google when the client asks. You need access to at least one
 Search Console property. That first Google account is your account; there is
 no password or separate signup.
 
+The ChatGPT directory plugin connects to `https://seoskill.dev/mcp/chatgpt`
+instead: the same tools and sign-in, but nothing that buys a plan, top-up or
+card, because ChatGPT's directory rules ban selling them in chat. What needs
+a plan names the pricing page. `/mcp` is unchanged for every client.
+
 ## Your account page
 
 Sign in with Google at `https://seoskill.dev/account` to:

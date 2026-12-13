@@ -7,6 +7,7 @@ import { sendFirstSummaries, sendWeeklySummaries } from './audit/week.ts'
 import { sendAuditOrders } from './audit-order.ts'
 import { betaFlags, hasWeeklyAudit } from './beta.ts'
 import { stripeWebhook } from './billing.ts'
+import { withCheckout } from './checkout.ts'
 import {
   cliAccount,
   cliStore,
@@ -29,8 +30,11 @@ import { indexMySiteHandOff } from './indexmysite.ts'
 import { serveMcp, serverCard, TOOLS } from './mcp.ts'
 import {
   authorize,
+  CHATGPT_MCP_PATH,
   callback,
   challenge,
+  MCP_PATH,
+  mcpPathOf,
   register,
   resourceMetadata,
   serverMetadata,
@@ -58,8 +62,8 @@ import { sendWinBackEmails } from './win-back.ts'
 export { SiteAudit } from './audit/site-audit.ts'
 export { InternalLinks } from './internal-links/run.ts'
 
-// seoskill.dev routes /mcp, /oauth/*, /account, /.well-known/oauth-* and
-// /.well-known/mcp/* to this Worker.
+// seoskill.dev routes /mcp, /oauth/*, /account, /.well-known/oauth-*,
+// /.well-known/mcp/* and /.well-known/openai-apps-challenge to this Worker.
 // The static site Worker serves everything else.
 
 const cors = {
@@ -108,12 +112,21 @@ async function route(
   const pathname = localPath(env, new URL(request.url).pathname)
   const method = request.method
   if (pathname.startsWith('/.well-known/oauth-protected-resource')) {
-    return resourceMetadata(env)
+    return resourceMetadata(env, mcpPathOf(pathname))
   }
   if (pathname.startsWith('/.well-known/oauth-authorization-server')) {
     return serverMetadata(env)
   }
   if (pathname === '/.well-known/mcp/server-card.json') return serverCard()
+  // OpenAI's domain check for the ChatGPT plugin: the exact token as plain
+  // text, never JSON. Unset until the token is in wrangler.jsonc.
+  if (pathname === '/.well-known/openai-apps-challenge') {
+    return env.OPENAI_APPS_CHALLENGE
+      ? new Response(env.OPENAI_APPS_CHALLENGE, {
+          headers: { 'content-type': 'text/plain; charset=utf-8' },
+        })
+      : new Response('Not found', { status: 404 })
+  }
   if (pathname === '/oauth/register' && method === 'POST') {
     return register(request, env)
   }
@@ -230,9 +243,9 @@ async function route(
   if (pathname === '/mcp/feedback' && method === 'POST') {
     return cliFeedback(request, env)
   }
-  if (pathname === '/mcp') {
+  if (pathname === MCP_PATH || pathname === CHATGPT_MCP_PATH) {
     const userId = await userOf(request, env)
-    if (!userId) return challenge(env)
+    if (!userId) return challenge(env, pathname)
     if (method !== 'POST') {
       return new Response(null, { status: 405, headers: { allow: 'POST' } })
     }
@@ -248,20 +261,22 @@ async function route(
     const [accounts, keys, beta, weeklyAudit] = await load().catch(load)
     // A deleted person, or one with no Google account, signs in again.
     if (!accounts.some((item) => item.provider === 'google')) {
-      return challenge(env)
+      return challenge(env, pathname)
     }
     // Keys sent as headers win over saved keys.
     const headers = new Headers(keys)
     for (const [name, value] of request.headers) headers.set(name, value)
-    return serveMcp(request, {
-      env,
-      userId,
-      beta,
-      weeklyAudit,
-      directory: directory(env, accounts),
-      headers,
-      waitUntil: (promise) => ctx.waitUntil(promise),
-    })
+    return withCheckout(pathname !== CHATGPT_MCP_PATH, () =>
+      serveMcp(request, {
+        env,
+        userId,
+        beta,
+        weeklyAudit,
+        directory: directory(env, accounts),
+        headers,
+        waitUntil: (promise) => ctx.waitUntil(promise),
+      }),
+    )
   }
   return new Response('Not found', { status: 404 })
 }

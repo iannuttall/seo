@@ -19,7 +19,7 @@ import {
   type StartAudit,
   type TopUp,
 } from './types.js'
-import { RECOMMENDED_PLAN, usageLine } from './usage.js'
+import { PRICING_URL, RECOMMENDED_PLAN, usageLine } from './usage.js'
 import { siteName } from './week.js'
 
 export const ACCOUNT_INPUTS = {
@@ -659,6 +659,18 @@ async function addSite(
   }
   const property = await surface.resolveSite(site)
   const result = await start(property, crawlPages)
+  // Where checkout is off, a site that needs a plan names the pricing page.
+  if (
+    surface.deps.checkout === false &&
+    (result.status === 'checkout' ||
+      result.status === 'plan' ||
+      result.status === 'payment_failed')
+  ) {
+    return {
+      text: `${before}${property} needs a plan for the weekly site audit. Plans are described at ${PRICING_URL}; this app can't start or change one. Once the account has a plan, call seo_account with add again.`,
+      data: { property, status: result.status },
+    }
+  }
   // A social profile joins for its weekly summary only: no crawl to size
   // or pay for, and no index checks.
   const profile = !can(property, 'crawl')
@@ -759,14 +771,38 @@ function summaryText(s: AccountSummary): string {
   return lines.filter(Boolean).join('\n')
 }
 
+const ACCOUNT_DOES =
+  "Does what the account page does. With no options: what the person's SEO Skill account has connected (Google accounts, Bing Webmaster Tools, Index My Site, DataForSEO, Ahrefs, TypeSafe, Clicky, Simple Analytics, machines linked with seo login), its weekly site audit sites, alert settings and plan usage. connect returns a link where the person signs in or types the key on seoskill.dev, so no key or password passes through this chat. Also adds or removes sites in the weekly site audit, sets a site's competitors, changes alerts,"
+
 // The shared seo_account tool, listed in SHARED_TOOLS.
 export const ACCOUNT_TOOL: SharedTool = {
   name: 'seo_account',
   command: 'data',
   title: 'Your SEO Skill account',
-  description:
-    "Does what the account page does. With no options: what the person's SEO Skill account has connected (Google accounts, Bing Webmaster Tools, Index My Site, DataForSEO, Ahrefs, TypeSafe, Clicky, Simple Analytics, machines linked with seo login), its weekly site audit sites, alert settings and plan usage. connect returns a link where the person signs in or types the key on seoskill.dev, so no key or password passes through this chat. Also adds or removes sites in the weekly site audit, sets a site's competitors, changes alerts, picks or changes the plan, buys a top-up, sets auto-reload, cancels, links to Stripe billing and links to deleting the account. Anything that charges, removes or deletes needs the person's yes first.",
+  description: `${ACCOUNT_DOES} picks or changes the plan, buys a top-up, sets auto-reload, cancels, links to Stripe billing and links to deleting the account. Anything that charges, removes or deletes needs the person's yes first.`,
   writes: 'destructive',
   input: z.object(ACCOUNT_TOOL_INPUTS),
   run: (surface, input) => runAccountTool(surface, input as AccountToolInput),
 }
+
+// seo_account where checkout is off (CommandDeps checkout): without the
+// options that buy or pay, so it can't sell a plan, top-up or card.
+const ACCOUNT_TOOL_NO_CHECKOUT: SharedTool = {
+  ...ACCOUNT_TOOL,
+  description: `${ACCOUNT_DOES} cancels the plan and links to deleting the account. It can't buy or change a plan or top-ups; plans are described at ${PRICING_URL}. Anything that cancels, removes or deletes needs the person's yes first.`,
+  input: z.object(ACCOUNT_TOOL_INPUTS).omit({
+    plan: true,
+    top_up: true,
+    payment_token: true,
+    auto_reload: true,
+    billing: true,
+  }),
+}
+
+// The tools where checkout is off (CommandDeps checkout), such as ChatGPT,
+// whose directory rules ban selling plans or credits in chat: seo_account
+// loses the options that buy or pay.
+export const withoutCheckout = (tools: SharedTool[]): SharedTool[] =>
+  tools.map((shared) =>
+    shared.name === 'seo_account' ? ACCOUNT_TOOL_NO_CHECKOUT : shared,
+  )

@@ -247,7 +247,7 @@ export const SHARED_TOOLS: SharedTool[] = [
     command: 'data',
     title: 'List sites',
     description:
-      'Lists the Search Console and Google Analytics properties the connected Google accounts can read, the Bing Webmaster site for each, which research keys are set and the plan usage left. Call it first. To add a site to the weekly site audit, change the plan or connect a Google account, Bing or a key, use seo_account.',
+      'Lists the Search Console and Google Analytics properties the connected Google accounts can read, the Bing Webmaster site for each, which research keys are set and the plan usage left. Call it first. To add a site to the weekly site audit or connect a Google account, Bing or a key, use seo_account.',
     input: z.object({}),
     run: (surface) => listSites(surface),
   }),

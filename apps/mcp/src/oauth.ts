@@ -29,9 +29,19 @@ const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
 const oauthError = (error: string, description: string, status = 400) =>
   json({ error, error_description: description }, status)
 
-export function resourceMetadata(env: Env): Response {
+// The MCP endpoints, each its own OAuth resource: /mcp for every client,
+// and the ChatGPT directory plugin's own (checkout.ts).
+export const MCP_PATH = '/mcp'
+export const CHATGPT_MCP_PATH = '/mcp/chatgpt'
+
+// The endpoint a protected resource metadata request asks about, from the
+// path after /.well-known/oauth-protected-resource.
+export const mcpPathOf = (metadataPath: string): string =>
+  metadataPath.endsWith(CHATGPT_MCP_PATH) ? CHATGPT_MCP_PATH : MCP_PATH
+
+export function resourceMetadata(env: Env, mcpPath = MCP_PATH): Response {
   return json({
-    resource: `${env.PUBLIC_URL}/mcp`,
+    resource: `${env.PUBLIC_URL}${mcpPath}`,
     authorization_servers: [env.PUBLIC_URL],
     bearer_methods_supported: ['header'],
     resource_name: 'SEO Skill',
@@ -55,18 +65,18 @@ export function serverMetadata(env: Env): Response {
 // The header that sends a client without a token to sign in.
 // RFC 9728: the metadata for https://host/base/mcp lives at
 // https://host/.well-known/oauth-protected-resource/base/mcp.
-function resourceMetadataUrl(env: Env): string {
+function resourceMetadataUrl(env: Env, mcpPath: string): string {
   const url = new URL(env.PUBLIC_URL)
   const base = url.pathname.replace(/\/$/, '')
-  return `${url.origin}/.well-known/oauth-protected-resource${base}/mcp`
+  return `${url.origin}/.well-known/oauth-protected-resource${base}${mcpPath}`
 }
 
-export function challenge(env: Env): Response {
+export function challenge(env: Env, mcpPath = MCP_PATH): Response {
   return json(
     { error: 'unauthorized', error_description: 'Sign in with Google.' },
     401,
     {
-      'www-authenticate': `Bearer resource_metadata="${resourceMetadataUrl(env)}"`,
+      'www-authenticate': `Bearer resource_metadata="${resourceMetadataUrl(env, mcpPath)}"`,
     },
   )
 }

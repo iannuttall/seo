@@ -261,6 +261,10 @@ export type CommandDeps = {
   // Starts the weekly site audit of a property, paid where it needs a
   // plan. Only the hosted server sets it.
   startAudit?: (site: string, crawlPages?: number) => Promise<StartAudit>
+  // false in a client whose directory rules ban selling plans or credits in
+  // chat, such as ChatGPT: what needs a plan names the pricing page instead
+  // of a checkout link. Unset means checkout links are fine.
+  checkout?: false
   // Each site's list of issues and what the person marked them: a file on
   // this machine, or the hosted account.
   issues?: IssueStore

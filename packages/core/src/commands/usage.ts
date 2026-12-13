@@ -35,7 +35,17 @@ export type Usage = {
   empty: boolean
   // Where to top up, upgrade or add a key.
   accountUrl: string
+  // false in a client whose directory rules ban selling plans or credits in
+  // chat, such as ChatGPT: next steps name the pricing page instead of a
+  // plan, top-up or card.
+  checkout: boolean
 }
+
+// The plans page, which describes plans and sells nothing itself.
+export const PRICING_URL = 'https://seoskill.dev/pricing'
+
+// What the server instructions add where checkout is off.
+export const NO_CHECKOUT_NOTE = `This app can't buy, start or change a plan, top-ups or credits, and can't take a card. When something needs a plan or more usage, say so plainly and name ${PRICING_URL}, without urging an upgrade. Never send the person to a checkout page.`
 
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', {
@@ -66,6 +76,10 @@ export function usageLine(usage: Usage | null): string {
   if (usage.topUpUsd > 0) parts.push(`Top-up ${usd(usage.topUpUsd)}.`)
   if (usage.creditPercentLeft !== null) {
     parts.push(`Free credit: ${usage.creditPercentLeft}% left.`)
+  } else if (usage.creditHeld === 'card' && !usage.checkout) {
+    parts.push(
+      'Free credit waiting: it unlocks once a card is added to the account on seoskill.dev (no charge).',
+    )
   } else if (usage.creditHeld === 'card') {
     parts.push(
       `Free credit waiting: add a card at ${usage.accountUrl} to unlock it (no charge). seo_account with billing gives the person Stripe's link for it.`,
@@ -95,6 +109,9 @@ export function usageNextSteps(usage: Usage, research = true): string {
     research && !usage.ownKey
       ? ' Or, with their own DataForSEO account, call seo_account with connect "dataforseo" for a link where they type its login, and research runs on it instead.'
       : ''
+  if (!usage.checkout) {
+    return `Next: more usage needs a plan or a larger one${reset}. Plans are described at ${PRICING_URL}; this app can't start or change one.${key}`
+  }
   if (usage.gift) {
     return `Next: the $${usage.plan} plan is a gift, so it has no card for top-ups or upgrades. Ask the person whether to pay for a plan instead, which replaces the gift. If they say yes, call seo_account with the plan they pick and give them the Stripe link it returns${reset}.${key}`
   }

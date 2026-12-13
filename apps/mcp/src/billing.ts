@@ -84,11 +84,14 @@ const planName = (problem: PaymentProblem) =>
   problem.plan === null ? 'weekly site audit plan' : `$${problem.plan} plan`
 
 // What the agent passes on, added to each tool response (mcp.ts).
+// With checkout off (checkout.ts), it names the account page instead of a
+// Stripe link.
 export function paymentNoticeForAgent(
   problem: PaymentProblem,
+  checkout = true,
   now = Date.now(),
 ): string {
-  return `Payment problem: Stripe couldn't take the payment for this account's ${planName(problem)}. Stripe keeps trying the card ${until(problem, now)}. If no payment goes through by then, the plan ends. The weekly crawls, Google index checks and alert emails then stop. Tell the person this at the start of your reply, once in this conversation. To fix it, they update their card in Stripe: call seo_account with billing for the link.`
+  return `Payment problem: Stripe couldn't take the payment for this account's ${planName(problem)}. Stripe keeps trying the card ${until(problem, now)}. If no payment goes through by then, the plan ends. The weekly crawls, Google index checks and alert emails then stop. Tell the person this at the start of your reply, once in this conversation. ${checkout ? 'To fix it, they update their card in Stripe: call seo_account with billing for the link.' : 'They can update their card on their account page at seoskill.dev.'}`
 }
 
 // The same notice at the top of every email (alerts/deliver.ts), as

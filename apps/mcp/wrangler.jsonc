@@ -25,7 +25,15 @@
       "zone_name": "seoskill.dev"
     },
     // The static server card for MCP directories.
-    { "pattern": "seoskill.dev/.well-known/mcp/*", "zone_name": "seoskill.dev" }
+    {
+      "pattern": "seoskill.dev/.well-known/mcp/*",
+      "zone_name": "seoskill.dev"
+    },
+    // OpenAI's domain check for the ChatGPT plugin.
+    {
+      "pattern": "seoskill.dev/.well-known/openai-apps-challenge",
+      "zone_name": "seoskill.dev"
+    }
   ],
   "limits": { "cpu_ms": 60000 },
   // Bundles skills/seo/SKILL.md as text for the skill resource.
@@ -55,7 +63,10 @@
     // SEO Skill's confidential OAuth client at Index My Site, for Connect
     // Index My Site on the account page. Its secret is
     // INDEXMYSITE_CLIENT_SECRET; without it the connection stays off.
-    "INDEXMYSITE_CLIENT_ID": "seo-skill"
+    "INDEXMYSITE_CLIENT_ID": "seo-skill",
+    // The token OpenAI's plugin page shows for the domain check, served as
+    // plain text at /.well-known/openai-apps-challenge. Empty serves 404.
+    "OPENAI_APPS_CHALLENGE": ""
   },
   // The site Worker, for the account page design (/account-shell).
   "services": [{ "binding": "SITE", "service": "seo-skill" }],

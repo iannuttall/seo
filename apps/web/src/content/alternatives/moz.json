@@ -37,7 +37,7 @@
     "you want link and keyword data from Moz's own indexes plus a browser toolbar.",
     "you want cheap API access for your agent: the Moz Data API with MCP starts at $20 a month."
   ],
-  "answer": "Semrush is the best free Moz Pro alternative, with a free plan of 10 reports a day for competitor keyword, backlink and domain research. Ubersuggest's free account gives beginners 3 searches a day, and Majestic's free account suits a quick look at a site's links with Trust Flow and Citation Flow. Stay with Moz Pro if your team already reports on Domain Authority, Page Authority or Brand Authority.",
+  "answer": "Semrush is the best Moz alternative for most people, with a free plan of 10 reports a day for keyword, backlink and domain research. Ahrefs audits your own verified sites for free, SE Ranking gives a 14-day trial with no card, and Ubersuggest and SpyFu start below Moz at $29 and $39 a month. Moz is still the better pick if your team reports on Domain Authority, or if one site on the $49 Starter plan covers what you need.",
   "sources": [
     {
       "fact": "Moz Pro plans, prices, add-ons, Starter plan, free Community account",
@@ -63,5 +63,8 @@
       "fact": "Google Analytics 4 connection in Campaigns",
       "url": "https://moz.com/help/moz-pro/traffic-from-search/ga4"
     }
-  ]
+  ],
+  "title": "Best Moz alternatives, free and paid",
+  "description": "Compare Semrush, Ahrefs, SE Ranking, SpyFu and 4 more Moz alternatives for authority, link and keyword checks, with free limits and prices.",
+  "leadWithFree": false
 }

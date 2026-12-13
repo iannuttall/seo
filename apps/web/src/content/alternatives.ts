@@ -67,6 +67,8 @@ export type Competitor = {
   /** Title tag and meta description written for this page's own searches, in place of the shared pattern. */
   title?: string
   description?: string
+  /** false for an SEO suite page aimed at "X alternatives" rather than "free X alternatives": its heading and list drop "free". */
+  leadWithFree?: false
 }
 
 const files = import.meta.glob<Competitor>('./alternatives/*.json', {
@@ -89,6 +91,7 @@ const shortNames: Record<string, string> = {
   'ryze-ga4-mcp': 'Ryze GA4 MCP',
   'seranking-seo-skills': 'SE Ranking SEO skills',
   'semrush-ai-toolkit': 'Semrush AI toolkit',
+  moz: 'Moz',
 }
 
 /** The groups on the hub, most searched first, each with its icon. */
@@ -296,7 +299,16 @@ export const suiteRanked: Record<
   moz: {
     job: 'authority, link and keyword checks',
     ours: 'Free with no account, 3 checks a day each, for Domain Rating by Ahrefs, spam score, backlinks and competitor keywords for any domain.',
-    picks: ['semrush', 'ubersuggest', 'majestic', 'mangools', 'seo-powersuite'],
+    picks: [
+      'semrush',
+      'mangools',
+      'ubersuggest',
+      'spyfu',
+      'majestic',
+      'seo-powersuite',
+      'ahrefs',
+      'se-ranking',
+    ],
   },
   similarweb: {
     job: 'traffic estimates for any website',

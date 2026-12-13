@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.71.0
+
+### Added
+
+- The hosted MCP serves a second path, `/mcp/chatgpt`, for the ChatGPT
+  plugin directory. It has the same tools and sign-in with no checkout:
+  `seo_account` hides its plan, top-up and billing options, and usage
+  notes point to seoskill.dev/pricing instead. `/mcp` is unchanged.
+
 ## 0.70.3
 
 ### Fixed

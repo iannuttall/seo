@@ -124,7 +124,7 @@ const others = cmsList.filter((item) => item.id !== cms.id)
           title={`Connect ${cms.name} and SEO Skill`}
           text={`Give your agent the setup prompt. It adds SEO Skill and the ${cms.mcp}, waits while you sign in, and then you can ask for the first fix on your ${cms.name} site.`}
         />
-        <SetupPrompts id="cms-setup-end" extraSteps={cms.setupSteps} />
+        <SetupPrompts id="cms-setup-end" extraSteps={cms.setupSteps} inline />
       </section>
     </div>
   </main>

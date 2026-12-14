@@ -13,7 +13,7 @@ import '@/styles/globals.css'
 
 type Props = {
   title: string
-  titleBrandPosition?: 'prefix' | 'suffix'
+  brandFirst?: boolean
   description: string
   framed?: boolean
   canonicalPath?: string
@@ -28,7 +28,7 @@ type Props = {
 
 const {
   title,
-  titleBrandPosition = 'suffix',
+  brandFirst = false,
   description,
   framed = true,
   canonicalPath = Astro.url.pathname,
@@ -39,13 +39,14 @@ const {
   dateModified,
   datePublished,
 } = Astro.props
-// The brand goes on only when the whole title still fits in a search
-// result, about 60 characters.
-const branded =
-  titleBrandPosition === 'prefix'
-    ? `${site.name} | ${title}`
-    : `${title} | ${site.name}`
-const pageTitle = branded.length <= 60 ? branded : title
+// Titles spend their length on the page's topic. The home page leads with
+// the brand; a title under 30 characters, too short for a search result,
+// ends with it.
+const pageTitle = brandFirst
+  ? `${site.name} | ${title}`
+  : title.length < 30
+    ? `${title} | ${site.name}`
+    : title
 const canonical = canonicalUrl(canonicalPath)
 const isBlog = canonicalPath === '/blog' || canonicalPath.startsWith('/blog/')
 const isChangelog =
@@ -108,6 +109,12 @@ const schema = pageSchema({
         (components/blog/reveal.ts). Set before the body paints. */}
     <script is:inline>
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('motion')
+    </script>
+    {/* The account server's seo_in hint (apps/mcp/src/account.ts): pages
+        swap data-when="out" parts for data-when="in" ones before they paint,
+        with no call to the Worker. */}
+    <script is:inline>
+      if (/(?:^|; )seo_in=1/.test(document.cookie)) document.documentElement.dataset.signedIn = ''
     </script>
     {/* First visit only: the referring site's host, the landing path and any
         utm_* values, kept in a first-party cookie for 30 days. The hosted MCP

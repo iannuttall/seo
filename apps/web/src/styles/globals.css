@@ -243,6 +243,12 @@
   --info-soft: oklch(28% 0.07 240);
 }
 
+/* BaseLayout.astro sets data-signed-in from the seo_in hint. */
+html[data-signed-in] [data-when="out"],
+html:not([data-signed-in]) [data-when="in"] {
+  display: none !important;
+}
+
 @layer base {
   body {
     font-size: 0.9375rem;

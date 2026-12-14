@@ -1,16 +1,21 @@
 ---
-// One how-to step in a blog post: a prompt to give your agent. `setup` on a
-// post's first step shows the setup prompt once. `local` gives the reason a
-// step runs on the reader's
-// machine (Bing, IndexNow, crawls) and shows the setup prompt with it.
+// One how-to step in a blog post or docs page: a prompt to give your agent.
+// The page shows only the prompt. Copying it copies the prompt with the
+// setup steps after it, so an agent without SEO Skill sets it up first and
+// then does the step (taskSetupText). `local` gives the reason a step runs on
+// the reader's machine (Bing, IndexNow, crawls). `setup` marks a
+// page's first step and shows the one line that says so; every step's
+// copy sets itself up.
 import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import HugeIcon from '@/components/HugeIcon.astro'
-import SetupPrompts from '@/components/SetupPrompts.astro'
+import { setupPromptFor, taskSetupText } from '@/content/setup-prompts'
 
 type Props = { prompt: string; local?: string; setup?: boolean }
 
 const { prompt, local, setup = false } = Astro.props
-const id = `agent-step-${Math.random().toString(36).slice(2, 8)}`
+const any = setupPromptFor('other')
+if (!any) throw new Error('No setup prompt other')
+const copied = taskSetupText(any, prompt)
 ---
 
 <div class="agent-step mt-6 mb-8 rounded-lg bg-muted p-5" data-agent-step>
@@ -20,7 +25,7 @@ const id = `agent-step-${Math.random().toString(36).slice(2, 8)}`
     type="button"
     data-agent-markdown="exclude"
     class="group mt-2 flex w-full min-w-0 items-start gap-3 rounded-lg bg-background px-4 py-3 text-left font-mono text-sm/6 text-foreground outline-none transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/20"
-    data-copy-value={prompt}
+    data-copy-value={copied}
     aria-label="Copy the prompt"
   >
     <span class="min-w-0 flex-1">{prompt}</span>
@@ -30,20 +35,10 @@ const id = `agent-step-${Math.random().toString(36).slice(2, 8)}`
     </span>
   </button>
   {
-    local ? (
-      <div class="mt-4" data-agent-markdown="exclude">
-        <p class="text-sm/6 text-foreground-muted">{local} First time? Give your agent this prompt to set up SEO Skill:</p>
-        <div class="mt-2 rounded-lg bg-background p-4">
-          <SetupPrompts id={id} />
-        </div>
-      </div>
-    ) : setup ? (
-      <div class="mt-4" data-agent-markdown="exclude">
-        <p class="text-sm font-medium text-foreground">First time? Connect SEO Skill to your agent for free</p>
-        <div class="mt-2 rounded-lg bg-background p-4">
-          <SetupPrompts id={id} />
-        </div>
-      </div>
+    local || setup ? (
+      <p class="mt-2 text-xs/5 text-foreground-muted" data-agent-markdown="exclude">
+        {local ? `${local} ` : null}New to SEO Skill? The copied prompt sets it up first.
+      </p>
     ) : null
   }
 </div>

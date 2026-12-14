@@ -173,7 +173,7 @@ const otherSources = hostedSources.filter((item) => item.id !== source.id)
           title={`Connect ${source.name} to ${client.name}`}
           text={canRunSetup ? `Give ${client.name} the setup prompt, sign in with Google when it asks, and ask about your site.` : `Give the setup prompt to a coding agent, or add the connector in ${client.name} with the steps above. Then sign in with Google and ask about your site.`}
         />
-        <SetupPrompts id="pair-setup-end" client={canRunSetup ? client.id : undefined} extraSteps={sourceSetupSteps(source)} />
+        <SetupPrompts id="pair-setup-end" client={canRunSetup ? client.id : undefined} extraSteps={sourceSetupSteps(source)} inline />
       </section>
     </div>
   </main>

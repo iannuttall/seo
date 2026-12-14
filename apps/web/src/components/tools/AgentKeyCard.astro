@@ -19,7 +19,7 @@ const { text, task, inverted = false } = Astro.props
   <div class="space-y-3 p-5 sm:p-6">
     <h3 class="text-lg font-medium">Run it from your agent</h3>
     <p class="text-sm leading-6 text-foreground-muted">{text}</p>
-    <SetupPrompts id="agent-task" task={task} class:list={['!mt-4', inverted && '[&_[data-setup-panel]>div:first-child]:bg-background [&_[role=tablist]]:bg-background']} />
+    <SetupPrompts id="agent-task" task={task} inline class:list={['!mt-4', inverted && '[&_[data-setup-panel]>div:first-child]:bg-background [&_[role=tablist]]:bg-background']} />
     <div class="flex flex-wrap gap-2 pt-1">
       <Button href="/docs/usage" variant="outline" class="min-h-10 px-4 text-xs">How usage and keys work</Button>
     </div>

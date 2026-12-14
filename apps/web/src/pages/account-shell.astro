@@ -7,7 +7,11 @@ import AccountRow from '@/components/AccountRow.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
 import FormInput from '@/components/FormInput.astro'
 import FormTextarea from '@/components/FormTextarea.astro'
+import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import HugeIcon from '@/components/HugeIcon.astro'
+import Logo from '@/components/Logo.astro'
 import PageHeader from '@/components/PageHeader.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
 import Accordion from '@/components/ui/accordion.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import Checkbox from '@/components/ui/checkbox.astro'
@@ -26,6 +30,45 @@ const toggles =
   'inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-muted p-0.5 text-foreground-muted'
 const toggle =
   'inline-flex h-8 items-center rounded-md px-3 text-sm font-medium outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs'
+// Keep's answer pills: neutral until picked, then filled, with the tick
+// over the left edge so picking never shifts the label.
+const pill =
+  'relative h-9 cursor-pointer truncate whitespace-nowrap rounded-full border border-border bg-background px-8 text-center text-sm text-foreground-muted outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-pressed:border-transparent aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground'
+// The first run's questions, with the ids apps/mcp/src/onboarding.ts keeps.
+const questions = [
+  {
+    id: 'role',
+    label: 'What describes you best?',
+    options: [
+      { id: 'founder', label: 'Founder or small team' },
+      { id: 'in-house', label: 'In-house marketer' },
+      { id: 'agency', label: 'Agency or freelancer' },
+      { id: 'publisher', label: 'Publisher or creator' },
+    ],
+  },
+  {
+    id: 'agent',
+    label: 'Which agent will you use?',
+    options: [
+      { id: 'claude-code', label: 'Claude Code' },
+      { id: 'codex', label: 'Codex' },
+      { id: 'cursor', label: 'Cursor' },
+      { id: 'chatgpt', label: 'ChatGPT' },
+      { id: 'other', label: 'Something else' },
+    ],
+  },
+  {
+    id: 'goals',
+    label: 'What do you want help with? Pick any.',
+    multi: true,
+    options: [
+      { id: 'google', label: 'More Google traffic' },
+      { id: 'ai-answers', label: 'AI answers' },
+      { id: 'links', label: 'Links and mentions' },
+      { id: 'technical', label: 'Technical fixes' },
+    ],
+  },
+]
 const description =
   'The Google accounts, Bing, Index My Site, API keys and Clicky sites your agents use, through the hosted MCP server or the seo CLI.'
 const tabs = [
@@ -134,6 +177,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
         </p>
         <form method="post" data-action="/account/signin" class="mt-6">
           <input type="hidden" name="link" data-link-code />
+          <input type="hidden" name="from" data-signin-from disabled />
           <div data-turnstile class="mb-4" hidden></div>
           <button type="submit" class={primary}>Sign in with Google</button>
         </form>
@@ -147,7 +191,137 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       </div>
     </section>
 
+    <section data-view="onboarding" hidden>
+      {/* A new account's first run (apps/mcp/src/onboarding.ts), with Keep's
+          step list as a row above one full-width step. Each step is one
+          form, so a person who leaves comes back to it. */}
+      <div class="mb-4 flex items-center justify-between gap-4 px-1">
+        <ol class="flex min-w-0 items-center gap-4 sm:gap-6" aria-label="Setup steps" data-onboarding-rail></ol>
+        <form method="post" data-action="/account/onboarding" class="shrink-0">
+          <input type="hidden" name="form" />
+          <input type="hidden" name="status" value="skipped" />
+          <button type="submit" class={quiet}>Skip for now</button>
+        </form>
+      </div>
+      <div class="rounded-lg border border-border bg-card">
+        <div class="flex min-w-0 flex-col p-6 sm:p-8">
+          <div class="flex items-center gap-2">
+            <Logo class="size-5" />
+            <span class="text-sm font-medium text-foreground">Welcome to SEO Skill</span>
+          </div>
+          <form method="post" data-action="/account/onboarding" class="mt-6 flex flex-1 flex-col" data-onboarding-form>
+            <input type="hidden" name="form" />
+            <input type="hidden" name="answers" data-onboarding-answers />
+            {/* A plan's button posts the plan; checkout comes back to the
+                agent step. The last step's button ends the first run. */}
+            <input type="hidden" name="step" value="agent" disabled data-onboarding-after-plan />
+            <input type="hidden" name="status" value="completed" disabled data-onboarding-finish />
+
+            <div data-step="about" hidden>
+              <h2 class="text-xl font-medium tracking-tight text-foreground">A little about you</h2>
+              <p class={note}>Three quick questions, so we start you in the right place. You can skip any of them.</p>
+              {
+                questions.map((question) => (
+                  <fieldset class="mt-6">
+                    <legend class="text-sm font-medium text-foreground">{question.label}</legend>
+                    <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {question.options.map((option) => (
+                        <button type="button" aria-pressed="false" class={pill} data-answer={question.id} data-value={option.id} data-multi={question.multi ? 'true' : undefined}>
+                          <HugeIcon icon={Tick02Icon} class="absolute top-1/2 left-3 hidden size-3.5 -translate-y-1/2" data-pill-check />
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))
+              }
+            </div>
+
+            <div data-step="search-console" hidden>
+              <h2 class="text-xl font-medium tracking-tight text-foreground">Pick your site</h2>
+              <p class={note} data-sc-note>These are the Search Console sites your Google account can read. Your agent starts with the one you pick.</p>
+              <p class="mt-6 text-sm text-foreground-muted" data-sc-loading>Looking up your Search Console sites.</p>
+              <div class="mt-6 flex flex-col gap-2" role="radiogroup" aria-label="Search Console site" data-sc-list></div>
+              <div class="mt-6 rounded-lg bg-muted p-4 text-sm/6 text-foreground" data-sc-empty hidden>
+                <p data-sc-empty-text></p>
+                <p class="mt-1 text-foreground-muted">You can connect another Google account on your account page, or carry on and add a site later.</p>
+              </div>
+              <input type="hidden" name="property" data-sc-value />
+            </div>
+
+            <div data-step="plan" hidden>
+              <h2 class="text-xl font-medium tracking-tight text-foreground" data-plan-title>Keep it free, or let us watch your site</h2>
+              <p class={note} data-plan-intro>Your agent works free with your own Search Console data. A plan adds a weekly audit of every site, research for keywords, competitors and AI answers, and alerts when something breaks.</p>
+              <ul class="mt-6 flex flex-col gap-2" data-onboarding-plans></ul>
+              <p class="mt-3 text-xs text-foreground-muted">Bigger plans are on the Plan tab, where you can also cancel any time. Stripe handles the payment.</p>
+            </div>
+
+            <div data-step="agent" hidden>
+              <h2 class="text-xl font-medium tracking-tight text-foreground">Connect your agent</h2>
+              <p class={note}>Copy this prompt into your agent. It installs SEO Skill and signs in to this account. This page notices when it connects.</p>
+              <SetupPrompts id="onboarding-setup" class="mt-6" inline />
+              <p class="mt-4 flex items-center gap-2 text-sm text-foreground-muted" data-agent-waiting>
+                <span class="size-2 shrink-0 animate-pulse rounded-full bg-foreground-soft"></span>
+                <span>Waiting for your agent to connect.</span>
+              </p>
+              <div class="mt-4" data-agent-done hidden>
+                <p class="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <span class="size-2 shrink-0 rounded-full bg-success"></span>
+                  <span>Your agent is connected. Send it this to start.</span>
+                </p>
+                <button type="button" class="group mt-3 flex w-full min-w-0 items-start gap-3 rounded-lg bg-muted px-4 py-3 text-left font-mono text-sm/6 text-foreground outline-none transition-colors hover:bg-secondary-hover focus-visible:ring-[3px] focus-visible:ring-ring/20" aria-label="Copy the prompt" data-copy-value="" data-first-prompt>
+                  <span class="min-w-0 flex-1" data-first-prompt-text></span>
+                  <span class="mt-1 shrink-0 text-foreground-muted group-hover:text-foreground">
+                    <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+                    <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-row-reverse items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-3">
+                <button type="submit" name="step" class={primary} data-onboarding-next>Continue</button>
+              </div>
+              <button type="submit" name="step" class={outline} formnovalidate data-onboarding-back hidden>Back</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <template data-sc-choice>
+        <button type="button" role="radio" aria-checked="false" class="flex h-10 w-full items-center gap-3 rounded-full border border-border bg-background px-4 text-left text-sm text-foreground-muted transition-colors hover:text-foreground aria-checked:border-transparent aria-checked:bg-secondary aria-checked:font-medium aria-checked:text-foreground" data-sc-choice-button>
+          <span class="min-w-0 flex-1 truncate" data-sc-choice-name></span>
+          <HugeIcon icon={Tick02Icon} class="hidden size-4 shrink-0" data-pill-check />
+        </button>
+      </template>
+      <template data-onboarding-plan>
+        <li>
+          <button type="submit" name="plan" class="flex w-full items-center gap-4 rounded-lg border border-border bg-background p-4 text-left transition-colors hover:bg-muted" data-onboarding-plan-button>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center gap-2">
+                <span class="text-base font-medium text-foreground" data-plan-price></span>
+                <span class="rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground" data-plan-recommended hidden>Most people start here</span>
+              </span>
+              <span class="mt-1 block text-sm/6 text-foreground-muted" data-plan-includes></span>
+            </span>
+            <HugeIcon icon={ArrowRight01Icon} class="size-4 shrink-0 text-foreground-muted" />
+          </button>
+        </li>
+      </template>
+    </section>
+
     <section data-view="account" hidden>
+      <div class:list={[panel, 'mb-6']} data-checklist hidden>
+        <h2 class={heading}>Finish setting up</h2>
+        <ul class="mt-3 flex flex-col gap-2 text-sm/6" data-checklist-list></ul>
+      </div>
+      <template data-checklist-item>
+        <li class="flex items-center gap-3">
+          <span class="inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-background" data-checklist-mark></span>
+          <span class="min-w-0 flex-1 text-foreground" data-checklist-label></span>
+          <a class="shrink-0 font-medium text-foreground underline-offset-4 hover:underline" data-checklist-link></a>
+        </li>
+      </template>
       <div class:list={[panel, 'mb-6']} data-login hidden>
         <h2 class={heading}>Link the seo CLI</h2>
         <p class="mt-1 text-sm/6 text-foreground">
@@ -1097,6 +1271,17 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       token?: string
       tab?: string
       site?: string
+      // A new account's first run while it is pending (apps/mcp/src/onboarding.ts).
+      onboarding?: {
+        step: string
+        steps: string[]
+        answers: { role?: string; agent?: string; goals?: string[] }
+        site: string | null
+        property: string | null
+        agentConnected: boolean
+      }
+      // The setup checklist after the first run ends.
+      checklist?: { site: boolean; agent: boolean; plan: boolean }
     }
     link?: string
   }
@@ -2080,6 +2265,234 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       }
     }
 
+    // A new account's first run: one step at a time, each posted as a form
+    // so the server keeps the step.
+    const onboarding = state.account?.onboarding
+    // The plan step needs the usage plans; without them it is left out.
+    const steps = onboarding?.steps.filter((step) => step !== 'plan' || state.account?.plans) ?? []
+    if (onboarding) {
+      const step = steps.includes(onboarding.step) ? onboarding.step : (steps[0] ?? 'about')
+      const at = steps.indexOf(step)
+      for (const pane of all<HTMLElement>('[data-step]')) show(pane, pane.dataset.step === step)
+      const next = root.querySelector<HTMLButtonElement>('[data-onboarding-next]')
+      const back = root.querySelector<HTMLButtonElement>('[data-onboarding-back]')
+      if (next) next.value = steps[at + 1] ?? step
+      if (back && at > 0) {
+        back.value = steps[at - 1] ?? ''
+        show(back)
+      }
+
+      // The step list, as in Keep: a tick when done, a dot for the rest.
+      const labels: Record<string, string> = {
+        about: 'About you',
+        'search-console': 'Your site',
+        plan: 'Plan',
+        agent: 'Your agent',
+      }
+      const rail = root.querySelector('[data-onboarding-rail]')
+      for (const [index, id] of steps.entries()) {
+        const item = document.createElement('li')
+        item.className = `flex shrink-0 items-center gap-2 text-sm ${index === at ? 'font-medium text-foreground' : 'text-foreground-muted'}`
+        const mark = document.createElement('span')
+        mark.setAttribute('aria-hidden', 'true')
+        mark.className =
+          index < at
+            ? 'inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-success text-[10px] text-background'
+            : `mx-1 size-2 shrink-0 rounded-full ${index === at ? 'bg-foreground' : 'bg-border-strong'}`
+        if (index < at) mark.textContent = '✓'
+        // On a phone only the current step keeps its name.
+        const label = document.createElement('span')
+        label.textContent = labels[id] ?? id
+        if (index !== at) label.className = 'sr-only sm:not-sr-only'
+        item.append(mark, label)
+        if (index === at) item.setAttribute('aria-current', 'step')
+        rail?.append(item)
+      }
+
+      // About you: single answers replace each other; goals add up.
+      const answers = { ...onboarding.answers, goals: [...(onboarding.answers.goals ?? [])] }
+      const answersInput = root.querySelector<HTMLInputElement>('[data-onboarding-answers]')
+      const pills = all<HTMLButtonElement>('[data-answer]')
+      const paint = () => {
+        for (const pill of pills) {
+          const key = pill.dataset.answer as 'role' | 'agent' | 'goals'
+          const value = pill.dataset.value ?? ''
+          const on = key === 'goals' ? answers.goals.includes(value) : answers[key] === value
+          pill.setAttribute('aria-pressed', String(on))
+          pill.querySelector('[data-pill-check]')?.classList.toggle('hidden', !on)
+        }
+        if (answersInput) answersInput.value = JSON.stringify(answers)
+      }
+      for (const pill of pills) {
+        pill.addEventListener('click', () => {
+          const key = pill.dataset.answer as 'role' | 'agent' | 'goals'
+          const value = pill.dataset.value ?? ''
+          if (key === 'goals') {
+            answers.goals = answers.goals.includes(value)
+              ? answers.goals.filter((goal) => goal !== value)
+              : [...answers.goals, value]
+          } else {
+            answers[key] = answers[key] === value ? undefined : value
+          }
+          paint()
+        })
+      }
+      paint()
+      // Answers are only sent from their own step.
+      if (step !== 'about' && answersInput) answersInput.disabled = true
+
+      // Your site: the Search Console sites the person's Google accounts can
+      // read, with the one typed on the home page picked first.
+      if (step === 'search-console') {
+        const list = root.querySelector('[data-sc-list]')
+        const template = root.querySelector<HTMLTemplateElement>('[data-sc-choice]')
+        const value = root.querySelector<HTMLInputElement>('[data-sc-value]')
+        const bare = (property: string) => property.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '').replace(/^www\./, '')
+        if (next) next.disabled = true
+        fetch(`${base}/account/onboarding/status?choices`, { credentials: 'same-origin' })
+          .then((response) => (response.ok ? response.json() : null))
+          .catch(() => null)
+          .then((found: { choices?: string[]; failed?: boolean } | null) => {
+            show(root.querySelector('[data-sc-loading]'), false)
+            if (next) next.disabled = false
+            const choices = found?.choices ?? []
+            if (!choices.length) {
+              const email = state.account?.google[0]?.email
+              const text = root.querySelector('[data-sc-empty-text]')
+              if (text) {
+                text.textContent = found?.failed
+                  ? 'We could not reach Search Console just now. Try again in a minute.'
+                  : `We found no Search Console sites on ${email ?? 'your Google account'}.`
+              }
+              show(root.querySelector('[data-sc-empty]'))
+              return
+            }
+            const wanted = onboarding.property ?? choices.find((property) => onboarding.site && bare(property) === onboarding.site) ?? choices[0] ?? ''
+            const buttons: HTMLButtonElement[] = []
+            const pick = (property: string) => {
+              if (value) value.value = property
+              for (const button of buttons) {
+                const on = button.dataset.property === property
+                button.setAttribute('aria-checked', String(on))
+                button.querySelector('[data-pill-check]')?.classList.toggle('hidden', !on)
+              }
+            }
+            for (const property of choices.slice(0, 50)) {
+              const copy = template?.content.cloneNode(true) as DocumentFragment
+              const button = copy.querySelector<HTMLButtonElement>('[data-sc-choice-button]')
+              const name = copy.querySelector('[data-sc-choice-name]')
+              if (name) name.textContent = bare(property)
+              if (button) {
+                button.dataset.property = property
+                button.addEventListener('click', () => pick(property))
+                buttons.push(button)
+              }
+              list?.append(copy)
+            }
+            pick(wanted)
+          })
+      }
+
+      // Plan: the same plans as the Plan tab, each a button straight to
+      // Stripe Checkout. Continue stays free.
+      const plans = state.account?.plans
+      if (step === 'plan' && plans) {
+        const site = onboarding.property?.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '') ?? onboarding.site
+        if (site) {
+          const intro = root.querySelector('[data-plan-intro]')
+          if (intro) intro.textContent = `Your agent works free with your own Search Console data. A plan adds a weekly audit of ${site} and your other sites, research for keywords, competitors and AI answers, and alerts when something breaks.`
+        }
+        const template = root.querySelector<HTMLTemplateElement>('[data-onboarding-plan]')
+        const list = root.querySelector('[data-onboarding-plans]')
+        const after = root.querySelector<HTMLInputElement>('[data-onboarding-after-plan]')
+        // The three smaller plans; the Plan tab has them all.
+        for (const option of plans.options.slice(0, 3)) {
+          const copy = template?.content.cloneNode(true) as DocumentFragment
+          const price = copy.querySelector('[data-plan-price]')
+          if (price) price.textContent = `$${option.price} a month`
+          const includes = copy.querySelector('[data-plan-includes]')
+          if (includes) includes.textContent = `$${option.included} of usage a month${option.fit ? `. ${option.fit}.` : '.'}`
+          show(copy.querySelector('[data-plan-recommended]'), Boolean(option.recommended))
+          const button = copy.querySelector<HTMLButtonElement>('[data-onboarding-plan-button]')
+          if (button) {
+            button.value = String(option.price)
+            button.addEventListener('click', () => {
+              if (after) after.disabled = false
+            })
+          }
+          list?.append(copy)
+        }
+        if (next) next.textContent = 'Stay free for now'
+      }
+
+      // Your agent: the setup prompt for the agent they named, and a check
+      // every few seconds until it signs in.
+      if (step === 'agent') {
+        const wanted = { 'claude-code': 'claude-code', codex: 'codex', cursor: 'cursor' }[onboarding.answers.agent ?? ''] ?? (onboarding.answers.agent ? 'other' : 'claude-code')
+        root.querySelector<HTMLButtonElement>(`[data-setup-tab="${wanted}"]`)?.click()
+        const finish = root.querySelector<HTMLInputElement>('[data-onboarding-finish]')
+        if (finish) finish.disabled = false
+        // The first prompt, for the site they picked.
+        const host = onboarding.property?.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '') ?? onboarding.site
+        const first = `Use SEO Skill to work on ${host ?? 'my site'}. Call seo_next and do the step it returns.`
+        const firstText = root.querySelector('[data-first-prompt-text]')
+        if (firstText) firstText.textContent = first
+        const firstButton = root.querySelector<HTMLElement>('[data-first-prompt]')
+        if (firstButton) firstButton.dataset.copyValue = first
+        const connected = (on: boolean) => {
+          show(root.querySelector('[data-agent-waiting]'), !on)
+          show(root.querySelector('[data-agent-done]'), on)
+          if (next) next.textContent = on ? 'Go to your account' : 'Finish later'
+        }
+        connected(onboarding.agentConnected)
+        let checks = 0
+        const check = () => {
+          // Bounded: about ten minutes, then the page stops asking.
+          if (checks++ > 150) return
+          fetch(`${base}/account/onboarding/status`, { credentials: 'same-origin' })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((status: { agentConnected?: boolean } | null) => {
+              if (status?.agentConnected) connected(true)
+              else window.setTimeout(check, 4000)
+            })
+            .catch(() => window.setTimeout(check, 4000))
+        }
+        if (!onboarding.agentConnected) check()
+      }
+    }
+
+    // The setup checklist after the first run, until everything is done.
+    const checklist = state.account?.checklist
+    if (checklist && !(checklist.site && checklist.agent && (checklist.plan || !state.account?.plans))) {
+      const template = root.querySelector<HTMLTemplateElement>('[data-checklist-item]')
+      const list = root.querySelector('[data-checklist-list]')
+      const items: [boolean, string, string, string][] = [
+        [checklist.site, 'Pick your Search Console site', 'Pick a site', '#sites'],
+        ...(state.account?.plans ? [[checklist.plan, 'Pick a plan for the weekly audit and research', 'See plans', '#plan'] as [boolean, string, string, string]] : []),
+        [checklist.agent, 'Connect your agent', 'Get the prompt', '/integrations'],
+      ]
+      for (const [done, label, action, href] of items) {
+        const copy = template?.content.cloneNode(true) as DocumentFragment
+        const mark = copy.querySelector('[data-checklist-mark]')
+        if (mark && done) {
+          mark.className = 'inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-success text-[10px] text-background'
+          mark.textContent = '✓'
+        }
+        const text = copy.querySelector('[data-checklist-label]')
+        if (text) {
+          text.textContent = label
+          if (done) text.className = 'min-w-0 flex-1 text-foreground-muted line-through'
+        }
+        const link = copy.querySelector<HTMLAnchorElement>('[data-checklist-link]')
+        if (link && !done) {
+          link.textContent = action
+          link.href = href
+        } else link?.remove()
+        list?.append(copy)
+      }
+      show(root.querySelector('[data-checklist]'))
+    }
+
     // Cloudflare Turnstile on the connect and sign-in forms. It never stops
     // a sign-in; the server only notes whether it passed.
     const turnstile = state.turnstile
@@ -2093,6 +2506,14 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
       script.async = true
       document.head.append(script)
+    }
+
+    // The site page the person came from, kept with a new account's
+    // sign-up record.
+    const from = root.querySelector<HTMLInputElement>('[data-signin-from]')
+    if (state.view === 'signin' && from && document.referrer.startsWith(location.origin)) {
+      from.value = new URL(document.referrer).pathname
+      from.disabled = false
     }
 
     if (state.view === 'signin' && state.link) {
@@ -2327,8 +2748,12 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       }
       show(message)
     }
-    for (const view of all('[data-view]')) {
-      show(view, view.getAttribute('data-view') === state.view)
+    // The first run takes the account view's place, under no page header.
+    const view = onboarding ? 'onboarding' : state.view
+    show(root.querySelector('[data-header]'), view !== 'onboarding')
+    if (view === 'onboarding') root.classList.replace('max-w-2xl', 'max-w-3xl')
+    for (const section of all('[data-view]')) {
+      show(section, section.getAttribute('data-view') === view)
     }
     // Measured only now that the account view shows.
     const current = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')

@@ -47,15 +47,21 @@ const list = engines.map((id) => ({ id, label: marks[id].label }))
   }
   /* An inline block with no text has its baseline at its bottom edge, so
      vertical-align centres the tile on the cap height. */
+  /* The mark shows from 640px up; a phone keeps the headline to its words. */
   .engine-icons {
     position: relative;
-    display: inline-block;
+    display: none;
     width: 0.82em;
     height: 0.82em;
     margin-right: 0.24em;
     vertical-align: calc((0.71em - 0.82em) / 2);
     border-radius: 0.2em;
     background: var(--background-raised, #fff);
+  }
+  @media (min-width: 640px) {
+    .engine-icons {
+      display: inline-block;
+    }
   }
   .engine-icon {
     position: absolute;

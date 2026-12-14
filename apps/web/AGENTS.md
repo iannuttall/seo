@@ -11,6 +11,9 @@ write any site copy, metadata included.
   `/account`, `/account/*` and `/.well-known/oauth-*`. Never publish site
   pages on those paths. The account page is drawn from this site's
   `/account-shell` page; its state and cookie belong to the MCP Worker.
+- The site reads `seo_in`, the MCP Worker's signed-in hint, in
+  `BaseLayout.astro`: `data-when="in"` and `data-when="out"` elements show
+  for signed-in and signed-out visitors, with no request to the Worker.
 - One site cookie, `seo_first`, set once by `BaseLayout.astro` on a first
   visit: the referring host, landing path and `utm_*` tags, for the hosted
   MCP to record where a new person came from.

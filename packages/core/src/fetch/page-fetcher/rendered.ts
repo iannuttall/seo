@@ -1,5 +1,5 @@
 import PQueue from 'p-queue'
-import { type Browser, chromium, type Page } from 'playwright-core'
+import type { Browser, Page } from 'playwright-core'
 import type { PageFetchDiagnostics, PageFetchResult } from '../../types.js'
 import { detectAccessBlock } from '../access-block.js'
 import { SEO_CRAWLER_USER_AGENT } from '../crawler-identity.js'
@@ -160,6 +160,7 @@ function launchFailureMessage(error: unknown): string {
 }
 
 async function launchBrowser(): Promise<LaunchedBrowser> {
+  const { chromium } = await import('playwright-core')
   const resolution = resolveBrowserExecutable(chromium.executablePath())
   if (resolution.status !== 'available') {
     throw new JavaScriptRenderingError(

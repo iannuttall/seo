@@ -1,7 +1,6 @@
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { chromium } from 'playwright-core'
 import { resolveBrowserExecutable } from '../fetch/page-fetcher/browser-path.js'
 import { labMetric, ratingAt } from './performance-analysis.js'
 import type {
@@ -116,7 +115,8 @@ function defaultLighthouseCommand(): { bin: string; prefixArgs: string[] } {
   return { bin: process.execPath, prefixArgs: [cli] }
 }
 
-function lighthouseEnvironment(): NodeJS.ProcessEnv {
+async function lighthouseEnvironment(): Promise<NodeJS.ProcessEnv> {
+  const { chromium } = await import('playwright-core')
   const resolution = resolveBrowserExecutable(chromium.executablePath())
   if (resolution.status !== 'available') return process.env
   return { ...process.env, CHROME_PATH: resolution.browser.path }
@@ -205,7 +205,7 @@ export async function runLighthouse(input: {
       '--chrome-flags=--headless=new',
     ],
     {
-      env: lighthouseEnvironment(),
+      env: await lighthouseEnvironment(),
       timeout: input.timeoutMs ?? 120_000,
       maxBuffer: 30 * 1024 * 1024,
     },

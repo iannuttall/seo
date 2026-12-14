@@ -25,6 +25,20 @@
   line-gap-override: 0%;
 }
 
+/* Headings, as on ora.ai: Yann Le Coroller's freeware Alte Haas Grotesk
+   (licence beside the file). Only its regular cut is loaded, for every
+   weight, so a font-medium heading never gets a faked bold. It draws about
+   6% smaller than Inter at the same size; 110% makes headings a little
+   larger than Inter's were, without changing any heading's size class. */
+@font-face {
+  font-family: "Alte Haas Grotesk";
+  src: url("/fonts/AlteHaasGroteskLatin.woff2") format("woff2");
+  size-adjust: 110%;
+  font-display: swap;
+  font-style: normal;
+  font-weight: 100 900;
+}
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("/fonts/JetBrainsMonoLatinVF.woff2") format("woff2");
@@ -87,6 +101,8 @@
   --radius-2xl: calc(var(--radius) + 4px);
   --font-sans:
     "InterVariable", "Inter fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Alte Haas Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono:
     "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     monospace;
@@ -261,9 +277,15 @@ html:not([data-signed-in]) [data-when="in"] {
   h4,
   h5,
   h6 {
-    font-weight: 550;
-    letter-spacing: 0;
-    font-variation-settings: "opsz" 32;
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Tighter on the large headings only, as on ora.ai. */
+  h1,
+  h2 {
+    letter-spacing: -0.03em;
   }
 
   code,

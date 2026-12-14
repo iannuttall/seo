@@ -14,6 +14,9 @@ export type SignupSource = {
   utmSource: string | null
   utmMedium: string | null
   utmCampaign: string | null
+  // A web sign-up's page and button (signupPage, signupCta), else absent.
+  signupPath?: string | null
+  signupCta?: string | null
 }
 
 // The site's first-visit cookie. apps/web/src/layouts/BaseLayout.astro sets
@@ -43,6 +46,22 @@ export function userAgentOf(request: Request): string | null {
 function host(value: string | null): string | null {
   const text = value?.toLowerCase() ?? ''
   return /^[a-z0-9.-]{1,253}$/.test(text) ? text : null
+}
+
+// A site page to go back to after signing in, or for the sign-up record: a
+// path on this site only, never a protocol-relative or account-flow path.
+export function sitePath(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.split(/[?#]/)[0] : ''
+  return /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(text) &&
+    !/^\/(account\/signin|oauth\/)/.test(text)
+    ? text
+    : null
+}
+
+// A sign-up button id, such as home-site: lowercase words joined by dashes.
+export function signupCta(value: unknown): string | null {
+  const text = typeof value === 'string' ? value : ''
+  return /^[a-z0-9-]{1,40}$/.test(text) ? text : null
 }
 
 function path(value: string | null): string | null {

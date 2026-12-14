@@ -27,6 +27,11 @@ export type Sealed =
       userId: string | null
       link?: string
       next?: string
+      // The site typed on the home page, the sign-up button's id and the
+      // site page it was on.
+      site?: string
+      cta?: string
+      from?: string
       // Whether the sign-in page's Turnstile check passed (credit.ts).
       human?: boolean
       exp: number

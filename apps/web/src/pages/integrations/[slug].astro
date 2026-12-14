@@ -223,7 +223,7 @@ const clientFaq = client
           title={client ? `Add SEO Skill to ${name}` : `Connect ${name} to your agent`}
           text={client && !setupPromptFor(client.id) ? `Give the setup prompt to a coding agent, or add the connector in ${name} with the steps above. Then sign in with Google and ask about your site.` : 'Give your agent the setup prompt, sign in with Google when it asks, and ask about your site.'}
         />
-        <SetupPrompts id="integration-setup-end" client={client?.id} extraSteps={source ? sourceSetupSteps(source) : undefined} />
+        <SetupPrompts id="integration-setup-end" client={client?.id} extraSteps={source ? sourceSetupSteps(source) : undefined} inline />
       </section>
     </div>
   </main>

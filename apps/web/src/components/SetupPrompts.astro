@@ -1,13 +1,15 @@
 ---
-// The setup box: one prompt per agent that sets up SEO Skill for the person.
-// The client switch is the ilo toggle group. View prompt opens the full
-// prompt in every panel at once, so switching agents keeps the same view.
+// The setup box. On marketing pages: the sign-up form, the site's main call
+// to action, which turns into the setup prompt once the visitor is signed
+// in. With `inline`: the prompt per agent in place, for docs, integration and
+// tool pages and the account page's first run. The client switch is the ilo
+// toggle group.
 // On a client's own pages, pass client to open on its tab (added first when
 // it is not one of the four), and extraSteps for what that page sets up too.
 import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import HugeIcon from './HugeIcon.astro'
-import { buttonBaseStyles, buttonVariants, getButtonClasses } from './ui/button'
-import { cn } from '@/lib/cn'
+import SignupForm from './SignupForm.astro'
+import { getButtonClasses } from './ui/button'
 import { freeCreditLine, promptText, setupPromptFor, setupPrompts, taskSetupText } from '@/content/setup-prompts'
 
 // `clients` replaces the tabs with those prompts only, such as the autopilot
@@ -25,9 +27,11 @@ type Props = {
   task?: string
   site?: string
   siteFrom?: string
+  inline?: boolean
+  signup?: boolean
 }
 
-const { class: className, id = 'setup', client: clientId, clients, extraSteps = [], task, site, siteFrom } = Astro.props
+const { class: className, id = 'setup', client: clientId, clients, extraSteps = [], task, site, siteFrom, inline = false, signup = true } = Astro.props
 
 const own = clientId ? setupPromptFor(clientId) : undefined
 const listed = clients?.map((item) => {
@@ -44,112 +48,111 @@ const prompts = tabs.map((client) => ({
 // The guide link is left out on the guide's own page.
 const here = Astro.url.pathname.replace(/\/$/, '')
 
-const firstLine = (prompt: string) => prompt.split('\n')[0] ?? prompt
 const summary = (client: { agent: string; summary?: string }) =>
   client.summary ??
-  `${client.agent.charAt(0).toUpperCase()}${client.agent.slice(1)} installs the CLI, adds the hosted MCP server, waits while you sign in with Google and checks it connects.`
+  (task
+    ? `Paste it into ${client.agent}. It sets up SEO Skill first if it isn't there yet.`
+    : `Paste it into ${client.agent} and it sets everything up, including your Google sign-in.`)
 ---
 
 <div
   class:list={['@container w-full text-left', className]}
   data-setup-prompts
+  data-setup-id={id}
   data-setup-site={site}
   data-setup-site-from={siteFrom}
   data-agent-markdown="exclude"
 >
-  {/* In a narrow box, such as a blog step on a phone, four tabs sit in two
-      rows and the buttons stack, so nothing is squeezed or cut off. */}
-  <div
-    role="tablist"
-    aria-label="AI agent"
-    class:list={[
-      'inline-flex h-9 max-w-full items-center justify-start gap-1 overflow-x-auto rounded-lg bg-muted p-0.5 text-foreground-muted',
-      prompts.length <= 4 && '@max-[21rem]:grid @max-[21rem]:h-auto @max-[21rem]:w-full @max-[21rem]:grid-cols-2',
-    ]}
-  >
-    {
-      prompts.map((client, index) => (
-        <button
-          type="button"
-          role="tab"
-          id={`${id}-tab-${client.id}`}
-          aria-controls={`${id}-panel-${client.id}`}
-          aria-selected={index === selected ? 'true' : 'false'}
-          tabindex={index === selected ? undefined : -1}
-          data-setup-tab={client.id}
-          class:list={[
-            'inline-flex h-8 min-w-7 items-center justify-center whitespace-nowrap rounded-md border border-transparent px-2.5 sm:px-3 text-sm font-medium outline-none transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs',
-            // Five tabs do not fit a phone: keep each whole and let the row scroll.
-            prompts.length > 4 && 'shrink-0',
-          ]}
-        >
-          {client.label}
-        </button>
-      ))
-    }
-  </div>
-
-  {/* Every panel sits in the same grid cell, so the box is always as tall
-      as the tallest panel and switching agents never shifts the page. */}
-  <div class="mt-3 grid grid-cols-[minmax(0,1fr)]">
   {
-    prompts.map((client, index) => (
-      <div
-        role="tabpanel"
-        id={`${id}-panel-${client.id}`}
-        aria-labelledby={`${id}-tab-${client.id}`}
-        aria-hidden={index === selected ? undefined : 'true'}
-        data-setup-panel={client.id}
-        class:list={['[grid-area:1/1]', index !== selected && 'invisible']}
-      >
-        <div class="rounded-lg bg-muted p-4 sm:p-5">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <div class="min-w-0 flex-1">
-              <p class="text-sm text-foreground-muted">Give this prompt to {client.agent}</p>
-              <code class="mt-1 block truncate font-mono text-sm text-foreground" data-setup-first>{firstLine(client.prompt)}</code>
-            </div>
-            <div class="flex shrink-0 gap-2 @max-[20rem]:flex-col @max-[20rem]:*:w-full">
-              <button
-                type="button"
-                class={getButtonClasses('default', 'default')}
-                data-copy-value={client.prompt}
-                aria-label={`Copy the ${client.label} prompt`}
-              >
-                <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
-                <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
-                Copy prompt
-              </button>
-              <button
-                type="button"
-                class={cn(buttonBaseStyles, buttonVariants.size.default, 'min-w-28 bg-background text-foreground hover:bg-secondary-hover')}
-                aria-expanded="false"
-                aria-controls={`${id}-prompt-${client.id}`}
-                data-setup-view
-              >
-                View prompt
-              </button>
-            </div>
-          </div>
-          <pre
-            id={`${id}-prompt-${client.id}`}
-            class="mt-4 hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-sm/6 text-foreground"
-            data-setup-full>{client.prompt}</pre>
-        </div>
-        <div class="mt-2 flex flex-col gap-1 text-sm/6 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <p class="text-foreground-muted">{summary(client)} {freeCreditLine}</p>
-          {client.guide.href !== here ? (
-            <a
-              class="inline-flex shrink-0 items-center gap-1 font-medium text-foreground no-underline hover:underline underline-offset-4"
-              href={client.guide.href}
-            >
-              {client.guide.label}
-              <HugeIcon icon={ArrowRight01Icon} class="size-4" />
-            </a>
-          ) : null}
-        </div>
+    inline ? null : (
+      <div class="text-center" data-when="out">
+        {signup ? <SignupForm cta={`setup-${id}`} /> : null}
+        <p class:list={['text-sm/6 text-foreground-muted', signup && 'mt-3']}>
+          Free to start with your Google account. Already have an account?{' '}
+          <a href="/account" class="font-medium text-foreground underline-offset-4 hover:underline">Sign in</a>
+        </p>
       </div>
-    ))
+    )
   }
+
+  {/* In place on docs, integration and tool pages; for a signed-in visitor
+      it replaces the sign-up form. */}
+  <div class:list={['rounded-lg bg-muted p-5 sm:p-6', !inline && 'mt-4']} data-when={inline ? undefined : 'in'}>
+    {inline ? null : <p class="mb-3 text-sm font-medium text-foreground">{task ? 'Give this task to your agent' : 'Set up your agent'}</p>}
+    <div
+      role="tablist"
+      aria-label="AI agent"
+      class:list={[
+        'inline-flex h-9 max-w-full items-center justify-start gap-1 overflow-x-auto rounded-lg bg-muted p-0.5 text-foreground-muted',
+        prompts.length <= 4 && '@max-[21rem]:grid @max-[21rem]:h-auto @max-[21rem]:w-full @max-[21rem]:grid-cols-2',
+      ]}
+    >
+      {
+        prompts.map((client, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${id}-tab-${client.id}`}
+            aria-controls={`${id}-panel-${client.id}`}
+            aria-selected={index === selected ? 'true' : 'false'}
+            tabindex={index === selected ? undefined : -1}
+            data-setup-tab={client.id}
+            class:list={[
+              'inline-flex h-8 min-w-7 items-center justify-center whitespace-nowrap rounded-md border border-transparent px-2.5 sm:px-3 text-sm font-medium outline-none transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-selected:bg-card aria-selected:text-foreground aria-selected:shadow-xs',
+              prompts.length > 4 && 'shrink-0',
+            ]}
+          >
+            {client.label}
+          </button>
+        ))
+      }
+    </div>
+
+    {/* Every panel sits in the same grid cell, so switching agents never
+        changes the height. */}
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)]">
+      {
+        prompts.map((client, index) => (
+          <div
+            role="tabpanel"
+            id={`${id}-panel-${client.id}`}
+            aria-labelledby={`${id}-tab-${client.id}`}
+            aria-hidden={index === selected ? undefined : 'true'}
+            data-setup-panel={client.id}
+            class:list={['[grid-area:1/1]', index !== selected && 'invisible']}
+          >
+            <p class="text-sm/6 text-foreground">{summary(client)}</p>
+            <button
+              type="button"
+              class={getButtonClasses('default') + ' mt-4'}
+              data-copy-value={client.prompt}
+              data-setup-copy
+              aria-label={`Copy the ${client.label} prompt`}
+            >
+              <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+              <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+              <span data-setup-copy-label>Copy prompt</span>
+            </button>
+            <p class="mt-3 text-sm/6 text-foreground-muted">{freeCreditLine}</p>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm/6">
+              <button type="button" class="cursor-pointer font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls={`${id}-prompt-${client.id}`} data-setup-view>
+                View the full prompt
+              </button>
+              {client.guide.href !== here ? (
+                <a class="inline-flex items-center gap-1 font-medium text-foreground no-underline underline-offset-4 hover:underline" href={client.guide.href}>
+                  {client.guide.label}
+                  <HugeIcon icon={ArrowRight01Icon} class="size-4" />
+                </a>
+              ) : null}
+            </div>
+            <pre
+              id={`${id}-prompt-${client.id}`}
+              class="mt-3 hidden max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-muted p-4 font-mono text-xs/5 text-foreground"
+              data-setup-full>{client.prompt}</pre>
+          </div>
+        ))
+      }
+    </div>
   </div>
 </div>
 
@@ -222,11 +225,24 @@ const summary = (client: { agent: string; summary?: string }) =>
         const open = view.getAttribute('aria-expanded') !== 'true'
         for (const other of views) {
           other.setAttribute('aria-expanded', String(open))
-          other.textContent = open ? 'Hide prompt' : 'View prompt'
+          other.textContent = open ? 'Hide the full prompt' : 'View the full prompt'
         }
         for (const full of root.querySelectorAll('[data-setup-full]')) {
           full.classList.toggle('hidden', !open)
         }
+      })
+    }
+
+    // Copying says what to do next, in the agent's name.
+    for (const copy of root.querySelectorAll<HTMLElement>('[data-setup-copy]')) {
+      const label = copy.querySelector('[data-setup-copy-label]')
+      const agent = root.querySelector(`[data-setup-tab="${copy.closest<HTMLElement>('[data-setup-panel]')?.dataset.setupPanel}"]`)?.textContent?.trim()
+      copy.addEventListener('click', () => {
+        if (!label) return
+        label.textContent = `Copied. Paste it into ${agent === 'Any agent' ? 'your agent' : agent}`
+        window.setTimeout(() => {
+          label.textContent = 'Copy prompt'
+        }, 4000)
       })
     }
   }

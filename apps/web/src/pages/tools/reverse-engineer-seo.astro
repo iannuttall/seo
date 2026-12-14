@@ -309,7 +309,7 @@ const faq = [
         <div class="mx-auto max-w-3xl" data-reverse-engineer>
           <label for="re-site" class="text-sm font-medium text-foreground">Website to reverse-engineer</label>
           <FormInput id="re-site" class="mt-2 mb-4" placeholder={SITE} autocomplete="off" spellcheck="false" data-re-site />
-          <SetupPrompts id="reverse-engineer-prompt" task={task} site={SITE} siteFrom="[data-re-site]" />
+          <SetupPrompts id="reverse-engineer-prompt" task={task} site={SITE} siteFrom="[data-re-site]" inline />
         </div>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
@@ -525,7 +525,7 @@ const faq = [
                                   </div>
                                 ))}
                               </dl>
-                              {item.prompt && <SetupPrompts class="mt-5" id={`${section.id}-play-${n + 1}`} task={item.prompt} />}
+                              {item.prompt && <SetupPrompts class="mt-5" id={`${section.id}-play-${n + 1}`} task={item.prompt} inline />}
                             </li>
                           ))}
                         </ol>

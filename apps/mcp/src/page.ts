@@ -1,4 +1,5 @@
 import type { AuditMonitor } from './audit/checks.ts'
+import type { Onboarding } from './onboarding.ts'
 
 // One small HTML page for the sign-in steps, in the seoskill.dev design: the
 // same Inter font, colours and logo as the site.
@@ -8,7 +9,7 @@ export function page(
   title: string,
   body: string,
   status = 200,
-  setCookie?: string,
+  setCookie?: string[],
 ): Response {
   const html = `<!doctype html>
 <html lang="en">
@@ -64,18 +65,16 @@ button.danger { background: oklch(57.7% 0.215 27.325); color: oklch(98.5% 0 0); 
 </head>
 <body><header><a href="/" aria-label="SEO Skill home">${LOGO}<span>SEO Skill</span></a></header><main>${body}</main></body>
 </html>`
-  return new Response(html, {
-    status,
-    headers: {
-      ...(setCookie ? { 'set-cookie': setCookie } : {}),
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      'content-security-policy':
-        "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self' https://checkout.stripe.com https://accounts.google.com https://www.bing.com https://indexmysite.app; frame-ancestors 'none'; base-uri 'none'",
-      'referrer-policy': 'no-referrer',
-      'x-frame-options': 'DENY',
-    },
+  const headers = new Headers({
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-security-policy':
+      "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self' https://checkout.stripe.com https://accounts.google.com https://www.bing.com https://indexmysite.app; frame-ancestors 'none'; base-uri 'none'",
+    'referrer-policy': 'no-referrer',
+    'x-frame-options': 'DENY',
   })
+  for (const value of setCookie ?? []) headers.append('set-cookie', value)
+  return new Response(html, { status, headers })
 }
 
 // The page state the site's account shell shows. See
@@ -119,6 +118,10 @@ export type View =
         machines: { id: string; label: string; usedAt: number | null }[]
         // A `seo login` waiting for this person to approve it.
         login?: { code: string; label: string }
+        // A new account's first run while it is pending (onboarding.ts).
+        onboarding?: Onboarding
+        // The setup checklist after the first run ends.
+        checklist?: { site: boolean; agent: boolean; plan: boolean }
         // Beta features granted to this account. Absent when there are none.
         beta?: { id: string; title: string; text: string }[]
         // The weekly-audit beta's sites, from D1 only.
@@ -214,20 +217,20 @@ export async function view(
   env: Env,
   state: View,
   status = 200,
-  setCookie?: string,
+  setCookie?: string[],
 ): Promise<Response> {
   const base = new URL(env.PUBLIC_URL).pathname.replace(/\/$/, '')
   const shell = await env.SITE?.fetch(
     new Request(new URL('/account-shell', env.PUBLIC_URL)),
   ).catch(() => null)
-  const headers: Record<string, string> = {
+  const headers = new Headers({
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
     'referrer-policy': 'no-referrer',
     'x-frame-options': 'DENY',
     'content-security-policy': "frame-ancestors 'none'; base-uri 'none'",
-    ...(setCookie ? { 'set-cookie': setCookie } : {}),
-  }
+  })
+  for (const value of setCookie ?? []) headers.append('set-cookie', value)
   if (!shell?.ok) return fallback(state, status, setCookie)
   // "<" is escaped so the JSON can never close its script element.
   const json = JSON.stringify({ ...state, base }).replaceAll('<', '\\u003c')
@@ -238,7 +241,7 @@ export async function view(
   return new Response(html, { status, headers })
 }
 
-function fallback(state: View, status: number, setCookie?: string): Response {
+function fallback(state: View, status: number, setCookie?: string[]): Response {
   const text =
     state.view === 'notice'
       ? `<h1>${escapeText(state.notice.title)}</h1><p>${escapeText(state.notice.text)}</p>`

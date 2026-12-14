@@ -42,8 +42,7 @@ const element = (
 })
 
 // The card shows the page's H1. Pages without one fall back to the SEO
-// title, which ends with " | SEO Skill" for tabs and search; that part is
-// dropped.
+// title, whose "SEO Skill |" prefix or "| SEO Skill" suffix is dropped.
 export const ogCardTitle = (title: string) =>
   title
     .replace(/\s*[|\u2013\u2014-]\s*SEO Skill$/i, '')

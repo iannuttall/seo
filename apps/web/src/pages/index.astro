@@ -1,6 +1,5 @@
 ---
 import EngineSwap from '@/components/EngineSwap.astro'
-import FounderBadge from '@/components/FounderBadge.astro'
 import {
   Analytics01Icon,
   Briefcase01Icon,
@@ -17,7 +16,7 @@ import {
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import HomeCard from '@/components/HomeCard.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
-import SetupPrompts from '@/components/SetupPrompts.astro'
+import SignupForm from '@/components/SignupForm.astro'
 import Testimonials from '@/components/Testimonials.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import { features } from '@/content/features'
@@ -242,30 +241,34 @@ const faqs = [
 ---
 
 <BaseLayout
-  title="Autonomous SEO and AI search to get customers"
-  titleBrandPosition="prefix"
-  description="Your AI agent works on getting you customers from Google, ChatGPT, Gemini and Bing. It checks where you rank and who AI answers mention, then fixes your pages."
+  title="AI SEO that wins customers from Google and AI"
+  brandFirst
+  description="Your AI agent finds where Google and ChatGPT send your buyers to competitors, then fixes your pages to win them back. Free to start with Google."
   canonicalPath="/"
   framed={false}
 >
   <main data-agent-content>
     <section class="pt-4">
       <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
-        <FounderBadge />
-        <h1 data-og-title="Autonomous SEO and AI search to get customers from Google, Bing, ChatGPT" class="mt-4 max-w-3xl xl:max-w-4xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
-          <span class="sm:block">Autonomous SEO and AI search{' '}</span>
-          <span class="sm:whitespace-nowrap">to get customers from <EngineSwap /></span>
+        {/* Two lines of about the same length at every width; the engine
+            marks show from the small breakpoint up. */}
+        <h1 data-og-title="Fix your SEO and win customers from Google, ChatGPT and Claude" class="max-w-4xl text-[clamp(1.5rem,7vw,3rem)]/tight font-medium -tracking-[0.03em]">
+          <span class="block whitespace-nowrap">Fix your SEO and win</span>
+          <span class="block whitespace-nowrap">customers from <EngineSwap /></span>
         </h1>
-        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          For SaaS and B2B teams that work in Claude Code, Codex or ChatGPT. Your
-          agent finds where Google and AI answers send your buyers to competitors,
-          then fixes your pages, builds the ones you're missing and finds the sites
-          that link to them but not to you.
+        <p class="mt-4 max-w-xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          Your AI agent finds where Google and ChatGPT send your buyers to
+          competitors, then fixes your pages to win them back.
         </p>
-      </div>
-
-      <div class="site-frame mt-10 sm:mt-12">
-        <SetupPrompts id="home-setup" />
+        {/* The one call to action: the site, then Google, then the account
+            page's first run, which ends with the agent's setup prompt. */}
+        <div data-when="out">
+          <SignupForm cta="home-site" class="mt-8" />
+          <p class="mt-3 text-sm/6 text-foreground-muted">Free to start with your Google account.</p>
+        </div>
+        <div class="mt-8" data-when="in">
+          <a href="/account" class={getButtonClasses('default', 'lg')}>Go to your account</a>
+        </div>
       </div>
     </section>
 

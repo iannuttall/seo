@@ -321,6 +321,72 @@ test('seo page keeps why the index status is missing', async (t) => {
   assert.match(result.text, /daily quota is blocked/)
 })
 
+// A page's Search Console queries timed out twice in a row on the hosted
+// server, and seo page failed whole, dropping the live page and index status.
+test('seo page goes on without its queries when Search Console times out', async (t) => {
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response('', { status: 404 }),
+  )
+  const url = 'https://example.com/slow'
+  const pageWith = (error: SeoError) =>
+    runPage(
+      { site: 'sc-domain:example.com', url },
+      {
+        searchAnalytics: async (_, body) => {
+          if (body.startDate > '2026-09-01') throw error
+          return {
+            rows: [
+              {
+                keys: ['old query'],
+                clicks: 4,
+                impressions: 40,
+                ctr: 0.1,
+                position: 3,
+              },
+            ],
+            calls: 1,
+            rowsFetched: 1,
+          }
+        },
+        checkPages: async () => [],
+        liveCheck: async () => still(page(url)),
+        inspect: async () =>
+          inspection({
+            verdict: 'PASS',
+            coverageState: 'Submitted and indexed',
+          }),
+        call: (command) => `seo ${command}`,
+        now: () => new Date('2026-10-22T08:00:00.000Z'),
+      },
+    )
+  const result = await pageWith(
+    new SeoError(
+      'PROVIDER_UNAVAILABLE',
+      'Search Console for sc-domain:example.com did not answer within 45 seconds.',
+      'timed out after 45 seconds; Search Console web by query, 28 days, up to 5000 rows, 1 filters',
+    ),
+  )
+  const data = result.data as Record<string, unknown>
+  assert.equal(
+    (data.index as { coverage: string }).coverage,
+    'Submitted and indexed',
+  )
+  assert.equal(data.queries, null)
+  assert.equal(data.totalQueries, null)
+  assert.equal((data.queriesError as { code: string }).code, 'TIMEOUT')
+  assert.match(result.text, /did not answer within 45 seconds/)
+  assert.doesNotMatch(result.text, /No rows|old query|Query totals/)
+  // Any other Google failure still fails the report.
+  await assert.rejects(
+    pageWith(
+      new SeoError('ACCESS_DENIED', 'Google denied access.', 'HTTP 403'),
+    ),
+    /Google denied access/,
+  )
+})
+
 // seo page asked Google every run, spending quota and waiting up to a
 // minute, though seo index had saved a fresh inspection of the same URL.
 test('seo page reuses a saved inspection instead of asking Google again', async (t) => {

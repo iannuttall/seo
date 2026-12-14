@@ -4,6 +4,8 @@ import {
   type CompareVerdict,
   compareVerdict,
 } from '../analyze/traffic-anomaly-analysis.js'
+import { SeoError } from '../errors.js'
+import { SEARCH_ANALYTICS_TIMEOUT_MS } from '../google/api.js'
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import { can, notForProfile, propertyOf } from '../gsc/property.js'
 import { analyticsBeside } from './analytics-site.js'
@@ -232,7 +234,7 @@ async function runOwnedPage(
       ? `Checking ${input.url}: the live page, Google index status, sitemaps and Search Console queries.`
       : `Checking ${input.url}: Search Console queries.`,
   )
-  const [live, inspection, sitemap, [now, then], markdown, vitals] =
+  const [live, inspection, sitemap, queries, markdown, vitals] =
     await Promise.all([
       liveCheck
         ? leg(
@@ -257,10 +259,23 @@ async function runOwnedPage(
               `Sitemaps: ${value.urls.length} URLs from ${value.files} ${value.files === 1 ? 'file' : 'files'}${value.partial ? ' (partial)' : ''}`,
           )
         : null,
+      // Google sometimes takes past its time limit on one page's queries.
+      // Like a slow URL Inspection, the rest of the report goes ahead.
       leg(
         'Search Console queries',
-        Promise.all([query(range), query(before)]),
-        ([current]) => `Search Console: ${current.rows.length} queries`,
+        Promise.all([query(range), query(before)]).catch((error: unknown) => {
+          if (
+            (error instanceof SeoError || error instanceof CommandError) &&
+            error.reason?.startsWith('timed out after')
+          ) {
+            return null
+          }
+          throw error
+        }),
+        (value) =>
+          value
+            ? `Search Console: ${value[0].rows.length} queries`
+            : 'Search Console queries: timed out',
       ),
       full && deps.pageMarkdown
         ? leg(
@@ -300,6 +315,17 @@ async function runOwnedPage(
           (deps.now?.() ?? new Date()).toISOString(),
         )
       : null
+  const [now, then] = queries ?? [
+    { rows: [], calls: 0, rowsFetched: 0 },
+    { rows: [], calls: 0, rowsFetched: 0 },
+  ]
+  // Why the queries are missing, else null.
+  const queriesError = queries
+    ? null
+    : {
+        code: 'TIMEOUT' as const,
+        message: `Search Console did not answer within ${SEARCH_ANALYTICS_TIMEOUT_MS / 1000} seconds for this page's queries.`,
+      }
   const old = new Map(then.rows.map((row) => [row.keys[0], row]))
   const seen = new Set<string>()
   const rows: Row[] = now.rows.map((row) => {
@@ -344,61 +370,73 @@ async function runOwnedPage(
   const sum = (list: typeof now.rows, key: 'clicks' | 'impressions') =>
     list.reduce((total, row) => total + row[key], 0)
   const offset = input.offset ?? 0
-  const text = rowsText({
-    title: `${input.url} in ${input.site}, ${range.startDate} to ${range.endDate} against ${before.startDate} to ${before.endDate}.`,
-    notes: [
-      ...(live ? liveNotes(live) : []),
-      ...(!website
+  const title = `${input.url} in ${input.site}, ${range.startDate} to ${range.endDate} against ${before.startDate} to ${before.endDate}.`
+  const notes = [
+    ...(live ? liveNotes(live) : []),
+    ...(!website
+      ? [
+          notForProfile(
+            propertyOf(input.site),
+            'live page check, Google index status or sitemap',
+          ),
+        ]
+      : indexed
         ? [
-            notForProfile(
-              propertyOf(input.site),
-              'live page check, Google index status or sitemap',
-            ),
+            `Google index status${savedAt ? ` (from the inspection saved at ${savedAt}, within the last 7 days, so no quota was used; in the CLI, add --refresh to ask Google again)` : ''}:\n${table([indexed], Object.keys(indexed), null)}`,
           ]
-        : indexed
-          ? [
-              `Google index status${savedAt ? ` (from the inspection saved at ${savedAt}, within the last 7 days, so no quota was used; in the CLI, add --refresh to ask Google again)` : ''}:\n${table([indexed], Object.keys(indexed), null)}`,
-            ]
-          : [indexErrorText(indexError, input, deps)]),
-      ...(reason
-        ? [
-            `Google's reason: ${reason.reason}. Label: ${reason.label}. ${reason.why} (Labels are rules over this evidence, not Google's; ${deps.call('index')} explains them.)`,
-          ]
-        : []),
-      ...(indexed &&
-      live &&
-      sitemap &&
-      /^URL is unknown to Google$/i.test(indexed.coverage ?? '')
-        ? [
-            unknownNext(
-              input,
-              sitemap.urls.includes(input.url),
-              live.first.status === 200 && !live.hops.length,
-              deps,
-            ),
-          ]
-        : []),
-      `Query totals: clicks ${sum(now.rows, 'clicks')} (was ${sum(then.rows, 'clicks')}), impressions ${sum(now.rows, 'impressions')} (was ${sum(then.rows, 'impressions')}). Search Console hides rare queries, so these can be lower than the page total.`,
-      ...(shapes ? [shapes] : []),
-      ...(website ? [webVitalsText(vitals)] : []),
-      !website
-        ? ''
-        : deps.pageMarkdown
-          ? `Main content as Markdown: ${deps.call('page', { url: input.url, detail: 'full' })}.`
-          : `Main content as Markdown: only in the CLI and the local MCP server, with \`npx -y seo page --url ${input.url} --detail full\`.`,
-    ],
-    rows: shaped,
-    offset,
-    limit: PAGE_SIZE,
-    detail: input.detail ?? 'summary',
-    more: (next) =>
-      deps.call('page', { url: input.url, detail: 'rows', offset: next }),
-  })
+        : [indexErrorText(indexError, input, deps)]),
+    ...(reason
+      ? [
+          `Google's reason: ${reason.reason}. Label: ${reason.label}. ${reason.why} (Labels are rules over this evidence, not Google's; ${deps.call('index')} explains them.)`,
+        ]
+      : []),
+    ...(indexed &&
+    live &&
+    sitemap &&
+    /^URL is unknown to Google$/i.test(indexed.coverage ?? '')
+      ? [
+          unknownNext(
+            input,
+            sitemap.urls.includes(input.url),
+            live.first.status === 200 && !live.hops.length,
+            deps,
+          ),
+        ]
+      : []),
+    queriesError
+      ? `${queriesError.message} The rest of this report went ahead without them. Google is sometimes slow on one page, so run ${deps.call('page', { url: input.url })} again in a few minutes.`
+      : `Query totals: clicks ${sum(now.rows, 'clicks')} (was ${sum(then.rows, 'clicks')}), impressions ${sum(now.rows, 'impressions')} (was ${sum(then.rows, 'impressions')}). Search Console hides rare queries, so these can be lower than the page total.`,
+    ...(shapes ? [shapes] : []),
+    ...(website ? [webVitalsText(vitals)] : []),
+    !website
+      ? ''
+      : deps.pageMarkdown
+        ? `Main content as Markdown: ${deps.call('page', { url: input.url, detail: 'full' })}.`
+        : `Main content as Markdown: only in the CLI and the local MCP server, with \`npx -y seo page --url ${input.url} --detail full\`.`,
+  ]
+  // Without the queries there are no rows to page through, and an empty
+  // table would read as a page with no queries.
+  const text = queriesError
+    ? [title, ...notes].filter(Boolean).join('\n\n')
+    : rowsText({
+        title,
+        notes,
+        rows: shaped,
+        offset,
+        limit: PAGE_SIZE,
+        detail: input.detail ?? 'summary',
+        more: (next) =>
+          deps.call('page', { url: input.url, detail: 'rows', offset: next }),
+      })
   return {
     text: [
       text,
       ...(full ? [markdownText(markdown, input.url)] : []),
-      `Next: ${deps.call('research')} serp with the top query to see who else ranks.`,
+      ...(queriesError
+        ? []
+        : [
+            `Next: ${deps.call('research')} serp with the top query to see who else ranks.`,
+          ]),
       FACTS_ONLY,
     ].join('\n\n'),
     data: {
@@ -415,8 +453,10 @@ async function runOwnedPage(
       reason,
       // Chrome UX Report field data, or null where no key is set.
       webVitals: vitals,
-      totalQueries: rows.length,
-      queries: shaped.slice(offset, offset + PAGE_SIZE),
+      // Both null when Search Console timed out; queriesError says so.
+      totalQueries: queriesError ? null : rows.length,
+      queries: queriesError ? null : shaped.slice(offset, offset + PAGE_SIZE),
+      queriesError,
       ...(full ? { markdown } : {}),
     },
   }

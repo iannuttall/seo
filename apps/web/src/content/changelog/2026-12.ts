@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-14',
+    kind: 'Fixed',
+    title: 'A page check survives slow Search Console queries',
+    text: "When Google is too slow to send a page's search queries, checking one page now gives you its live facts, index status and Core Web Vitals anyway, with a note to ask for the queries again later.",
+    link: {
+      href: '/docs/page#what-comes-back',
+      label: 'What comes back',
+    },
+  },
+  {
+    date: '2026-12-14',
     kind: 'New',
     title: 'See which pages turn AI agents away',
     text: 'Ask your agent to crawl your site and it now asks for your home page, pricing, docs and sign-up pages as ChatGPT, Claude and Perplexity would. A page a firewall turns them away from shows up as an issue to fix.',

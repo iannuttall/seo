@@ -1,3 +1,4 @@
+import { type AgentFetches, agentsTurnedAway } from './agents.ts'
 import { conversionOf, type Llms, llmsMissing } from './llms.ts'
 import type { Meter } from './meter.ts'
 import type { Run } from './site-audit.ts'
@@ -86,7 +87,7 @@ async function findingId(rule: string, subject: string): Promise<string> {
 
 // When the site needs JavaScript, a page whose rendering failed holds raw
 // HTML facts, which say nothing reliable about its tags or text.
-function htmlOk(rendering: Run['render'], table = ''): string {
+export function htmlOk(rendering: Run['render'], table = ''): string {
   const t = table ? `${table}.` : ''
   const base = `${t}state = 'fetched' AND ${t}status = 200 AND ${t}content_type LIKE 'text/html%'`
   return rendering === 'on'
@@ -462,6 +463,17 @@ export async function analyse(
           },
         ]
       : []
+  const agentsRow = meter.one<{ agents: string | null }>(
+    'SELECT agents FROM run',
+  )
+  const agents = agentsRow?.agents
+    ? (JSON.parse(agentsRow.agents) as AgentFetches)
+    : null
+  if (agents && !skipFindings)
+    listed.push({
+      rule: 'ai_agent_turned_away',
+      rows: agentsTurnedAway(agents),
+    })
   if (!skipFindings) listed.push(...linkRules(meter))
   for (const { rule, sql, bindings } of skipFindings
     ? []
@@ -556,6 +568,13 @@ export async function analyse(
       if (before.state !== 'open' || seen.has(id)) continue
       // llms.txt could not be read this run, so its findings stand.
       if (!llms && before.rule.startsWith('llms_txt_')) continue
+      // A page counts as fixed only when this run asked for it as the
+      // agents again.
+      if (
+        before.rule === 'ai_agent_turned_away' &&
+        !agents?.some((page) => page.url === before.subject)
+      )
+        continue
       // A finding resolves only after a complete crawl, or when this run
       // fetched its page again.
       if (

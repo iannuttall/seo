@@ -154,6 +154,8 @@ export const AUDIT_RULES: Record<string, string> = {
   thin_page: 'Pages under 100 words (heuristic)',
   js_changed_tags:
     'Pages whose raw HTML has another title, canonical or robots tag than the page after JavaScript runs',
+  ai_agent_turned_away:
+    'Key pages that turn AI agents away with an error or a bot check',
   llms_txt_missing: 'No /llms.txt file',
   llms_txt_broken_link: 'Links in llms.txt to a page that returns an error',
   llms_txt_conversion_page_missing:

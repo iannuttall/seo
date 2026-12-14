@@ -5,6 +5,7 @@ import {
   AI_FETCH_BYTES,
   type AiBotPurpose,
   aiFetchResult,
+  isBuyerPath,
 } from '../../ai-bots.js'
 import { boundedText } from '../../commands/page-facts.js'
 import { SEO_CRAWLER_USER_AGENT } from '../../fetch/crawler-identity.js'
@@ -501,11 +502,6 @@ export async function checkMarkdownCopies(
 
 export const AGENT_FETCH_PAGE_LIMIT = 6
 
-// Pages an agent opens to check a business for a buyer, by their last path
-// segment, optionally after a language folder. A heuristic.
-const BUYER_PAGE =
-  /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:pricing|plans|docs|documentation|getting-started|get-started|quickstart|help|support|signup|sign-up|register|demo|contact|contact-us|features|integrations)\/?$/i
-
 // Asks for the start page and buyer pages as each AI agent robots.txt lets
 // in, to catch a firewall or CDN rule that turns agents away. Pages are the
 // ones the crawl loaded, so each has already answered the crawler: the start
@@ -520,7 +516,7 @@ export async function checkAgentFetches(
   const start = input.pages.filter((url) => url === input.startUrl)
   const buyer = input.pages
     .filter(
-      (url) => url !== input.startUrl && BUYER_PAGE.test(new URL(url).pathname),
+      (url) => url !== input.startUrl && isBuyerPath(new URL(url).pathname),
     )
     .sort((a, b) => a.localeCompare(b))
   const pages: NonNullable<CrawlAiSignals['agentFetches']>['pages'] = []

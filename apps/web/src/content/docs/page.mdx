@@ -8,7 +8,7 @@ command: seo page
 
 <AgentStep prompt="Check https://example.com/pricing with SEO Skill" setup />
 
-Use it when one page matters: a page that dropped, a page you just changed, or a page from a report section you want to look at closely.
+Use it when one page matters, such as a page that dropped, a page you just changed, or a page from a report section you want to look at closely.
 
 The check covers the last 28 days unless you name other dates. Ask for more query rows, or every field, when you need them:
 
@@ -23,16 +23,16 @@ Check https://example.com/pricing with SEO Skill for 1 to 28 September 2026 and 
 - Whether the page has Google's "Add to favorites" button or a link to Google's favorites tool, and whether it still says Preferred Sources, which Google renamed Favorites. It reads the page as served, so a button added by a script after the page loads isn't seen.
 - Whether the robots tag or `X-Robots-Tag` header blocks Google's snippet with `nosnippet` or `max-snippet:0`, which keeps the page out of AI Overviews and AI Mode, as the [crawl docs](/docs/crawl#pages-kept-out-of-google-ai-answers) explain.
 - The page's Search Console queries for the last 28 days against the previous period.
-- [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals), which are Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift from the Chrome UX Report: real Chrome users on phones over the last 28 days, at the 75th percentile, each rated good, needs improvement or poor. When the page has too few visits of its own, the numbers are for the whole site's origin and the result says so. With too few visits for either, it says there's no field data, which is missing data, not a pass.
+- [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals), which are Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift from the Chrome UX Report. They come from real Chrome users on phones over the last 28 days, at the 75th percentile, each rated good, needs improvement or poor. When the page has too few visits of its own, the numbers are for the whole site's origin and the result says so. With too few visits for either, it says there's no field data, which is missing data, not a pass.
 - The main content as Markdown, when you ask for every field. This is the page's main text, without the menus, sidebars and footer, read live. It stops at 20,000 characters and says so when it cuts. Your agent can read or rewrite the page from it without fetching the page again.
 
 The hosted MCP returns it too, with a simpler extraction that keeps the headings, paragraphs, lists and quotes in the page's main area. The CLI and the local MCP server read more of a page that is built mostly from other elements.
 
 In the CLI and the local MCP server, Core Web Vitals need a Chrome UX Report API key from Google Cloud. Without one, the result says they weren't checked. These are field numbers from real visits, not a lab test, so a fix shows up gradually as the 28 days roll forward.
 
-Google's index status and the queries need the page to belong to a Search Console property you can read. URL Inspection reports Google's last known state, which can lag behind a change you just made. Google can take up to a minute to answer. When the index status is missing, the result says why (quota used up, no access to the property, a sign-in problem or no answer within 60 seconds) and what to do next.
+Google's index status and the queries need the page to belong to a Search Console property you can read. URL Inspection reports Google's last known state, which can lag behind a change you just made. Google can take up to a minute to answer. When the index status is missing, the result says why (quota used up, no access to the property, a sign-in problem or no answer within 60 seconds) and what to do next. Google is sometimes slow on one page's queries too. When they don't answer within 45 seconds, you get the rest of the report and a note to ask for them again later.
 
-When Google doesn't know the page yet, the result gives the next step: use Request indexing in Search Console's URL Inspection tool, check the sitemap that lists the page has been read, and find pages that could link to it with [internal links](/docs/internal-links). When the page returns 200 with no redirect, it also offers to [submit the page](/docs/submit), which can send it to Google for $0.10 per URL sent from your paid plan's usage, or ask Bing and others to crawl it for free. If you've connected your own Index My Site account, Google submissions use its credits instead. If your whole site is missing, read [website not showing up on Google](/features/website-not-showing-up-on-google) for Google's reason for every page.
+When Google doesn't know the page yet, the result gives the next step. Use Request indexing in Search Console's URL Inspection tool, check the sitemap that lists the page has been read, and find pages that could link to it with [internal links](/docs/internal-links). When the page returns 200 with no redirect, it also offers to [submit the page](/docs/submit), which can send it to Google for $0.10 per URL sent from your paid plan's usage, or ask Bing and others to crawl it for free. If you've connected your own Index My Site account, Google submissions use its credits instead. If your whole site is missing, read [website not showing up on Google](/features/website-not-showing-up-on-google) for Google's reason for every page.
 
 ### Check a page on a site that isn't yours
 
@@ -42,7 +42,7 @@ You can check any public page, such as a prospect's or a competitor's, even when
 Check https://example.org/pricing with SEO Skill
 ```
 
-You get the live page: its status, any redirect, the title, meta description, H1, canonical and robots tags, and Core Web Vitals where there's field data. Google's index status and the page's queries need the owner's Search Console, so the result says they weren't checked rather than leaving them blank.
+You get the live page, with its status, any redirect, the title, meta description, H1, canonical and robots tags, and Core Web Vitals where there's field data. Google's index status and the page's queries need the owner's Search Console, so the result says they weren't checked rather than leaving them blank.
 
 ### Redirects that point back
 

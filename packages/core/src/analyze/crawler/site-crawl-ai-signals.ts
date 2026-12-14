@@ -1,5 +1,12 @@
 import robotsParserModule from 'robots-parser'
-import { AI_BOTS, type AiBotPurpose } from '../../ai-bots.js'
+import {
+  AI_BOTS,
+  AI_FETCH_AGENTS,
+  AI_FETCH_BYTES,
+  type AiBotPurpose,
+  aiFetchResult,
+} from '../../ai-bots.js'
+import { boundedText } from '../../commands/page-facts.js'
 import { SEO_CRAWLER_USER_AGENT } from '../../fetch/crawler-identity.js'
 import {
   type publicHttpFetch,
@@ -11,6 +18,8 @@ import {
   robotsTxtIsHtml,
 } from '../../fetch/page-fetcher/robots-evidence.js'
 import { fetchFailureKind } from '../monitoring/crawl-page.js'
+import type { CrawlPageSnapshot } from '../monitoring/types.js'
+import { isPublicPage } from './agent-ready.js'
 import { abortController, REQUEST_TIMEOUT_CAP_MS } from './crawl-control.js'
 import type {
   CrawlAiAvailability,
@@ -280,10 +289,13 @@ function sitemapUrlsFromRobots(text: string): string[] {
 // crawler fetches as Google would, though the rules each bot gets stay
 // unknown.
 export type RobotsGate = (url: string) => boolean | null
+// The same, for a named crawler.
+export type AgentRobotsGate = (url: string, userAgent: string) => boolean | null
 
 export async function checkRobotsAiAccess(input: SignalInput): Promise<{
   robotsTxt: NonNullable<CrawlAiSignals['robotsTxt']>
   allows: RobotsGate
+  allowsAgent: AgentRobotsGate
 }> {
   const robotsUrl = new URL('/robots.txt', input.url).toString()
   const result = await get(input, robotsUrl)
@@ -340,14 +352,12 @@ export async function checkRobotsAiAccess(input: SignalInput): Promise<{
       coveredByWildcard: declared.has('*'),
     })),
   }
+  const allowsAgent: AgentRobotsGate = (url, userAgent) =>
+    servesHtml ? true : unknown ? null : isAllowed(url, userAgent)
   return {
     robotsTxt,
-    allows: (url) =>
-      servesHtml
-        ? true
-        : unknown
-          ? null
-          : isAllowed(url, SEO_CRAWLER_USER_AGENT),
+    allows: (url) => allowsAgent(url, SEO_CRAWLER_USER_AGENT),
+    allowsAgent,
   }
 }
 
@@ -403,7 +413,11 @@ async function checkMarkdownNegotiation(
 // is requested as Markdown only if robots.txt allows it.
 export async function collectCrawlAiSignals(
   input: SignalInput & { respectRobots: boolean },
-): Promise<{ signals: CrawlAiSignals; allows: RobotsGate }> {
+): Promise<{
+  signals: CrawlAiSignals
+  allows: RobotsGate
+  allowsAgent: AgentRobotsGate
+}> {
   const robots = await checkRobotsAiAccess(input)
   const allows: RobotsGate = input.respectRobots ? robots.allows : () => true
   const startAllowed = allows(input.url)
@@ -431,6 +445,7 @@ export async function collectCrawlAiSignals(
       markdownNegotiation,
     },
     allows,
+    allowsAgent: robots.allowsAgent,
   }
 }
 
@@ -481,6 +496,130 @@ export async function checkMarkdownCopies(
     limit: MARKDOWN_COPY_LIMIT,
     broken,
     ...(largest ? { largest } : {}),
+  }
+}
+
+export const AGENT_FETCH_PAGE_LIMIT = 6
+
+// Pages an agent opens to check a business for a buyer, by their last path
+// segment, optionally after a language folder. A heuristic.
+const BUYER_PAGE =
+  /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:pricing|plans|docs|documentation|getting-started|get-started|quickstart|help|support|signup|sign-up|register|demo|contact|contact-us|features|integrations)\/?$/i
+
+// Asks for the start page and buyer pages as each AI agent robots.txt lets
+// in, to catch a firewall or CDN rule that turns agents away. Pages are the
+// ones the crawl loaded, so each has already answered the crawler: the start
+// page first, then buyer pages in URL order, up to the limit.
+export async function checkAgentFetches(
+  input: Omit<SignalInput, 'url'> & {
+    startUrl: string
+    pages: string[]
+    allowsAgent: AgentRobotsGate
+  },
+): Promise<NonNullable<CrawlAiSignals['agentFetches']>> {
+  const start = input.pages.filter((url) => url === input.startUrl)
+  const buyer = input.pages
+    .filter(
+      (url) => url !== input.startUrl && BUYER_PAGE.test(new URL(url).pathname),
+    )
+    .sort((a, b) => a.localeCompare(b))
+  const pages: NonNullable<CrawlAiSignals['agentFetches']>['pages'] = []
+  for (const url of [...start, ...buyer].slice(0, AGENT_FETCH_PAGE_LIMIT)) {
+    if (input.signal?.aborted) break
+    const agents = AI_FETCH_AGENTS.filter(
+      ([agent]) => input.allowsAgent(url, agent) === true,
+    )
+    if (!agents.length) continue
+    pages.push({
+      url,
+      agents: await Promise.all(
+        agents.map(([agent, userAgent]) =>
+          fetchAsAgent(input, url, agent, userAgent),
+        ),
+      ),
+    })
+  }
+  return { limit: AGENT_FETCH_PAGE_LIMIT, pages }
+}
+
+async function fetchAsAgent(
+  input: Omit<SignalInput, 'url'>,
+  url: string,
+  agent: string,
+  userAgent: string,
+): Promise<
+  NonNullable<CrawlAiSignals['agentFetches']>['pages'][number]['agents'][number]
+> {
+  const controller = abortController({
+    timeoutMs: input.timeoutMs,
+    signal: input.signal,
+  })
+  try {
+    const response = await input.fetch(url, {
+      profile: 'bot',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: { 'user-agent': userAgent, accept: 'text/html' },
+    })
+    const head = (await boundedText(response, AI_FETCH_BYTES)).slice(
+      0,
+      AI_FETCH_BYTES,
+    )
+    return {
+      agent,
+      status: response.status,
+      result: aiFetchResult(response.status, response.headers, head),
+    }
+  } catch {
+    return { agent, result: 'error' }
+  } finally {
+    controller.cleanup()
+  }
+}
+
+// The checks that need the crawled pages: their Markdown copies, the start
+// and buyer pages asked for as AI agents, and the start page's headers.
+export async function checkCrawledPages(
+  input: Omit<SignalInput, 'url'> & {
+    startUrl: string
+    pages: CrawlPageSnapshot[]
+    allows: RobotsGate
+    allowsAgent: AgentRobotsGate
+  },
+): Promise<
+  Pick<CrawlAiSignals, 'markdownCopies' | 'agentFetches' | 'startPageHeaders'>
+> {
+  const { pages, ...request } = input
+  const startPage = pages.find(
+    (page) => page.url === input.startUrl || page.finalUrl === input.startUrl,
+  )
+  return {
+    markdownCopies: await checkMarkdownCopies({
+      ...request,
+      pages: pages.map((page) => ({
+        url: page.url,
+        markdownAlternates: page.markdownAlternates,
+        public: isPublicPage(page),
+      })),
+    }),
+    agentFetches: await checkAgentFetches({
+      ...request,
+      startUrl: startPage?.url ?? input.startUrl,
+      pages: pages
+        .filter((page) => isPublicPage(page) && page.indexable)
+        .map((page) => page.url),
+    }),
+    ...(startPage
+      ? {
+          startPageHeaders: {
+            url: startPage.url,
+            linkRelations: linkRelations(startPage.responseHeaders?.link),
+            ...(startPage.responseHeaders?.['content-signal']
+              ? { contentSignal: startPage.responseHeaders['content-signal'] }
+              : {}),
+          },
+        }
+      : {}),
   }
 }
 

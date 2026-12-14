@@ -97,6 +97,12 @@ The crawl also checks how AI agents get to your site:
 
 None of these change your Google rankings: Google says [its Search doesn't use llms.txt or Markdown files](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#mythbusting), AI features included. They decide how easily ChatGPT, Claude and other agents can read and quote you. If a file could not be fetched, the crawl says so instead of calling it missing.
 
+### Pages that turn AI agents away
+
+Ask your agent to crawl your site and check that AI assistants can open your key pages. The crawl asks for your home page and up to five pages buyers ask about, such as pricing, docs, sign-up and contact, as OAI-SearchBot, ChatGPT-User, PerplexityBot and Claude-SearchBot. It only asks as an agent your robots.txt lets in, and only for pages the crawl itself loaded.
+
+A page that answers an agent with an error or a bot check comes back as an issue, with each agent and what it got. That usually means a firewall or CDN rule, such as Cloudflare's AI crawler setting. The requests come from the crawl's address, not the agents' own, so check that rule or your server logs before you change anything. A rate limit isn't counted, since the check's own requests can cause it. Pages are picked by their address, so a pricing page at an unusual address can be missed.
+
 ## Check many sites at once
 
 To compare robots.txt, home pages and llms.txt across many sites, such as a list of competitors, ask for the sites check. It reads up to 1,000 sites a run, eight at a time, with three requests per site. It reads robots.txt, then the home page (unless robots.txt disallows it), then llms.txt.

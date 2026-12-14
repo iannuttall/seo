@@ -1,5 +1,11 @@
 import robotsParserModule from 'robots-parser'
-import { AI_BOTS, type AiBotPurpose } from '../ai-bots.js'
+import {
+  AI_BOTS,
+  AI_FETCH_AGENTS,
+  AI_FETCH_BYTES,
+  type AiBotPurpose,
+  aiFetchResult,
+} from '../ai-bots.js'
 import { aiQueriesReport } from '../analyze/ai-queries.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
 import { boundedText } from './page-facts.js'
@@ -112,30 +118,6 @@ export type AiBotFetch =
 
 const BROWSER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-// Each crawler's published user agent. Googlebot and Bingbot are left out:
-// many firewalls block anyone who claims to be them from other addresses.
-const FETCH_AS: ReadonlyArray<readonly [string, string]> = [
-  [
-    'OAI-SearchBot',
-    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.3; +https://openai.com/searchbot',
-  ],
-  [
-    'ChatGPT-User',
-    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot',
-  ],
-  [
-    'PerplexityBot',
-    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
-  ],
-  [
-    'Claude-SearchBot',
-    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +https://www.anthropic.com)',
-  ],
-]
-const FETCH_BYTES = 64_000
-// Pages bot checks and firewalls answer with. A heuristic.
-const CHALLENGE =
-  /<title>[^<]*(just a moment|attention required|security checkpoint|access denied|captcha|are you a robot|verify you are human)/i
 
 async function fetchAs(
   url: string,
@@ -151,18 +133,14 @@ async function fetchAs(
       headers: { 'user-agent': agent, accept: 'text/html' },
       signal: AbortSignal.timeout(ROBOTS_TIMEOUT_MS),
     })
-    const head = (await boundedText(response, FETCH_BYTES)).slice(
+    const head = (await boundedText(response, AI_FETCH_BYTES)).slice(
       0,
-      FETCH_BYTES,
+      AI_FETCH_BYTES,
     )
-    const status = response.status
-    if (
-      response.headers.get('cf-mitigated') === 'challenge' ||
-      CHALLENGE.test(head)
-    ) {
-      return { status, result: 'challenge' }
+    return {
+      status: response.status,
+      result: aiFetchResult(response.status, response.headers, head),
     }
-    return { status, result: status >= 400 ? 'blocked' : 'ok' }
   } catch {
     return { status: null, result: 'error' }
   }
@@ -174,7 +152,7 @@ export async function aiBotFetch(
 ): Promise<AiBotFetch> {
   const [browser, ...bots] = await Promise.all([
     fetchAs(home, BROWSER_AGENT, get),
-    ...FETCH_AS.map(([, agent]) => fetchAs(home, agent, get)),
+    ...AI_FETCH_AGENTS.map(([, agent]) => fetchAs(home, agent, get)),
   ])
   if (browser?.result !== 'ok') {
     return {
@@ -189,7 +167,7 @@ export async function aiBotFetch(
   return {
     state: 'read',
     url: home,
-    bots: FETCH_AS.map(([bot], index) => ({
+    bots: AI_FETCH_AGENTS.map(([bot], index) => ({
       bot,
       status: bots[index]?.status ?? null,
       result: bots[index]?.result ?? 'error',

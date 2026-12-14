@@ -86,6 +86,31 @@ function llmsTxt(ai: Ai): SemanticDiagnostic {
   }
 }
 
+function agentFetches(ai: Ai): SemanticDiagnostic {
+  const pages = ai.agentFetches?.pages ?? []
+  if (!pages.length)
+    return {
+      status: 'unknown',
+      title: 'Pages asked for as AI agents',
+      explanation:
+        'No page was asked for: the crawl loaded none, or robots.txt lets no agent in.',
+    }
+  const turned = pages.filter((page) =>
+    page.agents.some(
+      (agent) =>
+        agent.result === 'challenge' ||
+        (agent.result === 'blocked' && agent.status !== 429),
+    ),
+  )
+  return {
+    status: turned.length ? 'warning' : 'pass',
+    title: 'Pages asked for as AI agents',
+    explanation: turned.length
+      ? `${turned.length} of ${pages.length} pages turned an agent away: ${list(turned.map((page) => new URL(page.url).pathname))}.`
+      : `${pages.length} pages loaded for every agent robots.txt lets in: ${list(pages.map((page) => new URL(page.url).pathname))}.`,
+  }
+}
+
 // The agent-access facts from a crawl, for the CLI summary.
 export function agentAccessDiagnostics(
   ai: CrawlReport['ai'],
@@ -103,6 +128,7 @@ export function agentAccessDiagnostics(
   return [
     bots(ai, 'search'),
     bots(ai, 'training'),
+    agentFetches(ai),
     markdown(ai),
     llmsTxt(ai),
     {

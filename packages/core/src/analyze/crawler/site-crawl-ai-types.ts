@@ -102,6 +102,20 @@ export type CrawlAiSignals = {
     broken: Array<CrawlAiLinkCheck & { page: string; public: boolean }>
     largest?: { url: string; estimatedTokens: number }
   }
+  // The start page and buyer pages, such as pricing and docs, asked for as
+  // AI agents. Only agents robots.txt allows are asked, and only pages the
+  // crawl loaded. ok, blocked (HTTP 400 or more), a bot check, or no answer.
+  agentFetches?: {
+    limit: number
+    pages: Array<{
+      url: string
+      agents: Array<{
+        agent: string
+        status?: number
+        result: 'ok' | 'blocked' | 'challenge' | 'error'
+      }>
+    }>
+  }
   // The start page's Link header relations and Content-Signal header.
   startPageHeaders?: {
     url: string

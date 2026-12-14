@@ -12,6 +12,29 @@ export const entries: ChangelogEntry[] = [
     },
   },
   {
+    date: '2026-12-14',
+    kind: 'New',
+    title: 'Your agent writes down why buyers choose you',
+    text: 'Your business context now lists why buyers pick you over competitors, each reason with its proof. New pages, comparison tables and free tool ideas start from it, so they say what only you can.',
+    points: [
+      'A context you saved earlier gets the new heading the next time you ask what to do next: your agent drafts it and checks it with you.',
+    ],
+    link: {
+      href: '/docs/next#write-the-business-context',
+      label: 'Write the business context',
+    },
+  },
+  {
+    date: '2026-12-14',
+    kind: 'Improved',
+    title: 'Pages that lose clicks get refreshed',
+    text: 'Ask your agent what to work on and pages losing clicks from a search now come up as jobs. It checks for a Google update or less demand first, then updates what is out of date.',
+    link: {
+      href: '/docs/next#refresh-pages-that-lost-clicks',
+      label: 'Refresh pages that lost clicks',
+    },
+  },
+  {
     date: '2026-12-13',
     kind: 'Fixed',
     title: 'Cited pages work before you write a business context',

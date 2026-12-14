@@ -180,7 +180,12 @@ export type EarlierMark = {
 const PAGE_SIZE = 50
 const SUMMARY_ROWS = 20
 
-const SEARCH_CHECKS = ['striking-distance', 'low-ctr', 'quick-wins'] as const
+const SEARCH_CHECKS = [
+  'striking-distance',
+  'low-ctr',
+  'quick-wins',
+  'content-decay',
+] as const
 type SearchCheck = (typeof SEARCH_CHECKS)[number]
 
 // One check's result: every issue it returned, and whether it covered all
@@ -237,6 +242,22 @@ function searchEvidence(item: Record<string, unknown>): string {
     .join(', ')
 }
 
+// A content-decay row's clicks and position in the 28 days before and the
+// last 28.
+function decayEvidence(item: Record<string, unknown>): string {
+  const before = (item.previous ?? {}) as Record<string, unknown>
+  const now = (item.current ?? {}) as Record<string, unknown>
+  const position = (m: Record<string, unknown>) => {
+    const n = num(m.position)
+    return n === null ? '?' : `${Math.round(n * 10) / 10}`
+  }
+  return [
+    `clicks ${num(before.clicks) ?? '?'} to ${num(now.clicks) ?? '?'}`,
+    `impressions ${num(before.impressions) ?? '?'} to ${num(now.impressions) ?? '?'}`,
+    `position ${position(before)} to ${position(now)}`,
+  ].join(', ')
+}
+
 // A search check covered all it could when its data is not partial or
 // unavailable, Search Console did not cut the rows short and the check
 // returned every row that qualified.
@@ -278,7 +299,8 @@ function searchRun(
       kind,
       issue: {
         subject: `"${item.query}" on ${item.url}`,
-        evidence: searchEvidence(item),
+        evidence:
+          kind === 'content-decay' ? decayEvidence(item) : searchEvidence(item),
       },
     }))
   const short = searchComplete(report)

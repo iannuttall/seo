@@ -191,8 +191,9 @@ const BACKGROUND_SQL = Object.values(BACKGROUND)
 
 // A background run's error, or its saved message, as a fixed reason that
 // names no site or URL: the error's own reason when it has one (Search
-// Console and provider errors), a robots.txt status, a timeout, or else
-// only the kind of error. The message itself is never kept.
+// Console and provider errors), a robots.txt status, a timeout with its
+// type and throwing function, or else only the kind of error. The message
+// itself is never kept.
 export function fixedReason(error: unknown): string {
   const known = (error as { reason?: unknown } | null)?.reason
   if (typeof known === 'string' && known) return known
@@ -214,7 +215,11 @@ export function fixedReason(error: unknown): string {
   }
   const name = (error as { name?: unknown } | null)?.name
   if (name === 'TimeoutError' || /timed? ?out|timeout/i.test(text)) {
-    return 'timed out'
+    // A thrown timeout with no reason of its own names its type and where
+    // it was thrown, so a report shows which call it was.
+    return error instanceof Error
+      ? `timed out (${internalReason(error)})`
+      : 'timed out'
   }
   return typeof name === 'string' && name ? name : 'unknown error'
 }

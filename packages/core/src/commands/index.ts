@@ -1,6 +1,12 @@
 // The ten public commands, shared by the CLI, the local MCP and the hosted
 // MCP. Worker-safe: no Node built-ins.
 
+export {
+  AI_FETCH_AGENTS,
+  AI_FETCH_BYTES,
+  aiFetchResult,
+  isBuyerPath,
+} from '../ai-bots.js'
 export * from '../bing/api.js'
 export * from '../clicky/api.js'
 export type {

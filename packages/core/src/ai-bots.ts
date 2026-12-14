@@ -68,3 +68,13 @@ export function aiFetchResult(
     return 'challenge'
   return status >= 400 ? 'blocked' : 'ok'
 }
+
+// A page an agent opens to check a business for a buyer, such as pricing,
+// docs or sign-up, by its path, optionally after a language folder. A
+// heuristic, for sites whose conversion pages are not known.
+const BUYER_PAGE =
+  /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:pricing|plans|docs|documentation|getting-started|get-started|quickstart|help|support|signup|sign-up|register|demo|contact|contact-us|features|integrations)\/?$/i
+
+export function isBuyerPath(pathname: string): boolean {
+  return BUYER_PAGE.test(pathname)
+}

@@ -43,6 +43,9 @@ CREATE TABLE IF NOT EXISTS run (
   -- JSON: /llms.txt at the start of the run (site-audit.ts llmsOf), or
   -- null when it could not be read conclusively.
   llms TEXT,
+  -- JSON: the key pages asked for as AI agents when the crawl ended
+  -- (agents.ts), or null before then.
+  agents TEXT,
   crawl_delay_ms INTEGER NOT NULL DEFAULT 0,
   pause_until INTEGER NOT NULL DEFAULT 0,
   -- URLs claimed by a wake that has not finished; retried, then given up.
@@ -292,6 +295,7 @@ export const RUN_ADDED: [string, string][] = [
   ['finishes', 'INTEGER NOT NULL DEFAULT 0'],
   ['max_pages', `INTEGER NOT NULL DEFAULT ${DEFAULT_CRAWL_PAGES}`],
   ['weekly', 'INTEGER NOT NULL DEFAULT 1'],
+  ['agents', 'TEXT'],
 ]
 
 export const PAGES_ADDED: [string, string][] = [

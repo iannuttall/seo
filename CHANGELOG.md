@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.73.0
+
+### Added
+
+- The business context guide has a `## Why buyers choose it` heading: each
+  reason buyers pick the business over competitors, with its proof. The
+  new-page brief, comparison pages, improve-step rewrites and the free tool
+  search start from it. `seo next` asks a saved context that lacks the
+  heading to add it before the due step; "not given" counts as answered.
+- The `issues` report section runs the `content-decay` check beside quick
+  wins, low CTR and striking distance, so `seo next` lists searches that
+  lost clicks against the 28 days before as improve jobs. Each job checks
+  for a Google update, falling demand and what now ranks above the page
+  before refreshing it.
+
 ## 0.72.0
 
 ### Added

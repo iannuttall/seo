@@ -6,6 +6,9 @@ export const entries: ChangelogEntry[] = [
     kind: 'New',
     title: 'See which pages turn AI agents away',
     text: 'Ask your agent to crawl your site and it now asks for your home page, pricing, docs and sign-up pages as ChatGPT, Claude and Perplexity would. A page a firewall turns them away from shows up as an issue to fix.',
+    points: [
+      'Your weekly site audit runs the same check every week on the conversion pages in your business context, and closes the finding once every agent gets the page.',
+    ],
     link: {
       href: '/docs/crawl#pages-that-turn-ai-agents-away',
       label: 'Pages that turn AI agents away',

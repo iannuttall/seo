@@ -11,6 +11,7 @@ import { hasWeeklyAudit } from '../beta.ts'
 import { directory } from '../google.ts'
 import { accountsOf } from '../store.ts'
 import { flushUnmetered } from '../usage.ts'
+import { agentPages, fetchAgents } from './agents.ts'
 import { aiWake } from './ai-answers.ts'
 import {
   addKnown,
@@ -29,12 +30,12 @@ import {
 } from './checks.ts'
 import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
-import { fetchLlms } from './llms.ts'
+import { conversionOf, fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
 import * as orders from './order.ts'
 import { withRedirects } from './redirects.ts'
 import { type RenderState, renderForRun, saveRendering } from './render.ts'
-import { analyse, type RunSummary } from './rules.ts'
+import { analyse, htmlOk, type RunSummary } from './rules.ts'
 import {
   DEFAULT_CRAWL_PAGES,
   DISPOSABLE,
@@ -849,6 +850,7 @@ export class SiteAudit extends DurableObject<Env> {
     const meter = new Meter(this.ctx.storage)
     const run = this.run(meter)
     if (!run) return
+    if (status === 'done') await this.askAgents(meter, run, site)
     const now = Date.now()
     const summary = await analyse(meter, run, status, now, this.env, site)
     meter.transaction(() => {
@@ -890,6 +892,25 @@ export class SiteAudit extends DurableObject<Env> {
     const finished = this.run(meter)
     if (finished) await this.pushSummary(site, finished)
     await recordBrokenCrawl(this.env, site.user_id, run, summary)
+  }
+
+  // Once a run, after the crawl: the key pages asked for as AI agents. A
+  // retried finish reads the saved answer instead of asking again.
+  private async askAgents(meter: Meter, run: Run, site: Site): Promise<void> {
+    if (meter.one<{ agents: string | null }>('SELECT agents FROM run')?.agents)
+      return
+    const origin = site.origin as string
+    const start = site.scope === '/' ? `${origin}/` : `${origin}${site.scope}`
+    const pages = agentPages(
+      meter,
+      start,
+      await conversionOf(this.env, site),
+      htmlOk(run.render),
+    )
+    const robots = robotsParser(`${origin}/robots.txt`, run.robots_txt ?? '')
+    await fetchAgents(meter, pages, robots, async () => {
+      await sleep(Math.max(run.crawl_delay_ms, 1000 / MAX_RPS))
+    })
   }
 
   // seo_index: coverage, the queue and the time left, from the store.

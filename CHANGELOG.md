@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.72.0
+
+### Added
+
+- `seo crawl` asks for the home page and up to five buyer pages, such as
+  pricing, docs and sign-up, as OAI-SearchBot, ChatGPT-User, PerplexityBot
+  and Claude-SearchBot, for each agent robots.txt lets in. A page that
+  loaded for the crawl but answers an agent with an error or a bot check
+  is reported as `ai_agent_turned_away`. Results are in
+  `report.ai.agentFetches`.
+
 ## 0.71.1
 
 ### Fixed

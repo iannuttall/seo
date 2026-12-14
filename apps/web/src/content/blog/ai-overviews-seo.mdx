@@ -1,0 +1,159 @@
+---
+title: AI Overviews SEO and how to rank in AI Overviews
+description: How Google picks the pages its AI Overviews cite, which searches show one, what Google says you can skip, and how to measure AI Overview clicks.
+heading: AI Overviews SEO and how to rank in AI Overviews
+lead: In Ahrefs' first study, 76.1% of the pages AI Overviews cited ranked in Google's top 10 for the same search. Its newer study, which counted far more citations in each answer, found 37.9% in the first 10 results.
+date: '2026-12-14'
+topic: ai-answers
+draft: false
+cover:
+  alt: A Victorian engraved editor pins a lime green summary slip on a tall stack of printed pages, while a visitor in a long coat reads a matching slip held up to his eyes.
+  title: left
+---
+
+## How many AI Overview citations come from Google's top 10
+
+Ahrefs' [first study](https://ahrefs.com/blog/search-rankings-ai-citations/) read 1.9 million citations from 1 million AI Overviews, taking the top 3 citations in each. 76.1% of the cited pages ranked in Google's top 10 for the same search.
+
+Its [update](https://ahrefs.com/blog/ai-overview-citations-top-10) read 4 million cited URLs across 863,000 searches. By then AI Overviews had moved to Gemini 3. This time, 37.9% of cited URLs showed up in the first 10 results for the same search, counting features such as featured snippets (37.1% counting ordinary links only).
+
+| | First study | Update |
+| --- | --- | --- |
+| Citations read | 1.9 million, from 1 million AI Overviews | 4 million URLs, across 863,000 searches |
+| Citations counted in each answer | The top 3 | Every citation Ahrefs could read |
+| Model behind AI Overviews | Earlier Gemini models | Gemini 3 |
+| Cited pages in the first 10 results | 76.1% | 37.9% |
+
+Don't read that as ranking suddenly mattering half as much. The first study counted only the top 3 citations in each answer, so part of the drop is likely a change in how Ahrefs counted.
+
+The rest makes sense once you see how Google builds the answer. Google's page on [how AI features pick their sources](https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality) sets out the order:
+
+1. For AI Overviews, the first step is to "examine the ranked results returned", and "snippets from these articles" go to the model.
+2. The model "may also run one or more related searches" for other parts of the question. That's [query fan-out](/blog/query-fan-out).
+3. It writes the answer from the results it found.
+4. It then cites and links the pages that support what the answer says.
+
+So a page that ranks for one of Google's related searches can be cited without ranking for the words a person typed. Ahrefs suggests the same cause, more citations coming from fan-out results.
+
+YouTube stands out in the update. Of the cited pages that didn't rank in Google's top 100 for the same search, 18.2% were YouTube URLs, and those came to 5.6% of all cited URLs.
+
+I still treat ranking as the way in. The difference is that the search you need to rank for may be one Google wrote.
+
+## Which searches show an AI Overview
+
+Many searches don't show an AI Overview. Google's guide to [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features) says they show only when they're "additive to classic Search", and that they "often don't trigger".
+
+Google also holds back an AI answer when it "could pose safety risks, violate Search policies, or lack reliable consensus". Its examples are sensitive Your Money or Your Life topics, and breaking news with limited coverage.
+
+Studies give a rough sense of how often an AI Overview shows, and how often it cites anyone:
+
+| Finding | Study |
+| --- | --- |
+| 4,368 of 10,000 US keywords showed an AI Overview (43.7%) | [SE Ranking](https://seranking.com/blog/ai-mode-research/) |
+| 11% of AI Overviews cite no sources | [Ahrefs](https://ahrefs.com/blog/ai-overviews-vs-ai-mode) |
+| 59.41% of AI Overviews mention no brands or entities | [Ahrefs](https://ahrefs.com/blog/ai-overviews-vs-ai-mode) |
+
+So start with the searches that already show an AI Overview and matter to your business. A search with no AI Overview has nothing to cite you in, however good the page is.
+
+SEO Skill's research reads the searches where an AI Overview cites a site, with the page it cites and the passage Google shows. It works for any domain, so you can read a competitor's too. The [AI Overview citations](/docs/research#see-ai-overview-citations-traffic-history-and-link-text) docs explain what comes back.
+
+<AgentStep setup prompt="Show the searches where Google's AI Overview cites my site, with the page cited and the passage it quotes." />
+
+For searches you care about but don't show up for, a [search results check](/docs/research#read-serps-and-check-overlap) lists the sites each AI Overview cites. That's your list of pages to beat.
+
+<AgentStep prompt="Show the Google results for project management software and list the sites its AI Overview cites." />
+
+## The checks that make a page eligible
+
+Nothing on the page matters if Google can't show a snippet of it. Google says a supporting link has to be "indexed and eligible to be shown in Google Search with a snippet", and adds "There are no additional technical requirements."
+
+These are the switches that keep a page out without anyone noticing:
+
+- **The Search generative AI control.** In Search Console, under Settings > Search generative AI, your site has to be [included](https://support.google.com/webmasters/answer/16908024). Include is the default, so check nobody changed it.
+- **`nosnippet` and `max-snippet`.** Google's [controls for AI features](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) say these can stop your content being used "as a direct input for AI Overviews and AI Mode". To keep one passage out instead of the whole page, use `data-nosnippet` on that part.
+- **Googlebot in robots.txt.** Googlebot's rules are the control for AI features in Search. Blocking Google-Extended limits training and grounding in some of Google's other AI products, such as the Gemini app, and doesn't take you out of AI Overviews.
+
+If you remove a preview control, Google has to recrawl the page before anything changes. Google says crawling "can take anywhere from several days to several months".
+
+I'd check templates first, since one tag in a template reaches every page built from it. SEO Skill's crawl flags each page whose robots tag or header says `nosnippet` or `max-snippet:0`, which the [crawl docs](/docs/crawl#pages-kept-out-of-google-ai-answers) cover. A snippet limit you set on purpose isn't a mistake, so leave those.
+
+<AgentStep prompt="Crawl my site and list the pages kept out of Google's AI answers by nosnippet or max-snippet:0." local="Crawls fetch pages from your site, so they run on your own machine." />
+
+## Write the page Google's model can quote and check
+
+AI Overviews cite the pages that back up what the answer says. Google says it "cites and links to the pages that support the information in the response", and checks answers against "web results, data feeds, and Google's Knowledge Graph".
+
+A page that states clear, current, sourced facts gives the model something to cite. It's also the page a reader wants. This is what Google's pages ask for:
+
+- **Put important information in text.** Google asks that it be "available in text". Its [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says AI answers can bring in images and video too, so use them to support the text where they help.
+- **Show where your facts come from.** Google asks for clear sourcing and background on who wrote the page, such as author pages or an About page.
+- **Keep facts current.** Update the page when the information changes. Change its date only when the content "has substantially changed".
+- **Say something others haven't.** The guide contrasts commodity content like "7 Tips for First-Time Homebuyers" with "Why We Waived the Inspection & Saved Money", which gives an experienced take nobody else has.
+- **Cover related questions on the same page.** Fan-out searches ask about parts of the question, so answer them as sections on the page that already ranks. Google says a page per fan-out query, made mainly to manipulate rankings or AI answers, breaks its scaled content abuse spam policy. My guide to [ranking for fan-out searches](/blog/query-fan-out#how-to-rank-for-fan-out-searches) goes through it step by step.
+- **Keep shopping and local details current.** Google's AI features guide asks you to keep Merchant Center and Business Profile information up to date.
+
+To find the related questions your page should cover, start with your own Search Console data. SEO Skill's report has a section for [questions people ask AI](/docs/report#questions-people-ask-ai), with the wordings of each question grouped and the page Google showed for it.
+
+<AgentStep prompt="Which questions do people ask AI about my site in Search Console, and which page did Google show for each?" />
+
+Off the page, YouTube keeps coming up. In Ahrefs' study of 75,000 brands, mentions of a brand on YouTube (in video titles, transcripts and descriptions) were the strongest [correlating factor](https://ahrefs.com/blog/ai-brand-visibility-correlations/) with AI Overview visibility. That's a correlation, so it doesn't show that videos cause it.
+
+Google says AI Mode may use different models and techniques, so the links it shows can differ. I cover it in [AI Mode SEO](/blog/google-ai-mode-seo).
+
+## What Google says AI Overviews don't need
+
+Plenty of guides on AI Overview SEO still tell you to add schema and chop your pages into chunks. Google's own pages say you can skip both. Its AI features guide says "There are no additional requirements to appear in AI Overviews or AI Mode, nor other special optimizations necessary."
+
+| Common advice | What Google says |
+| --- | --- |
+| Add schema for AI Overviews | "There's also no special schema.org structured data that you need to add" |
+| Break pages into small chunks | "There's no requirement to break your content into tiny pieces" |
+| Write to a set length | "There's no ideal page length" |
+| Publish an llms.txt file | Google Search ignores it, so it "will neither harm nor help" |
+
+Ahrefs tested schema directly. It [tracked 1,885 pages that added schema](https://ahrefs.com/blog/schema-ai-citations/) against 4,000 pages that didn't. AI Overview citations on the pages with new schema fell 4.6% compared with the others, a small drop that Ahrefs says is very unlikely to be chance. Ahrefs itself warns against reading that as schema hurting citations, and I wouldn't either.
+
+Structured data is still worth using for rich results, as long as it matches the text people can see on the page. It just isn't a way into AI Overviews. The same goes for llms.txt, which my post on [llms.txt and SEO](/blog/llms-txt-seo) covers. Most of what gets sold as AI Overview optimization is ordinary SEO, which is why I think [AEO is mostly SEO](/blog/aeo-vs-seo).
+
+## Measure AI Overview clicks and citations
+
+Search Console counts AI Overviews inside your normal web search numbers. Google's [rules for counting](https://support.google.com/webmasters/answer/7042828) say an AI Overview "occupies a single position", and every link in it gets that same position. A click is a click on a link to an external page in the AI Overview.
+
+The [Generative AI performance report](https://support.google.com/webmasters/answer/16984139) pulls those numbers out, with three catches:
+
+- It counts AI Overviews and AI Mode together, by page, country, date and device. You can't split one from the other.
+- It shows no questions for each page, only query groups for the whole site in the Insights report.
+- Values shown as a tilde or a hyphen (not available) download as zeros in the export, so a zero there can be missing data.
+
+Click-through rate is clicks divided by impressions. Google says clicks from results pages with AI Overviews are "higher quality", meaning people are more likely to spend more time on the site. My post on [Search Console's Generative AI report](/blog/search-console-generative-ai-report) reads it on two of my sites.
+
+SEO Skill's report shows clicks from AI Overviews and AI Mode beside your web search clicks for the same dates. They already count inside web search, so the [report](/docs/report#clicks-from-ai-overviews-and-ai-mode) never adds the two together.
+
+<AgentStep prompt="How many clicks did my site get from AI Overviews and AI Mode this month, next to web search?" />
+
+Search Console can't tell you who else gets cited, so pair it with live checks. The [AI answers check](/docs/ai-visibility#check-whether-ai-answers-cite-your-site) asks AI Overviews, AI Mode, the [Gemini app](/blog/gemini-seo) and ChatGPT search your questions, and says whether each answer cited your site, mentioned it or did neither. Ten questions cost about 10 cents of DataForSEO credit.
+
+For a wider sample, SEO Skill can also [count the AI Overview and ChatGPT answers](/docs/ai-visibility#count-how-often-ai-answers-cite-you-and-your-competitors) in DataForSEO's database that cite you and up to 4 competitors. Those counts come from DataForSEO's sample, so they sit apart from your live checks. The [AI visibility checker](/features/ai-visibility-checker) has a worked example of both.
+
+This is where I'd start:
+
+1. Pull the pages with clicks from AI answers in Search Console.
+2. Write down the questions each of those pages should answer.
+3. Run the AI answers check on those questions, read the AI Overviews rows and note which sites get cited instead of you, or beside you.
+4. Read the cited pages, and fix what yours is missing.
+
+<AgentStep prompt="List my pages with clicks from AI Overviews and AI Mode, then check whether AI answers cite my site for the questions those pages should answer and tell me which other sites the AI Overviews cite." />
+
+## AI Overviews SEO questions
+
+### How do I get rid of AI Overviews for my site?
+
+In Search Console, go to Settings > Search generative AI and choose to exclude your site. Google says content is excluded within 1 to 2 days after the control goes live, though some takes longer.
+
+### Does excluding my site from AI Overviews affect the rest of Search?
+
+No. Google says the [Search generative AI control](https://support.google.com/webmasters/answer/16908024) doesn't affect other parts of Search, and it doesn't stop AI training either. Google-Extended is the control that limits training.
+
+### Does a link in an AI Overview count as position 1?
+
+Not unless the AI Overview itself sits in position 1. A link gets the AI Overview's position, and every link in that AI Overview shares it.

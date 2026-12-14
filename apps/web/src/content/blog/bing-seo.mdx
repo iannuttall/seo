@@ -1,0 +1,129 @@
+---
+title: Bing SEO and how to rank in Bing and Copilot
+description: How Bing ranks pages, how to set up Bing Webmaster Tools and IndexNow, and what gets your pages cited in Copilot answers.
+heading: Bing SEO and how to rank in Bing and Copilot
+lead: On 12 of my 29 sites, Bing sends more clicks than Google. Bing also powers Copilot and most of DuckDuckGo's links, and Microsoft publishes its main ranking factors in order of importance.
+date: '2026-12-14'
+topic: ai-answers
+draft: false
+cover:
+  alt: A Victorian engraved lighthouse keeper turns the brass lamp in his lantern room, sending a lime green beam out across a calm sea to three sailing ships.
+  title: left
+---
+
+## How much traffic Bing sends you
+
+Across 29 of my sites with both Search Console and Bing Webmaster Tools connected, Bing sent 84,906 clicks over the same four weeks that Google sent 145,848. On the middle site, Bing's share of the two engines' clicks was about 30%.
+
+On 12 of the 29, Bing sent more clicks than Google. One got about 28,000 clicks from Bing and 6 from Google. None of them does anything special for Bing. They rank there and barely show up in Google, and I'd never have known without opening Bing's reports. The full numbers are in my [IndexNow post](/blog/indexnow).
+
+You can see the same split for your own site. Once you [connect Bing](/docs/bing), SEO Skill's report shows Google's and Bing's clicks and impressions for the same dates, with each engine's share of the clicks.
+
+<AgentStep setup prompt="How many clicks does Bing send my site compared with Google?" />
+
+Bing's index also reaches people who never open Bing:
+
+- **Copilot.** Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) cover "Bing search experiences, Copilot, and grounding API results" in one set of rules.
+- **DuckDuckGo.** Its [help pages](https://duckduckgo.com/duckduckgo-help-pages/results/sources) say its traditional links and images come largely from Bing.
+- **ChatGPT search.** OpenAI's [help page](https://help.openai.com/articles/9237897-chatgpt-search) links Microsoft's privacy policy for its search providers, without saying how much each is used. My guide to [getting cited by ChatGPT](/blog/how-to-get-cited-by-chatgpt) covers what that means.
+
+## Set up Bing Webmaster Tools first
+
+Setting up Bing Webmaster Tools takes ten minutes, and many sites skip it.
+
+1. Sign in to [Bing Webmaster Tools](https://www.bing.com/webmasters) and import your sites from Google Search Console.
+2. Submit your XML sitemap. List only canonical URLs and keep each `lastmod` date accurate.
+3. Turn on [IndexNow](https://www.bing.com/indexnow), so Bing hears about new, changed and deleted pages straight away.
+4. After a week, open Search Performance and look for the pages you care about. A key page with no Bing impressions may not be indexed there.
+
+After step 1, connect Bing to SEO Skill on your [account page](/account) and your agent reads Bing's data for you. It lists your Bing sites next to your Search Console properties, so you can see at once which sites are missing from Bing.
+
+Two things in Bing's numbers look wrong and aren't. Bing lists only its top queries and pages, grouped by week, so a missing query is unknown rather than zero. And some rows show more clicks than impressions, because Bing [counts some clicks with no impression](https://www.bing.com/webmasters/help/search-performance-c680da36), such as clicks from image hover links and video detail pages.
+
+## How Bing ranks pages
+
+Microsoft publishes its main ranking factors on [How Bing delivers search results](https://support.microsoft.com/topic/how-bing-delivers-search-results-d18fc815-ac37-4723-bc67-9229ce3eb6a3), "listed in general order of importance". Google doesn't publish an ordered list like it. Microsoft adds that the weight of each factor "may vary from search to search and evolve over time".
+
+| Factor | What Bing looks at | What to do |
+| --- | --- | --- |
+| Relevance | Words on the page, the text of links pointing to it, synonyms and abbreviations | Use the words people search with in your title, headings and internal link text |
+| Quality and credibility | A clear purpose, usability, what kinds of sites link to you, whether you report first-hand | Publish what you know first-hand and cite your sources |
+| User engagement | Whether searchers click, stay or come straight back, and whether they search again | Answer the search near the top of the page |
+| Freshness | "Generally, Bing prefers fresh content" | Update pages when the facts change |
+| Location and language | The searcher's country and city, where the page is hosted, its language | Keep one language per page and say where you serve |
+| Page load time | Slow pages count as a poor result "in most cases" | Speed up slow pages |
+
+The credibility factor has a line I like. Microsoft says "a first-hand account published on a personal blog could have more authority than unsourced content". A small site that reports what it saw can count for more than a big one that rewrites other people's work.
+
+Bing doesn't let anyone pay for better organic positions. The ads are labelled and sold separately.
+
+## Make pages Bing can crawl and render
+
+In my experience, pages that do badly in Bing often have a technical problem before a content one. These come straight from [Bing's guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a):
+
+- **Don't hide the main content behind JavaScript.** Bing calls out content hidden behind client-side rendering by name.
+- **Don't block Bingbot.** Check robots.txt and your firewall, since a bot rule can block it without anyone noticing. My post on [checking whether AI crawlers can reach your site](/blog/ai-crawlers-firewall) shows how.
+- **Use noindex to keep a page out.** Robots.txt controls crawling, not indexing.
+- **Redirect moved pages with a 301.** Use a 302 only for changes that last under 2 days, and use a redirect, not a canonical tag, when a page moves.
+- **Return a 404 for deleted pages**, then tell IndexNow.
+- **Consolidate duplicates.** Bing says duplicate URLs "reduce Bing's confidence in selecting a URL for grounding results or citations".
+- **Link with plain `<a href>` links** and anchor text that describes the page.
+- **Give every page its own title and meta description.** Missing, duplicate or very short ones "may reduce indexing reliability, ranking" and citation chances.
+
+Accurate `lastmod` dates and ETag headers also help Bing spot what changed.
+
+SEO Skill's [site crawl](/docs/crawl) checks most of this list in one run. It lists pages that return errors, redirects, missing or duplicate titles and descriptions, canonical and robots tags, and broken internal links. The [robots.txt validator](/tools/robots-txt-validator) checks your robots.txt for free.
+
+<AgentStep prompt="Crawl my site and list the pages with errors, redirects, duplicate titles or descriptions, and the robots tags on each page." local="Crawls fetch pages from your site, so they run on your own machine." />
+
+## What gets a page cited in Copilot
+
+Copilot runs on the same index. Bing's guidelines say "Bing and Copilot search experiences rely on the same core crawling, indexing, and ranking foundation as traditional search", so everything above is Copilot work too. That matches my view that [AEO is mostly SEO](/blog/aeo-vs-seo). AI answers cite what their search finds and recommend what their training learned.
+
+A few meta tags behave differently for Copilot, and they catch people out:
+
+| Tag | What it does in Copilot |
+| --- | --- |
+| `noarchive` | Keeps the page out of Copilot answers and grounding results |
+| `nocache` | Copilot can use only the URL, title and snippet |
+| `nosnippet` or `data-nosnippet` | No caption in Bing, and Bing says it "may limit Copilot citation quality" |
+| `data-snippet` | Chooses the text Bing may show or cite |
+
+If a page you want cited carries `noarchive` from an old template, it's out of Copilot whatever else you do. SEO Skill's crawl lists the robots tags on each page, so a leftover `noarchive` or `nocache` is easy to find.
+
+The rest of Bing's advice on citations is about writing pages that stand on their own:
+
+- Put the facts on the page itself, stated plainly, so they don't depend on another page.
+- Keep each URL to one main topic.
+- Get to the point near the top, without a long introduction.
+- Use the same name for each person, company, product and place every time.
+
+Bing also warns that content written to manipulate its language models, known as prompt injection, can lose visibility or be removed. And it says plainly that "GEO does not guarantee grounding or citations". Nothing does. Copilot runs its own searches before it picks a source, the way my post on [query fan-out](/blog/query-fan-out) shows ChatGPT and AI Mode doing. Google's AI answers work the same way, as my guides to [AI Mode](/blog/google-ai-mode-seo) and [AI Overviews](/blog/ai-overviews-seo) show.
+
+## Measure Bing and Copilot beside Google
+
+Bing counts how often its AI answers cite your pages and shows the searches behind those citations. Google's Generative AI report counts impressions and clicks, with no searches. [AI Performance in Bing Webmaster Tools](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview) covers Copilot, Bing's AI summaries and some partner integrations. It shows:
+
+- total citations and the average number of your pages cited each day
+- grounding queries, the phrases the AI searched with when it found your page (a sample, not every citation)
+- citations for each URL, and the trend over time
+
+In June 2026 Microsoft [added](https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/) intents, topics, a compare view and citation share. Citation share is your citations divided by all the citations shown for that grounding query. It doesn't show which other sites got them.
+
+For ordinary search, put Bing next to Google. Once you [connect Bing](/docs/bing), SEO Skill shows Bing's clicks and impressions beside Google's for the same dates, and the Bing section lists Bing's top queries with Google's clicks, impressions and position for each. The two engines count differently, so their numbers sit side by side and are never added together.
+
+<AgentStep prompt="Show Bing's clicks and impressions next to Google's for my site" />
+
+Bing's query list is also the best way to see what Google hides. On 24 of my sites, a median 63% of impressions came from [searches Search Console didn't list](/blog/long-tail-keywords-search-console), and [Bing's query report shows many of them](/blog/bing-long-tail).
+
+## Where to start this week
+
+1. Import your sites into Bing Webmaster Tools from Search Console.
+2. Set up IndexNow, then ping each page you add, change or delete. One ping reaches Bing, Amazon, Naver, Seznam, Yandex and Yep, but [not Google](/blog/indexnow).
+3. Fix anything that blocks Bingbot or hides your main content behind JavaScript.
+4. Crawl your site with SEO Skill and check the pages you want in Copilot for `noarchive` and `nocache`.
+5. After a week, open Search Performance and AI Performance and see which pages Bing shows and cites.
+
+Start with IndexNow today. SEO Skill creates the key, tells you which file to add and [sends the pings](/blog/indexnow) once it's live:
+
+<AgentStep setup prompt="Set up IndexNow for my site and tell me which key file to add." />

@@ -1,0 +1,151 @@
+---
+title: Google AI Mode SEO and how to rank in AI Mode
+description: AI Mode runs several Google searches for every question and cites pages from all of them. What that means for your pages, and how to measure it.
+heading: Google AI Mode SEO and how to rank in AI Mode
+lead: Ask Google's AI Mode how to fix a lawn full of weeds and it may search for herbicides, chemical-free weeding and weed prevention before it answers. The page it cites may rank for one of those searches, not the question the person typed.
+date: '2026-12-14'
+topic: ai-answers
+draft: false
+cover:
+  alt: A Victorian engraved scholar at a library desk takes a lime green book from a clerk, while other clerks run between the shelves fetching books for his question.
+  title: left
+---
+
+## What AI Mode searches for when someone asks a question
+
+AI Mode doesn't run one search per question. Google's [Search Console help](https://support.google.com/webmasters/answer/7042828) says it "groups the user's question into subtopics and searches for each one simultaneously". Then it writes an answer from what those searches return, with links to the pages it used.
+
+Google's [guide to its AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) gives an example. For "how to fix a lawn that's full of weeds", AI Mode might search for:
+
+- "best herbicides for lawns"
+- "remove weeds without chemicals"
+- "how to prevent weeds in lawn"
+
+A lawn care page that covers weeding without chemicals can be cited for the original question without ranking for it. That's the main thing to understand about AI Mode SEO. My post on [query fan-out](/blog/query-fan-out) shows what these hidden searches look like in practice.
+
+The searches themselves are ordinary Google searches. The same guide says Google's AI features are rooted in its core Search ranking and quality systems, and that grounding uses those ranking systems to fetch relevant, up-to-date pages from the Search index. So the pages AI Mode reads are pages Google's normal ranking already found.
+
+The questions are different, though. Google says the average AI Mode search is ["triple the length"](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation) of a traditional one, and its [AI features page](https://developers.google.com/search/docs/appearance/ai-features) says AI Mode suits questions that need "further exploration, reasoning, or complex comparisons".
+
+That's why ranking in the top 10 for a question doesn't line up neatly with AI Mode. [SE Ranking](https://seranking.com/blog/ai-mode-research/) checked 10,000 US keywords and found the URLs AI Mode cited overlapped the organic top 10 by just 14% on average (21.9% by domain). Each answer had 12.6 links on average, so there's room for a lot of pages outside the top 10.
+
+## The eligibility checks that come before any content work
+
+When AI Mode doesn't cite a page, the reason is sometimes something ordinary that keeps it out entirely. I'd check these before rewriting a word.
+
+Google's [AI features page](https://developers.google.com/search/docs/appearance/ai-features) says a page must be indexed and "eligible to be shown in Google Search with a snippet". Its guide adds that the site must be "included in Search generative AI features in Search Console". Those two lines give you a short list:
+
+| Check | What keeps a page out | Where to look |
+| --- | --- | --- |
+| Indexed | The page isn't in Google's index | URL Inspection in Search Console |
+| Snippet allowed | A `nosnippet` or `max-snippet:0` robots rule | The page's robots tag and `X-Robots-Tag` header |
+| Site included | The Search generative AI setting is on Exclude | Settings in Search Console |
+| Crawl allowed | Googlebot blocked by robots.txt, a CDN or the host | robots.txt and your firewall rules |
+
+The [Search generative AI control](https://support.google.com/webmasters/answer/16908024) is a setting, not a report. Include is the default, and it covers AI Overviews, AI Mode and generative AI in Discover together. Pick Exclude and Google says "You won't receive any traffic or impressions from these features." If someone on your team changed it, that's your answer.
+
+Snippet rules matter more than they look. Google's page on [AI controls](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) says `nosnippet` and `max-snippet` "give you the option to prevent your content from being used as a direct input for AI Overviews and AI Mode". An old template that puts `nosnippet` on every page keeps every one of those pages out.
+
+Google-Extended doesn't matter here. Google's page on [its generative AI controls](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) says robots.txt rules for Googlebot are the control for AI features in Search, so blocking Google-Extended doesn't remove you from AI Mode. What does matter is that crawling is allowed "in robots.txt, and by any CDN or hosting infrastructure", since a bot rule at the CDN can block Googlebot without anyone noticing.
+
+SEO Skill's site crawl reports [pages kept out of Google AI answers](/docs/crawl#pages-kept-out-of-google-ai-answers), meaning any page whose robots tag or header says `nosnippet` or `max-snippet:0`. If you meant it, leave it.
+
+<AgentStep setup prompt="Crawl my site and list any pages kept out of Google AI answers by a nosnippet or max-snippet rule." />
+
+## Cover the questions people ask next on the page that ranks
+
+AI Mode is a conversation. Google's post on [succeeding in AI search](https://developers.google.com/search/blog/2025/05/succeeding-in-ai-search) says people are "asking longer and more specific questions" as well as "follow-up questions to dig even deeper". Each follow-up counts as "a new query" in [Search Console](https://support.google.com/webmasters/answer/7042828), so the reader's next question is part of the job.
+
+Answer that next question on the same page. A guide to fixing a weedy lawn should also say when to reseed and how long a herbicide takes to work. My post on [AI Mode follow-up questions](/blog/ai-mode-follow-up-questions) shows how to find the questions people ask after your page was shown. SEO Skill's report finds these [follow-up trails](/docs/report#follow-up-trails) for you and lists the pages that get the most.
+
+<AgentStep prompt="Show me the AI Mode follow-up trails in my Search Console data and the questions each page should answer." />
+
+Don't build a page for each question. Google's guide says that creating separate content for every variation, done "primarily to manipulate rankings or generative AI responses", violates its scaled content abuse policy. Cover a group of related questions as sections of one page, as in my post on [ranking for fan-out searches](/blog/query-fan-out#how-to-rank-for-fan-out-searches).
+
+Google's guide also asks for content that isn't a rewrite of what's already out there:
+
+- **Non-commodity content.** Google's example of commodity content is "7 Tips for First-Time Homebuyers". Its example of the opposite is "Why We Waived the Inspection & Saved Money: A Look Inside the Sewer Line", a post only someone who did it could write.
+- **A point of view of your own.** The guide says "Provide a unique point of view", and gives a first-hand review as an example.
+- **Current facts.** Google's [attribution and factuality page](https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality) asks you to fix errors and update pages, but to avoid changing a page's date unless the content "has substantially changed".
+- **Images and video.** AI answers can show them, and Google says [one in five AI Mode searches](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation) use voice, images or documents.
+- **Business details.** For local and shopping answers, the guide says Merchant Center and Business Profile data can help your products and services show.
+
+None of this guarantees a citation. Google's AI features page says plainly that indexing and serving aren't guaranteed, even when a page meets every requirement.
+
+## What Google says you don't need for AI Mode
+
+A lot of AI Mode checklists sell work Google has said in writing it doesn't need. Its [AI features page](https://developers.google.com/search/docs/appearance/ai-features) is blunt. "There are no additional requirements to appear in AI Overviews or AI Mode, nor other special optimizations necessary."
+
+You can drop these:
+
+- **New AI files.** Google says you don't need "new machine readable files, AI text files, or markup", and there's no special schema.org markup to add.
+- **llms.txt.** Google's guide says it "will neither harm nor help" your visibility in Google Search. My post on [llms.txt and SEO](/blog/llms-txt-seo) covers where it can still be useful.
+- **Chunking.** The guide says "There's no requirement to break your content into tiny pieces" and "There's no ideal page length".
+- **Keyword variations.** It also says you don't need to capture "every variation" of how people search.
+- **Bought mentions.** Seeking inauthentic mentions "isn't as helpful as it might seem", in Google's words.
+
+Schema is the one people argue about. The "no special schema" line is Google's. Separately, [Ahrefs](https://ahrefs.com/blog/schema-ai-citations/) tracked 1,885 pages that added schema against 4,000 control pages. The change in AI Mode citations was +2.4%, which Ahrefs called "statistically indistinguishable from zero". Keep structured data for rich results, which is what Google's guide still recommends it for.
+
+All of this fits my view that [AEO is mostly SEO](/blog/aeo-vs-seo). AI Mode cites what Google's search finds, so the work is making pages that rank and serve the reader.
+
+## Measure AI Mode in Search Console
+
+Search Console counts AI Mode, but never on its own. Google's AI features page says AI Mode traffic sits in the Performance report under the "Web" search type, mixed in with everything else.
+
+The [Generative AI performance report](https://support.google.com/webmasters/answer/16984139) is the closest you'll get. Here's what it can and can't show:
+
+| You want | What Search Console gives you |
+| --- | --- |
+| AI Mode on its own | No, AI Overviews and AI Mode are counted together |
+| Impressions and clicks | Yes, with click-through rate (clicks divided by impressions) |
+| Which pages appeared | Yes, by page, country, date and device |
+| What people asked | No queries, only query groups in the Insights report |
+| How often answers link to you | Impression share for a query group, in Insights |
+
+Two things trip people up. The chart counts by property and the table counts by page, so the totals can differ. And every AI impression is already inside your web numbers, so never add the two together. My post on the [Generative AI report](/blog/search-console-generative-ai-report) walks through it with real numbers.
+
+Google's [guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#searchconsole) has several suggestions, and these are three of them:
+
+1. Study the pages with a high click-through rate and see what they do that others don't.
+2. Use Compare mode to see which pages earn clicks consistently and which spike and fade.
+3. Check impression share for the topics core to your business, and look at the page that should answer them when it's low.
+
+Read week to week changes with care. SE Ranking ran the same 10,000 searches three times in one day, and only 9.2% of URLs matched across all three runs. One good week isn't proof that a change worked.
+
+SEO Skill's report overview shows your [clicks and impressions from AI Overviews and AI Mode](/docs/report#clicks-from-ai-overviews-and-ai-mode), from the Search Console API, beside your web totals and never added to them:
+
+<AgentStep prompt="How many clicks did my site get from AI Overviews and AI Mode this month, and what share of web impressions are they?" />
+
+The questions are harder to get. The AI queries section of the report finds [follow-up trails](/docs/report#follow-up-trails), such as "how much is it", and the page Google showed for each. It works from the wording of each query, so treat the counts as a pattern match.
+
+## Check whether AI Mode cites you for the questions you sell on
+
+Search Console tells you where you appeared. It doesn't show you the answer itself, or which other sites it cites. For that, you have to ask AI Mode the questions your buyers ask, and keep asking on a schedule.
+
+SEO Skill's [AI answers check](/docs/ai-visibility#check-whether-ai-answers-cite-your-site) does that. It asks ChatGPT search, the Gemini app, Google AI Mode and AI Overviews each question, and says whether each answer cites your site, mentions it or does neither. Without a list of your own, it takes your top 10 chat-style questions from Search Console. Ten questions cost about 10 cents of DataForSEO credit.
+
+<AgentStep prompt="Check whether AI answers cite my site for these questions, with 3 samples each, and show me the AI Mode and AI Overviews rows." />
+
+A few things to know when you read it:
+
+- **Ask more than once.** The same question can get a different answer an hour later. Ask for 1 to 5 samples per question to get a rate instead of one answer.
+- **Read AI Mode and AI Overviews apart.** [Ahrefs](https://ahrefs.com/blog/ai-overviews-vs-ai-mode) compared 540,000 query pairs and found the two cited the same URLs only 13.7% of the time. Being cited in one doesn't mean you're cited in the other. My post on [AI Overviews SEO](/blog/ai-overviews-seo) covers the other one.
+- **AI Mode's searches aren't shown.** AI Mode doesn't report its fan-out searches, so its searches column [says "not available"](/docs/ai-visibility#see-the-searches-chatgpt-runs). The cites and mentions still come back.
+
+The most useful part is the [cited pages list](/docs/ai-visibility#see-which-pages-ai-answers-cite). It lists the pages on other sites that the answers cite, and, once your business context lists competitors, shows which ones mention them and not you.
+
+Pick 20 to 30 questions your buyers ask before they pay. Ask AI Mode each one, note which pages it cites, and when it skipped the page that should have answered, fix that page first. The [AI visibility checker](/features/ai-visibility-checker) has a worked example.
+
+## Questions about AI Mode SEO
+
+### What is the AI equivalent of SEO called?
+
+People call it AEO or GEO. Google's [guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says optimizing for its AI search "is optimizing for the search experience, and thus still SEO", which is my view in [AEO vs SEO](/blog/aeo-vs-seo) too.
+
+### Is SEO going away with AI?
+
+Not for AI Mode. Google's guide says it cites pages from Google's index, picked by the same core ranking systems as ordinary search.
+
+To see where you stand today, run the AI answers check on your own buying questions:
+
+<AgentStep setup prompt="Check whether Google AI Mode cites my site for the questions my buyers ask before they pay, and list the pages it cites instead." />

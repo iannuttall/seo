@@ -120,11 +120,18 @@ async function reasons(
 type InstallRow = { line: string; installs: number; first: number }
 type CohortRow = {
   cohort: string
+  line: string
   installs: number
   retained: number
 }
 
-const LINE = `CASE WHEN version LIKE '0.2.%' THEN '0.2.x' ELSE '0.3+' END`
+// The hosted server sends first audits for new accounts but no installs,
+// so it has a line of its own instead of pushing 0.3+ past 100%.
+const LINE = `CASE WHEN version LIKE '0.2.%' THEN '0.2.x'
+  WHEN os = 'hosted' THEN 'hosted' ELSE '0.3+' END`
+const LINES = ['0.3+', 'hosted', '0.2.x']
+const byLine = (a: { line: string }, b: { line: string }) =>
+  LINES.indexOf(a.line) - LINES.indexOf(b.line)
 
 const percent = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part / whole) * 1_000) / 10}%` : 'n/a'
@@ -157,42 +164,53 @@ async function installLines(
            SUM(event = 'first_audit_complete') AS first
          FROM telemetry_events
          WHERE ${WINDOW} AND event IN ('first_run', 'first_audit_complete')
-         GROUP BY 1 ORDER BY 1 DESC`,
+         GROUP BY 1`,
       )
       .bind(from, to)
       .all<InstallRow>(),
     db
       .prepare(
-        `SELECT cohort,
+        `SELECT cohort, ${LINE} AS line,
            SUM(event = 'first_run') AS installs,
            SUM(event = 'active_d7') AS retained
          FROM telemetry_events
          WHERE event IN ('first_run', 'active_d7') AND cohort >= ?1
-         GROUP BY 1 ORDER BY 1 DESC`,
+           AND os <> 'hosted'
+         GROUP BY 1, 2 ORDER BY 1 DESC, 2`,
       )
       // Week ids sort as text, so this keeps this year and last year's end.
       .bind(`${now.getUTCFullYear() - 1}-W40`)
       .all<CohortRow>(),
   ])
   // A week is complete once its last install has had seven days to return.
-  const complete = cohorts.results
-    .filter((row) => {
-      const start = weekStart(row.cohort)
+  const weeks = [...new Set(cohorts.results.map((row) => row.cohort))]
+    .filter((cohort) => {
+      const start = weekStart(cohort)
       return start !== undefined && now.getTime() >= start + 14 * 86_400_000
     })
     .slice(0, 3)
   return [
     'Installs this week (first audits / installs, same days):',
-    ...installs.results.map(
-      (row) =>
-        `- ${row.line}: ${count(row.installs)} installs, ${count(row.first)} first audits (${percent(row.first, row.installs)})`,
-    ),
+    ...installs.results
+      .sort(byLine)
+      .map((row) =>
+        row.line === 'hosted'
+          ? `- hosted: ${count(row.first)} first audits by new accounts (no installs sent)`
+          : `- ${row.line}: ${count(row.installs)} installs, ${count(row.first)} first audits (${percent(row.first, row.installs)})`,
+      ),
     // An install keeps its first week but reports day 7 from whatever
-    // version it runs then, so retention is not split by version.
-    'Day 7 retention, all versions, last complete install weeks:',
-    ...complete.map(
-      (row) =>
-        `- ${row.cohort}: ${count(row.retained)} of ${count(row.installs)} (${percent(row.retained, row.installs)})`,
+    // version it runs then, so an 0.2 install that upgraded counts as 0.3+.
+    'Day 7 retention, last complete install weeks (by the version at day 7):',
+    ...weeks.map(
+      (cohort) =>
+        `- ${cohort}: ${cohorts.results
+          .filter((row) => row.cohort === cohort)
+          .sort(byLine)
+          .map(
+            (row) =>
+              `${row.line} ${count(row.retained)} of ${count(row.installs)} (${percent(row.retained, row.installs)})`,
+          )
+          .join(', ')}`,
     ),
   ]
 }

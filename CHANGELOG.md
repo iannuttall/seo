@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.74.1
+## 0.75.0
+
+### Added
+
+- The hosted MCP has a demo account for ChatGPT and Claude directory
+  reviewers, opened from `/review-login`, with made-up Search Console data.
+  `LinkedAccounts` in `@seo/core/commands` accepts a Google fetch for an
+  account instead of a token. Nothing changes for the CLI.
 
 ### Fixed
 

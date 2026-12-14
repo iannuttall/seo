@@ -65,3 +65,7 @@ TURNSTILE_SECRET=
 # reads the order and the buyer's Search Console data from.
 AUDIT_INTAKE_URL=
 AUDIT_ADMIN_TOKEN=
+# Optional. The directory reviewers' demo account (src/demo.ts): a random
+# password of 32 or more characters for username "reviewer" at
+# /review-login. Without it, /review-login is off.
+REVIEWER_PASSWORD=

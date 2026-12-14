@@ -29,6 +29,8 @@
       "pattern": "seoskill.dev/.well-known/mcp/*",
       "zone_name": "seoskill.dev"
     },
+    // The directory reviewers' sign-in (src/demo.ts).
+    { "pattern": "seoskill.dev/review-login", "zone_name": "seoskill.dev" },
     // OpenAI's domain check for the ChatGPT plugin.
     {
       "pattern": "seoskill.dev/.well-known/openai-apps-challenge",
@@ -127,5 +129,6 @@
   // for Google submissions charged to a plan's usage (src/submissions.ts),
   // optionally INDEXMYSITE_LEGACY_API_KEY, the account's earlier key, for
   // jobs sent before it moved, and INDEXMYSITE_SHARED_ACCOUNT=true once
-  // Index My Site lists the account as shared.
+  // Index My Site lists the account as shared. Optionally
+  // REVIEWER_PASSWORD, the directory reviewers' /review-login (src/demo.ts).
 }

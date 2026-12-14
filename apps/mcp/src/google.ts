@@ -6,6 +6,7 @@ import {
   commandErrorFrom,
   LinkedAccounts,
 } from '@seo/core/commands'
+import { DEMO_SUBJECT, demoGoogleFetch } from './demo.ts'
 import { reportProblem } from './feedback.ts'
 import { refreshBing, refreshGoogle } from './providers.ts'
 import { type Account, saveAccess } from './store.ts'
@@ -44,6 +45,13 @@ export async function freshAccess(
   env: Env,
   account: Account,
 ): Promise<{ token: string; expiresAt: number }> {
+  // The demo account has no Google token; its reads go through demoGoogleFetch.
+  if (account.subject === DEMO_SUBJECT) {
+    throw new CommandError(
+      'NOT_CONNECTED',
+      'The demo account has no Google sign-in for this.',
+    )
+  }
   if (account.access && account.accessExp > Date.now()) {
     return { token: account.access, expiresAt: account.accessExp }
   }
@@ -129,10 +137,11 @@ export function directory(env: Env, accounts: Account[]): LinkedAccounts {
     {
       google: accounts
         .filter((account) => account.provider === 'google')
-        .map((account) => ({
-          email: account.label,
-          token: tokenFor(env, account),
-        })),
+        .map((account) =>
+          account.subject === DEMO_SUBJECT
+            ? { email: account.label, fetch: demoGoogleFetch }
+            : { email: account.label, token: tokenFor(env, account) },
+        ),
       bing: accounts
         .filter((account) => account.provider === 'bing')
         .map((account) => hostedBing(env, tokenFor(env, account))),

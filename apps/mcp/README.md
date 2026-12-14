@@ -26,6 +26,14 @@ instead: the same tools and sign-in, but nothing that buys a plan, top-up or
 card, because ChatGPT's directory rules ban selling them in chat. What needs
 a plan names the pricing page. `/mcp` is unchanged for every client.
 
+ChatGPT and Claude directory reviewers sign in first at `/review-login`,
+which nothing links to, with username `reviewer` and the
+`REVIEWER_PASSWORD` secret. That marks their browser for 7 days, and a
+ChatGPT or Claude sign-in there skips Google and opens one shared demo
+account (`src/demo.ts`). Its Search Console data and indexing states are
+made up for seoskill.dev's real pages, and it has a small gifted plan.
+Without the secret, `/review-login` is a 404.
+
 ## Your account page
 
 Sign in with Google at `https://seoskill.dev/account` to:

@@ -43,12 +43,10 @@ async function row(env: Env, userId: string): Promise<Row | null> {
 export async function alertSettings(
   env: Env,
   userId: string,
+  weeklyAudit = hasWeeklyAudit(env, userId),
 ): Promise<AlertSettings> {
   // Every alert type comes with the weekly site audit.
-  const [saved, audit] = await Promise.all([
-    row(env, userId),
-    hasWeeklyAudit(env, userId),
-  ])
+  const [saved, audit] = await Promise.all([row(env, userId), weeklyAudit])
   const prefs = JSON.parse(saved?.prefs ?? '{}') as Prefs
   const types = (audit ? (Object.keys(ALERTS) as AlertTypeId[]) : [])
     .sort()

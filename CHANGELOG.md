@@ -2,6 +2,14 @@
 
 ## 0.74.0
 
+### Added
+
+- The hosted weekly site audit asks for the start page and up to five
+  conversion pages from the business context as OAI-SearchBot,
+  ChatGPT-User, PerplexityBot and Claude-SearchBot, and reports a page that
+  turns one away as `ai_agent_turned_away`. `@seo/core/commands` exports
+  the agent list, `aiFetchResult` and `isBuyerPath` it uses.
+
 ### Improved
 
 - `seo report` reads independent sources in parallel and reuses Search

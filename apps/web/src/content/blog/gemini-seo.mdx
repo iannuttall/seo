@@ -1,0 +1,145 @@
+---
+title: Gemini SEO and how to get cited by the Gemini app
+description: How the Gemini app finds pages to cite, the robots.txt line that can keep you out, and how to check whether Gemini cites or mentions your brand.
+heading: Gemini SEO and how to get cited by the Gemini app
+lead: Almost one in five of the top sites whose robots.txt I could read block Google-Extended. That one line can keep a site out of the Gemini app's answers while leaving it in Google Search.
+date: '2026-12-14'
+topic: ai-answers
+draft: false
+cover:
+  alt: A Victorian engraved astronomer looks through a brass telescope in an observatory dome at the twin stars of Gemini, which glow lime green in the night sky.
+  title: left
+---
+
+## The robots.txt line that keeps you out of Gemini but not Google
+
+Google-Extended is the one setting that treats the Gemini app differently from Google Search. It isn't a crawler. Google's [list of common crawlers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers) calls it "a standalone product token", with no user agent of its own. Pages are still fetched by Google's existing crawlers, and the token only decides how that content may be used.
+
+It covers two uses:
+
+- **Training.** Whether your pages may be used to train future Gemini models.
+- **Grounding in Gemini Apps.** Google describes grounding as "providing content from the Google Search index to the model at prompt time". That's the step that puts links in a Gemini answer.
+
+Google says Google-Extended "does not impact a site's inclusion in Google Search nor is it used as a ranking signal in Google Search". Its page on [AI content controls](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) gives the matching example. Disallow Google-Extended to stay on Google Search, AI Overviews and AI Mode included, but "limit AI model training and grounding on other Google generative AI products".
+
+Plenty of big sites have done exactly that. When I checked 541 readable robots.txt files from the top 1,000 sites for my [Perplexity SEO post](/blog/perplexity-seo), 98 blocked Google-Extended (18.1%).
+
+The controls are easy to mix up, so here's what each one reaches:
+
+| Control | Where you set it | What it covers |
+| --- | --- | --- |
+| Google-Extended | robots.txt | Training future Gemini models, and grounding in Gemini Apps |
+| Search generative AI control | Search Console settings | AI Overviews, AI Mode and generative AI in Discover |
+| Googlebot rules, `noindex`, snippet tags | robots.txt or page HTML | Google Search, AI Overviews and AI Mode included, and anything grounded in the Search index, the Gemini app included |
+
+The Search Console control's [help page](https://support.google.com/webmasters/answer/16908024) doesn't list the Gemini app, so it isn't the switch for Gemini. If you want the Gemini app to cite you, check that nobody added Google-Extended to your robots.txt. The [AI crawler list](/blog/ai-crawler-user-agents#google-extended) has the token next to every other AI bot, and SEO Skill's crawl reads your robots.txt rules for each of them.
+
+<AgentStep setup prompt="Check whether my robots.txt blocks Google-Extended or any other AI bot, with search bots and training bots listed separately." local="Crawls fetch pages from your site, so they run on your own machine." />
+
+ Google also says it intends to support the shared AI training preference signal in early 2027.
+
+## How the Gemini app finds pages to cite
+
+Gemini answers in one of two ways. The [Gemini Apps FAQ](https://gemini.google.com/faq) says it replies "using the information that it already knows or fetches from other sources, such as other Google services". The first route is training. The second, for the web, is a lookup in the Google Search index.
+
+Google's [AI content controls page](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) says grounding looks up "relevant, fresh information from the Google Search index" and is used in "non-Search generative AI products (such as the Gemini app)". It also says allowing grounding "enables these experiences to show links to your site". An answer that comes only from training has no web page to link to, which is why so many Gemini answers cite nothing.
+
+Here's how to read the links on a Gemini answer:
+
+- **No Sources button means no links.** Google's [help page on sources](https://support.google.com/gemini/answer/14143489) says "Not all responses include related links or sources". When the button isn't there, Gemini gave no links for that answer.
+- **Not every link is a web page.** The same page says the links can include public websites, files the person uploaded, and Google Workspace documents or emails.
+- **Long quotes get a link.** If Gemini quotes a large amount of text from a page, that page shows up in the sources list.
+- **Duplicates go to one page.** When the same content sits on several pages, Gemini "attempts to point to a popular source", according to the FAQ.
+- **Deep Research searches by default.** Its [help page](https://support.google.com/gemini/answer/15719111) says Google Search is included as a source by default.
+
+What does Gemini actually search for? Moz [collected 5,333 grounding queries](https://moz.com/blog/demystifying-grounding-queries-with-real-data) through the Gemini API, not the app, with prompts nudged to search more. They averaged 6.56 words, Moz calls them "long-tail", and 33% mentioned a year. Moz also found it was "rare to get more than 1-2 grounding queries" through the API, and often there were none. My post on [query fan-out](/blog/query-fan-out) compares them with the much longer searches ChatGPT runs.
+
+One warning before you ask Gemini how it picked a source. The FAQ says Gemini "often misrepresents how it works", and lists how it cites sources as one of the things it misdescribes. Look at the Sources button, not at Gemini's explanation.
+
+## Gemini often cites different sites from AI Overviews and AI Mode
+
+Ranking in Google, or showing up in AI Overviews, doesn't mean the Gemini app cites you. I asked 10 buyer and how-to questions of four engines, one answer each, and compared the sites they cited:
+
+| Engines compared | Cited sites in common |
+| --- | --- |
+| Gemini app and AI Mode | 14 of 81 |
+| Gemini app and AI Overviews | 9 of 71 |
+| ChatGPT and the Gemini app | 7 of 75 |
+
+The full breakdown is in [how rarely the engines cite the same sites](/blog/query-fan-out#chatgpt-and-googles-ai-answers-rarely-cite-the-same-sites). Ten questions is a small test, and these counts are summed over the questions both engines answered with sources.
+
+Ahrefs found a similar gap between AI citations and Google's rankings. Across [15,000 prompts](https://ahrefs.com/blog/ai-search-overlap), on average 12% of the links cited by ChatGPT, Gemini and Copilot were in Google's top 10 for the same prompt. Ahrefs also says ChatGPT and Gemini "don't always link out", and that their searches depend on the query.
+
+My guess at one reason is that Gemini doesn't search for the question as typed. In Moz's API data its searches were long-tail and a third added a year, so the page it finds ranks for Gemini's search. Check Gemini on its own, with the questions your buyers ask.
+
+## What gets a page cited and a brand mentioned in Gemini
+
+There are two routes into a Gemini answer, and they need different work.
+
+### The search route
+
+Gemini grounds its answers in the Google Search index, so a page has to be indexed in Google before Gemini can cite it. After that it's SEO that covers the specifics Gemini searches for, as sections of the page that serves the reader. These come from Google's guide to [its generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) and its page on [attribution and factuality](https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality):
+
+1. **Say something the other results don't.** Google's guide contrasts a first-hand review with a summary that only restates what's already out there.
+2. **Show where your facts come from.** Google suggests clear sourcing, author pages and an About page to help readers trust the content.
+3. **Cover the related questions on one page.** Google's guide says a page made for each fan-out query, to manipulate AI answers, breaks its scaled content abuse policy.
+4. **Keep years only where they belong.** Gemini adds years to many searches, so a page that changes each year (prices, rules, rankings) can carry the year in its title. Keep it out of the URL.
+
+### The training route
+
+Answers that cite nothing come from what the model learned in training. Google says allowing training "may help improve domain-specific knowledge" in its models. The way in is being mentioned next to your topic on pages other people read, which pays off slowly. My guide to [answers that come from training](/blog/how-to-get-cited-by-chatgpt#why-some-questions-get-no-citation-at-all) covers it for ChatGPT, and the same thinking applies here. So does my view that [AEO is mostly SEO plus brand mentions](/blog/aeo-vs-seo).
+
+Earn those mentions honestly. Google's guide says seeking inauthentic mentions "isn't as helpful as it might seem".
+
+The best places to start are the pages AI answers already cite for your topic. SEO Skill's [cited pages list](/docs/ai-visibility#see-which-pages-ai-answers-cite) puts the ones that mention your competitors and not you first, once your business context lists competitors.
+
+<AgentStep prompt="Which pages do AI answers cite for my site's questions, and which of them mention my competitors but not me?" />
+
+### What I'd skip
+
+- **llms.txt for Google.** Google's guide says Google Search doesn't use LLMS.txt files or AI text files. [My llms.txt post](/blog/llms-txt-seo) covers where they do help.
+- **Schema added for AI citations.** Ahrefs [tracked 1,885 pages that added schema](https://ahrefs.com/blog/schema-ai-citations/) and found no citation boost on AI Overviews, AI Mode or ChatGPT. AI Overviews citations fell 4.6% against matched pages, a small drop Ahrefs couldn't pin on schema. Keep schema for rich results.
+
+## Using Gemini for SEO work
+
+"Gemini SEO" also means using Gemini to do the work. It's good for some of it.
+
+Google's [guidance on AI-generated content](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content) says generative AI is "particularly useful when researching a topic, and to add structure to original content". The same page warns that generating "many pages without adding value for users may violate" its scaled content abuse policy. The accuracy rules cover titles, meta descriptions, structured data and image alt text too.
+
+Gemini's own FAQ says it "will make mistakes". Its Google button runs a search to find content that agrees or disagrees with what Gemini wrote, which helps, but the double-check can be wrong too. I'd use Gemini for research and outlines, and have a person check every fact before anything is published.
+
+## Check whether Gemini cites or mentions your brand
+
+Search Console won't tell you. Its [Generative AI performance report](https://support.google.com/webmasters/answer/16984139) covers AI Overviews and AI Mode only, and Search Console has no report for the Gemini app. So I ask Gemini my buyers' questions and record what it says.
+
+SEO Skill's [AI answers check](/docs/ai-visibility#check-whether-ai-answers-cite-your-site) does that for you. It asks the Gemini app, ChatGPT search, Google AI Mode and AI Overviews each question, and says whether each answer cites your site, mentions it or does neither. Ten questions cost about 10 cents of DataForSEO credit.
+
+<AgentStep setup prompt="Check whether the Gemini app and other AI answers cite or mention my site" />
+
+What comes back, and how to read it:
+
+- **One row per question and engine.** ChatGPT rows also list the searches it ran. Gemini rows show whether the answer cites or mentions you.
+- **Samples.** Each answer is one sample, and the same question can get a different answer an hour later. Ask for 1 to 5 samples to see a rate instead of a single result.
+- **Competitors.** When your business context lists competitors, the same answers are checked for them, with your share of voice against each.
+- **Other names and domains.** A brand with another name or several domains can be [checked under all of them](/docs/ai-visibility#a-brand-with-another-name-or-several-domains).
+- **Failed answers.** A Gemini answer that fails costs nothing, and you can [ask Gemini again](/docs/ai-visibility#when-an-answer-fails) for just that one.
+
+For the visits Gemini sends, the SEO report shows traffic from Gemini and the pages it lands on, the same way it does [for ChatGPT](/blog/how-to-get-cited-by-chatgpt#how-to-measure-citations-and-visits-from-chatgpt).
+
+The [AI visibility checker](/features/ai-visibility-checker) page has a worked example. My next step would be to choose 20 to 30 buying questions that don't mention your brand, then run the check on them each month with the same wording. A changed question starts a new trend, so keep the list fixed.
+
+<AgentStep prompt="Help me choose 30 buying questions that don't mention my brand, then check whether Gemini cites or mentions my site for each" />
+
+## FAQ
+
+### Can Gemini give citations?
+
+Yes. When an answer has a Sources button, it links its sources, which can be web pages, uploaded files or Workspace documents. Not every answer has one.
+
+### Does blocking Google-Extended remove me from AI Overviews?
+
+No. AI Overviews and AI Mode follow your Googlebot rules and the Search generative AI control in Search Console. Google-Extended covers Gemini training and grounding in the Gemini app. For those features, see my posts on [AI Overviews](/blog/ai-overviews-seo) and [AI Mode](/blog/google-ai-mode-seo).
+
+### Can Gemini help with SEO?
+
+Yes, for research and for structuring your own content. I'd still have a person check the facts, titles and metadata before they go live, since Google's accuracy rules cover all of them.

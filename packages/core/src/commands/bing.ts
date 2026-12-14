@@ -54,7 +54,11 @@ export const noBingData = (site: string) =>
   `Bing has no data for ${site} yet. Newly added or newly verified sites take a few days to show data in Bing Webmaster Tools.`
 
 export type BingSource =
-  | { call: BingCall; site: string }
+  | {
+      call: BingCall
+      site: string
+      traffic?: Awaited<ReturnType<typeof bingTraffic>>
+    }
   | { call: null; site: null; missing: string }
 
 const sitesSeen = new WeakMap<BingCall, ReturnType<typeof listBingSites>>()
@@ -114,7 +118,10 @@ export async function bingTotals(
   | { missing: string }
 > {
   if (!source.call) return { missing: source.missing }
-  const traffic = await bingTraffic(source.call, source.site)
+  // One source per report. Reuse the daily rows for every date window,
+  // but let a later section try again if the request failed.
+  source.traffic ??= await bingTraffic(source.call, source.site)
+  const traffic = source.traffic
   if (!traffic.rows.length && !traffic.invalidRows) {
     return { missing: noBingData(source.site) }
   }

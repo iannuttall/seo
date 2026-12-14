@@ -181,6 +181,7 @@ async function accountPage(
     site?: string
   } = {},
 ): Promise<Response> {
+  const auditAccess = hasWeeklyAudit(env, userId)
   const [
     accounts,
     keys,
@@ -191,6 +192,7 @@ async function accountPage(
     limit,
     indexmysite,
     weeklyAudit,
+    alerts,
   ] = await Promise.all([
     accountsOf(env, userId),
     keysOf(env, userId),
@@ -200,7 +202,8 @@ async function accountPage(
     billingOf(env, userId),
     siteLimit(env, userId),
     indexMySiteConnectedAt(env, userId),
-    hasWeeklyAudit(env, userId),
+    auditAccess,
+    alertSettings(env, userId, auditAccess),
   ])
   const audits = weeklyAudit
     ? await Promise.all(
@@ -214,7 +217,6 @@ async function accountPage(
     ? audits.find((item) => item.id === extra.site)?.id
     : undefined
   const missing = extra.site && !site ? 'That site is not in your audit.' : ''
-  const alerts = await alertSettings(env, userId)
   const plans = await planState(env, userId, paid, accounts, keys)
   const shownBeta = [...beta]
     .filter((id) => !(id === 'weekly-audit' && paid?.active))

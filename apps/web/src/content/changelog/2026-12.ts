@@ -35,6 +35,16 @@ export const entries: ChangelogEntry[] = [
     },
   },
   {
+    date: '2026-12-14',
+    kind: 'Improved',
+    title: 'Less waiting for your search overview',
+    text: 'Ask your agent how search traffic changed. The overview now checks Google Analytics and Bing alongside the other search results and reuses the same totals throughout the report.',
+    link: {
+      href: '/docs/report#what-comes-back',
+      label: 'What the search overview covers',
+    },
+  },
+  {
     date: '2026-12-13',
     kind: 'Fixed',
     title: 'Cited pages work before you write a business context',

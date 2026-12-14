@@ -527,23 +527,25 @@ async function allSections(
   if (!overview || overview instanceof Error) {
     throw overview ?? new Error('The overview did not run.')
   }
-  const ga = await analytics
+  const [ga, engines, surfaces, splits] = await Promise.all([
+    analytics,
+    deps.bing ? enginesLine(overview, bing) : NO_BING_HERE,
+    surfacesLine(read, input.site, overview, deps.call),
+    splitsBeside(
+      deps.context,
+      read,
+      input.site,
+      overview.range as DateRange,
+      overview.comparisonRange as DateRange,
+      confirmed,
+      deps.call,
+      landing,
+    ),
+  ])
   const parts = [overviewText(overview, `Report on ${input.site}`, origin, 5)]
   // A site that lives on Bing's results hears that before Google's numbers.
   if (ga?.lead) parts.unshift(ga.lead)
-  parts.push(deps.bing ? await enginesLine(overview, bing) : NO_BING_HERE)
-  const surfaces = await surfacesLine(read, input.site, overview, deps.call)
-  parts.push(surfaces.text)
-  const splits = await splitsBeside(
-    deps.context,
-    read,
-    input.site,
-    overview.range as DateRange,
-    overview.comparisonRange as DateRange,
-    confirmed,
-    deps.call,
-    landing,
-  )
+  parts.push(engines, surfaces.text)
   Object.assign(overview, splits.data)
   if (splits.text) parts.push(splits.text)
   const bingFirst = deps.bing ? await bingLead(overview, bing, origin, 5) : null
@@ -650,15 +652,8 @@ async function oneSection(
     ? organicPages(deps.analytics, site, range)
     : null
   const confirmed = await brandOf(deps, site)
-  let report = await build(
-    sharedReader(deps.searchAnalytics),
-    site,
-    section,
-    range,
-    now,
-    bing,
-    confirmed,
-  )
+  const read = sharedReader(deps.searchAnalytics)
+  let report = await build(read, site, section, range, now, bing, confirmed)
   let money = ''
   const weigh = async () => {
     const found = await ga
@@ -667,33 +662,23 @@ async function oneSection(
   await weigh()
   const next = nextFor(section, deps.call)
   if (section === 'overview') {
-    const surfaces = await surfacesLine(
-      sharedReader(deps.searchAnalytics),
-      site,
-      report,
-      deps.call,
-    )
+    const [surfaces, splits, ga, bingFirst] = await Promise.all([
+      surfacesLine(read, site, report, deps.call),
+      splitsBeside(
+        deps.context,
+        read,
+        site,
+        report.range as DateRange,
+        report.comparisonRange as DateRange,
+        confirmed,
+        deps.call,
+      ),
+      analyticsBeside(deps.analytics, site, range, earlierRange(range)),
+      deps.bing ? bingLead(report, bing, origin, 10) : null,
+    ])
     report.surfaces = surfaces.data
-    const splits = await splitsBeside(
-      deps.context,
-      sharedReader(deps.searchAnalytics),
-      site,
-      report.range as DateRange,
-      report.comparisonRange as DateRange,
-      confirmed,
-      deps.call,
-    )
     Object.assign(report, splits.data)
-    const ga = await analyticsBeside(
-      deps.analytics,
-      site,
-      range,
-      earlierRange(range),
-    )
     if (ga) report.analytics = ga.data
-    const bingFirst = deps.bing
-      ? await bingLead(report, bing, origin, 10)
-      : null
     if (bingFirst) report.bingOverview = bingFirst.data
     if (detail !== 'full') {
       return {

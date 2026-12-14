@@ -58,8 +58,8 @@ export async function siteOverview(
     queries,
     queriesBefore,
   ] = await Promise.all([
-    get([], range),
-    get([], before),
+    get([], range, 1),
+    get([], before, 1),
     get(['device'], range),
     get(['device'], before),
     get(['page'], range, LIST_ROWS),

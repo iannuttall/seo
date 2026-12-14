@@ -71,6 +71,25 @@ export function agentReadyIssues(input: {
     )
   }
 
+  // A rate limit can come from the check's own burst of requests, so it is
+  // not counted as turning an agent away.
+  for (const page of ai.agentFetches?.pages ?? []) {
+    const turned = page.agents.filter(
+      (agent) =>
+        agent.result === 'challenge' ||
+        (agent.result === 'blocked' && agent.status !== 429),
+    )
+    if (!turned.length) continue
+    issues.push(
+      issue(
+        'ai_agent_turned_away',
+        page.url,
+        `The crawl loaded this page, but asked as ${turned.map((agent) => `${agent.agent} (${agent.result === 'challenge' ? 'bot check' : `HTTP ${agent.status}`})`).join(', ')} it did not, though robots.txt lets ${turned.length === 1 ? 'it' : 'them'} in. That is usually a firewall or CDN rule, such as Cloudflare's AI crawler setting. These requests came from the crawl's address, not the agents' own, so check that rule or the server logs before changing anything.`,
+        { agents: turned },
+      ),
+    )
+  }
+
   if (ai.robotsTxt?.servesHtml) {
     issues.push(
       issue(

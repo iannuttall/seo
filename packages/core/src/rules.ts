@@ -1340,6 +1340,31 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'ai_agent_turned_away',
+    title: 'Page turns AI agents away',
+    category: 'agents',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      "AI assistants open a business's own pages, such as pricing and docs, before they recommend it. When a firewall or CDN turns them away, they answer from other sites instead, which can leave out or misstate the facts the buyer asked for.",
+    howToFix:
+      "Find the firewall or CDN rule that answered these agents with a refusal or a bot check, such as Cloudflare's AI crawler setting, and let the AI search and assistant agents through on public pages. Keep training crawlers blocked separately if the person wants that.",
+    impactIfIgnored:
+      'ChatGPT, Claude, Perplexity and similar assistants can describe the business from other sites, or leave it out of answers.',
+    howToVerify:
+      'Re-run the crawl and confirm every agent in ai.agentFetches gets result ok on this page.',
+    review: {
+      question:
+        'Does a firewall or CDN rule turn these agents away on purpose, and do the agents get the same answer from their own addresses?',
+      changeOnlyIf:
+        "Change the rule when the server or CDN logs show it turning these agents away and the person wants the page in AI answers. The check asks from the crawl's address, so a rule that verifies each agent's own addresses may let the real agents in.",
+      ifNotNeeded:
+        'Record that the rule is deliberate, or that the real agents get the page.',
+    },
+    agentHints: {
+      evidenceFields: ['report.ai.agentFetches', 'issue.evidence.agents'],
+    },
+  },
+  {
     id: 'llms_txt_missing',
     title: 'No llms.txt',
     category: 'agents',

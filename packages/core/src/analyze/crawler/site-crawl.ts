@@ -3,7 +3,7 @@ import { SEO_CRAWLER_USER_AGENT } from '../../fetch/crawler-identity.js'
 import { createRobotsSession } from '../../fetch/page-fetcher/robots.js'
 import { createPageRenderer } from '../../fetch/page-fetcher.js'
 import type { CrawlOneResult } from '../monitoring/crawl-page.js'
-import { agentReadyIssues, isPublicPage } from './agent-ready.js'
+import { agentReadyIssues } from './agent-ready.js'
 import {
   crawlCaveats,
   crawlReachIssues,
@@ -36,9 +36,8 @@ import {
 import { observationFromPage } from './request-evidence.js'
 import { collectCrawlSiteChecks } from './site-checks.js'
 import {
-  checkMarkdownCopies,
+  checkCrawledPages,
   collectCrawlAiSignals,
-  linkRelations,
 } from './site-crawl-ai-signals.js'
 import {
   crawlDataSources,
@@ -934,40 +933,19 @@ export async function crawlSite(
       }
     }
 
-    const startPage = pages.find(
-      (page) => page.url === config.url || page.finalUrl === config.url,
-    )
     const ai =
       aiSignals && !cancelled
         ? {
             ...aiSignals.signals,
-            markdownCopies: await checkMarkdownCopies({
+            ...(await checkCrawledPages({
+              startUrl: config.url,
+              pages,
               allows: aiSignals.allows,
-              pages: pages.map((page) => ({
-                url: page.url,
-                markdownAlternates: page.markdownAlternates,
-                public: isPublicPage(page),
-              })),
+              allowsAgent: aiSignals.allowsAgent,
               timeoutMs: config.timeoutMs,
               fetch: deps.fetch,
               signal,
-            }),
-            ...(startPage
-              ? {
-                  startPageHeaders: {
-                    url: startPage.url,
-                    linkRelations: linkRelations(
-                      startPage.responseHeaders?.link,
-                    ),
-                    ...(startPage.responseHeaders?.['content-signal']
-                      ? {
-                          contentSignal:
-                            startPage.responseHeaders['content-signal'],
-                        }
-                      : {}),
-                  },
-                }
-              : {}),
+            })),
           }
         : aiSignals?.signals
 

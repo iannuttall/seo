@@ -26,6 +26,7 @@ export function compactCrawlResult(
           robotsTxt: report.ai.robotsTxt,
           llmsTxt: report.ai.llmsTxt,
           agentResources: report.ai.agentResources,
+          agentFetches: report.ai.agentFetches,
         }
       : undefined,
     // One group per rule id, so both lists are bounded by the rule catalog.

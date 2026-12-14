@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-14',
+    kind: 'New',
+    title: 'See which pages turn AI agents away',
+    text: 'Ask your agent to crawl your site and it now asks for your home page, pricing, docs and sign-up pages as ChatGPT, Claude and Perplexity would. A page a firewall turns them away from shows up as an issue to fix.',
+    link: {
+      href: '/docs/crawl#pages-that-turn-ai-agents-away',
+      label: 'Pages that turn AI agents away',
+    },
+  },
+  {
     date: '2026-12-13',
     kind: 'Fixed',
     title: 'Cited pages work before you write a business context',

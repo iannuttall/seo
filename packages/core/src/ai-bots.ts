@@ -27,3 +27,44 @@ export const AI_BOTS: ReadonlyArray<readonly [string, AiBotPurpose]> = [
   ['Amazonbot', 'other'],
   ['Diffbot', 'other'],
 ]
+
+// The published user agents of four AI crawlers and assistants, to ask for
+// a page as each one would. Googlebot and Bingbot are left out: many
+// firewalls block anyone who claims to be them from other addresses.
+export const AI_FETCH_AGENTS: ReadonlyArray<readonly [string, string]> = [
+  [
+    'OAI-SearchBot',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.3; +https://openai.com/searchbot',
+  ],
+  [
+    'ChatGPT-User',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot',
+  ],
+  [
+    'PerplexityBot',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+  ],
+  [
+    'Claude-SearchBot',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +https://www.anthropic.com)',
+  ],
+]
+
+// How much of a page to read to spot a bot check.
+export const AI_FETCH_BYTES = 64_000
+
+// Pages bot checks and firewalls answer with. A heuristic.
+const CHALLENGE =
+  /<title>[^<]*(just a moment|attention required|security checkpoint|access denied|captcha|are you a robot|verify you are human)/i
+
+// How a page answered one fetch: a bot check, a refusal or the page. head
+// is the start of the body.
+export function aiFetchResult(
+  status: number,
+  headers: Headers,
+  head: string,
+): 'ok' | 'blocked' | 'challenge' {
+  if (headers.get('cf-mitigated') === 'challenge' || CHALLENGE.test(head))
+    return 'challenge'
+  return status >= 400 ? 'blocked' : 'ok'
+}

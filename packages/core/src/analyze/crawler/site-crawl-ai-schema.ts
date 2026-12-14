@@ -114,6 +114,23 @@ export const crawlAiSignalsSchema = z.object({
         .optional(),
     })
     .optional(),
+  agentFetches: z
+    .object({
+      limit: z.number().int().positive(),
+      pages: z.array(
+        z.object({
+          url: z.string().url(),
+          agents: z.array(
+            z.object({
+              agent: z.string(),
+              status: z.number().int().optional(),
+              result: z.enum(['ok', 'blocked', 'challenge', 'error']),
+            }),
+          ),
+        }),
+      ),
+    })
+    .optional(),
   startPageHeaders: z
     .object({
       url: z.string().url(),

@@ -11,7 +11,7 @@ const docsSection = (title) =>
 export const llmsTxt = {
   title: 'SEO Skill',
   summary:
-    'Free SEO data for AI agents: facts from Search Console, analytics and your own keyword data through a hosted MCP server or the open source seo CLI.',
+    "Autonomous SEO and AI search for SaaS and B2B teams. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing.",
   sections: [
     {
       heading: 'Start here',

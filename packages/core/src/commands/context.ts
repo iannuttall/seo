@@ -375,6 +375,34 @@ export const BUYING_SEARCHES =
 export const BUYING_QUESTIONS =
   'A buying question is one a person asks while choosing, such as "What is the best <category> for <use>?", "What is a cheaper alternative to <competitor>?", "Is <product> worth it?" or "Which <category> works with <tool>?". Write them the way a buyer would ask, without the business name. Leave out how-to questions, which show who teaches the topic, not who gets recommended.'
 
+// Why buyers pick this business over its competitors, with proof. Briefs,
+// comparison pages and free tools draw on it.
+export const WHY_CHOOSE = 'Why buyers choose it'
+const WHY_CHOOSE_GUIDE =
+  'What the business has that its competitors lack and its buyers care about, one per line, each with where the proof is: its own data, testing or expertise, customer results with numbers, how fast it delivers, its support, its integrations, or a plan others do not offer. Name the case study, dataset, review or page that shows it, and the words buyers use for it in reviews. Write only what the business can show, and "not given" when the person has nothing yet, never a claim without proof. New pages, comparison tables and free tools are built on these.'
+
+// Headings added to the guide after many contexts were saved, each with
+// what to do when a saved context lacks it. seo next asks for each missing
+// one before the due step, so an older context gains it without waiting
+// for its CONTEXT_DAYS review. Add a heading here when the guide gains one
+// that every business should have.
+const ADDED_HEADINGS: { heading: string; guide: string }[] = [
+  { heading: WHY_CHOOSE, guide: WHY_CHOOSE_GUIDE },
+]
+
+// What to ask for each added heading the saved context does not have. A
+// heading written with "not given" counts as there, so a person who has no
+// answer is not asked again.
+export function missingHeadings(text: string): string[] {
+  const have = new Set(contextHeadings(text).map((h) => h.toLowerCase()))
+  return ADDED_HEADINGS.filter(
+    ({ heading }) => !have.has(heading.toLowerCase()),
+  ).map(
+    ({ heading, guide }) =>
+      `The business context now has a "## ${heading}" heading that the saved one lacks. ${guide} Draft it from the site and its reviews, ask the person to confirm or correct it, and save the context with it once they agree, keeping every other section word for word.`,
+  )
+}
+
 // What the agent follows to write the context. seo next returns it when a
 // site has none, or when its context is older than CONTEXT_DAYS.
 export function contextGuide(site: string, call: Caller): string {
@@ -385,7 +413,7 @@ export function contextGuide(site: string, call: Caller): string {
       `1. Read the home page, the pricing page and the main product or feature pages (${call('page', { url: '<url>' })} reads one live).`,
       `2. Read the pages and queries that already bring clicks with ${call('report', { site })}.`,
       `3. Find the competitors with ${call('research', { action: 'competitors', keywords: '<up to 20 buying searches>' })}, using the buying searches from step 2 and the product's category, such as "invoice app for freelancers", without the brand: it lists the sites that rank across those searches, the ones buyers see beside this business. Add the companies the site's own comparison or alternatives pages name. Leave out publishers and review sites that rank with lists of products; they belong in link and citation targets, not here. Without a research key, use any SEO tool or signed-in browser the person has.`,
-      `4. Read what customers say, where the business has reviews (G2, Capterra, Trustpilot, app stores, Reddit), and note the words buyers use for their problem.`,
+      `4. Read what customers say, where the business has reviews (G2, Capterra, Trustpilot, app stores, Reddit), and note the words buyers use for their problem and why they chose this business over the others.`,
     ].join('\n'),
     `Write it in Markdown under these headings, short and factual, at most ${CONTEXT_MAX.toLocaleString('en-US')} characters:`,
     [
@@ -394,6 +422,8 @@ export function contextGuide(site: string, call: Caller): string {
       '## One sentence',
       'One plain sentence that says what the product is, who it is for and what it does for them, such as "Example is invoice software for freelancers that gets them paid faster." No slogan. Check that the home page, the about page and the meta description say the same thing in their own words, and list for the person the ones that say something else or say nothing concrete. The same sentence goes on profiles such as GitHub, G2 and Product Hunt, so AI answers describe the business one way.',
       '## Who buys it',
+      `## ${WHY_CHOOSE}`,
+      WHY_CHOOSE_GUIDE,
       '## What counts as a conversion',
       'One line per analytics tool the site uses, naming the events or goals that count, such as "google_analytics: sign_up, trial_started", "clicky: Signed up" or "simple_analytics: signup_completed". Progress and the weekly summary count them, each in its own tool\'s terms. Without a google_analytics line, every Google Analytics key event counts; without a clicky line, every Clicky goal. Simple Analytics counts only the events named here. Check each name against the tool, because one that matches nothing shows as missing, not as a conversion.',
       '## Goals',

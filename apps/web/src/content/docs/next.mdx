@@ -27,7 +27,7 @@ The loop moves through four steps in order. A step is due only when the one befo
 
 3. **Improve pages that rank**
 
-   Your agent works through quick wins, low click-through rates and striking distance searches from the [SEO report](/docs/report), after checking each search fits what you sell. Before it rewrites a title, it reads a few of your own [pages that get more clicks than their position predicts](/docs/report#learn-from-your-pages-that-get-the-most-clicks), and uses what they do, such as how they word the title and answer related questions. Pages with conversions come first, then your conversion pages, then comparison searches such as "vs" and "alternatives", where the searcher is choosing what to buy. A comparison page answers the buyer's question first, compares the options on the facts buyers weigh and says honestly who the other product suits better. Every four weeks it also suggests up to five [internal links](/docs/internal-links) to pages at positions 4 to 15 in Google, and shows you each link before it adds any. Links you approved that aren't live yet come first, and a page waiting on one gets no other new link.
+   Your agent works through quick wins, low click-through rates, striking distance searches and [pages that lost clicks](#refresh-pages-that-lost-clicks) from the [SEO report](/docs/report), after checking each search fits what you sell. Before it rewrites a title, it reads a few of your own [pages that get more clicks than their position predicts](/docs/report#learn-from-your-pages-that-get-the-most-clicks), and uses what they do, such as how they word the title and answer related questions. Pages with conversions come first, then your conversion pages, then comparison searches such as "vs" and "alternatives", where the searcher is choosing what to buy. A comparison page answers the buyer's question first, compares the options on the facts buyers weigh and says honestly who the other product suits better. Every four weeks it also suggests up to five [internal links](/docs/internal-links) to pages at positions 4 to 15 in Google, and shows you each link before it adds any. Links you approved that aren't live yet come first, and a page waiting on one gets no other new link.
 
 4. **Find new pages**
 
@@ -59,7 +59,13 @@ Your agent then suggests up to five posts for you to choose from. Search Console
 
 The first time, SEO Skill asks your agent to research the business: the home, pricing and product pages, the pages and queries that already get clicks, the competitors and what customers say in reviews. It then drafts the context in Markdown under fixed headings, such as what it sells, one plain sentence about the product, who buys it, what counts as a conversion, your goals and the conversion pages, one path per line. What counts as a conversion names the events or goals for each analytics tool you use, such as `google_analytics: sign_up`, so [progress](/docs/report#count-sign-ups-from-each-analytics-tool) can count sign-ups. It can also group your pages by kind under `## Page types`, so the report shows [which kinds of page bring customers](/docs/report#see-which-kinds-of-page-bring-customers). Your goals say, in your own numbers, what you want more of from search, roughly what a customer is worth and what to grow first. A number you don't give stays blank, never a guess. Your agent checks that your home page, about page and description say the same thing as that sentence, and tells you which ones don't. It also proposes the brand names people search for, each with its evidence. Once you confirm them, every report section counts searches with those names as brand searches.
 
+It also writes down why buyers choose the business over its competitors, each reason with its proof: its own data or expertise, customer results, how fast it delivers or its support, in the words customers use in reviews. Each new page's brief, comparison tables and the free tool your agent suggests start from these, so the pages say what only you can. A reason with no proof stays out.
+
 Your agent sends you the draft with up to three questions, one of them always about your goals, and waits for your answer before it saves anything. Only you can say which customers you want more of. Once you've corrected it, your agent saves it, which replaces the old context and returns the next step. The old one isn't lost, as the next section shows.
+
+### When the business context gains a heading
+
+When SEO Skill adds a heading to the business context, such as why buyers choose you, your agent doesn't wait for the 90-day check. The next time it asks what to do, it drafts the new heading from your site and reviews, asks you to confirm it and saves it with the rest unchanged. If you have nothing for it yet, it writes "not given" and doesn't ask again.
 
 ## Undo a change to the business context
 
@@ -117,6 +123,16 @@ When a page changed outside these jobs, such as an edit you made yourself, tell 
 ```prompt
 I changed the pricing page on example.com on 20 November. Record it so the loop gives it time.
 ```
+
+## Refresh pages that lost clicks
+
+When a search brings a page fewer clicks than in the 28 days before, the loop adds it as a job to refresh the page. Pages that bring customers come first, the same as every improve job.
+
+```prompt
+Which pages on example.com are losing clicks, and are they out of date?
+```
+
+A drop doesn't say why it happened. Before your agent changes anything, it checks whether a [Google update hit the site](/docs/report#did-a-google-update-hit-the-site), whether fewer people search for it now, and what ranks above the page today. When it's a season, less demand or an update that hit the whole site, your agent tells you and dismisses the job with that reason. Otherwise it brings the page up to date: wrong prices, plans, product names, screenshots, figures and dates, broken links, and what the pages above it now answer that yours doesn't. It changes the date on the page only when the content changed.
 
 ## Say no to a suggestion
 

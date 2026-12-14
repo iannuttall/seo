@@ -105,7 +105,9 @@ Keys sent as request headers instead of saved are used for that request
 only.
 
 The account page sets one essential cookie, `seo_session`, which holds your
-encrypted account id for up to 30 days.
+encrypted account id for up to 30 days. Beside it sits `seo_in`, which holds
+only the number 1 while you are signed in, so the site's pages can show you
+your account link in place of the sign-up form.
 
 ## Plans, top-ups and auto-reload
 

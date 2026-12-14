@@ -1,6 +1,7 @@
 import { agentFromClientName } from '@seo/core/hosted'
 import { noteSignIn, turnstilePassed, turnstileSiteKey } from './credit.ts'
 import { ensureDemoUser, isReviewerBrowser, reviewerSignIn } from './demo.ts'
+import { noteAgent } from './onboarding.ts'
 import { view } from './page.ts'
 import { googleSignedIn, googleSignInUrl } from './providers.ts'
 import { type Sealed, seal, sha256Base64Url, unseal } from './seal.ts'
@@ -324,6 +325,7 @@ export async function callback(
   }
   // A flow that skipped the connect page's form has no Turnstile result.
   await noteSignIn(env, userId, request, flow.human === true)
+  await noteAgent(env, userId)
   return backWithCode(env, flow, back, userId)
 }
 

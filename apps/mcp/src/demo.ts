@@ -131,7 +131,7 @@ export async function reviewLogin(
       },
     },
     200,
-    reviewerCookie(env, mark, REVIEWER_TTL / 1000),
+    [reviewerCookie(env, mark, REVIEWER_TTL / 1000)],
   )
 }
 

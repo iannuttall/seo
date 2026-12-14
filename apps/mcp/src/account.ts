@@ -60,11 +60,12 @@ import {
   removeIndexMySite,
 } from './indexmysite.ts'
 import { signInPerson } from './oauth.ts'
+import * as first from './onboarding.ts'
 import { view } from './page.ts'
 import { planAction, planState } from './plan-page.ts'
 import { bingSignedIn, bingSignInUrl, googleSignInUrl } from './providers.ts'
 import { type Sealed, seal, unseal } from './seal.ts'
-import { firstTouch, userAgentOf } from './signup.ts'
+import { firstTouch, sitePath, userAgentOf } from './signup.ts'
 import {
   accountsOf,
   approveLogin,
@@ -113,13 +114,15 @@ export const KEY_FIELDS: { header: string; label: string; secret: boolean }[] =
 const base = (env: Env) => new URL(env.PUBLIC_URL).pathname.replace(/\/$/, '')
 const accountPath = (env: Env) => `${base(env)}/account`
 
-function cookie(env: Env, value: string, maxAge: number): string {
-  return `${COOKIE}=${value}; Path=${accountPath(env)}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`
-}
+// The session, and a readable seo_in hint the static site shows by.
+const cookie = (env: Env, value: string, age: number) => [
+  `${COOKIE}=${value}; Path=${accountPath(env)}; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`,
+  `seo_in=${value ? 1 : ''}; Path=/; Max-Age=${age}; Secure; SameSite=Lax`,
+]
 
-function redirect(location: string, setCookie?: string): Response {
+function redirect(location: string, setCookie?: string[]): Response {
   const headers = new Headers({ location, 'cache-control': 'no-store' })
-  if (setCookie) headers.set('set-cookie', setCookie)
+  for (const value of setCookie ?? []) headers.append('set-cookie', value)
   return new Response(null, { status: 303, headers })
 }
 
@@ -159,6 +162,9 @@ const toolPage = (value: string | null) =>
     value === '/account/audit/order')
     ? value
     : undefined
+
+// Any page on the site to come back to after signing in.
+const backPath = (v: string | null) => toolPage(v) ?? sitePath(v) ?? undefined
 
 // A `seo login` code from the link the CLI printed, if it looks like one.
 const linkCode = (value: string | null) =>
@@ -217,7 +223,10 @@ async function accountPage(
     ? audits.find((item) => item.id === extra.site)?.id
     : undefined
   const missing = extra.site && !site ? 'That site is not in your audit.' : ''
-  const plans = await planState(env, userId, paid, accounts, keys)
+  const [plans, onboarding] = await Promise.all([
+    planState(env, userId, paid, accounts, keys),
+    first.onboardingOf(env, userId, Boolean(paid?.active)),
+  ])
   const shownBeta = [...beta]
     .filter((id) => !(id === 'weekly-audit' && paid?.active))
     .sort()
@@ -349,6 +358,7 @@ async function accountPage(
         : {}),
       // The usage plans' tab, once they are on.
       ...(plans ? { plans } : {}),
+      ...first.onboardingView(onboarding, Boolean(paid?.active)),
       ...(extra.token ? { token: extra.token } : {}),
       ...(extra.tab ? { tab: extra.tab } : {}),
       ...(site ? { site } : {}),
@@ -468,6 +478,10 @@ export async function account(
       ? accountPage(env, userId, '', { tab: 'sites', site: sitePage[1] })
       : signInPage(env)
   }
+  // The first run's live parts (onboarding.ts).
+  if (request.method === 'GET' && path === '/account/onboarding/status') {
+    return first.onboardingStatus(request, env, await sessionUser(request, env))
+  }
   // JSON for the site's tool pages, read with the account page's cookie.
   if (path.startsWith('/account/tools/')) {
     return toolRoute(
@@ -484,9 +498,11 @@ export async function account(
   const data = await request.formData().catch(() => null)
   if (path === '/account/signin') {
     const link = linkCode(String(data?.get('link') ?? ''))
-    const next = toolPage(String(data?.get('next') ?? ''))
+    const next = backPath(String(data?.get('next') ?? ''))
     // The site tool pages' sign-in buttons carry no Turnstile widget.
-    const human = next ? undefined : await turnstilePassed(env, request, data)
+    const human = toolPage(next ?? null)
+      ? undefined
+      : await turnstilePassed(env, request, data)
     return redirect(
       googleSignInUrl(
         env,
@@ -495,6 +511,7 @@ export async function account(
           userId: null,
           ...(link ? { link } : {}),
           ...(next ? { next } : {}),
+          ...first.signupFields(data),
           ...(human === undefined ? {} : { human }),
           exp: Date.now() + STATE_TTL,
         }),
@@ -815,6 +832,18 @@ export async function account(
         await portalUrl(env, paid.customer, plans ? 'plan' : 'sites'),
       )
     }
+    // One step of the first run (onboarding.ts); a plan opens Checkout.
+    case '/account/onboarding': {
+      await first.onboardingSave(env, userId, field)
+      if (field('plan')) {
+        const done = await planAction(env, userId, '/account/plan', field, () =>
+          billingOf(env, userId),
+        )
+        if (done && 'url' in done) return redirect(done.url)
+        if (done) return accountPage(env, userId, done.message, { ok: done.ok })
+      }
+      return redirect(home)
+    }
     // The Plan tab's forms (plan-page.ts).
     case '/account/plan':
     case '/account/topup':
@@ -869,7 +898,7 @@ export async function accountCallback(
   state: Extract<Sealed, { k: 'web' }>,
 ): Promise<Response> {
   const code = new URL(request.url).searchParams.get('code')
-  const next = toolPage(state.next ?? null)
+  const next = backPath(state.next ?? null)
   const back = next
     ? `${new URL(env.PUBLIC_URL).origin}${next}`
     : `${env.PUBLIC_URL}/account`
@@ -887,7 +916,9 @@ export async function accountCallback(
     }
   }
   if (!code) return redirect(back)
+  let created = false
   const userId = await signInPerson(env, code, state.userId, async () => {
+    created = true
     // A sign-in from a `seo login` link counts as the CLI's.
     const login = state.link ? await pendingLogin(env, state.link) : null
     return {
@@ -896,6 +927,8 @@ export async function accountCallback(
       clientName: null,
       userAgent: state.link ? (login?.userAgent ?? null) : userAgentOf(request),
       ...firstTouch(request),
+      signupPath: state.link ? null : sitePath(state.from ?? state.next),
+      signupCta: state.link ? null : (state.cta ?? null),
     }
   })
   if (userId === 'conflict') {
@@ -922,8 +955,15 @@ export async function accountCallback(
     userId,
     exp: Date.now() + SESSION_TTL,
   })
+  // A new web account starts its first run; others go back where they were.
+  const firstRun = created && !state.link && !isConnectPath(next ?? '')
+  if (firstRun) await first.startOnboarding(env, userId, state.site ?? null)
   return redirect(
-    state.link ? loginUrl(env, state.link) : back,
+    state.link
+      ? loginUrl(env, state.link)
+      : firstRun
+        ? `${env.PUBLIC_URL}/account`
+        : back,
     cookie(env, session, SESSION_TTL / 1000),
   )
 }

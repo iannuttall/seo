@@ -37,6 +37,8 @@ const AGENT = {
 }
 
 const PAGE_ONLY = {
+  '/account/onboarding':
+    'saves the account page’s first-run steps for a new person; an agent does the same work through seo_next and seo_account',
   '/account/audit/order':
     'orders the one-off $500 audit: the person writes the brief and pays for it themselves; an agent gives them the seoskill.dev/audit link',
   '/account/alerts/secret':

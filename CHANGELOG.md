@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.74.0
+
+### Improved
+
+- `seo report` reads independent sources in parallel and reuses Search
+  Console rows and Bing traffic totals within the same report.
+- The CLI and local MCP server start faster. They load Playwright only
+  when a page needs browser rendering or you run Lighthouse.
+
 ## 0.73.0
 
 ### Added

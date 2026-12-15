@@ -52,6 +52,15 @@ export const LINT_REVIEW_LENSES: Record<string, string> = {
     'Several sentences in a row that open with the same word, for rhythm.',
 }
 
+// What a pattern can't judge, for the agent to read the copy for itself.
+// From Google's 10 December 2026 rater guidelines, which rate clearly
+// exaggerated product claims (section 5.2.3) and fake dates (section 9.4)
+// Low.
+export const LINT_READ_FOR = [
+  'Claims about the product or business that nothing on the page backs up, such as "the best on the market", "#1 rated", "the highest rated CRM in the UK" or "the best in the industry". Add the number or source beside each one, or say it plainly.',
+  'An "updated" date on copy whose content did not change. Change the date only when the content changed.',
+]
+
 // The rules and review lenses as a readable list, optionally limited to
 // some categories, for `seo lint rules`.
 export function lintRulesText(only?: LintCategory[]): string {
@@ -356,6 +365,16 @@ export function lintReportText(files: LintFileResult[]): string {
   if (reviews) {
     lines.push(
       'Errors and warnings each come with a fix. Review items are judgement calls: change a line only when it fails the question.',
+    )
+  }
+  // Titles and descriptions alone carry no claims or dates worth reading.
+  const prose = files.some(
+    (file) => 'result' in file && file.result.preset !== 'meta',
+  )
+  if (prose) {
+    lines.push(
+      'Patterns cannot judge these, so read the copy for them yourself:',
+      ...LINT_READ_FOR.map((item) => `- ${item}`),
     )
   }
   return lines.join('\n').trimEnd()

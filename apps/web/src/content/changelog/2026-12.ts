@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-15',
     kind: 'Improved',
+    title: 'The copy check asks what backs "best on the market"',
+    text: 'Google’s rater guidelines from 10 December rate exaggerated product claims and fake dates as misleading. The copy check now asks your agent to read your copy for claims such as "best on the market" or "#1 rated" that nothing backs up, and for dates that changed when the content didn’t.',
+    link: {
+      href: '/docs/lint#back-up-claims-like-best-on-the-market',
+      label: 'Back up claims like "best on the market"',
+    },
+  },
+  {
+    date: '2026-12-15',
+    kind: 'Improved',
     title: 'New pages start from your view and end with your read',
     text: 'Your agent now asks for your view and the proof only you have before it writes a new page. With the finished page comes a short list of what to check, and the page goes live when you say it is ready.',
     points: [

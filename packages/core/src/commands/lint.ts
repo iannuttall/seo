@@ -7,6 +7,7 @@ import {
   LINT_MAX_CHARS,
   LINT_META_KINDS,
   LINT_PRESETS,
+  LINT_READ_FOR,
   LINT_RULES,
   type LintCategory,
   type LintFileResult,
@@ -271,6 +272,10 @@ export async function runLint(
         ]),
       ),
       ...(only ? { only } : {}),
+      // What patterns can't judge, for the agent to read the copy for.
+      ...(checked.some((file) => file.result.preset !== 'meta')
+        ? { read_for: LINT_READ_FOR }
+        : {}),
     },
   }
 }

@@ -51,9 +51,13 @@ An update that lines up with a change shows the dates match. It does not prove t
 
 ## Google index alerts
 
-Once a day, after the day's Google index checks are done, each audited site gets its own email that lists its pages that dropped out of Google's index or got into it. A site's email comes only when something changed on it.
+Once a day, after the day's Google index checks are done, each audited site gets its own email that lists its pages that dropped out of Google's index and need work. A site's email comes only when at least one page needs something done.
 
-Pages are grouped by Google's own reason, such as "Not found (404)" or [crawled, currently not indexed](/guides/crawled-currently-not-indexed), and each dropped page has a link to check what Google search shows now. Search results can take a few days to catch up with Google's index checks, so a dropped page may still show in a `site:` search for a while. A top page's drop is sent only after a second check agrees.
+Pages are grouped by Google's own reason, such as "Not found (404)" or [crawled, currently not indexed](/guides/crawled-currently-not-indexed). Each group says what to do, such as improving a page and asking your agent to submit it again, and each page has a link to check what Google search shows now.
+
+### Pages left out of the email
+
+The email skips pages that need nothing from you. A page that got into Google's index isn't listed. A page Google leaves out because its canonical tag points at another page isn't listed either, since that's what the tag asks for. When nothing is left, no email comes that day. Your agent still sees every change in the [indexing check](/docs/indexing), and the webhook gets every page. Search results can take a few days to catch up with Google's index checks, so a dropped page may still show in a `site:` search for a while. A top page's drop is sent only after a second check agrees.
 
 To see every page the email could not list, ask your agent for the [indexing check](/docs/indexing) on that site.
 
@@ -61,7 +65,7 @@ To see every page the email could not list, ask your agent for the [indexing che
 
 When Google drops a page with the reason "Page with redirect", the email follows the redirect and says where it ends. It then says whether Google indexes that page. [Google's own help](https://support.google.com/webmasters/answer/7440203) says the old URL won't be indexed, and the page it redirects to might or might not be. So the line that matters is the one about the new page:
 
-- When Google indexes the new page, nothing needs doing. Your agent no longer lists it as a job.
+- When the redirect reaches the new page in one hop and Google indexes it, nothing needs doing. The email leaves it out and your agent no longer lists it as a job.
 - When Google hasn't indexed the new page yet, the email gives Google's reason. Ask your agent to submit it to Google. It shows you the cost first.
 - When the redirect loops, takes more than one hop or ends on an error, the email says so. Your agent can fix the redirect.
 

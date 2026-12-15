@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-15',
+    kind: 'Improved',
+    title: 'The copy check asks what backs "best on the market"',
+    text: 'Google’s rater guidelines from 10 December rate exaggerated product claims as misleading. The copy check now asks for the number or source behind claims such as "best on the market" and "#1 rated", and leaves a claim alone when its source sits right beside it.',
+    link: {
+      href: '/docs/lint#back-up-claims-like-best-on-the-market',
+      label: 'Back up claims like "best on the market"',
+    },
+  },
+  {
+    date: '2026-12-15',
     kind: 'Fixed',
     title: 'The copy check reads ChatGPT hyphens',
     text: 'Copy from ChatGPT often joins words with a special hyphen, as in "fast‑paced". The copy check now counts those as one word and flags the stock phrases they hide, so long sentences and buzzwords no longer slip through.',

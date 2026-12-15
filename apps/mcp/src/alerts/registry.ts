@@ -1,5 +1,6 @@
 import {
   impactLines,
+  REDIRECT_REASON,
   type RedirectTarget,
   redirectNote,
   redirectUnindexed,
@@ -30,10 +31,12 @@ export type AlertType<Data> = {
   defaults: Record<Channel, boolean>
   // One alert per site, so its email can be turned off site by site.
   perSite?: boolean
+  // null when the alert holds nothing worth an email. The webhook still
+  // gets its data.
   email(
     data: Data,
     site: string,
-  ): { subject: string; preview: string; markdown: string }
+  ): { subject: string; preview: string; markdown: string } | null
 }
 
 // index-changes: one roundup a day per site, once the Search Console day's
@@ -69,61 +72,125 @@ export const MAX_LISTED = 100
 const plural = (n: number, one: string, many: string) =>
   `${n.toLocaleString('en')} ${n === 1 ? one : many}`
 
-// One site's changes: drops, then newly indexed pages, each grouped by
-// what Google says, the biggest group first. Links show the path.
-function siteChanges(site: IndexSiteChanges, level: string): string[] {
-  const lines: string[] = []
-  const sections = [
-    [
-      'dropped',
-      `Dropped out of Google’s index (${site.dropped.toLocaleString('en')})`,
-    ],
-    ['returned', `Now indexed (${site.returned.toLocaleString('en')})`],
-  ] as const
-  for (const [change, heading] of sections) {
-    const groups = new Map<string, IndexPage[]>()
-    for (const page of site.pages.filter((item) => item.change === change)) {
-      const reason = page.coverage ?? page.verdict ?? 'No reason given'
-      groups.set(reason, [...(groups.get(reason) ?? []), page])
-    }
-    if (!groups.size) continue
-    lines.push('', `${level} ${heading}`)
-    const sorted = [...groups].sort(
-      ([a, x], [b, y]) => y.length - x.length || a.localeCompare(b),
-    )
-    for (const [reason, pages] of sorted) {
-      lines.push('', `${reason}:`)
-      for (const page of pages) {
-        let path = page.url
-        let origin: string | null = null
-        try {
-          const url = new URL(page.url)
-          path = `${url.pathname}${url.search}`
-          origin = url.origin
-        } catch {}
-        // A drop gets a one-click site: search, because search results can
-        // lag URL Inspection by days.
-        const check =
-          change === 'dropped'
-            ? ` ([check Google](https://www.google.com/search?q=${encodeURIComponent(`site:${page.url}`)}))`
-            : ''
-        // A redirect says where it ends up, and asks for the agent when
-        // Google has not indexed that page.
-        const redirect = page.redirect
-          ? ` ${redirectNote(page.redirect, origin)}${redirectUnindexed(page.redirect) ? ' Ask your agent to submit that page to Google.' : ''}`
-          : ''
-        lines.push(`- [${path}](${page.url})${check}${redirect}`)
-      }
-    }
+// The emails list only what the person can act on. A page that got into
+// the index, or that Google left out the way the site asked, needs nothing.
+// The webhook keeps every page.
+const NO_ACTION = new Set(['Alternate page with proper canonical tag'])
+
+// What to do about a group of dropped pages, by Google's reason. A
+// redirect gets its own line per page instead.
+const REASON_ACTIONS: Record<string, string> = {
+  'Crawled - currently not indexed':
+    'Google crawled these pages and chose not to index them. Make each one more useful than the pages that already rank for its topic and link to it from related pages. Then ask your agent to submit it to Google.',
+  'Discovered - currently not indexed':
+    'Google knows these pages exist but hasn’t crawled them yet. Link to them from pages Google already indexes, then ask your agent to submit them to Google.',
+  'URL is unknown to Google':
+    'Google has no record of these pages now. Link to them from pages Google already indexes, then ask your agent to submit them to Google.',
+  'Not found (404)':
+    'These pages return 404 now. Redirect each one to the page that replaced it, or remove the links to it if it’s gone for good.',
+  'Soft 404':
+    'Google thinks these pages are empty or missing. Give each one real content, or return a 404 if it’s gone for good.',
+  'Server error (5xx)':
+    'Google got a server error on these pages. Check they load, then ask your agent to submit them to Google.',
+  'Redirect error':
+    'Google couldn’t follow these redirects. Point each one straight at a page that loads.',
+  'Excluded by ‘noindex’ tag':
+    'These pages have a noindex tag. Remove it from any page you want in Google.',
+  'Blocked by robots.txt':
+    'Your robots.txt stops Google from crawling these pages. Remove the rule for any page you want in Google.',
+  'Duplicate without user-selected canonical':
+    'Google sees these pages as copies of another page. Add a canonical tag that points at the page you want in Google.',
+  'Duplicate, Google chose different canonical than user':
+    'Google chose another page as the main version. Make each page clearly different, or point its canonical tag at the page Google chose.',
+}
+
+const reasonAction = (reason: string) =>
+  REASON_ACTIONS[reason] ??
+  (reason.startsWith('Blocked due to')
+    ? 'Your server turned Google away from these pages. Let Google load any page you want in search.'
+    : 'Ask your agent to find out why Google dropped these pages and fix it.')
+
+// What to do about a "Page with redirect" drop, after the line that says
+// where it ends up: empty when that line already says what to do, and null
+// when the redirect reaches, in one hop, a live page Google indexes.
+function redirectAction(target: RedirectTarget): string | null {
+  if (redirectUnindexed(target)) {
+    return 'Ask your agent to submit that page to Google.'
   }
-  const more = site.dropped + site.returned - site.pages.length
+  if (target.outcome === 'timeout' || target.outcome === 'error') {
+    return 'Ask your agent to check the redirect works.'
+  }
+  if (target.outcome !== 'done' || target.hops > 1) return ''
+  if (!target.hops) {
+    return target.status === 200
+      ? 'Ask your agent to submit it to Google.'
+      : 'Put the redirect back if the page moved.'
+  }
+  if (target.status !== 200) return ''
+  return target.indexed
+    ? null
+    : 'Ask your agent to check whether Google indexes that page.'
+}
+
+// One site's dropped pages that need work, grouped by what Google says,
+// the biggest group first, each with what to do. Links show the path.
+// Empty when nothing needs doing. heading is the Markdown level of its
+// heading, or null for none.
+function siteChanges(
+  site: IndexSiteChanges,
+  heading: string | null,
+): { lines: string[]; count: number } {
+  const groups = new Map<string, string[]>()
+  const listed = site.pages.filter((page) => page.change === 'dropped')
+  let unfollowed = 0
+  for (const page of listed) {
+    const reason = page.coverage ?? page.verdict ?? 'No reason given'
+    if (NO_ACTION.has(reason)) continue
+    let path = page.url
+    let origin: string | null = null
+    try {
+      const url = new URL(page.url)
+      path = `${url.pathname}${url.search}`
+      origin = url.origin
+    } catch {}
+    let note = ''
+    if (reason === REDIRECT_REASON) {
+      // Redirects past the ones followed go in the closing count.
+      if (!page.redirect) {
+        unfollowed++
+        continue
+      }
+      const action = redirectAction(page.redirect)
+      if (action === null) continue
+      note = ` ${redirectNote(page.redirect, origin)}${action ? ` ${action}` : ''}`
+    }
+    // A one-click site: search, because search results can lag URL
+    // Inspection by days.
+    const check = ` ([check Google](https://www.google.com/search?q=${encodeURIComponent(`site:${page.url}`)}))`
+    groups.set(reason, [
+      ...(groups.get(reason) ?? []),
+      `- [${path}](${page.url})${check}${note}`,
+    ])
+  }
+  const more = site.dropped - listed.length + unfollowed
+  const count = [...groups.values()].reduce((sum, g) => sum + g.length, more)
+  if (!count) return { lines: [], count }
+  const lines = heading ? ['', `${heading} Dropped out of Google’s index`] : []
+  const sorted = [...groups].sort(
+    ([a, x], [b, y]) => y.length - x.length || a.localeCompare(b),
+  )
+  for (const [reason, items] of sorted) {
+    lines.push('', `${reason}:`)
+    if (reason !== REDIRECT_REASON) lines.push('', reasonAction(reason), '')
+    lines.push(...items)
+  }
   if (more > 0) {
     lines.push(
       '',
-      `${plural(more, 'more page', 'more pages')} not listed here. Ask your agent to check Google’s index on this site to see them all.`,
+      `${plural(more, 'more dropped page', 'more dropped pages')} not listed here. Ask your agent to check Google’s index on this site to see them all and what to do about each.`,
     )
   }
-  return lines
+  return { lines, count }
 }
 
 // Under every index roundup.
@@ -135,7 +202,7 @@ const INDEX_NOTE = [
 
 const indexChanges: AlertType<IndexChanges> = {
   title: 'Google index changes',
-  text: 'Once a day, one email for each site with pages that dropped out of Google’s index or got into it.',
+  text: 'Once a day, one email for each site with pages that dropped out of Google’s index and what to do about them. No email when nothing needs doing.',
   defaults: { email: true, webhook: true },
   perSite: true,
   email(saved, site) {
@@ -151,34 +218,28 @@ const indexChanges: AlertType<IndexChanges> = {
               },
             ],
           }
-    const dropped = data.sites.reduce((sum, site) => sum + site.dropped, 0)
-    const returned = data.sites.reduce((sum, site) => sum + site.returned, 0)
-    const summary = [
-      dropped
-        ? `${plural(dropped, 'page', 'pages')} dropped out of Google`
-        : '',
-      returned ? `${plural(returned, 'page', 'pages')} now indexed` : '',
-    ]
-      .filter(Boolean)
-      .join(', ')
-    const names = data.sites.map((site) => siteName(site.property))
     // One site's roundup, as each is now, needs no heading per site.
-    const one = names.length === 1
+    const one = data.sites.length === 1
+    const changed = data.sites
+      .map((site) => ({
+        name: siteName(site.property),
+        ...siteChanges(site, one ? '##' : '###'),
+      }))
+      .filter((site) => site.count)
+    if (!changed.length) return null
+    const count = changed.reduce((sum, site) => sum + site.count, 0)
+    const names = changed.map((site) => site.name)
+    const pages = plural(count, 'dropped page', 'dropped pages')
+    const need = count === 1 ? 'needs' : 'need'
     return {
       subject: one
-        ? `${names[0]}: ${summary}`
-        : `${summary} on ${names.length} sites`,
-      preview: `The daily Google index roundup for ${names.join(', ')}.`,
+        ? `${pages} on ${names[0]} ${need} work`
+        : `${pages} on ${names.length} sites ${need} work`,
+      preview: `What to do about pages that dropped out of Google on ${names.join(', ')}.`,
       markdown: [
-        `Google’s URL Inspection checks since the last roundup found these changes on ${one ? names[0] : 'your sites'}.`,
-        ...data.sites.flatMap((site) =>
-          one
-            ? siteChanges(site, '##')
-            : [
-                '',
-                `## ${siteName(site.property)}`,
-                ...siteChanges(site, '###'),
-              ],
+        `Google’s URL Inspection checks since the last roundup found these pages on ${one ? names[0] : 'your sites'} dropped out of Google’s index. Each one says what to do.`,
+        ...changed.flatMap((site) =>
+          one ? site.lines : ['', `## ${site.name}`, ...site.lines],
         ),
         '',
         ...INDEX_NOTE,
@@ -274,16 +335,17 @@ const weeklySummary: AlertType<WeeklySummary> = {
   email(data) {
     // A summary of one site, as each is now, needs no heading per site.
     const one = data.sites.length === 1
-    const roundup = (data.index_changes ?? []).flatMap((site) =>
-      one
-        ? siteChanges(site, '###')
-        : ['', `### ${siteName(site.property)}`, ...siteChanges(site, '####')],
-    )
+    const roundup = (data.index_changes ?? []).flatMap((site) => {
+      const { lines } = siteChanges(site, null)
+      return one || !lines.length
+        ? lines
+        : ['', `### ${siteName(site.property)}`, ...lines]
+    })
     const index = roundup.length
       ? [
           '',
           '',
-          '## Pages in and out of Google’s index since the last index email',
+          '## Pages that dropped out of Google’s index since the last index email',
           ...roundup,
           '',
           ...INDEX_NOTE,

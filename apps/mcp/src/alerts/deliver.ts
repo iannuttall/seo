@@ -172,6 +172,10 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
   }
   const to = await recipient(env, row.user_id)
   if (!to) return { state: 'off', error: 'The account has no email address.' }
+  const type = row.type as AlertTypeId
+  // Nothing to act on sends no email and takes no place in the allowance.
+  const message = ALERTS[type].email(JSON.parse(row.data), row.site)
+  if (!message) return { state: 'off', error: 'Nothing in it needs doing.' }
   const day = utcDay(now)
   // A place in today's allowance, or held for tomorrow.
   if (!(await takeEmailPlace(env, now))) {
@@ -188,8 +192,6 @@ async function sendEmail(env: Env, row: Row, now: number): Promise<Outcome> {
       retryAt: nextUtcDay(now),
     }
   }
-  const type = row.type as AlertTypeId
-  const message = ALERTS[type].email(JSON.parse(row.data), row.site)
   // A failed plan payment goes first, so the person sees it in the inbox.
   const problem = await paymentProblem(env, row.user_id)
   const payment = problem ? paymentNoticeForEmail(env, problem, now) : null

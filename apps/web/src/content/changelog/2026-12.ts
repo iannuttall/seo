@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-15',
+    kind: 'Improved',
+    title: 'Index emails only list what needs work',
+    text: 'The daily Google index email now lists only dropped pages you can do something about, each with what to do next. When nothing needs doing, no email comes that day.',
+    points: [
+      'Newly indexed pages and redirects to a page Google already indexes are left out. Your agent still sees every change when you ask.',
+    ],
+    link: {
+      href: '/docs/alerts#pages-left-out-of-the-email',
+      label: 'Pages left out of the email',
+    },
+  },
+  {
+    date: '2026-12-15',
     kind: 'New',
     title: 'See the buying searches you already show for',
     text: 'Ask your agent what to build next and it now groups your searches with buying words such as price, cost, demo and trial into topics with their clicks, so each topic becomes a title fix or a new page.',

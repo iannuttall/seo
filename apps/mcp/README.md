@@ -261,7 +261,9 @@ An account in the weekly-audit beta gets alerts without asking: once a day,
 one roundup of the pages on all its sites that dropped out of Google's index
 (a top page's drop only after a second check agrees) or got into it. It goes
 out after the Search Console day's checks are done, early morning UTC, and
-only when something changed. On Monday it goes in the weekly summary
+only when something changed. Its email lists only drops that need work, each
+with what to do, and is skipped when none do (`email_error` says so); the
+webhook still gets every page. On Monday it goes in the weekly summary
 instead. Under Alerts on the Alerts tab (Beta for an account granted a
 beta feature), each
 alert type has its own email and webhook switch; both are on by default, and

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.78.0
+
+### Added
+
+- A `prune` report section and a Prune check in `seo next` every 90 days
+  list pages with no Google clicks in the last 90 days that are at least
+  60 days old. Each gets merge, combine, improve or cut, check index,
+  review, not live or keep, with its evidence. Missing evidence makes a
+  page review, and agents change only the pages the person approves.
+
 ## 0.77.3
 
 ### Fixed

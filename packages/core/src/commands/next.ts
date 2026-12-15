@@ -17,6 +17,8 @@ import { CITED_PAGES_SECTION } from './cited-pages.js'
 import { CONTENT_TYPES_SECTION } from './content-types.js'
 import {
   BUYING_SEARCHES,
+  BUYING_WORDS,
+  buyingRegex,
   CONTEXT_DAYS,
   type ConversionPath,
   contextGuide,
@@ -369,6 +371,9 @@ export async function runNext(
       growing
         ? growSection(site, call, included, toBuild.length - drafted.length > 0)
         : null,
+      (step === 'new-pages' && !fresh) || growing
+        ? buyingSection(site, context.text, range, call)
+        : null,
       (step === 'new-pages' && !waits) ||
       growing ||
       toBuild.length > drafted.length
@@ -580,6 +585,21 @@ function stepGuide(step: NextStep, site: string, call: Caller): string {
 // research, and the goals order the candidates before click value.
 function newPagesGuide(site: string, call: Caller): string {
   return `Look for buying searches the site has no page for. Start with the money pages it lacks: for each product, plan, service, use case and main competitor in the business context, check the site has a page that sells it, and a missing one is a candidate before any research. Then run ${call('research', { action: 'ranked_keywords', target: '<competitor>', non_brand: true })} for the competitors in the business context, so their own brand searches don't fill the rows, and keep searches that fit the product and show someone comparing options or ready to buy, such as comparisons, alternatives, use cases, industries and integrations. When the site has Google Analytics, also read what visitors search for on the site with ${call('data', { source: 'google_analytics_site_search', site: '<Google Analytics property id>' })}: a term searched again and again with no page that answers it is a candidate too. Add the comparison searches people make before they buy: for each competitor, "<brand> vs <competitor>", "<competitor> alternatives" and "<competitor> pricing", with the brand names in the business context. Look for one free tool the site could build too, such as a calculator, checker, generator or template that its buyers search for: run ${call('research', { action: 'keyword_ideas', keywords: '<topic> * calculator,<topic> * checker,<topic> * template' })} with the business's own topics, where * stands for any words. Keep a tool only when the people who search for it are the business's buyers, it leads to what the business sells, and ${call('research', { action: 'serp', keywords: '<tool search>' })} shows working tools rather than articles at the top. Prefer a tool built on what the business has under "## ${WHY_CHOOSE}" in the business context, such as its own data or expertise, which a competitor can't copy. The best one joins the candidates, as a page that does the job right on it. Get the volume and CPC of every candidate in one ${call('research', { action: 'keyword_metrics', keywords: '<k1>,<k2>' })} call and rank them by "## Goals" in the business context first: searches for the products, services or customers it says to grow come first. Then rank by click value, volume × CPC: a small search advertisers pay a lot for usually beats a big one they don't. When the context has no "## Goals", ask the person what they want more of from search, roughly what a customer is worth and what to grow first, add their answer under that heading and save it. Show what a customer is worth beside each candidate when the person gave it, as their number, not an estimate of the page's revenue. Check each with ${call('research', { action: 'serp', keywords: '<keyword>' })} and ${call('report', { site, section: 'striking-distance' })} so you do not duplicate a page the site already has. Leave out the searches under "Decided for this site". Show the person at most 3, in that order, each with the search, its volume, its CPC, its type under "Content types" and the page you would build. Add each one they approve under "## Pages to build" in the business context, one line each with the search and the page's path, such as "invoice app for freelancers /invoice-app-for-freelancers", and save it. Build only those, as landing pages rather than blog posts, in the type you named. ${COMPARISON_PAGE} For each one they turn down, run ${call('report', { site, mark: 'dismissed', suggestion: '<search>', note: '<their reason>' })} so it is not proposed again.`
+}
+
+// The buying searches Search Console already shows the site for, grouped
+// into topics, as improve jobs and new page candidates. Free Search Console
+// rows only, so it runs while research waits for usage too.
+function buyingSection(
+  site: string,
+  text: string,
+  range: DateRange,
+  call: Caller,
+): string {
+  const start = new Date(`${range.endDate}T00:00:00Z`)
+  start.setUTCDate(start.getUTCDate() - 179)
+  return `## Buying searches the site already gets
+Read the searches with a buying word in them from the last 180 days with ${call('data', { site, dimensions: 'query', query_regex: buyingRegex(text), sort: 'impressions', start_date: start.toISOString().slice(0, 10), end_date: range.endDate })}. The words are ${BUYING_WORDS.join(', ')}, and the site's own under "## Buying words" in the business context. Group the searches into topics by what the searcher wants, not by shared words, and show the person each topic with its impressions, clicks, CTR (clicks divided by impressions, never an average of the rows' CTRs) and average position weighted by impressions, most impressions first. A buying word does not make a buyer: first judge each topic from the business context, and list for the person the topics that don't fit what the business sells, such as a legal term with "cost" in it or a product the business doesn't offer, with why, and leave them out. Once the person agrees, run ${call('report', { site, mark: 'dismissed', suggestion: '<topic: its top search>', note: '<why it does not fit>' })} for each, so it is not shown again, and leave out the topics under "Decided for this site". Keep searches with a brand name in their own topic: they are demand for the pages that already exist, such as the pricing page. For the top topics, find the page that shows with ${call('data', { site, dimensions: 'page', query: '<top search of the topic>' })}. A topic whose page is the right one but gets a low CTR for its position is a title and description job for that page. Many pricing or cost searches make the pricing page the first page to improve. A topic that no page sells to, or that only a blog post or the wrong page shows for, is a candidate for "## Pages to build", checked like the other candidates. Search Console leaves out rare searches, so a topic with no rows has no data, not no demand. When the person's buyers use words the list misses, or search in another language, add them under "## Buying words" and save the context.`
 }
 
 // Below this many Search Console impressions in 28 days a site is new, or

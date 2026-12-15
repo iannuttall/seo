@@ -375,6 +375,46 @@ export const BUYING_SEARCHES =
 export const BUYING_QUESTIONS =
   'A buying question is one a person asks while choosing, such as "What is the best <category> for <use>?", "What is a cheaper alternative to <competitor>?", "Is <product> worth it?" or "Which <category> works with <tool>?". Write them the way a buyer would ask, without the business name. Leave out how-to questions, which show who teaches the topic, not who gets recommended.'
 
+// Words in a search that show someone close to buying, on any site. A
+// site's own words under "## Buying words" are added to them.
+export const BUYING_WORDS = [
+  'buy',
+  'buying',
+  'price',
+  'prices',
+  'pricing',
+  'cost',
+  'costs',
+  'hire',
+  'quote',
+  'quotes',
+  'demo',
+  'demos',
+  'trial',
+  'trials',
+]
+const BUYING_WORDS_MAX = 50
+
+// The buying words and the site's own, up to BUYING_WORDS_MAX of them, as
+// one RE2 regex for whole words, so "cost" does not match "costume". A
+// letter or digit next to the word stops the match, in any script, so
+// "prix" and "preis" work too; languages written without spaces do not.
+export function buyingRegex(text: string): string {
+  const own = headingLines(text, 'buying words')
+    .map((line) =>
+      line
+        .replace(/[`"“”*]/g, '')
+        .trim()
+        .toLowerCase(),
+    )
+    .filter((word) => word && word.length <= 50)
+    .slice(0, BUYING_WORDS_MAX)
+  const words = [...new Set([...BUYING_WORDS, ...own])].map((word) =>
+    word.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&'),
+  )
+  return `(?i)(^|[^\\pL\\pN])(${words.join('|')})([^\\pL\\pN]|$)`
+}
+
 // Why buyers pick this business over its competitors, with proof. Briefs,
 // comparison pages and free tools draw on it.
 export const WHY_CHOOSE = 'Why buyers choose it'
@@ -440,6 +480,8 @@ export function contextGuide(site: string, call: Caller): string {
       `Up to ${PROGRESS_LIMITS.searches} buying searches to follow in Google and Search Console, one per line. ${BUYING_SEARCHES}`,
       '## AI questions',
       `Up to ${PROGRESS_LIMITS.questions} buying questions, one per line, asked of AI assistants to check whether the answers cite or mention this business and its competitors. Leave it empty in a first draft, and keep the saved ones word for word when you check an older context again: the next step drafts about ${PROGRESS_LIMITS.questions} with the person from what buyers ask in Search Console, and they approve the set before it is saved. Each check asks every question here.`,
+      '## Buying words',
+      `Optional words or phrases, one per line, that show a searcher is close to buying from this business, added to the ones every site gets: ${BUYING_WORDS.join(', ')}. Add the site's own, such as plans, subscription, for sale, book or a plan name, and the buying words of each language in "## Markets", such as prix or preis. Leave it out when those cover it.`,
       '## Markets',
       'Optional groups of the countries the business cares about, one group per line as a name and three-letter country codes, such as Europe: FRA, BEL, CHE. Reports and Google update results split clicks by these groups. Leave it out for a business that sells in one country.',
       '## Page types',

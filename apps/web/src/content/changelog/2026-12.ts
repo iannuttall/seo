@@ -4,6 +4,19 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-15',
     kind: 'New',
+    title: 'See the buying searches you already show for',
+    text: 'Ask your agent what to build next and it now groups your searches with buying words such as price, cost, demo and trial into topics with their clicks, so each topic becomes a title fix or a new page.',
+    points: [
+      'Add your own buying words to your business context, such as plan names or words in other languages, and they join the default list.',
+    ],
+    link: {
+      href: '/docs/next#find-the-buying-searches-you-already-show-for',
+      label: 'Find the buying searches you already show for',
+    },
+  },
+  {
+    date: '2026-12-15',
+    kind: 'New',
     title: 'Your crawl checks what Bing asks for',
     text: 'Ask your agent to crawl your site and it now flags pages whose noarchive or nocache tag limits what Copilot does with them, plus same-site 302 redirects that should be 301s.',
     points: [

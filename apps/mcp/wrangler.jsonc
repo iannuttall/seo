@@ -68,7 +68,7 @@
     "INDEXMYSITE_CLIENT_ID": "seo-skill",
     // The token OpenAI's plugin page shows for the domain check, served as
     // plain text at /.well-known/openai-apps-challenge. Empty serves 404.
-    "OPENAI_APPS_CHALLENGE": ""
+    "OPENAI_APPS_CHALLENGE": "06PIyHJVZFVJs98HzcCglkDEoMDpZxOjveR3i_6AmSE"
   },
   // The site Worker, for the account page design (/account-shell).
   "services": [{ "binding": "SITE", "service": "seo-skill" }],

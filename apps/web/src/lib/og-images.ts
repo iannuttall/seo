@@ -14,8 +14,10 @@ import {
   OG_IMAGE_FORMAT,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
+  OG_LOGO_SRC,
   type OgCoverAlign,
   ogCardFonts,
+  ogLogo,
   renderOgCoverCard,
 } from './og-card.ts'
 
@@ -152,7 +154,10 @@ export const ogImages = (): AstroIntegration => ({
             height: OG_IMAGE_HEIGHT,
             format: OG_IMAGE_FORMAT,
             fonts: ogCardFonts,
-            images: [{ src: OG_COVER_SRC, data: () => readFile(coverFile) }],
+            images: [
+              { src: OG_COVER_SRC, data: () => readFile(coverFile) },
+              { src: OG_LOGO_SRC, data: ogLogo },
+            ],
           },
         )
         await writeFile(imageFile, png)

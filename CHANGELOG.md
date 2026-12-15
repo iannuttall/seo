@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.77.3
+
+### Fixed
+
+- `seo lint` counts words joined by the Unicode hyphens ChatGPT writes,
+  as in "fast‑paced", as one word, and its stock phrase, cliche and
+  buzzword rules now match phrases written with them.
+
 ## 0.77.2
 
 ### Fixed

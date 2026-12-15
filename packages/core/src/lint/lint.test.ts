@@ -204,3 +204,23 @@ test('a section that opens by pointing back is flagged, and look-alikes are not'
     ['It'],
   )
 })
+
+test('Unicode hyphens from a model match and count like "-", and the excerpt keeps them', () => {
+  const plain =
+    "In today's fast-paced digital landscape, it's important to note that SEO is a game-changer."
+  const expected = lintText(plain, { preset: 'blog' })
+  assert.equal(expected.words, 14)
+  for (const hyphen of ['\u2010', '\u2011', '\u2012']) {
+    const result = lintText(plain.replaceAll('-', hyphen), { preset: 'blog' })
+    assert.equal(result.words, 14, `U+${hyphen.charCodeAt(0).toString(16)}`)
+    assert.deepEqual(
+      result.findings.map((finding) => finding.rule),
+      expected.findings.map((finding) => finding.rule),
+    )
+    assert.ok(
+      result.findings.some((finding) =>
+        finding.excerpt.includes(`game${hyphen}changer`),
+      ),
+    )
+  }
+})

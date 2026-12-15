@@ -111,11 +111,13 @@ export function decodeEntity(body: string): string | null {
   return ENTITIES[body.toLowerCase()] ?? null
 }
 
-// Straight quotes for matching, the same length as the text.
+// Straight quotes, and "-" for the Unicode hyphens models
+// often write, for matching. The same length as the text.
 export function normalise(text: string): string {
   return text
     .replace(/[\u2018\u2019\u02bc]/g, "'")
     .replace(/[\u201c\u201d]/g, '"')
+    .replace(/[\u2010\u2011\u2012]/g, '-')
 }
 
 export function lineStartsOf(source: string): number[] {

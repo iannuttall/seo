@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.79.0
+
+### Changed
+
+- The new-page step in `seo next` asks the person for their view and proof
+  before writing, has the agent keep a list of what the person should check
+  while it writes, and publishes the page the way the project already ships
+  changes once the person says it's ready. It no longer requires a draft
+  pull request: a line under "Pages to build" ends with any link to the
+  draft. The brief adds the JSON-LD the page type uses.
+
 ## 0.78.0
 
 ### Added

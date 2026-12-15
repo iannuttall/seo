@@ -89,7 +89,17 @@ write any site copy, metadata included.
 ## Blog covers
 
 Every post's cover (`public/blog/covers/<slug>.webp`, 1200 by 630) is an
-illustrated scene in the post's chosen style, drawn as if it were real:
+illustrated scene in one house style, set by
+`src/assets/og/pages/home.webp`; pass that file to Painter as the style
+reference, and never draw another company's mascot or logo outside its own
+teardown. The style is polished vector illustration with soft,
+rounded shapes, smooth gradient shading and one warm light source, the whole
+scene (buildings and people too) drawn as softly as the mascot. Use mostly
+charcoal, warm grey and off-white with pops of bright blue, amber and green,
+and no grain, noise, paper texture, engraving or hatching. Put the subject in
+the right half and keep the left half and the top calm, because the sharing
+card draws the logo and heading there on a blue fade. Draw it as if it were
+real:
 
 - Correct perspective: one consistent viewpoint, objects sized and
   foreshortened for where they sit, and light from one direction.

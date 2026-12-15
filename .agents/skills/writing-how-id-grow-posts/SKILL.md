@@ -93,16 +93,16 @@ x:
 draft: true
 cover:
   alt: What the art shows, in one sentence.
-  title: center                               # or left when the subject stands on the right
+  title: left                                 # the subject stands on the right; center only when it fills the frame
 ```
 
-Cover: every post gets illustrated art, saved as `apps/web/public/blog/covers/<slug>.webp`. The post shows it above the article, and the build draws the title over it for the sharing card.
+Cover: every post gets illustrated art, saved as `apps/web/public/blog/covers/<slug>.webp`. The post shows it above the article, and the build draws the logo and heading over it on a blue fade for the sharing card. Draw it in the house style under "Blog covers" in `apps/web/AGENTS.md`, passing `apps/web/src/assets/og/pages/home.webp` to Painter as the style reference.
 
 - Make the company's mascot or mark the hero when it has one (Ben's Bites' red mascot, Amp's olive green Puck), drawn in its real colours.
-- Give each post its own style and palette (screenprint, risograph, engraving, film still) so the covers don't look alike. Take the colours from the company's brand.
+- Give each post its own scene, and take its accent colours from the company's brand.
 - The scene shows the post's main finding as a picture a reader gets at a glance.
 - Draw it as a real scene: correct perspective, hands that hold things naturally, and anything a person reads facing them. The full rules are under "Blog covers" in `apps/web/AGENTS.md`; check the art at full size before using it.
-- Leave a calm band where the title goes: the middle for `center`, the left half for `left`. No text in the art.
+- Keep the left half and the top calm, empty sky or background, where the logo and title go. No text in the art.
 - Save it at 1200×630: `magick in.png -resize 1200x630^ -gravity center -extent 1200x630 -quality 70 -define webp:method=6 <out>.webp`, under about 250 KB.
 - Build the site and check `dist/blog/<slug>/index.png`: the title must be legible and clear of the subject.
 

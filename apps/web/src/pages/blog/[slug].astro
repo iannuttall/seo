@@ -24,6 +24,9 @@ const { Content } = await render(entry)
 const { date, updated, draft, cover } = entry.data
 const scheduled = !draft && !isPostLive(date)
 const related = relatedPosts(await getBlogPosts(), entry)
+// A teardown's H1 and sharing card show its full title, "How I'd grow X
+// with SEO"; the breadcrumb and post cards keep the short heading.
+const h1 = entry.data.topic === 'teardowns' ? entry.data.title : entry.data.heading
 // A post whose steps carry their own agent setup needs no closing pitch.
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
@@ -55,7 +58,7 @@ const breadcrumbs: SchemaBreadcrumb[] = [
         </p>
       ) : null
     }
-    <PageHeader title={entry.data.heading} description={entry.data.lead} class="!mb-4" />
+    <PageHeader title={h1} description={entry.data.lead} class="!mb-4" />
     <div class="mb-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-foreground-muted">
       <FounderBadge prefix="Written by AI and" align="start" ai />
       <span>

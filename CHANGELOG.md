@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.80.0
+
+### Added
+
+- Every `seo lint` result that checks prose ends with what patterns can't
+  judge, for the agent to read the copy for itself: claims about the
+  product or business that nothing backs up, such as "best on the market"
+  or "#1 rated", and an "updated" date on copy whose content didn't
+  change. From Google's 10 December 2026 rater guidelines. The JSON has
+  the same list as `read_for`; `meta` results leave it out.
+
 ## 0.79.0
 
 ### Changed

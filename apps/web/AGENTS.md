@@ -90,8 +90,9 @@ write any site copy, metadata included.
 
 Every post's cover (`public/blog/covers/<slug>.webp`, 1200 by 630) is an
 illustrated scene in one house style, set by
-`public/blog/covers/how-id-grow-conductor.webp`; pass that file to Painter as
-the style reference. The style is polished vector illustration with soft,
+`src/assets/og/pages/home.webp`; pass that file to Painter as the style
+reference, and never draw another company's mascot or logo outside its own
+teardown. The style is polished vector illustration with soft,
 rounded shapes, smooth gradient shading and one warm light source, the whole
 scene (buildings and people too) drawn as softly as the mascot. Use mostly
 charcoal, warm grey and off-white with pops of bright blue, amber and green,

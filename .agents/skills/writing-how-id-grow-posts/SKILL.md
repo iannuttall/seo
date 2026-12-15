@@ -96,7 +96,7 @@ cover:
   title: left                                 # the subject stands on the right; center only when it fills the frame
 ```
 
-Cover: every post gets illustrated art, saved as `apps/web/public/blog/covers/<slug>.webp`. The post shows it above the article, and the build draws the logo and heading over it on a blue fade for the sharing card. Draw it in the house style under "Blog covers" in `apps/web/AGENTS.md`, passing the Conductor cover to Painter as the style reference.
+Cover: every post gets illustrated art, saved as `apps/web/public/blog/covers/<slug>.webp`. The post shows it above the article, and the build draws the logo and heading over it on a blue fade for the sharing card. Draw it in the house style under "Blog covers" in `apps/web/AGENTS.md`, passing `apps/web/src/assets/og/pages/home.webp` to Painter as the style reference.
 
 - Make the company's mascot or mark the hero when it has one (Ben's Bites' red mascot, Amp's olive green Puck), drawn in its real colours.
 - Give each post its own scene, and take its accent colours from the company's brand.

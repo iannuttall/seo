@@ -60,12 +60,9 @@ export const ogCardTitle = (title: string) =>
     .replace(/^SEO Skill\s*[|\u2013\u2014-]\s*/i, '')
     .trim() || 'SEO Skill'
 
-// Longer headings step down so three lines always fit.
-export const ogTitleSize = (title: string) => {
-  if (title.length > 60) return 60
-  if (title.length > 36) return 70
-  return 80
-}
+// Every card's heading is one size: long headings wrap onto more lines
+// instead of shrinking, up to four lines.
+export const OG_TITLE_SIZE = 74
 
 // The art (a post's cover or its section's art) fills the card. The brand
 // blue fades down from the top behind the logo and the heading, so white
@@ -136,13 +133,15 @@ export const renderOgCoverCard = (input: {
         {
           style: {
             margin: 0,
-            width: input.align === 'left' ? 520 : 820,
-            fontSize: ogTitleSize(title),
+            width: input.align === 'left' ? 620 : 840,
+            fontSize: OG_TITLE_SIZE,
             fontWeight: 400,
             lineHeight: 1.04,
             letterSpacing: -2,
             textWrap: 'balance',
-            lineClamp: 3,
+            lineClamp: 4,
+            textShadow:
+              '0 1px 2px rgba(10,40,120,0.35), 0 2px 18px rgba(10,40,120,0.45)',
           },
         },
         title,

@@ -134,6 +134,18 @@ Which pages on example.com are losing clicks, and are they out of date?
 
 A drop doesn't say why it happened. Before your agent changes anything, it checks whether a [Google update hit the site](/docs/report#did-a-google-update-hit-the-site), whether fewer people search for it now, and what ranks above the page today. When it's a season, less demand or an update that hit the whole site, your agent tells you and dismisses the job with that reason. Otherwise it brings the page up to date: wrong prices, plans, product names, screenshots, figures and dates, broken links, and what the pages above it now answer that yours doesn't. It changes the date on the page only when the content changed.
 
+## Prune pages with no clicks
+
+Every 90 days, once nothing is blocking your pages, the loop asks your agent to look for pages that got no Google clicks in the last 90 days and are at least 60 days old.
+
+```prompt
+Are there pages on example.com I should merge, redirect or remove?
+```
+
+Your agent runs the [prune section](/docs/report#prune-pages-with-no-clicks) of the report and reads each page it suggests changing. Pages marked review or check index wait until what they're missing is known. Before suggesting a removal, it checks which pages other sites link to, which spends a little research credit, so it asks first. A linked page is merged or redirected, never removed. It shows you a table of each page, what to do with it, where it should go and why, and changes only the pages you approve, one by one.
+
+It works one folder or group of pages at a time, so each batch's result can be told apart, and compares that batch 28 days after it goes live. A redirect goes only to a live page on the same thing, and internal links and the sitemap are updated to match.
+
 ## Say no to a suggestion
 
 Some suggestions won't fit, such as a page a client's rules don't allow. Your project's own rules and plan documents come before SEO Skill's suggestions, so when a job breaks one of them, your agent doesn't do it. It marks the job dismissed with the reason instead. When you chose another way to do the job, it marks it superseded and says what replaced it. Both need a reason. You can say no yourself too:

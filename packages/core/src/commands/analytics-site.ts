@@ -542,12 +542,15 @@ export type OrganicPages = {
 
 // Organic Search sessions and key events by landing page, for the same
 // dates, from the property whose web stream matches the site (the one with
-// the most sessions when several match). Null on a surface without Google
-// Analytics; a sentence when it cannot be read.
+// the most sessions when several match). With everyPage, page views and the
+// key events that happened on each page, by page path, from every channel,
+// in the same fields. Null on a surface without Google Analytics; a
+// sentence when it cannot be read.
 export async function organicPages(
   access: AnalyticsAccess | undefined,
   site: string,
   range: DateRange,
+  everyPage = false,
 ): Promise<OrganicPages | string | null> {
   if (!access) return null
   try {
@@ -562,13 +565,27 @@ export async function organicPages(
           item.property,
           {
             dateRanges: [range],
-            dimensions: [{ name: 'landingPage' }],
-            metrics: [{ name: 'sessions' }, { name: 'keyEvents' }],
-            dimensionFilter: filter(
-              'sessionDefaultChannelGroup',
-              'Organic Search',
-            ),
-            orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+            dimensions: [{ name: everyPage ? 'pagePath' : 'landingPage' }],
+            metrics: [
+              { name: everyPage ? 'screenPageViews' : 'sessions' },
+              { name: 'keyEvents' },
+            ],
+            ...(everyPage
+              ? {}
+              : {
+                  dimensionFilter: filter(
+                    'sessionDefaultChannelGroup',
+                    'Organic Search',
+                  ),
+                }),
+            orderBys: [
+              {
+                metric: {
+                  metricName: everyPage ? 'screenPageViews' : 'sessions',
+                },
+                desc: true,
+              },
+            ],
             limit: LANDING_PAGES,
           },
           { signIn: access.signIn },
@@ -628,8 +645,16 @@ export function landingPage(
   if (parsed.hostname.replace(/^www\./, '') !== ga.host) return undefined
   const path = parsed.pathname
   const other = path.endsWith('/') ? path.slice(0, -1) || '/' : `${path}/`
-  const found = ga.pages.get(path) ?? ga.pages.get(other)
-  if (found) return found
+  // Both forms of the path, added together.
+  const forms = [ga.pages.get(path), ga.pages.get(other)].filter(
+    (found) => found !== undefined,
+  )
+  if (forms.length) {
+    return {
+      sessions: forms.reduce((sum, found) => sum + found.sessions, 0),
+      keyEvents: forms.reduce((sum, found) => sum + found.keyEvents, 0),
+    }
+  }
   return ga.capped ? undefined : { sessions: 0, keyEvents: 0 }
 }
 

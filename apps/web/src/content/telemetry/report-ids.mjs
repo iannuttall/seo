@@ -105,6 +105,7 @@ export const commandRunIds = {
   'google-updates': 'report',
   'seo-progress': 'report',
   'cited-pages': 'report',
+  'content-pruning': 'report',
   teardown: 'report',
   'weekly-audit': 'report',
   'link-gap': 'research',

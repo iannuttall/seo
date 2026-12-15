@@ -67,6 +67,7 @@ import {
   recordWeek,
   runProgress,
 } from './progress.js'
+import { PRUNE_SECTION, PRUNE_SECTION_TEXT, runPrune } from './prune.js'
 import {
   type DateInput,
   dateWindow,
@@ -136,6 +137,7 @@ export const REPORT_SECTIONS = [
   UPDATES_SECTION,
   PROGRESS_SECTION,
   CITED_PAGES_SECTION,
+  PRUNE_SECTION,
   TEARDOWN_SECTION,
 ] as const
 
@@ -149,6 +151,7 @@ export const REPORT_SECTION_TEXTS: Record<
   [UPDATES_SECTION]: UPDATES_SECTION_TEXT,
   [PROGRESS_SECTION]: PROGRESS_SECTION_TEXT,
   [CITED_PAGES_SECTION]: CITED_PAGES_SECTION_TEXT,
+  [PRUNE_SECTION]: PRUNE_SECTION_TEXT,
   [TEARDOWN_SECTION]: TEARDOWN_SECTION_TEXT,
 }
 
@@ -621,6 +624,7 @@ async function allSections(
     ...(deps.audit ? [AUDIT_SECTION] : []),
     ...(profile ? [] : [ISSUES_SECTION]),
     UPDATES_SECTION,
+    ...(profile ? [] : [PRUNE_SECTION]),
     ...(deps.siteProgress ? [PROGRESS_SECTION, CITED_PAGES_SECTION] : []),
   ]
   parts.push(
@@ -866,6 +870,7 @@ export function runReport(
   }
   if (input.section === PROGRESS_SECTION) return runProgress(input, deps)
   if (input.section === CITED_PAGES_SECTION) return runCitedPages(input, deps)
+  if (input.section === PRUNE_SECTION) return runPrune(input, deps)
   if (input.section === AUDIT_SECTION) {
     const audit = deps.audit
     if (!audit) {

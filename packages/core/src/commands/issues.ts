@@ -66,6 +66,28 @@ export const isDecided = (issue: StoredIssue) =>
 // target, which no check finds or clears.
 export const SUGGESTION_KIND = 'suggestion'
 
+// When a check kept as suggestions under prefix is next due: days after
+// its newest mark, or today when it has none.
+export function nextCheck(
+  issues: StoredIssue[],
+  prefix: string,
+  days: number,
+  now: Date,
+): { due: boolean; nextOn: string } {
+  const last = issues
+    .filter(
+      (issue) =>
+        issue.kind === SUGGESTION_KIND && issue.subject.startsWith(prefix),
+    )
+    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
+    .filter(Boolean)
+    .sort()
+    .at(-1)
+  const today = now.toISOString().slice(0, 10)
+  const nextOn = last ? shiftIsoDate(last, days) : today
+  return { due: nextOn <= today, nextOn }
+}
+
 // How to record a decision not to do something, for every surface's text.
 export const DISMISS_TEXT =
   'When the person decides against one, or it conflicts with the project\'s own rules or plan documents, mark it "dismissed" with the reason as note, such as "does not fit this client\'s rules". When the person chose another way to do it, mark it "superseded" with what replaced it as note. Dismissed and superseded ones are not suggested again for this site.'

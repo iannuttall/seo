@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-15',
+    kind: 'Fixed',
+    title: 'The copy check reads ChatGPT hyphens',
+    text: 'Copy from ChatGPT often joins words with a special hyphen, as in "fast‑paced". The copy check now counts those as one word and flags the stock phrases they hide, so long sentences and buzzwords no longer slip through.',
+    link: {
+      href: '/docs/lint#check-a-draft',
+      label: 'Check a draft',
+    },
+  },
+  {
+    date: '2026-12-15',
     kind: 'New',
     title: 'Find pages to merge, redirect or remove',
     text: 'Ask your agent which pages get no clicks and it lists every page with none from Google in 90 days, at least 60 days old, with a suggested next step and why. Nothing changes until you approve each page.',

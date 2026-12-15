@@ -8,6 +8,7 @@ import { cursorAutomations } from './cursor-automations'
 import { grokBot } from './grok-bot'
 import { hermes } from './hermes'
 import { openclaw } from './openclaw'
+import { t3Code } from './t3-code'
 
 export type { AgentGuide, GuideStep } from './types'
 
@@ -20,6 +21,7 @@ export const agentGuides = [
   claudeCodeRoutines,
   cursorAutomations,
   amp,
+  t3Code,
 ]
 
 // Shown on the hub and every guide. Facts match /pricing; keep prices off.

@@ -396,6 +396,28 @@ export const autopilotSetupPrompts: SetupPrompt[] = [
     guide: { label: 'Amp SEO guide', href: '/guides/ampcode-seo' },
     featured: false,
   },
+  {
+    id: 't3-code',
+    label: 'T3 Code',
+    agent: 'an agent in T3 Code',
+    setupIn: 'T3 Code',
+    steps: [
+      install,
+      `Add the hosted MCP server to T3 Code for every agent, as a URL server named seoskill with the URL ${mcpUrl}. Use T3 Code's own tool for MCP servers if you have it. If not, add \`"seoskill": { "url": "${mcpUrl}" }\` under "mcpServers" in ~/.t3/userdata/settings.json, keeping every other setting. Skip this if seoskill is already there.`,
+      link,
+      skill,
+      'Ask me to run Restart agent session from the command palette so this session loads seoskill and the skill. Then ask me to choose Sign in on the seoskill notice and sign in with Google, which creates my free seoskill.dev account. If T3 Code asks for the address my browser ended on, I paste it into Finish sign-in. Wait until I say it is done.',
+      'Check that you can call the seoskill tools. If you cannot, ask me what Settings, then Tools shows for seoskill and fix it with me.',
+      sitesMcp,
+    ],
+    end: autopilotEnd(
+      "a T3 Code scheduled task in my site's project, in one thread with a fresh session each run, that opens a pull request for each change. Remind me that runs only happen while the T3 Code server is on",
+    ),
+    summary:
+      'The agent adds the hosted MCP server to T3 Code for every agent, walks you through the restart and Google sign-in, and saves the weekly run as a scheduled task.',
+    guide: { label: 'T3 Code SEO guide', href: '/guides/t3-code-seo' },
+    featured: false,
+  },
 ]
 
 /** The four prompts every setup box shows as tabs. */

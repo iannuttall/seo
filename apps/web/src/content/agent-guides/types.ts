@@ -63,6 +63,9 @@ export type AgentGuide = {
   /** Existing seoskill.dev pages for the same agent. */
   related: { title: string; text: string; href: string; link: string }[]
   faq: GuideFaq[]
+  /** How to run SEO in this agent beyond one schedule, such as how to
+   * split the work and which jobs to schedule. Shown after the run. */
+  sections?: { id: string; title: string; text: string; items: GuideItem[] }[]
 }
 
 export const heredoc = (command: string, rest: string, lead = '') =>

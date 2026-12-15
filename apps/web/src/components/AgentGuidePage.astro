@@ -31,7 +31,7 @@ const slug = guide.path.split('/').pop() ?? guide.id
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
   { label: 'Guides', href: '/guides' },
-  { label: 'Autonomous SEO', href: '/guides/seo-automation' },
+  { label: 'SEO in your agent', href: '/guides/seo-automation' },
   { label: guide.h1 },
 ]
 const glance = [
@@ -79,6 +79,8 @@ const related = [
           {guide.run.map((item, index) => <HomeCard title={item.title} text={item.text} icon={runIcons[index % runIcons.length]} />)}
         </div>
       </section>
+
+      {guide.sections?.map((section) => <SplitList id={section.id} title={section.title} text={section.text} items={section.items} />)}
 
       <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="connect-heading">
         <div class="min-w-0 sm:sticky sm:top-24">

@@ -51,6 +51,7 @@ import {
   type SitemapSampleCaveat,
   sitemapCrawlSample,
   sitemapHostIssues,
+  sitemapLastmodIssues,
   sitemapReadLimit,
   sitemapSeeds,
 } from './sitemap-discovery.js'
@@ -979,7 +980,10 @@ export async function crawlSite(
         ...reachIssues,
         ...(siteCheckResult?.issues ?? []),
         ...(sitemapDiscovery
-          ? sitemapHostIssues(sitemapDiscovery, config.url)
+          ? [
+              ...sitemapHostIssues(sitemapDiscovery, config.url),
+              ...sitemapLastmodIssues(sitemapDiscovery),
+            ]
           : []),
         ...(ai ? agentReadyIssues({ startUrl: config.url, ai, pages }) : []),
       ],

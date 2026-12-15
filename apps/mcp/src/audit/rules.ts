@@ -1,3 +1,8 @@
+import {
+  isSameHostTemporaryRedirect,
+  SHORT_DESCRIPTION_CHARACTERS,
+  SHORT_TITLE_CHARACTERS,
+} from '@seo/core/commands'
 import { type AgentFetches, agentsTurnedAway } from './agents.ts'
 import { conversionOf, type Llms, llmsMissing } from './llms.ts'
 import type { Meter } from './meter.ts'
@@ -117,6 +122,8 @@ function linkRules(
   const badTargets = new Map<string, Target>()
   const html200 = new Map<string, string | null>()
   const sitemapUnlinked = new Set<string>()
+  // Same-host 302 and 307 redirects, which a permanent move should not use.
+  const temporary: { subject: string; details: string }[] = []
   for (const row of meter.all<Target>(
     `SELECT url, state, status, location, content_type, in_sitemap FROM pages
      WHERE state = 'failed' OR status >= 300
@@ -127,6 +134,12 @@ function linkRules(
       .startsWith('text/html')
     if (row.state === 'failed' || (row.status != null && row.status >= 300)) {
       badTargets.set(row.url, row)
+    }
+    if (isSameHostTemporaryRedirect(row.status, row.url, row.location)) {
+      temporary.push({
+        subject: row.url,
+        details: JSON.stringify({ status: row.status, location: row.location }),
+      })
     }
     if (row.state === 'fetched' && row.status === 200 && isHtml) {
       html200.set(row.url, row.content_type)
@@ -256,6 +269,12 @@ function linkRules(
     { rule: 'link_failed', rows: formatLinkRule(linkFailed) },
     { rule: 'sitemap_page_unlinked', rows: unlinkedRows },
     { rule: 'markdown_copy_broken', rows: formatMarkdownRule() },
+    {
+      rule: 'temporary_redirect',
+      rows: temporary
+        .sort((a, b) => cmp(a.subject, b.subject))
+        .slice(0, MAX_PER_RULE + 1),
+    },
   ]
 }
 
@@ -326,6 +345,35 @@ function rules(
       rule: 'jsonld_invalid',
       sql: `SELECT url AS subject, json_object('blocks', jsonld_invalid) AS details
         FROM pages WHERE ${HTML_OK} AND jsonld_invalid > 0 ORDER BY url`,
+    },
+    {
+      rule: 'title_short',
+      sql: `SELECT url AS subject, json_object('title', title,
+          'characters', length(title)) AS details FROM pages
+        WHERE ${HTML_OK} AND length(title) BETWEEN 1 AND ?
+        ORDER BY url`,
+      bindings: [SHORT_TITLE_CHARACTERS - 1],
+    },
+    {
+      rule: 'description_short',
+      sql: `SELECT url AS subject, json_object('description', description,
+          'characters', length(description)) AS details FROM pages
+        WHERE ${HTML_OK} AND length(description) BETWEEN 1 AND ?
+        ORDER BY url`,
+      bindings: [SHORT_DESCRIPTION_CHARACTERS - 1],
+    },
+    {
+      // A noindex page is out of Bing too, so its noindex finding says it.
+      rule: 'bing_noarchive',
+      sql: `SELECT url AS subject, json_object('meta', robots, 'header', x_robots) AS details
+        FROM pages WHERE ${HTML_OK} AND bing_ai = 'noarchive' AND NOT ${NOINDEX}
+        ORDER BY url`,
+    },
+    {
+      rule: 'bing_nocache',
+      sql: `SELECT url AS subject, json_object('meta', robots, 'header', x_robots) AS details
+        FROM pages WHERE ${HTML_OK} AND bing_ai = 'nocache' AND NOT ${NOINDEX}
+        ORDER BY url`,
     },
     {
       rule: 'description_missing',

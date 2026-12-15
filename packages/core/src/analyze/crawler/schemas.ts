@@ -395,6 +395,7 @@ export const crawlPageSnapshotSchema = z.object({
     .optional(),
   metaRobots: z.string().optional(),
   xRobotsTag: z.string().optional(),
+  bingAi: z.enum(['noarchive', 'nocache']).optional(),
   h1: z.string().optional(),
   h1Count: z.number().int().optional(),
   h2Count: z.number().int().optional(),

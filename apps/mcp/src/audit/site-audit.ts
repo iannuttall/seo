@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import {
   type AuditChecks,
   type AuditSnapshot,
+  bingAiControl,
   MAX_DROPPED_PAGES,
   type WeekSite,
 } from '@seo/core/commands'
@@ -801,14 +802,16 @@ export class SiteAudit extends DurableObject<Env> {
     const facts = rendered?.facts ?? rawFacts
     const xRobots = response.headers.get('x-robots-tag') ?? undefined
     const noindex = hasXRobotsDirective(xRobots, 'noindex')
+    // The tags' answer counts as one more tag, so nocache in either wins.
+    const bingAi = bingAiControl(facts?.bing_ai ? [facts.bing_ai] : [], xRobots)
 
     meter.transaction(() => {
       if (rendered) saveRendering(meter, run)
       meter.run(
         `UPDATE pages SET state = 'fetched', status = ?, location = ?, content_type = ?,
            x_robots = ?, title = ?, description = ?, h1 = ?, canonical = ?, robots = ?,
-           google_noindex = ?, jsonld_invalid = ?, words = ?, bytes = ?, ms = ?, links = ?,
-           external = ?, render = ?, render_error = ?, raw = ? WHERE url = ?`,
+           google_noindex = ?, bing_ai = ?, jsonld_invalid = ?, words = ?, bytes = ?, ms = ?,
+           links = ?, external = ?, render = ?, render_error = ?, raw = ? WHERE url = ?`,
         response.status,
         target?.href ?? location,
         contentType,
@@ -819,6 +822,7 @@ export class SiteAudit extends DurableObject<Env> {
         facts?.canonical ?? null,
         facts?.robots ?? null,
         Number(facts?.google_noindex || noindex),
+        bingAi,
         facts?.jsonld_invalid ?? null,
         facts?.words ?? null,
         facts?.bytes ?? null,

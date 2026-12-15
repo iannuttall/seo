@@ -1,3 +1,4 @@
+import { bingAiControl } from '@seo/core/commands'
 import { hasMetaRobotsDirective } from '@seo/core/hosted'
 import { Parser } from 'htmlparser2'
 
@@ -27,6 +28,9 @@ export type PageFacts = {
   google_noindex: boolean
   // A nofollow in the robots meta tag, which this crawler honours.
   nofollow: boolean
+  // Bing's noarchive or nocache in the robots or bingbot meta tags (not the
+  // header).
+  bing_ai: 'noarchive' | 'nocache' | null
   lang: string | null
   // application/ld+json blocks whose JSON does not parse.
   jsonld_invalid: number
@@ -67,6 +71,7 @@ export async function extractPage(
   let base = pageUrl
   const robots: string[] = []
   const googlebot: string[] = []
+  const bingbot: string[] = []
   let words = 0
   let jsonLd: string | null = null
   let jsonLdInvalid = 0
@@ -103,6 +108,9 @@ export async function extractPage(
           }
           if (metaName === 'googlebot' && attributes.content) {
             googlebot.push(attributes.content)
+          }
+          if (metaName === 'bingbot' && attributes.content) {
+            bingbot.push(attributes.content)
           }
         } else if (
           name === 'link' &&
@@ -216,6 +224,7 @@ export async function extractPage(
       'noindex',
     ),
     nofollow: hasMetaRobotsDirective(robots, 'nofollow'),
+    bing_ai: bingAiControl([...robots, ...bingbot]),
     lang,
     jsonld_invalid: truncated ? 0 : jsonLdInvalid,
     words,

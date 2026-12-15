@@ -99,6 +99,27 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'title_too_short',
+    title: 'Title is very short',
+    category: 'metadata',
+    defaultSeverity: 'low',
+    whyItMatters:
+      "Bing's webmaster guidelines say overly short titles may reduce indexing reliability, ranking and eligibility for its AI answers and citations. A title of a word or two rarely says what the page is about, and search engines often write their own instead.",
+    howToFix:
+      'Write a title that names what the page is about and what makes it different, such as the product, place or question it answers. Fix the template when many pages share the problem.',
+    impactIfIgnored:
+      'Search engines may rewrite the title, and the result gives searchers little reason to click.',
+    howToVerify:
+      'Re-run the crawl and confirm the title is at least the length in issue.evidence.minCharacters. The length is a heuristic: Bing publishes no number.',
+    agentHints: {
+      evidenceFields: [
+        'page.title',
+        'issue.evidence.characters',
+        'issue.evidence.minCharacters',
+      ],
+    },
+  },
+  {
     id: 'title_duplicate',
     title: 'Duplicate title',
     category: 'metadata',
@@ -596,6 +617,24 @@ const RULE_DEFINITIONS = [
       'Re-run the crawl and confirm fetchDiagnostics.redirectChain has zero or one hop.',
   },
   {
+    id: 'temporary_redirect',
+    title: 'Temporary redirect on the same site',
+    category: 'response',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      'A 302 or 307 says the move is temporary, so search engines may keep the old URL in their index and treat the new one as a stand-in. Bing asks for a 301 for a permanent move and a 302 only for a change that lasts less than two days. A redirect between two URLs on the same host, such as adding a trailing slash or moving a page, is almost always permanent.',
+    howToFix:
+      'Change the redirect to a 301 (or 308) when the old URL is gone for good, and point internal links and the sitemap at the new URL. Keep the 302 or 307 only for a move that will be undone within days.',
+    impactIfIgnored:
+      'Search engines may keep showing the old URL, and signals can stay split between the two.',
+    howToVerify:
+      'Re-run the crawl and confirm the redirect in issue.evidence answers with 301 or 308.',
+    agentHints: {
+      evidenceFields: ['issue.evidence.from', 'issue.evidence.status'],
+      suggestedCommands: ['seo redirect-trace --url <url> --json'],
+    },
+  },
+  {
     id: 'slow_response',
     title: 'Slow response in this crawl',
     category: 'response',
@@ -803,6 +842,27 @@ const RULE_DEFINITIONS = [
       'Re-run the crawl and confirm the meta description has content.',
   },
   {
+    id: 'meta_description_too_short',
+    title: 'Meta description is very short',
+    category: 'metadata',
+    defaultSeverity: 'low',
+    whyItMatters:
+      "Bing's webmaster guidelines say overly short meta descriptions may reduce indexing reliability, ranking and eligibility for its AI answers and citations. A description of a few words gives searchers little to go on, so search engines often build a snippet from the page instead.",
+    howToFix:
+      'Write a sentence or two that says what the page offers and who it is for. Fix the template field when many pages share the problem.',
+    impactIfIgnored:
+      'Snippets stay vague or are rewritten, and the page earns fewer clicks than it could.',
+    howToVerify:
+      'Re-run the crawl and confirm the description is at least the length in issue.evidence.minCharacters. The length is a heuristic: Bing publishes no number.',
+    agentHints: {
+      evidenceFields: [
+        'page.metaDescription',
+        'issue.evidence.characters',
+        'issue.evidence.minCharacters',
+      ],
+    },
+  },
+  {
     id: 'meta_description_duplicate',
     title: 'Duplicate meta description',
     category: 'metadata',
@@ -914,6 +974,55 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'bing_noarchive',
+    title: "noarchive keeps the page out of Copilot's links",
+    category: 'indexability',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      'Bing reads noarchive, in the robots or bingbot meta tag or the X-Robots-Tag header, as "don\'t link this page in Copilot". It is often left over from when it only hid the cached copy.',
+    howToFix:
+      "Remove noarchive if you didn't mean that. If you did, publish Bing's AI Grounding preference on the page and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading noarchive for AI answers.",
+    impactIfIgnored:
+      'Copilot can answer from the page without linking to it, so the page earns no visits from those answers.',
+    howToVerify:
+      'Re-run the crawl and confirm neither the robots or bingbot meta tag nor the X-Robots-Tag header has noarchive.',
+    review: {
+      question:
+        'Is the page meant to stay out of the links in Copilot answers?',
+      changeOnlyIf:
+        'Remove noarchive when the person wants Copilot to link the page.',
+      ifNotNeeded:
+        "Record that it is deliberate, and set Bing's AI Grounding preference before 1 March 2027.",
+    },
+    agentHints: {
+      evidenceFields: ['page.bingAi', 'page.xRobotsTag'],
+    },
+  },
+  {
+    id: 'bing_nocache',
+    title: 'nocache limits Copilot to the title and snippet',
+    category: 'indexability',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      'Bing reads nocache, in the robots or bingbot meta tag or the X-Robots-Tag header, as "use only the URL, title and snippet in Copilot". Copilot cannot use the rest of the page to answer, so it is less likely to cite it.',
+    howToFix:
+      "Remove nocache if you want Copilot to use the page's text. If you meant it, publish Bing's AI Grounding preference on the page and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading nocache for AI answers.",
+    impactIfIgnored:
+      'Copilot answers from other pages that let it read their text.',
+    howToVerify:
+      'Re-run the crawl and confirm neither the robots or bingbot meta tag nor the X-Robots-Tag header has nocache.',
+    review: {
+      question: "Is the page meant to keep its text out of Copilot's answers?",
+      changeOnlyIf:
+        "Remove nocache when the person wants Copilot to use the page's text.",
+      ifNotNeeded:
+        "Record that it is deliberate, and set Bing's AI Grounding preference before 1 March 2027.",
+    },
+    agentHints: {
+      evidenceFields: ['page.bingAi', 'page.xRobotsTag'],
+    },
+  },
+  {
     id: 'robots_blocked',
     title: 'Blocked by robots.txt',
     category: 'indexability',
@@ -964,6 +1073,24 @@ const RULE_DEFINITIONS = [
       'Open the sitemap and confirm every <loc> starts with the live site URL, then re-run the crawl.',
     agentHints: {
       evidenceFields: ['report.sitemapDiscovery.roots[].offHost'],
+      suggestedCommands: ['seo crawl <url> --json'],
+    },
+  },
+  {
+    id: 'sitemap_lastmod_invalid',
+    title: 'Sitemap lastmod dates are wrong',
+    category: 'indexability',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      'Bing says accurate <lastmod> values help it detect changed pages, and Google uses <lastmod> only when it is consistently accurate. A date in the future, or one that is not a W3C date, cannot be a real modification date.',
+    howToFix:
+      'Set each <lastmod> to the date the page content last changed, in W3C format such as 2026-05-01 or 2026-05-01T09:30:00+00:00. Do not stamp the build or request time on every entry.',
+    impactIfIgnored:
+      'Search engines recrawl changed pages more slowly, because they cannot tell which pages changed.',
+    howToVerify:
+      'Re-run the crawl and confirm sitemapDiscovery.roots[].lastmods shows no malformed or future values.',
+    agentHints: {
+      evidenceFields: ['report.sitemapDiscovery.roots[].lastmods'],
       suggestedCommands: ['seo crawl <url> --json'],
     },
   },
@@ -1491,6 +1618,10 @@ export type RuleSeverity = RuleDefinition['defaultSeverity']
 
 const RULE_RECOMMENDATIONS: Partial<Record<RuleId, RuleRecommendation>> = {
   title_too_wide: 'review',
+  title_too_short: 'review',
+  meta_description_too_short: 'review',
+  bing_noarchive: 'review',
+  bing_nocache: 'review',
   h1_multiple: 'review',
   structured_data_missing: 'review',
   canonical_missing: 'review',

@@ -1,3 +1,7 @@
+import {
+  SHORT_DESCRIPTION_CHARACTERS,
+  SHORT_TITLE_CHARACTERS,
+} from '../../commands/page-facts.js'
 import { analyticsTagsDetail } from '../../extract/page-extractor.js'
 import {
   effectiveSnippetControl,
@@ -5,17 +9,10 @@ import {
   hasXRobotsDirective,
 } from '../../robots-directives.js'
 import { explainRule, type RuleId } from '../../rules.js'
-import type {
-  CrawlPageSnapshot,
-  CrawlRequestObservation,
-} from '../monitoring/types.js'
+import type { CrawlPageSnapshot } from '../monitoring/types.js'
 import { estimateSerpTitleWidth } from '../title-width.js'
 import { hreflangFindings } from './hreflang.js'
-import {
-  GOOGLEBOT_HTML_LIMIT_BYTES,
-  largeHtmlIssue,
-  responseCapIssue,
-} from './html-size.js'
+import { GOOGLEBOT_HTML_LIMIT_BYTES, largeHtmlIssue } from './html-size.js'
 import {
   isAuditableHtmlPage,
   isCdnUtilityUrl,
@@ -24,7 +21,7 @@ import {
 } from './page-eligibility.js'
 import type { CrawlIssue } from './report.js'
 
-function sameUrl(a?: string, b?: string): boolean {
+export function sameUrl(a?: string, b?: string): boolean {
   if (!a || !b) return false
   try {
     const left = new URL(a)
@@ -57,7 +54,7 @@ function isLoopbackUrl(value?: string): boolean {
   }
 }
 
-function urlKey(value?: string): string | undefined {
+export function urlKey(value?: string): string | undefined {
   if (!value) return undefined
   try {
     const url = new URL(value)
@@ -133,27 +130,6 @@ function issue(
     detail,
     evidence,
     searchMetrics: page.searchMetrics,
-  }
-}
-
-function requestIssue(
-  ruleId: RuleId,
-  request: CrawlRequestObservation,
-  detail?: string,
-  evidence?: Record<string, unknown>,
-): CrawlIssue {
-  const rule = explainRule(ruleId)
-  if (!rule) {
-    throw new Error(`Missing rule guidance for ${ruleId}`)
-  }
-  return {
-    ruleId,
-    title: rule.title,
-    category: rule.category,
-    severity: rule.defaultSeverity,
-    url: request.requestedUrl,
-    detail,
-    evidence,
   }
 }
 
@@ -320,107 +296,6 @@ function queryCoverage(page: CrawlPageSnapshot):
     missingTerms,
     coverage: matchedTerms.length / terms.length,
   }
-}
-
-export function auditCrawlRequests(
-  requests: CrawlRequestObservation[],
-  pages: CrawlPageSnapshot[] = [],
-): CrawlIssue[] {
-  const issues: CrawlIssue[] = []
-  const canonicals = new Map<string, string>()
-  for (const page of pages) {
-    const key = urlKey(page.finalUrl)
-    if (key && page.canonical) canonicals.set(key, page.canonical)
-  }
-  for (const request of requests) {
-    if (request.outcome === 'failure') {
-      if (request.failureKind === 'aborted') continue
-      const overCap = responseCapIssue(request)
-      if (overCap) {
-        issues.push(overCap)
-        continue
-      }
-      issues.push(
-        requestIssue('connection_error', request, request.error, {
-          outcome: request.outcome,
-          failureKind: request.failureKind,
-          durationMs: request.durationMs,
-          error: request.error,
-        }),
-      )
-      continue
-    }
-    if (request.outcome === 'skipped') continue
-
-    if (request.accessBlock) {
-      issues.push(
-        requestIssue(
-          'crawler_access_blocked',
-          request,
-          request.accessBlock.guidance.summary,
-          {
-            requestedUrl: request.requestedUrl,
-            finalUrl: request.finalUrl,
-            accessBlock: request.accessBlock,
-          },
-        ),
-      )
-      continue
-    }
-
-    const redirectChain = request.redirectChain ?? []
-    const redirected =
-      redirectChain.length > 0 ||
-      !sameUrl(request.requestedUrl, request.finalUrl)
-    // The page this redirect lands on names the redirecting URL as its
-    // canonical: each URL sends crawlers to the other.
-    const landed = redirected
-      ? canonicals.get(urlKey(request.finalUrl) ?? '')
-      : undefined
-    if (landed && sameUrl(landed, request.requestedUrl)) {
-      issues.push(
-        requestIssue(
-          'redirect_canonical_loop',
-          request,
-          `Redirects to ${request.finalUrl}, whose canonical points back here`,
-          {
-            requestedUrl: request.requestedUrl,
-            finalUrl: request.finalUrl,
-            status: redirectChain[0]?.status,
-            canonical: landed,
-          },
-        ),
-      )
-    } else if (redirected) {
-      issues.push(
-        requestIssue(
-          'redirected_url',
-          request,
-          request.finalUrl ? `Final URL: ${request.finalUrl}` : undefined,
-          {
-            requestedUrl: request.requestedUrl,
-            finalUrl: request.finalUrl,
-            status: redirectChain[0]?.status,
-            finalStatus: request.status,
-          },
-        ),
-      )
-    }
-    if (redirectChain.length > 1) {
-      issues.push(
-        requestIssue(
-          'redirect_chain',
-          request,
-          `${redirectChain.length} hops`,
-          {
-            redirectChain,
-            hops: redirectChain.length,
-          },
-        ),
-      )
-    }
-  }
-  return issues
 }
 
 export function auditCrawlPages(
@@ -723,6 +598,14 @@ export function auditCrawlPages(
           ...titleWidth,
         }),
       )
+    } else if (title.length < SHORT_TITLE_CHARACTERS) {
+      issues.push(
+        issue('title_too_short', page, `${title.length} characters`, {
+          title,
+          characters: title.length,
+          minCharacters: SHORT_TITLE_CHARACTERS,
+        }),
+      )
     }
     if (title && duplicateTitle?.urls.has(page.url)) {
       issues.push(
@@ -742,6 +625,19 @@ export function auditCrawlPages(
       issues.push(issue('missing_meta_description', page))
     } else if (!metaDescription) {
       issues.push(issue('empty_meta_description', page))
+    } else if (metaDescription.length < SHORT_DESCRIPTION_CHARACTERS) {
+      issues.push(
+        issue(
+          'meta_description_too_short',
+          page,
+          `${metaDescription.length} characters`,
+          {
+            metaDescription,
+            characters: metaDescription.length,
+            minCharacters: SHORT_DESCRIPTION_CHARACTERS,
+          },
+        ),
+      )
     }
     if (metaDescription && duplicateDescription?.urls.has(page.url)) {
       issues.push(
@@ -850,6 +746,16 @@ export function auditCrawlPages(
     if (snippet.status === 'blocked' && !metaNoindex && !xRobotsNoindex) {
       issues.push(
         issue('snippet_blocked', page, snippet.reason, {
+          metaRobots: page.metaRobots,
+          xRobotsTag: page.xRobotsTag,
+        }),
+      )
+    }
+    // A noindex page is out of Bing too, so its noindex issue says it.
+    if (page.bingAi && !metaNoindex && !xRobotsNoindex) {
+      issues.push(
+        issue(`bing_${page.bingAi}`, page, page.bingAi, {
+          bingAi: page.bingAi,
           metaRobots: page.metaRobots,
           xRobotsTag: page.xRobotsTag,
         }),

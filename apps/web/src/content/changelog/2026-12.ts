@@ -15,6 +15,20 @@ export const entries: ChangelogEntry[] = [
     },
   },
   {
+    date: '2026-12-15',
+    kind: 'New',
+    title: 'Your crawl checks what Bing asks for',
+    text: 'Ask your agent to crawl your site and it now flags pages whose noarchive or nocache tag limits what Copilot does with them, plus same-site 302 redirects that should be 301s.',
+    points: [
+      "It also flags very short titles and descriptions, and sitemap lastmod dates that can't be right.",
+      'Your weekly site audit checks the same tags, redirects, titles and descriptions every week.',
+    ],
+    link: {
+      href: '/docs/crawl#pages-kept-out-of-copilot-answers',
+      label: 'Pages kept out of Copilot answers',
+    },
+  },
+  {
     date: '2026-12-14',
     kind: 'Fixed',
     title: 'A page check survives slow Search Console queries',

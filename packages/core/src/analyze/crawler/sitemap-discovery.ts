@@ -75,6 +75,35 @@ export function sitemapHostIssues(
   })
 }
 
+// Sitemap <lastmod> values that cannot be real modification dates: not a
+// W3C date, or later than now. Counts cover only the entries read.
+export function sitemapLastmodIssues(
+  discovery: CrawlSitemapDiscovery,
+): CrawlIssue[] {
+  const rule = explainRule('sitemap_lastmod_invalid')
+  if (!rule)
+    throw new Error('Missing rule guidance for sitemap_lastmod_invalid')
+  return discovery.roots.flatMap((root) => {
+    const { observed, malformed, future } = root.lastmods
+    if (!malformed.count && !future.count) return []
+    const parts = [
+      malformed.count ? `${malformed.count} not a W3C date` : '',
+      future.count ? `${future.count} in the future` : '',
+    ].filter(Boolean)
+    return [
+      {
+        ruleId: rule.id,
+        title: rule.title,
+        category: rule.category,
+        severity: rule.defaultSeverity,
+        url: root.url,
+        detail: `Of ${observed} lastmod values read, ${parts.join(' and ')}.`,
+        evidence: root.lastmods,
+      },
+    ]
+  })
+}
+
 function isSameOrigin(url: string, origin: string): boolean {
   try {
     return new URL(url).origin === origin

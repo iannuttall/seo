@@ -382,6 +382,7 @@ export async function snapshotFetchedPage(
       canonicalCandidates: extracted.canonicalEvidence?.candidates,
       metaRobots: extracted.metaRobots,
       xRobotsTag: extracted.xRobotsTag,
+      ...(extracted.bingAi ? { bingAi: extracted.bingAi } : {}),
       h1,
       h1Count: crawlerEvidence.h1Count,
       h2Count: crawlerEvidence.h2Count,

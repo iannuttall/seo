@@ -467,6 +467,8 @@ export const pickSuits: Record<string, string> = {
     'Search Console and GA4 next to SERP, keyword and backlink tools in one hosted server',
   'gsc-wizard':
     'more than 16 months of history, with Bing and Merchant Center in the same connector',
+  'seo-gets':
+    'a free multi-site Search Console dashboard, with GA4, client portals and an MCP on its paid plan',
   'mangools-mcp':
     'small sites wanting keyword, SERP, backlink and Search Console data on a free plan',
   'se-ranking-mcp':
@@ -667,6 +669,7 @@ export const rankedGroups: {
       'suganthan-gsc-mcp',
       'advanced-gsc',
       'gsc-wizard',
+      'seo-gets',
     ],
   },
   {

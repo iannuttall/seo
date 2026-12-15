@@ -1,0 +1,79 @@
+{
+  "slug": "seo-gets",
+  "name": "SEO Gets",
+  "url": "https://seogets.com/",
+  "kind": "hosted",
+  "checked": "2026-12-15",
+  "summary": "SEO Gets is a Search Console and Google Analytics dashboard for SEO teams, with a free plan for every site and a paid Core plan that adds GA4, Bing, content groups, client portals and a hosted MCP server.",
+  "signIn": "Create an SEO Gets account by signing in with Google, with read-only access to Search Console and GA4. Claude and ChatGPT connect from their connector directories, or with the server URL and an OAuth sign-in. Other clients such as Gemini CLI, Cursor and Windsurf use the same URL with an MCP key sent as a bearer token. The MCP needs a Core plan.",
+  "tools": "28 tools, per its MCP page. 13 read data and 15 write to SEO Gets, such as annotations, content groups, topic clusters and portfolios.",
+  "dataSources": [
+    "Google Search Console",
+    "Google Analytics 4",
+    "Bing Webmaster Tools",
+    "Google Discover",
+    "Indexing status (Super Sites)",
+    "Content change tracking (Super Sites)"
+  ],
+  "clients": [
+    "Claude",
+    "Claude Desktop",
+    "ChatGPT",
+    "Gemini CLI",
+    "Cursor",
+    "Windsurf"
+  ],
+  "webChat": "Yes",
+  "free": "Yes. The Free plan is $0 for unlimited properties, users and Google accounts, with a master dashboard, 50,000 rows of Search Console data, growing and decaying pages, brand and non-brand tracking, Google update tracking and CSV export. GA4, Bing, content groups, annotations, client portals and the MCP need Core. A 14-day Core trial needs no card and does not convert to a paid plan on its own.",
+  "price": "Core $59 a month or $590 a year per team, for every site the team connects. Super Sites are an add-on at $6 a month per site, with up to 5 years of Search Console history, index reporting for up to 5,000 sitemap URLs and content change tracking.",
+  "freeShort": "Free dashboard, MCP on Core",
+  "priceFrom": "$59 a month",
+  "writeActions": "It cannot change your Google properties, because the Google connection is read-only. Its MCP writes inside SEO Gets when you ask, creating, editing and deleting annotations, content groups, topic clusters and portfolios, and running its AI setup, which uses the team's AI credits.",
+  "dataStorage": "Not by default. Its security page says it does not store Search Console site data unless you pay for extended storage on a Super Site, and that the data it holds is on Google Cloud in the United States. Dashboard results can be cached for up to an hour.",
+  "history": "16 months, Google's limit. Up to 5 years on each Super Site, counted from when you turn storage on.",
+  "licence": "Hosted service",
+  "github": null,
+  "pickIf": [
+    "You want a fast multi-site Search Console dashboard for free, for any number of sites and people.",
+    "You send clients white-labelled live portals rather than a written report.",
+    "You want content groups and topic clusters set up once and reused in every chart and every MCP answer.",
+    "You want annotations your agent can write and your team can see on the same charts."
+  ],
+  "answer": "The best SEO Gets alternatives for an AI agent are AskWatch, mcp-gsc and GSC Wizard. AskWatch is a free hosted Search Console server, mcp-gsc is free and open source to run with your own Google Cloud project, and GSC Wizard is the closest paid dashboard, with stored history and alerts in Slack or Teams. Stay with SEO Gets if you want its free multi-site dashboard or white-labelled client portals.",
+  "title": "Best SEO Gets alternatives for Search Console",
+  "description": "Compare AskWatch, mcp-gsc, GSC Wizard and more SEO Gets alternatives for Search Console and GA4 in your AI agent, with free plans and prices.",
+  "sources": [
+    {
+      "fact": "Free and Core plans, Core price, Super Site add-on",
+      "url": "https://seogets.com/pricing"
+    },
+    {
+      "fact": "Free plan limits, Core-only features, $590 a year",
+      "url": "https://seogets.com/help/free-plan-features-and-limits-q3y3z"
+    },
+    {
+      "fact": "14-day trial, no card, no automatic renewal",
+      "url": "https://seogets.com/help/whats-included-in-your-14-day-free-trial-zx18g"
+    },
+    {
+      "fact": "28 MCP tools, 13 read and 15 write, data sources",
+      "url": "https://seogets.com/features/mcp"
+    },
+    {
+      "fact": "MCP needs Core, connector directories, OAuth and MCP key setup",
+      "url": "https://seogets.com/help/install-seo-gets-mcp-06s86"
+    },
+    {
+      "fact": "Gemini CLI, Cursor and Windsurf with a bearer key",
+      "url": "https://seogets.com/help/using-seo-gets-mcp-with-other-ai-clients-wwl3v"
+    },
+    {
+      "fact": "No Search Console data stored by default, US hosting",
+      "url": "https://seogets.com/security"
+    },
+    {
+      "fact": "Read-only Google connection",
+      "url": "https://seogets.com/help/connect-your-google-account-zsy00"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+---
+import {
+  Analytics01Icon,
+  ChartLineData01Icon,
+  GoogleIcon,
+  SearchList01Icon,
+} from '@hugeicons/core-free-icons'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'Google Search Console vs Google Analytics' },
+]
+
+const googleGuide =
+  'https://developers.google.com/search/docs/monitor-debug/google-analytics-search-console'
+
+// Each row from Google's own guide to using the two tools together.
+const rows = [
+  ['What it measures', 'How your site does in Google Search, before anyone arrives', 'What visitors do on your site, after they arrive'],
+  ['Where the numbers come from', 'Google Search itself, the same way for every site', 'A tag on your pages, so it depends on how you set it up'],
+  ['Traffic it covers', 'Google Search only: web, image, video, News and Discover', 'Every channel: search, email, social, referrals, ads, AI assistants'],
+  ['Main numbers', 'Impressions, clicks, click-through rate, average position', 'Sessions, users, engagement rate, key events, revenue'],
+  ['Searches people typed', 'Yes, by query', 'No'],
+  ['Indexing and page problems', 'Yes: page indexing, URL Inspection, sitemaps', 'No'],
+  ['Time zone', 'Always Pacific Time', 'The one you choose'],
+  ['Pages it reports', 'The canonical URL Google picked', 'Every URL the tag ran on'],
+]
+
+const pickSearchConsole = [
+  { title: 'Which searches show your pages', text: 'Every query a page shows for, with its impressions, clicks and average position. Google Analytics never sees the search a visitor typed.' },
+  { title: 'Whether Google has indexed a page', text: 'The page indexing report and URL Inspection tell you whether a page can show in Google at all.' },
+  { title: 'Why clicks fell', text: 'Lower impressions mean the page shows less. The same impressions with fewer clicks mean the result is shown but not chosen.' },
+  { title: 'Titles worth rewriting', text: 'A page on page one with a low click-through rate for its position has a title or snippet people pass over.' },
+]
+
+const pickAnalytics = [
+  { title: 'What search visitors did next', text: 'Sessions, engaged sessions and engagement rate for visits from Organic Search, by landing page.' },
+  { title: 'Which pages bring sign-ups or sales', text: 'Key events and revenue by landing page. Search Console stops at the click.' },
+  { title: 'Every other channel', text: 'Email, social, referrals, ads and visits sent by AI assistants such as ChatGPT and Perplexity.' },
+  { title: 'Whether a drop is search or everything', text: 'If sessions fell in every channel at once, the problem is probably the site or the tag, not Google.' },
+]
+
+const reasons = [
+  { title: 'The tag did not run', text: 'Pages missing the Google Analytics tag, people who decline cookies and ad blockers all lower sessions. Search Console counts the click anyway.' },
+  { title: 'The time zones differ', text: 'Search Console days run on Pacific Time. If Google Analytics uses London or Sydney, the same day covers different hours.' },
+  { title: 'They count different URLs', text: 'Search Console reports the canonical URL Google chose. Google Analytics reports every URL its tag ran on, so it lists more pages.' },
+  { title: 'PDFs and other files', text: 'A PDF can be clicked in Google and never send a session, because no tag runs on it.' },
+  { title: 'Attribution and bots', text: 'Google Analytics credits sessions by its attribution model and drops known bots. Search Console counts every click in Google Search.' },
+]
+
+const prompts = [
+  { title: 'Clicks beside sessions', text: 'Show Search Console clicks and Organic Search sessions for example.com over the last 28 days' },
+  { title: 'Pages that bring sign-ups', text: 'Which landing pages from Google search on example.com have the most key events?' },
+  { title: 'Tracking check', text: 'Sessions fell on example.com last week but clicks held. Is our tracking broken?' },
+  { title: 'AI assistants', text: 'Which pages on example.com do ChatGPT and Perplexity send people to?' },
+]
+
+const related = [
+  { title: 'Google Search Console MCP', text: 'Your Search Console in Claude, ChatGPT, Codex and other agents, with one URL and a read-only Google sign-in.', href: '/features/search-console', icon: GoogleIcon, link: 'Search Console MCP' },
+  { title: 'Google Analytics MCP server', text: 'Sessions, engaged sessions and key events by landing page, beside your clicks, with no property ID to look up.', href: '/features/google-analytics', icon: ChartLineData01Icon, link: 'Google Analytics MCP' },
+  { title: 'SEO reporting', text: 'Monthly and client reports that keep clicks and sessions under their own names.', href: '/features/seo-reporting', icon: Analytics01Icon, link: 'SEO reporting' },
+  { title: 'SEO keyword report', text: 'Every query from Search Console with its page, clicks, impressions and position.', href: '/features/keyword-report', icon: SearchList01Icon, link: 'Keyword report' },
+]
+
+const faq = [
+  {
+    question: 'What is the difference between Google Search Console and Google Analytics?',
+    answer:
+      'Search Console shows how your site does in Google Search before anyone arrives: impressions, clicks, average position and the searches people typed. Google Analytics shows what visitors do once they arrive, from every channel: sessions, engagement and key events. Both are free.',
+  },
+  {
+    question: 'Do I need both Search Console and Google Analytics?',
+    answer:
+      'For SEO, start with Search Console, because it is the only one that shows searches, positions and indexing. Add Google Analytics when you need to know which search visits turn into sign-ups or sales, or how search compares with your other channels.',
+  },
+  {
+    question: 'Why don\u2019t Search Console clicks match Google Analytics sessions?',
+    answer:
+      'They count different things. A click is counted by Google when someone clicks a result. A session starts only when the Google Analytics tag runs, so consent banners, ad blockers, pages without the tag and PDFs all lower sessions. Different time zones and URLs add more gap. Google says to compare the trends, not the totals.',
+    links: [{ text: 'Google says', href: googleGuide }],
+  },
+  {
+    question: 'Which one is more accurate for search traffic?',
+    answer:
+      'Google says Search Console is the one to trust for search performance, and Google Analytics for what happens on your site. Use clicks for how many people came from Google, and sessions and key events for what they did.',
+    links: [{ text: 'Google says', href: googleGuide }],
+  },
+  {
+    question: 'Can I connect Search Console to Google Analytics?',
+    answer:
+      'Yes. Linking them adds a few Search Console reports inside Google Analytics, with queries and landing pages from Google organic search. The numbers still come from each tool, so they still won\u2019t match exactly.',
+    links: [{ text: 'Linking them', href: 'https://support.google.com/analytics/answer/10737381' }],
+  },
+  {
+    question: 'Is Google Search Console free?',
+    answer:
+      'Yes, for any site you verify. It keeps 16 months of search data. The standard version of Google Analytics is free too.',
+  },
+]
+---
+
+<BaseLayout
+  title="Google Search Console vs Google Analytics"
+  description="What Google Search Console and Google Analytics each measure, why clicks and sessions never match, and how to read both together for SEO."
+  canonicalPath="/guides/google-search-console-vs-google-analytics"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Google Search Console vs Google Analytics"
+      lead="See what each tool measures, why their numbers never match, and how to read them together."
+      answer="Google Search Console shows how your site does in Google Search before anyone arrives: impressions, clicks, average position and the searches people typed. Google Analytics shows what people do after they arrive, from every channel: sessions, engagement and key events such as sign-ups. Their closest numbers are Search Console clicks and Google Analytics sessions, and they never match exactly, so compare trends rather than totals. For SEO you need both: Search Console to find what to fix, Google Analytics to see which search visits turn into customers."
+      setupId="gsc-vs-ga-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="compare-heading">
+        <SectionHeading
+          id="compare-heading"
+          title="Search Console and Google Analytics side by side"
+          text="Search Console covers the search result. Google Analytics covers the visit."
+        />
+        <div class="docs-prose max-w-4xl">
+          <table>
+            <thead><tr><th></th><th>Google Search Console</th><th>Google Analytics</th></tr></thead>
+            <tbody>
+              {rows.map(([label, gsc, ga]) => <tr><td>{label}</td><td>{gsc}</td><td>{ga}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-6 max-w-2xl text-base leading-7 text-foreground-muted">
+          The rows come from Google's guide to <a class="text-foreground underline underline-offset-4" href={googleGuide} target="_blank" rel="noreferrer">using Search Console and Google Analytics data for SEO</a>.
+        </p>
+      </section>
+
+      <SplitList
+        id="gsc-heading"
+        title="When to use Google Search Console"
+        text="Use it for anything that happens in Google before the click. It is the only free source of the searches that show your pages."
+        items={pickSearchConsole}
+      />
+
+      <SplitList
+        id="ga-heading"
+        title="When to use Google Analytics"
+        text="Use it for anything that happens after the click, and for traffic that didn't come from Google at all."
+        items={pickAnalytics}
+      />
+
+      <SplitList
+        id="match-heading"
+        title="Why Search Console clicks and Google Analytics sessions don't match"
+        text="Google calls clicks and sessions the most comparable numbers in the two tools, and still expects them to differ. A small gap is normal. A big one usually has one of these causes."
+        items={reasons}
+      />
+
+      <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="together-heading">
+        <div class="sm:sticky sm:top-24">
+          <h2 id="together-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            How to read Search Console and Google Analytics together
+          </h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">
+            Join them on the landing page and the dates, and keep each number
+            under its own name. Adding clicks to sessions counts the same
+            visit twice.
+          </p>
+        </div>
+        <div class="rounded-lg bg-muted p-6 text-base leading-7 text-foreground-muted">
+          <p>
+            Filter Google Analytics to Organic Search from Google, then set
+            the same dates, country and device in both. Put a page's clicks
+            beside its sessions and key events. Search Console tells you how
+            many people chose the page in Google; Google Analytics tells you
+            whether they stayed and signed up.
+          </p>
+          <p class="mt-4">
+            When the two lines move apart, read which one moved. Clicks
+            steady and sessions down points at the tag, a consent change or a
+            release. Both down points at search itself, so look at
+            impressions and positions next.
+          </p>
+        </div>
+      </section>
+
+      <div>
+        <SplitList
+          id="agent-heading"
+          title="Ask your AI agent about both at once"
+          text="SEO Skill reads your Search Console and Google Analytics with one read-only Google sign-in and puts them side by side for the same dates. It finds the Google Analytics property whose web stream matches the site, labels each source's numbers, and says when the two use different time zones."
+          items={prompts}
+        />
+        <div class="site-frame mt-8">
+          <CodeBlock
+            label="Or run it in a terminal"
+            value={'seo report --site example.com --section overview'}
+          />
+        </div>
+      </div>
+
+      <section class="site-frame" aria-labelledby="related-heading">
+        <SectionHeading
+          id="related-heading"
+          title="Search Console and Google Analytics in your agent"
+          text="SEO Skill connects both with one read-only Google sign-in, then reports and compares them for the same dates."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {related.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Questions about Search Console and Google Analytics
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="gsc-vs-ga-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Read both in your agent"
+          text="Add SEO Skill to your agent, sign in with the Google account that can read your Search Console and Google Analytics, and ask how search did last month."
+        />
+        <SetupPrompts id="gsc-vs-ga-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

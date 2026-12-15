@@ -56,6 +56,16 @@ const parts = [
     text: 'The long, question style searches in Search Console that read like prompts to an AI assistant, so you see what people ask before they click.',
   },
   {
+    title: 'Brand and not brand',
+    icon: SearchList01Icon,
+    text: 'Clicks from searches for your name apart from everything else, by your saved brand names and by Google’s own classification. New customers come from the second.',
+  },
+  {
+    title: 'AI Overviews and AI Mode',
+    icon: AiSearch02Icon,
+    text: 'Google’s own clicks and impressions from AI Overviews and AI Mode, and visits sent by ChatGPT, Perplexity, Claude and Gemini from Google Analytics.',
+  },
+  {
     title: 'Before and after',
     icon: GitCompareIcon,
     text: 'Equal periods either side of a release, a redesign or a Google update, for the whole site or one set of pages.',
@@ -77,8 +87,25 @@ const monthly = [
   { title: 'What comes next', text: 'Three pages to work on, taken from the quick wins, low click-through rate and page two sections.' },
 ]
 
+// seoskill.dev's own Search Console, November 2026 against October 2026,
+// read from the report overview on 15 December 2026.
+const sample = [
+  { title: '778 clicks', text: 'From Google search in November, up from 358 in October (+117%). Impressions rose from 65,825 to 185,346.' },
+  { title: '69% not brand', text: 'Of November’s clicks, by Google’s own brand classification: 539 not brand against 239 brand.' },
+  { title: '90 AI clicks', text: 'From AI Overviews and AI Mode, up from 14. They already count inside the 778, so the report never adds them on top.' },
+  { title: '4 pages next', text: 'The quick wins: the 4 pages at positions 4 to 10 whose click-through rate sits below the site’s own curve.' },
+]
+
+const kinds = [
+  ['Client reporting platforms', 'Branded dashboards and scheduled PDFs across search, ads and social', 'Someone builds and maintains the template; the summary is still yours to write'],
+  ['SEO suite report builders', 'Rankings and backlinks from the suite’s own index next to Search Console', 'Branded reports usually cost extra; competitor figures are estimates'],
+  ['Search Console dashboards', 'Charts of your own clicks and queries across many sites', 'They show what moved, then you work out why and write it up'],
+  ['SEO Skill in your AI agent', 'Your agent pulls the numbers, explains what moved and writes the report into your own document', 'No hosted dashboard or PDF designer; the report lives in your agent and your files'],
+]
+
 const client = [
   { title: 'Link each client\u2019s Google account once', text: 'On your account page. Every request uses the linked account that can read that client\u2019s Search Console and Google Analytics.' },
+  { title: 'Agree what counts first', text: 'Brand names, the pages that sell and the searches to watch, saved once in the site\u2019s business context, so every month measures the same things.' },
   { title: 'Ask for the month by client name', text: 'Your agent picks the right property and pulls the numbers for exactly those dates.' },
   { title: 'Keep your own template', text: 'Your agent writes the report into the document you already send, under your agency\u2019s name and nobody else\u2019s.' },
   { title: 'Keep each metric under its own name', text: 'Search Console clicks and Google Analytics sessions are different counts. Label them, because a client will ask why they don\u2019t match.' },
@@ -99,6 +126,16 @@ const tools = [
 ]
 
 const faq = [
+  {
+    question: 'How do I make an SEO report for a client?',
+    answer:
+      'Agree the goal first (sign-ups, leads or sales), then report the same numbers each month: clicks and impressions against last month, clicks from searches without the client\u2019s name, key events from Organic Search, the pages and searches that moved, what you changed and the three pages to work on next. Open with one paragraph that says what happened.',
+  },
+  {
+    question: 'What is the best SEO reporting software for clients?',
+    answer:
+      'It depends on what the client reads. If they want a branded live dashboard across ads and social, a client reporting platform fits. If they want a written monthly report that explains the numbers, an AI agent with SEO Skill pulls them from Search Console and Google Analytics and writes it into your own template.',
+  },
   {
     question: 'What is an SEO report?',
     answer:
@@ -122,7 +159,8 @@ const faq = [
   {
     question: 'Why don\u2019t Search Console clicks match Google Analytics sessions?',
     answer:
-      'They count different things. A click is counted by Google when someone clicks a result. A session is counted by Google Analytics when the page loads and the tag runs, so blocked tags, consent banners and people who leave before the page loads all make sessions lower.',
+      'They count different things. A click is counted by Google when someone clicks a result. A session is counted by Google Analytics when the page loads and the tag runs, so blocked tags, consent banners and people who leave before the page loads all make sessions lower. The Search Console vs Google Analytics guide covers every cause.',
+    links: [{ text: 'Search Console vs Google Analytics guide', href: '/guides/google-search-console-vs-google-analytics' }],
   },
   {
     question: 'Do I need Google Analytics?',
@@ -146,7 +184,7 @@ const faq = [
 
 <BaseLayout
   title="SEO reporting tool for monthly and client reports"
-  description="Automated SEO reports from your own Search Console and Google Analytics. Ask your agent for a weekly, monthly or white label client report."
+  description="An SEO reporting tool that writes weekly, monthly and white label client reports from your own Search Console and Google Analytics, with a real example."
   canonicalPath="/features/seo-reporting"
   {breadcrumbs}
   framed={false}
@@ -216,6 +254,24 @@ const faq = [
         </ul>
       </section>
 
+      <section class="site-frame" aria-labelledby="sample-heading">
+        <SectionHeading
+          id="sample-heading"
+          title="What a monthly SEO report looks like"
+          text="This is seoskill.dev's own November 2026 report, against October, from its Search Console. The first paragraph of the report carries these four numbers."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            sample.map((item) => (
+              <div class="rounded-lg bg-muted p-6">
+                <p class="text-3xl font-medium -tracking-[0.6px] text-foreground">{item.title}</p>
+                <p class="mt-2 text-sm leading-6 text-foreground-muted">{item.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
       <SplitList
         id="client-heading"
         title="How do I send client and white label SEO reports?"
@@ -248,6 +304,22 @@ const faq = [
             the Monday stand up in one answer.
           </p>
           <a class:list={[getButtonClasses('secondary', 'lg'), 'mt-6']} href="/pricing">See the weekly site audit</a>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="kinds-heading">
+        <SectionHeading
+          id="kinds-heading"
+          title="Which kind of SEO reporting tool do you need?"
+          text="SEO reporting tools come in four kinds. Pick by who reads the report and how much of it you want written for you."
+        />
+        <div class="docs-prose max-w-4xl">
+          <table>
+            <thead><tr><th>Kind</th><th>What you get</th><th>What it leaves to you</th></tr></thead>
+            <tbody>
+              {kinds.map(([kind, gets, leaves]) => <tr><td>{kind}</td><td>{gets}</td><td>{leaves}</td></tr>)}
+            </tbody>
+          </table>
         </div>
       </section>
 

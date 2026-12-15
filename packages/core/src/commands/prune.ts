@@ -55,6 +55,8 @@ const PAGE_ROWS = 25_000
 // impressions first, and searches read for each.
 const MAX_TARGETED = 200
 const QUERIES_PER_PAGE = 3
+// Top searches a merge or combine target must share with the page.
+const MIN_SHARED = 2
 const QUERY_ROWS = 5_000
 // Pages with no Search Console history whose published date is read live.
 const MAX_DATED = 50
@@ -427,30 +429,43 @@ export async function runPrune(
   for (const row of targeted) {
     const mine = own.get(row.url) ?? []
     row.query = mine[0] ?? ''
-    const winners = new Map<string, number>()
-    const sharing = new Set<string>()
+    // Per other page: clicks from the shared searches, and how many of
+    // this page's top searches it shows for.
+    const winners = new Map<string, { clicks: number; shared: number }>()
+    const sharing = new Map<string, number>()
     for (const query of mine) {
       for (const other of ranking.get(query) ?? []) {
         if (keyOf(other.url) === keyOf(row.url)) continue
         // A redirect to the home page is a soft 404, so never a target.
         if ((pathOf(other.url).replace(/\/+$/, '') || '/') === '/') continue
         if (other.clicks > 0) {
-          winners.set(other.url, (winners.get(other.url) ?? 0) + other.clicks)
+          const found = winners.get(other.url) ?? { clicks: 0, shared: 0 }
+          winners.set(other.url, {
+            clicks: found.clicks + other.clicks,
+            shared: found.shared + 1,
+          })
         } else if (zero.has(keyOf(other.url))) {
-          sharing.add(other.url)
+          sharing.set(other.url, (sharing.get(other.url) ?? 0) + 1)
         }
       }
     }
-    const best = [...winners].sort(
-      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-    )[0]
+    // One shared search, such as a bare date, can join pages on different
+    // topics, even in one folder, so a target shares at least MIN_SHARED of
+    // the page's top searches.
+    const best = [...winners]
+      .filter(([, found]) => found.shared >= MIN_SHARED)
+      .sort((a, b) => b[1].clicks - a[1].clicks || a[0].localeCompare(b[0]))[0]
+    const combined = [...sharing]
+      .filter(([, shared]) => shared >= MIN_SHARED)
+      .map(([url]) => url)
+      .sort()
     if (best) {
       row.action = 'merge'
       row.target = best[0]
-      row.why = `${best[0]} gets ${best[1]} clicks from its top searches`
-    } else if (sharing.size) {
+      row.why = `${best[0]} gets ${best[1].clicks} clicks from its top searches`
+    } else if (combined.length) {
       row.action = 'combine'
-      row.target = [...sharing].sort().slice(0, 3).join(' ; ')
+      row.target = combined.slice(0, 3).join(' ; ')
       row.why = 'shares its searches with other pages that get no clicks'
     }
   }

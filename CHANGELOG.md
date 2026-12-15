@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.77.1
+
+### Fixed
+
+- `seo_research` is marked as not read-only in its MCP annotations, since
+  it spends plan usage or the provider's credits. Some MCP clients now ask
+  before running it.
+
 ## 0.77.0
 
 ### Added

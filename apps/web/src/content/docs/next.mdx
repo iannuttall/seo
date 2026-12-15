@@ -162,6 +162,26 @@ Once a month, your agent checks what AI assistants say about your business, how 
 
 [What the monthly AI check does and costs](/docs/ai-visibility#check-what-ai-says-about-you)
 
+## Find the buying searches you already show for
+
+When your agent looks for new pages, it first reads the searches Google already shows your site for that have a buying word in them, from the last six months of Search Console. Every site gets the same words: buy, buying, price, prices, pricing, cost, costs, hire, quote, quotes, demo, demos, trial and trials. They match whole words only, so "cost" doesn't catch "costume" and "trial" doesn't catch "industrial".
+
+```prompt
+Which searches show buyers are close to buying from example.com, and what should we do about them?
+```
+
+Your agent groups the searches into topics by what the searcher wants, and shows you each topic's impressions, clicks, click-through rate and average position, most impressions first. Then it decides what each topic needs:
+
+- A topic where the right page shows but gets few clicks for its position needs a better title and description on that page.
+- Many pricing or cost searches make your pricing page the first page to improve.
+- A topic no page sells to, or that only a blog post shows for, becomes a page idea for you to approve.
+
+Searches with your brand name in them stay in their own topic, since they're people looking for pages you already have. Search Console leaves out rare searches, so a topic with no rows means there's no data, not that nobody searches for it.
+
+### Add your own buying words
+
+Your buyers might use other words, such as "plans", "subscription", "for sale" or a plan name, or search in another language. List them one per line under `## Buying words` in the business context, and they're added to the default words. Words in languages written with spaces, such as "prix" or "preis", work the same way. Languages written without spaces between words, such as Chinese and Japanese, don't, because the words must stand on their own.
+
 ## Find buying questions no brand owns
 
 The same monthly check lists the buying questions no brand owns in AI answers, and each one becomes a page idea for the new pages step.

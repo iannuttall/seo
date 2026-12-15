@@ -2,6 +2,19 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-15',
+    kind: 'New',
+    title: 'See the buying searches you already show for',
+    text: 'Ask your agent what to build next and it now groups your searches with buying words such as price, cost, demo and trial into topics with their clicks, so each topic becomes a title fix or a new page.',
+    points: [
+      'Add your own buying words to your business context, such as plan names or words in other languages, and they join the default list.',
+    ],
+    link: {
+      href: '/docs/next#find-the-buying-searches-you-already-show-for',
+      label: 'Find the buying searches you already show for',
+    },
+  },
+  {
     date: '2026-12-14',
     kind: 'Fixed',
     title: 'A page check survives slow Search Console queries',

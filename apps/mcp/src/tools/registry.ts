@@ -46,6 +46,7 @@ export function defineTool<S extends z.ZodObject>(spec: {
   title: string
   description: string
   input: S
+  writes?: true | 'destructive'
   run(context: ToolContext, input: z.output<S>): Promise<string>
 }): Tool {
   return {

@@ -143,6 +143,8 @@ export function linksText(
 export const internalLinksTool: Tool = defineTool({
   name: 'seo_internal_links',
   title: 'Internal links',
+  // Spends plan usage on Jev, so it is not read-only.
+  writes: true,
   description: `Internal links to add across a site in the person's Search Console, each placed in a real sentence from a page's body copy with a real phrase from it as the anchor, plus pages nothing links to. It crawls the site on SEO Skill's servers (no JavaScript), uses Search Console for shared queries and each target's position, and Jev judges each link. The first call starts a run and returns at once; call again with the same site for the result, which is kept for a day and costs nothing to read. url narrows the result to links pointing at one page. Needs a plan: Jev on SEO Skill's key is charged to the plan's usage after the run, at most about $${(PAID_PAGES.default * JEV_CEILING_PER_PAGE_USD * MARKUP).toFixed(2)} for ${PAID_PAGES.default} pages and usually much less; with the person's own TypeSafe key saved on the account it uses that and charges nothing. max_pages ${PAID_PAGES.min} to ${PAID_PAGES.max}, default ${PAID_PAGES.default}; without max_pages, a site with more pages than that starts nothing and returns its size and what a full run costs, for the person to choose. ${PAID_RUNS_PER_DAY} runs a day per site.`,
   input: z.object({
     site: z

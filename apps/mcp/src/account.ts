@@ -65,7 +65,7 @@ import { view } from './page.ts'
 import { planAction, planState } from './plan-page.ts'
 import { bingSignedIn, bingSignInUrl, googleSignInUrl } from './providers.ts'
 import { type Sealed, seal, unseal } from './seal.ts'
-import { firstTouch, sitePath, userAgentOf } from './signup.ts'
+import { firstTouch, returnPath, sitePath, userAgentOf } from './signup.ts'
 import {
   accountsOf,
   approveLogin,
@@ -959,12 +959,15 @@ export async function accountCallback(
   // after it goes back to the tool's result. Others go back where they were.
   const firstRun = created && !state.link && !isConnectPath(next ?? '')
   if (firstRun) await first.startOnboarding(env, userId, state.site ?? null)
+  // A returning person goes back to the page they signed in from.
+  const from = created || next ? null : returnPath(state.from)
+  const page = from ? `${new URL(env.PUBLIC_URL).origin}${from}` : back
   return redirect(
     state.link
       ? loginUrl(env, state.link)
       : firstRun && !toolPage(next ?? null)
         ? `${env.PUBLIC_URL}/account`
-        : back,
+        : page,
     cookie(env, session, SESSION_TTL / 1000),
   )
 }

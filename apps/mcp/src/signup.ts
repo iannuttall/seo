@@ -58,6 +58,13 @@ export function sitePath(value: unknown): string | null {
     : null
 }
 
+// The page a returning person signed in from, to send them back to. The
+// home page and the account page send them to their account instead.
+export function returnPath(value: unknown): string | null {
+  const path = sitePath(value)
+  return path && path !== '/' && !path.startsWith('/account') ? path : null
+}
+
 // A sign-up button id, such as home-site: lowercase words joined by dashes.
 export function signupCta(value: unknown): string | null {
   const text = typeof value === 'string' ? value : ''

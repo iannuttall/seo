@@ -160,9 +160,11 @@ const reading = [
         <SectionHeading
           id="join-heading"
           title="Get your own result on this page"
-          text="If your site’s clicks or AI feature impressions went up while your agent used SEO Skill, send us the numbers. Each approved result gets a card here and a page of its own with the weekly charts."
+          text="If your site’s clicks or AI feature impressions went up while your agent used SEO Skill, send us the numbers. Each approved result gets a card here and a page of its own with the weekly charts. New to SEO Skill? Start free, and your agent saves the baseline your result is measured from."
         />
-        <SetupPrompts id="results-join" task={joinTask} inline />
+        {/* Signed out: the sign-up form, as on the home page. Signed in: the
+            prompt that checks the numbers and sends only what they agree to. */}
+        <SetupPrompts id="results-join" task={joinTask} class="mt-8" />
         <p class="mt-6 max-w-2xl text-base leading-7 text-foreground-muted">
           Your agent checks your Search Console numbers first and sends only what you agree to show. Nothing goes up until
           I’ve read it, and you can ask your agent to take it down at any time.

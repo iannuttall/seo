@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.76.0
+
+### Added
+
+- `seo crawl` checks more of Bing's webmaster guidelines. New issues:
+  `bing_noarchive` and `bing_nocache` (from the robots or `bingbot` meta
+  tag or the `X-Robots-Tag` header, which limit Copilot),
+  `temporary_redirect` (a same-host 302 or 307), `title_too_short` (under
+  25 characters) and `meta_description_too_short` (under 50), both review
+  items and labelled heuristics, and `sitemap_lastmod_invalid` (malformed
+  or future `<lastmod>` values). Crawled pages carry an optional `bingAi`
+  field. `@seo/core/commands` exports `isSameHostTemporaryRedirect`,
+  `SHORT_TITLE_CHARACTERS` and `SHORT_DESCRIPTION_CHARACTERS`, which the
+  hosted weekly audit also uses.
+
 ## 0.75.0
 
 ### Added

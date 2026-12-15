@@ -85,9 +85,8 @@ const secondaryFillClass = (category?: ResultCategory) => {
               </div>
             ) : null}
 
-            <p class:list={['text-3xl/tight font-medium -tracking-[0.8px] text-foreground tabular-nums sm:text-4xl/tight', (item.topic || item.category) && 'mt-4']}>
-              <span>{item.value}</span>
-              {item.unit ? <span class="ml-1.5 text-base font-normal tracking-normal text-foreground-muted">{item.unit}</span> : null}
+            <p class:list={['text-2xl/tight font-medium -tracking-[0.5px] text-foreground tabular-nums', (item.topic || item.category) && 'mt-4']}>
+              {item.unit ? `${item.value} ${item.unit}` : item.value}
             </p>
             <p class="mt-1 text-sm/5 text-foreground-muted">{item.label}</p>
 

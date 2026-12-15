@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-15',
+    kind: 'New',
+    title: 'Find pages to merge, redirect or remove',
+    text: 'Ask your agent which pages get no clicks and it lists every page with none from Google in 90 days, at least 60 days old, with whether to merge it, redirect it or remove it, and why.',
+    points: [
+      'Pages that convert, get visits from other channels, had clicks before or exist for users, such as pricing and docs, are kept with the reason.',
+    ],
+    link: {
+      href: '/docs/report#prune-pages-with-no-clicks',
+      label: 'Prune pages with no clicks',
+    },
+  },
+  {
+    date: '2026-12-15',
     kind: 'Improved',
     title: 'Index emails only list what needs work',
     text: 'The daily Google index email now lists only dropped pages you can do something about, each with what to do next. When nothing needs doing, no email comes that day.',

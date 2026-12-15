@@ -542,12 +542,14 @@ export type OrganicPages = {
 
 // Organic Search sessions and key events by landing page, for the same
 // dates, from the property whose web stream matches the site (the one with
-// the most sessions when several match). Null on a surface without Google
+// the most sessions when several match). With allChannels, sessions and key
+// events from every channel instead. Null on a surface without Google
 // Analytics; a sentence when it cannot be read.
 export async function organicPages(
   access: AnalyticsAccess | undefined,
   site: string,
   range: DateRange,
+  allChannels = false,
 ): Promise<OrganicPages | string | null> {
   if (!access) return null
   try {
@@ -564,10 +566,14 @@ export async function organicPages(
             dateRanges: [range],
             dimensions: [{ name: 'landingPage' }],
             metrics: [{ name: 'sessions' }, { name: 'keyEvents' }],
-            dimensionFilter: filter(
-              'sessionDefaultChannelGroup',
-              'Organic Search',
-            ),
+            ...(allChannels
+              ? {}
+              : {
+                  dimensionFilter: filter(
+                    'sessionDefaultChannelGroup',
+                    'Organic Search',
+                  ),
+                }),
             orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
             limit: LANDING_PAGES,
           },

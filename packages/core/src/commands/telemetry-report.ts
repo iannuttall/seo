@@ -24,6 +24,7 @@ const SECTION_REPORTS: Record<string, string> = {
   'google-updates': 'google-updates',
   progress: 'seo-progress',
   'cited-pages': 'cited-pages',
+  prune: 'content-pruning',
   teardown: 'teardown',
   'weekly-audit': 'weekly-audit',
 }

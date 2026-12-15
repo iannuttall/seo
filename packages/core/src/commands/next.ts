@@ -43,6 +43,7 @@ import {
   isDecided,
   issuesSaveText,
   keptIssues,
+  nextCheck,
   parseSaved,
   type StoredIssue,
   SUGGESTION_KIND,
@@ -60,6 +61,7 @@ import {
   fanOuts,
   recurs,
 } from './progress-track.js'
+import { pruneSection, pruneState } from './prune.js'
 import { runReport } from './report.js'
 import { OUTREACH_GUIDE } from './research-link-targets.js'
 import { dateWindow, originOf, sharedReader } from './shared.js'
@@ -323,6 +325,7 @@ export async function runNext(
   const checked = lastCheck(list.issues)
   const due = (id: NextStep) => (id === step ? ' (due now)' : '')
   const links = internalLinks(list.issues, now)
+  const prune = pruneState(list.issues, now)
   const facts = brandFacts(list.issues, now)
   const grow = nextCheck(list.issues, GROW_PREFIX, GROW_DAYS, now)
   // New pages and earn links beside improve, once a month, when research
@@ -346,6 +349,7 @@ export async function runNext(
     `- Improve the pages that rank: ${improve.length} open${settling ? `, ${settling} on pages changed in the last ${SETTLE_DAYS} days` : ''}${due('improve')}.`,
     `- New pages: ${step === 'new-pages' ? 'due now' : growState}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
     `- Internal links: ${links.due ? 'due now' : `next check ${links.nextOn}`}${links.waiting.length ? `, ${links.waiting.length} suggested and waiting` : ''}.`,
+    `- Prune pages with no clicks: ${step === 'unblock' ? 'after the step above' : prune.due ? 'due now' : `next check ${prune.nextOn}`}${prune.waiting ? `, ${prune.waiting} approved and waiting` : ''}.`,
     `- What AI says about the business: ${facts.due ? 'due now' : `next check ${facts.nextOn}`}${facts.wrong ? `, ${facts.wrong} wrong ${facts.wrong === 1 ? 'fact' : 'facts'} being fixed` : ''}.`,
     `- Google Favorites: ${favorites ? FAVORITES_STATE[favorites] : step === 'unblock' ? 'after the step above' : 'due now, once'}.`,
     `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : `${growState}${growing ? '' : ', or sooner when the person asks for links'}`}.`,
@@ -393,6 +397,7 @@ export async function runNext(
         ? null
         : fanOutsSection(site, fanOuts(runs), decided, call, included),
       step === 'unblock' ? null : linksSection(site, links, call),
+      step === 'unblock' ? null : pruneSection(site, prune, call, included),
       step === 'unblock' || waits || !facts.due
         ? null
         : factsSection(site, call, included),
@@ -653,28 +658,6 @@ Once a month, beside improving the pages that rank, look for the money pages the
 ${approvedWaiting ? 'Approved pages still wait for a pull request, so propose no new pages this month: build them first, under "Build approved pages".' : newPagesGuide(site, call)}
 Earn links: ${linksGuide(site, call, included)}
 Once the person has seen both, run ${call('report', { site, mark: 'dismissed', suggestion: GROW_DONE, note: '<n> pages proposed, <n> link targets shown' })}, so the next check is in a month.`
-}
-
-// When a check kept as suggestions under prefix is next due: days after
-// its newest mark, or today when it has none.
-function nextCheck(
-  issues: StoredIssue[],
-  prefix: string,
-  days: number,
-  now: Date,
-): { due: boolean; nextOn: string } {
-  const last = issues
-    .filter(
-      (issue) =>
-        issue.kind === SUGGESTION_KIND && issue.subject.startsWith(prefix),
-    )
-    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
-    .filter(Boolean)
-    .sort()
-    .at(-1)
-  const today = now.toISOString().slice(0, 10)
-  const nextOn = last ? plusDays(last, days) : today
-  return { due: nextOn <= today, nextOn }
 }
 
 // The search in a job's subject, "<search>" on <url>, or null.

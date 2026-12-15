@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-15',
+    kind: 'Improved',
+    title: 'New pages start from your view and end with your read',
+    text: 'Your agent now asks for your view and the proof only you have before it writes a new page. With the finished page comes a short list of what to check, and the page goes live when you say it is ready.',
+    points: [
+      'It works with however you ship: a pull request, a preview or a push to main.',
+    ],
+    link: {
+      href: '/docs/next#read-it-before-it-goes-live',
+      label: 'Read it before it goes live',
+    },
+  },
+  {
+    date: '2026-12-15',
     kind: 'Fixed',
     title: 'The copy check reads ChatGPT hyphens',
     text: 'Copy from ChatGPT often joins words with a special hyphen, as in "fast‑paced". The copy check now counts those as one word and flags the stock phrases they hide, so long sentences and buzzwords no longer slip through.',

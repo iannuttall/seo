@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.77.0
+
+### Added
+
+- `seo next` reads the buying searches a site already gets. When new
+  pages are due, and in the monthly grow check, it adds a "Buying searches
+  the site already gets" section. The section runs `seo data` with a
+  whole-word RE2 `query_regex` for buy, buying, price, prices, pricing,
+  cost, costs, hire, quote, quotes, demo, demos, trial and trials over the
+  last 180 days, sorted by impressions. The agent groups the searches into
+  topics, sets aside the ones that don't fit the business (marked
+  dismissed once the person agrees) and turns the rest into title jobs,
+  pricing page work or page ideas.
+- An optional `## Buying words` heading in the business context adds a
+  site's own words, such as plan names or words in other languages, to the
+  defaults. `@seo/core/commands` exports `BUYING_WORDS` and `buyingRegex`.
+
+### Changed
+
+- Weekly minor and patch dependency updates.
+
 ## 0.76.0
 
 ### Added

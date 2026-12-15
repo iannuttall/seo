@@ -48,6 +48,7 @@ export type CrawlPageSnapshot = {
   canonicalCandidates?: import('../../extract/canonical.js').CanonicalCandidate[]
   metaRobots?: string
   xRobotsTag?: string
+  bingAi?: 'noarchive' | 'nocache'
   h1?: string
   h1Count?: number
   h2Count?: number

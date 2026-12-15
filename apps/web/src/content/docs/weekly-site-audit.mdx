@@ -45,6 +45,9 @@ The crawl starts from your sitemaps and follows links inside the property. It lo
 - Redirect chains and loops: a redirect that leads to another redirect. Point links and the first redirect straight at the final URL. Google's [guide to redirects](https://developers.google.com/search/docs/crawling-indexing/301-redirects) covers which kind to use.
 - Redirects whose target names the redirecting URL as its canonical, such as `/page` to `/page/` with a canonical back to `/page`. The redirect and the canonical ask Google to keep different URLs, which Google's guide to [duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#best-practices) says not to do. Pick one URL and make both name it.
 - Missing, empty or duplicate titles and descriptions, and missing H1s.
+- Titles under 25 characters and descriptions under 50. Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) say overly short ones can hurt, but give no number, so these limits are a heuristic.
+- Redirects to another URL on the same site that use 302 or 307. Bing's guidelines ask for a 301 for a permanent move and a 302 only for a change that lasts less than two days.
+- Pages whose robots or `bingbot` tag, or `X-Robots-Tag` header, says `noarchive` (not linked in Copilot) or `nocache` (only the title and snippet in Copilot), as Bing's [list of robots tags](https://www.bing.com/webmasters/help/robots-meta-tags-and-attributes-that-bing-supports-5198d240) defines them.
 - Pages that ask not to be indexed, and canonicals that point to another URL.
 - Sitemap URLs that do not return 200.
 - Thin pages under 100 words (a heuristic, not a Google rule).

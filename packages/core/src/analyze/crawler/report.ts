@@ -22,7 +22,8 @@ import type {
   CrawlRequestObservation,
   ExternalLinkCheckState,
 } from '../monitoring/types.js'
-import { auditCrawlPages, auditCrawlRequests } from './audit.js'
+import { auditCrawlPages } from './audit.js'
+import { auditCrawlRequests } from './audit-requests.js'
 import { CRAWL_COVERAGE_CAVEAT_PREFIX } from './crawl-caveats.js'
 import {
   type CrawlSkippedUrlsByImpact,

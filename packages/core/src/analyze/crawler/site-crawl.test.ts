@@ -621,7 +621,15 @@ function offlineCrawlDependencies(
         urls: [],
         warnings: [],
         dataStatus: 'complete',
-        source: { sitemapsFetched: 0, lastmods: [], documents: [] },
+        source: {
+          sitemapsFetched: 0,
+          lastmods: {
+            observed: 0,
+            malformed: { count: 0, samples: [] },
+            future: { count: 0, samples: [] },
+          },
+          documents: [],
+        },
         truncation: { possiblyTruncated: false },
       }) as never,
     fetchStatusPage: async (url) => ({

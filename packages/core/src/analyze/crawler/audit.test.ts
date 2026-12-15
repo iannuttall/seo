@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { listRules } from '../../rules.js'
 import type { CrawlRequestObservation } from '../monitoring/types.js'
-import { auditCrawlPages, auditCrawlRequests } from './audit.js'
+import { auditCrawlPages } from './audit.js'
 import { crawlPage as page } from './audit.test-fixtures.js'
+import { auditCrawlRequests } from './audit-requests.js'
 import { googlebotCutEvidence } from './html-size.js'
 
 test('auditCrawlRequests preserves failures and redirect request identity', () => {
@@ -550,7 +551,7 @@ test('auditCrawlRequests flags a redirect whose target canonical points back', (
     outcome: 'response',
     finalUrl: to,
     status: 200,
-    redirectChain: [{ url: from, status: 307, location: to }],
+    redirectChain: [{ url: from, status: 301, location: to }],
     extraction: 'complete',
   })
   const issues = auditCrawlRequests(

@@ -233,6 +233,9 @@ CREATE TABLE IF NOT EXISTS pages (
   -- 1 when the robots or googlebot meta tag or an X-Robots-Tag for Google
   -- says noindex; a header scoped to another crawler does not count.
   google_noindex INTEGER,
+  -- Bing's noarchive or nocache from the robots or bingbot meta tags or an
+  -- X-Robots-Tag for Bing, nocache when both.
+  bing_ai TEXT,
   -- application/ld+json blocks whose JSON does not parse.
   jsonld_invalid INTEGER,
   words INTEGER,
@@ -304,6 +307,7 @@ export const PAGES_ADDED: [string, string][] = [
   ['raw', 'TEXT'],
   ['google_noindex', 'INTEGER'],
   ['jsonld_invalid', 'INTEGER'],
+  ['bing_ai', 'TEXT'],
 ]
 
 export const CHECK_STATE_ADDED: [string, string][] = [

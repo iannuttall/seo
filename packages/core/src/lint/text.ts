@@ -36,7 +36,7 @@ function push(result: Sentence[], text: string, from: number, to: number) {
 }
 
 export function words(text: string): string[] {
-  return text.match(/[A-Za-z0-9][A-Za-z0-9'\u2019-]*/g) ?? []
+  return text.match(/[A-Za-z0-9][A-Za-z0-9'\u2019\u2010\u2011\u2012-]*/g) ?? []
 }
 
 const FINITE = new Set(

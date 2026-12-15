@@ -124,7 +124,7 @@ The quick wins, low CTR, striking distance and content decay sections are covere
 | `bing` | Bing's top queries and pages with Google's numbers for the same rows beside them, how many queries each engine lists, and pages that one engine shows and the other doesn't. Needs [Bing connected](/docs/bing). |
 | `issues` | A list of what the quick wins, low CTR, striking distance and content decay checks found, kept between sessions, with what you marked each one. See [keep a list of issues](#keep-a-list-of-issues). |
 | `cited-pages` | Every page on another site that your latest [AI answer check](/docs/weekly-site-audit#ai-answer-check) cites, most cited first, with what kind of page it is, whether it already mentions you, which competitors it names and what to do next. [How to work through the cited pages](/docs/ai-visibility#see-which-pages-ai-answers-cite). |
-| `prune` | Pages with no Google clicks in the last 90 days that are at least 60 days old, each with a suggested action: merge, combine, redirect, improve or cut, or cut, or keep with the reason. [How to prune pages with no clicks](#prune-pages-with-no-clicks). |
+| `prune` | Pages with no Google clicks in the last 90 days that are at least 60 days old, each with a suggested action, or the reason it stays. Suggestions only. [How to prune pages with no clicks](#prune-pages-with-no-clicks). |
 | `progress` | How far the site has come since its baseline, week by week, with your tracked searches and AI answers. [How to read your progress](#follow-progress-since-your-baseline). |
 | `weekly-audit` | What the [weekly site audit](/docs/weekly-site-audit#read-the-results)'s latest crawl found, with what is new, back or resolved since the crawl before. Only for sites in the audit. |
 
@@ -172,7 +172,7 @@ The `cited-pages` section lists the pages on other sites that your latest AI ans
 
 ## Prune pages with no clicks
 
-The `prune` section lists pages that got no clicks from Google in the last 90 days and are at least 60 days old. It reads your sitemap as well as Search Console, so it also finds pages Google never shows at all. Each page gets a suggested action and the evidence for it.
+The `prune` section lists pages that got no clicks from Google web search in the last 90 days and are at least 60 days old. It reads your sitemap as well as Search Console, and counts every form of a page's address (with or without www, a trailing slash or a query string) as one page. Each page gets a suggested action and the evidence for it. It only suggests: nothing changes until you approve each page.
 
 ```prompt
 Which pages on example.com get no clicks, and what should I do with each one?
@@ -180,17 +180,17 @@ Which pages on example.com get no clicks, and what should I do with each one?
 
 What each action means:
 
-- **merge**: another of your pages gets the clicks for this page's searches. Move anything useful into that page, then redirect this one to it.
-- **combine**: several pages share the same searches and none gets clicks. Write one page from the best of them and redirect the rest to it.
-- **redirect**: the page gets visits from other channels. Send it to the closest page on the same topic, never the home page, which Google treats as a [soft 404](https://developers.google.com/search/docs/crawling-indexing/http-network-errors#soft-404-errors).
-- **improve or cut**: Google shows the page, but no page of yours gets clicks for its searches. Read it beside the pages that rank. Improve it when it can answer those searches, else cut it.
-- **cut**: no impressions, no visits, no related page. Remove it, and take it out of internal links and the sitemap.
-- **not live**: the sitemap lists a page that no longer answers. Take it out of the sitemap.
-- **keep**: the page is listed with the reason it stays.
+- **merge** means another of your pages gets clicks for at least two of this page's top three searches. Move anything useful into that page, then redirect this one to it.
+- **combine** means several pages share at least two searches and none gets clicks. Check whether one page should cover them, write it from the best of them and redirect the rest to it.
+- **improve or cut** means Google shows the page, but no page of yours wins its searches. Read it beside the pages that rank, then improve it or remove it.
+- **check index** means Search Console doesn't list the page. Its report lists top rows only, so that alone doesn't prove Google ignores it. Check whether Google indexes it first.
+- **review** means something the decision needs is unknown, such as the page's age, its visits, its earlier clicks or which pages convert. The row names what is missing.
+- **not live** means the sitemap lists a page that answers 404, 410 or a redirect.
+- **keep** lists the page with the reason it stays.
 
-Pages are kept when they are a conversion page in your business context, exist for people who already use the site (pricing, legal, docs, help, account and similar), are hubs with other pages under them, first showed in Google less than 60 days ago, had clicks in the 16 months before, get key events or regular visits from any channel in Google Analytics, get Bing clicks, or show high enough on page one that clicks are expected. That last one is a title and description job for [low-ctr](#learn-from-your-pages-that-get-the-most-clicks), not a page to remove. A page's age comes from Search Console history or the published date on the page. When neither says, the action is check age, so check your CMS first. The row says what to do once you know.
+Pages are kept when they are a conversion page in your business context, exist for people who already use the site (pricing, legal, docs, help, account and similar), are hubs with other pages under them, are less than 60 days old, had clicks in the 16 months before, get key events or 30 or more page views from any channel in Google Analytics, get Bing clicks, or show high enough on page one that clicks are expected. That last one is a title and description job for [low-ctr](#learn-from-your-pages-that-get-the-most-clicks), not a page to remove. Without Google Analytics or a business context, every page that isn't kept is review.
 
-Zero clicks only builds the list. Google's John Mueller [said](https://www.seroundtable.com/google-dont-delete-older-helpful-content-35846.html) age and traffic can make a list of pages that may be unhelpful, but shouldn't decide on their own, and that a page with unique value is worth keeping even when few people read it. So your agent reads each page, checks which ones other sites link to before suggesting a cut, and changes only the pages you approve. [The SEO loop](/docs/next#prune-pages-with-no-clicks) runs this every 90 days.
+Zero clicks only builds the list. Google's John Mueller [said](https://www.seroundtable.com/google-dont-delete-older-helpful-content-35846.html) age and traffic can make a list of pages that may be unhelpful, but shouldn't decide on their own, and that a page with unique value is worth keeping even when few people read it. So your agent reads each page and its canonical, checks which ones other sites link to before suggesting a removal, and redirects only to a live page on the same thing, because Google may treat a redirect to an unrelated page as a [soft 404](https://developers.google.com/search/docs/crawling-indexing/http-network-errors#soft-404-errors). [The SEO loop](/docs/next#prune-pages-with-no-clicks) runs this every 90 days.
 
 ## Follow progress since your baseline
 

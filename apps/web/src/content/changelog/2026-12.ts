@@ -5,9 +5,9 @@ export const entries: ChangelogEntry[] = [
     date: '2026-12-15',
     kind: 'New',
     title: 'Find pages to merge, redirect or remove',
-    text: 'Ask your agent which pages get no clicks and it lists every page with none from Google in 90 days, at least 60 days old, with whether to merge it, redirect it or remove it, and why.',
+    text: 'Ask your agent which pages get no clicks and it lists every page with none from Google in 90 days, at least 60 days old, with a suggested next step and why. Nothing changes until you approve each page.',
     points: [
-      'Pages that convert, get visits from other channels, had clicks before or exist for users, such as pricing and docs, are kept with the reason.',
+      'Pages that convert, get visits from other channels, had clicks before or exist for users, such as pricing and docs, are kept. Pages it lacks data on are marked for review, never for removal.',
     ],
     link: {
       href: '/docs/report#prune-pages-with-no-clicks',

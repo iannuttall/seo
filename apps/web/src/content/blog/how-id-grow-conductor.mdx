@@ -1,0 +1,497 @@
+---
+title: How I'd grow Conductor with SEO
+description: ChatGPT cites Conductor for parallel Claude Code agents, yet Google's AI still says it shut down. How I'd win back buyers and searches.
+heading: How I'd grow Conductor
+lead: ChatGPT already cites Conductor when developers ask how to run Claude Code agents in parallel, but Google's AI answers still tell buyers it shut down and rival pages answer every buying search. This is how I'd win those questions back and send them to pages that convert.
+date: '2026-12-15'
+topic: teardowns
+company: Conductor
+x:
+  company: conductor_build
+draft: false
+cover:
+  alt: Conductor's fluffy cream mascot in a grey cap conducts an orchestra of glowing laptops inside a lit concert hall, while the marquee outside is dark and passers-by walk on to smaller shops down the street.
+  title: left
+---
+
+import { taskPrompt } from '@/content/setup-prompts'
+
+export const indexMdBefore = `<pre>---
+title: "Conductor"
+description: "Run parallel Claude Code, Codex, and Cursor
+agents in isolated workspaces on your Mac."
+---
+
+# Conductor
+
+Run parallel coding agents on your Mac.
+…
+## Links
+- [Docs](/docs)
+- [Changelog](/changelog)
+- [Blog](/blog)</pre>`
+
+export const indexMdAfter = `<pre>---
+title: "Conductor"
+description: "Run Claude Code, Codex, Cursor and more in
+parallel, on your Mac or in cloud sandboxes."
+---
+
+# Conductor
+
+Conductor joined Meta in November 2026 and is still
+being developed. Sign-ups are open.
+
+- Each agent gets its own git worktree and branch
+- Local workspaces on macOS, cloud sandboxes that keep
+  running when your laptop is closed
+- Uses your own Claude and ChatGPT subscriptions or keys
+- Shared workspaces for teams, iOS app and an API
+- Plans: free Mac app; Pro, Team and Enterprise for Cloud</pre>`
+
+<SummaryStats
+  items={[
+    {
+      topic: 'Buying questions',
+      category: 'answers',
+      value: '13',
+      unit: 'of 30',
+      label: 'Missed on all four AI engines',
+      visual: {
+        kind: 'matrix',
+        columns: ['GPT', 'Gem', 'Mode', 'AIO'],
+        rows: [
+          { label: 'Cloud agents', cells: ['0/3', '0/3', '0/3', '0/1'] },
+          { label: 'Own subscriptions', cells: ['0/3', '0/3', '0/3', '0/2'] },
+          { label: 'Team workspace', cells: ['0/3', '0/3', '1/3', '0/3'] },
+        ],
+        footnote: '3 tries per engine · AI Overviews returned fewer answers',
+      },
+      detail: 'Conductor ships all three of these features today.',
+    },
+    {
+      topic: 'Conductor Cloud status',
+      category: 'ai',
+      value: '2',
+      unit: 'of 4 engines',
+      label: 'Say Conductor Cloud shut down',
+      visual: {
+        kind: 'matrix',
+        columns: ['GPT', 'Gem', 'Mode', 'AIO'],
+        rows: [
+          { label: 'Cloud available?', cells: ['✓', '✓', '✗', '✗'] },
+          { label: 'Shutting down?', cells: ['✓', '?', '✗', '✗'] },
+        ],
+        footnote: '✓ right · ✗ wrong · ? unsure, against the changelog and homepage',
+      },
+      detail: "Google's two AI answers read shutdown pages written before the reversal.",
+    },
+    {
+      topic: 'Non-brand search',
+      category: 'search',
+      value: '26',
+      unit: 'visits/mo',
+      label: 'Estimated Google visits from searches without "conductor" in them',
+      visual: {
+        kind: 'bars',
+        rows: [
+          { label: 'Paseo', value: 329, text: '329' },
+          { label: 'Vibe Kanban', value: 279, text: '279' },
+          { label: 'Paradev', value: 159, text: '159' },
+          { label: 'Conductor', value: 26, text: '26', highlight: true },
+        ],
+      },
+      detail: 'DataForSEO US estimates. Conductor has no product page to send them to.',
+    },
+    {
+      topic: '"conductor alternatives"',
+      category: 'search',
+      value: '6',
+      unit: 'rival pages',
+      label: "In Google's top 10, and none from Conductor",
+      visual: {
+        kind: 'bars',
+        max: 100,
+        rows: [
+          { label: 'Conductor (not listed)', value: 74, text: 'DR 74', highlight: true },
+          { label: 'Paseo (#5)', value: 65, text: 'DR 65' },
+          { label: 'Paradev (#2)', value: 62, text: 'DR 62' },
+          { label: 'Traycer (#9)', value: 52, text: 'DR 52' },
+          { label: 'Pane (#3)', value: 30, text: 'DR 30' },
+        ],
+      },
+      detail: 'Rivals with less authority answer the question about Conductor.',
+    },
+  ]}
+/>
+
+<ShortAnswer
+  class="my-8"
+  text="ChatGPT already cites Conductor for running Claude Code agents in parallel, and it comes up about as often as its closest rival, Paradev, on all four AI engines. But Google's AI answers still say Conductor Cloud shut down, 13 of 30 buying questions miss Conductor everywhere, and its site has no product, pricing or comparison page for buyers to land on. Rewrite the announcement and homepage first, then build pages for the features Conductor already has, and earn a place on the lists AI reads."
+/>
+
+## Where AI answers miss Conductor today
+
+I asked ChatGPT, Gemini, Google AI Mode and AI Overviews 30 questions developers ask when choosing a tool, without naming Conductor. Conductor comes up about as often as Paradev (formerly Superset) on every engine, and ahead of Emdash, Paseo and Vibe Kanban on ChatGPT and Gemini. The win is real on the core question:
+
+<PromptCard
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="What is the best app for running multiple Claude Code agents in parallel?"
+  left={{
+    label: 'Conductor today',
+    body: 'Mentioned in all 12 answers, and ChatGPT cites the homepage in 2 of its 3.',
+    verdict: 'Mentioned on every engine',
+    tone: 'accent',
+  }}
+  right={{
+    label: 'Who AI cites today',
+    body: "ChatGPT cites cmux and Nimbalyst; Google's answers cite Claude Code's own docs, Reddit and YouTube.",
+    verdict: 'Only ChatGPT links Conductor',
+    tone: 'warn',
+  }}
+/>
+
+The misses are the features Conductor already sells. Its cloud FAQ says agents keep working after you close the app, its homepage says "Bring your own subscriptions and keys", and it says Conductor is now multiplayer. None of that is on a page AI answers find.
+
+<PromptCard
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="Which tool keeps Claude Code agents running in the cloud after I close my laptop?"
+  left={{
+    label: 'Conductor today',
+    body: 'Conductor Cloud does exactly this, yet Conductor appeared in 0 of 3 tries on ChatGPT, Gemini and AI Mode, and in none of the answers AI Overviews returned.',
+    verdict: 'Missing across all four engines',
+    tone: 'warn',
+  }}
+  right={{
+    label: 'Who AI cites today',
+    body: "Claude Code's own docs on every engine, plus Northflank, aq.dev and boxes.dev.",
+    verdict: 'Anthropic and cloud hosts own it',
+    tone: 'accent',
+  }}
+/>
+
+<PromptCard
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="Which agent manager lets me use my own Claude and ChatGPT subscriptions?"
+  left={{
+    label: 'Conductor today',
+    body: 'Its changelog added sign in with ChatGPT and its blog confirms Claude plans work, yet Conductor appeared in 0 of 3 tries on ChatGPT, Gemini and AI Mode, and in none of the answers AI Overviews returned.',
+    verdict: 'Missing across all four engines',
+    tone: 'warn',
+  }}
+  right={{
+    label: 'Who AI cites today',
+    body: 'Small tools with a page on exactly this, such as Simple Agent Manager, Magpie, Bento and Spiritt, plus Reddit threads.',
+    verdict: 'Single-purpose pages win',
+    tone: 'accent',
+  }}
+/>
+
+<PromptCard
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="What is the best workspace for a team that codes with AI agents together?"
+  left={{
+    label: 'Conductor today',
+    body: 'Its homepage says Conductor is now multiplayer, yet Conductor appeared once in 12 answers (one AI Mode try).',
+    verdict: 'Almost never recommended',
+    tone: 'warn',
+  }}
+  right={{
+    label: 'Who AI cites today',
+    body: 'Cursor, Zed, Nimbalyst and aq.dev, with Reddit, Medium and YouTube underneath.',
+    verdict: 'Editors with team pages win',
+    tone: 'accent',
+  }}
+/>
+
+When an engine does link Conductor, it links the homepage (5 of ChatGPT's 6 citations and 2 of AI Overviews' 3) or a docs page. There's no product or use-case page to cite. Gemini linked Paradev 5 times, mostly to its comparison pages, and Conductor never.
+
+<CompareBars
+  title="ChatGPT answers that mention or cite each tool"
+  caption="30 buying questions asked without naming Conductor (DataForSEO, US). On the other engines Conductor and Paradev are also about even (Gemini 11 vs 13, AI Mode 6 vs 7, AI Overviews 8 vs 8)."
+  highlight="Conductor"
+  unit="of 30"
+  rows={[
+    { label: 'Paradev', value: 10, note: 'Cited in 7, mentioned in 3 more' },
+    { label: 'Conductor', value: 9, note: 'Cited in 6 (5 to the homepage), mentioned in 3 more' },
+    { label: 'Emdash', value: 4, note: 'Cited in 1, mentioned in 3 more' },
+    { label: 'Paseo', value: 2, note: 'Cited in 2' },
+    { label: 'Vibe Kanban', value: 2, note: 'Mentioned in 2' },
+  ]}
+/>
+
+<Callout title="Product-fact check (separate from visibility)">
+Separately from the 30 buying questions, I asked five direct questions about Conductor to see whether AI gets its facts right (these don't count toward visibility). All four engines describe what the product does, and all four say sign-ups are open when asked that directly. But Google AI Mode and AI Overviews both say Conductor Cloud shut down and Conductor is winding down, citing articles and rival pages written before Conductor reversed the plan on 13 November. On price, Google's answers say Conductor "no longer sells paid plans", citing a rival's comparison page, and Conductor's own pricing page now redirects to the homepage.
+</Callout>
+
+## Where Conductor's search traffic lands
+
+DataForSEO estimates about 2,460 monthly US Google visits to conductor.build ([Domain Rating by Ahrefs](https://ahrefs.com/) 74). Most come from searches for "conductor ai", "conductor app" and similar. A third come from the bare word "conductor" (49,500 searches a month), which also means an orchestra's conductor and an enterprise SEO platform, so I don't count it as brand. For that word Google ranks the Meta announcement third.
+
+<TrafficMap
+  caption="Where conductor.build's estimated Google visits land (DataForSEO, US). Searches that don't contain “conductor” bring about 26 of them, mostly to the git worktrees docs page."
+  items={[
+    { label: 'Homepage', value: 1488, tone: 'brand', note: '"conductor ai", "conductor app", "conductor claude code"' },
+    { label: 'Meta announcement', value: 882, tone: 'other', note: 'Third for the bare word "conductor", with the shutdown plan struck through' },
+    { label: 'Docs', value: 63, tone: 'other' },
+    { label: 'Changelog and other pages', value: 26, tone: 'other' },
+  ]}
+/>
+
+Brand demand is the strength here, since people search for Conductor by name. The gap is everyone who needs a parallel agent app and hasn't heard of it. Paseo pulls about 329 non-brand visits, Vibe Kanban 279 and Paradev 159, which gets 147 of its 224 from comparison pages. Outside data can't show sign-ups, so Conductor's own analytics should judge every change below by downloads and sign-ups from each page.
+
+## 1. Tell Google and AI that Conductor is still running
+
+The announcement page is Conductor's second-biggest search page, and the version AI read first says the opposite of today. Its title is still "Conductor is joining Meta", it has no description or heading, and the shutdown text is only struck through. Charlie's "Conductor is back" post on X reached 223,000 views; the web page that ranks never got the same news.
+
+<SearchResult
+  title="Three pages to rewrite first"
+  caption="Switch tabs for each rewrite. The pricing page brings back the address that now redirects."
+  pages={[
+    {
+      label: 'Announcement',
+      before: {
+        url: 'https://www.conductor.build/announcement',
+        site: 'Conductor',
+        title: 'Conductor is joining Meta',
+        description: 'I have big news: Conductor is joining Meta. We launched Conductor a lifetime ago, in the distant past of July 2025.',
+      },
+      after: {
+        url: 'https://www.conductor.build/announcement',
+        site: 'Conductor',
+        title: 'Conductor at Meta, still building and open to sign-ups',
+        description: 'Conductor joined Meta in November 2026 and reversed its shutdown plan on 13 November. The Mac app, Conductor Cloud and new sign-ups are all open.',
+      },
+      note: 'Lead with the current status in plain text, then keep the history below a dated heading. Add a real heading and description.',
+    },
+    {
+      label: 'Homepage',
+      before: {
+        url: 'https://www.conductor.build/',
+        site: 'Conductor',
+        // seo-lint-ignore dash
+        title: 'Conductor - Run a team of coding agents in the cloud',
+        description: 'Run coding agents in isolated cloud sandboxes with Conductor Cloud.',
+      },
+      after: {
+        url: 'https://www.conductor.build/',
+        site: 'Conductor',
+        title: 'Run Claude Code and Codex in parallel | Conductor',
+        description: 'Run Claude Code, Codex, Cursor and more in parallel, each in its own git worktree, on your Mac or in cloud sandboxes. Use your own subscriptions.',
+      },
+      note: 'The homepage carries 7 of the 10 AI citations. Today the main text a crawler extracts is 8 words, and AI Overviews quotes the "Ludwig has entered the chat" demo as its answer.',
+    },
+    {
+      label: 'Pricing',
+      before: {
+        url: 'https://www.conductor.build/pricing',
+        site: 'Conductor',
+        title: '(redirects to the homepage)',
+        description: 'No pricing page. The FAQ says Conductor makes no money, and the cloud FAQ lists Pro, Team and Enterprise plans without prices.',
+      },
+      after: {
+        url: 'https://www.conductor.build/pricing',
+        site: 'Conductor',
+        title: 'Conductor plans and pricing',
+        description: "What's free on the Mac app, what Pro, Team and Enterprise add for Conductor Cloud, and what cloud compute costs today.",
+      },
+      note: 'Google AI cites a rival page that says Conductor stopped selling plans. One plain page settles it.',
+    },
+  ]}
+/>
+
+## 2. Build the product pages AI has nothing to cite
+
+Conductor has docs for every feature on the misses list, written for people who already installed it. A buyer page answers the same thing for someone choosing, with what it does, who it suits, setup, limits and price. Each target search below already has a direct rival or a lower-authority site on page one.
+
+<KeywordTable
+  caption="DataForSEO US volume and top-10 results. Conductor isn't in the top 10 for any of these; brand searches left out."
+  sortBy="volume"
+  columns={[{ key: 'keyword', label: 'Search', format: 'text' }, { key: 'volume', label: 'US searches', short: 'US', format: 'number' }, { key: 'page', label: 'Conductor page', format: 'text' }, { key: 'who', label: 'Who ranks today', short: 'Ranks', format: 'text' }]}
+  rows={[
+    { keyword: 'git worktree', volume: 14800, page: 'Git worktrees guide (#19 today)', who: 'git-scm, Claude Code docs' },
+    { keyword: 'claude code ui', volume: 1600, page: 'Homepage', who: 'claudecodeui, GitHub' },
+    { keyword: 'claude code remote', volume: 1600, page: 'iOS and remote control', who: 'Claude Code docs, Simon Willison' },
+    { keyword: 'claude code mobile', volume: 1000, page: 'iOS and remote control', who: 'Claude Code docs, Builder.io' },
+    { keyword: 'claude code gui', volume: 880, page: 'Homepage', who: 'Nimbalyst #4, opcode' },
+    { keyword: 'claude code cloud', volume: 720, page: 'Cloud agents', who: 'Duet, Beam' },
+    { keyword: 'claude code worktrees', volume: 720, page: 'Git worktrees guide', who: 'incident.io, MindStudio' },
+    { keyword: 'agentic ide', volume: 590, page: 'Homepage', who: 'Paradev #4, Nimbalyst #7' },
+    { keyword: 'best ide for claude code', volume: 590, page: 'Comparison', who: 'Nimbalyst #4, Paradev #5' },
+  ]}
+/>
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: 'Cloud agents that keep running',
+      metric: '720 US/mo, "claude code cloud"',
+      body: "Say what a cloud workspace is (a microVM per agent with the repo preinstalled), that it keeps going with the laptop shut, specs, GitHub-only limits and price. Answers the question all four engines missed.",
+      outcome: 'Competes with Duet and Beam; gives AI a page to cite for cloud agents.',
+    },
+    {
+      title: 'Use your Claude and ChatGPT subscriptions',
+      metric: 'Missed on all 4 engines',
+      body: 'One page on signing in with Claude and ChatGPT plans or API keys, which agents each covers, and what Conductor adds on top. Small single-purpose tools win this question today.',
+      outcome: 'Targets a buying question with no clear winner yet.',
+    },
+    {
+      title: 'Coding agents for teams',
+      metric: 'Missed on all 4 engines',
+      body: 'Multiplayer, shared workspaces, handing work to a teammate, admin, SOC 2 Type II and the invite-only Team plan, with a real screenshot of a shared session.',
+      outcome: 'Competes with Cursor and Zed team pages AI cites today.',
+    },
+    {
+      title: 'Run Claude Code from your phone',
+      metric: '1,000 + 1,600 US/mo',
+      body: "Conductor's iOS app and remote control in one page, to start, follow and merge agent work away from the Mac. Of the five tools I tracked, Paseo was the only one ChatGPT cited for the phone question.",
+      outcome: 'Targets "claude code mobile" and "claude code remote".',
+    },
+  ]}
+/>
+
+The git worktrees docs page already ranks 19th for "git worktree" and brings most of Conductor's non-brand visits. Rewrite it as the guide a developer wants (worktree vs branch, cleanup, ports, setup scripts, running agents in each), with Conductor as the shortcut at the end.
+
+## 3. Publish honest comparisons before rivals write them all
+
+"conductor alternatives" is a page one Conductor doesn't appear on. Six of the top ten results are rival product sites, and the AI Overview opens by saying Conductor's sign-ups are closed. Conductor can't rank its own alternatives page credibly by putting itself first, but it can publish tested comparisons that state where each tool wins.
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: 'Conductor vs Paradev vs Emdash',
+      metric: 'The rival AI mentions most',
+      body: 'Run the same three tasks in all three. Compare platforms (Emdash runs on Windows and Linux, Conductor on macOS), cloud, agents supported, review flow and price, and say plainly who each suits.',
+      outcome: 'Competes with Paradev #2 and Pane #3 on "conductor alternatives" (140/mo).',
+    },
+    {
+      title: 'Vibe Kanban alternatives',
+      metric: '70 US/mo, Vibe Kanban is sunsetting',
+      body: 'Rank the real options for Vibe Kanban users by fit, with Conductor in a separate "Where Conductor fits" panel. ChatGPT cited Conductor when I asked this once.',
+      outcome: 'Nimbalyst ranks #1 today with DR 50 against Conductor\'s 74.',
+    },
+    {
+      title: 'A tested Codex vs Claude Code comparison',
+      metric: '18,100 US/mo',
+      body: 'Conductor runs both, so it can give both the same task in parallel worktrees and publish the diffs, time and cost. No vendor of either agent can write this page.',
+      outcome: 'Competes with Composio and Firecrawl comparisons.',
+    },
+    {
+      title: 'Claude Code desktop app vs Codex app',
+      metric: 'Missed on all 4 engines',
+      body: "Where Anthropic's and OpenAI's own apps fit for parallel work, and when a separate agent manager is worth it. All four engines answered without Conductor.",
+      outcome: 'Turns a missed buying question into a cited page.',
+    },
+  ]}
+/>
+
+## 4. Turn 100,000 builders' data into pages people cite
+
+Conductor says over 100,000 builders use it, which means it sees how parallel agent work actually goes. Expert pages work when that first-party knowledge meets the exact searches developers already make. With the 3 rewrites, 4 product pages, worktrees guide and 4 comparisons above, these 8 bring the plan to 20 pages.
+
+<KeywordTable
+  title="Next 8 pages: guides and a data study"
+  caption="DataForSEO US searches and who ranks today. Conductor isn't in the top 10 for any of them; the last two have no measured volume and come from the AI answers."
+  sortBy="volume"
+  columns={[
+    { key: 'idea', label: 'Page idea', format: 'text' },
+    { key: 'kind', label: 'Type', format: 'text' },
+    { key: 'volume', label: 'US searches', short: 'US', format: 'number' },
+    { key: 'who', label: 'Who ranks today', short: 'Ranks', format: 'text' },
+  ]}
+  rows={[
+    { idea: 'What parallel Claude Code agents really cost', kind: 'Data', volume: 5400, who: 'Claude, CodeAgentSwarm' },
+    { idea: 'Claude Code agent teams vs separate workspaces', kind: 'Guide', volume: 2900, who: 'GitHub, MindStudio' },
+    { idea: 'Subagents or parallel agents: when to split work', kind: 'Guide', volume: 1600, who: 'Claude Academy, dev.to' },
+    { idea: 'MCP servers across parallel agents', kind: 'Guide', volume: 1600, who: 'Claude docs, DataCamp' },
+    { idea: 'Git worktree vs branch', kind: 'Guide', volume: 480, who: 'VS Code, Andrew Lock' },
+    { idea: 'What is an agentic development environment', kind: 'Guide', volume: 210, who: 'Warp, GitKraken' },
+    { idea: 'How developers run parallel agents (yearly report)', kind: 'Data', volume: null, who: 'No study ranks' },
+    { idea: 'A dev server and port for every agent', kind: 'Guide', volume: null, who: 'Missed on all 4 engines' },
+  ]}
+/>
+
+The yearly report is the one I'd build first, with anonymised counts of agents per developer, how many workspaces end in a merged pull request, and which agents people pair. Every comparison writer in this space needs a number like that, and Conductor's usage and cost features already collect it.
+
+## 5. Earn mentions where AI answers look, and correct the stale ones
+
+These live pages cover Conductor's rivals without mentioning Conductor. Each is a comparison or list a reader would use, so the pitch is a short tested note, not a link request.
+
+<UrlMap
+  title="Seven live pages that cover rivals but not Conductor"
+  caption="All return 200 and don't mention Conductor in their visible text. DR from Ahrefs, link gap from DataForSEO."
+  rows={[
+    { url: 'unstoppable.ai/blog/categories/tool-comparisons/article/paseo-alternatives-multi-agent-workspaces-2026', action: 'DR 80', tone: 'change', note: 'Paseo alternatives: Paradev (11) and Paseo (8), 0 Conductor.' },
+    { url: 'ssw.com.au/rules/agentic-development-environment', action: 'DR 65', tone: 'change', note: 'Agentic development environment rule: Paradev, Emdash and Paseo, 0 Conductor.' },
+    { url: 'unanswered.io/guide/best-ide-for-claude-code-integration', action: 'DR 44', tone: 'change', note: 'Best IDE for Claude Code, with Paradev (10) and Nimbalyst (10) and 0 Conductor.' },
+    { url: 'amux.io/guides/best-ai-agent-multiplexers-2026/', action: 'DR 30', tone: 'change', note: '17 agent multiplexers ranked, with Paradev (12) and Emdash (5) and 0 Conductor.' },
+    { url: 'growyouragency.group/best-agentic-development-environments-coding-agents/', action: 'DR 18', tone: 'change', note: 'Best ADEs: Paradev, Emdash and Vibe Kanban, 0 Conductor.' },
+    { url: 'bitnesia.com/en/agentic-ide-tools-parallel-coding-agents', action: 'DR 10', tone: 'change', note: '7 tools for parallel agents, with Paseo (23), Paradev (17) and Emdash (13) and 0 Conductor.' },
+    { url: 'abhishek.it/blog/how-to-make-a-control-plane-for-coding-agents-2026', action: 'DR 7', tone: 'change', note: 'Control plane for agents: Paseo, Paradev and Emdash, 0 Conductor.' },
+  ]}
+/>
+
+The other half is correction. Google's two AI answers cite pages such as Buildful's Conductor comparison, InfoWorld, ADTmag and Proliferate when they say Conductor shut down. Byteiota (DR 68), Lightsprint and Buildful's shutdown guide say the same. Flavio Copes, Paradev and Nimbalyst already updated theirs. Send the editors the 13 November changelog entry and ask for a one-line update.
+
+## 6. What agents can read, and five crawl fixes
+
+Conductor already does most of what lets an agent read the site. `llms.txt` and Markdown copies help agents read cleanly; they don't win AI citations. The fixes are about what those copies say.
+
+<UrlMap
+  title="AI crawler, Markdown and crawl checklist"
+  caption="Verified live with seo crawl (326 pages) and curl against conductor.build."
+  rows={[
+    { url: 'robots.txt and bot access', action: 'Pass', tone: 'keep', note: 'Allows every AI search and training crawler; the homepage and docs return full HTML to OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, GPTBot and ClaudeBot.' },
+    { url: 'llms.txt and llms-full.txt', action: 'Pass', tone: 'keep', note: 'Both return 200 (9 KB index with 73 links, 20 of 20 checked live; 355 KB full file).' },
+    { url: '<url>.md and Accept header', action: 'Pass', tone: 'keep', note: 'Docs pages serve Markdown at .md URLs and through Accept: text/markdown.' },
+    { url: '/index.md and llms.txt summary', action: 'Fix', tone: 'change', note: 'The homepage copy for agents is 467 bytes and says "on your Mac" while the page sells the cloud; llms.txt calls Conductor "a Mac app". Add status, cloud, plans and features (below).' },
+    { url: '/announcement', action: 'Fix', tone: 'change', note: 'Google sends this page 882 visits a month, yet it has no description or heading, and /announcement.md returns 404.' },
+    { url: '/blog', action: 'Fix', tone: 'change', note: 'Canonical points to the homepage and reuses its title, and none of the 4 posts are in the sitemap. Give the blog its own canonical and add the posts.' },
+    { url: '/blog/context, /blog/diff-tools', action: 'Fix', tone: 'change', note: 'Both 404 and are linked twice each; /blog/announcing-our-22m-series-a 404s with a link from another site. Redirect each to its live post.' },
+    { url: 'conductor.build to www', action: 'Fix', tone: 'change', note: 'Preventative best practice: the bare domain sends a temporary 307. Make it a permanent 301.' },
+  ]}
+/>
+
+<BeforeAfter
+  title="The homepage copy agents read"
+  before={{ label: '/index.md today', html: indexMdBefore }}
+  after={{ label: 'With the facts', html: indexMdAfter }}
+  caption="What an agent gets when it asks Conductor's homepage for Markdown."
+/>
+
+## What I'd change to win AI answers and developer sign-ups
+
+<PlanSteps
+  steps={[{"title": "Rewrite the announcement and homepage", "body": "Lead the announcement with today's status, give it a heading and description, and give the homepage a title and readable copy about parallel agents."}, {"title": "Bring back a pricing page", "body": "State what's free, what Pro, Team and Enterprise add, and what Cloud costs."}, {"title": "Publish 4 product pages", "body": "Cloud agents, your own subscriptions, teams, and phone and remote control."}, {"title": "Rewrite the git worktrees guide", "body": "Make the page that already ranks 19th the guide a developer wants."}, {"title": "Publish 4 honest comparisons", "body": "Conductor vs Paradev vs Emdash, Vibe Kanban alternatives, Codex vs Claude Code, and the two desktop apps."}, {"title": "Ship the next 8 pages", "body": "Six guides, the cost study and the yearly parallel agents report."}, {"title": "Pitch 7 pages and correct the stale ones", "body": "Send each author a tested note, and send the 13 November changelog to every page still saying Conductor shut down."}, {"title": "Ship the crawl fixes", "body": "Fill in /index.md and llms.txt, fix the blog canonical and sitemap, redirect the 404s and make the domain redirect permanent."}]}
+/>
+
+Then check the results:
+
+<PlanSteps
+  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every changed and new URL to Index My Site, and to Bing through IndexNow."}, {"marker": "Day 3", "title": "Check the announcement result", "body": "Confirm Google shows the new title and description for the announcement and homepage."}, {"marker": "Day 7", "title": "First impressions", "body": "Check Search Console for \"claude code cloud\", \"claude code mobile\", \"git worktree\" and \"conductor alternatives\"."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "Compare downloads and sign-ups from each new page with the two weeks before, and count visits from AI assistants."}, {"marker": "Day 30", "title": "Ask the same 30 questions", "body": "Ask the same 30 buying questions and five product questions again, and check whether Google's AI answers now say Conductor is running."}]}
+/>
+
+## Get the changes seen quickly
+
+A page Google already ranks, like the announcement, can keep its old snippet for weeks. Submit every rewritten and new URL to [Index My Site](https://indexmysite.app/) as it ships, plus IndexNow for Bing and Copilot.
+
+## How I ran this
+
+Everything above came from SEO Skill, run by an agent. It sets up the free hosted MCP and the CLI crawl for you. New accounts get $1 of free research credit once Search Console is connected, or you can save a DataForSEO or Ahrefs key on your [account page](/account), never in the chat.
+
+<CodeBlock prompt value={taskPrompt(`Audit my site and how AI answers talk about us.
+Write 30 buying questions first, without naming our brand
+(best for the job, rival alternatives and comparisons, and
+use cases). Ask them in ChatGPT, Gemini, AI Mode and AI
+Overviews for us and our top competitors, then ask five
+direct questions about our product separately to check
+whether AI gets our facts right. Crawl the site, check what
+AI crawlers can read, and find the searches our buyers make
+that our product pages miss. Rank every fix by how close it
+sits to sign-ups.`, 'research', true)} />
+
+On your own site, SEO Skill adds Search Console clicks (including AI Overviews and AI Mode), sign-ups by page type, sign-ups from AI assistants, weekly AI share-of-voice tracking and monthly fact checks. Try the free [AEO readiness checker](/tools/aeo-readiness-checker) or [reverse-engineer tool](/tools/reverse-engineer-seo) first.
+
+If you're at Conductor, I'm happy to talk any of this through.

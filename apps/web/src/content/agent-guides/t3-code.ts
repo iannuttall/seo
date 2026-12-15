@@ -268,7 +268,7 @@ export const t3Code: AgentGuide = {
     {
       title: 'Claude SEO skill',
       text: 'SEO Skill in Claude Code on its own, with the questions it can answer.',
-      href: '/features/claude-seo',
+      href: '/guides/claude-seo',
       link: 'Claude SEO skill',
     },
     {

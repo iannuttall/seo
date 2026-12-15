@@ -243,11 +243,22 @@ Finding and writing pages uses [research](/docs/research), which runs on your pl
 - The kind of page that fits, such as a tool, comparison, alternatives page, pricing page, buying guide, case study, data study or about page, and what a good one has. Every kind is a landing page for your business, with your proof and a way to sign up or get in touch, not a blog post.
 - The People Also Ask questions and the sources the AI Overview cites.
 - The headings and word count of the top 5 pages, to check what the page must cover, not an outline to copy.
-- What only your business can show on the page, such as your own testing, data, customer results, photos or video, and who supplies it. If there's nothing, your agent tells you the page would restate what already ranks and asks before writing it.
+- What only your business can show on the page, such as your own testing, data, customer results, photos or video, and who supplies it.
+- The structured data (JSON-LD) the kind of page uses, holding only facts the page shows.
 
 The first-hand part comes from Google's [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#create-valuable-content), which asks for non-commodity content: a page built on your own testing or experience instead of a summary of what already ranks. Google's [post on the AI search conversation](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation) gives the same example, a shop sharing its own tests of running shoes instead of a top 10 list.
 
-It writes the page in your site's templates and voice, checks it with [`seo lint`](/docs/lint) and opens a draft pull request with the brief as its research table, for your review.
+### Give your view and proof
+
+Before it writes, your agent shows you the brief and asks for what only you can give. That's your view on the topic, such as what you'd tell a buyer and when you'd send them elsewhere, and the proof you have or who has it, such as your own numbers, a test, a customer story or a screenshot. It helps you get it where it can, such as taking screenshots of your product. If there's nothing, it tells you the page would restate what already ranks and asks whether to build it.
+
+### Read it before it goes live
+
+Your agent writes the page in your site's templates and voice, with your view and proof, and checks the copy with [`seo lint`](/docs/lint). As it writes, it keeps a short list of what you should check, most important first. It covers the claims and numbers the page rests on, what it assumed, how it used your view and proof, and the images the page needs.
+
+It then gives you the page, the list and the brief. Read the page and go through the list. Then ask yourself whether it says something no other page says, and whether you'd send it to a customer. For a page in another language, have a native speaker read it. How you check is up to you, and your agent publishes the page the way your project ships changes, only once you say it's ready.
+
+It starts the next page you approved once you've read this one, so pages don't pile up faster than you can read them.
 
 ## Plan a new site's pages
 

@@ -10,13 +10,14 @@ import SplitList from '@/components/SplitList.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
-const title = 'Claude SEO skill'
+const title = 'How to do SEO with Claude'
 const setupClient = 'claude-code'
 
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
-  { label: 'Features', href: '/features' },
-  { label: title },
+  { label: 'Guides', href: '/guides' },
+  { label: 'SEO in your agent', href: '/guides/seo-automation' },
+  { label: 'Claude' },
 ]
 
 const parts = [
@@ -120,6 +121,92 @@ const loop = [
   },
 ]
 
+const context = [
+  {
+    title: 'Put the business context in CLAUDE.md',
+    text: 'Add what the site sells, who buys it, its competitors and its voice to the CLAUDE.md at the root of the site’s repository. Claude Code reads it at the start of every session, so it never writes a page for the wrong buyer.',
+  },
+  {
+    title: 'One Claude project per site or client',
+    text: 'On claude.ai, give each site a project with its own instructions and files, such as the brand guide and last month’s report. Every chat in the project starts from them.',
+  },
+  {
+    title: 'One repository per site',
+    text: 'Start Claude Code in the site’s own repository, so its CLAUDE.md, its subagents and its pull requests stay with that site.',
+  },
+  {
+    title: 'Add each client’s Google account',
+    text: 'Link the Google account that reads each client’s Search Console on your seoskill.dev account page. Each report uses the account that can open the site.',
+    href: '/account',
+  },
+]
+
+const roles = [
+  {
+    title: 'Analyst',
+    text: 'Reads Search Console, Google Analytics and Bing through the seoskill tools and writes the weekly report. Turn off file edits for it.',
+  },
+  {
+    title: 'Marketer',
+    text: 'Writes briefs and new pages from the gaps SEO Skill finds, and checks each draft with seo lint before you see it.',
+  },
+  {
+    title: 'Developer',
+    text: 'Fixes technical issues such as redirects, canonicals and sitemaps, and opens a pull request for each change.',
+  },
+  {
+    title: 'Reviewer',
+    text: 'Reads each change before you do, on a different model from the one that wrote it.',
+  },
+]
+
+const analystAgent = `---
+name: seo-analyst
+description: Reads Search Console, Google Analytics and Bing with the seoskill tools and writes SEO reports. Use for any question about clicks, rankings or indexing.
+disallowedTools: Write, Edit
+model: sonnet
+---
+
+Report what the data shows and change nothing. Start with the report
+for the site, then ask for one section at a time. Say when data is
+missing or partial, and never call a Google update the cause of a drop.`
+
+const jobs = [
+  {
+    title: 'The weekly SEO run',
+    text: 'Monday morning. Claude calls seo_next, works through the due jobs and opens a pull request per change.',
+  },
+  {
+    title: 'The weekly report',
+    text: 'Clicks, queries and pages against last week, what the changes you merged did, and what AI answers mention or cite.',
+  },
+  {
+    title: 'The daily index check',
+    text: 'Pages that dropped out of Google, each with what to do. It stays quiet when nothing needs work.',
+  },
+  {
+    title: 'The monthly content refresh',
+    text: 'Pages losing clicks or stuck just off page one, each with a brief for the update.',
+  },
+]
+
+const schedulers = [
+  {
+    title: 'Claude Code routines',
+    text: 'A cloud scheduled task on a fresh clone of your repository that opens a pull request per change. Your computer can be off.',
+    href: '/guides/claude-code-routines',
+  },
+  {
+    title: 'Claude Duet',
+    text: 'Checks your site every week with the same connector, drafts the fixes and messages you only when something needs your decision.',
+    href: '/guides/claude-duet-seo',
+  },
+  {
+    title: 'Local scheduled tasks in the desktop app',
+    text: 'Desktop tasks can reach your machine, so they can run a site crawl with the CLI. They only start while your computer is awake.',
+  },
+]
+
 const costs = [
   {
     title: 'Every tool Claude calls is free',
@@ -156,11 +243,19 @@ const related = [
   { title: 'Claude', text: 'The custom connector for claude.ai, the desktop app and the mobile apps.', href: '/integrations/claude', icon: SmartPhone01Icon, link: 'Claude setup' },
   { title: 'Hosted MCP', text: 'Every tool the server gives Claude, and what the server keeps.', href: '/docs/mcp', icon: McpServerIcon },
   { title: 'SEO Skill vs Claude SEO', text: 'How SEO Skill compares with the Claude SEO plugin on GitHub.', href: '/alternatives/claude-seo', icon: GitCompareIcon, link: 'Comparison' },
-  { title: 'Claude Code routines', text: 'Run the SEO work as a weekly cloud scheduled task that opens a pull request per fix.', href: '/guides/claude-code-routines', icon: ComputerTerminal01Icon, link: 'Routines guide' },
-  { title: 'Claude Duet', text: 'Let Claude Duet check your site every week with the same connector and draft the fixes.', href: '/guides/claude-duet-seo', icon: SmartPhone01Icon, link: 'Duet guide' },
 ]
 
 const faq = [
+  {
+    question: 'Can Claude do SEO on its own?',
+    answer:
+      'Yes, on a schedule once SEO Skill is connected. A Claude Code routine runs the weekly jobs on a fresh clone of your repository and opens a pull request per change. New pages, redirects and deletions wait for your yes.',
+  },
+  {
+    question: 'Can I run SEO for clients with Claude?',
+    answer:
+      'Yes. Give each client a repository with its own CLAUDE.md, or a Claude project with its own instructions, and add their Google account on your seoskill.dev account page.',
+  },
   {
     question: 'Is the Claude SEO skill free?',
     answer:
@@ -195,17 +290,17 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Free Claude SEO skill for Claude Code and Claude.ai"
-  description="Free Claude SEO skill and MCP server for Claude Code, claude.ai and Claude Desktop, so Claude answers from your own Search Console and keyword data."
-  canonicalPath="/features/claude-seo"
+  title="Claude SEO skill and guide for Claude Code and claude.ai"
+  description="Do SEO with Claude. Add the free Claude SEO skill and MCP server to Claude Code or claude.ai, split the work into subagents and schedule the weekly run."
+  canonicalPath="/guides/claude-seo"
   {breadcrumbs}
   framed={false}
 >
   <main data-agent-content>
     <LandingHero
       title={title}
-      lead="Let Claude check your real clicks and index status before it answers an SEO question about your site."
-      answer="The Claude SEO skill is SEO Skill's instruction file plus a hosted MCP server that lets Claude read your Search Console, Google Analytics and keyword data. In Claude Code, one setup prompt adds both. On claude.ai and Claude Desktop, add the server as a custom connector, which every Claude plan can do. Every tool Claude calls is free and read only, and the seo CLI runs jobs like a staging crawl on your own machine."
+      lead="Add the Claude SEO skill, give Claude your site’s context, split the SEO work into subagents and schedule the jobs that repeat."
+      answer="SEO Skill lets Claude fix your SEO and win customers from Google and AI search. The Claude SEO skill is an instruction file plus a hosted MCP server that lets Claude read your Search Console, Google Analytics and keyword data, and one setup prompt adds both to Claude Code. On claude.ai and Claude Desktop, add the server as a custom connector. Then give Claude your site's context, hand each kind of SEO work to its own subagent and put the weekly run on a schedule."
       setupId="claude-seo-setup"
       author
       {setupClient}
@@ -376,6 +471,47 @@ seo compare --site example.com --date 2026-10-07`}
           <CodeBlock label="Ask your agent" prompt value="Use SEO Skill to improve example.com" wrap />
         </div>
       </SplitList>
+
+      <SplitList
+        id="context-heading"
+        title="Give Claude each site’s context"
+        text="Claude writes better pages when it starts from who the site sells to. Keep that context where Claude reads it at the start of every session."
+        items={context}
+      />
+
+      <SplitList
+        id="roles-heading"
+        title="Split the SEO work into Claude Code subagents"
+        text="A subagent is a Markdown file in .claude/agents with a description, the tools it may use and its model. Claude hands a job to the subagent whose description fits, or you @-mention one."
+        items={roles}
+      >
+        <div class="mt-6">
+          <CodeBlock label=".claude/agents/seo-analyst.md" value={analystAgent} wrap />
+        </div>
+      </SplitList>
+
+      <SplitList
+        id="jobs-heading"
+        title="Which SEO jobs to schedule with Claude"
+        text="These jobs pay off when they run without anyone asking. Each one is a short prompt that starts with the site and ends with what Claude should report."
+        items={jobs}
+      />
+
+      <SplitList
+        id="schedule-heading"
+        title="Where Claude runs scheduled SEO work"
+        text="Pick a scheduler by whether the job needs your repository, your machine or only your data."
+        items={schedulers}
+      />
+
+      <section class="site-frame" aria-labelledby="plugin-heading">
+        <SectionHeading
+          id="plugin-heading"
+          title="Is SEO Skill the Claude SEO plugin on GitHub?"
+          text="No. Claude SEO is a separate free Claude Code plugin of SEO skills and agents that audits websites. SEO Skill is one skill backed by a hosted MCP server, so it also works on claude.ai and your phone, and it reads your Search Console without a Google Cloud project."
+        />
+        <a class="font-medium text-foreground underline underline-offset-4" href="/alternatives/claude-seo">Compare SEO Skill and Claude SEO</a>
+      </section>
 
       <SplitList
         id="cost-heading"

@@ -74,15 +74,16 @@ const guides = (await getCollection('guides')).sort((a, b) => a.id.localeCompare
       </section>
 
       <section class="site-frame" aria-labelledby="guides-autonomous">
-        <SectionHeading id="guides-autonomous" title="Autonomous SEO with your agent" text="Run SEO Skill on a schedule in the agent you already use. It finds the work, your agent opens a pull request for each fix, and SEO Skill checks it worked." />
+        <SectionHeading id="guides-autonomous" title="SEO in your agent" text="How to do SEO in the agent you already use. SEO Skill finds the work, your agent opens a pull request for each fix, and SEO Skill checks it worked." />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <HomeCard
-            title="Autonomous SEO with any agent"
+            title="SEO in your own agent"
             text="Every agent that can run SEO Skill on a schedule, side by side, with a builder for the schedule."
             icon={Robot01Icon}
             href="/guides/seo-automation"
             link="Read the guide"
           />
+          <HomeCard title="How to do SEO with Claude" text="The Claude SEO skill in Claude Code and claude.ai, subagents for each kind of SEO work and where to schedule it." icon={Robot01Icon} href="/guides/claude-seo" link="Read the guide" />
           {agentGuides.map((guide) => <HomeCard title={guide.h1} text={guide.card} icon={Robot01Icon} href={guide.path} link="Read the guide" />)}
         </div>
       </section>

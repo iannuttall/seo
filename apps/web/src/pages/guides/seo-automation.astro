@@ -21,7 +21,7 @@ import type { SchemaBreadcrumb } from '@/lib/schema'
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
   { label: 'Guides', href: '/guides' },
-  { label: 'Autonomous SEO' },
+  { label: 'SEO in your agent' },
 ]
 
 const prompts = agentGuides.map((guide) => guide.prompt)
@@ -92,15 +92,15 @@ const faq = [
 ---
 
 <BaseLayout
-  title="SEO automation: autonomous SEO with your own agent"
-  description="Run your site’s SEO on a schedule in the agent you already use. SEO Skill finds the work, and your agent opens a pull request for each fix."
+  title="SEO automation and SEO guides for your own agent"
+  description="Do your site’s SEO in the agent you already use, with a guide for each one. SEO Skill finds the work, and your agent opens a pull request for each fix."
   canonicalPath="/guides/seo-automation"
   {breadcrumbs}
   framed={false}
 >
   <main data-agent-content>
     <LandingHero
-      title="Autonomous SEO with your own agent"
+      title="SEO in your own agent"
       lead="Copy the setup prompt, and see each step your agent runs and which changes always wait for you."
       answer="Autonomous SEO means your own agent does the SEO work on a schedule: it checks the data, picks what to fix, makes the change and checks the result. SEO Skill finds and ranks the work from your Search Console, analytics and keyword data, and your agent makes each change as a pull request. You can let small changes such as titles merge on their own, but new pages, template changes, redirects and deletions always wait for you."
       setupId="seo-automation-setup"
@@ -124,7 +124,7 @@ const faq = [
         <SectionHeading
           id="agents-heading"
           title="Which agents can run SEO on a schedule?"
-          text="Every agent here connects to the SEO Skill MCP server and has its own scheduler. Pick the one you already talk to; each guide has its own setup prompt."
+          text="Every agent here connects to the SEO Skill MCP server and has its own scheduler. Pick the one you already talk to. Each guide has its own setup prompt, and the Claude guide covers Claude Code and claude.ai together."
         />
         <div class="docs-prose mb-10 max-w-5xl overflow-x-auto">
           <table>
@@ -142,6 +142,7 @@ const faq = [
           </table>
         </div>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="Claude" text="The Claude SEO skill in Claude Code and claude.ai, subagents for each kind of SEO work and where to schedule it." icon={Robot01Icon} href="/guides/claude-seo" link="Claude guide" />
           {agentGuides.map((guide) => <HomeCard title={guide.name} text={guide.card} icon={Robot01Icon} href={guide.path} link={`${guide.name} guide`} />)}
         </div>
       </section>

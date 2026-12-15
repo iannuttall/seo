@@ -14,8 +14,10 @@ import {
   OG_IMAGE_FORMAT,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
+  OG_LOGO_SRC,
   type OgCoverAlign,
   ogCardFonts,
+  ogLogo,
   renderOgCoverCard,
 } from './og-card.ts'
 
@@ -30,10 +32,17 @@ const SECTION_ART = new Set([
   'tools',
 ])
 
-const sectionArtFile = (pathname: string) => {
-  const section = pathname.replace(/^\/+/, '').split('/')[0] ?? ''
-  const name = SECTION_ART.has(section) ? section : 'home'
-  return fileURLToPath(new URL(`../assets/og/${name}.webp`, import.meta.url))
+const artFile = (name: string) =>
+  fileURLToPath(new URL(`../assets/og/${name}.webp`, import.meta.url))
+
+// A page's own art in src/assets/og/pages (`/pricing/` -> pages/pricing.webp,
+// `/` -> pages/home.webp), else its section's art, else the home art.
+const pageArtFile = async (pathname: string) => {
+  const trimmed = pathname.replace(/^\/+|\/+$/g, '')
+  const own = artFile(`pages/${trimmed || 'home'}`)
+  if (await exists(own)) return own
+  const section = trimmed.split('/')[0] ?? ''
+  return artFile(SECTION_ART.has(section) ? section : 'home')
 }
 
 const ENTITIES: Record<string, string> = {
@@ -137,22 +146,25 @@ export const ogImages = (): AstroIntegration => ({
           )
         }
         // A post's own cover is the card's background; other pages get
-        // their section's art.
+        // their own art or their section's.
         const cover = readOgCover(html)
         const coverFile = cover
           ? path.join(outDir, decodeEntities(cover.src).replace(/^\/+/, ''))
-          : sectionArtFile(page.pathname)
+          : await pageArtFile(page.pathname)
         if (!(await exists(coverFile))) {
           throw new Error(`${page.pathname}: card art ${coverFile} is missing`)
         }
         const png = await render(
-          renderOgCoverCard({ title, align: cover?.align }),
+          renderOgCoverCard({ title, align: cover?.align ?? 'left' }),
           {
             width: OG_IMAGE_WIDTH,
             height: OG_IMAGE_HEIGHT,
             format: OG_IMAGE_FORMAT,
             fonts: ogCardFonts,
-            images: [{ src: OG_COVER_SRC, data: () => readFile(coverFile) }],
+            images: [
+              { src: OG_COVER_SRC, data: () => readFile(coverFile) },
+              { src: OG_LOGO_SRC, data: ogLogo },
+            ],
           },
         )
         await writeFile(imageFile, png)

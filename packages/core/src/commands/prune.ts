@@ -45,7 +45,7 @@ import {
 
 export const PRUNE_SECTION = 'prune'
 export const PRUNE_SECTION_TEXT =
-  'Pages with no Google clicks in the last 90 days that are at least 60 days old, from the sitemap and Search Console, each with a suggested action: merge into the page of the site that gets the clicks for its searches, combine with other pages that share its searches into one, redirect, or cut. Each row has its impressions and top search, its clicks in the 16 months before, Google Analytics sessions and key events from every channel, Bing clicks and its age. Pages that convert, get visits, had clicks earlier, exist for users (pricing, legal, docs, account) or show on page one where clicks are expected are kept, with the reason. Zero clicks only builds the list: read each page before acting.'
+  'Pages with no Google clicks in the last 90 days that are at least 60 days old, from the sitemap and Search Console, each with a suggested action: merge into the page of the site that gets the clicks for its searches, combine with other pages that share its searches into one, redirect, improve or cut, cut, or check age when nothing says how old it is. Each row has its impressions and top search, its clicks in the 16 months before, Google Analytics sessions and key events from every channel, Bing clicks and its age. Pages that convert, get visits, had clicks earlier, exist for users (pricing, legal, docs, account), are hubs for other pages, first showed in Google less than 60 days ago or show on page one where clicks are expected are kept, with the reason. Zero clicks only builds the list: read each page before acting.'
 
 const WINDOW_DAYS = 90
 const MIN_AGE_DAYS = 60
@@ -58,6 +58,9 @@ const QUERIES_PER_PAGE = 3
 const QUERY_ROWS = 5_000
 // Pages with no Search Console history whose published date is read live.
 const MAX_DATED = 50
+// Pages whose own history is read when the site-wide history hit the row
+// limit, most impressions first.
+const MAX_HISTORY = 2_000
 const TIMEOUT_MS = 6000
 const MAX_BYTES = 300_000
 // Sessions from every channel in 90 days that keep a page: about one every
@@ -70,15 +73,27 @@ const EXPECTED_CLICKS = 3
 const USER_PATHS =
   /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:pricing|plans|prices|legal|privacy|terms|tos|cookies?|gdpr|imprint|impressum|security|accessibility|docs?|documentation|help|support|faq|about|contact|careers|jobs|team|press|login|log-in|signin|sign-in|signup|sign-up|register|account|dashboard|app|checkout|cart|basket|changelog|status|unsubscribe|thank-you|thanks)(?:\/|$|\.)/i
 
-type Action = 'merge' | 'combine' | 'redirect' | 'cut' | 'not live' | 'keep'
+type Action =
+  | 'merge'
+  | 'combine'
+  | 'redirect'
+  | 'improve or cut'
+  | 'cut'
+  | 'check age'
+  | 'not live'
+  | 'keep'
 const ORDER: Action[] = [
   'merge',
   'combine',
   'redirect',
+  'improve or cut',
   'cut',
+  'check age',
   'not live',
   'keep',
 ]
+// Files that are not pages, such as llms.txt or a PDF.
+const NOT_A_PAGE = /\.(?!html?$|php$|aspx?$)[a-z0-9]{1,5}$/i
 
 type Totals = {
   url: string
@@ -227,6 +242,15 @@ export async function runPrune(
   for (const [key, page] of now) {
     if (page.clicks === 0) candidates.set(key, page)
   }
+  // Paths with other sitemap pages under them, such as /guides.
+  const hubs = new Map<string, number>()
+  for (const url of sitemap.urls) {
+    const parts = pathOf(url).split('/').filter(Boolean)
+    for (let i = 1; i < parts.length; i++) {
+      const hub = `/${parts.slice(0, i).join('/')}`
+      hubs.set(hub, (hubs.get(hub) ?? 0) + 1)
+    }
+  }
   let unjudged = 0
   for (const url of sitemap.urls) {
     const key = keyOf(url)
@@ -250,7 +274,53 @@ export async function runPrune(
     why: string
   }
   const rows: Row[] = []
+  // When the site-wide history hit the row limit, read the history of the
+  // candidates it left out, page by page, so their age and earlier clicks
+  // are known. A page read this way and still missing had none.
+  let notRead = 0
+  const lookedUp = new Set<string>()
+  if (historyCapped) {
+    const all = [...candidates]
+      .filter(
+        ([key, page]) => !before.has(key) && !NOT_A_PAGE.test(pathOf(page.url)),
+      )
+      .sort(
+        (a, b) =>
+          b[1].impressions - a[1].impressions || a[0].localeCompare(b[0]),
+      )
+
+    notRead = Math.max(0, all.length - MAX_HISTORY)
+    const missing = all.slice(0, MAX_HISTORY)
+    for (const batch of regexBatches(missing.map(([, page]) => page.url))) {
+      const found = await read(site, {
+        startDate: shiftIsoDate(range.endDate, 10 - KEPT_DAYS),
+        endDate: cutoff,
+        dimensions: ['page'],
+        type: 'web',
+        dataState: 'final',
+        maxRows: batch.length * 2,
+        dimensionFilterGroups: [
+          {
+            filters: [
+              {
+                dimension: 'page',
+                operator: 'includingRegex',
+                expression: `^(?:${batch.map(escapeRegex).join('|')})/?$`,
+              },
+            ],
+          },
+        ],
+      })
+      for (const [key, page] of byPage(found.rows)) before.set(key, page)
+      for (const url of batch) lookedUp.add(keyOf(url))
+    }
+  }
+  // Search Console has the site before the cutoff, so a page it first
+  // shows after the cutoff has had less than 60 days in Google.
+  const known = (key: string) =>
+    (!historyCapped && history.rows.length > 0) || lookedUp.has(key)
   for (const [key, page] of candidates) {
+    if (NOT_A_PAGE.test(pathOf(page.url))) continue
     const earlier = before.get(key)
     const visits =
       ga && typeof ga !== 'string' ? landingPage(ga, page.url) : undefined
@@ -260,17 +330,21 @@ export async function runPrune(
         ? page.impressions *
           (CTR_BASELINE[Math.max(1, Math.round(position))] ?? 0)
         : 0
-    const path = pathOf(page.url)
+    const path = pathOf(page.url).replace(/\/+$/, '') || '/'
     const row: Row = {
       url: page.url,
       impressions: page.impressions,
       position: position === null ? null : Math.round(position * 10) / 10,
-      earlier: earlier ? earlier.clicks : historyCapped ? null : 0,
+      earlier: earlier ? earlier.clicks : known(key) ? 0 : null,
       sessions: visits?.sessions ?? null,
       keyEvents: visits?.keyEvents ?? null,
       bing: bing.clicks.get(key) ?? null,
       // In Search Console before the cutoff, so at least 60 days old.
-      age: earlier?.impressions ? `over ${MIN_AGE_DAYS} days` : 'unknown',
+      age: earlier?.impressions
+        ? `over ${MIN_AGE_DAYS} days`
+        : page.impressions && known(key)
+          ? `first in Google after ${cutoff}`
+          : 'unknown',
       action: 'cut',
       target: '',
       query: '',
@@ -278,6 +352,8 @@ export async function runPrune(
     }
     const keep = [
       path === '/' && 'the home page',
+      hubs.get(path) &&
+        `a hub page with ${hubs.get(path)} sitemap pages under it`,
       onConversionPage(page.url, paths) &&
         'a conversion page in the business context',
       USER_PATHS.test(path) &&
@@ -288,6 +364,8 @@ export async function runPrune(
       (row.sessions ?? 0) >= MIN_SESSIONS &&
         `${row.sessions} sessions from every channel`,
       row.bing && `${row.bing} clicks from Bing`,
+      row.age.startsWith('first in Google') &&
+        `first showed in Google less than ${MIN_AGE_DAYS} days ago, too new to judge`,
       expected >= EXPECTED_CLICKS &&
         `about ${Math.round(expected)} clicks expected at this position: a title and description job`,
     ].find((reason): reason is string => typeof reason === 'string')
@@ -354,6 +432,8 @@ export async function runPrune(
     for (const query of mine) {
       for (const other of ranking.get(query) ?? []) {
         if (keyOf(other.url) === keyOf(row.url)) continue
+        // A redirect to the home page is a soft 404, so never a target.
+        if ((pathOf(other.url).replace(/\/+$/, '') || '/') === '/') continue
         if (other.clicks > 0) {
           winners.set(other.url, (winners.get(other.url) ?? 0) + other.clicks)
         } else if (zero.has(keyOf(other.url))) {
@@ -379,11 +459,23 @@ export async function runPrune(
     if ((row.sessions ?? 0) > 0) {
       row.action = 'redirect'
       row.why = `${row.sessions} sessions from every channel: redirect to the closest page on the same topic`
+    } else if (row.impressions) {
+      row.action = 'improve or cut'
+      row.why ||=
+        'Google shows it and no page of the site gets clicks for its searches: improve it if it answers them well, else cut it'
     } else {
-      row.why ||= row.impressions
-        ? 'no page of the site gets clicks for its searches'
-        : `no Google impressions in ${WINDOW_DAYS} days`
+      row.why ||= `no Google impressions in ${WINDOW_DAYS} days`
     }
+  }
+  // A page of unknown age is never suggested for pruning on its own.
+  for (const row of rows) {
+    if (
+      !row.age.startsWith('unknown') ||
+      ['keep', 'not live'].includes(row.action)
+    )
+      continue
+    row.why = `${row.action}${row.target ? ` into ${row.target}` : ''} once you confirm it is over ${MIN_AGE_DAYS} days old: ${row.why}`
+    row.action = 'check age'
   }
 
   rows.sort(
@@ -415,17 +507,16 @@ export async function runPrune(
       ? `Search Console returned its ${PAGE_ROWS.toLocaleString('en')}-row limit for these dates, so ${unjudged} sitemap ${unjudged === 1 ? 'page it did not list is' : 'pages it did not list are'} unknown, not zero, and left out.`
       : `Sitemap: ${sitemap.urls.length} pages from ${sitemap.files} ${sitemap.files === 1 ? 'file' : 'files'}${sitemap.partial ? `, partial (${sitemap.notes.join(' ')}), so pages missing from it are not listed` : ''}. A sitemap page Search Console does not list had no impressions.`,
     historyCapped
-      ? `The earlier period also hit the row limit, so a blank earlier_clicks is unknown, not zero.`
+      ? `The earlier period also hit the row limit, so the history of the ${lookedUp.size} pages it left out with the most impressions was read page by page${notRead ? `; for the other ${notRead} a blank earlier_clicks is unknown, not zero` : ''}.`
       : '',
     ga && typeof ga !== 'string'
       ? `sessions and key_events are Google Analytics landing page counts from every channel, ${range.startDate} to ${range.endDate} (property ${ga.propertyName}, ${ga.property})${ga.capped ? '; it did not list every landing page, so a blank is unknown, not zero' : ''}. ${MIN_SESSIONS} or more sessions keep a page (a heuristic).`
-      : `sessions and key_events are blank: ${typeof ga === 'string' ? ga : 'Google Analytics is not connected here'}. Check the site's own analytics before cutting a page.`,
+      : `sessions and key_events are blank: ${typeof ga === 'string' ? ga.replace(/\.+$/, '') : 'Google Analytics is not connected here'}. Check the site's own analytics before cutting a page.`,
     bing.note,
-    targeted.length <
-    rows.filter((row) => row.impressions > 0 && row.action !== 'keep').length
-      ? `Merge targets were looked up for the ${MAX_TARGETED} pages with the most impressions; the rest say cut or redirect without one.`
+    targeted.length === MAX_TARGETED
+      ? `Merge targets were looked up for the ${MAX_TARGETED} pages with the most impressions; the rest have none.`
       : '',
-    `merge: move what the page has that the target lacks into the target, then redirect it there with a 301. combine: the pages share searches and none gets clicks; check with research serp_overlap on their top searches whether one page should cover them, write it from the best of them and redirect the rest to it. redirect: send it with a 301 to the closest page on the same topic, never the home page, which Google treats as a soft 404. cut: remove it with a 404 or 410 and take it out of internal links and the sitemap. Before any of these, read the page: keep a page with unique value even with no clicks, and redirect instead of cutting a page other sites link to.`,
+    `merge: move what the page has that the target lacks into the target, then redirect it there with a 301. combine: the pages share searches and none gets clicks; check with research serp_overlap on their top searches whether one page should cover them, write it from the best of them and redirect the rest to it. redirect: send it with a 301 to the closest page on the same topic, never the home page, which Google treats as a soft 404. improve or cut: Google shows the page but no page of the site wins its searches; read it and the pages that rank, then improve it when it can answer them, else cut it. cut: remove it with a 404 or 410 and take it out of internal links and the sitemap. check age: neither Search Console nor the page says it is over ${MIN_AGE_DAYS} days old; check the CMS or git history first, and the why says what to do once it is. Before any of these, read the page: keep a page with unique value even with no clicks, and redirect instead of cutting a page other sites link to.`,
   ]
   return {
     text: rowsText({
@@ -477,6 +568,9 @@ async function searchesOf(
     })
     for (const row of result.rows) {
       const url = row.keys[0] ?? ''
+      // Searches with operators, such as site:, are tools, not people.
+      if (/\b(?:site|inurl|intitle|cache|related):/i.test(row.keys[1] ?? ''))
+        continue
       found.set(url, [...(found.get(url) ?? []), row])
     }
   }

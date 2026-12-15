@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.77.2
+
+### Fixed
+
+- The report's AI assistants section and `seo analytics --ai-referrals`
+  say Claude's Google Analytics count is unknown, not zero. SparkToro's
+  2026 dark traffic study found Google Analytics credited Claude for none
+  of 63 visits it sent, so agents no longer rank Claude below the other
+  assistants on that count.
+
 ## 0.77.1
 
 ### Fixed

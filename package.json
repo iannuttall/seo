@@ -118,7 +118,7 @@
     "htmlparser2": "10.1.0",
     "jsonc-parser": "^3.3.1",
     "libsql": "^0.5.29",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.7.0",
     "linkedom": "^0.18.14",
     "open": "^11.0.4",
     "p-queue": "^9.3.5",
@@ -126,19 +126,19 @@
     "picocolors": "^1.1.1",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
-    "playwright-core": "1.65.1",
+    "playwright-core": "1.65.2",
     "proper-lockfile": "^4.1.2",
     "robots-parser": "^3.1.2",
     "string-width": "^8.3.0",
     "turndown": "^7.2.5",
-    "undici": "^8.13.1",
+    "undici": "^8.14.1",
     "update-notifier": "^7.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.8",
     "turbo": "^2.11.13",
     "typescript": "^6.0.3"
   }

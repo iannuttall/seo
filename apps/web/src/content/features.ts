@@ -149,7 +149,7 @@ export const features = [
     icon: GridIcon,
   },
   {
-    path: '/features/claude-seo',
+    path: '/guides/claude-seo',
     title: 'Claude SEO skill',
     text: 'Add the skill and hosted MCP to Claude Code, claude.ai or Claude Desktop, and ask about your own Search Console and keyword data.',
     icon: McpServerIcon,

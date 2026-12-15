@@ -15,6 +15,8 @@ const publicDirectory = resolve(import.meta.dirname, '..', 'public')
 /** Pages from the earlier site that now live elsewhere. */
 export const pageRedirects = {
   '/blog/seo-agent': '/docs/getting-started',
+  // The Claude page became the Claude guide with the other agent guides.
+  '/features/claude-seo': '/guides/claude-seo',
   '/blog/seo-mcp-servers': '/docs/mcp',
   '/docs/start': '/docs/getting-started',
   // Searches for SEO reports landed on the old reports index.

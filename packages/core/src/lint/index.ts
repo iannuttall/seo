@@ -3,6 +3,7 @@
 
 export { defaultPreset, formatFromPath } from './extract.js'
 export {
+  LINT_READ_FOR,
   LINT_REVIEW_LENSES,
   LINT_RULES,
   type LintFileResult,

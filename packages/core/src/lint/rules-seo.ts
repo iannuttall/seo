@@ -373,11 +373,8 @@ function heroLength(ctx: Context) {
 }
 
 // Review lenses: lines a pattern can find but only a reader can judge.
-// Claims like "the best on the market" and "#1 rated" are the clearly
-// exaggerated product claims Google's 10 December 2026 rater guidelines
-// rate Low as mildly misleading content (section 5.2.3).
 const SUPERLATIVE =
-  /\b(?:one of the (?:best|strongest|biggest|largest|fastest|leading|most \w+)|the (?:best|strongest|biggest|largest|fastest|most \w+) \w+(?: \w+)? (?:in|on|for|of)\b|best-known|world's (?:best|leading|first)|leading \w+ (?:in|for)|best on the market\b|(?:number one|no\. ?1)[- ]rated\b|the (?:number one|no\. ?1) \w+(?: \w+)? (?:in|on|for|of)\b)|#1[- ]rated\b|\bthe #1 \w+(?: \w+)? (?:in|on|for|of)\b/gi
+  /\b(?:one of the (?:best|strongest|biggest|largest|fastest|leading|most \w+)|the (?:best|strongest|biggest|largest|fastest|most \w+) \w+(?: \w+)? (?:in|on|for|of)\b|best-known|world's (?:best|leading|first)|leading \w+ (?:in|for))/gi
 const INANIMATE =
   /\b(?:page|pages|data|numbers?|market|table|chart|site|results page|fix|plan|report|crawl|template|search|traffic|links?|query|queries) (?:is |are )?(?:waiting for|tells? (?:us|you)|wants?|rewards?|punishes|knows?|deserves?|begs?|screams?|whispers?|craves?)\b/gi
 const PROOF =
@@ -516,8 +513,7 @@ function reviews(ctx: Context) {
         .slice(Math.max(0, index - 1), index + 2)
         .map((sentence) => sentence.text)
         .join(' ')
-      // The claim's own "#1" is not a number that supports it.
-      if (/\d/.test(nearby.replace(found[0], ''))) continue
+      if (/\d/.test(nearby)) continue
       ctx.review(
         'evidence',
         block,

@@ -955,13 +955,14 @@ export async function accountCallback(
     userId,
     exp: Date.now() + SESSION_TTL,
   })
-  // A new web account starts its first run; others go back where they were.
+  // A new web account starts its first run, there now or, from a tool page,
+  // after it goes back to the tool's result. Others go back where they were.
   const firstRun = created && !state.link && !isConnectPath(next ?? '')
   if (firstRun) await first.startOnboarding(env, userId, state.site ?? null)
   return redirect(
     state.link
       ? loginUrl(env, state.link)
-      : firstRun
+      : firstRun && !toolPage(next ?? null)
         ? `${env.PUBLIC_URL}/account`
         : back,
     cookie(env, session, SESSION_TTL / 1000),

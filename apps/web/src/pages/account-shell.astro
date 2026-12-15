@@ -4,6 +4,7 @@
 // and adds a JSON state block; the script below shows the matching view.
 // Opened directly, it sends the visitor to /account.
 import AccountRow from '@/components/AccountRow.astro'
+import ClientSteps from '@/components/ClientSteps.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
 import FormInput from '@/components/FormInput.astro'
 import FormTextarea from '@/components/FormTextarea.astro'
@@ -16,6 +17,7 @@ import Accordion from '@/components/ui/accordion.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import Checkbox from '@/components/ui/checkbox.astro'
 import Select from '@/components/ui/select.astro'
+import { clients } from '@/content/integrations'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
 const primary = getButtonClasses('default')
@@ -94,6 +96,7 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
   { name: 'x-ahrefs-key', label: 'Ahrefs API key', type: 'password' },
   { name: 'x-typesafe-key', label: 'TypeSafe API key', type: 'password' },
 ]
+const chatgpt = clients.find((client) => client.id === 'chatgpt')
 ---
 
 <BaseLayout
@@ -258,8 +261,16 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
 
             <div data-step="agent" hidden>
               <h2 class="text-xl font-medium tracking-tight text-foreground">Connect your agent</h2>
-              <p class={note}>Copy this prompt into your agent. It installs SEO Skill and signs in to this account. This page notices when it connects.</p>
-              <SetupPrompts id="onboarding-setup" class="mt-6" inline />
+              <div data-agent-prompt>
+                <p class={note}>Copy this prompt into your agent. It installs SEO Skill and signs in to this account. This page notices when it connects.</p>
+                <SetupPrompts id="onboarding-setup" class="mt-6" inline />
+              </div>
+              {/* ChatGPT adds connectors in its own settings, so it gets the
+                  same steps as its integration page instead of a prompt. */}
+              <div data-agent-chatgpt hidden>
+                <p class={note}>Add SEO Skill to ChatGPT as a custom MCP server and sign in with the same Google account. This page notices when it connects.</p>
+                <div class="mt-6"><ClientSteps steps={chatgpt?.steps ?? []} note={chatgpt?.note} /></div>
+              </div>
               <p class="mt-4 flex items-center gap-2 text-sm text-foreground-muted" data-agent-waiting>
                 <span class="size-2 shrink-0 animate-pulse rounded-full bg-foreground-soft"></span>
                 <span>Waiting for your agent to connect.</span>
@@ -2428,6 +2439,9 @@ const keys: { name: string; label: string; type: 'text' | 'password' }[] = [
       // Your agent: the setup prompt for the agent they named, and a check
       // every few seconds until it signs in.
       if (step === 'agent') {
+        const chatgpt = onboarding.answers.agent === 'chatgpt'
+        show(root.querySelector('[data-agent-prompt]'), !chatgpt)
+        show(root.querySelector('[data-agent-chatgpt]'), chatgpt)
         const wanted = { 'claude-code': 'claude-code', codex: 'codex', cursor: 'cursor' }[onboarding.answers.agent ?? ''] ?? (onboarding.answers.agent ? 'other' : 'claude-code')
         root.querySelector<HTMLButtonElement>(`[data-setup-tab="${wanted}"]`)?.click()
         const finish = root.querySelector<HTMLInputElement>('[data-onboarding-finish]')

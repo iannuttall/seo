@@ -519,7 +519,7 @@ function aiText(ai: {
     ai.topLandingPages.length
       ? `Top landing pages from AI assistants: ${list(ai.topLandingPages, 'page')}.`
       : '',
-    'Only visits that pass a referrer or utm_source count; AI apps that send none show as Direct.',
+    "Only visits that pass a referrer or utm_source count; AI apps that send none show as Direct. Claude's count is unknown, not zero: in SparkToro's 2026 test, Google Analytics credited Claude for none of 63 visits it sent, so don't compare it with the other assistants.",
   ]
     .filter(Boolean)
     .join(' ')

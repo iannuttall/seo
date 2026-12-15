@@ -227,7 +227,7 @@ async function aiReferralRows(
         `${tool} ${total.sessions} sessions, ${total.key_events} key events`,
     )
   const notes = [
-    `Sessions whose source is an AI assistant (${AI_REFERRAL_SOURCES.map((source) => source.label).join(', ')}), on any channel. Google Analytics files most of them under Referral, so they are not in the Organic Search landing pages. Visits from Google's AI Overviews and AI Mode arrive as Google search and cannot be told apart here.`,
+    `Sessions whose source is an AI assistant (${AI_REFERRAL_SOURCES.map((source) => source.label).join(', ')}), on any channel. Google Analytics files most of them under Referral, so they are not in the Organic Search landing pages. Visits from Google's AI Overviews and AI Mode arrive as Google search and cannot be told apart here. Claude's count is unknown, not zero: in SparkToro's 2026 test, Google Analytics credited Claude for none of 63 visits it sent, so don't compare it with the other assistants.`,
   ]
   if (byTool.length) {
     notes.push(
@@ -235,7 +235,7 @@ async function aiReferralRows(
     )
   } else if (!capped) {
     notes.push(
-      'No sessions from AI assistants in these dates. Assistants that send no referrer, such as some apps, show as direct visits instead, so this is a floor.',
+      'No sessions from AI assistants in these dates. Assistants Google Analytics cannot credit, such as Claude and apps that send no referrer, show as direct visits instead, so this is a floor.',
     )
   }
   if (data.metadata?.subjectToThresholding) {

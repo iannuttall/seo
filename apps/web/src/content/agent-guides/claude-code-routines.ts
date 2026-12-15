@@ -129,7 +129,7 @@ export const claudeCodeRoutines: AgentGuide = {
     {
       title: 'Claude SEO skill',
       text: 'SEO Skill in Claude Code, claude.ai and Claude Desktop, and which parts each one uses.',
-      href: '/features/claude-seo',
+      href: '/guides/claude-seo',
       link: 'Claude SEO skill',
     },
     {

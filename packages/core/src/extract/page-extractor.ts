@@ -1,5 +1,5 @@
 import { type CheerioAPI, load } from 'cheerio'
-import { combineRobotsValues } from '../robots-directives.js'
+import { bingAiControl, combineRobotsValues } from '../robots-directives.js'
 import type {
   ContentExtractor,
   ExtractedPage,
@@ -699,15 +699,17 @@ export async function extractPage(
           ),
         ]
       : []
-  const metaRobots = combineRobotsValues(
+  const robotsMeta = (agent: string) =>
     $('meta[name]')
       .toArray()
       .filter((element) => {
         const name = $(element).attr('name')?.trim().toLowerCase()
-        return name === 'robots' || name === 'googlebot'
+        return name === 'robots' || name === agent
       })
-      .map((element) => $(element).attr('content')),
-  )
+      .map((element) => $(element).attr('content') ?? '')
+  const metaRobots = combineRobotsValues(robotsMeta('googlebot'))
+  const xRobotsTag = safeText(headerValue(fetchResult.headers, 'x-robots-tag'))
+  const bingAi = bingAiControl(robotsMeta('bingbot'), xRobotsTag)
   const content =
     extractor === 'crawler'
       ? crawlerMainContent($, fetchResult.finalUrl)
@@ -743,7 +745,8 @@ export async function extractPage(
       element.attr('content'),
     ),
     metaRobots,
-    xRobotsTag: safeText(headerValue(fetchResult.headers, 'x-robots-tag')),
+    xRobotsTag,
+    ...(bingAi ? { bingAi } : {}),
     canonical: canonicalEvidence.selectedRaw,
     canonicalEvidence,
     lang: safeText($('html').attr('lang')),

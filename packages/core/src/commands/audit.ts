@@ -4,6 +4,10 @@ import {
   redirectNote,
   redirectSubmitText,
 } from './audit-checks.js'
+import {
+  SHORT_DESCRIPTION_CHARACTERS,
+  SHORT_TITLE_CHARACTERS,
+} from './page-facts.js'
 import type { Detail } from './present.js'
 import {
   type Caller,
@@ -125,7 +129,7 @@ export type AuditAccess = {
 export const AUDIT_SECTION = 'weekly-audit'
 
 export const AUDIT_SECTION_TEXT =
-  'What the weekly crawl of the site found (broken and redirected internal links, redirect chains and loops, missing, empty or duplicate titles and descriptions, missing H1s, slow pages, invalid JSON-LD, noindex for Google, canonicals to another page, sitemap URLs that do not return 200, thin pages, tags that JavaScript changes, a missing llms.txt, broken links in it and conversion pages it does not list, and broken Markdown copies of pages), with what is new, back or resolved since the crawl before. Only for sites in the weekly site audit.'
+  'What the weekly crawl of the site found (broken and redirected internal links, redirect chains and loops, missing, empty, duplicate or very short titles and descriptions, same-site temporary redirects, Bing noarchive or nocache tags that limit Copilot, missing H1s, slow pages, invalid JSON-LD, noindex for Google, canonicals to another page, sitemap URLs that do not return 200, thin pages, tags that JavaScript changes, a missing llms.txt, broken links in it and conversion pages it does not list, and broken Markdown copies of pages), with what is new, back or resolved since the crawl before. Only for sites in the weekly site audit.'
 
 // Plain names for each rule. Heuristics say so.
 export const AUDIT_RULES: Record<string, string> = {
@@ -138,6 +142,12 @@ export const AUDIT_RULES: Record<string, string> = {
   description_missing: 'Pages with no meta description',
   description_empty: 'Pages with an empty meta description',
   description_duplicate: 'Meta descriptions used by more than one page',
+  title_short: `Titles under ${SHORT_TITLE_CHARACTERS} characters (heuristic: Bing gives no number)`,
+  description_short: `Meta descriptions under ${SHORT_DESCRIPTION_CHARACTERS} characters (heuristic: Bing gives no number)`,
+  temporary_redirect:
+    'Same-site 302 or 307 redirects, which say the move is temporary',
+  bing_noarchive: "Pages whose noarchive keeps them out of Copilot's links",
+  bing_nocache: 'Pages whose nocache limits Copilot to the title and snippet',
   redirect_chain:
     'Redirects that lead to another redirect (two or more hops, or a loop)',
   redirect_canonical_loop:

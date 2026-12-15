@@ -50,6 +50,32 @@ A `noindex` tag or a canonical pointing elsewhere is reported as what the page s
 
 The crawl reports a page whose robots tag or `X-Robots-Tag` header says `nosnippet` or `max-snippet:0`. Google's [guide to its AI features](https://developers.google.com/search/docs/appearance/ai-features) says a page has to be indexed and able to show in Search with a snippet before it can be a link in AI Overviews or AI Mode, so that page is left out of them. If you meant it, leave it. To keep one part of a page out of snippets and AI answers, put [`data-nosnippet`](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag#data-nosnippet-attr) on that part instead. The [page check](/docs/page) flags the same thing for one URL.
 
+### Pages kept out of Copilot answers
+
+Ask your agent to find leftover Bing tags:
+
+```prompt
+Crawl https://example.com and list every page that limits what Copilot can do with it
+```
+
+The crawl reports a page whose robots or `bingbot` meta tag, or its `X-Robots-Tag` header, says `noarchive` or `nocache`. Bing's [list of robots tags](https://www.bing.com/webmasters/help/robots-meta-tags-and-attributes-that-bing-supports-5198d240) says `noarchive` means "do not link in Chat and Copilot", and `nocache` means Copilot shows only the URL, title and snippet. A page with both counts as `nocache`. A tag meant only for Google, such as `googlebot`, isn't counted.
+
+Both tags are often left over from when they only hid Bing's cached copy. Remove them if you want Copilot to use and link the page. If you meant them, Bing is [replacing both with an AI Grounding preference](https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/): publish it on the page and record it in Bing Webmaster Tools before 1 March 2027 to keep the limit.
+
+The crawl reads your robots.txt rules for Bingbot, but it doesn't ask for pages as Bingbot. Many firewalls turn away anyone else who claims to be Bingbot, so the crawl couldn't tell your rule from theirs. Use URL Inspection in [Bing Webmaster Tools](/docs/bing) to see what Bingbot itself gets.
+
+### Temporary redirects
+
+The crawl flags a URL that answers with a 302 or 307 and sends you to another URL on the same host, such as adding a trailing slash. Those codes say the move is temporary, so search engines may keep the old URL. Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) ask for a 301 for a permanent move, and a 302 only for a change that lasts less than two days. Change it to a 301 (or 308) unless the move will be undone that soon.
+
+### Short titles and descriptions
+
+Next to missing and duplicate titles and descriptions, the crawl flags a title under 25 characters and a meta description under 50. Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) say overly short ones may make a page less likely to be indexed, ranked or cited in its AI answers. Bing gives no number, so the limits are ours, and the finding is one to review rather than a defect.
+
+### Wrong sitemap lastmod dates
+
+The crawl flags a sitemap whose `<lastmod>` values include dates in the future or values that aren't a [W3C date](https://www.sitemaps.org/protocol.html#lastmoddef), with how many of each it read. Bing's [webmaster guidelines](https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a) say accurate `lastmod` values help it spot changed pages, and a date that hasn't happened yet can't be accurate. Set each one to the date the page content last changed. The crawl can't tell whether a date in the past is the right one.
+
 ### Missing pages and soft 404s
 
 A 404 or 410 on a page you removed on purpose is how a removed page should answer, and the crawl doesn't ask you to fix it. Google [drops a URL that returns a 4xx code from its index and crawls it less often](https://developers.google.com/search/docs/crawling-indexing/http-network-errors#4xx-client-errors), which is what you want for a page that's gone. The crawl flags a missing page when your own links or sitemap still point to it, and asks you to update those links, restore the page if it went by mistake, or redirect it to the one page that replaced it. It never suggests sending it to the home page or blocking it in robots.txt.

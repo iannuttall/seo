@@ -315,6 +315,9 @@ export interface ExtractedPage {
   metaDescription?: string
   metaRobots?: string
   xRobotsTag?: string
+  // Bing's noarchive or nocache, from the robots and bingbot meta tags and
+  // the X-Robots-Tag header.
+  bingAi?: 'noarchive' | 'nocache'
   canonical?: string
   canonicalEvidence?: import('../extract/canonical.js').CanonicalEvidence
   lang?: string

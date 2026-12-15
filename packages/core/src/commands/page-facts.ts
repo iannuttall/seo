@@ -510,16 +510,35 @@ export function redirectLoopText(
   return `Fix first: ${loops.length === 1 ? 'a URL checked live redirects' : `${loops.length} URLs checked live redirect`} to a page that points back, with a canonical or a redirect of its own, so search engines are sent both ways and may keep neither: ${shown}${loops.length > 5 ? '; more in redirectLoops' : ''}. When many pages do this it is a site-wide rule, such as a trailing slash redirect. Pick one URL per page and make the redirect, canonical, internal links and sitemap all name it.`
 }
 
+// Titles and meta descriptions shorter than these are flagged as too short.
+// Heuristics: Bing's guidelines warn about overly short ones but publish no
+// number.
+export const SHORT_TITLE_CHARACTERS = 25
+export const SHORT_DESCRIPTION_CHARACTERS = 50
+
+// A 302 or 307 to another URL on the same host. A move within one site, such
+// as adding a trailing slash, is almost always permanent, so it should use
+// 301 or 308.
+export function isSameHostTemporaryRedirect(
+  status: number | null,
+  from: string,
+  to: string | null | undefined,
+): boolean {
+  if ((status !== 302 && status !== 307) || !to) return false
+  try {
+    return new URL(to, from).host === new URL(from).host
+  } catch {
+    return false
+  }
+}
+
 // A note, not a defect: same-site 302 and 307 redirects are temporary, and a
 // permanent move (such as adding a trailing slash) usually uses 301 or 308.
 export function temporaryRedirectNote(
   pages: Pick<PageFacts, 'url' | 'status' | 'redirects_to'>[],
 ): string | null {
-  const temporary = pages.filter(
-    (page) =>
-      (page.status === 302 || page.status === 307) &&
-      page.redirects_to !== null &&
-      new URL(page.redirects_to).host === new URL(page.url).host,
+  const temporary = pages.filter((page) =>
+    isSameHostTemporaryRedirect(page.status, page.url, page.redirects_to),
   )
   if (!temporary.length) return null
   return `Note: 302 and 307 are temporary redirects; a permanent move usually uses 301 or 308. Temporary redirects here: ${temporary

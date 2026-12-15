@@ -61,7 +61,7 @@ import {
   fanOuts,
   recurs,
 } from './progress-track.js'
-import { pruneSection, pruneState } from './prune.js'
+import { PRUNE_PREFIX, pruneSection, pruneState } from './prune.js'
 import { runReport } from './report.js'
 import { OUTREACH_GUIDE } from './research-link-targets.js'
 import { dateWindow, originOf, sharedReader } from './shared.js'
@@ -310,7 +310,11 @@ export async function runNext(
   const started = list.issues.filter((issue) => issue.mark === 'started')
   const toBuild = headingLines(context.text, 'pages to build')
   const drafted = toBuild.filter((line) => /https?:\/\//.test(line))
-  const fixed = list.issues.filter((issue) => issue.mark === 'fixed')
+  // A pruned page is gone or redirected, so it has nothing to measure.
+  const fixed = list.issues.filter(
+    (issue) =>
+      issue.mark === 'fixed' && !issue.subject.startsWith(PRUNE_PREFIX),
+  )
   const measured = fixed.filter((issue) => issue.measures?.length)
   // Each fix's latest 28 or 56 day result, added up; 7-day checks are only
   // early warnings.
@@ -349,7 +353,7 @@ export async function runNext(
     `- Improve the pages that rank: ${improve.length} open${settling ? `, ${settling} on pages changed in the last ${SETTLE_DAYS} days` : ''}${due('improve')}.`,
     `- New pages: ${step === 'new-pages' ? 'due now' : growState}${toBuild.length ? `, ${toBuild.length - drafted.length} approved to build and ${drafted.length} in draft pull requests` : ''}.`,
     `- Internal links: ${links.due ? 'due now' : `next check ${links.nextOn}`}${links.waiting.length ? `, ${links.waiting.length} suggested and waiting` : ''}.`,
-    `- Prune pages with no clicks: ${step === 'unblock' ? 'after the step above' : prune.due ? 'due now' : `next check ${prune.nextOn}`}${prune.waiting ? `, ${prune.waiting} approved and waiting` : ''}.`,
+    `- Prune pages with no clicks: ${step === 'unblock' ? 'after the step above' : fresh ? 'not yet, the site is new' : waits ? 'waits for research usage, to check links' : prune.due ? 'due now' : `next check ${prune.nextOn}`}${prune.waiting ? `, ${prune.waiting} approved and waiting` : ''}.`,
     `- What AI says about the business: ${facts.due ? 'due now' : `next check ${facts.nextOn}`}${facts.wrong ? `, ${facts.wrong} wrong ${facts.wrong === 1 ? 'fact' : 'facts'} being fixed` : ''}.`,
     `- Google Favorites: ${favorites ? FAVORITES_STATE[favorites] : step === 'unblock' ? 'after the step above' : 'due now, once'}.`,
     `- Earn links: ${step === 'new-pages' ? 'due now, beside new pages' : `${growState}${growing ? '' : ', or sooner when the person asks for links'}`}.`,
@@ -397,7 +401,10 @@ export async function runNext(
         ? null
         : fanOutsSection(site, fanOuts(runs), decided, call, included),
       step === 'unblock' ? null : linksSection(site, links, call),
-      step === 'unblock' ? null : pruneSection(site, prune, call, included),
+      // A new site has nothing old enough, and backlinks need research.
+      step === 'unblock' || fresh || waits
+        ? null
+        : pruneSection(site, prune, call, included),
       step === 'unblock' || waits || !facts.due
         ? null
         : factsSection(site, call, included),

@@ -21,6 +21,7 @@ import { PAGE_SIZE, rowsText } from './rows.js'
 import {
   dateWindow,
   escapeRegex,
+  FACTS_ONLY,
   KEPT_DAYS,
   originOf,
   regexBatches,
@@ -61,6 +62,11 @@ const MAX_DATED = 50
 // Pages whose own history is read when the site-wide history hit the row
 // limit, most impressions first.
 const MAX_HISTORY = 2_000
+// Search Console calls at once.
+const GSC_AT_ONCE = 4
+// Pages a change is suggested for that are read live first, most
+// impressions first; the rest are review.
+const MAX_LIVE = 50
 const TIMEOUT_MS = 6000
 const MAX_BYTES = 300_000
 // Google Analytics page views from every channel in 90 days that keep a
@@ -74,7 +80,7 @@ const HUB_DEPTH = 3
 // Pages that exist for people who already found the site, not for search,
 // such as /pricing, /privacy-policy or /terms-of-service.
 const USER_PATHS =
-  /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:pricing|plans|prices|legal|privacy|terms|tos|cookies?|gdpr|imprint|impressum|security|accessibility|docs?|documentation|help|support|faq|about|contact|careers|jobs|team|press|login|log-in|signin|sign-in|signup|sign-up|register|account|dashboard|app|checkout|cart|basket|changelog|status|unsubscribe|thank-you|thanks)(?:[-_/.]|$)/i
+  /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:pricing|plans|prices|legal|privacy|terms|tos|cookies?|gdpr|imprint|impressum|security|accessibility|docs?|documentation|help|support|faq|about|contact|careers|jobs|team|press|login|log-in|signin|sign-in|signup|sign-up|register|account|dashboard|app|checkout|cart|basket|changelog|release-notes|roadmap|status|unsubscribe|thank-you|thanks|disclaimer|refund|returns?|shipping|acceptable-use|dpa|sla|trust|settings|billing|forgot-password|reset-password|demo)(?:[-_/.]|$)/i
 
 type Action =
   | 'merge'
@@ -94,7 +100,8 @@ const ORDER: Action[] = [
   'keep',
 ]
 // Files that are not pages, such as llms.txt or a PDF.
-const NOT_A_PAGE = /\.(?!html?$|php$|aspx?$)[a-z0-9]{1,5}$/i
+const NOT_A_PAGE =
+  /\.(?:pdf|txt|xml|json|csv|rss|atom|jpe?g|png|gif|webp|avif|svg|ico|mp[34]|webm|mov|zip|gz|docx?|xlsx?|pptx?)$/i
 // Searches with operators, such as site:, come from tools, not people.
 const OPERATOR = /\b(?:site|inurl|intitle|cache|related):/i
 
@@ -132,7 +139,7 @@ const pathOf = (url: string) => {
 // Page rows by key, with every URL form of a page added together.
 function byPage(rows: GscRow[], into = new Map<string, Totals>()) {
   for (const row of rows) {
-    const url = row.keys[0] ?? ''
+    const url = (row.keys[0] ?? '').replace(/#.*$/, '')
     const key = keyOf(url)
     const found = into.get(key)
     if (!found) {
@@ -173,6 +180,13 @@ async function readLive(url: string): Promise<Live> {
         redirect: 'manual',
         signal: AbortSignal.timeout(TIMEOUT_MS),
       })
+      if (
+        response.status === 200 &&
+        !response.headers.get('content-type')?.includes('html')
+      ) {
+        await response.body?.cancel()
+        return { state: 'ok', date: null }
+      }
       if (response.status === 200) {
         return {
           state: 'ok',
@@ -185,7 +199,7 @@ async function readLive(url: string): Promise<Live> {
       }
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get('location')
-        let to = 'no Location header'
+        let to = 'nowhere (no Location header)'
         try {
           if (location) to = new URL(location, url).href
         } catch {
@@ -342,7 +356,12 @@ export async function runPrune(
   }
   // Paths with other sitemap pages under them, such as /guides.
   const hubs = new Map<string, number>()
-  for (const url of sitemap.urls) {
+  const listed = new Set([
+    ...sitemap.urls.map(keyOf),
+    ...now.keys(),
+    ...before.keys(),
+  ])
+  for (const url of [...listed].map((key) => `https://${key}`)) {
     const parts = pathOf(url).split('/').filter(Boolean)
     for (let i = 1; i < Math.min(parts.length, HUB_DEPTH + 1); i++) {
       const hub = `/${parts.slice(0, i).join('/')}`
@@ -367,32 +386,36 @@ export async function runPrune(
       )
       .map(([key]) => key)
     notRead = Math.max(0, missing.length - MAX_HISTORY)
-    for (const batch of regexBatches(missing.slice(0, MAX_HISTORY))) {
-      const found = await read(site, {
-        startDate: historyFrom,
-        endDate: cutoff,
-        dimensions: ['page'],
-        type: 'web',
-        dataState: 'final',
-        maxRows: QUERY_ROWS,
-        dimensionFilterGroups: [
-          {
-            filters: [
-              {
-                dimension: 'page',
-                operator: 'includingRegex',
-                expression: keyRegex(batch),
-              },
-            ],
-          },
-        ],
-      })
-      byPage(found.rows, before)
-      // A batch that hit the row limit may have left pages out.
-      if (found.rows.length < QUERY_ROWS) {
-        for (const key of batch) lookedUp.add(key)
-      }
-    }
+    await inParallel(
+      regexBatches(missing.slice(0, MAX_HISTORY)),
+      GSC_AT_ONCE,
+      async (batch) => {
+        const found = await read(site, {
+          startDate: historyFrom,
+          endDate: cutoff,
+          dimensions: ['page'],
+          type: 'web',
+          dataState: 'final',
+          maxRows: QUERY_ROWS,
+          dimensionFilterGroups: [
+            {
+              filters: [
+                {
+                  dimension: 'page',
+                  operator: 'includingRegex',
+                  expression: keyRegex(batch),
+                },
+              ],
+            },
+          ],
+        })
+        byPage(found.rows, before)
+        // A batch that hit the row limit may have left pages out.
+        if (found.rows.length < QUERY_ROWS) {
+          for (const key of batch) lookedUp.add(key)
+        }
+      },
+    )
   }
   // A page Search Console first shows after the cutoff has had less than
   // 60 days in Google.
@@ -569,6 +592,7 @@ export async function runPrune(
         // A redirect to an unrelated page, such as the home page, may be
         // treated as a soft 404, so the home page is never a target.
         if (pathOf(other.url) === '/') continue
+        if (NOT_A_PAGE.test(pathOf(other.url))) continue
         if (other.clicks > 0) {
           const found = winners.get(key) ?? {
             url: other.url,
@@ -614,6 +638,40 @@ export async function runPrune(
         : `no other page of the site gets clicks for its top ${mine.length} searches. Improve it if it can answer them, else cut it`
     }
   }
+
+  // A page with Search Console history was not read above, and may already
+  // redirect or be gone: read the ones a change is suggested for.
+  const readNow = new Set(undated.slice(0, MAX_DATED).map((row) => row.key))
+  const suggested = rows
+    .filter(
+      (row) =>
+        ['merge', 'combine', 'improve or cut'].includes(row.action ?? '') &&
+        !readNow.has(row.key),
+    )
+    .sort((a, b) => b.impressions - a.impressions || a.key.localeCompare(b.key))
+  const checks = await inParallel(
+    suggested.slice(0, MAX_LIVE),
+    LIVE_PARALLEL,
+    (row) => readLive(row.url),
+  )
+  suggested.forEach((row, index) => {
+    const found = checks[index]
+    if (!found) {
+      row.action = 'review'
+      row.why = `not read live: only the ${MAX_LIVE} with the most impressions are. ${row.why}`
+    } else if (found.state === 'gone') {
+      row.action = 'not live'
+      row.target = ''
+      row.why = `answers ${found.status} already; nothing to prune`
+    } else if (found.state === 'moved') {
+      row.action = 'not live'
+      row.target = ''
+      row.why = `already answers ${found.status} to ${found.to}; nothing to prune`
+    } else if (found.state === 'unread') {
+      row.action = 'review'
+      row.why = `could not be read live (${found.reason}). ${row.why}`
+    }
+  })
 
   rows.sort(
     (a, b) =>
@@ -662,9 +720,10 @@ export async function runPrune(
         : 'The site has no business context, so conversion pages are unknown and every page left is review. Write it with seo next first.'
       : '',
     bing.note,
-    `What to do with each: merge moves what the page has that the target lacks into the target, then redirects it there with a 301. combine: check with research serp_overlap on their top searches whether one page should cover them, write it from the best of them and redirect the rest to it. improve or cut: read it beside the pages that rank for its searches; improve it when it can answer them, else remove it with a 404 or 410 and take it out of internal links and the sitemap. check index and review: find out what the why names first. Before suggesting any change, open the page with the page check: look at its canonical and at the other URL forms that may carry its traffic, and keep a page with unique value even with no clicks. research pages_by_backlinks lists only the site's most linked pages, so check a page it leaves out with research backlinks before removing it, or treat its links as unknown. Redirect only to a live page that covers the same thing: Google may treat a redirect to an unrelated page, such as the home page, as a soft 404. With no such page, improve or remove it instead.`,
+    FACTS_ONLY,
+    `What each suggests, once the person approves that page: merge moves what the page has that the target lacks into the target, then redirects it there with a 301. combine: check with research serp_overlap on their top searches whether one page should cover them, write it from the best of them and redirect the rest to it. improve or cut: read it beside the pages that rank for its searches; improve it when it can answer them, else remove it with a 404 or 410 and take it out of internal links and the sitemap. check index and review: find out what the why names first. Before suggesting any change, open the page with the page check: look at its canonical and at the other URL forms that may carry its traffic, and keep a page with unique value even with no clicks. research pages_by_backlinks lists only the site's most linked pages, so check a page it leaves out with research backlinks before removing it, or treat its links as unknown. Redirect only to a live page that covers the same thing: Google may treat a redirect to an unrelated page, such as the home page, as a soft 404. With no such page, improve or remove it instead.`,
   ].filter(Boolean)
-  const title = `Pages on ${site} with no Google web search clicks from ${range.startDate} to ${range.endDate}, most to act on first. Suggestions only: change, redirect or remove no page until the person approves that URL.`
+  const title = `Pages on ${site} with no Google web search clicks from ${range.startDate} to ${range.endDate}, candidates to review first. Suggestions only: read each page, check its links, and change, redirect or remove no page until the person approves that URL.`
   return {
     text: rowsText({
       // Full detail is JSON with no notes, so they go in its title.
@@ -836,7 +895,7 @@ async function bingClicks(
 // steps. Each page the person approves is kept as a started suggestion,
 // "Prune: <page> -> <action> <target>"; a finished check marks PRUNE_DONE,
 // so one row records it.
-const PRUNE_PREFIX = 'Prune: '
+export const PRUNE_PREFIX = 'Prune: '
 const PRUNE_DONE = `${PRUNE_PREFIX}checked`
 const PRUNE_DAYS = 90
 
@@ -861,13 +920,13 @@ export function pruneSection(
   included: boolean,
 ): string | null {
   const waiting = prune.waiting
-    ? `${prune.waiting} approved ${prune.waiting === 1 ? 'page waits' : 'pages wait'} to go live; ${call('report', { site, section: ISSUES_SECTION })} lists ${prune.waiting === 1 ? 'it' : 'them'}. When one is live, run ${call('report', { site, mark: 'fixed', suggestion: `${PRUNE_PREFIX}<page URL> -> <action> <target URL>`, fixed_on: '<the day it went live>' })}.`
+    ? `${prune.waiting} approved ${prune.waiting === 1 ? 'page waits' : 'pages wait'} to go live; ${call('report', { site, section: ISSUES_SECTION })} lists ${prune.waiting === 1 ? 'it' : 'them'}. When one is live, run ${call('report', { site, mark: 'fixed', suggestion: `${PRUNE_PREFIX}<page URL> -> <action> <target URL, or none>`, fixed_on: '<the day it went live>' })}.`
     : null
   if (!prune.due) return waiting && `## Prune\n${waiting}`
   return [
     '## Prune',
     waiting,
-    `A check is due. Run ${call('report', { site, section: PRUNE_SECTION })}: pages with no Google web search clicks in the last 90 days that are at least 60 days old, each with a suggested action and its evidence. It only suggests. Zero clicks only makes the list: Google says age or few visits alone are no reason to delete a page, and a page with unique value is worth keeping even when few people read it. Look for pages that repeat another page or help nobody. For each merge, combine or improve or cut row, read the page and its target with ${call('page', { url: '<url>' })}: check its canonical, the other URL forms that may carry its traffic, and what it links to, since a page that leads people to sign up is worth keeping. Rows marked review or check index are not ready: find out what their why names, or leave them. Before you suggest removing a page, check its links: ${call('research', { action: 'pages_by_backlinks', target: '<domain>' })} lists only the most linked pages, so check a page it leaves out with ${call('research', { action: 'backlinks', target: '<page URL>' })}. ${included ? "Both use the account's research usage" : 'Both spend provider credit'}, so ask before running them. A page other sites link to is merged or redirected, never removed. Redirect only to a live page that covers the same thing; Google may treat a redirect to an unrelated page, such as the home page, as a soft 404. Show the person a table of page, action, target and why, and change only the URLs they approve, one by one: approval of the list is not approval of every row. Work one folder or group of pages at a time, so each batch's result can be told apart. For each approved page, run ${call('report', { site, mark: 'started', suggestion: `${PRUNE_PREFIX}<page URL> -> <action> <target URL>`, note: '<pull request URL>' })}. A merge moves what the page has that the target lacks into the target before the redirect. A removed page answers 404 or 410. Either way, update internal links to point at the page that stays and take the old URL out of the sitemap. Compare the batch with ${call('compare', { site, date: '<the day it went live>', pages: '<the folder>' })} 28 days after it goes live. Once the person has seen the list, run ${call('report', { site, mark: 'dismissed', suggestion: PRUNE_DONE, note: '<n> pages approved, <n> kept' })}, so the next check is in ${PRUNE_DAYS} days.`,
+    `A check is due. Run ${call('report', { site, section: PRUNE_SECTION })}: pages with no Google web search clicks in the last 90 days that are at least 60 days old, each with a suggested action and its evidence. It only suggests. Zero clicks only makes the list: Google says age or few visits alone are no reason to delete a page, and a page with unique value is worth keeping even when few people read it. Look for pages that repeat another page or help nobody. For each merge, combine or improve or cut row, read the page and its target with ${call('page', { url: '<url>' })}: check its canonical, the other URL forms that may carry its traffic, and what it links to, since a page that leads people to sign up is worth keeping. Rows marked review or check index are not ready: find out what their why names, or leave them. Before you suggest removing a page, check its links: ${call('research', { action: 'pages_by_backlinks', target: originOf(site).replace(/^https?:\/\//, '') })} lists only the most linked pages, so check a page it leaves out with ${call('research', { action: 'backlinks', target: '<page URL>' })}. ${included ? "Both use the account's research usage" : 'Both spend provider credit'}, so ask before running them. A page other sites link to is merged or redirected, never removed. Redirect only to a live page that covers the same thing; Google may treat a redirect to an unrelated page, such as the home page, as a soft 404. Show the person a table of page, action, target and why, and change only the URLs they approve, one by one: approval of the list is not approval of every row. Work one folder or group of pages at a time, so each batch's result can be told apart. Only for a page the person approved and that has a pull request open, run ${call('report', { site, mark: 'started', suggestion: `${PRUNE_PREFIX}<page URL> -> <action> <target URL, or none>`, note: '<pull request URL>' })}; never for a page only proposed. A merge moves what the page has that the target lacks into the target before the redirect. A removed page answers 404 or 410. Either way, update internal links to point at the page that stays and take the old URL out of the sitemap. 28 days after a batch goes live, compare the whole site with ${call('compare', { site, date: '<the day it went live>' })}, then the folders of the pages that took the merged content. Once the person has seen the list, run ${call('report', { site, mark: 'dismissed', suggestion: PRUNE_DONE, note: '<n> pages approved, <n> kept' })}, so the next check is in ${PRUNE_DAYS} days.`,
   ]
     .filter(Boolean)
     .join('\n')

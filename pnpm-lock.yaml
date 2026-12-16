@@ -30,6 +30,7 @@ overrides:
   undici@7: ^7.30.5
   vite@>=8.0.0 <8.1.6: 8.1.6
   undici@8: ^8.14.1
+  semver@7: ^7.8.6
   '@emnapi/runtime': 1.11.3
   ws@>=8.0.0 <8.23.0: 8.23.1
 
@@ -3979,11 +3980,6 @@ packages:
 
   secure-json-parse@4.1.1:
     resolution: {integrity: sha512-lnd81MQEZKjhW/Gd2TQqdd4XP6QYNdDW/EP+I7nTrFHP9y2LmaGPIHk9xsnzcOiEr1c39c/e84xFgGviQKBTRw==}
-
-  semver@7.8.5:
-    resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
-    engines: {node: '>=10'}
-    hasBin: true
 
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
@@ -8588,7 +8584,7 @@ snapshots:
   rolldown@1.1.5:
     dependencies:
       '@oxc-project/types': 0.139.0
-      '@rolldown/pluginutils': 1.1.1
+      '@rolldown/pluginutils': 1.1.2
     optionalDependencies:
       '@rolldown/binding-android-arm64': 1.1.5
       '@rolldown/binding-darwin-arm64': 1.1.5
@@ -8726,8 +8722,6 @@ snapshots:
       schema-dts-lib: 1.1.0
 
   secure-json-parse@4.1.1: {}
-
-  semver@7.8.5: {}
 
   semver@7.8.6: {}
 
@@ -9232,7 +9226,7 @@ snapshots:
       is-npm: 6.1.0
       latest-version: 9.0.0
       pupa: 3.3.0
-      semver: 7.8.5
+      semver: 7.8.6
       xdg-basedir: 5.1.0
 
   vary@1.1.2: {}

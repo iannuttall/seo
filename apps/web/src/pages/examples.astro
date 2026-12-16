@@ -73,30 +73,33 @@ const steps = [
         <div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div class="max-w-2xl">
             <h2 id="example-title" class="text-2xl font-medium -tracking-[0.4px] xl:text-3xl">{name(pricing)}</h2>
-            <p class="mt-2 text-base/7 text-foreground-muted">Each numbered pin in the page matches a note below. The businesses, prices and people are fictional.</p>
+            <p class="mt-2 text-base/7 text-foreground-muted">Choose a note to read the advice and see where it sits on the page. The businesses, prices and people are fictional.</p>
           </div>
           <a class={secondary} id="example-full" href={`/examples/v1/${pricing.id}/preview`} target="_blank" rel="noopener">
             <HugeIcon icon={FullScreenIcon} /> Open full screen
           </a>
         </div>
-        <div class="overflow-hidden rounded-lg bg-muted p-1.5 sm:p-2">
-          <iframe id="example-frame" class="block h-[520px] w-full rounded-md bg-white sm:h-[680px]" sandbox="allow-same-origin" title={`Preview of the ${name(pricing)} example`} src={`/examples/v1/${pricing.id}/preview`}></iframe>
-        </div>
-
-        <div data-agent-markdown="exclude" class="[&_article]:flex [&_article]:flex-col [&_article]:rounded-lg [&_article]:bg-muted [&_article]:p-6 [&_h3]:flex [&_h3]:items-start [&_h3]:gap-3 [&_h3]:text-pretty [&_h3]:text-lg/7 [&_h3]:font-medium [&_h3]:tracking-tight [&_h3_b]:grid [&_h3_b]:size-7 [&_h3_b]:shrink-0 [&_h3_b]:place-items-center [&_h3_b]:rounded-full [&_h3_b]:bg-primary [&_h3_b]:text-xs [&_h3_b]:font-medium [&_h3_b]:text-primary-foreground [&_p]:mt-3 [&_p]:text-base/7 [&_.why]:text-foreground-muted [&_.check]:text-foreground-muted [&_.check_b]:font-medium [&_.check_b]:text-foreground [&_.meta]:mt-auto [&_.meta]:pt-4 [&_.meta]:text-sm/6 [&_.meta]:text-foreground-muted">
-          {pages.map((page) => (
-            <div class="mt-4 grid gap-2 md:grid-cols-2" data-notes={page.id} hidden={page.id !== pricing.id}>
-              {[...page.elements].sort((a, b) => a.number - b.number).map((note) => (
-                <article>
-                  <h3><b>{note.number}</b>{' '}<span>{note.element}</span></h3>
-                  <p>{note.how}</p>
-                  <p class="why">{note.why}</p>
-                  {'try_it' in note && note.try_it ? <p class="check"><b>Check:</b>{' '}{note.try_it}</p> : null}
-                  <p class="meta">{note.basis}</p>
-                </article>
-              ))}
-            </div>
-          ))}
+        <div class="grid items-start gap-2 md:grid-cols-2">
+          <div class="overflow-hidden rounded-lg bg-muted p-1.5 sm:p-2 md:sticky md:top-20 md:order-2">
+            <iframe id="example-frame" class="block h-[440px] w-full rounded-md bg-white md:h-[calc(100vh-7rem)]" sandbox="allow-same-origin" title={`Preview of the ${name(pricing)} example`} src={`/examples/v1/${pricing.id}/preview`}></iframe>
+          </div>
+          <div data-agent-markdown="exclude" class="md:order-1 [&_ol]:divide-y [&_ol]:divide-border [&_ol]:rounded-lg [&_ol]:bg-muted [&_ol]:px-2 [&_li>button]:flex [&_li>button]:w-full [&_li>button]:cursor-pointer [&_li>button]:items-start [&_li>button]:gap-3 [&_li>button]:rounded-md [&_li>button]:px-3 [&_li>button]:py-3.5 [&_li>button]:text-left [&_li>button]:text-base/7 [&_li>button]:font-medium [&_li>button]:outline-none [&_li>button:hover]:text-primary [&_li>button:focus-visible]:ring-[3px] [&_li>button:focus-visible]:ring-ring/20 [&_li>button_b]:grid [&_li>button_b]:mt-0.5 [&_li>button_b]:size-6 [&_li>button_b]:shrink-0 [&_li>button_b]:place-items-center [&_li>button_b]:rounded-full [&_li>button_b]:bg-card [&_li>button_b]:text-xs [&_li>button_b]:font-medium [&_li>button[aria-expanded=true]_b]:bg-primary [&_li>button[aria-expanded=true]_b]:text-primary-foreground [&_li>div]:pb-5 [&_li>div]:pl-12 [&_li>div]:pr-3 [&_p]:mt-2 [&_p]:text-base/7 [&_.why]:text-foreground-muted [&_.check]:text-foreground-muted [&_.check_b]:font-medium [&_.check_b]:text-foreground [&_.meta]:mt-3 [&_.meta]:text-sm/6 [&_.meta]:text-foreground-muted">
+            {pages.map((page) => (
+              <ol data-notes={page.id} hidden={page.id !== pricing.id}>
+                {[...page.elements].sort((a, b) => a.number - b.number).map((note, index) => (
+                  <li data-note={note.number}>
+                    <button type="button" aria-expanded={index === 0 ? 'true' : 'false'}><b>{note.number}</b>{' '}<span>{note.element}</span></button>
+                    <div hidden={index !== 0}>
+                      <p>{note.how}</p>
+                      <p class="why">{note.why}</p>
+                      {'try_it' in note && note.try_it ? <p class="check"><b>Check:</b>{' '}{note.try_it}</p> : null}
+                      <p class="meta">{note.basis}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -132,6 +135,34 @@ const steps = [
   const pageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-page]'))
   const set = (selector: string, update: (el: HTMLElement) => void) => update(document.querySelector<HTMLElement>(selector)!)
   const press = (button: HTMLElement, on: boolean) => button.setAttribute('aria-pressed', String(on))
+  let note = 1
+
+  // Opens one note and scrolls the preview to its pin. The preview has no
+  // scripts of its own; it shares this origin, so the page can reach in.
+  function openNote(list: HTMLElement, number: number, scroll = true) {
+    note = number
+    for (const item of list.querySelectorAll<HTMLElement>('[data-note]')) {
+      const open = Number(item.dataset.note) === number
+      item.querySelector('button')!.setAttribute('aria-expanded', String(open))
+      item.querySelector('div')!.hidden = !open
+    }
+    const doc = frame.contentDocument
+    if (!doc?.body) return
+    for (const pin of doc.querySelectorAll<HTMLElement>('.pin')) pin.style.outline = ''
+    const pin = doc.querySelector<HTMLElement>(`.pin[data-n="${number}"]`)
+    if (!pin) return
+    pin.style.outline = '3px solid #f59e0b'
+    pin.style.outlineOffset = '2px'
+    if (scroll) frame.contentWindow!.scrollTo({ top: pin.getBoundingClientRect().top + frame.contentWindow!.scrollY - 40, behavior: 'smooth' })
+  }
+  const visibleNotes = () => document.querySelector<HTMLElement>('[data-notes]:not([hidden])')!
+  frame.addEventListener('load', () => openNote(visibleNotes(), note))
+  for (const list of document.querySelectorAll<HTMLElement>('[data-notes]')) {
+    list.addEventListener('click', (event) => {
+      const item = (event.target as HTMLElement).closest<HTMLElement>('[data-note]')
+      if (item && (event.target as HTMLElement).closest('button')) openNote(list, Number(item.dataset.note))
+    })
+  }
 
   function show(id: string) {
     const button = pageButtons.find((item) => item.dataset.page === id)
@@ -141,8 +172,10 @@ const steps = [
     for (const group of document.querySelectorAll<HTMLElement>('[data-pages]')) group.hidden = group.dataset.pages !== sector
     for (const item of pageButtons) press(item, item === button)
     for (const group of document.querySelectorAll<HTMLElement>('[data-notes]')) group.hidden = group.dataset.notes !== id
+    const list = visibleNotes()
+    openNote(list, Number(list.querySelector<HTMLElement>('[data-note]')!.dataset.note), false)
     const { name, purpose } = button.dataset
-    frame.src = `/examples/v1/${id}/preview`
+    if (!frame.src.endsWith(`/examples/v1/${id}/preview`)) frame.src = `/examples/v1/${id}/preview`
     frame.title = `Preview of the ${name} example`
     set('#example-title', (el) => (el.textContent = name!))
     set('#example-purpose', (el) => (el.textContent = purpose!))

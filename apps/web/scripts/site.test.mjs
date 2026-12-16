@@ -218,7 +218,11 @@ test('built text keeps a space around inline elements', () => {
   const closing = new RegExp(`</(?:${inline})>[A-Za-z0-9(]`, 'g')
   const failures = []
 
-  for (const file of walkFiles(dist, (path) => path.endsWith('.html'))) {
+  // Example previews under /examples/v1 keep SEOFOMO's own markup.
+  for (const file of walkFiles(
+    dist,
+    (path) => path.endsWith('.html') && !path.includes('/examples/v1/'),
+  )) {
     const visible = readFileSync(file, 'utf8').replace(
       /<(script|style|pre|template|svg|textarea|head)\b[\s\S]*?<\/\1>/g,
       '',

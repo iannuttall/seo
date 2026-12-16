@@ -28,7 +28,8 @@ export default defineConfig({
       cloudflareHeaders: false,
       // Signed-in pages get no Markdown copy. The account page is drawn from
       // /account-shell, whose canonical is /account.
-      excludePaths: ['/account'],
+      // /examples/v1 holds the page example files and iframe previews.
+      excludePaths: ['/account', '/examples/v1/*'],
     }),
     // After agentMarkdown: ends every page's Markdown with the setup prompt.
     setupPromptMarkdown(),

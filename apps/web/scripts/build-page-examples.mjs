@@ -78,6 +78,26 @@ function workedExample(html, number) {
     : fragment
 }
 
+const wireframe = `body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 system-ui,sans-serif}
+.store{max-width:1080px;margin:0 auto;padding:0 28px 48px}
+.store>*{margin-top:14px}
+h1,h2,h3,h4{line-height:1.25;font-weight:600;margin:.4em 0}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+p,ul,ol,dl,figure,table{margin:.4em 0}
+a{color:#1f5fd6;text-decoration:none}
+img{max-width:100%;max-height:360px;width:auto;height:auto;border-radius:8px;background:#eef0f3}
+header img,[class*=logo] img,.p-by img,.p-author img,.about img{max-height:40px;background:none}
+button,input,select,textarea{font:inherit;border:1px solid #d0d5dc;border-radius:8px;padding:6px 10px;background:#fff;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #e5e8ec;padding:8px;text-align:left;vertical-align:top}
+details{border:1px solid #e5e8ec;border-radius:8px;padding:10px 14px}
+.bbar{background:#f1f3f5;border-radius:10px;padding:8px 12px;font-size:13px;color:#57606a}
+.zp{position:relative;padding-top:22px}
+.zpb{top:0;font-size:12px;font-weight:600;color:#1f5fd6}
+.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d0d5dc}
+.pin{background:#1f5fd6;color:#fff;border:0;border-radius:999px;padding:2px 10px 2px 4px;font-size:12px;font-weight:500;margin:4px 6px 4px 0;vertical-align:middle}
+.pin b,.pin strong{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:#fff;color:#1f5fd6;font-size:11px}
+`
 const directory = pages.map(({ id, url }) => ({ id, url }))
 publish('index', { kind: 'directory', pages: directory })
 for (const site of new Set(directory.map((p) => p.id.split('/')[0]))) {
@@ -101,6 +121,17 @@ for (const { elements, layout, ...page } of pages) {
     })),
   })
   publish(`${page.id}/layout`, { kind: 'layout', ...page, layout })
+  // A static preview for the /examples page: the demo's layout in a neutral
+  // wireframe style, with numbered pins that match the notes. Photos stay
+  // on SEOFOMO; links and forms are inert.
+  const markup = layout.sections
+    .map((s) => s.html)
+    .join('\n')
+    .replaceAll('src="/', `src="${attribution.source}`)
+  writeFileSync(
+    `${root}${page.id}/preview.html`,
+    `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://seoskill.dev/examples/v1/${page.id}/preview"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src ${attribution.source};form-action 'none';base-uri 'none'"><title>${page.page_type} example</title><style>${wireframe}${layout.css}</style><div inert class="store">${markup}</div>\n`,
+  )
   for (const section of layout.sections) {
     for (const number of section.labels) {
       publish(`${page.id}/label-${number}`, {

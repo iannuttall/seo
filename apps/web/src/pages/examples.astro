@@ -24,6 +24,16 @@ const bases = Object.entries(
     return count
   }, {}),
 ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+// SEOFOMO's own colours for each basis, so the badges match the original.
+const basisStyle: Record<string, string> = {
+  'Google requirement': 'background:#1f2b52;color:#fff',
+  'Google guidance': 'background:#4568c9;color:#fff',
+  'Web standard': 'background:#2f7d5b;color:#fff',
+  'Law or regulation': 'background:#c9402f;color:#fff',
+  Practice: 'background:#f6c94f;color:#1f2b52',
+  'Mixed evidence': 'background:#eef1f8;color:#1b2546;box-shadow:inset 0 0 0 1px #9aa8c8',
+}
+const badge = 'inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold'
 const task = `Help me plan or improve my page with the SEOFOMO example ${pricing.id}. Ask for my draft or page goal if you need it. Call seo_lint with example "${pricing.id}" for the outline. Pick three sections that would help my visitors and look up their numbered notes with example "${pricing.id}#N", replacing N with the note number. Explain what to change and why, link the sources and ask for any facts you need from me. If we adapt the example, keep the credit and licence links and note the changes.`
 const link = 'font-medium underline underline-offset-4 hover:text-primary'
 const choice =
@@ -94,7 +104,7 @@ const steps = [
                       <p>{note.how}</p>
                       <p class="why">{note.why}</p>
                       {'try_it' in note && note.try_it ? <p class="check"><b>Check:</b>{' '}{note.try_it}</p> : null}
-                      <p class="meta">{note.basis}</p>
+                      <p class="meta"><span class={badge} style={basisStyle[note.basis]}>{note.basis}</span></p>
                     </div>
                   </li>
                 ))}
@@ -104,7 +114,20 @@ const steps = [
         </div>
       </section>
 
-      <SplitList id="examples-basis" title="Every note says what it’s based on" text="Your agent can tell you which advice comes from Google’s guidance or the law, and which comes from experience, and give you the sources behind it." items={bases.map(([basis, count]) => ({ title: basis, text: `${count} ${count === 1 ? 'note' : 'notes'}` }))} />
+      <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="examples-basis">
+        <div class="min-w-0">
+          <h2 id="examples-basis" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">Every note says what it’s based on</h2>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">Your agent can tell you which advice comes from Google’s guidance or the law, and which comes from experience, and give you the sources behind it.</p>
+        </div>
+        <ul class="min-w-0 divide-y divide-border rounded-lg bg-muted px-6">
+          {bases.map(([basis, count]) => (
+            <li class="flex items-center justify-between gap-4 py-4">
+              <span class={badge} style={basisStyle[basis]}>{basis}</span>
+              <span class="text-base/7 text-foreground-muted">{count} {count === 1 ? 'note' : 'notes'}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <SplitList id="examples-steps" title="What your agent reads" text="The examples reach your agent through SEO Skill, a little at a time, so they don’t fill the conversation." items={steps} />
 

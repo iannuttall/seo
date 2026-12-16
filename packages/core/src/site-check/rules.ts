@@ -52,6 +52,10 @@ export const CRAWLER_RULES: Record<string, SiteCheckRule> = {
   ),
   x_robots_noindex: page('fail', 'Remove the noindex header.'),
   snippet_blocked: page('fail', 'Remove nosnippet and max-snippet:0.'),
+  hidden_ai_instructions: page(
+    'fail',
+    'Remove the hidden instruction to AI assistants.',
+  ),
   nofollow: page('fail', 'Remove nofollow from the robots meta tag.'),
   client_rendered_content: page(
     'fail',

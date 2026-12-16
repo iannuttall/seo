@@ -8,6 +8,10 @@ import type {
 import { extractCanonicalEvidence } from './canonical.js'
 import { type ContentSketch, contentSketch } from './content-sketch.js'
 import {
+  type HiddenInstruction,
+  hiddenInstructions,
+} from './hidden-instructions.js'
+import {
   countCjkAwareWords,
   extractMainContent,
   type MainContentDependencies,
@@ -36,6 +40,8 @@ type CrawlerExtractionEvidence = {
   }
   // Set only when the HTML loads a Universal Analytics ID.
   analyticsTags?: AnalyticsTags
+  // Set only when hidden text or attributes instruct AI assistants.
+  hiddenInstructions?: HiddenInstruction[]
   softAuthenticationGate?: {
     kind: 'login-form'
     indicators: string[]
@@ -769,6 +775,7 @@ export async function extractPage(
             contentSketch: contentSketch(text),
             metaRefresh: crawlerMetaRefresh,
             analyticsTags: analyticsTags($),
+            hiddenInstructions: hiddenInstructions($),
             softAuthenticationGate: softAuthenticationGate(
               $,
               fetchResult.finalUrl,

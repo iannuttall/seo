@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.83.0
+
+### Added
+
+- The monthly check of what AI says about the business in `seo next` now
+  asks up to 10 questions about it by name, taken from branded question
+  searches in Search Console, a new optional `## Customer questions`
+  heading in the business context and Google Analytics site search, and
+  marks each answer right, wrong or missing.
+- When the person can answer at least 8 such questions and 3 have no page
+  that says them plainly, `seo next` proposes one FAQ page, built as the
+  new "FAQ page" content type, and checks it each month against the
+  pricing and product pages.
+
 ## 0.82.0
 
 ### Added

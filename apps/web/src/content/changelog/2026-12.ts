@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-16',
+    kind: 'Fixed',
+    title: 'Clustering works for lists of 100 keywords or more',
+    text: 'Asking your agent to cluster 100 or more keywords into pages failed with an error once the searches were sent. Lists of up to 1,000 keywords now come back as clusters.',
+    link: {
+      href: '/docs/research#cluster-a-keyword-list-into-pages',
+      label: 'Cluster a keyword list into pages',
+    },
+  },
+  {
     date: '2026-12-15',
     kind: 'Improved',
     title: 'The copy check asks what backs "best on the market"',

@@ -40,11 +40,16 @@ function database() {
   const d1 = {
     prepare: (sql: string) => ({
       ...statement(sql, []),
-      bind: (...args: unknown[]) =>
-        statement(
+      bind: (...args: unknown[]) => {
+        // D1's limit, which node:sqlite doesn't have.
+        if (args.length > 100) {
+          throw new Error('D1_ERROR: too many SQL variables: SQLITE_ERROR')
+        }
+        return statement(
           sql,
           args.map((a) => (a instanceof ArrayBuffer ? new Uint8Array(a) : a)),
-        ),
+        )
+      },
     }),
     batch: async (list: { run: () => Promise<unknown> }[]) => {
       for (const item of list) await item.run()
@@ -155,4 +160,31 @@ test('queued tasks come back through the postback, for the account that queued t
   } finally {
     globalThis.fetch = realFetch
   }
+})
+
+test('a cluster run of more than 100 searches reads back in one call', async () => {
+  const inbox = queueInbox(env, 'u1')
+  const refs = Array.from(
+    { length: 150 },
+    (_, i) => `organic:10000000-0000-0000-0000-${String(i).padStart(12, '0')}`,
+  )
+  await inbox.queued(refs)
+  const last = refs.at(-1) as string
+  const tag = String((await inbox.postback('organic')).tag)
+  const body = gzipSync(
+    JSON.stringify({
+      tasks: [{ id: last.slice(8), status_code: 20000, result: [] }],
+    }),
+  )
+  const kept = await postback(
+    new Request(
+      `https://seoskill.example/mcp/dataforseo/postback?queue=organic&id=${last.slice(8)}&tag=${encodeURIComponent(tag)}`,
+      { method: 'POST', body },
+    ),
+    env,
+  )
+  assert.equal(await kept.text(), 'Kept')
+  const read = await inbox.read(refs)
+  assert.deepEqual([...read.ready.keys()], [last])
+  assert.deepEqual(read.overdue, [])
 })

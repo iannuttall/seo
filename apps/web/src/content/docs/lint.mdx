@@ -14,6 +14,33 @@ It also flags a stray word tacked on after a comma, such as "Thirty articles a m
 
 It does not guess who wrote the page. Each finding names a pattern you can see in the line, so you decide what to change.
 
+## Plan or review a page with an example
+
+```prompt
+Show me the SaaS pricing example. Can someone work out their monthly bill from our draft if they go over their allowance? Tell me what you'd need from me to show the calculation.
+```
+
+Your agent can look up a [free page example](/examples) by site and page type, even before you have a draft. The prompt sets up the [hosted MCP server](/docs/mcp) and CLI if you need them. Sign in with Google when your agent asks. Examples use no research credits.
+
+When your agent prepares a brief for an approved page, it looks for a matching example. Each numbered label explains what to put on the page and whether the advice comes from a requirement, guidance or practice. Ask for a label's sources to see why it matters.
+
+Your agent gets a short outline in page order and a link to the original. Ask about one label to see the advice, its sources and a worked example where the page shows one. On a pricing page, for instance, your agent can read the table that works out a bill above the allowance. It only requests HTML when it needs the markup.
+
+The examples use fictional businesses. Use your own prices, policies and proof. The labels give your agent questions to review and don't affect the error count.
+
+Run `seo lint --example saas` for software pages or `seo lint --example list` for all page IDs. Add a draft file to see the copy check alongside the example. Your first lookup needs a connection. The CLI and local MCP share saved examples and tell you when a refresh fails.
+
+```bash
+seo lint --example saas/pricing-page
+seo lint --example saas/pricing-page#7
+seo lint --example saas/pricing-page#7 --detail html
+seo lint --example saas/pricing-page --detail html --output reference.html
+```
+
+The last command writes a new static reference file with layout rules, without running the original site's scripts. For direct access, read the [JSON directory](/examples/v1/index.json), the [pricing outline in Markdown](/examples/v1/saas/pricing-page/outline.md) or the [worked cost table](/examples/v1/saas/pricing-page/label-7.json).
+
+Adapted from [SEOFOMO Optimized Pages Examples by Aleyda Solis](https://examples.seofomo.co/), published by ORAINTI, S.L. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We grouped the HTML by section, extracted the layout rules and reorganised the notes.
+
 ## Check a draft
 
 Ask your agent to run the check on what it just wrote:

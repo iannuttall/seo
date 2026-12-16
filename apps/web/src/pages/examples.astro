@@ -1,0 +1,197 @@
+---
+import { CodeIcon, File01Icon, FullScreenIcon } from '@hugeicons/core-free-icons'
+import Card from '@/components/Card.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import { getButtonClasses } from '@/components/ui/button'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { pages, attribution } from '../../scripts/page-examples.json'
+
+const sectors = [...new Set(pages.map((page) => page.site_type))].map((name) => {
+  const examples = pages.filter((page) => page.site_type === name)
+  return { name, key: examples[0].id.split('/')[0], examples }
+})
+const pricing = pages.find((page) => page.id === 'saas/pricing-page')!
+const name = (page: (typeof pages)[number]) => `${page.site_type} ${page.page_type.toLowerCase()}`
+const notes = pages.reduce((sum, page) => sum + page.elements.length, 0)
+const bases = Object.entries(
+  pages.flatMap((page) => page.elements.map((note) => note.basis)).reduce<Record<string, number>>((count, basis) => {
+    count[basis] = (count[basis] ?? 0) + 1
+    return count
+  }, {}),
+).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+const task = `Help me plan or improve my page with the SEOFOMO example ${pricing.id}. Ask for my draft or page goal if you need it. Call seo_lint with example "${pricing.id}" for the outline. Pick three sections that would help my visitors and look up their numbered notes with example "${pricing.id}#N", replacing N with the note number. Explain what to change and why, link the sources and ask for any facts you need from me. If we adapt the example, keep the credit and licence links and note the changes.`
+const link = 'font-medium underline underline-offset-4 hover:text-primary'
+const choice =
+  getButtonClasses('outline', 'sm') +
+  ' aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary-hover'
+const secondary = getButtonClasses('secondary', 'sm')
+const steps = [
+  { title: 'An outline in page order', text: 'Your agent reads the section names first, so it can see what your page is missing without reading every note.' },
+  { title: 'The advice behind each section', text: 'For the sections that matter to your page, it reads what to do, why, and the sources behind it.' },
+  { title: 'HTML when it builds', text: 'It can ask for the markup of one section or the whole layout, then fill it with your own prices, policies and proof.' },
+]
+---
+
+<BaseLayout title="Free SEO and AI search page examples for AI agents"
+  description={`Browse ${pages.length} free SEOFOMO page examples with ${notes} notes. See each layout, read why every section matters and copy a prompt for your AI agent.`}
+  canonicalPath="/examples" schemaType="CollectionPage" framed={false}>
+  <main data-agent-content>
+    <LandingHero title="Free page examples for SEO and AI search"
+      lead={`Choose from ${pages.length} examples and ${notes} notes from SEOFOMO. Your agent can spot what’s missing and help you build landing pages that answer the questions people ask on Google and in AI search.`}
+      setupId="examples-start">
+      <Card class="p-5 sm:p-8" data-agent-markdown="exclude">
+        <h2 id="pick-site" class="text-lg font-medium">What kind of site is it?</h2>
+        <div role="group" aria-labelledby="pick-site" class="mt-3 flex flex-wrap gap-2">
+          {sectors.map(({ name: sector, key, examples }) => (
+            <button type="button" class={choice} data-sector={key} data-first={examples[0].id} aria-pressed={key === 'saas' ? 'true' : 'false'}>{sector}</button>
+          ))}
+        </div>
+
+        <h2 id="pick-page" class="mt-7 text-lg font-medium">Which page are you building?</h2>
+        {sectors.map(({ key, examples }) => (
+          <div role="group" aria-labelledby="pick-page" class="mt-3 flex flex-wrap gap-2" data-pages={key} hidden={key !== 'saas'}>
+            {examples.map((page) => (
+              <button type="button" class={choice} data-page={page.id} data-name={name(page)} data-purpose={page.purpose} data-count={page.elements.length} aria-pressed={page.id === pricing.id ? 'true' : 'false'}>{page.page_type}</button>
+            ))}
+          </div>
+        ))}
+        <p class="mt-4 text-base/7 text-foreground-muted" id="example-purpose">{pricing.purpose}</p>
+
+        <h2 class="mt-7 text-lg font-medium">Give it to your agent</h2>
+        <p class="mt-2 max-w-2xl text-base/7 text-foreground-muted">Your agent compares your page with this example and gives you three suggestions. New to SEO Skill? The prompt sets it up first and asks you to sign in with Google. The examples are free and use no research credits.</p>
+        <SetupPrompts id="examples-agent" class="mt-4" inline task={task} site={pricing.id} />
+        <p class="mt-4 text-sm/6 text-foreground-muted">Rather not create an account? <a class="underline underline-offset-4 hover:text-foreground" href="#terminal">Use the command line instead</a>.</p>
+      </Card>
+    </LandingHero>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame site-frame-wide scroll-mt-20" id="example-view" aria-labelledby="example-title">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div class="max-w-2xl">
+            <h2 id="example-title" class="text-2xl font-medium -tracking-[0.4px] xl:text-3xl">{name(pricing)}</h2>
+            <p class="mt-2 text-base/7 text-foreground-muted">Choose a note to read the advice and see where it sits on the page. The businesses, prices and people are fictional.</p>
+          </div>
+          <a class={secondary} id="example-full" href={`/examples/v1/${pricing.id}/preview`} target="_blank" rel="noopener">
+            <HugeIcon icon={FullScreenIcon} /> Open full screen
+          </a>
+        </div>
+        <div class="grid items-start gap-2 md:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div class="overflow-hidden rounded-lg bg-muted p-1.5 sm:p-2 md:sticky md:top-20 md:order-2">
+            <iframe id="example-frame" class="block h-[440px] w-full rounded-md bg-white md:h-[calc(100vh-7rem)]" sandbox="allow-same-origin" title={`Preview of the ${name(pricing)} example`} src={`/examples/v1/${pricing.id}/preview`}></iframe>
+          </div>
+          <div data-agent-markdown="exclude" class="md:order-1 [&_ol]:divide-y [&_ol]:divide-border [&_ol]:rounded-lg [&_ol]:bg-muted [&_ol]:px-2 [&_li>button]:flex [&_li>button]:w-full [&_li>button]:cursor-pointer [&_li>button]:items-start [&_li>button]:gap-3 [&_li>button]:rounded-md [&_li>button]:px-3 [&_li>button]:py-3.5 [&_li>button]:text-left [&_li>button]:text-base/7 [&_li>button]:font-medium [&_li>button]:outline-none [&_li>button:hover]:text-primary [&_li>button:focus-visible]:ring-[3px] [&_li>button:focus-visible]:ring-ring/20 [&_li>button_b]:grid [&_li>button_b]:mt-0.5 [&_li>button_b]:size-6 [&_li>button_b]:shrink-0 [&_li>button_b]:place-items-center [&_li>button_b]:rounded-full [&_li>button_b]:bg-card [&_li>button_b]:text-xs [&_li>button_b]:font-medium [&_li>button[aria-expanded=true]_b]:bg-primary [&_li>button[aria-expanded=true]_b]:text-primary-foreground [&_li>div]:pb-5 [&_li>div]:pl-12 [&_li>div]:pr-3 [&_p]:mt-2 [&_p]:text-base/7 [&_.why]:text-foreground-muted [&_.check]:text-foreground-muted [&_.check_b]:font-medium [&_.check_b]:text-foreground [&_.meta]:mt-3 [&_.meta]:text-sm/6 [&_.meta]:text-foreground-muted">
+            {pages.map((page) => (
+              <ol data-notes={page.id} hidden={page.id !== pricing.id}>
+                {[...page.elements].sort((a, b) => a.number - b.number).map((note, index) => (
+                  <li data-note={note.number}>
+                    <button type="button" aria-expanded={index === 0 ? 'true' : 'false'}><b>{note.number}</b>{' '}<span>{note.element}</span></button>
+                    <div hidden={index !== 0}>
+                      <p>{note.how}</p>
+                      <p class="why">{note.why}</p>
+                      {'try_it' in note && note.try_it ? <p class="check"><b>Check:</b>{' '}{note.try_it}</p> : null}
+                      <p class="meta">{note.basis}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <SplitList id="examples-basis" title="Every note says what it’s based on" text="Your agent can tell you which advice comes from Google’s guidance or the law, and which comes from experience, and give you the sources behind it." items={bases.map(([basis, count]) => ({ title: basis, text: `${count} ${count === 1 ? 'note' : 'notes'}` }))} />
+
+      <SplitList id="examples-steps" title="What your agent reads" text="The examples reach your agent through SEO Skill, a little at a time, so they don’t fill the conversation." items={steps} />
+
+      <section class="site-frame scroll-mt-16" id="terminal" aria-labelledby="examples-terminal">
+        <SectionHeading id="examples-terminal" title="Prefer the terminal?" text="Run this to print the outline of the page you picked. Add a note number, such as #3, to read the advice behind it. No account needed." />
+        <div id="example-cli"><CodeBlock value={`npx seo lint --example ${pricing.id}`} wrap /></div>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a class={secondary} id="example-outline" href={`/examples/v1/${pricing.id}/outline.md`} target="_blank" rel="noopener"><HugeIcon icon={File01Icon} /> Outline</a>{' '}
+          <a class={secondary} id="example-markup" href={`/examples/v1/${pricing.id}/layout.md`} target="_blank" rel="noopener"><HugeIcon icon={CodeIcon} /> HTML and CSS</a>{' '}
+          <a class={secondary} href="/docs/lint#plan-or-review-a-page-with-an-example">Read the guide</a>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="examples-account">
+        <SectionHeading id="examples-account" title="Use the searches that bring people to your site" text="Connect Search Console for free. Your agent can compare the questions people already ask on Google with the sections your page covers." />
+        <SetupPrompts id="examples-site" task="Use my Search Console data to find a page with unanswered questions. Compare it with a matching SEOFOMO example using seo_lint. Show me the searches and the section you would change first." />
+      </section>
+
+      <p class="site-frame text-sm/6 text-foreground-muted">
+        Adapted from <a class={link} href={attribution.source}>{attribution.credit}</a> ({attribution.publisher}), licensed under <a class={link} href={attribution.license}>CC BY 4.0</a>. We grouped the notes and code by section and restyled the previews.
+      </p>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const frame = document.querySelector<HTMLIFrameElement>('#example-frame')!
+  const setup = document.querySelector('[data-setup-id="examples-agent"]')!
+  const pageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-page]'))
+  const set = (selector: string, update: (el: HTMLElement) => void) => update(document.querySelector<HTMLElement>(selector)!)
+  const press = (button: HTMLElement, on: boolean) => button.setAttribute('aria-pressed', String(on))
+  let note = 1
+
+  // Opens one note and scrolls the preview to its pin. The preview has no
+  // scripts of its own; it shares this origin, so the page can reach in.
+  function openNote(list: HTMLElement, number: number, scroll = true) {
+    note = number
+    for (const item of list.querySelectorAll<HTMLElement>('[data-note]')) {
+      const open = Number(item.dataset.note) === number
+      item.querySelector('button')!.setAttribute('aria-expanded', String(open))
+      item.querySelector('div')!.hidden = !open
+    }
+    const doc = frame.contentDocument
+    if (!doc?.body) return
+    for (const pin of doc.querySelectorAll<HTMLElement>('.pin')) pin.style.outline = ''
+    const pin = doc.querySelector<HTMLElement>(`.pin[data-n="${number}"]`)
+    if (!pin) return
+    pin.style.outline = '3px solid #f59e0b'
+    pin.style.outlineOffset = '2px'
+    if (scroll) frame.contentWindow!.scrollTo({ top: pin.getBoundingClientRect().top + frame.contentWindow!.scrollY - 40, behavior: 'smooth' })
+  }
+  const visibleNotes = () => document.querySelector<HTMLElement>('[data-notes]:not([hidden])')!
+  frame.addEventListener('load', () => openNote(visibleNotes(), note))
+  for (const list of document.querySelectorAll<HTMLElement>('[data-notes]')) {
+    list.addEventListener('click', (event) => {
+      const item = (event.target as HTMLElement).closest<HTMLElement>('[data-note]')
+      if (item && (event.target as HTMLElement).closest('button')) openNote(list, Number(item.dataset.note))
+    })
+  }
+
+  function show(id: string) {
+    const button = pageButtons.find((item) => item.dataset.page === id)
+    if (!button) return
+    const sector = id.split('/')[0]
+    for (const item of document.querySelectorAll<HTMLElement>('[data-sector]')) press(item, item.dataset.sector === sector)
+    for (const group of document.querySelectorAll<HTMLElement>('[data-pages]')) group.hidden = group.dataset.pages !== sector
+    for (const item of pageButtons) press(item, item === button)
+    for (const group of document.querySelectorAll<HTMLElement>('[data-notes]')) group.hidden = group.dataset.notes !== id
+    const list = visibleNotes()
+    openNote(list, Number(list.querySelector<HTMLElement>('[data-note]')!.dataset.note), false)
+    const { name, purpose } = button.dataset
+    if (!frame.src.endsWith(`/examples/v1/${id}/preview`)) frame.src = `/examples/v1/${id}/preview`
+    frame.title = `Preview of the ${name} example`
+    set('#example-title', (el) => (el.textContent = name!))
+    set('#example-purpose', (el) => (el.textContent = purpose!))
+    set('#example-full', (el) => ((el as HTMLAnchorElement).href = frame.src))
+    set('#example-outline', (el) => ((el as HTMLAnchorElement).href = `/examples/v1/${id}/outline.md`))
+    set('#example-markup', (el) => ((el as HTMLAnchorElement).href = `/examples/v1/${id}/layout.md`))
+    set('#example-cli code', (el) => (el.textContent = `npx seo lint --example ${id}`))
+    setup.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: id }))
+    history.replaceState(null, '', `#${id}`)
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-sector]')) {
+    button.addEventListener('click', () => show(button.dataset.first!))
+  }
+  for (const button of pageButtons) button.addEventListener('click', () => show(button.dataset.page!))
+  addEventListener('hashchange', () => show(decodeURIComponent(location.hash.slice(1))))
+  show(decodeURIComponent(location.hash.slice(1)))
+</script>

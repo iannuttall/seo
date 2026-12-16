@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { z } from 'zod'
 import type { InternalLinksDependencies } from './analyze/internal-links.js'
 import { type BingCall, bingCall } from './bing/api.js'
@@ -20,6 +21,7 @@ import type {
   Caller,
   CommandDeps,
   CommandErrorCode,
+  ExampleEntry,
   GoogleAccount,
 } from './commands/index.js'
 import {
@@ -51,12 +53,14 @@ import {
 import { querySearchAnalytics } from './gsc/client/search-analytics.js'
 import { listSites } from './gsc/client/sites.js'
 import { localSubmitAccess } from './indexing/local.js'
+import { getSeoCliPaths } from './paths.js'
 import { readAhrefsApiKey } from './providers/ahrefs/credentials.js'
 import { readBingApiKey } from './providers/bing/credentials.js'
 import { readProviderCache, writeProviderCache } from './providers/cache.js'
 import { readDataForSeoCredentials } from './providers/dataforseo/credentials.js'
 import { readSimpleAnalyticsKey } from './simple-analytics/credentials.js'
 import { linkedContext, localContext } from './storage/context.js'
+import { readJsonFile, writeJsonAtomic } from './storage/files.js'
 import { linkedIssues, localIssues } from './storage/issues.js'
 import { linkedProgress, localProgress } from './storage/progress.js'
 
@@ -93,6 +97,19 @@ export function nodeCommandDeps(options: {
       read: (site, urls) =>
         options.refresh ? new Map() : readSavedInspections(site, urls),
       save: saveInspection,
+    },
+    examples: {
+      read: (key) =>
+        readJsonFile<ExampleEntry>(
+          join(getSeoCliPaths().cacheDir, 'examples', 'v1', `${key}.json`),
+        ),
+      write: (key, entry) =>
+        writeJsonAtomic(
+          join(getSeoCliPaths().cacheDir, 'examples', 'v1', `${key}.json`),
+          entry,
+          0o600,
+        ),
+      fetch: (request) => fetch(request),
     },
     pageMarkdown: async (url, limit) =>
       extractMainMarkdown(

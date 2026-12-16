@@ -775,6 +775,11 @@ function buildSection(
       ? `${drafted} ${drafted === 1 ? 'line has' : 'lines have'} a link. When that page is live, remove its line and add its search under "## Tracked searches", if there is room, so progress follows it. When the person dropped it, remove its line.`
       : null,
   ]
+  if (approved) {
+    parts.unshift(
+      `For the brief, find a free outline with ${call('lint', { example: 'list' })}, replacing list with the site's sector when known (saas, ecommerce, publisher, marketplace, service or local). Use a matching page ID for the outline. Append # and a label number only where a worked example helps. Request detail html only when building from markup. Use the business's own facts and design.`,
+    )
+  }
   return `## Build approved pages\n${parts.filter(Boolean).join(' ')}`
 }
 

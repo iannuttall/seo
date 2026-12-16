@@ -662,6 +662,12 @@ html:not([data-signed-in]) [data-when="in"] {
     padding-inline: 1.5rem;
   }
 
+  /* A wider frame for a section that needs the room, such as a page
+     preview beside its notes. */
+  .site-frame-wide {
+    --frame-max: 76rem;
+  }
+
   /* Tool forms sit on the same soft muted panel as results, with no border
      or shadow. */
   .tool-form-panel {

@@ -18,10 +18,25 @@ import {
   lintRulesText,
   lintText,
 } from '../lint/index.js'
+import { type ExampleStore, pageExample } from './page-example.js'
 import { CommandError, type CommandResult, type PageMarkdown } from './types.js'
 
 // seo_lint's input, shared by every MCP surface.
 export const lintInput = {
+  example: z
+    .string()
+    .min(1)
+    .max(120)
+    .optional()
+    .describe(
+      'Use a sector (saas, ecommerce, publisher, marketplace, service, local) or list for page IDs. An ID like saas/pricing-page returns the outline and original URL. Append #7 for the worked example and sources for label 7.',
+    ),
+  detail: z
+    .literal('html')
+    .optional()
+    .describe(
+      'Only with example, when building from markup. Returns the selected section or the full page with layout CSS.',
+    ),
   text: z
     .string()
     .max(LINT_MAX_CHARS)
@@ -91,6 +106,8 @@ export type LintSource =
   | { path: string; skipped: string }
 
 export type LintInput = {
+  example?: string
+  detail?: 'html'
   text?: string
   paths?: string[]
   // A live page: its main content, extracted as Markdown, is checked.
@@ -143,7 +160,32 @@ export async function runLint(
   readFiles?: (paths: string[]) => Promise<LintSource[]>,
   // Reads a live page's main content.
   readPage?: (url: string) => Promise<PageMarkdown>,
+  store?: ExampleStore,
 ): Promise<CommandResult> {
+  if (input.detail && !input.example)
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Use detail html with a page example.',
+    )
+  if (input.example && input.rules) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Request the rules or a page example separately.',
+    )
+  }
+  if (
+    input.example &&
+    input.text === undefined &&
+    !input.paths?.length &&
+    !input.url
+  )
+    return pageExample(input.example, input.detail, store)
+  if (input.example && !input.example.includes('/')) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'Choose one example to review alongside the copy.',
+    )
+  }
   if (input.rules) {
     const only = input.only?.length ? input.only : undefined
     return {
@@ -204,6 +246,9 @@ export async function runLint(
       `text is ${(input.text as string).length.toLocaleString('en-US')} characters; the most one check reads is ${LINT_MAX_CHARS.toLocaleString('en-US')}. Send one page at a time.`,
     )
   }
+  const example = input.example
+    ? await pageExample(input.example, input.detail, store)
+    : undefined
   const only = input.only?.length
     ? LINT_CATEGORIES.filter((category) => input.only?.includes(category))
     : undefined
@@ -247,8 +292,9 @@ export async function runLint(
   const total = (count: (file: (typeof checked)[number]) => number) =>
     checked.reduce((sum, file) => sum + count(file), 0)
   return {
-    text: lintReportText(files),
+    text: [lintReportText(files), example?.text].filter(Boolean).join('\n\n'),
     data: {
+      ...(example ? { example: example.data } : {}),
       files: files.map((file) =>
         'skipped' in file
           ? file

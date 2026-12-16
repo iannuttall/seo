@@ -1,0 +1,44 @@
+name: Refresh page examples
+on:
+  schedule:
+    - cron: "27 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: refresh-page-examples
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.11.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/refresh-page-examples.mjs
+      - name: Review changes in a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=apps/web/scripts/page-examples.json
+          git diff --quiet -- "$file" && exit 0
+          pnpm --filter @seo/core build
+          node apps/web/scripts/build-page-examples.mjs
+          branch=automation/page-examples-${{ github.run_id }}-${{ github.run_attempt }}
+          if [ -n "$(gh pr list --base main --json headRefName --jq '.[].headRefName | select(startswith("automation/page-examples-"))')" ]; then
+            echo 'A snapshot is awaiting review.'
+            exit 0
+          fi
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$file"
+          git commit -m 'chore: refresh SEOFOMO page examples'
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title 'Refresh SEOFOMO page examples' --body 'Check the changed examples, source links and CC BY attribution before publishing. No automatic merge.'

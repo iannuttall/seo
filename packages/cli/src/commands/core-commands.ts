@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import {
   cloudLinked,
   installedProviderSerp,
@@ -15,6 +15,7 @@ import {
   asksLive,
   type Caller,
   type CommandResult,
+  htmlReference,
   INSPECT_LIMIT,
   LINT_CATEGORIES,
   LINT_FORMATS,
@@ -63,6 +64,7 @@ import { booleanArg, csvArg, jsonFlag, numberArg, stringArg } from '../args.js'
 import { createProgressReporter } from '../progress.js'
 import { requireSite, resolveProperty } from '../selection.js'
 import { printJson } from '../utils.js'
+import { exampleArgs, exampleOptions } from './example-options.js'
 
 // The shared commands: the same core code and text as the hosted MCP, with
 // this machine's Google sign-in. Each takes a target, optional dates and
@@ -884,6 +886,7 @@ export const lintCommand = defineCommand({
       description:
         'Files, folders or globs: .md, .mdx, .html, .astro or .txt. Up to 100 files. `seo lint rules` lists the rules instead (add --only ai for the AI-pattern rules).',
     },
+    ...exampleArgs,
     url: {
       type: 'string',
       description:
@@ -956,7 +959,11 @@ export const lintCommand = defineCommand({
     // `seo lint rules` lists the rules, unless a file named rules exists.
     const listRules =
       !url && paths.length === 1 && paths[0] === 'rules' && !existsSync('rules')
-    if (!listRules && Boolean(url) === paths.length > 0) {
+    const { example, detail, output } = exampleOptions(
+      args,
+      Boolean(paths.length || url || jsonFlag(args)),
+    )
+    if (!listRules && !example && Boolean(url) === paths.length > 0) {
       throw new SeoError(
         'INVALID_INPUT',
         'Give files, folders or globs to check, or --url with a live page, but not both.',
@@ -976,19 +983,33 @@ export const lintCommand = defineCommand({
       .concat(args['ignore-phrase'] ?? [])
       .filter((value): value is string => typeof value === 'string')
     try {
-      if (listRules) {
-        const listed = await runLint({
-          rules: true,
-          only: only as LintCategory[] | undefined,
-        })
+      const { pageMarkdown, examples } = nodeCommandDeps({ call: cliCall })
+      if (listRules || (example && !url && !paths.length)) {
+        const listed = await runLint(
+          {
+            rules: listRules,
+            example,
+            detail,
+            only: only as LintCategory[] | undefined,
+          },
+          undefined,
+          undefined,
+          examples,
+        )
+        if (output) {
+          writeFileSync(output, htmlReference(listed.data), { flag: 'wx' })
+          process.stdout.write(`Saved ${example} to ${output}.\n`)
+          return
+        }
         if (jsonFlag(args)) printJson(listed.data)
         else process.stdout.write(`${listed.text}\n`)
         return
       }
-      const { pageMarkdown } = nodeCommandDeps({ call: cliCall })
       const result = await runLint(
         {
-          paths: url ? undefined : paths,
+          example,
+          detail,
+          paths,
           url,
           preset: preset as LintPreset | undefined,
           format: format as LintFormat | undefined,
@@ -999,6 +1020,7 @@ export const lintCommand = defineCommand({
         },
         (inputs) => readLintFiles(inputs),
         pageMarkdown && ((page) => pageMarkdown(page, LINT_MAX_CHARS)),
+        examples,
       )
       if (jsonFlag(args)) printJson(result.data)
       else process.stdout.write(`${result.text}\n`)

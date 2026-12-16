@@ -95,6 +95,7 @@ const expectedPages = new Map([
   ['seo-for-startups/index.html', 'https://seoskill.dev/seo-for-startups'],
   ['pricing/index.html', 'https://seoskill.dev/pricing'],
   ['about/index.html', 'https://seoskill.dev/about'],
+  ['examples/index.html', 'https://seoskill.dev/examples'],
   ['stats/index.html', 'https://seoskill.dev/stats'],
   ...resultPaths().map((path) => [
     pagePath(path),
@@ -217,7 +218,11 @@ test('built text keeps a space around inline elements', () => {
   const closing = new RegExp(`</(?:${inline})>[A-Za-z0-9(]`, 'g')
   const failures = []
 
-  for (const file of walkFiles(dist, (path) => path.endsWith('.html'))) {
+  // Example previews under /examples/v1 keep SEOFOMO's own markup.
+  for (const file of walkFiles(
+    dist,
+    (path) => path.endsWith('.html') && !path.includes('/examples/v1/'),
+  )) {
     const visible = readFileSync(file, 'utf8').replace(
       /<(script|style|pre|template|svg|textarea|head)\b[\s\S]*?<\/\1>/g,
       '',
@@ -373,6 +378,7 @@ test('sitemap is exact and contains only indexable canonical pages', () => {
         path === 'seo-for-startups/index.html' ||
         path === 'pricing/index.html' ||
         path === 'about/index.html' ||
+        path === 'examples/index.html' ||
         path === 'stats/index.html' ||
         path.startsWith('results/') ||
         path.startsWith('changelog/') ||

@@ -10,6 +10,8 @@
       "!!apps/web/**/*.astro",
       "!!site-kit/**/*.astro",
       "!!**/public/assets",
+      "!!apps/web/public/examples/v1",
+      "!!apps/web/scripts/page-examples.json",
       "!!**/.turbo",
       "!!**/.wrangler",
       "!!.claude/worktrees",

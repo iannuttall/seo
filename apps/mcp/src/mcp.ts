@@ -5,10 +5,12 @@ import {
   AUDIT_TOOLS,
   CLI_LINK,
   commandErrorFrom,
+  exampleInput,
   foundQuestion,
   MCP_INSTRUCTIONS,
   MCP_SERVER_INFO,
   NO_CHECKOUT_NOTE,
+  pageExample,
   SHARED_TOOLS,
   type SharedTool,
   SKILL_RESOURCE,
@@ -44,6 +46,7 @@ import { runShared } from './shared-tool.ts'
 import { countRun } from './telemetry.ts'
 import { claimTestimonialAsk } from './testimonial.ts'
 import { internalLinksTool } from './tool-internal-links.ts'
+import { hostedExamples } from './tools/deps.ts'
 import { type Tool, type ToolContext, ToolError } from './tools/registry.ts'
 
 // The shared tools from core, run with the person's linked accounts and keys.
@@ -287,6 +290,31 @@ export async function serveMcp(
       },
     )
   }
+  return respond(server, request)
+}
+
+// This server only receives the public asset binding. It has no account,
+// live URL reader, or access to the signed-in tool registry.
+export function serveExamples(request: Request, site: Env['SITE']) {
+  const server = new McpServer({ ...SERVER_INFO, name: 'seo-examples' })
+  server.registerTool(
+    'seo_lint',
+    {
+      title: 'Find a free page example',
+      description:
+        'Plan or review a page with SEOFOMO examples by Aleyda Solis. Start with the outline. Request a numbered label for advice and sources. Use your own facts.',
+      inputSchema: z.strictObject(exampleInput),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ example, detail }) => {
+      const result = await pageExample(example, detail, hostedExamples(site))
+      return { content: [{ type: 'text', text: result.text }] }
+    },
+  )
+  return respond(server, request)
+}
+
+async function respond(server: McpServer, request: Request) {
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

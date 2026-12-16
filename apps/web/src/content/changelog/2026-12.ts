@@ -5,7 +5,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-12-16',
     kind: 'New',
     title: 'Free page examples from SEOFOMO',
-    text: 'Ask your agent to plan a page with an annotated example by Aleyda Solis. It can show you the outline, explain a section with sources or use the HTML to build your version.',
+    text: 'Copy a prompt to plan a page with an annotated example by Aleyda Solis. Your agent can get the outline, sources and HTML from the free examples MCP server without signing in.',
     link: {
       href: '/examples',
       label: 'Browse the free page examples',

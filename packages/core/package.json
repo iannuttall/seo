@@ -11,6 +11,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./http/read-json": {
+      "types": "./src/http/read-json.ts",
+      "browser": "./src/http/read-json.ts",
+      "import": "./dist/http/read-json.js"
+    },
     "./server-logs/browser": {
       "types": "./src/server-logs/browser.ts",
       "browser": "./src/server-logs/browser.ts",

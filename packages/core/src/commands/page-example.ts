@@ -216,7 +216,7 @@ export async function pageExample(
     formatExample(entry.data, number ? Number(number) : undefined)
   if (cached && Date.now() - cached.saved < ttl) return render(cached)
   const request = new Request(`https://seoskill.dev/examples/v1/${key}.json`, {
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(6000),
     headers: cached?.etag ? { 'If-None-Match': cached.etag } : {},
   })

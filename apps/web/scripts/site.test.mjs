@@ -95,6 +95,7 @@ const expectedPages = new Map([
   ['seo-for-startups/index.html', 'https://seoskill.dev/seo-for-startups'],
   ['pricing/index.html', 'https://seoskill.dev/pricing'],
   ['about/index.html', 'https://seoskill.dev/about'],
+  ['examples/index.html', 'https://seoskill.dev/examples'],
   ['stats/index.html', 'https://seoskill.dev/stats'],
   ...resultPaths().map((path) => [
     pagePath(path),
@@ -373,6 +374,7 @@ test('sitemap is exact and contains only indexable canonical pages', () => {
         path === 'seo-for-startups/index.html' ||
         path === 'pricing/index.html' ||
         path === 'about/index.html' ||
+        path === 'examples/index.html' ||
         path === 'stats/index.html' ||
         path.startsWith('results/') ||
         path.startsWith('changelog/') ||

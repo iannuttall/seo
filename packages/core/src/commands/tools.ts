@@ -868,8 +868,9 @@ export const SHARED_TOOLS: SharedTool[] = [
   tool({
     name: 'seo_lint',
     command: 'lint',
-    title: 'Check copy for AI writing patterns',
+    title: 'Check copy or find a page example',
     description:
+      'For a page brief or review, use example to get a free annotated page by site and page type. ' +
       'Checks landing page copy, blog posts, titles and meta descriptions for patterns common in AI-written text (such as "isn\'t X, it\'s Y" reframes, ", not X" contrasts, two-beat fragments, stock idioms and kicker lines), weak copy (dash punctuation, buzzwords, vague link text) and SEO rules (title 30 to 60 characters, description 70 to 160, one H1). Each error and warning has a line, the words, and a concrete fix. Each finding has a category (ai, copy or seo); only limits the check, such as only ["ai"] to leave out house style like dashes. Review items are judgement calls for you: read each quote and change it only when it fails the question. A url checks the main content of a live page. It reads no accounts.',
     input: z.object(lintInput),
     localInput: z.object({
@@ -886,6 +887,8 @@ export const SHARED_TOOLS: SharedTool[] = [
       const pageMarkdown = surface.deps.pageMarkdown
       return runLint(
         {
+          example: input.example,
+          detail: input.detail,
           text: input.text,
           paths: (input as { paths?: string[] }).paths,
           url: input.url,
@@ -899,6 +902,7 @@ export const SHARED_TOOLS: SharedTool[] = [
         },
         surface.readFiles,
         pageMarkdown && ((url) => pageMarkdown(url, LINT_MAX_CHARS)),
+        surface.deps.examples,
       )
     },
   }),
@@ -1027,7 +1031,7 @@ export const MCP_INSTRUCTIONS = `SEO Skill is autonomous SEO and AI search for S
 2. seo_report: start here. Without site it summarises last week across every site in the weekly site audit and names the site to ask about next. With site it shows that property's overview and every section's count and top rows; then ask for the one section you need. Section issues keeps a list of what it found for the site between sessions; mark records which the person fixed, and which they dismissed or superseded with the reason, so those are not suggested again.
 3. seo_page for one URL, seo_compare for before and after a date, seo_index for Google's indexing reasons and pages that lost their clicks, seo_research for keyword, competitor and backlink data, and whether AI answers cite the site, from the DataForSEO or Ahrefs key the person saved, seo_data for raw rows, including Google Analytics, Bing, Clicky and Simple Analytics.
 4. seo_submit asks search engines to crawl pages: IndexNow for free (not Google), or Index My Site for Google from the person's own paid credits. It never spends credits without confirm true; show the person the cost first.
-5. seo_lint checks copy you are writing or editing (a landing page, blog post, title or meta description) for patterns common in AI-written text and for title and description length. It reads only the text or files you give it.`
+5. seo_lint checks the copy, titles and descriptions you give it. With example "list" it shows free page examples for planning or review.`
 
 // How an MCP surface writes "run this next": the tool name and its inputs.
 export const mcpCall: Caller = (command, args) => {

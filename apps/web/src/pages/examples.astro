@@ -1,0 +1,88 @@
+---
+import Card from '@/components/Card.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import PageHeader from '@/components/PageHeader.astro'
+import Select from '@/components/ui/select.astro'
+import SelectOption from '@/components/ui/select-option.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { pages, attribution } from '../../scripts/page-examples.json'
+
+const sectors = [...new Set(pages.map((page) => page.site_type))]
+const pricing = pages.find((page) => page.id === 'saas/pricing-page')!
+const labels = pages.reduce((sum, page) => sum + page.elements.length, 0)
+const link = 'text-primary underline underline-offset-4'
+---
+
+<BaseLayout
+  title="Free SEO and AI search page examples for AI agents"
+  description="Browse annotated pages from Aleyda Solis at SEOFOMO. Give your agent a page outline, a worked example or the HTML for a section, free of charge."
+  canonicalPath="/examples"
+  schemaType="CollectionPage"
+>
+  <main data-agent-content class="mx-auto max-w-3xl">
+    <PageHeader class="!mb-4" title="Free page examples for SEO and AI search"
+      description={`Give your agent a page to learn from. Aleyda Solis annotated ${pages.length} pages with ${labels} notes on what to include, why it helps and where to check the advice.`} />
+    <p class="mb-8 text-base/7">
+      Adapted from <a class={link} href={attribution.source}>SEOFOMO Optimized Pages Examples</a> under <a class={link} href={attribution.license}>CC BY 4.0</a>.
+      The whole library is free. Browse it here without an account.
+    </p>
+    <Card inverted class="p-5 sm:p-7">
+      <label class="mb-2 block font-medium" for="example-page">Choose a page</label>
+      <Select id="example-page" fullWidth>
+        {sectors.map((sector) => (
+          <optgroup label={sector}>
+            {pages.filter((page) => page.site_type === sector).map((page) => (
+              <SelectOption value={page.id} data-purpose={page.purpose} data-source={page.url} selected={page.id === pricing.id}>
+                {sector} · {page.page_type}{' '}
+              </SelectOption>
+            ))}
+          </optgroup>
+        ))}
+      </Select>
+      <p id="purpose" aria-live="polite" class="mt-4 text-base/7">{pricing.purpose}</p>
+      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm/6">
+        <li><a class={link} id="original" href={pricing.url}>See the annotated page on SEOFOMO</a></li>
+        <li><a class={link} id="outline" href={`/examples/v1/${pricing.id}/outline.md`}>Read the outline</a></li>
+        <li><a class={link} id="markup" href={`/examples/v1/${pricing.id}/layout.md`}>Get the HTML and CSS</a></li>
+      </ul>
+      <div id="example-cli">
+        <CodeBlock label="Run in your terminal without signing in" wrap value={`npx seo lint --example ${pricing.id}`} />
+      </div>
+    </Card>
+    <div class="docs-prose mt-10">
+      <h2>Can a buyer work out their monthly bill?</h2>
+      <p>On the <a href={pricing.url}>SaaS pricing page</a>, a plan costs €249 a month and includes 500 prompts. A buyer expects to use 800. How much will they pay?</p>
+      <p>The <a href="/examples/v1/saas/pricing-page/label-7.md">worked example at label 7</a> shows the calculation in a table. A buyer can check the bill without using a calculator, and a search engine can read the same numbers.</p>
+      <table>
+        <thead><tr><th>Prompts per month</th><th>Calculation</th><th>Monthly bill</th></tr></thead>
+        <tbody>
+          <tr><td>500</td><td>Included</td><td>€249</td></tr>
+          <tr><td>800</td><td>€249 + 300 × €0.40</td><td>€369</td></tr>
+        </tbody>
+      </table>
+      <p>These fictional prices exclude VAT. Give your agent your own rates, limits and tax rules. Ask it to show a typical bill and one above the allowance.</p>
+      <h2>Use the examples with your agent</h2>
+      <p>The CLI and local MCP server work without a login. The <a href="/docs/mcp">hosted MCP server</a> requires a free Google sign-in. Examples use no research credits on any plan.</p>
+      <p>Your agent can start with the outline, follow one numbered label to its sources and ask for just that section’s HTML. See <a href="/docs/lint#plan-or-review-a-page-with-an-example">how to plan or review a page</a> or open the <a href="/examples/v1/index.json">JSON directory</a>.</p>
+      <h2>How to credit the examples</h2>
+      <p>When you share or adapt the examples, keep the credit, link to the source and licence, and describe your changes. You can use the examples commercially. Credit does not imply endorsement.</p>
+      <p>Adapted from <a href={attribution.source}>SEOFOMO Optimized Pages Examples</a> by <a href="https://www.aleydasolis.com/en/">Aleyda Solis</a>, published by {attribution.publisher} under <a href={attribution.license}>CC BY 4.0</a>. {attribution.changes} We shortened the pricing table above.</p>
+      <p>The examples are fictional and carry no guarantee of rankings, citations or traffic. They don’t provide legal, security, accessibility compliance or financial advice. Check the original sources before you publish.</p>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const picker = document.querySelector<HTMLSelectElement>('#example-page')!
+  function selectPage() {
+    const option = picker.selectedOptions[0]
+    const id = option.value
+    document.querySelector('#purpose')!.textContent = option.dataset.purpose!
+    document.querySelector<HTMLAnchorElement>('#original')!.href = option.dataset.source!
+    document.querySelector<HTMLAnchorElement>('#outline')!.href = `/examples/v1/${id}/outline.md`
+    document.querySelector<HTMLAnchorElement>('#markup')!.href = `/examples/v1/${id}/layout.md`
+    document.querySelector('#example-cli code')!.textContent = `npx seo lint --example ${id}`
+  }
+  picker.addEventListener('change', selectPage)
+  window.addEventListener('pageshow', selectPage)
+</script>

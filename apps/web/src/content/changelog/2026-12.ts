@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-16',
     kind: 'New',
+    title: 'Free page examples from SEOFOMO',
+    text: 'Ask your agent to plan a page with an annotated example by Aleyda Solis. It can show you the outline, explain a section with sources or use the HTML to build your version.',
+    link: {
+      href: '/examples',
+      label: 'Browse the free page examples',
+    },
+  },
+  {
+    date: '2026-12-16',
+    kind: 'New',
     title: 'See which AI answers lean on forum threads',
     text: 'AI answer checks now mark sources that are forum threads or social posts, and name the questions whose answers lean on them without citing you. The monthly check turns each one into a page to improve or a page idea.',
     link: {

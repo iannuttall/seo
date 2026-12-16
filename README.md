@@ -206,5 +206,12 @@ keychain. The [privacy policy](https://seoskill.dev/privacy) has the details.
 - [Changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md)
 - [Questions and bugs](https://github.com/iannuttall/seo/issues)
 
-Apache-2.0. The name and artwork are covered by the
+The code uses Apache-2.0. The name and artwork are covered by the
 [brand policy](TRADEMARKS.md).
+
+The [free page examples](https://seoskill.dev/examples) are adapted from
+[SEOFOMO Optimized Pages Examples](https://examples.seofomo.co/) by Aleyda Solis,
+published by ORAINTI, S.L. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+We grouped the demo HTML by section, extracted layout CSS and reorganised the
+annotations. Keep the credit, source and licence links and note your changes
+when you redistribute the examples. The businesses and figures are fictional.

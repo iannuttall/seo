@@ -2,6 +2,7 @@ import {
   type CommandDeps,
   CommandError,
   checkPages,
+  exampleMemory,
   indexStatusFrom,
   liveCheck,
   mcpCall,
@@ -48,6 +49,7 @@ export function deps(
   const audit = weeklyAudit ? auditAccess(env, userId) : null
   return {
     searchAnalytics: directory.searchAnalytics(),
+    examples: { ...exampleMemory, fetch: (request) => env.SITE.fetch(request) },
     checkPages,
     liveCheck,
     // seo lint with a url and seo page detail full read the page's main

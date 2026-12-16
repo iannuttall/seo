@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-16',
     kind: 'New',
+    title: 'Find what AI answers leave out about your business',
+    text: 'The monthly check now asks the questions your customers and searchers ask about you by name, and shows facts AI answers get wrong or leave out. When several have no page, your agent proposes an FAQ page built from your answers.',
+    link: {
+      href: '/docs/ai-visibility#when-your-site-needs-an-faq-page',
+      label: 'When your site needs an FAQ page',
+    },
+  },
+  {
+    date: '2026-12-16',
+    kind: 'New',
     title: 'Free page examples from SEOFOMO',
     text: 'Ask your agent to plan a page with an annotated example by Aleyda Solis. It can show you the outline, explain a section with sources or use the HTML to build your version.',
     link: {

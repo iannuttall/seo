@@ -109,9 +109,15 @@ export const CONTENT_TYPES: ContentType[] = [
     has: 'the history, the people and their credentials, a track record with numbers, what sets it apart, and key facts in plain text',
   },
   {
+    name: 'FAQ page',
+    signals:
+      'questions buyers ask about the business by name, such as its price, plans, limits, billing, policies, security and who it is for, that no page answers plainly, questions customers ask support, and facts AI answers get wrong or leave out',
+    has: "one page for the whole business, grouped by what buyers ask about; each question in the buyer's words; an answer that opens with a full sentence naming the business and stating the fact, then its conditions and limits and a link to the page that owns it; only facts the person confirmed; a last-checked date; no promotion inside the answers; and every answer in the HTML, not loaded by JavaScript. FAQPage JSON-LD is optional: Google no longer shows FAQ rich results",
+  },
+  {
     name: 'FAQ answers',
     signals:
-      "People Also Ask, site search terms, ChatGPT's searches and questions from sales calls",
+      "People Also Ask, site search terms, ChatGPT's searches and questions from sales calls about the topic rather than the business",
     has: 'one direct answer each, as a section of the page that sells the thing, never a page per question',
   },
 ]

@@ -135,7 +135,27 @@ Your agent never offers payment, a link back, a guest post or anchor text, and i
 
 ## Check what AI says about you
 
-Once a month, [the SEO loop](/docs/next) has your agent ask AI assistants up to five questions about your business by name, such as "How much does it cost?" or "Does it have this feature?". It then compares each answer with your own pages and shows you a table of anything an answer gets wrong. Each fix goes on your own site, so the page that should answer the question says it plainly. Five questions cost about 10 cents of usage.
+Once a month, [the SEO loop](/docs/next) has your agent ask AI assistants up to 10 questions about your business by name, such as "How much does it cost?" or "Does it have this feature?". It takes them from what buyers really ask: searches in Search Console that name your brand and ask something, the questions your customers ask support or sales, and what visitors search for on your site. Questions about price, plans, limits, billing, security and who it's for come first. Ten questions cost about {usage(10 * COST.aiQuestion)} of usage.
+
+```prompt
+What do AI answers get wrong or leave out about my business?
+```
+
+Your agent compares each answer with your own pages and marks it right, wrong or missing. Wrong means the answer contradicts your site. Missing means it doesn't give the fact the question asked for, or gives it without citing any page of yours. You get a table of each question, the assistant, what the answer says, what your site says and the page that says it, or "no page says it". Each fix goes on your own site, so the page that should answer the question says it plainly. When no page says the fact, your agent asks you for the answer first.
+
+### Customer questions in your business context
+
+Only you know what customers ask your support and sales team. Your agent asks you for the ten they ask most, with the answers, and saves them under `## Customer questions` in your business context. Each monthly check asks them, and an FAQ page is built from them.
+
+### When your site needs an FAQ page
+
+Some facts buyers ask about have no page of their own, such as whether you take invoices or have SSO. Ahrefs found its [FAQ page](https://ahrefs.com/faq) became one of its most cited pages for questions like these, and [its study of AI citations](https://ahrefs.com/blog/how-stable-are-ai-citations/) found AI answers almost always cite a brand's own site for facts about it, but rarely for reviews or comparisons.
+
+Your agent proposes an FAQ page for your business only when you can answer at least 8 of these questions and at least 3 of them have no page that answers them plainly, or AI answers get the same fact wrong or leave it out more than once. That's a rule of thumb, not a measure. With fewer, each fact goes on the page that owns it instead. It won't propose one when your help centre already answers these questions and gets cited, or when AI answers don't know your business yet, where your About page comes first.
+
+The page answers each question in a full first sentence that names your business, then gives the conditions and links to the page that owns the fact. It holds only facts you confirmed, and you read it before it goes live. Questions about your topic rather than your business, such as how-to questions, stay as FAQ sections on the page that sells the thing. Google no longer shows FAQ rich results, so FAQ markup is optional.
+
+Each month after that, your agent checks the FAQ page agrees with your pricing, product and policy pages, so a price change never leaves two pages saying different things. It asks the FAQ's questions before the page goes live and each month after, and shows you how many answers are wrong or missing on the same questions and how many cite the FAQ page.
 
 When your business context lists competitors, the same monthly check also [counts how often ChatGPT and AI Overviews cite you and them](#count-how-often-ai-answers-cite-you-and-your-competitors). Your agent keeps each month's counts with your progress and shows what changed since the month before. That's about 42 cents of usage a month.
 

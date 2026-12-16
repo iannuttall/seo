@@ -69,7 +69,7 @@ const steps = [
     </LandingHero>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
-      <section class="site-frame scroll-mt-20" id="example-view" aria-labelledby="example-title">
+      <section class="site-frame site-frame-wide scroll-mt-20" id="example-view" aria-labelledby="example-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div class="max-w-2xl">
             <h2 id="example-title" class="text-2xl font-medium -tracking-[0.4px] xl:text-3xl">{name(pricing)}</h2>
@@ -79,7 +79,7 @@ const steps = [
             <HugeIcon icon={FullScreenIcon} /> Open full screen
           </a>
         </div>
-        <div class="grid items-start gap-2 md:grid-cols-2">
+        <div class="grid items-start gap-2 md:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div class="overflow-hidden rounded-lg bg-muted p-1.5 sm:p-2 md:sticky md:top-20 md:order-2">
             <iframe id="example-frame" class="block h-[440px] w-full rounded-md bg-white md:h-[calc(100vh-7rem)]" sandbox="allow-same-origin" title={`Preview of the ${name(pricing)} example`} src={`/examples/v1/${pricing.id}/preview`}></iframe>
           </div>

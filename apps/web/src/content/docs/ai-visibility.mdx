@@ -163,6 +163,16 @@ It sets each page's AI impressions beside its web impressions, and shows the pag
 
 These are the checks Google's [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#searchconsole) suggests. Learn from pages with a high click-through rate, see which pages earn clicks consistently, and look at your impression share for the topics that matter to your business.
 
+## Read Bing's AI Performance report
+
+When your site is in Bing Webmaster Tools, the monthly check also reads Microsoft's own count of how often [Copilot, Bing's AI summaries and Microsoft's partners cite your pages](https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c). Microsoft has no API for this report yet, so your agent asks you to download it: open AI Performance, pick the last 30 days, and download the grounding queries and pages tables, plus Topic Portfolio's opportunity queries if you have that tab.
+
+```prompt
+Here's my Bing AI Performance export for example.com. Which pages does Copilot cite, and what should we do about it?
+```
+
+Your agent sets each cited page's citations beside its Bing clicks for the same days, and shows the pages cited most so you can see what they share. Grounding queries are the phrases the AI searched for when it used your pages, not what people asked. A topic you sell with a low citation share becomes a job for the page that should answer it, and an opportunity query with no page becomes a page idea. Citations aren't clicks, and Microsoft samples the data and leaves out rare citations, so a page missing from the export isn't a measured zero.
+
 ## Run it in a terminal
 
 The [CLI](/docs/cli) runs the same checks on your machine with your own DataForSEO key. `ai_answers` takes up to 10 questions in `--keywords`. The CLI waits up to four minutes for answers, and prints the tasks if any are still waiting; pass them with `--tasks` to read them at no cost. `--refresh` asks again and pays, and `--samples` (1 to 5) asks each question that many times. `--also` adds the brand's other domains and `--brand` its name:

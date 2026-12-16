@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-16',
+    kind: 'New',
+    title: 'See which pages Copilot cites',
+    text: 'Share your AI Performance export from Bing Webmaster Tools and the monthly check sets each page’s Copilot citations beside its Bing clicks. Topics you sell with few citations become page jobs, and opportunity queries become page ideas.',
+    link: {
+      href: '/docs/ai-visibility#read-bings-ai-performance-report',
+      label: "Read Bing's AI Performance report",
+    },
+  },
+  {
+    date: '2026-12-16',
     kind: 'Fixed',
     title: 'Clustering works for lists of 100 keywords or more',
     text: 'Asking your agent to cluster 100 or more keywords into pages failed with an error once the searches were sent. Lists of up to 1,000 keywords now come back as clusters.',

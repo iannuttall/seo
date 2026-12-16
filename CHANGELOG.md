@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.82.0
+
+### Added
+
+- `seo lint --example` and the `seo_lint` tool's `example` option return
+  free annotated page examples from SEOFOMO by Aleyda Solis (CC BY 4.0):
+  `list` or a sector for page IDs, a page ID such as `saas/pricing-page`
+  for its outline, `saas/pricing-page#7` for one note with its sources and
+  a worked example, and `detail: "html"` (`--detail html`) for the markup. Add a
+  draft file to see the copy check alongside the example. The CLI and
+  local MCP cache examples on disk and say when a refresh fails. Examples
+  use no research credits and need no account.
+- The build step in `seo next` points the agent at a matching example for
+  each approved page's brief.
+
+### Fixed
+
+- `semver` is pinned to 7.8.6 for GHSA-rfgr-cjwv-66j6.
+
 ## 0.81.0
 
 ### Added

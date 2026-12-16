@@ -201,7 +201,8 @@ const attribution = {
 const input = JSON.stringify({ attribution, pages })
 const formatted = execFileSync(
   'pnpm',
-  ['exec', 'biome', 'format', '--stdin-file-path=snapshot.json'],
+  // --silent keeps pnpm's own log out of the snapshot.
+  ['--silent', 'exec', 'biome', 'format', '--stdin-file-path=snapshot.json'],
   { input, maxBuffer: 4_000_000 },
 )
 await writeFile(`${output}.tmp`, formatted)

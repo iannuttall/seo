@@ -1,27 +1,20 @@
 ---
+import { CodeIcon, File01Icon, FullScreenIcon } from '@hugeicons/core-free-icons'
 import Card from '@/components/Card.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import SplitList from '@/components/SplitList.astro'
-import Select from '@/components/ui/select.astro'
-import SelectOption from '@/components/ui/select-option.astro'
+import { getButtonClasses } from '@/components/ui/button'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { pages, attribution } from '../../scripts/page-examples.json'
 
-const questions: Record<string, string> = {
-  Ecommerce: 'Can a shopper check the fit, delivery date and cost of a return before adding a product to their basket?',
-  SaaS: 'Which plan costs less for a team of ten? Where would a competitor be a better fit?',
-  Publisher: 'Who tested the products in your roundup? Can readers compare the same measurements for every pick?',
-  Marketplace: 'Who sells this item? If it arrives damaged, can the buyer see who handles the return before they pay?',
-  'Service provider': 'What changes from one office to the next? Who can a client meet, and how do they book?',
-  'Local business': 'Is this branch open on a bank holiday? Can someone check the menu for this location before they set off?',
-}
-const sectors = [...new Set(pages.map((page) => page.site_type))].map((name) => ({
-  name,
-  examples: pages.filter((page) => page.site_type === name),
-}))
+const sectors = [...new Set(pages.map((page) => page.site_type))].map((name) => {
+  const examples = pages.filter((page) => page.site_type === name)
+  return { name, key: examples[0].id.split('/')[0], examples }
+})
 const pricing = pages.find((page) => page.id === 'saas/pricing-page')!
 const name = (page: (typeof pages)[number]) => `${page.site_type} ${page.page_type.toLowerCase()}`
 const notes = pages.reduce((sum, page) => sum + page.elements.length, 0)
@@ -33,6 +26,10 @@ const bases = Object.entries(
 ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 const task = `Help me plan or improve my page with the SEOFOMO example ${pricing.id}. Ask for my draft or page goal if you need it. Call seo_lint with example "${pricing.id}" for the outline. Pick three sections that would help my visitors and look up their numbered notes with example "${pricing.id}#N", replacing N with the note number. Explain what to change and why, link the sources and ask for any facts you need from me. If we adapt the example, keep the credit and licence links and note the changes.`
 const link = 'font-medium underline underline-offset-4 hover:text-primary'
+const choice =
+  getButtonClasses('outline', 'sm') +
+  ' aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary-hover'
+const secondary = getButtonClasses('secondary', 'sm')
 const steps = [
   { title: 'An outline in page order', text: 'Your agent reads the section names first, so it can see what your page is missing without reading every note.' },
   { title: 'The advice behind each section', text: 'For the sections that matter to your page, it reads what to do, why, and the sources behind it.' },
@@ -47,46 +44,46 @@ const steps = [
     <LandingHero title="Free page examples for SEO and AI search"
       lead={`Choose from ${pages.length} examples and ${notes} notes from SEOFOMO. Your agent can spot what’s missing and help you build landing pages that answer the questions people ask on Google and in AI search.`}
       setupId="examples-start">
-      <Card class="grid gap-6 p-5 sm:p-8 md:grid-cols-2">
-        <div>
-          <label class="block text-lg font-medium" for="example-page">What are you building?</label>
-          <Select id="example-page" class="mt-3" fullWidth data-agent-markdown="exclude">
-            {sectors.map(({ name: sector, examples }) => (
-              <optgroup label={sector}>
-                {examples.map((page) => (
-                  <SelectOption value={page.id} data-name={name(page)} data-purpose={page.purpose} data-source={page.url} data-count={page.elements.length} selected={page.id === pricing.id}>
-                    {sector} · {page.page_type}
-                  </SelectOption>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
-          <p class="mt-5 text-base/7" id="example-purpose">{pricing.purpose}</p>
-          <p class="mt-3 text-base/7 text-foreground-muted">Copy the prompt and your agent gives you three suggestions for your page from this example. New to SEO Skill? The prompt sets it up first and asks you to sign in with Google.</p>
-          <p class="mt-3 text-sm/6 text-foreground-muted">The examples are free and use no research credits.</p>
-          <a class={link + ' mt-4 inline-block text-sm/6'} href="#example-view">See the example and its <span id="example-count">{pricing.elements.length}</span> notes</a>
+      <Card class="p-5 sm:p-8" data-agent-markdown="exclude">
+        <h2 id="pick-site" class="text-lg font-medium">What kind of site is it?</h2>
+        <div role="group" aria-labelledby="pick-site" class="mt-3 flex flex-wrap gap-2">
+          {sectors.map(({ name: sector, key, examples }) => (
+            <button type="button" class={choice} data-sector={key} data-first={examples[0].id} aria-pressed={key === 'saas' ? 'true' : 'false'}>{sector}</button>
+          ))}
         </div>
-        <SetupPrompts id="examples-agent" inline task={task} site={pricing.id} />
+
+        <h2 id="pick-page" class="mt-7 text-lg font-medium">Which page are you building?</h2>
+        {sectors.map(({ key, examples }) => (
+          <div role="group" aria-labelledby="pick-page" class="mt-3 flex flex-wrap gap-2" data-pages={key} hidden={key !== 'saas'}>
+            {examples.map((page) => (
+              <button type="button" class={choice} data-page={page.id} data-name={name(page)} data-purpose={page.purpose} data-count={page.elements.length} aria-pressed={page.id === pricing.id ? 'true' : 'false'}>{page.page_type}</button>
+            ))}
+          </div>
+        ))}
+        <p class="mt-4 text-base/7 text-foreground-muted" id="example-purpose">{pricing.purpose}</p>
+
+        <h2 class="mt-7 text-lg font-medium">Give it to your agent</h2>
+        <p class="mt-2 max-w-2xl text-base/7 text-foreground-muted">Your agent compares your page with this example and gives you three suggestions. New to SEO Skill? The prompt sets it up first and asks you to sign in with Google. The examples are free and use no research credits.</p>
+        <SetupPrompts id="examples-agent" class="mt-4" inline task={task} site={pricing.id} />
       </Card>
     </LandingHero>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       <section class="site-frame scroll-mt-20" id="example-view" aria-labelledby="example-title">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div class="max-w-2xl">
             <h2 id="example-title" class="text-2xl font-medium -tracking-[0.4px] xl:text-3xl">{name(pricing)}</h2>
-            <p class="mt-2 text-base/7 text-foreground-muted">The numbered pins in the page match the notes below. Names, prices and people are fictional.</p>
+            <p class="mt-2 text-base/7 text-foreground-muted">Each numbered pin in the page matches a note below. The businesses, prices and people are fictional.</p>
           </div>
-          <div class="flex gap-x-6 text-sm/6">
-            <a class={link} id="example-full" href={`/examples/v1/${pricing.id}/preview`} target="_blank" rel="noopener">Open full screen ↗</a>{' '}
-            <a class={link} id="example-original" href={pricing.url} target="_blank" rel="noopener">Original on SEOFOMO ↗</a>
-          </div>
+          <a class={secondary} id="example-full" href={`/examples/v1/${pricing.id}/preview`} target="_blank" rel="noopener">
+            <HugeIcon icon={FullScreenIcon} /> Open full screen
+          </a>
         </div>
         <div class="overflow-hidden rounded-lg bg-muted p-1.5 sm:p-2">
           <iframe id="example-frame" class="block h-[520px] w-full rounded-md bg-white sm:h-[680px]" sandbox="allow-same-origin" title={`Preview of the ${name(pricing)} example`} src={`/examples/v1/${pricing.id}/preview`}></iframe>
         </div>
 
-        <div data-agent-markdown="exclude" class="[&_article]:flex [&_article]:flex-col [&_article]:rounded-lg [&_article]:bg-muted [&_article]:p-6 [&_h3]:flex [&_h3]:items-start [&_h3]:gap-3 [&_h3]:text-pretty [&_h3]:text-lg/7 [&_h3]:font-medium [&_h3]:tracking-tight [&_h3_b]:grid [&_h3_b]:size-7 [&_h3_b]:shrink-0 [&_h3_b]:place-items-center [&_h3_b]:rounded-full [&_h3_b]:bg-primary [&_h3_b]:text-xs [&_h3_b]:font-medium [&_h3_b]:text-primary-foreground [&_p]:mt-3 [&_p]:text-base/7 [&_.why]:text-foreground-muted [&_.check]:text-foreground-muted [&_.check_b]:font-medium [&_.check_b]:text-foreground [&_.meta]:mt-auto [&_.meta]:pt-4 [&_.meta]:text-sm/6 [&_.meta]:text-foreground-muted [&_.meta_a]:font-medium [&_.meta_a]:underline [&_.meta_a]:underline-offset-4 [&_.meta_a:hover]:text-primary">
+        <div data-agent-markdown="exclude" class="[&_article]:flex [&_article]:flex-col [&_article]:rounded-lg [&_article]:bg-muted [&_article]:p-6 [&_h3]:flex [&_h3]:items-start [&_h3]:gap-3 [&_h3]:text-pretty [&_h3]:text-lg/7 [&_h3]:font-medium [&_h3]:tracking-tight [&_h3_b]:grid [&_h3_b]:size-7 [&_h3_b]:shrink-0 [&_h3_b]:place-items-center [&_h3_b]:rounded-full [&_h3_b]:bg-primary [&_h3_b]:text-xs [&_h3_b]:font-medium [&_h3_b]:text-primary-foreground [&_p]:mt-3 [&_p]:text-base/7 [&_.why]:text-foreground-muted [&_.check]:text-foreground-muted [&_.check_b]:font-medium [&_.check_b]:text-foreground [&_.meta]:mt-auto [&_.meta]:pt-4 [&_.meta]:text-sm/6 [&_.meta]:text-foreground-muted">
           {pages.map((page) => (
             <div class="mt-4 grid gap-2 md:grid-cols-2" data-notes={page.id} hidden={page.id !== pricing.id}>
               {[...page.elements].sort((a, b) => a.number - b.number).map((note) => (
@@ -95,7 +92,7 @@ const steps = [
                   <p>{note.how}</p>
                   <p class="why">{note.why}</p>
                   {'try_it' in note && note.try_it ? <p class="check"><b>Check:</b>{' '}{note.try_it}</p> : null}
-                  <p class="meta">{note.basis} · {note.channels.join(', ')} · <a href={note.url} target="_blank" rel="noopener">Sources ↗</a></p>
+                  <p class="meta">{note.basis}</p>
                 </article>
               ))}
             </div>
@@ -103,36 +100,18 @@ const steps = [
         </div>
       </section>
 
-      <section class="site-frame" aria-labelledby="examples-library">
-        <SectionHeading id="examples-library" title="Every example in the library" text="Six kinds of site, with the pages each one needs. Choose a page to open it above." />
-        <div class="grid gap-2 md:grid-cols-2">
-          {sectors.map(({ name: sector, examples }) => (
-            <Card inverted class="p-6 sm:p-8">
-              <h3 class="text-xl font-medium tracking-tight">{sector}</h3>
-              <p class="mt-3 text-base/7 text-foreground-muted">{questions[sector]}</p>
-              <ul class="mt-5 flex flex-wrap gap-2 text-sm">
-                {examples.map((page) => (
-                  <li><a class="inline-flex h-8 items-center rounded-lg bg-card px-3 font-medium no-underline transition-colors hover:text-primary" href={`#${page.id}`} data-example={page.id}>{page.page_type}</a></li>
-                ))}
-              </ul>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <SplitList id="examples-basis" title="Every note says what it’s based on" text="Your agent can tell you which advice comes from Google’s guidance or the law, and which comes from experience. Each note links to its sources." items={bases.map(([basis, count]) => ({ title: basis, text: `${count} ${count === 1 ? 'note' : 'notes'}` }))} />
+      <SplitList id="examples-basis" title="Every note says what it’s based on" text="Your agent can tell you which advice comes from Google’s guidance or the law, and which comes from experience, and give you the sources behind it." items={bases.map(([basis, count]) => ({ title: basis, text: `${count} ${count === 1 ? 'note' : 'notes'}` }))} />
 
       <SplitList id="examples-steps" title="What your agent reads" text="The examples reach your agent through SEO Skill, a little at a time, so they don’t fill the conversation." items={steps} />
 
       <section class="site-frame" aria-labelledby="examples-terminal">
         <SectionHeading id="examples-terminal" title="Prefer the terminal?" text="Run this to print the outline of the page you picked. Add a note number, such as #3, to read the advice behind it. No account needed." />
         <div id="example-cli"><CodeBlock value={`npx seo lint --example ${pricing.id}`} wrap /></div>
-        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm/6">
-          <li><a class={link} id="example-outline" href={`/examples/v1/${pricing.id}/outline.md`} target="_blank" rel="noopener">Outline in Markdown ↗</a></li>
-          <li><a class={link} id="example-markup" href={`/examples/v1/${pricing.id}/layout.md`} target="_blank" rel="noopener">HTML and layout CSS ↗</a></li>
-          <li><a class={link} href="/examples/v1/index.json" target="_blank" rel="noopener">JSON directory ↗</a></li>
-          <li><a class={link} href="/docs/lint#plan-or-review-a-page-with-an-example">Read the guide</a></li>
-        </ul>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a class={secondary} id="example-outline" href={`/examples/v1/${pricing.id}/outline.md`} target="_blank" rel="noopener"><HugeIcon icon={File01Icon} /> Outline</a>{' '}
+          <a class={secondary} id="example-markup" href={`/examples/v1/${pricing.id}/layout.md`} target="_blank" rel="noopener"><HugeIcon icon={CodeIcon} /> HTML and CSS</a>{' '}
+          <a class={secondary} href="/docs/lint#plan-or-review-a-page-with-an-example">Read the guide</a>
+        </div>
       </section>
 
       <section class="site-frame" aria-labelledby="examples-account">
@@ -148,43 +127,37 @@ const steps = [
 </BaseLayout>
 
 <script>
-  const picker = document.querySelector<HTMLSelectElement>('#example-page')!
   const frame = document.querySelector<HTMLIFrameElement>('#example-frame')!
   const setup = document.querySelector('[data-setup-id="examples-agent"]')!
-  const view = document.querySelector('#example-view')!
+  const pageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-page]'))
   const set = (selector: string, update: (el: HTMLElement) => void) => update(document.querySelector<HTMLElement>(selector)!)
+  const press = (button: HTMLElement, on: boolean) => button.setAttribute('aria-pressed', String(on))
 
   function show(id: string) {
-    const option = Array.from(picker.options).find((item) => item.value === id)
-    if (!option) return false
-    picker.value = id
-    const { name, purpose, source, count } = option.dataset
+    const button = pageButtons.find((item) => item.dataset.page === id)
+    if (!button) return
+    const sector = id.split('/')[0]
+    for (const item of document.querySelectorAll<HTMLElement>('[data-sector]')) press(item, item.dataset.sector === sector)
+    for (const group of document.querySelectorAll<HTMLElement>('[data-pages]')) group.hidden = group.dataset.pages !== sector
+    for (const item of pageButtons) press(item, item === button)
     for (const group of document.querySelectorAll<HTMLElement>('[data-notes]')) group.hidden = group.dataset.notes !== id
+    const { name, purpose } = button.dataset
     frame.src = `/examples/v1/${id}/preview`
     frame.title = `Preview of the ${name} example`
     set('#example-title', (el) => (el.textContent = name!))
     set('#example-purpose', (el) => (el.textContent = purpose!))
-    set('#example-count', (el) => (el.textContent = count!))
     set('#example-full', (el) => ((el as HTMLAnchorElement).href = frame.src))
-    set('#example-original', (el) => ((el as HTMLAnchorElement).href = source!))
     set('#example-outline', (el) => ((el as HTMLAnchorElement).href = `/examples/v1/${id}/outline.md`))
     set('#example-markup', (el) => ((el as HTMLAnchorElement).href = `/examples/v1/${id}/layout.md`))
     set('#example-cli code', (el) => (el.textContent = `npx seo lint --example ${id}`))
     setup.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: id }))
     history.replaceState(null, '', `#${id}`)
-    return true
   }
 
-  picker.addEventListener('change', () => show(picker.value))
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-example]')) {
-    link.addEventListener('click', (event) => {
-      event.preventDefault()
-      show(link.dataset.example!)
-      view.scrollIntoView({ behavior: 'smooth' })
-    })
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-sector]')) {
+    button.addEventListener('click', () => show(button.dataset.first!))
   }
+  for (const button of pageButtons) button.addEventListener('click', () => show(button.dataset.page!))
   addEventListener('hashchange', () => show(decodeURIComponent(location.hash.slice(1))))
-  const linked = decodeURIComponent(location.hash.slice(1))
-  if (linked.includes('/')) show(linked)
-  else if (!picker.selectedOptions[0].defaultSelected) show(picker.value)
+  show(decodeURIComponent(location.hash.slice(1)))
 </script>

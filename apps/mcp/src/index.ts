@@ -28,7 +28,7 @@ import { failureReport } from './failure-report.ts'
 import { cliFeedback, reportProblem, sendWeeklyReport } from './feedback.ts'
 import { directory } from './google.ts'
 import { indexMySiteHandOff } from './indexmysite.ts'
-import { serveExamples, serveMcp, serverCard, TOOLS } from './mcp.ts'
+import { serveMcp, serverCard, TOOLS } from './mcp.ts'
 import {
   authorize,
   CHATGPT_MCP_PATH,
@@ -246,11 +246,6 @@ async function route(
   }
   if (pathname === '/mcp/feedback' && method === 'POST') {
     return cliFeedback(request, env)
-  }
-  if (pathname === '/mcp/examples') {
-    if (method !== 'POST')
-      return new Response(null, { status: 405, headers: { allow: 'POST' } })
-    return serveExamples(request, env.SITE)
   }
   if (pathname === MCP_PATH || pathname === CHATGPT_MCP_PATH) {
     const userId = await userOf(request, env)

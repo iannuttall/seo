@@ -8,13 +8,6 @@ an agent saves for a site, and what the paid weekly site audit needs, plus
 a daily count of each tool an account ran and how it ended. It keeps no
 reports or request logs.
 
-## Public page examples
-
-`https://seoskill.dev/mcp/examples` is a separate, stateless MCP endpoint
-with no sign-in. It exposes only `seo_lint` with `example` and optional
-`detail: "html"`. It reads public site assets. Use the main server below
-for copy checks, live URLs, reports and account features.
-
 ## Connect
 
 Any MCP client that supports remote servers with OAuth:

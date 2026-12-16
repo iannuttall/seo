@@ -35,11 +35,6 @@ import { updateLog } from '../update-log.ts'
 import { addUsage } from '../usage.ts'
 import type { ToolContext } from './registry.ts'
 
-export const hostedExamples = (site: Env['SITE']) => ({
-  ...exampleMemory,
-  fetch: (request: Request) => site.fetch(request),
-})
-
 // The core commands' functions for the hosted MCP: Search Console and Bing
 // through the person's linked accounts, the shared live page checks, and
 // calls written as MCP tool names.
@@ -54,7 +49,7 @@ export function deps(
   const audit = weeklyAudit ? auditAccess(env, userId) : null
   return {
     searchAnalytics: directory.searchAnalytics(),
-    examples: hostedExamples(env.SITE),
+    examples: { ...exampleMemory, fetch: (request) => env.SITE.fetch(request) },
     checkPages,
     liveCheck,
     // seo lint with a url and seo page detail full read the page's main

@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft01Icon, ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons'
 import Card from '@/components/Card.astro'
 import CodeBlock from '@/components/CodeBlock.astro'
 import HugeIcon from '@/components/HugeIcon.astro'
@@ -10,15 +10,26 @@ import SplitList from '@/components/SplitList.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import Select from '@/components/ui/select.astro'
 import SelectOption from '@/components/ui/select-option.astro'
-import { examplePrompt, examplesUrl } from '@/content/setup-prompts'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { pages, attribution } from '../../scripts/page-examples.json'
 
-const sectors = [...new Set(pages.map((page) => page.site_type))]
+const questions: Record<string, string> = {
+  Ecommerce: 'Can a shopper check the fit, delivery date and cost of a return before adding a product to their basket?',
+  SaaS: 'Which plan costs less for a team of ten? Where would a competitor be a better fit?',
+  Publisher: 'Who tested the products in your roundup? Can readers compare the same measurements for every pick?',
+  Marketplace: 'Who sells this item? If it arrives damaged, can the buyer see who handles the return before they pay?',
+  'Service provider': 'What changes from one office to the next? Show who a client can meet, how to book and examples of local work.',
+  'Local business': 'Is this branch open on a bank holiday? Can someone check the menu for this location before they set off?',
+}
+const sectors = [...new Set(pages.map((page) => page.site_type))].map((name) => ({
+  name,
+  examples: pages.filter((page) => page.site_type === name),
+}))
 const pricing = pages.find((page) => page.id === 'saas/pricing-page')!
 const startNote = (page: typeof pages[number]) =>
   page.elements.find((note) => 'try_it' in note && note.try_it) ?? page.elements[0]
 const first = startNote(pricing)
+const task = `Help me plan or improve my page with the SEOFOMO example ${pricing.id}. Ask for my draft or page goal if you need it. Call seo_lint with example "${pricing.id}" for the outline. Pick three sections that would help my visitors and look up their numbered notes with example "${pricing.id}#N", replacing N with the note number. Explain what to change and why, link the sources and ask for any facts you need from me. If we adapt the example, keep the credit and licence links and note the changes.`
 const labels = pages.reduce((sum, page) => sum + page.elements.length, 0)
 const link = 'font-medium underline underline-offset-4 hover:text-primary'
 const steps = [
@@ -29,22 +40,19 @@ const steps = [
 ---
 
 <BaseLayout title="Free SEO and AI search page examples for AI agents"
-  description="Use free page examples from Aleyda Solis at SEOFOMO in your AI agent. Copy a prompt to plan a page with the examples MCP server, without signing in."
+  description="Choose a free SEOFOMO page example by Aleyda Solis. Copy a prompt to set up SEO Skill and get three suggestions for your page from your AI agent."
   canonicalPath="/examples" schemaType="CollectionPage" framed={false}>
   <main data-agent-content>
     <LandingHero title="Free page examples for SEO and AI search"
-      lead={`Choose from ${pages.length} examples and ${labels} notes by Aleyda Solis. Your agent can use them to spot what’s missing from your page.`}
+      lead={`Choose from ${pages.length} examples and ${labels} notes from SEOFOMO. Your agent can spot what’s missing and help you build landing pages that answer the questions people ask on Google and in AI search.`}
       setupId="examples-start">
-      <p slot="note" class="mt-5 text-sm/6 text-foreground-muted">
-        Adapted from <a class={link} href={attribution.source} target="_blank" rel="noopener">SEOFOMO</a> under <a class={link} href={attribution.license} target="_blank" rel="noopener">CC BY 4.0</a>
-      </p>
       <div class="grid gap-2 md:grid-cols-2">
         <Card inverted class="p-6 sm:p-8">
           <label class="mb-3 block text-lg font-medium" for="example-page">What are you building?</label>
           <Select id="example-page" fullWidth data-agent-markdown="exclude">
-            {sectors.map((sector) => (
+            {sectors.map(({ name: sector, examples }) => (
               <optgroup label={sector}>
-                {pages.filter((page) => page.site_type === sector).map((page) => (
+                {examples.map((page) => (
                   <SelectOption value={page.id} data-count={page.elements.length} data-start={startNote(page).number} data-source={page.url} selected={page.id === pricing.id}>
                     {sector} · {page.page_type}{' '}
                   </SelectOption>
@@ -52,15 +60,8 @@ const steps = [
               </optgroup>
             ))}
           </Select>
-          <button type="button" id="copy-example" class={getButtonClasses('default','lg') + ' mt-3 w-full'} data-copy-value={examplePrompt(pricing.id)}>
-            <HugeIcon icon={Copy01Icon} data-copy-icon /><HugeIcon icon={Tick02Icon} class="hidden" data-copy-check-icon />
-            Copy prompt for your agent
-          </button>
-          <p class="mt-5 text-base/7">Paste it into your agent to get three suggestions from the free examples MCP server. No sign-in required.</p>
-          <details class="mt-4 text-sm/6" data-agent-markdown="exclude">
-            <summary class="cursor-pointer font-medium">Read the prompt</summary>
-            <p id="prompt-text" class="mt-3 max-h-60 overflow-auto whitespace-pre-wrap break-words">{examplePrompt(pricing.id)}</p>
-          </details>
+          <p class="mt-5 text-base/7">Copy the prompt below to get three suggestions for your page. If you’re new to SEO Skill, your agent sets up the hosted MCP server and CLI and asks you to sign in with Google.</p>
+          <p class="mt-3 text-sm/6 text-foreground-muted">All examples are free and use no research credits.</p>
         </Card>
         <Card inverted class="flex flex-col self-start p-6 sm:p-8 md:self-stretch">
           <div class="flex items-center justify-between gap-2">
@@ -74,9 +75,10 @@ const steps = [
             <h2 id="note-title" class="text-pretty text-xl/7 font-medium tracking-tight">{first.element}</h2>
             <p id="note-body" class="mt-3 text-base/7 text-foreground-muted">{'try_it' in first && first.try_it || first.how}</p>
           </div>
-          <a class={link + ' mt-5 text-sm/6'} id="original" href={first.url} target="_blank" rel="noopener">See the note on SEOFOMO ↗</a>
+          <a class={link + ' mt-5 text-sm/6'} id="original" href={first.url} target="_blank" rel="noopener">See this section in the original ↗</a>
         </Card>
       </div>
+      <SetupPrompts id="examples-agent" class="mt-2" inline task={task} site={pricing.id} />
     </LandingHero>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
@@ -84,7 +86,6 @@ const steps = [
         <div>
           <SectionHeading title="Can a buyer work out their bill?" text="The SaaS pricing example shows what happens when a customer goes over their allowance." />
           <p class="text-base/7 text-foreground-muted">A plan includes 500 prompts. The buyer needs 800. Give your agent your own rates and ask it to show the calculation for a typical customer.</p>
-          <a class={link + ' mt-4 inline-block text-sm'} href={first.url} target="_blank" rel="noopener">Read the pricing note by Aleyda Solis ↗</a>
         </div>
         <Card inverted class="p-6 sm:p-8">
           <p class="font-medium">800 prompts a month</p>
@@ -93,16 +94,31 @@ const steps = [
             <div class="flex justify-between gap-3 py-3"><dt>Plan with 500 prompts</dt><dd>€249</dd></div>
             <div class="flex justify-between gap-3 py-3"><dt>300 extra at €0.40 each</dt><dd>€120</dd></div>
           </dl>
-          <p class="mt-2 text-sm/6 text-foreground-muted">Fictional prices from the SEOFOMO example.</p>
+          <p class="mt-2 text-sm/6 text-foreground-muted">These prices are fictional.</p>
         </Card>
       </section>
 
-      <SplitList id="examples-steps" title="What your agent gets" text="The prompt starts with a short outline. Your agent can look up individual notes without reading the entire page into the conversation." items={steps} />
+      <section class="site-frame" aria-labelledby="examples-library">
+        <SectionHeading id="examples-library" title="Find an example for your site" text="Start with a question your visitors need answered. Choose a page below to see its notes and get a prompt for your agent." />
+        <div class="grid gap-2 md:grid-cols-2">
+          {sectors.map(({ name, examples }) => (
+            <Card inverted class="p-6 sm:p-8">
+              <h3 class="text-xl font-medium tracking-tight">{name}</h3>
+              <p class="mt-3 text-base/7 text-foreground-muted">{questions[name]}</p>
+              <div class="mt-5 flex flex-wrap gap-2">
+                {examples.map((page) => (
+                  <button type="button" class={getButtonClasses('ghost', 'sm') + ' bg-card'} data-example={page.id} aria-label={`${page.page_type} for ${name}`}>{page.page_type}</button>
+                ))}
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <SplitList id="examples-steps" title="What your agent gets" text="Your agent starts with a short outline and looks up individual notes as it needs them." items={steps} />
 
       <section class="site-frame" aria-labelledby="examples-connect">
-        <SectionHeading id="examples-connect" title="Connect the examples MCP server" text="If your agent asks for a server URL, add this as a remote HTTP server with no authentication. Already connected to SEO Skill? You have the examples too." />
-        <CodeBlock value={examplesUrl} label="Free examples MCP server" wrap />
-        <p class="mt-5 text-base/7 text-foreground-muted">Prefer the terminal? The command below uses the page you picked <a class={link} href="#examples-start">at the top</a>.</p>
+        <SectionHeading id="examples-connect" title="Open the example in your terminal" text="Run this command to see the outline for the page you picked above. Add a note number, such as #3, to the page name to read the advice behind it." />
         <div id="example-cli"><CodeBlock value={`npx seo lint --example ${pricing.id}`} wrap /></div>
         <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm/6">
           <li><a class={link} id="outline" href={`/examples/v1/${pricing.id}/outline.md`} target="_blank" rel="noopener">Outline in Markdown ↗</a></li>
@@ -117,14 +133,9 @@ const steps = [
         <SetupPrompts id="examples-site" task="Use my Search Console data to find a page with unanswered questions. Compare it with a matching SEOFOMO example using seo_lint. Show me the searches and the section you would change first." />
       </section>
 
-      <section class="site-frame grid gap-6 sm:grid-cols-[1fr_1.15fr]">
-        <h2 class="text-2xl font-medium tracking-tight">Credit and reuse</h2>
-        <div class="docs-prose">
-          <p>Adapted from <a href={attribution.source}>SEOFOMO Optimized Pages Examples</a> by <a href="https://www.aleydasolis.com/en/">Aleyda Solis</a>, published by {attribution.publisher} under <a href={attribution.license}>CC BY 4.0</a>. {attribution.changes} We shortened the pricing example above.</p>
-          <p>You can reuse the examples commercially. Keep the credit, link to the source and licence, and describe your changes. Credit does not imply endorsement.</p>
-          <p>The examples are fictional and carry no guarantee of rankings, citations or traffic. They don’t provide legal, security, accessibility compliance or financial advice.</p>
-        </div>
-      </section>
+      <p class="site-frame text-sm/6 text-foreground-muted">
+        Adapted from <a class={link} href={attribution.source}>{attribution.credit}</a> ({attribution.publisher}), licensed under <a class={link} href={attribution.license}>CC BY 4.0</a>. We grouped the notes and code by section and shortened the pricing example.
+      </p>
     </div>
   </main>
 </BaseLayout>
@@ -133,9 +144,7 @@ const steps = [
   import { readJson } from '@seo/core/http/read-json'
 
   const picker = document.querySelector<HTMLSelectElement>('#example-page')!
-  const initialId = picker.querySelector<HTMLOptionElement>('option[selected]')!.value
-  const copy = document.querySelector<HTMLElement>('#copy-example')!
-  const template = copy.dataset.copyValue!
+  const setup = document.querySelector('[data-setup-id="examples-agent"]')!
   const original = document.querySelector<HTMLAnchorElement>('#original')!
   const title = document.querySelector('#note-title')!
   const body = document.querySelector('#note-body')!
@@ -172,15 +181,21 @@ const steps = [
 
   function selectPage() {
     const id = picker.value
-    const prompt = template.replaceAll(initialId, id)
-    copy.dataset.copyValue = prompt
-    document.querySelector('#prompt-text')!.textContent = prompt
+    setup.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: id }))
     document.querySelector<HTMLAnchorElement>('#outline')!.href = `/examples/v1/${id}/outline.md`
     document.querySelector<HTMLAnchorElement>('#markup')!.href = `/examples/v1/${id}/layout.md`
     document.querySelector('#example-cli code')!.textContent = `npx seo lint --example ${id}`
     void showNote(Number(picker.selectedOptions[0].dataset.start))
   }
   picker.addEventListener('change', selectPage)
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-example]')) {
+    button.addEventListener('click', () => {
+      picker.value = button.dataset.example!
+      selectPage()
+      picker.focus({ preventScroll: true })
+      document.querySelector('#examples-start')!.scrollIntoView()
+    })
+  }
   document.querySelector('#previous')!.addEventListener('click', () => showNote(current - 1))
   document.querySelector('#next')!.addEventListener('click', () => showNote(current + 1))
   if (!picker.selectedOptions[0].defaultSelected) selectPage()

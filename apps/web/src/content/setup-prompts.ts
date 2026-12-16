@@ -7,11 +7,6 @@
 // integration pages. A page can add steps, such as saving a research key.
 import { mcpUrl, type Source } from './integrations'
 
-export const examplesUrl = `${mcpUrl}/examples`
-
-export const examplePrompt = (id: string) =>
-  `Help me plan or improve my page using the SEOFOMO example ${id}. If SEO Skill is already connected, use it. Otherwise connect the public remote MCP server ${examplesUrl} as seo-examples without signing in. If I need to add the server or restart my client, tell me how and give me the task to resume.\n\nCall seo_lint with example "${id}" for the outline. Ask for my draft or page goal if you need it. Pick the three sections most useful to my visitors. Look up their numbered labels with example "${id}#N", replacing N with each label number. Explain what to add, what to leave out and what facts you need from me. Link the sources. Use my own facts and design. If we adapt the example, keep the credit and licence links and note the changes.`
-
 export type SetupPrompt = {
   id: string
   /** Tab label, and the agent named in "Give this prompt to". */

@@ -21,12 +21,13 @@ import {
 import { type ExampleStore, pageExample } from './page-example.js'
 import { CommandError, type CommandResult, type PageMarkdown } from './types.js'
 
-// The public examples server only accepts this part of seo_lint.
-export const exampleInput = {
+// seo_lint's input, shared by every MCP surface.
+export const lintInput = {
   example: z
     .string()
     .min(1)
     .max(120)
+    .optional()
     .describe(
       'Use a sector (saas, ecommerce, publisher, marketplace, service, local) or list for page IDs. An ID like saas/pricing-page returns the outline and original URL. Append #7 for the worked example and sources for label 7.',
     ),
@@ -36,11 +37,6 @@ export const exampleInput = {
     .describe(
       'Only with example, when building from markup. Returns the selected section or the full page with layout CSS.',
     ),
-}
-
-export const lintInput = {
-  example: exampleInput.example.optional(),
-  detail: exampleInput.detail,
   text: z
     .string()
     .max(LINT_MAX_CHARS)

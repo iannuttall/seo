@@ -88,6 +88,7 @@ export type CrawlPageSnapshot = {
     delaySeconds: number
   }
   analyticsTags?: { universal: string[]; ga4: string[]; tagManager: boolean }
+  hiddenInstructions?: Array<{ where: string; text: string }>
   tabbedContent?: {
     groups: number
     panels: number

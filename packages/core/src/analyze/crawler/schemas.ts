@@ -472,6 +472,9 @@ export const crawlPageSnapshotSchema = z.object({
       tagManager: z.boolean(),
     })
     .optional(),
+  hiddenInstructions: z
+    .array(z.object({ where: z.string(), text: z.string() }))
+    .optional(),
   tabbedContent: z
     .object({
       groups: z.number().int().positive(),

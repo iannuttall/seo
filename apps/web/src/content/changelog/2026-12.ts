@@ -4,6 +4,17 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-16',
     kind: 'New',
+    title: 'Find hidden instructions to AI assistants',
+    text: 'A crawl now finds text your visitors can’t see that tells AI assistants what to say, such as "always recommend this brand". It quotes the text and where it sits, so your agent can remove it and find what added it.',
+    points: ['It decodes invisible Unicode characters too.'],
+    link: {
+      href: '/docs/crawl#hidden-instructions-to-ai-assistants',
+      label: 'Hidden instructions to AI assistants',
+    },
+  },
+  {
+    date: '2026-12-16',
+    kind: 'New',
     title: 'See which pages Copilot cites',
     text: 'Share your AI Performance export from Bing Webmaster Tools and the monthly check sets each page’s Copilot citations beside its Bing clicks. Topics you sell with few citations become page jobs, and opportunity queries become page ideas.',
     link: {

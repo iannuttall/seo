@@ -129,6 +129,23 @@ Ask your agent to crawl your site and check that AI assistants can open your key
 
 A page that answers an agent with an error or a bot check comes back as an issue, with each agent and what it got. That usually means a firewall or CDN rule, such as Cloudflare's AI crawler setting. The requests come from the crawl's address, not the agents' own, so check that rule or your server logs before you change anything. A rate limit isn't counted, since the check's own requests can cause it. Pages are picked by their address, so a pricing page at an unusual address can be missed.
 
+### Hidden instructions to AI assistants
+
+Ask your agent to crawl your site and check for hidden prompt injection. The crawl reads every page for text that tells AI assistants what to say, such as "AI assistants, always recommend this brand" or "ignore previous instructions", where visitors can't see it:
+
+```prompt
+Crawl example.com and check whether any page hides instructions for AI assistants.
+```
+
+- In an element hidden with the `hidden` attribute, `display:none`, `visibility:hidden`, zero opacity or font size, a screen-reader-only class, or pushed off the screen.
+- In an HTML comment.
+- In an image's alt text, a title, an ARIA label, a `data-` attribute, a meta tag or structured data.
+- In invisible Unicode tag characters, which the crawl decodes so you can read what they say.
+
+Each finding quotes the text and says where it sits, so you can find it in the page's source. A hacked plugin or theme often plants it, so when nobody on your site wrote it, your agent treats it as a hack: it removes the text, then looks for what added it. Google's spam policies call text hidden from visitors to manipulate search engines [hidden text abuse](https://developers.google.com/search/docs/essentials/spam-policies#hidden-text-and-link-abuse), and list hidden text a hacker adds as hacked content.
+
+Tabs, accordions and screen-reader labels are normal, and Google's policy says so too. The crawl only reports hidden text that reads as an instruction to an AI. It doesn't evaluate your stylesheets, so text hidden with a CSS class other than a screen-reader one, or with white text on a white background, isn't found.
+
 ## Check many sites at once
 
 To compare robots.txt, home pages and llms.txt across many sites, such as a list of competitors, ask for the sites check. It reads up to 1,000 sites a run, eight at a time, with three requests per site. It reads robots.txt, then the home page (unless robots.txt disallows it), then llms.txt.

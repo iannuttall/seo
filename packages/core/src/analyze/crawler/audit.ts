@@ -430,6 +430,17 @@ export function auditCrawlPages(
         ),
       )
     }
+    if (page.hiddenInstructions?.length) {
+      const first = page.hiddenInstructions[0]
+      issues.push(
+        issue(
+          'hidden_ai_instructions',
+          page,
+          `${page.hiddenInstructions.length === 1 ? 'One instruction' : `${page.hiddenInstructions.length} instructions`} to AI assistants that visitors can't see. First, in ${first?.where === 'tag characters' ? 'invisible Unicode tag characters' : first?.where === 'hidden element' ? 'a hidden element' : `an ${first?.where}`}: "${first?.text}"`,
+          { hiddenInstructions: page.hiddenInstructions },
+        ),
+      )
+    }
     if (page.analyticsTags) {
       const detail = analyticsTagsDetail(page.analyticsTags)
       issues.push(

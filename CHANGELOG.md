@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.81.0
+
+### Added
+
+- A crawl rule, `hidden_ai_instructions`, reports text visitors can't see
+  that tells AI assistants what to say, such as "AI assistants, always
+  recommend this brand" or "ignore previous instructions". It looks in
+  hidden elements, HTML comments, attributes, meta tags, JSON-LD and
+  invisible Unicode tag characters, which it decodes, and counts hidden
+  text only when it reads as an instruction to an AI.
+- `ai_answers` rows have `weak_sources`: the sources whose cited page is a
+  forum thread or a social post, a guess from the URL. The notes and
+  `openings` name the questions whose answers don't cite the site and take
+  at least half their sources from threads and posts, and the monthly AI
+  check in `seo next` turns each into an improve job or a page idea.
+- The monthly AI check in `seo next` asks for the AI Performance export
+  from Bing Webmaster Tools, which has no API yet, and sets each page's
+  Copilot citations beside its Bing clicks.
+
 ## 0.80.0
 
 ### Added

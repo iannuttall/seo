@@ -65,6 +65,7 @@ const steps = [
         <h2 class="mt-7 text-lg font-medium">Give it to your agent</h2>
         <p class="mt-2 max-w-2xl text-base/7 text-foreground-muted">Your agent compares your page with this example and gives you three suggestions. New to SEO Skill? The prompt sets it up first and asks you to sign in with Google. The examples are free and use no research credits.</p>
         <SetupPrompts id="examples-agent" class="mt-4" inline task={task} site={pricing.id} />
+        <p class="mt-4 text-sm/6 text-foreground-muted">Rather not create an account? <a class="underline underline-offset-4 hover:text-foreground" href="#terminal">Use the command line instead</a>.</p>
       </Card>
     </LandingHero>
 
@@ -107,7 +108,7 @@ const steps = [
 
       <SplitList id="examples-steps" title="What your agent reads" text="The examples reach your agent through SEO Skill, a little at a time, so they don’t fill the conversation." items={steps} />
 
-      <section class="site-frame" aria-labelledby="examples-terminal">
+      <section class="site-frame scroll-mt-16" id="terminal" aria-labelledby="examples-terminal">
         <SectionHeading id="examples-terminal" title="Prefer the terminal?" text="Run this to print the outline of the page you picked. Add a note number, such as #3, to read the advice behind it. No account needed." />
         <div id="example-cli"><CodeBlock value={`npx seo lint --example ${pricing.id}`} wrap /></div>
         <div class="mt-5 flex flex-wrap gap-2">

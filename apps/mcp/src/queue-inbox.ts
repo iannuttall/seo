@@ -54,11 +54,12 @@ export function queueInbox(env: Env, userId: string): QueueInbox {
       const ready = new Map<string, DataForSeoQueued>()
       const overdue: string[] = []
       if (!refs.length) return { ready, overdue }
-      const marks = refs.map((_, i) => `?${i + 2}`).join(', ')
+      // The refs go as one JSON parameter: D1 takes at most 100 bound
+      // parameters, and a cluster run reads up to 1,000 tasks.
       const { results } = await env.DB.prepare(
-        `SELECT ref, queued_at, result FROM queue_tasks WHERE user_id = ?1 AND ref IN (${marks})`,
+        'SELECT ref, queued_at, result FROM queue_tasks WHERE user_id = ?1 AND ref IN (SELECT value FROM json_each(?2))',
       )
-        .bind(userId, ...refs)
+        .bind(userId, JSON.stringify(refs))
         .all<{ ref: string; queued_at: number; result: number[] | null }>()
       const now = Date.now()
       // Only tasks this account queued here: a reference from anywhere else

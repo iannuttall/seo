@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-16',
     kind: 'New',
+    title: 'See which AI answers lean on forum threads',
+    text: 'AI answer checks now mark sources that are forum threads or social posts, and name the questions whose answers lean on them without citing you. The monthly check turns each one into a page to improve or a page idea.',
+    link: {
+      href: '/docs/ai-visibility#find-questions-where-ai-answers-cite-forum-threads',
+      label: 'Find questions where AI answers cite forum threads',
+    },
+  },
+  {
+    date: '2026-12-16',
+    kind: 'New',
     title: 'Find hidden instructions to AI assistants',
     text: 'A crawl now finds text your visitors can’t see that tells AI assistants what to say, such as "always recommend this brand". It quotes the text and where it sits, so your agent can remove it and find what added it.',
     points: ['It decodes invisible Unicode characters too.'],

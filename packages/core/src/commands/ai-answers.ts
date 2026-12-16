@@ -2,6 +2,14 @@ import { z } from 'zod'
 import { aiQueriesReport } from '../analyze/ai-queries.js'
 import { queryShape } from '../analyze/query-shape.js'
 import { brandTerms, isBrandQuery, registrableDomain } from '../brand.js'
+import {
+  answerOpenings,
+  hostOf,
+  isPlaceholder,
+  isSource,
+  openingsNote,
+  weakSources,
+} from './ai-answer-sources.js'
 import type { Detail } from './present.js'
 import type { AnswerKeep } from './progress-answers.js'
 import {
@@ -322,42 +330,6 @@ const MAX_SOURCES = 8
 const EXCERPT_CHARS = 600
 // Results that say what the answer showed.
 const READ = new Set(['cited', 'mentioned', 'neither', 'no_answer'])
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).hostname.toLowerCase().replace(/^www\./, '')
-  } catch {
-    return null
-  }
-}
-
-// Placeholder domains answers write into examples, such as
-// https://yourdomain.com/llms.txt. They are never a cited site, a citation
-// or a mention.
-const PLACEHOLDERS = ['example.com', 'example.org', 'example.net']
-const PLACEHOLDER = /^your-?(domain|site|url|website|company|blog)(\.[a-z]+)?$/
-const isPlaceholder = (host: string) =>
-  PLACEHOLDER.test(host) ||
-  PLACEHOLDERS.some((name) => host === name || host.endsWith(`.${name}`))
-
-// Hosts that show up in answers without being a source: DataForSEO's own
-// API, image hosts and CDNs, and placeholder domains.
-const NOT_SOURCES = [
-  'dataforseo.com',
-  'images.openai.com',
-  'gstatic.com',
-  'googleusercontent.com',
-  'ggpht.com',
-]
-// An image, or a Google redirect link DataForSEO did not follow, which
-// hides the cited site.
-const NOT_PAGE =
-  /\.(png|jpe?g|gif|webp|avif|svg)(\?|#|$)|^https?:\/\/(www\.)?google\.[a-z.]+\/(goto|url)\?/i
-const isSource = (url: string) => {
-  const host = hostOf(url)
-  if (!host || NOT_PAGE.test(url) || isPlaceholder(host)) return false
-  return !NOT_SOURCES.some((name) => host === name || host.endsWith(`.${name}`))
-}
-
 const empty = {
   cited_url: null,
   mentioned_as: null,
@@ -1005,6 +977,7 @@ export async function runAiAnswers(
   const topCited = [...cites]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 10)
+  const openings = answerOpenings(rows)
   // The searches ChatGPT ran, by how many answers ran each.
   const searched = new Map<string, number>()
   for (const row of rows) {
@@ -1117,6 +1090,9 @@ export async function runAiAnswers(
           ...(ratesNote ? [ratesNote] : []),
           ...(voiceNote ? [voiceNote] : []),
           ...(searchesNote ? [searchesNote] : []),
+          ...(openings.length
+            ? [openingsNote(openings, domains[0] as string)]
+            : []),
           ...(topCited.length
             ? [
                 `Other sites these answers cite: ${topCited.map(([host, n]) => `${host} (${n})`).join(', ')}.`,
@@ -1129,7 +1105,7 @@ export async function runAiAnswers(
                 `${name} is a placeholder domain that answers write into examples, so no answer counts as citing or mentioning it.`,
             ),
           'Each row is one sample of an answer that changes from run to run, not a ranking.',
-          `cited: the answer lists or links a page on ${domains.join(', ')} or a subdomain. mentioned: no such source, but the answer text mentions ${[...names, ...site.terms].join(' or ') || 'nothing to match'}, a text match (brand names ${brand.length ? 'as given' : 'from the domain names; pass brand names to match others'}); mentioned_as is the one found. no_answer: the engine showed no AI answer for the question. sources: the other sites the answer cites, up to ${MAX_SOURCES}. model: the model DataForSEO reports for the answer, when it reports one.`,
+          `cited: the answer lists or links a page on ${domains.join(', ')} or a subdomain. mentioned: no such source, but the answer text mentions ${[...names, ...site.terms].join(' or ') || 'nothing to match'}, a text match (brand names ${brand.length ? 'as given' : 'from the domain names; pass brand names to match others'}); mentioned_as is the one found. no_answer: the engine showed no AI answer for the question. sources: the other sites the answer cites, up to ${MAX_SOURCES}. weak_sources: those whose cited page is a forum thread or a social post, a guess from its URL. model: the model DataForSEO reports for the answer, when it reports one.`,
           `Engines: ${ENGINES.map((engine) => `${engine.name} is ${engine.means}`).join('; ')}.`,
         ]
       : []),
@@ -1158,6 +1134,7 @@ export async function runAiAnswers(
         }
       : {}),
     sources: row.sources.join(', '),
+    weak_sources: weakSources(row).join(', ') || null,
     searches: searchesText(row),
     model: row.model,
     // The answer's words only with detail full, to check its facts.
@@ -1221,6 +1198,9 @@ export async function runAiAnswers(
       // how many cite or mention the site.
       rates,
       citedSites: topCited.map(([host, answers]) => ({ host, answers })),
+      // Questions whose answers lean on forum threads and social posts and
+      // don't cite the site, with the engines.
+      openings,
       searches: topSearches.map(([query, answers]) => ({ query, answers })),
       total: rows.length,
       offset: input.offset,

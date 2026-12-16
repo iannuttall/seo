@@ -2,16 +2,13 @@ import { Parser } from 'htmlparser2'
 import { SEO_CRAWLER_USER_AGENT } from '../fetch/crawler-identity.js'
 import { firstMentioned, type Site, siteFor } from './ai-answers.js'
 import { brandNames } from './context.js'
+import { type LinkContext, linkContext } from './link-context.js'
 import { boundedText, headFacts } from './page-facts.js'
 import type { Detail } from './present.js'
 import { contextDefinition } from './progress.js'
 import { AI_ANSWER_REUSE_DAYS, answerShares } from './progress-answers.js'
 import type { AnswerRun, ProgressRun } from './progress-track.js'
-import {
-  type LinkContext,
-  linkContext,
-  OUTREACH_GUIDE,
-} from './research-link-targets.js'
+import { OUTREACH_GUIDE } from './research-link-targets.js'
 import { PAGE_SIZE, rowsText } from './rows.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 

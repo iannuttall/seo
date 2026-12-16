@@ -283,6 +283,81 @@ test('ai_answers lists the searches ChatGPT ran', async () => {
   assert.match(out.text, /not available/)
 })
 
+// An opening is an answer that doesn't cite the site and takes at least
+// half its sources from forum threads and social posts.
+test('ai_answers names the questions whose answers lean on forum threads', async () => {
+  const results: Record<string, Record<string, unknown>> = {
+    // Half forum: an opening.
+    '1': {
+      markdown: 'People on the forum suggest a CRM.',
+      sources: [
+        { url: 'https://forum.example/t/best-crm/123' },
+        { url: 'https://guides.example/crm' },
+      ],
+    },
+    // One forum thread of three: not an opening.
+    '2': {
+      markdown: 'Import a CSV.',
+      sources: [
+        { url: 'https://forum.example/t/import/9' },
+        { url: 'https://guides.example/import' },
+        { url: 'https://docs.example/csv' },
+      ],
+    },
+    // All forum, but the answer cites the site: not an opening.
+    '3': {
+      markdown: 'See the pricing page.',
+      sources: [
+        { url: 'https://acme.example/pricing' },
+        { url: 'https://community.example/post/1' },
+      ],
+    },
+    // No sources at all: not an opening.
+    '4': { markdown: 'A CRM keeps contacts.', sources: [] },
+  }
+  globalThis.fetch = (async (input: Request) => {
+    const id = input.url.split('/').pop() ?? ''
+    const key = id.slice(-1)
+    return Response.json({
+      tasks: [
+        {
+          id,
+          status_code: 20000,
+          status_message: 'Ok.',
+          cost: 0,
+          data: { keyword: `question ${key}` },
+          result: [{ datetime: '2026-11-05 10:00:00 +00:00', ...results[key] }],
+        },
+      ],
+    })
+  }) as typeof fetch
+  const out = await runAiAnswers(
+    {
+      site: 'acme.example',
+      country: 'us',
+      detail: 'rows',
+      offset: 0,
+      tasks: ['1', '2', '3', '4'].map(
+        (n) => `chatgpt:00000000-0000-0000-0000-00000000000${n}`,
+      ),
+      waitSeconds: 0,
+    },
+    new Headers({
+      'x-dataforseo-login': 'login',
+      'x-dataforseo-password': 'password',
+    }),
+    {} as CommandDeps,
+    () => 'next page',
+  )
+  const data = out.data as {
+    openings: { question: string; engines: string[] }[]
+  }
+  assert.deepEqual(data.openings, [
+    { question: 'question 1', engines: ['chatgpt'] },
+  ])
+  assert.match(out.text, /forum\.example/)
+})
+
 // Asking the same questions twice in a day paid for three runs to read one
 // (Monologue's weekly report). The second call now reads the first run's
 // tasks back for free, and refresh still asks again.

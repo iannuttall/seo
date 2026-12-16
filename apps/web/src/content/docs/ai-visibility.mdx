@@ -151,6 +151,16 @@ Which buying questions about my product does no brand own in AI answers?
 
 Each open question becomes a page idea for the loop's new pages step, grouped with close searches so one page covers a group. Your agent reads only the start of each answer, so "no brand" means none in what it read. It reuses the answers the check already asked for, so it costs nothing more.
 
+## Find questions where AI answers cite forum threads
+
+Each AI answer check marks the sources that are forum threads or social posts, such as a Reddit thread or a LinkedIn post, and names the questions whose answers lean on them. An answer counts when it doesn't cite your site and at least half its sources are threads or posts.
+
+```prompt
+Which AI questions for example.com get answered from forum threads instead of a proper page?
+```
+
+Your agent reads one or two of those threads to see what people asked and what they were told. A page on your site that answers the question better, with what only you can show, is the source those answers are missing. When one of your pages should already answer it, that page gets an improve job; otherwise the question becomes a page idea. Whether a page is a thread is a guess from its URL, and nothing promises an answer will cite your page instead.
+
 ## Read Search Console's AI report
 
 In the monthly check, your agent reads last month's clicks, impressions and click-through rate from AI Overviews and AI Mode for each page, straight from the Search Console API. They are the numbers in Search Console's [Generative AI performance report](/blog/search-console-generative-ai-report), which Google [added to the API](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) in December 2026, so there's nothing to export.

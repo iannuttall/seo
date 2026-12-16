@@ -134,6 +134,28 @@ rich results and for making clear who you are.
 
 - Posts: how-to-get-cited-by-chatgpt, aeo-vs-seo, llms-txt-seo, teardowns, perplexity-seo.
 
+## Hidden instructions to AI are hidden text abuse
+
+Text hidden from visitors that tells AI assistants what to say (in a hidden
+element, a comment or metadata) is indirect prompt injection. It fits
+Google's definition of hidden text abuse (text hidden solely to manipulate
+search engines), and Google calls hidden text a hacker adds hacked content.
+Say it "fits" the definition: the policy is written for search engines, not
+AI assistants. Orders in llms.txt are public, not hidden text. The published
+tests show no lift: Lily Ray's llms.txt test across six models (December
+2026) found none, and one model picked the brand less often; the arXiv study
+2604.27202 called compliance with any planted instruction "limited but
+non-negligible", at most 8%. Google's SearchInject is research; never say
+it's deployed.
+
+- A visible page of facts for AI assistants, such as HubSpot's AI
+  instructions page, is not hidden text. Whether orders to recommend a
+  brand belong on it is Ian's view (facts help, orders are a pitch), not a
+  rule.
+- Never recommend writing instructions for AI assistants as a way to get
+  recommended or cited.
+- Posts: hidden-prompt-injection.
+
 ## Agent standards are about agents using a site, not rankings
 
 WebMCP tools, llms.txt and agent readiness scores (Lighthouse's agentic

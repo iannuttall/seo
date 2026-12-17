@@ -26,6 +26,11 @@
       "workerd": "./src/extract/agent-page.ts",
       "import": "./dist/extract/agent-page.js"
     },
+    "./spam-page": {
+      "types": "./src/extract/spam-page.ts",
+      "workerd": "./src/extract/spam-page.ts",
+      "import": "./dist/extract/spam-page.js"
+    },
     "./commands": {
       "types": "./src/commands/index.ts",
       "workerd": "./src/commands/index.ts",

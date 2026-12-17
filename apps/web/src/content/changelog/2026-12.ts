@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    kind: 'Improved',
+    title: 'Check any site against Google’s spam policies',
+    text: 'The free spam score checker now tests a site for cloaking, sneaky redirects, hidden links, spam pages in Google and link spam. It shows every check with the points it adds, and gives you a prompt to hand the fixes to your agent.',
+    link: {
+      href: '/docs/crawl#check-a-site-for-spam-in-your-browser',
+      label: 'Check a site for spam',
+    },
+  },
+  {
+    date: '2026-12-17',
     kind: 'New',
     title: 'Check whether AI agents can use your site',
     text: 'A free checker follows an AI agent through your site, from getting in to paying, and loads it in real Chrome the way personal agents arrive. It lists every check with how to fix it, and gives you a prompt to hand the fixes to your agent.',

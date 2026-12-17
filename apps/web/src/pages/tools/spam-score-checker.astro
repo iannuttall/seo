@@ -3,9 +3,8 @@ import {
   Analytics01Icon,
   ChartIncreaseIcon,
   Link01Icon,
-  LinkSquare02Icon,
+  SecurityCheckIcon,
 } from '@hugeicons/core-free-icons'
-import CodeBlock from '@/components/CodeBlock.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
@@ -13,7 +12,8 @@ import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
-import ProtectedMetricChecker from '@/components/tools/ProtectedMetricChecker.astro'
+import SpamScoreChecker from '@/components/tools/SpamScoreChecker.astro'
+import SpamScoreGlossary from '@/components/tools/SpamScoreGlossary.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
@@ -23,91 +23,76 @@ const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Spam score checker' },
 ]
 
-const measures = [
-  {
-    title: '18 signals on every crawled page',
-    text: 'DataForSEO checks each page it has crawled against 18 signals that spam sites tend to share, then averages the pages for a domain score.',
-  },
-  { title: 'The domain name itself', text: 'A very short or very long domain name, or a domain full of numbers.' },
-  { title: 'The pages on the site', text: 'No contact information, pages served over plain HTTP, and pages with far more outgoing links than internal ones.' },
-  {
-    title: 'Links pointing at the site are left out',
-    text: 'The score describes the site’s own pages. A good site with a few junk links aimed at it can still score low.',
-  },
+const checks = [
+  { title: 'Whether Google sees a different page', text: 'We ask for your pages as a browser and as Googlebot, and follow your redirects as a phone and as a visitor from Google search. Hacks hide spam this way so the owner never sees it.' },
+  { title: 'Hidden links and text', text: 'Links and text visitors can’t see, links on one character, and hidden instructions to AI assistants, on your home page and up to five pages from your sitemap.' },
+  { title: 'Spam pages in Google and on Google’s unsafe list', text: 'One Google search limited to your site for pages about pills, casinos and loans, and a lookup in Google’s Web Risk list of malware and phishing.' },
+  { title: 'Links in and out', text: 'Links for sale or about spam topics on your pages, and for the links pointing at you, whether one keyword dominates, whether they come from few networks, and whether the site gets search traffic to match.' },
+  { title: 'Content made to rank', text: 'Keyword stuffing, near-identical pages, thousands of pages on a brand new domain, thin affiliate pages and an old domain bought for its links.' },
+  { title: 'Basic trust signs', text: 'HTTPS, contact details, who runs the site and the shape of the domain. Spam sites often lack them, but they prove nothing alone, so they add at most 10 points.' },
 ]
 
-const matters = [
-  {
-    title: 'A quick filter for link work',
-    text: 'Before you chase a link from a site, or wonder whether a link to you is a problem, it tells you which sites deserve a closer look.',
-  },
-  {
-    title: 'A few spammy links at you',
-    text: 'Google’s disavow guidance says most sites never need to disavow links, so a handful of spammy links pointing at you is usually not worth worrying about.',
-    href: 'https://support.google.com/webmasters/answer/2648487',
-  },
-  {
-    title: 'Buying a domain or placing content',
-    text: 'It matters more when you are about to buy a domain, accept a guest post or place content on a site. There a high score is a good reason to stop and check.',
-  },
-]
-
-const review = [
-  { title: 'Real pages a person would read', text: 'Or is it mostly ads and outgoing links?' },
-  { title: 'Who runs it', text: 'Can you find who runs it and how to contact them?' },
-  {
-    title: 'Search traffic',
-    text: 'Does it rank for anything? Run it through the website traffic checker. A site with links but no search traffic is a warning sign.',
-    href: '/tools/website-traffic-checker',
-  },
-  { title: 'The strength of its own links', text: 'The Domain Rating checker shows that side.', href: '/tools/domain-rating-checker' },
-  { title: 'One checker for every site', text: 'Spam scores from different checkers use different signals, so compare sites with one checker only. Moz has its own Spam Score, and the Moz alternatives page ranks the tools you can use instead.', href: '/alternatives/moz' },
+const scoring = [
+  { title: 'Every check shows its points', text: 'Each check passes or adds points, and the score is the sum, capped at 100. You see exactly why a site scored what it did, and the glossary gives the most each check can add.' },
+  { title: 'Evidence counts most', text: 'A redirect only visitors from Google get, a different page for Googlebot, spam pages in Google or a listing as unsafe adds 30 to 40 points on its own. Those are practices Google’s spam policies name.' },
+  { title: 'Traits count least', text: 'A domain with numbers in it, no contact page or an unusual ending is common on spam sites and on plenty of honest ones too, so together they add at most 10 points.' },
+  { title: 'Junk links at you add nothing', text: 'Someone else almost always builds them, and Google says most sites never need to disavow. We list them so you know they’re there.', href: 'https://support.google.com/webmasters/answer/2648487' },
+  { title: 'A partial check never says low risk', text: 'When your site doesn’t load or the link data can’t be read, the result says incomplete instead of low. A single check that couldn’t run is named in the result.' },
+  { title: 'Familiar bands', text: '0 to 30 is low, 31 to 60 means look closer and 61 to 100 is high, the cut-offs Moz and DataForSEO use for theirs.' },
 ]
 
 const tools = [
+  { title: 'Backlink checker', text: 'The referring domains, anchor text and strongest linking sites for any domain.', href: '/tools/backlink-checker', icon: Link01Icon, link: 'Check backlinks' },
   { title: 'Domain Rating checker', text: 'How strong a site’s own links are, with the Domain Rating by Ahrefs.', href: '/tools/domain-rating-checker', icon: ChartIncreaseIcon, link: 'Check Domain Rating' },
   { title: 'Website traffic checker', text: 'Whether a site ranks for anything, with its estimated Google traffic.', href: '/tools/website-traffic-checker', icon: Analytics01Icon, link: 'Check traffic' },
-  { title: 'Backlink checker', text: 'The referring domains, anchor text and strongest linking sites for any domain.', href: '/tools/backlink-checker', icon: Link01Icon, link: 'Check backlinks' },
-  { title: 'Link building', text: 'Find sites that link to your competitors and not to you, from your agent.', href: '/features/link-building', icon: LinkSquare02Icon, link: 'See link building' },
+  { title: 'Google algorithm update checker', text: 'Whether a Google update, spam updates included, lined up with a change in a site’s traffic.', href: '/tools/google-algorithm-update-checker', icon: SecurityCheckIcon, link: 'Check updates' },
 ]
 
 const faq = [
   {
     question: 'What is a spam score?',
     answer:
-      'A 0 to 100 score for how many spam patterns a website’s own pages show. This page uses DataForSEO’s spam score, which checks each page for signals such as an odd domain name, missing contact details, plain HTTP and far more outgoing links than internal ones, then averages the pages.',
+      'A 0 to 100 estimate of how much a website looks like spam. Ours adds up points from checks against the practices Google’s spam policies name, such as cloaking, hidden links, sneaky redirects and link spam, plus a few weak traits. Every check shows its points, so you can see where the number comes from.',
   },
   {
     question: 'What is a good spam score?',
     answer:
-      'DataForSEO calls 0 to 30 low, 31 to 60 medium and 61 to 100 high. Most normal business sites sit in the low band. A medium score is a reason to look at the site, not a verdict.',
+      '0 to 30, which is low risk. Most real business sites land there. 31 to 60 is a reason to open the flagged checks and look, and 61 to 100 means the site shows several practices Google names as spam.',
+  },
+  {
+    question: 'Is this the Moz spam score?',
+    answer:
+      'No. Moz Spam Score is a percentage from 27 traits Moz found on penalised sites, such as a missing Facebook pixel or no phone number. Ours checks the site against Google’s own spam policies and shows every check. Scores from different checkers aren’t comparable, so compare sites with one checker.',
   },
   {
     question: 'Does a high spam score mean Google penalised the site?',
     answer:
-      'No. Google does not use this score and does not publish one. A high score means the site shares patterns that spam sites often have. Whether Google acts on a site depends on its own systems and spam policies, which this score cannot see.',
-  },
-  {
-    question: 'How do I check the spam score of my website?',
-    answer:
-      'Enter your domain above. To check one page, enter its full URL instead. The score covers the pages DataForSEO has crawled, so a new site or a site it has not crawled may come back with no score.',
+      'No. Google doesn’t publish or use a spam score, and this is our estimate. A high score means we found practices Google’s policies name. To see whether Google has acted, open the Manual actions and Security issues reports in Search Console.',
   },
   {
     question: 'How do I lower my spam score?',
     answer:
-      'Fix the patterns behind it on your own pages: serve every page over HTTPS, add real contact details, and cut or improve thin pages that are mostly outgoing links. The score updates when DataForSEO crawls the pages again. You cannot change your domain name, so a long or number-heavy name keeps a few points.',
+      'Fix what each flagged check says, starting with the most points. Copy the prompt under your result into your agent and it works through them with you, with the fix and source for each. Junk links other people point at you add nothing, so you don’t need to disavow them.',
+  },
+  {
+    question: 'How do I check a site before I get a link from it?',
+    answer:
+      'Enter its domain. A high score, spam pages in Google, or many sites linking in while it gets no search traffic are all good reasons to walk away.',
   },
   {
     question: 'Is this an email spam checker?',
     answer:
-      'No. This checks a website for spam patterns, the way an SEO or a link builder would. To test whether an email lands in spam, you need an email deliverability tester.',
+      'No. It checks a website for search spam. To test whether an email lands in spam you need an email deliverability tester, and to check whether a site is a scam, a scam checker such as ScamAdviser.',
   },
 ]
+
+const SITE = 'my site'
+const task = `Use SEO Skill to check ${SITE} for spam problems. Look at Search Console for manual actions, security issues and drops around Google's spam updates, crawl every page for hidden links, hidden text and spam outlinks, and review the sites linking to it. Then tell me what to fix first and help me fix it.`
 ---
 
 <BaseLayout
-  title="Free spam score checker for any domain"
-  description="Check the spam score of any website or page for free. See what the 0 to 100 score measures, what counts as low or high, and when it matters for links."
+  title="Free spam score checker for any website"
+  description="Check any website against Google's spam policies for free. Cloaking, hidden links, hacked pages, link spam and more, with every check and its points shown."
   canonicalPath="/tools/spam-score-checker"
   {breadcrumbs}
   framed={false}
@@ -120,109 +105,57 @@ const faq = [
           Spam score checker
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          Check the spam score of your website, a client site, a link prospect
-          or one page.
+          Check any website against Google’s spam policies, with every check
+          and the points it adds.
         </p>
       </div>
-      <div class="site-frame mt-10 sm:mt-12">
-        <ProtectedMetricChecker
-          kind="spam-score"
-          endpoint="/api/tools/spam-score"
-          action="spam-score"
-          heading="Check a spam score"
-          description="Enter a domain or page URL."
-          buttonLabel="Check spam score"
-        />
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <SpamScoreChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">Did a spam update hit you? Check for free with your own data.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              This read a few pages and the top links. Add SEO Skill to your agent and it checks your Search Console around Google’s spam updates, crawls every page and reviews every site linking to you.
+            </p>
+            <SetupPrompts id="spam-score-result" task={task} site={SITE} siteFrom="[data-site]" />
+          </div>
+        </SpamScoreChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="A spam score is a 0 to 100 score for how many spam patterns a website's own pages show. This checker uses DataForSEO's score, which checks each crawled page for signals such as an odd domain name, missing contact details, plain HTTP and far more outgoing links than internal ones, then averages them. DataForSEO calls 0 to 30 low, 31 to 60 medium and 61 to 100 high. Google does not use this score, so a higher one is a reason to look at the site, not a verdict." />
+        <ShortAnswer text="Enter a website and the spam score checker tests it against the practices Google's spam policies name, such as a different page for Googlebot, redirects only some visitors get, hidden links, spam pages in Google, links for sale and keyword stuffing. It also reads the links pointing at the site. Every check shows the points it adds, and the 0 to 100 score is their sum. It's our estimate, since Google doesn't publish or use a spam score." />
       </div>
     </section>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
-      <section class="site-frame" aria-labelledby="bands-heading">
-        <SectionHeading
-          id="bands-heading"
-          title="What is a good spam score?"
-          text="Anything from 0 to 30, which DataForSEO calls low. The score runs from 0 to 100 and comes with a band, using DataForSEO's own cut-offs."
+      <SplitList
+        id="checks-heading"
+        title="What does the spam score checker look at?"
+        text="The practices Google's spam policies name, tested on your home page, up to five pages from your sitemap and the links pointing at the site."
+        items={checks}
+      />
+
+      <div id="how-the-score-works" class="scroll-mt-24">
+        <SplitList
+          id="score-heading"
+          title="How is the spam score worked out?"
+          text="By adding up the points from every check. Practices Google names weigh most, traits that honest sites share too weigh least."
+          items={scoring}
         />
-        <div class="docs-prose max-w-4xl">
-          <table>
-            <thead>
-              <tr>
-                <th>Score</th>
-                <th>What it means</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>0 to 30, low</td>
-                <td>Normal for most real sites. Nothing to act on.</td>
-              </tr>
-              <tr>
-                <td>31 to 60, medium</td>
-                <td>Open the site and look. Often a thin or neglected site, sometimes worse.</td>
-              </tr>
-              <tr>
-                <td>61 to 100, high</td>
-                <td>Many spam patterns. Look hard before you link to it or ask it for a link.</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>
-            "N/A" means DataForSEO has no score for that target, usually
-            because it has not crawled the site, so it says nothing about the
-            site either way.
-          </p>
-        </div>
+      </div>
+
+      <section class="site-frame" aria-labelledby="glossary-heading">
+        <SectionHeading
+          id="glossary-heading"
+          title="What each check means"
+          text="Every check the spam score checker runs, the most points it adds, how to fix it and where the rule comes from."
+        />
+        <SpamScoreGlossary />
       </section>
-
-      <SplitList
-        id="measure-heading"
-        title="What does the spam score measure?"
-        text="Spam patterns on the site's own pages. DataForSEO checks each crawled page against signals spam sites tend to share and averages them."
-        items={measures}
-      />
-
-      <SplitList
-        id="matters-heading"
-        title="When does a spam score matter?"
-        text="Mostly in link work, as a quick filter for which sites deserve a closer look."
-        items={matters}
-      />
-
-      <SplitList
-        id="review-heading"
-        title="How do you check the site behind a high score?"
-        text="Open it and look at what a person would see. These questions cover what the score cannot."
-        items={review}
-      />
-
-      <SplitList
-        id="agent-heading"
-        title="How do you review link prospects with your AI agent?"
-        text="Ask it, once SEO Skill is connected. Checking one site at a time gets slow on a list of fifty prospects, so your agent pulls the domains linking to a competitor with seo research, on your plan’s usage or your own DataForSEO or Ahrefs key."
-        items={[
-          { title: 'Domains linking to a competitor', text: 'seo research pulls them with your own DataForSEO or Ahrefs key.', href: '/docs/research' },
-          { title: 'Domain Rating on each row', text: 'Ahrefs rows carry a Domain Rating already, and with DataForSEO the first 25 domains get one free.' },
-          { title: 'Sites worth a human look', text: 'Your agent can then sort the list and open the sites worth a human look.' },
-        ]}
-      >
-        <div class="mt-6">
-          <CodeBlock
-            label="Ask your agent"
-            prompt
-            value="List the referring domains for competitor.example, sort them by Domain Rating, and flag any I should check by hand"
-            wrap
-          />
-        </div>
-      </SplitList>
 
       <section class="site-frame" aria-labelledby="tools-heading">
         <SectionHeading
           id="tools-heading"
           title="Which tools go with a spam score check?"
-          text="These, which show a site's own links, its search traffic and who links to it."
+          text="These, which show who links to a site, how strong its links are and whether it gets search traffic."
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {tools.map((item) => <HomeCard {...item} />)}
@@ -243,10 +176,10 @@ const faq = [
       <section class="site-frame" aria-labelledby="start-heading">
         <SectionHeading
           id="start-heading"
-          title="Review your link prospects with your agent"
-          text="Add SEO Skill to your agent and ask it to sort a competitor's referring domains by Domain Rating and flag the ones to check by hand."
+          title="Check every page with your agent"
+          text="Add SEO Skill to your agent and ask it to check your site for spam problems with your own Search Console, a full crawl and every linking site."
         />
-        <SetupPrompts id="spam-score-setup" />
+        <SetupPrompts id="spam-score-setup" task={task} site={SITE} siteFrom="[data-site]" inline />
       </section>
     </div>
   </main>

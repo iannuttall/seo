@@ -11,13 +11,13 @@ import {
 } from '@seo/core/commands'
 import { checkAhrefsDomainRating } from './ahrefs-domain-rating.ts'
 import { checkDataForSeoBacklinks } from './dataforseo-backlinks.ts'
-import { checkDataForSeoSpamScore } from './dataforseo-spam-score.ts'
 import { checkDataForSeoWebsiteTraffic } from './dataforseo-traffic.ts'
 import { exactFields, record } from './http.ts'
 import {
   handleProtectedTool,
   type ProtectedToolParsedInput,
 } from './protected-tool-handler.ts'
+import { checkSpamLinks } from './spam-links.ts'
 
 type TargetInput = { target: string }
 type TrafficInput = {
@@ -106,7 +106,7 @@ export function handleSpamScore(
     allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
     parse: parseTarget,
     provider: ({ target }) =>
-      checkDataForSeoSpamScore({
+      checkSpamLinks({
         target,
         login: env.DATAFORSEO_LOGIN,
         password: env.DATAFORSEO_PASSWORD,

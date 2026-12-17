@@ -229,7 +229,8 @@ export const tools = [
     path: '/tools/spam-score-checker',
     title: 'Spam score checker',
     action: 'Open the spam score checker',
-    description: 'Check the spam score for a domain or page URL.',
+    description:
+      'Check any website against Google’s spam policies, with every check and its points.',
     kind: 'protected',
   },
   {

@@ -49,6 +49,7 @@ import { handleSerpPreviewFetch } from './tools/serp-preview.ts'
 import { handleSitemapImport } from './tools/sitemap.ts'
 import { handleSitemapExtraction } from './tools/sitemap-extractor.ts'
 import { handleSitemapValidation } from './tools/sitemap-validator.ts'
+import { handleSpamSite } from './tools/spam-site.ts'
 import { applyToolRateLimit } from './tools/tool-rate-limit.ts'
 
 export { PaidToolGuard } from './tools/paid-tool-guard.ts'
@@ -977,6 +978,11 @@ app.all('/api/tools/redirect-map', (context) =>
 )
 app.all('/api/tools/redirect-checker', (context) =>
   handleRedirectMap(context.req.raw, fetch, Date.now, REDIRECT_CHECKER),
+)
+app.all('/api/tools/spam-site', (context) =>
+  // WEB_RISK_API_KEY is optional: without it the malware check says it
+  // couldn't run, so it isn't a required secret.
+  handleSpamSite(context.req.raw, context.env as { WEB_RISK_API_KEY?: string }),
 )
 app.all('/api/tools/spam-score', (context) =>
   handleSpamScore(context.req.raw, context.env),

@@ -203,8 +203,8 @@ export const SPAM_GLOSSARY: SpamGlossaryEntry[] = [
     id: 'index-spam',
     group: 'links',
     term: 'Spam pages in Google',
-    what: 'One Google search limited to your site for pages about pills, casinos, loans or adult topics. Pages like these on a site that isn’t about them are the clearest sign of a hack or of spam posted by users, and the owner often can’t see them.',
-    fix: 'Open each result. Remove hacked pages and spam accounts or posts, then ask Google to drop the URLs with the Removals tool in Search Console.',
+    what: 'Keywords about pills, casinos, loans, slots or adult sites that the site ranks for in Google in the US or in Indonesia, where most gambling hacks aim, and its home page doesn’t cover. They come from DataForSEO’s ranking database. Pages like these are the clearest sign of a hack or of spam posted by users, and the owner often can’t see them. Big sites with news or user posts rank for a few, so on a site ranking for 50,000 keywords or more they add points only when they reach 0.1% of them. A flag needs three or more pages, or five or more spam keywords. Spam pages that are indexed but rank nowhere, or rank only in other countries, aren’t found.',
+    fix: 'Open each page. Remove hacked pages and spam accounts or posts, then ask Google to drop the URLs with the Removals tool in Search Console.',
     points: 30,
     sources: [
       policy('hacked content', 'hacked-content'),

@@ -1,10 +1,10 @@
-// The paid half of the spam score checker, behind Turnstile: four
+// The paid half of the spam score checker, behind Turnstile: five
 // DataForSEO calls about the links pointing at a domain and how Google
-// treats it, about 9 cents a run. A backlink summary (with DataForSEO's own
+// treats it, about 10 cents a run. A backlink summary (with DataForSEO's own
 // spam score as a second opinion), the top 20 anchors, the search traffic
-// overview and one Google search for spam pages on the site. RDAP and the
-// home page title are free. Each check carries its points, like the site
-// checks in spam-site.ts.
+// overview and the spam keywords the site ranks for in the US and
+// Indonesia. RDAP and the home page are free. Each check carries its
+// points, like the site checks in spam-site.ts.
 
 import { spamTopicsIn } from '@seo/core/spam-page'
 import { lookUpDomainAge } from './domain-age.ts'
@@ -46,8 +46,44 @@ const LINK_SELLER =
 const GENERIC =
   /^(?:click here|here|this|link|website|site|homepage|home page|read more|more|learn more|source|visit|view|official site|this site|this website|go|\s*)$/i
 
-export function spamQuery(domain: string): string {
-  return `site:${domain} viagra | cialis | casino | porn | "payday loan" | togel`
+// Words that narrow DataForSEO's search before the stricter patterns below
+// pick the real spam. Labs takes at most 8 conditions.
+const SPAM_WORDS = {
+  us: [
+    'viagra',
+    'cialis',
+    'casino',
+    'porn',
+    'payday',
+    'togel',
+    'slot',
+    'replica',
+  ],
+  id: ['slot', 'togel', 'judi', 'gacor', 'casino', 'toto', 'maxwin', 'sbobet'],
+}
+
+// Gambling spam aimed at Indonesia, where nearly every slot keyword is a
+// hacked page selling online slots.
+const INDONESIAN_SPAM = /\b(?:slot|togel|judi|gacor|maxwin|sbobet|toto)\b/i
+
+const MARKETS = {
+  us: { location_code: 2840, language_code: 'en' },
+  id: { location_code: 2360, language_code: 'id' },
+}
+
+export function rankedSpamTask(
+  domain: string,
+  market: keyof typeof MARKETS,
+): Record<string, unknown> {
+  return {
+    target: domain,
+    ...MARKETS[market],
+    limit: 50,
+    filters: SPAM_WORDS[market].flatMap((word, index) => [
+      ...(index ? ['or'] : []),
+      ['keyword_data.keyword', 'like', `%${word}%`],
+    ]),
+  }
 }
 
 async function call(
@@ -69,15 +105,6 @@ async function call(
     },
     { timeoutMs: 15_000, responseByteLimit: 1_048_576, ...dependencies },
   )
-  // DataForSEO answers a search with no results as a task error (40102),
-  // which for the spam pages search is the clean result.
-  const first =
-    isRecord(payload) && Array.isArray(payload.tasks) ? payload.tasks[0] : null
-  if (isRecord(first) && first.status_code === 40_102)
-    return {
-      result: { items: [] },
-      cost: typeof first.cost === 'number' ? first.cost : 0,
-    }
   const { result, costUsd } = dataForSeoTask(payload)
   return { result, cost: costUsd ?? 0 }
 }
@@ -96,52 +123,112 @@ const unknown = (id: string, title: string): SpamCheck => ({
   points: 0,
 })
 
-export function indexCheck(
-  domain: string,
-  serp: Record<string, unknown> | undefined,
-  homeTopics: string[],
-): SpamCheck {
-  const id = 'index-spam'
-  if (!serp) return unknown(id, 'Couldn’t search Google for spam pages')
-  const results = items(serp)
-    .filter((item) => item.type === 'organic')
-    .map((item) => ({
-      title: String(item.title ?? ''),
-      url: String(item.breadcrumb ?? item.url ?? ''),
-    }))
-  // Google sometimes answers automated searches with unrelated sites, so
-  // only results whose address is on the site count.
-  const spam = results.filter(
-    ({ title, url }) =>
-      url.toLowerCase().includes(domain) &&
-      spamTopicsIn(`${title} ${url.replace(/[›/_-]+/g, ' ')}`).filter(
-        (topic) => !homeTopics.includes(topic),
-      ).length > 0,
-  )
-  if (!spam.length)
+type SpamHit = { text: string; url: string }
+
+function rankedHits(ranked: Record<string, unknown> | undefined): SpamHit[] {
+  return items(ranked).map((item) => {
+    const data = isRecord(item.keyword_data) ? item.keyword_data : {}
+    const element = isRecord(item.ranked_serp_element)
+      ? item.ranked_serp_element
+      : {}
+    const serp = isRecord(element.serp_item) ? element.serp_item : {}
     return {
-      id,
+      text: String(data.keyword ?? ''),
+      url: String(serp.url ?? serp.relative_url ?? ''),
+    }
+  })
+}
+
+// Pages the site ranks for with spam keywords its home page doesn't cover,
+// from DataForSEO's ranking database for the US and for Indonesia, where
+// most gambling hacks aim. A live site: search would also find pages that
+// are only indexed, but about half of those searches fail, so it isn't used.
+export function indexCheck(
+  us: Record<string, unknown> | undefined,
+  id: Record<string, unknown> | undefined,
+  homeText: string,
+  usKeywords: number | null,
+): SpamCheck {
+  const check = 'index-spam'
+  if (!us && !id)
+    return unknown(check, 'Couldn’t look for spam pages in Google')
+  const homeTopics = spamTopicsIn(homeText)
+  // Words like slot and toto are everyday words on a home page, so only
+  // clear gambling words mark a site that is about gambling.
+  const homeGambling = /\b(?:togel|judi|gacor|maxwin|sbobet)\b/i.test(homeText)
+  const hits = [
+    ...rankedHits(us).filter(
+      (hit) =>
+        spamTopicsIn(hit.text).filter((topic) => !homeTopics.includes(topic))
+          .length > 0,
+    ),
+    ...(homeGambling
+      ? []
+      : rankedHits(id).filter((hit) => INDONESIAN_SPAM.test(hit.text))),
+  ].sort((a, b) => a.text.localeCompare(b.text) || a.url.localeCompare(b.url))
+  const gap = !us
+    ? ' The US rankings didn’t load, so only Indonesia was checked.'
+    : !id
+      ? ' The Indonesian rankings didn’t load, so only the US was checked.'
+      : ''
+  if (!hits.length)
+    return {
+      id: check,
       level: 'pass',
-      title: 'No spam pages in Google',
-      detail: `We searched Google for pages on ${domain} about pills, casinos, loans or adult sites and found none about topics your home page doesn’t cover.`,
+      title: 'No spam pages ranking in Google',
+      detail: `In the US and Indonesia, the site ranks for no keywords about pills, casinos, loans, slots or adult sites that its home page doesn’t cover.${gap}`,
       points: 0,
     }
-  const first = spam[0] as { title: string; url: string }
-  return spam.length >= 2
+  const pages = new Set(hits.map((hit) => hit.url))
+  const first = hits[0] as SpamHit
+  const example = `Such as “${first.text.slice(0, 120)}” for ${first.url}.`
+  // Big sites with news or user posts rank for a few spam keywords out of
+  // hundreds of thousands, the usual mix rather than a hack.
+  if (
+    usKeywords !== null &&
+    usKeywords >= 50_000 &&
+    hits.length / usKeywords < 0.001
+  )
+    return {
+      id: check,
+      level: 'info',
+      title: `${pages.size === 1 ? 'A page ranks' : `${pages.size} pages rank`} for spam keywords`,
+      detail: `${example} That’s a tiny share of the ${usKeywords.toLocaleString('en')} keywords the site ranks for in the US, the usual mix on a big site, so it adds no points.`,
+      points: 0,
+      page: first.url,
+    }
+  // One honest mention ranks for a keyword or two. A hacked page ranks for
+  // many.
+  return pages.size >= 3 || hits.length >= 5
     ? {
-        id,
+        id: check,
         level: 'fail',
-        title: `Google shows ${spam.length} spam pages on your site`,
-        detail: `Such as “${first.title}” (${first.url}). Pages like these on a site that isn’t about them are the clearest sign of a hack or of spam posted by users.`,
+        title: `${pages.size === 1 ? 'A page ranks' : `${pages.size} pages rank`} in Google for ${hits.length} spam keywords`,
+        detail: `${example} Pages like these on a site that isn’t about them are the clearest sign of a hack or of spam posted by users.${gap}`,
         points: 30,
+        page: first.url,
       }
     : {
-        id,
+        id: check,
         level: 'warn',
-        title: 'Google shows a page about a spam topic',
-        detail: `“${first.title}” (${first.url}). It may be a fair mention, so open it and check.`,
+        title: `${pages.size === 1 ? 'A page ranks' : `${pages.size} pages rank`} for spam keywords`,
+        detail: `${example} It may be a fair mention or one spam post, so open it and check.${gap}`,
         points: 10,
+        page: first.url,
       }
+}
+
+function usKeywordCount(
+  rank: Record<string, unknown> | undefined,
+): number | null {
+  // The US has a row for each language, such as English and Spanish.
+  const rows = items(rank).filter((item) => item.location_code === 2840)
+  if (!rows.length) return null
+  return rows.reduce((sum, item) => {
+    const metrics = isRecord(item.metrics) ? item.metrics : {}
+    const organic = isRecord(metrics.organic) ? metrics.organic : {}
+    return sum + (nonNegativeInteger(organic.count) ?? 0)
+  }, 0)
 }
 
 export function linkChecks(
@@ -373,49 +460,57 @@ export async function checkSpamLinks(
 ): Promise<SpamLinksResult> {
   const domain = normalizeProviderDomain(input.target)
   const now = dependencies.now?.() ?? new Date()
-  const [summary, anchors, rank, serp, age, home] = await Promise.allSettled([
-    call(
-      'backlinks/summary/live',
-      { target: domain, include_subdomains: true },
-      input,
-      dependencies,
-    ),
-    call(
-      'backlinks/anchors/live',
-      { target: domain, limit: 20, order_by: ['referring_main_domains,desc'] },
-      input,
-      dependencies,
-    ),
-    call(
-      'dataforseo_labs/google/domain_rank_overview/live',
-      { target: domain },
-      input,
-      dependencies,
-    ),
-    call(
-      'serp/google/organic/live/advanced',
-      {
-        keyword: spamQuery(domain),
-        location_code: 2840,
-        language_code: 'en',
-        depth: 10,
-      },
-      input,
-      dependencies,
-    ),
-    lookUpDomainAge(domain, fetcher, now),
-    tracePage(new URL(`https://${domain}/`), fetcher, {
-      readBody: true,
-      maxBytes: 1_000_000,
-    }),
-  ])
+  const [summary, anchors, rank, rankedUs, rankedId, age, home] =
+    await Promise.allSettled([
+      call(
+        'backlinks/summary/live',
+        { target: domain, include_subdomains: true },
+        input,
+        dependencies,
+      ),
+      call(
+        'backlinks/anchors/live',
+        {
+          target: domain,
+          limit: 20,
+          order_by: ['referring_main_domains,desc'],
+        },
+        input,
+        dependencies,
+      ),
+      call(
+        'dataforseo_labs/google/domain_rank_overview/live',
+        // One row per market. The default 100 rows cut off the US on big
+        // sites, which the spam pages share and the keyword total need.
+        { target: domain, limit: 300 },
+        input,
+        dependencies,
+      ),
+      call(
+        'dataforseo_labs/google/ranked_keywords/live',
+        rankedSpamTask(domain, 'us'),
+        input,
+        dependencies,
+      ),
+      call(
+        'dataforseo_labs/google/ranked_keywords/live',
+        rankedSpamTask(domain, 'id'),
+        input,
+        dependencies,
+      ),
+      lookUpDomainAge(domain, fetcher, now),
+      tracePage(new URL(`https://${domain}/`), fetcher, {
+        readBody: true,
+        maxBytes: 1_000_000,
+      }),
+    ])
   const value = <T>(settled: PromiseSettledResult<T>) =>
     settled.status === 'fulfilled' ? settled.value : undefined
   // Without the summary there is nothing to judge the links on, so the run
   // fails and the page says the link checks couldn't run.
   if (summary.status === 'rejected') throw summary.reason
   const homeHtml = value(home)?.html ?? ''
-  const homeTopics = spamTopicsIn(homeHtml.replace(/<[^>]+>/g, ' '))
+  const homeText = homeHtml.replace(/<[^>]+>/g, ' ')
   const summaryResult = value(summary)?.result
   const backlinks = nonNegativeInteger(summaryResult?.backlinks)
   const linkData: SpamLinksResult['linkData'] = !summaryResult
@@ -425,7 +520,12 @@ export async function checkSpamLinks(
       : 'none'
   const registeredAt = value(age)?.registeredAt ?? null
   const checks: SpamCheck[] = [
-    indexCheck(domain, value(serp)?.result, homeTopics),
+    indexCheck(
+      value(rankedUs)?.result,
+      value(rankedId)?.result,
+      homeText,
+      usKeywordCount(value(rank)?.result),
+    ),
     ...(linkData === 'none'
       ? [
           {
@@ -446,7 +546,7 @@ export async function checkSpamLinks(
           now,
         )),
   ]
-  const providerCostUsd = [summary, anchors, rank, serp].reduce(
+  const providerCostUsd = [summary, anchors, rank, rankedUs, rankedId].reduce(
     (sum, settled) =>
       sum + (settled.status === 'fulfilled' ? settled.value.cost : 0),
     0,

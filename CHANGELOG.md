@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.88.0
+
+### Changed
+
+- The shared core gains the page parser behind seoskill.dev's spam score
+  checker. It finds hidden links, hidden text, keyword stuffing, link
+  selling and affiliate signs in a page's HTML. The CLI and the local MCP
+  server behave the same as in 0.87.0.
+
 ## 0.87.0
 
 ### Added

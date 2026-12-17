@@ -34,7 +34,7 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
         Check my site
       </button>
     </div>
-    <p class="mt-3 text-center text-sm/6 text-foreground-muted">Free, no account. Up to two minutes, because we load your site in a real browser.</p>
+    <p class="mt-3 text-center text-sm/6 text-foreground-muted">It's free with no account, and takes up to two minutes because we load your site in a real browser.</p>
     <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
   </form>
 
@@ -63,8 +63,6 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
       </div>
     </div>
 
-    <ol data-steps class="space-y-2" aria-live="polite"></ol>
-
     <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
       <p class="text-base font-medium text-foreground">Give the fixes to your agent</p>
       <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
@@ -85,6 +83,14 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
           View the full prompt
         </button>
       </div>
+    </div>
+
+    <ol data-steps class="space-y-2" aria-live="polite"></ol>
+
+    {/* The free sign-up, from the page: the checker reads a few pages, a
+        crawl through SEO Skill reads them all. Shown once the result is in. */}
+    <div data-join hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
     </div>
 
     <div data-actions hidden class="flex flex-wrap items-center gap-2 pt-2">
@@ -203,6 +209,11 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
       const prompt = snapshot.done ? fixPrompt(snapshot) : null
       const fix = $<HTMLElement>('[data-fix]')
       fix.hidden = !prompt
+      const join = $<HTMLElement>('[data-join]')
+      join.hidden = !snapshot.done
+      // Fills the sign-up form's site box with the site just checked.
+      const signupSite = join.querySelector<HTMLInputElement>('input[name="site"]')
+      if (signupSite && !signupSite.value) signupSite.value = snapshot.site
       if (prompt) {
         $<HTMLElement>('[data-fix-summary]').textContent = `${prompt.count === 1 ? 'One thing' : `${prompt.count} things`} to fix or check, with what each means, how to fix it and the source. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`
         $<HTMLElement>('[data-fix-full]').textContent = prompt.text

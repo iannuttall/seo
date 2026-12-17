@@ -35,6 +35,9 @@ const steps = Object.entries(GLOSSARY_STEPS) as Array<[GlossaryStep, string]>
                     </li>
                   ))}
                 </ul>
+                <button type="button" hidden class="cursor-pointer text-sm/6 font-medium text-foreground underline underline-offset-4" data-glossary-back>
+                  Back to your result
+                </button>
               </div>
             </details>
           ))}
@@ -46,17 +49,37 @@ const steps = Object.entries(GLOSSARY_STEPS) as Array<[GlossaryStep, string]>
 
 <script>
   // A link to #check-<id>, from the result or a shared address, opens that row.
+  // From a result row, the opened row offers a way back to that result.
+  let from: HTMLElement | null = null
   const open = (hash: string) => {
     if (!hash.startsWith('#check-')) return
     const row = document.getElementById(hash.slice(1))
     if (!(row instanceof HTMLDetailsElement)) return
     row.open = true
+    for (const back of document.querySelectorAll<HTMLElement>('[data-glossary-back]')) {
+      back.hidden = !from || !row.contains(back)
+    }
     row.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   document.addEventListener('click', (event) => {
-    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#check-"]')
+    const target = event.target as Element | null
+    const back = target?.closest<HTMLElement>('[data-glossary-back]')
+    if (back) {
+      back.hidden = true
+      // The result may have redrawn since, so fall back to the result card.
+      const to = from?.isConnected ? from : document.querySelector<HTMLElement>('[data-result]')
+      from = null
+      history.replaceState(null, '', location.pathname + location.search)
+      if (!to) return
+      to.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      to.focus({ preventScroll: true })
+      return
+    }
+    const link = target?.closest<HTMLAnchorElement>('a[href^="#check-"]')
     if (!link) return
     event.preventDefault()
+    from = link.closest<HTMLElement>('li') ?? link
+    from.tabIndex = -1
     history.replaceState(null, '', link.hash)
     open(link.hash)
   })

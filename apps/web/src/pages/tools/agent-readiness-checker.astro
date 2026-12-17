@@ -105,7 +105,15 @@ const task = `Crawl ${SITE} with SEO Skill and check what stops AI agents that b
         </p>
       </div>
       <div class="site-frame mt-8 max-w-3xl sm:mt-10">
-        <AgentReadinessChecker />
+        <AgentReadinessChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">This checked a few pages. Check every page free.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent and it crawls your whole site for what stops AI agents, then helps you fix what it finds.
+            </p>
+            <SetupPrompts id="agent-readiness-result" task={task} site={SITE} siteFrom="[data-site]" />
+          </div>
+        </AgentReadinessChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
         <ShortAnswer text="Enter your site and the agent readiness checker follows an AI agent through it in seven steps: getting in, finding the job page, reading prices and facts, filling the form, paying, signing up on its own and meeting nothing that steers it. It loads your home page in real Chrome from a data centre, the way Muse, dots and Grok Bot arrive, and reads your pricing, sign-up, contact, product and cart pages. The result says where an agent gets stuck, with the fix for each step and a prompt your agent can work through." />

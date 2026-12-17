@@ -146,6 +146,14 @@ Each finding quotes the text and says where it sits, so you can find it in the p
 
 Tabs, accordions and screen-reader labels are normal, and Google's policy says so too. The crawl only reports hidden text that reads as an instruction to an AI. It doesn't evaluate your stylesheets, so text hidden with a CSS class other than a screen-reader one, or with white text on a white background, isn't found.
 
+### Check one site in your browser
+
+To see whether an AI agent can use one site for a person, without installing anything, open the free [agent readiness checker](/tools/agent-readiness-checker) and enter the site. It follows an agent in seven steps, from getting in to paying, and loads your home page in real Chrome from a data centre, the way personal agents such as Muse arrive. It takes up to two minutes.
+
+The result lists every check it ran, with passes as well as problems. Each check links to what it means, how to fix it and the source for the rule. Sites with llms.txt, a Markdown copy or agent files also get a step on whether an agent can sign up and pay on its own. To hand the fixes over, copy the prompt above the steps and paste it into your agent. It lists each problem with its fix and sources, and asks your agent to confirm each one on your site before it changes anything.
+
+The checker reads your home page and up to a few more pages, such as pricing, sign-up and three product pages. To check every page, ask your agent to crawl the site.
+
 ## Check many sites at once
 
 To compare robots.txt, home pages and llms.txt across many sites, such as a list of competitors, ask for the sites check. It reads up to 1,000 sites a run, eight at a time, with three requests per site. It reads robots.txt, then the home page (unless robots.txt disallows it), then llms.txt.

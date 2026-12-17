@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.83.2
+
+### Fixed
+
+- `seo lint` now reports a "the fix is X, not Y" contrast as an error when
+  a lead-in clause comes first, such as "If a page ranks third and gets no
+  clicks, the fix is the title, not the ranking." It was only a review item.
+
 ## 0.83.1
 
 ### Fixed

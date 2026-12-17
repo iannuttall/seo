@@ -1,10 +1,12 @@
 ---
 // The agent readiness checker's form and result. The Worker streams one
-// snapshot of all six steps per line, so the page only draws the latest
+// snapshot of all seven steps per line, so the page only draws the latest
 // one. Chrome can take up to two minutes, so the steps fill in as they land
 // and a timer shows the check is still working.
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import HugeIcon from '../HugeIcon.astro'
 import { cn } from '@/lib/cn'
-import { buttonBaseStyles, buttonVariants } from '../ui/button'
+import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button'
 ---
 
 <section data-agent-ready class="space-y-6">
@@ -63,10 +65,30 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
 
     <ol data-steps class="space-y-2" aria-live="polite"></ol>
 
+    <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Give the fixes to your agent</p>
+      <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <div class="relative mt-4">
+        <pre
+          id="agent-ready-fix-prompt"
+          data-fix-full
+          class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+        <div data-fix-fade class="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-lg bg-gradient-to-t from-background to-transparent"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class={getButtonClasses('default')} data-copy-value="" data-fix-copy aria-label="Copy the prompt for your agent">
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy prompt</span>
+        </button>
+        <button type="button" class="cursor-pointer text-sm/6 font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls="agent-ready-fix-prompt" data-fix-view>
+          View the full prompt
+        </button>
+      </div>
+    </div>
+
     <div data-actions hidden class="flex flex-wrap items-center gap-2 pt-2">
-      <button data-copy type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Copy findings</button>
       <button data-again type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Check another site</button>
-      <span data-status class="text-xs text-foreground-muted" aria-live="polite"></span>
     </div>
   </div>
 </section>
@@ -86,6 +108,9 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
 </style>
 
 <script>
+  import { glossaryFor } from '@/content/agent-readiness-glossary'
+  import { fixPrompt } from '@/lib/agent-readiness-prompt'
+
   type Check = { level: 'pass' | 'warn' | 'fail' | 'info' | 'unknown'; title: string; detail: string; page?: string }
   type Step = { id: string; title: string; state: 'yes' | 'partly' | 'no' | 'unknown' | 'na' | 'waiting'; summary: string; checks: Check[] }
   type Snapshot = {
@@ -175,6 +200,14 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
       $<HTMLElement>('[data-bar]').hidden = snapshot.done
       timer.hidden = snapshot.done
       $<HTMLElement>('[data-actions]').hidden = !snapshot.done
+      const prompt = snapshot.done ? fixPrompt(snapshot) : null
+      const fix = $<HTMLElement>('[data-fix]')
+      fix.hidden = !prompt
+      if (prompt) {
+        $<HTMLElement>('[data-fix-summary]').textContent = `${prompt.count === 1 ? 'One thing' : `${prompt.count} things`} to fix or check, with what each means, how to fix it and the source. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`
+        $<HTMLElement>('[data-fix-full]').textContent = prompt.text
+        $<HTMLElement>('[data-fix-copy]').dataset.copyValue = prompt.text
+      }
       const shot = $<HTMLElement>('[data-shot]')
       shot.hidden = !snapshot.chrome.screenshot
       if (snapshot.chrome.screenshot) $<HTMLImageElement>('[data-shot-img]').src = snapshot.chrome.screenshot
@@ -234,12 +267,23 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
                 const text = el('div', 'min-w-0 space-y-1')
                 text.append(el('p', 'font-medium leading-6 text-foreground [overflow-wrap:anywhere]', check.title))
                 text.append(el('p', 'leading-6 text-foreground-muted [overflow-wrap:anywhere]', check.detail))
-                if (check.page) {
-                  const link = el('a', 'text-xs text-foreground-muted underline underline-offset-2 [overflow-wrap:anywhere]', check.page)
-                  link.href = check.page
-                  link.rel = 'nofollow noopener'
-                  link.target = '_blank'
-                  text.append(link)
+                const entry = glossaryFor(check.title)
+                if (check.page || entry) {
+                  const links = el('p', 'flex flex-wrap gap-x-4 gap-y-1 text-xs')
+                  if (entry) {
+                    const what = el('a', 'font-medium text-foreground underline underline-offset-2', check.level === 'fail' || check.level === 'warn' ? 'How to fix this' : "What's this?")
+                    what.href = `#check-${entry.id}`
+                    what.dataset.glossaryLink = entry.id
+                    links.append(what)
+                  }
+                  if (check.page) {
+                    const link = el('a', 'text-foreground-muted underline underline-offset-2 [overflow-wrap:anywhere]', check.page)
+                    link.href = check.page
+                    link.rel = 'nofollow noopener'
+                    link.target = '_blank'
+                    links.append(link)
+                  }
+                  text.append(links)
                 }
                 row.append(el('span', `mt-0.5 inline-flex w-16 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${level.className}`, level.label), text)
                 return row
@@ -319,21 +363,17 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
       }
     })
 
-    $<HTMLButtonElement>('[data-copy]').addEventListener('click', async () => {
-      if (!latest) return
-      const lines = [
-        `Agent readiness for ${latest.site}: ${latest.sentence}`,
-        ...latest.steps.flatMap((step) => [
-          `${step.title}: ${STATES[step.state].label}`,
-          ...step.checks.filter((check) => check.level === 'fail' || check.level === 'warn').map((check) => `  ${LEVELS[check.level].label}: ${check.title}. ${check.detail}`),
-        ]),
-      ]
-      try {
-        await navigator.clipboard.writeText(lines.join('\n'))
-        $<HTMLElement>('[data-status]').textContent = 'Findings copied.'
-      } catch {
-        $<HTMLElement>('[data-status]').textContent = 'The findings could not be copied.'
-      }
+    const view = $<HTMLButtonElement>('[data-fix-view]')
+    view.addEventListener('click', () => {
+      const opened = view.getAttribute('aria-expanded') !== 'true'
+      view.setAttribute('aria-expanded', String(opened))
+      view.textContent = opened ? 'Hide the full prompt' : 'View the full prompt'
+      const full = $<HTMLElement>('[data-fix-full]')
+      full.classList.toggle('max-h-36', !opened)
+      full.classList.toggle('overflow-hidden', !opened)
+      full.classList.toggle('max-h-[32rem]', opened)
+      full.classList.toggle('overflow-y-auto', opened)
+      $<HTMLElement>('[data-fix-fade]').hidden = opened
     })
     $<HTMLButtonElement>('[data-again]').addEventListener('click', () => {
       result.hidden = true

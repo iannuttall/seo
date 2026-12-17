@@ -1,4 +1,4 @@
-// The six steps of the agent readiness checker, and the one sentence that
+// The seven steps of the agent readiness checker, and the one sentence that
 // says where an agent stops, from what the Worker has read so far.
 import {
   type AgentJobKind,
@@ -193,7 +193,7 @@ function sells(state: State): boolean {
   )
 }
 
-// The six steps from what has been read so far.
+// The seven steps from what has been read so far.
 export function buildSteps(state: State): ReadinessStep[] {
   const pages = [state.home, ...state.jobs, ...state.samples].filter(
     (item): item is Fetched & { page: AgentPage } => Boolean(item?.page),

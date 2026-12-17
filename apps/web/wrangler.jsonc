@@ -62,7 +62,10 @@
       "CLICKY_SITEKEY",
       // Google's PageSpeed Insights, for the agent readiness checker's
       // real browser test. Use its own key, apart from the reports'.
-      "PAGESPEED_API_KEY"
+      "PAGESPEED_API_KEY",
+      // Google's Web Risk Lookup API, for the spam score checker's unsafe
+      // site check. Free up to 100,000 calls a month.
+      "WEB_RISK_API_KEY"
     ]
   },
   // Records the daily skills.sh install count, leaderboard places and search

@@ -980,9 +980,7 @@ app.all('/api/tools/redirect-checker', (context) =>
   handleRedirectMap(context.req.raw, fetch, Date.now, REDIRECT_CHECKER),
 )
 app.all('/api/tools/spam-site', (context) =>
-  // WEB_RISK_API_KEY is optional: without it the malware check says it
-  // couldn't run, so it isn't a required secret.
-  handleSpamSite(context.req.raw, context.env as { WEB_RISK_API_KEY?: string }),
+  handleSpamSite(context.req.raw, context.env),
 )
 app.all('/api/tools/spam-score', (context) =>
   handleSpamScore(context.req.raw, context.env),

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.83.1
+
+### Fixed
+
+- `seo research ai_answers` no longer downloads DataForSEO's Gemini
+  locations list, which is now over 40 MB and could outlast the 30-second
+  read timeout, so a run stopped before asking anything. Gemini uses the
+  same country lists as the Google engines, which have the same countries
+  and location codes.
+
 ## 0.83.0
 
 ### Added

@@ -1,0 +1,65 @@
+---
+// Every check the spam score checker runs, grouped like the result, with
+// what it means, the most points it adds, how to fix it and the sources.
+// Result rows link here by #check-<id>, and the link opens the row.
+import { SPAM_GLOSSARY, SPAM_GLOSSARY_GROUPS, type SpamGlossaryGroup } from '@/content/spam-score-glossary'
+
+const groups = Object.entries(SPAM_GLOSSARY_GROUPS) as Array<[SpamGlossaryGroup, string]>
+---
+
+<div class="space-y-10">
+  {
+    groups.map(([group, title]) => (
+      <div>
+        <h3 class="text-lg font-medium text-foreground">{title}</h3>
+        <div class="mt-3 overflow-hidden rounded-lg bg-muted">
+          {SPAM_GLOSSARY.filter((entry) => entry.group === group).map((entry) => (
+            <details id={`check-${entry.id}`} class="group scroll-mt-24 border-t border-border px-5 first:border-t-0 sm:px-6">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                <span>{entry.term}</span>
+                <span class="ml-auto shrink-0 text-xs font-normal tabular-nums text-foreground-muted">{entry.points ? `up to ${entry.points} points` : 'no points'}</span>
+                <svg class="size-3.5 shrink-0 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div class="space-y-3 pb-5 text-sm/6">
+                <p class="text-foreground-muted">{entry.what}</p>
+                <p class="text-foreground">
+                  <span class="font-medium">How to fix it.</span> {entry.fix}
+                </p>
+                <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Sources">
+                  {entry.sources.map((source) => (
+                    <li>
+                      <a href={source.url} target="_blank" rel="noopener" class="text-foreground-muted underline underline-offset-2 hover:text-foreground">
+                        {source.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  const open = (hash: string) => {
+    if (!hash.startsWith('#check-')) return
+    const row = document.getElementById(hash.slice(1))
+    if (!(row instanceof HTMLDetailsElement)) return
+    row.open = true
+    row.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#check-"]')
+    if (!link) return
+    event.preventDefault()
+    history.replaceState(null, '', link.hash)
+    open(link.hash)
+  })
+  window.addEventListener('hashchange', () => open(location.hash))
+  open(location.hash)
+</script>

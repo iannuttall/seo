@@ -1,0 +1,382 @@
+---
+// The spam score checker's form and result. One submit starts the free site
+// checks and the paid link checks (behind Turnstile) together, and each group
+// fills in when it lands. The score is the sum of every check's points.
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import HugeIcon from '../HugeIcon.astro'
+import TurnstileWidget from './TurnstileWidget.astro'
+import { cn } from '@/lib/cn'
+import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button'
+---
+
+<section data-spam-checker class="space-y-6">
+  <form data-form class="mx-auto w-full max-w-xl" novalidate>
+    <div class="flex h-12 items-center gap-1.5 rounded-full border border-input bg-card p-1 pl-4 transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:h-14 sm:p-1.5 sm:pl-5">
+      <label class="sr-only" for="spam-site">Website</label>
+      <input
+        id="spam-site"
+        data-site
+        name="site"
+        type="text"
+        inputmode="url"
+        autocomplete="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="2048"
+        placeholder="example.com"
+        class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-soft"
+      />
+      <button
+        data-submit
+        type="submit"
+        class={cn(buttonBaseStyles, buttonVariants.variant.default, 'h-10 shrink-0 !rounded-full px-4 text-sm sm:h-11 sm:px-5 sm:text-[15px]')}
+      >
+        Check spam score
+      </button>
+    </div>
+    <div class="mt-3 flex justify-center"><TurnstileWidget action="spam-score" /></div>
+    <p class="mt-3 text-center text-sm/6 text-foreground-muted">Free with no account. It takes about 20 seconds.</p>
+    <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
+
+  <div data-result hidden class="space-y-3 text-left">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex items-start gap-5">
+        <div class="shrink-0 text-center">
+          <p data-score class="text-5xl font-medium tabular-nums text-foreground">…</p>
+          <p class="mt-1 text-xs text-foreground-muted">out of 100</p>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p data-site-name class="text-sm text-foreground-muted"></p>
+          <p data-band class="mt-1 inline-flex rounded px-2 py-0.5 text-xs font-medium"></p>
+          <p data-sentence class="mt-2 text-pretty text-lg/7 font-medium text-foreground"></p>
+        </div>
+      </div>
+      <div data-tally hidden class="mt-4 flex flex-wrap items-center gap-2 text-xs"></div>
+      <p class="mt-4 text-xs/5 text-foreground-muted">
+        The SEO Skill spam score is our estimate of spam risk from the checks below. Google doesn’t publish or use a spam score.{' '}
+        <a href="#how-the-score-works" class="underline underline-offset-2 hover:text-foreground">How the score works</a>
+      </p>
+      <div data-bar class="mt-4 h-1 overflow-hidden rounded-full bg-background" aria-hidden="true">
+        <div class="spam-bar h-full rounded-full bg-primary"></div>
+      </div>
+    </div>
+
+    <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Give the fixes to your agent</p>
+      <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <div class="relative mt-4">
+        <pre id="spam-fix-prompt" data-fix-full class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+        <div data-fix-fade class="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-lg bg-gradient-to-t from-background to-transparent"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class={getButtonClasses('default')} data-copy-value="" data-fix-copy aria-label="Copy the prompt for your agent">
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy prompt</span>
+        </button>
+        <button type="button" class="cursor-pointer text-sm/6 font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls="spam-fix-prompt" data-fix-view>
+          View the full prompt
+        </button>
+      </div>
+    </div>
+
+    <ol data-groups class="space-y-2" aria-live="polite"></ol>
+
+    <div data-join hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
+
+    <div data-actions hidden class="flex flex-wrap items-center gap-2 pt-2">
+      <button data-again type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Check another site</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .spam-bar {
+    width: 30%;
+    animation: spam-bar 1.6s ease-in-out infinite;
+  }
+  @keyframes spam-bar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(340%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spam-bar { animation: none; width: 100%; opacity: 0.4; }
+  }
+</style>
+
+<script>
+  import { glossaryFor } from '@/content/spam-score-glossary'
+  import { type SpamBand, type SpamCheck, type SpamGroup, spamFixPrompt, spamScore } from '@/lib/spam-score'
+
+  declare global {
+    interface Window {
+      turnstile?: { reset(container?: HTMLElement): void }
+    }
+  }
+
+  type GroupState = { state: 'waiting' } | { state: 'done'; checks: SpamCheck[] } | { state: 'missing'; reason: string }
+
+  const BANDS: Record<SpamBand, { label: string; className: string }> = {
+    low: { label: 'Low risk, 0 to 30', className: 'bg-primary-soft text-foreground' },
+    medium: { label: 'Look closer, 31 to 60', className: 'bg-warning-soft text-foreground' },
+    high: { label: 'High risk, 61 to 100', className: 'bg-destructive-soft text-destructive' },
+    incomplete: { label: 'Incomplete check', className: 'bg-background text-foreground-muted' },
+  }
+  const LEVELS: Record<SpamCheck['level'], { label: string; className: string }> = {
+    fail: { label: 'Flag', className: 'bg-destructive-soft text-destructive' },
+    warn: { label: 'Watch', className: 'bg-warning-soft text-foreground' },
+    unknown: { label: 'Unknown', className: 'bg-background text-foreground-muted' },
+    info: { label: 'Note', className: 'bg-background text-foreground-muted' },
+    pass: { label: 'Pass', className: 'bg-primary-soft text-foreground' },
+  }
+  const ORDER: Record<SpamCheck['level'], number> = { fail: 0, warn: 1, unknown: 2, info: 3, pass: 4 }
+  const TITLES = { site: 'The site itself', links: 'Links and Google’s index' }
+  const WAITING = {
+    site: 'Reading your home page as a browser, a phone and Googlebot, and up to five pages from your sitemap…',
+    links: 'Reading the links pointing at the site, its search traffic and Google’s index…',
+  }
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text) node.textContent = text
+    return node
+  }
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.ready === 'true') return
+    root.dataset.ready = 'true'
+    const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector) as T
+    const form = $<HTMLFormElement>('[data-form]')
+    const input = $<HTMLInputElement>('[data-site]')
+    const button = $<HTMLButtonElement>('[data-submit]')
+    const error = $<HTMLElement>('[data-error]')
+    const result = $<HTMLElement>('[data-result]')
+    const list = $<HTMLOListElement>('[data-groups]')
+    const open = new Set<string>()
+    let site = ''
+    let state: Record<'site' | 'links', GroupState> = { site: { state: 'waiting' }, links: { state: 'waiting' } }
+
+    function groups(): SpamGroup[] {
+      return (['site', 'links'] as const).map((id) => {
+        const group = state[id]
+        return {
+          id,
+          title: TITLES[id],
+          checks: group.state === 'done' ? group.checks : [],
+          ...(group.state === 'missing' ? { missing: group.reason } : {}),
+        }
+      })
+    }
+
+    function render(): void {
+      const done = state.site.state !== 'waiting' && state.links.state !== 'waiting'
+      const all = groups()
+      const checks = all.flatMap((group) => group.checks)
+      // A group that couldn't run keeps the result out of the low band. Single
+      // checks that couldn't run are named in the sentence instead.
+      const complete = all.every((group) => !group.missing)
+      const score = spamScore(site, all, complete)
+      $<HTMLElement>('[data-site-name]').textContent = done ? `Spam score for ${site}` : `Checking ${site}`
+      $<HTMLElement>('[data-score]').textContent = done ? String(score.score) : '…'
+      const band = $<HTMLElement>('[data-band]')
+      band.hidden = !done
+      band.className = cn('mt-1 inline-flex rounded px-2 py-0.5 text-xs font-medium', BANDS[score.band].className)
+      band.textContent = BANDS[score.band].label
+      $<HTMLElement>('[data-sentence]').textContent = done ? score.sentence : 'Running every check against Google’s spam policies…'
+      $<HTMLElement>('[data-bar]').hidden = done
+      $<HTMLElement>('[data-actions]').hidden = !done
+      const join = $<HTMLElement>('[data-join]')
+      join.hidden = !done
+      const signupSite = join.querySelector<HTMLInputElement>('input[name="site"]')
+      if (signupSite && !signupSite.value) signupSite.value = site
+
+      const tallyBox = $<HTMLElement>('[data-tally]')
+      tallyBox.hidden = !done || !checks.length
+      if (done) {
+        const counts = (['fail', 'warn', 'unknown', 'info', 'pass'] as const).flatMap((level) => {
+          const n = checks.filter((check) => check.level === level).length
+          const label = level === 'info' ? (n === 1 ? 'note' : 'notes') : LEVELS[level].label.toLowerCase()
+          return n ? [el('span', `rounded px-2 py-0.5 font-medium ${LEVELS[level].className}`, `${n} ${label}`)] : []
+        })
+        const toggle = el('button', 'ml-auto text-xs font-medium text-foreground underline underline-offset-2', open.size === 2 ? 'Hide the checks' : `Show all ${checks.length} checks`)
+        toggle.type = 'button'
+        toggle.addEventListener('click', () => {
+          if (open.size === 2) open.clear()
+          else for (const id of ['site', 'links']) open.add(id)
+          render()
+        })
+        tallyBox.replaceChildren(el('span', 'text-sm text-foreground-muted', `We ran ${checks.length} checks.`), ...counts, toggle)
+      }
+
+      const prompt = done ? spamFixPrompt(site, all, score) : null
+      const fix = $<HTMLElement>('[data-fix]')
+      fix.hidden = !prompt
+      if (prompt) {
+        $<HTMLElement>('[data-fix-summary]').textContent = `${prompt.count === 1 ? 'One thing' : `${prompt.count} things`} to fix or check, with what each means, how to fix it and the source. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`
+        $<HTMLElement>('[data-fix-full]').textContent = prompt.text
+        $<HTMLElement>('[data-fix-copy]').dataset.copyValue = prompt.text
+      }
+
+      list.replaceChildren(
+        ...all.map((group, index) => {
+          const current = state[group.id]
+          const item = el('li', 'rounded-lg bg-muted')
+          const head = el('button', 'flex w-full items-start gap-3 p-4 text-left sm:p-5')
+          head.type = 'button'
+          head.disabled = !group.checks.length
+          head.setAttribute('aria-expanded', String(open.has(group.id)))
+          const body = el('span', 'min-w-0 flex-1')
+          body.append(el('span', 'block text-base font-medium text-foreground', group.title))
+          const points = group.checks.reduce((sum, check) => sum + check.points, 0)
+          const summary =
+            current.state === 'waiting'
+              ? WAITING[group.id]
+              : current.state === 'missing'
+                ? current.reason
+                : `${group.checks.length} checks, ${group.checks.filter((check) => check.level === 'fail').length} flagged, ${points} ${points === 1 ? 'point' : 'points'}`
+          body.append(el('span', 'mt-0.5 block text-sm/6 text-foreground-muted', summary))
+          const badge = el('span', 'mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded bg-background px-2 py-0.5 text-xs font-medium text-foreground-muted')
+          if (current.state === 'waiting') badge.append(el('span', 'size-1.5 animate-pulse rounded-full bg-primary'))
+          badge.append(document.createTextNode(current.state === 'waiting' ? 'Checking' : current.state === 'missing' ? 'Couldn’t check' : `+${points}`))
+          head.append(el('span', 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-background text-xs tabular-nums text-foreground-muted', String(index + 1)), body, badge)
+          head.addEventListener('click', () => {
+            if (open.has(group.id)) open.delete(group.id)
+            else open.add(group.id)
+            render()
+          })
+          item.append(head)
+          if (group.checks.length && open.has(group.id)) {
+            const rows = el('ul', 'mx-4 mb-4 divide-y divide-border rounded-lg bg-background px-4 text-sm sm:mx-5 sm:mb-5')
+            rows.append(
+              ...[...group.checks].sort((a, b) => ORDER[a.level] - ORDER[b.level] || b.points - a.points).map((check) => {
+                const row = el('li', 'flex items-start gap-3 py-3')
+                const text = el('div', 'min-w-0 flex-1 space-y-1')
+                text.append(el('p', 'font-medium leading-6 text-foreground [overflow-wrap:anywhere]', check.title))
+                text.append(el('p', 'leading-6 text-foreground-muted [overflow-wrap:anywhere]', check.detail))
+                const entry = glossaryFor(check.id)
+                if (entry || check.page) {
+                  const links = el('p', 'flex flex-wrap gap-x-4 gap-y-1 text-xs')
+                  if (entry) {
+                    const what = el('a', 'font-medium text-foreground underline underline-offset-2', check.level === 'fail' || check.level === 'warn' ? 'How to fix this' : "What's this?")
+                    what.href = `#check-${entry.id}`
+                    links.append(what)
+                  }
+                  if (check.page) {
+                    const link = el('a', 'text-foreground-muted underline underline-offset-2 [overflow-wrap:anywhere]', check.page)
+                    link.href = check.page
+                    link.rel = 'nofollow noopener'
+                    link.target = '_blank'
+                    links.append(link)
+                  }
+                  text.append(links)
+                }
+                row.append(
+                  el('span', `mt-0.5 inline-flex w-16 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${LEVELS[check.level].className}`, LEVELS[check.level].label),
+                  text,
+                  el('span', 'mt-0.5 w-8 shrink-0 text-right text-xs tabular-nums text-foreground-muted', check.points ? `+${check.points}` : '0'),
+                )
+                return row
+              }),
+            )
+            item.append(rows)
+          }
+          return item
+        }),
+      )
+    }
+
+    async function post(url: string, body: unknown): Promise<unknown> {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(60_000),
+      })
+      const data = (await response.json().catch(() => ({}))) as { error?: string }
+      if (!response.ok) throw new Error(data.error || 'The check could not be completed.')
+      return data
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      error.hidden = true
+      const value = input.value.trim()
+      const token = new FormData(form).get('turnstileToken')
+      if (!value) {
+        error.textContent = 'Enter a website.'
+        error.hidden = false
+        return
+      }
+      if (typeof token !== 'string' || !token) {
+        error.textContent = 'Complete the security check first.'
+        error.hidden = false
+        return
+      }
+      button.disabled = true
+      button.textContent = 'Checking…'
+      open.clear()
+      site = value.replace(/^[a-z]+:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0]?.toLowerCase() ?? value
+      state = { site: { state: 'waiting' }, links: { state: 'waiting' } }
+      result.hidden = false
+      render()
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const siteRun = post('/api/tools/spam-site', { url: value }).then(
+        (data) => {
+          const found = data as { site: string; checks: SpamCheck[] }
+          site = found.site
+          state.site = { state: 'done', checks: found.checks }
+        },
+        (caught: unknown) => {
+          state.site = { state: 'missing', reason: caught instanceof Error && caught.name !== 'TimeoutError' ? caught.message : 'The site took too long to answer.' }
+        },
+      )
+      const linkRun = post('/api/tools/spam-score', { target: value, turnstileToken: token }).then(
+        (data) => {
+          state.links = { state: 'done', checks: (data as { result: { checks: SpamCheck[] } }).result.checks }
+        },
+        (caught: unknown) => {
+          state.links = { state: 'missing', reason: caught instanceof Error && caught.name !== 'TimeoutError' ? `${caught.message} The site checks still ran.` : 'The link checks took too long.' }
+        },
+      )
+      await Promise.all([siteRun.then(render), linkRun.then(render)])
+      const first = groups().find((group) => group.checks.some((check) => check.level === 'fail' || check.level === 'warn'))
+      if (first) open.add(first.id)
+      render()
+      button.disabled = false
+      button.textContent = 'Check spam score'
+      const widget = root.querySelector<HTMLElement>('[data-turnstile-container]')
+      if (widget) window.turnstile?.reset(widget)
+    })
+
+    const view = $<HTMLButtonElement>('[data-fix-view]')
+    view.addEventListener('click', () => {
+      const opened = view.getAttribute('aria-expanded') !== 'true'
+      view.setAttribute('aria-expanded', String(opened))
+      view.textContent = opened ? 'Hide the full prompt' : 'View the full prompt'
+      const full = $<HTMLElement>('[data-fix-full]')
+      full.classList.toggle('max-h-36', !opened)
+      full.classList.toggle('overflow-hidden', !opened)
+      full.classList.toggle('max-h-[32rem]', opened)
+      full.classList.toggle('overflow-y-auto', opened)
+      $<HTMLElement>('[data-fix-fade]').hidden = opened
+    })
+    $<HTMLButtonElement>('[data-again]').addEventListener('click', () => {
+      result.hidden = true
+      input.value = ''
+      input.focus()
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+    const preset = new URLSearchParams(location.search).get('url')
+    if (preset) input.value = preset
+  }
+
+  function cn(...names: string[]): string {
+    return names.filter(Boolean).join(' ')
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-spam-checker]')) initialise(root)
+</script>

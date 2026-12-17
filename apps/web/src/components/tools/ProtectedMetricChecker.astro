@@ -5,7 +5,7 @@ import FormInput from '@/components/FormInput.astro'
 import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
 
 type Props = {
-  kind: 'spam-score' | 'domain-rating'
+  kind: 'domain-rating'
   endpoint: string
   action: string
   heading: string
@@ -14,7 +14,7 @@ type Props = {
 }
 
 const { kind, endpoint, action, heading, description, buttonLabel } = Astro.props
-const targetLabel = kind === 'spam-score' ? 'Domain or page URL' : 'Domain'
+const targetLabel = 'Domain'
 ---
 
 <section
@@ -87,12 +87,10 @@ const targetLabel = kind === 'spam-score' ? 'Domain or page URL' : 'Domain'
     <Card>
       <div class="space-y-4 p-5 sm:p-6">
         <h3 class="text-sm font-medium">
-          {kind === 'spam-score' ? 'What the score highlights' : 'Compare the sites you actually compete with'}
+          Compare the sites you actually compete with
         </h3>
         <p class="text-sm leading-6 text-foreground-muted">
-          {kind === 'spam-score'
-            ? 'Use the score to find domains or pages that need a closer review. A lower score suggests fewer spam patterns, while a higher score suggests more.'
-            : 'One Domain Rating has little context on its own. The research command lists the domains that rank for the same keywords as yours, with a Domain Rating next to each one.'}
+          One Domain Rating has little context on its own. The research command lists the domains that rank for the same keywords as yours, with a Domain Rating next to each one.
         </p>
         {kind === 'domain-rating' ? (
           <Button
@@ -113,7 +111,6 @@ const targetLabel = kind === 'spam-score' ? 'Domain or page URL' : 'Domain'
   type MetricResult = {
     target: string
     dataStatus: string
-    spamScore?: number | null
     domainRating?: number | null
     warnings: Array<{ code?: string; message: string }>
     provenance: {
@@ -153,7 +150,7 @@ const targetLabel = kind === 'spam-score' ? 'Domain or page URL' : 'Domain'
       results.hidden = true
       const token = new FormData(form).get('turnstileToken')
       if (!target.value.trim()) {
-        error.textContent = root.dataset.kind === 'spam-score' ? 'Enter a domain or page URL.' : 'Enter a domain.'
+        error.textContent = 'Enter a domain.'
         error.hidden = false
         target.focus()
         return
@@ -179,18 +176,11 @@ const targetLabel = kind === 'spam-score' ? 'Domain or page URL' : 'Domain'
         if (!response.ok) throw new Error(data.error || 'The check could not be completed.')
         const metric = data.result
         latest = data
-        const kind = root.dataset.kind
-        const score = kind === 'spam-score' ? metric.spamScore : metric.domainRating
+        const score = metric.domainRating
         setText('[data-score]', score === null || score === undefined ? 'N/A' : String(score))
         const scoreLabel = metric.dataStatus !== 'complete'
           ? 'Metric unavailable'
-          : kind === 'spam-score' && typeof score === 'number'
-            ? score <= 30
-              ? 'Low Spam Score'
-              : score <= 60
-                ? 'Medium Spam Score'
-                : 'High Spam Score'
-            : 'Domain Rating'
+          : 'Domain Rating'
         setText('[data-label]', scoreLabel)
         setText('[data-result-target]', metric.target)
         setText('[data-checked-at]', new Date(metric.provenance.checkedAt).toLocaleString())
@@ -209,7 +199,7 @@ const targetLabel = kind === 'spam-score' ? 'Domain or page URL' : 'Domain'
         error.hidden = false
       } finally {
         submit.disabled = false
-        submit.textContent = root.dataset.kind === 'spam-score' ? 'Check spam score' : 'Check Domain Rating'
+        submit.textContent = 'Check Domain Rating'
         const widget = root.querySelector<HTMLElement>('[data-turnstile-container]')
         if (widget) window.turnstile?.reset(widget)
       }
@@ -218,8 +208,8 @@ const targetLabel = kind === 'spam-score' ? 'Domain or page URL' : 'Domain'
     copy.addEventListener('click', async () => {
       if (!latest) return
       const result = latest.result
-      const score = root.dataset.kind === 'spam-score' ? result.spamScore : result.domainRating
-      const label = root.dataset.kind === 'spam-score' ? 'Spam Score' : 'Domain Rating'
+      const score = result.domainRating
+      const label = 'Domain Rating'
       await navigator.clipboard.writeText(`${label}: ${score ?? 'unavailable'}\nTarget: ${result.target}\nChecked: ${result.provenance.checkedAt}`)
       setText('[data-copy-status]', 'Result copied.')
     })

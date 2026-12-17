@@ -49,6 +49,7 @@ import { handleSerpPreviewFetch } from './tools/serp-preview.ts'
 import { handleSitemapImport } from './tools/sitemap.ts'
 import { handleSitemapExtraction } from './tools/sitemap-extractor.ts'
 import { handleSitemapValidation } from './tools/sitemap-validator.ts'
+import { handleSpamSite } from './tools/spam-site.ts'
 import { applyToolRateLimit } from './tools/tool-rate-limit.ts'
 
 export { PaidToolGuard } from './tools/paid-tool-guard.ts'
@@ -977,6 +978,9 @@ app.all('/api/tools/redirect-map', (context) =>
 )
 app.all('/api/tools/redirect-checker', (context) =>
   handleRedirectMap(context.req.raw, fetch, Date.now, REDIRECT_CHECKER),
+)
+app.all('/api/tools/spam-site', (context) =>
+  handleSpamSite(context.req.raw, context.env),
 )
 app.all('/api/tools/spam-score', (context) =>
   handleSpamScore(context.req.raw, context.env),

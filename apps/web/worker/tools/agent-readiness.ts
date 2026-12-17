@@ -442,7 +442,7 @@ function productCandidates(pages: Fetched[], sitemapUrls: string[]): string[] {
 
 // Up to `limit` URLs spread across the site's sections, so one big section
 // does not fill the sample.
-function spread(urls: string[], limit: number): string[] {
+export function spread(urls: string[], limit: number): string[] {
   const sections = new Map<string, string[]>()
   for (const url of urls) {
     let section = ''

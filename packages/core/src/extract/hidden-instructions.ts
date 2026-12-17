@@ -36,7 +36,7 @@ const INSTRUCTIONS: RegExp[] = [
 ]
 
 // Inline styles and class names that hide an element from sighted people.
-const HIDDEN_STYLE =
+export const HIDDEN_STYLE =
   /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?\s*(?:;|$|!)|font-size\s*:\s*0(?:px|em|rem|%)?\s*(?:;|$|!)|(?:left|top|text-indent|margin-left)\s*:\s*-\d{3,})/i
 const HIDDEN_CLASS =
   /(?:^|\s)(?:sr-only|visually-hidden|visuallyhidden|screen-reader-text)(?:\s|$)/i

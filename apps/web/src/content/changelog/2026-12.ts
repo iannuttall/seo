@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    kind: 'New',
+    title: 'Check whether AI agents can use your site',
+    text: 'A free checker follows an AI agent through your site, from getting in to paying, and loads it in real Chrome the way personal agents arrive. It lists every check with how to fix it, and gives you a prompt to hand the fixes to your agent.',
+    link: {
+      href: '/tools/agent-readiness-checker',
+      label: 'Agent readiness checker',
+    },
+  },
+  {
+    date: '2026-12-17',
     kind: 'Improved',
     title: 'Copy checks catch lines that point at an idea',
     text: 'Lines such as "the thing nobody is talking about" or "the shift every team should see" are now errors. A line such as "the one I would watch first" comes back for review, so your agent says the point instead.',

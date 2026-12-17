@@ -4,9 +4,13 @@
 // JavaScript. The script slides each name up into place. A box as wide as
 // the longest name holds the word, so nothing around it moves. Marks come
 // from indexmysite.app's hero, where the same list fades.
+// Pass names to rotate plain words with no marks, as the agent readiness
+// checker does for agents whose makers publish no mark we can use.
 import { type EngineMarkId, engineMarks } from '@/content/engine-marks'
 
-const engines: EngineMarkId[] = [
+type Props = { names?: string[] }
+const { names } = Astro.props
+const defaultEngines: EngineMarkId[] = [
   'google',
   'chatgpt',
   'claude',
@@ -14,12 +18,15 @@ const engines: EngineMarkId[] = [
   'perplexity',
   'bing',
 ]
+const engines: EngineMarkId[] = names ? [] : defaultEngines
 const marks = engineMarks
-const list = engines.map((id) => ({ id, label: marks[id].label }))
+const list = names
+  ? names.map((label) => ({ id: label, label }))
+  : engines.map((id) => ({ id, label: marks[id].label }))
 ---
 
-<span class="engine-swap" data-engines={JSON.stringify(list)}>
-  <span class="engine-icons" aria-hidden="true">
+<span class="engine-swap" data-engines={JSON.stringify(list)} data-fit={names ? 'true' : undefined}>
+  {engines.length > 0 && <span class="engine-icons" aria-hidden="true">
     {
       engines.map((id, index) => (
         <svg viewBox="0 0 24 24" data-engine={id} class:list={['engine-icon', index === 0 && 'is-on']}>
@@ -36,9 +43,9 @@ const list = engines.map((id) => ({ id, label: marks[id].label }))
         </svg>
       ))
     }
-  </span><span class="engine-box">{
-    engines.map((id) => <span class="engine-sizer" aria-hidden="true" data-label={marks[id].label} />)
-  }<span class="engine-label">{marks[engines[0]].label}</span></span>
+  </span>}<span class="engine-box">{
+    list.map((item) => <span class="engine-sizer" aria-hidden="true" data-label={item.label} />)
+  }<span class="engine-label">{list[0]?.label}</span></span>
 </span>
 
 <style>
@@ -88,6 +95,14 @@ const list = engines.map((id) => ({ id, label: marks[id].label }))
     grid-area: 1 / 1;
     visibility: hidden;
   }
+  /* Plain names: the box eases to each name's own width, so a short name
+     leaves no gap before the words after it. */
+  [data-fit] .engine-sizer {
+    justify-self: start;
+  }
+  [data-fit] .engine-box {
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .engine-sizer::after {
     content: attr(data-label);
   }
@@ -123,11 +138,19 @@ const list = engines.map((id) => ({ id, label: marks[id].label }))
     const icons = [...root.querySelectorAll<SVGElement>('.engine-icon')]
     if (!label || engines.length < 2) continue
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const box = root.querySelector<HTMLElement>('.engine-box')
+    const sizers = [...root.querySelectorAll<HTMLElement>('.engine-sizer')]
+    const fit = (at: number) => {
+      if (root.dataset.fit && box && sizers[at]) box.style.width = `${sizers[at].getBoundingClientRect().width}px`
+    }
     let index = 0
+    fit(0)
+    addEventListener('resize', () => fit(index))
     const next = () => {
       index = (index + 1) % engines.length
       const engine = engines[index]
       for (const icon of icons) icon.classList.toggle('is-on', icon.dataset.engine === engine.id)
+      fit(index)
       if (still) {
         label.textContent = engine.label
       } else {

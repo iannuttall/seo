@@ -1,0 +1,172 @@
+---
+import {
+  AiSearchIcon,
+  Robot01Icon,
+  SearchVisualIcon,
+} from '@hugeicons/core-free-icons'
+import EngineSwap from '@/components/EngineSwap.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import SplitList from '@/components/SplitList.astro'
+import AgentReadinessChecker from '@/components/tools/AgentReadinessChecker.astro'
+import AgentReadinessGlossary from '@/components/tools/AgentReadinessGlossary.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'Agent readiness checker' },
+]
+
+// Agents whose makers publish no mark we can use, so names only.
+const agents = ['Muse', 'dots', 'Grok Bot', 'Claude', 'Gemini', 'ChatGPT']
+
+const steps = [
+  { title: 'Agents can get in', text: 'Your robots.txt read as ChatGPT-User, Claude-User and Perplexity-User, your home page asked for as AI agents and as a browser, and your home page loaded in real Chrome from a data centre, which is how Muse, dots and Grok Bot arrive.' },
+  { title: 'Agents can find the job', text: 'Your pricing, sign-up, contact or booking, product and cart pages, linked in the HTML your server sends, loading without an error, and a proper 404 for pages that don\u2019t exist.' },
+  { title: 'Agents can read what they compare', text: 'Text in the HTML before scripts run, prices as text, product structured data with price, currency and stock that matches the page, shipping and returns, and who runs the site.' },
+  { title: 'Agents can fill the form', text: 'Labels and autocomplete on sign-up, contact and checkout fields, buttons with names, captchas on the forms that matter, and the accessibility tree Chrome builds after scripts run.' },
+  { title: 'Agents can pay', text: 'Prices or plans an agent can quote, a way to start paying that doesn\u2019t need an account first, and wallets agents carry, such as Link by Stripe, Shop Pay, Google Pay and Apple Pay. Sites with nothing to pay for skip this step.' },
+  { title: 'Agents can sign up and pay on their own', text: 'For sites built for agents, with llms.txt, a Markdown copy or agent files. Whether an agent can find how to start, connect over MCP without setup, create the account as it connects and pay without clicking through your pages.' },
+  { title: 'Nothing on the page steers the agent', text: 'Text hidden from visitors that tells an AI what to say or do. An agent about to spend someone\u2019s money is the one most at risk.' },
+]
+
+const tools = [
+  { title: 'AEO readiness checker', text: 'Whether AI search can cite your pages, from your own Search Console and Google Analytics.', href: '/tools/aeo-readiness-checker', icon: AiSearchIcon, link: 'Check AEO readiness' },
+  { title: 'Robots.txt validator', text: 'Every rule in your robots.txt, and any URL tested against any crawler.', href: '/tools/robots-txt-validator', icon: Robot01Icon, link: 'Validate robots.txt' },
+  { title: 'AI visibility checker', text: 'Ask ChatGPT, Gemini, AI Mode and AI Overviews your own questions about any site.', href: '/tools/ai-visibility-checker', icon: SearchVisualIcon, link: 'Check AI visibility' },
+]
+
+const faq = [
+  {
+    question: 'What is agent readiness?',
+    answer:
+      'Whether an AI agent can use your site for a person: get in, find the page it needs, read prices and facts, fill in a form and pay. Personal agents such as Muse, dots and Grok Bot now browse, book and buy for people, so a site that stops them loses the sale to one that doesn\u2019t.',
+  },
+  {
+    question: 'Which agents is this for?',
+    answer:
+      'Agents that act for a person. Muse, dots and Grok Bot drive an ordinary Chrome browser on a cloud computer and publish no bot name, so we load your site in real Chrome from a data centre. ChatGPT-User, Claude-User and Perplexity-User fetch pages when a person asks, so we read your robots.txt and firewall as them too.',
+  },
+  {
+    question: 'Why is there no score?',
+    answer:
+      'A score built from optional files says nothing about whether an agent can buy from you. The result says where an agent gets stuck instead, step by step, with the page, the evidence and the fix.',
+  },
+  {
+    question: 'Do I need llms.txt or an MCP server?',
+    answer:
+      'Not for an agent that browses and buys. They help agents that connect to you through an API or MCP, and Google says its Search doesn\u2019t use llms.txt. When your site has them, the checker adds a step on whether an agent can sign up and pay on its own.',
+  },
+  {
+    question: 'Why does it take up to two minutes?',
+    answer:
+      'We load your home page in real Chrome through Google\u2019s PageSpeed Insights, which waits for scripts to finish. Fast checks show first and the browser results fill in when they arrive.',
+  },
+  {
+    question: 'Is a captcha a problem?',
+    answer:
+      'It can stop an agent finishing a form, but it is often the right call against spam. The checker flags it so you can weigh it against the visitors who now send an agent.',
+  },
+  {
+    question: 'How do I check every page?',
+    answer:
+      'Ask your agent to crawl your site with SEO Skill. The crawl checks every page for agents turned away, pages built by scripts and hidden instructions to AI, and your agent can fix what it finds.',
+  },
+]
+
+const SITE = 'my site'
+const task = `Crawl ${SITE} with SEO Skill and check what stops AI agents that browse, book and buy for people: pages that turn agents away, pages built by scripts, forms without labels or autocomplete, and hidden instructions to AI. Then tell me what to fix first and help me fix it.`
+---
+
+<BaseLayout
+  title="Free agent readiness checker: can AI agents use your site?"
+  description="Check whether AI agents like Muse, dots and Grok Bot can get into your site, find your pricing, fill your forms and pay, in a real browser. Free, no account."
+  canonicalPath="/tools/agent-readiness-checker"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 data-og-title="Is your website ready for AI agents?" class="mt-4 max-w-4xl text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">
+          <span class="block">Is your website</span>
+          <span class="block whitespace-nowrap">ready for <EngineSwap names={agents} />?</span>
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          Personal agents now open websites, fill forms and buy for people.
+          See whether they can do it on yours, and what to fix first.
+        </p>
+      </div>
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <AgentReadinessChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">This checked a few pages. Check every page free.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent and it crawls your whole site for what stops AI agents, then helps you fix what it finds.
+            </p>
+            <SetupPrompts id="agent-readiness-result" task={task} site={SITE} siteFrom="[data-site]" />
+          </div>
+        </AgentReadinessChecker>
+      </div>
+      <div class="site-frame mt-12 sm:mt-16">
+        <ShortAnswer text="Enter your site and the agent readiness checker follows an AI agent through it in seven steps: getting in, finding the job page, reading prices and facts, filling the form, paying, signing up on its own and meeting nothing that steers it. It loads your home page in real Chrome from a data centre, the way Muse, dots and Grok Bot arrive, and reads your pricing, sign-up, contact, product and cart pages. The result says where an agent gets stuck, with the fix for each step and a prompt your agent can work through." />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="steps-heading"
+        title="What does the agent readiness checker look at?"
+        text="The seven steps an agent takes to finish a job for a person, in the order it takes them. An agent turned away at the door never reaches your forms, so the first step that fails is where it stops."
+        items={steps}
+      />
+
+      <section class="site-frame" aria-labelledby="glossary-heading">
+        <SectionHeading
+          id="glossary-heading"
+          title="What each check means"
+          text="Every check the agent readiness checker runs, what it means, how to fix it and where the rule comes from."
+        />
+        <AgentReadinessGlossary />
+      </section>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading
+          id="tools-heading"
+          title="Free tools for AI search"
+          text="Agent readiness is about agents using your site. These tools cover being found and cited in AI answers."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {tools.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Agent readiness questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="agent-readiness-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Check every page with your agent"
+          text="Add SEO Skill to your agent and ask it to crawl your site for what stops AI agents. It can fix what it finds in your code."
+        />
+        <SetupPrompts id="agent-readiness-setup" task={task} site={SITE} siteFrom="[data-site]" inline />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

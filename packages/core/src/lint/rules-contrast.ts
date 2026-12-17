@@ -272,7 +272,12 @@ export function contrastReframe(ctx: Context) {
         const asFrame =
           /\bas (?:an?|the|one|its) [^,]{1,40}$/i.test(left) &&
           (rather || /^(?:an?|the|as|one)\b/i.test(right))
-        const framing = !rather && FRAMING.test(left.trim())
+        // The framing can open the main clause after a lead-in: "If a page
+        // ranks third and still gets no clicks, the fix is the title, not
+        // the ranking."
+        const clause = left.split(/[,;:]/).pop() ?? ''
+        const framing =
+          !rather && (FRAMING.test(left.trim()) || FRAMING.test(clause.trim()))
         const start = sentence.start + at
         const end =
           sentence.start + at + found[0].length + right.trimEnd().length

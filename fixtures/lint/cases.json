@@ -3100,6 +3100,11 @@
       "expect": ["pithy-fragment"]
     },
     {
+      "id": "tell-345",
+      "text": "If a page ranks in Google's top three and still barely gets clicked, the fix is usually the title, not the ranking.",
+      "expect": ["contrast-reframe"]
+    },
+    {
       "id": "control-552",
       "text": "## Keep, fix or cut\n\nEach finding stays, changes or goes.",
       "expect": null

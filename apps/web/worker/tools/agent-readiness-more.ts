@@ -3,11 +3,13 @@
 // check reports a pass as well as a problem, so the result lists everything
 // that ran.
 import type { AgentPage, AgentPayLink } from '@seo/core/agent-page'
-import type {
-  ChromeResult,
-  Fetched,
-  ReadinessCheck,
-  State,
+import { priceShown } from '@seo/core/agent-page'
+import {
+  type ChromeResult,
+  type Fetched,
+  PERSON_AGENTS,
+  type ReadinessCheck,
+  type State,
 } from './agent-readiness-steps.ts'
 
 type Read = Fetched & { page: AgentPage }
@@ -194,7 +196,7 @@ export function readMore(pages: Read[]): ReadinessCheck[] {
         ? {
             level: 'pass',
             title: 'Structured data links your other profiles',
-            detail: `${n(page.sameAs, 'sameAs link')} tie the site to your profiles elsewhere, so an agent can check it's really you.`,
+            detail: `${n(page.sameAs, 'sameAs link')} ${page.sameAs === 1 ? 'ties' : 'tie'} the site to your profiles elsewhere, so an agent can check it's really you.`,
           }
         : {
             level: 'info',
@@ -273,35 +275,6 @@ export function readMore(pages: Read[]): ReadinessCheck[] {
             detail: `All ${n(images, 'image')} on the pages we read.`,
           },
     )
-  const product = pages.flatMap((item) =>
-    item.page.products
-      .filter((p) => p.type === 'product')
-      .map((p) => ({ p, item })),
-  )[0]
-  if (product) {
-    const ids = [
-      !product.p.gtin && 'GTIN',
-      !product.p.sku && 'SKU or MPN',
-      !product.p.brand && 'brand',
-      !product.p.image && 'image',
-    ].filter(Boolean)
-    checks.push(
-      ids.length
-        ? {
-            level: 'warn',
-            title: `Product structured data has no ${ids.join(', ')}`,
-            detail:
-              'Agents and shopping feeds match the same product across shops with these.',
-            page: product.item.url,
-          }
-        : {
-            level: 'pass',
-            title: 'Product structured data has GTIN, SKU, brand and image',
-            detail: 'An agent can match the product to other shops.',
-            page: product.item.url,
-          },
-    )
-  }
   return checks
 }
 
@@ -345,10 +318,15 @@ const CHROME_CHECKS: Array<[string, string, string, 'fail' | 'warn']> = [
   ['heading-order', 'Headings are in order', 'headings out of order', 'warn'],
 ]
 
-export function fillMore(
-  pages: Read[],
-  chrome: ChromeResult,
-): ReadinessCheck[] {
+export type ChromeRun = { where: string; chrome: ChromeResult }
+
+function joinWords(items: string[]): string {
+  return items.length < 2
+    ? (items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+}
+
+export function fillMore(pages: Read[], all: ChromeRun[]): ReadinessCheck[] {
   const checks: ReadinessCheck[] = []
   const vague = [...new Set(pages.flatMap((item) => item.page.vagueLinks))]
   checks.push(
@@ -364,61 +342,96 @@ export function fillMore(
           detail: 'No "click here" or "read more" links on the pages we read.',
         },
   )
-  if (chrome.state !== 'done') return checks
+  // Chrome's audits from each page it loaded, merged into one row each.
+  const runs = all.flatMap(({ where, chrome }) =>
+    chrome.state === 'done' && !chrome.blocked ? [{ where, chrome }] : [],
+  )
+  const missed = all.find(
+    (run, index) => index > 0 && run.chrome.state === 'unavailable',
+  )
+  if (missed?.chrome.state === 'unavailable')
+    checks.push({
+      level: 'unknown',
+      title: `Chrome didn't load your ${missed.where}`,
+      detail: missed.chrome.reason,
+    })
+  if (!runs.length) return checks
+  const pagesOf = (items: typeof runs) =>
+    `your ${joinWords(items.map((run) => run.where))}`
   for (const [id, pass, problem, level] of CHROME_CHECKS) {
-    const audit = chrome.audits[id]
-    if (!audit || audit.score === null) continue
+    const scored = runs.filter(
+      (run) => typeof run.chrome.audits[id]?.score === 'number',
+    )
+    if (!scored.length) continue
+    const bad = scored.filter((run) => (run.chrome.audits[id]?.score ?? 1) < 1)
     checks.push(
-      audit.score >= 1
+      bad.length
         ? {
-            level: 'pass',
-            title: pass,
-            detail: 'Chrome found no problems on your home page.',
-          }
-        : {
             level,
             title: `Chrome found ${problem}`,
-            detail: `${n(audit.items, 'element')} on your home page after scripts ran. Agents use the same names and roles to find and press things.`,
+            detail: `${joinWords(bad.map((run) => `${n(run.chrome.audits[id]?.items ?? 0, 'element')} on your ${run.where}`))}, after scripts ran. Agents use the same names and roles to find and press things.`,
+          }
+        : {
+            level: 'pass',
+            title: pass,
+            detail: `Chrome found no problems on ${pagesOf(scored)}.`,
           },
     )
   }
-  const cls = chrome.audits['cumulative-layout-shift']
-  if (cls && cls.score !== null)
+  const shifted = runs.filter(
+    (run) =>
+      typeof run.chrome.audits['cumulative-layout-shift']?.score === 'number',
+  )
+  const jumps = shifted.filter(
+    (run) => (run.chrome.audits['cumulative-layout-shift']?.score ?? 1) < 0.9,
+  )
+  if (shifted.length)
     checks.push(
-      cls.score >= 0.9
+      jumps.length
         ? {
-            level: 'pass',
-            title: "The page doesn't jump while it loads",
-            detail: 'Buttons stay where an agent expects them.',
-          }
-        : {
             level: 'warn',
-            title: 'The page jumps while it loads',
+            title:
+              `${jumps.length === shifted.length && shifted.length > 1 ? 'Pages jump' : `${pagesOf(jumps).replace(/^your/, 'Your')} jumps`} while it loads`.replace(
+                'Pages jump while it loads',
+                'Your pages jump while they load',
+              ),
             detail:
               'An agent can click the wrong thing when buttons move under it.',
+          }
+        : {
+            level: 'pass',
+            title: 'Nothing jumps while the page loads',
+            detail: `Buttons stay where an agent expects them on ${pagesOf(shifted)}.`,
           },
     )
-  const lcp = chrome.audits['largest-contentful-paint']?.value
-  if (typeof lcp === 'number')
+  const timed = runs.flatMap((run) => {
+    const value = run.chrome.audits['largest-contentful-paint']?.value
+    return typeof value === 'number' ? [{ where: run.where, value }] : []
+  })
+  const seconds = timed.map(
+    (item) => `${(item.value / 1000).toFixed(1)} seconds on your ${item.where}`,
+  )
+  if (timed.length)
     checks.push(
-      lcp <= 2_500
+      timed.every((item) => item.value <= 2_500)
         ? {
             level: 'pass',
-            title: 'The page loads quickly',
-            detail: `The main content showed after ${(lcp / 1000).toFixed(1)} seconds in Chrome.`,
+            title: 'Pages load quickly',
+            detail: `The main content showed after ${joinWords(seconds)} in Chrome.`,
           }
         : {
             level: 'warn',
-            title: 'The page is slow to load',
-            detail: `The main content took ${(lcp / 1000).toFixed(1)} seconds in Chrome. Agents work against a clock and may give up or act before it's ready.`,
+            title: 'A page is slow to load',
+            detail: `The main content took ${joinWords(seconds)} in Chrome. Agents work against a clock and may give up or act before it's ready.`,
           },
     )
+  const tools = [...new Set(runs.flatMap((run) => run.chrome.webmcpTools))]
   checks.push(
-    chrome.webmcpTools.length
+    tools.length
       ? {
           level: 'info',
-          title: `Your page offers ${n(chrome.webmcpTools.length, 'WebMCP tool')}`,
-          detail: `${chrome.webmcpTools.join(', ')}. Agents that support WebMCP can call these instead of clicking.`,
+          title: `Your pages offer ${n(tools.length, 'WebMCP tool')}`,
+          detail: `${tools.join(', ')}. Agents that support WebMCP can call these instead of clicking.`,
         }
       : {
           level: 'info',
@@ -428,6 +441,149 @@ export function fillMore(
         },
   )
   return checks
+}
+
+// Product facts across every product page we sampled, so one odd page
+// does not decide the result.
+export function productPageChecks(pages: Read[]): ReadinessCheck[] {
+  const checks: ReadinessCheck[] = []
+  const total = pages.length
+  const of = (k: number) =>
+    total === 1 ? '' : ` on ${k} of ${total} product pages`
+  const first = (list: Read[]) => list[0]?.url
+  const marked = pages.filter((item) =>
+    item.page.products.some((p) => p.type === 'product'),
+  )
+  const unmarked = pages.filter((item) => !marked.includes(item))
+  checks.push(
+    unmarked.length
+      ? {
+          level: 'fail',
+          title: `No product structured data${of(unmarked.length)}`,
+          detail:
+            'Product structured data with a price, currency and stock lets an agent read what you sell without guessing from the page.',
+          page: first(unmarked),
+        }
+      : {
+          level: 'pass',
+          title: `Product structured data on ${total === 1 ? 'your product page' : `all ${total} product pages`}`,
+          detail:
+            'An agent can read what you sell without guessing from the page.',
+        },
+  )
+  if (!marked.length) return checks
+  const productOf = (item: Read) =>
+    item.page.products.find((p) => p.type === 'product') as NonNullable<
+      ReturnType<Read['page']['products']['find']>
+    >
+  const rows: Array<
+    [string, (item: Read) => boolean, 'fail' | 'warn', string]
+  > = [
+    [
+      'a price and currency',
+      (item) => Boolean(productOf(item).price && productOf(item).currency),
+      'fail',
+      "An agent can't compare or quote a product without them.",
+    ],
+    [
+      'stock',
+      (item) => Boolean(productOf(item).availability),
+      'fail',
+      "An agent can't tell if it can buy the product now.",
+    ],
+    [
+      'a GTIN',
+      (item) => productOf(item).gtin,
+      'warn',
+      'Agents and shopping feeds match the same product across shops with a barcode number.',
+    ],
+    [
+      'a SKU or MPN',
+      (item) => productOf(item).sku,
+      'warn',
+      'A part number helps an agent pick the exact product and size.',
+    ],
+    [
+      'a brand',
+      (item) => productOf(item).brand,
+      'warn',
+      'Agents filter and compare by brand.',
+    ],
+    [
+      'an image',
+      (item) => productOf(item).image,
+      'warn',
+      'Agents show the person what they are about to buy.',
+    ],
+  ]
+  for (const [what, has, level, why] of rows) {
+    const missing = marked.filter((item) => !has(item))
+    checks.push(
+      missing.length
+        ? {
+            level,
+            title: `Product structured data has no ${what.replace(/^an? /, '')}${marked.length === 1 ? '' : ` on ${missing.length} of ${marked.length} products`}`,
+            detail: why,
+            page: first(missing),
+          }
+        : {
+            level: 'pass',
+            title: `Product structured data has ${what}`,
+            detail:
+              marked.length === 1
+                ? 'On the product we read.'
+                : `On all ${marked.length} products we read.`,
+          },
+    )
+  }
+  const priced = marked.filter(
+    (item) => productOf(item).price && item.page.priceInText.length,
+  )
+  const off = priced.filter(
+    (item) =>
+      !priceShown(productOf(item).price as string, item.page.priceInText),
+  )
+  if (priced.length)
+    checks.push(
+      off.length
+        ? {
+            level: 'warn',
+            title: `The structured price doesn't match the page${priced.length === 1 ? '' : ` on ${off.length} of ${priced.length} products`}`,
+            detail: `Structured data says ${productOf(off[0] as Read).price}, the page shows ${(off[0] as Read).page.priceInText.slice(0, 3).join(', ')}. An agent may pick the wrong one.`,
+            page: first(off),
+          }
+        : {
+            level: 'pass',
+            title: 'The structured price matches the page',
+            detail:
+              priced.length === 1
+                ? 'On the product we read.'
+                : `On all ${priced.length} products we read.`,
+          },
+    )
+  return checks
+}
+
+// Sitemap URLs tested against robots.txt, by its rules only.
+export function sitemapRobotsChecks(state: State): ReadinessCheck[] {
+  const result = state.sitemapRobots
+  if (!result) return []
+  if (!result.blocked.length)
+    return [
+      {
+        level: 'pass',
+        title: 'robots.txt lets AI agents into the rest of your site',
+        detail: `We tested ${n(result.sampled, 'page')} from your sitemap, across its sections, against the rules for each AI agent and AI search bot.`,
+      },
+    ]
+  return result.blocked.map(({ agent, urls }) => ({
+    level: PERSON_AGENTS.includes(agent)
+      ? ('fail' as const)
+      : ('warn' as const),
+    title: `robots.txt blocks ${agent} from ${n(urls.length, 'page')} in your sitemap`,
+    detail: `Of ${result.sampled} we tested, such as ${urls.slice(0, 2).map(shortUrl).join(' and ')}. Your home page is open, but ${agent} can't follow it there.`,
+    page: urls[0],
+  }))
 }
 
 // Step 5. Whether an agent can get from a price to paying.

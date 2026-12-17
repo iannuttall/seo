@@ -128,9 +128,9 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
   const ORDER: Record<Check['level'], number> = { fail: 0, warn: 1, unknown: 2, info: 3, pass: 4 }
   // What each step is waiting on, shown before its first result.
   const WAITING: Record<string, string> = {
-    in: 'Reading robots.txt and asking for your home page as a browser and as AI agents…',
+    in: 'Reading robots.txt and your sitemap, and asking for your home page as a browser and as AI agents…',
     find: 'Looking for your pricing, sign-up, contact, product and cart pages…',
-    read: 'Reading prices, product facts and structured data…',
+    read: 'Reading prices, structured data and up to three product pages…',
     fill: 'Reading your forms for labels, autocomplete and captchas…',
     pay: 'Looking for prices, plans, checkout links and wallets agents carry…',
     steer: 'Looking for hidden instructions to AI…',

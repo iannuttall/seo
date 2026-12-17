@@ -10,6 +10,7 @@
 
 import {
   type AgentJobKind,
+  type AgentPage,
   agentJobKind,
   readAgentPage,
 } from '@seo/core/agent-page'
@@ -21,6 +22,7 @@ import {
 } from '@seo/core/commands'
 import { readJson } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
+import { isStore } from './agent-readiness-more.ts'
 import {
   type AgentReadinessSnapshot,
   buildSteps,
@@ -36,7 +38,12 @@ import {
 import { jsonResponse } from './http.ts'
 import { parsePublicUrl, tracePage } from './page-signals.ts'
 import { readRequest, ToolInputError } from './serp-preview.ts'
-import { isBrowserRequestFromSameSite, type SitemapFetcher } from './sitemap.ts'
+import {
+  importSitemap,
+  isBrowserRequestFromSameSite,
+  parseSitemapUrl,
+  type SitemapFetcher,
+} from './sitemap.ts'
 
 // A plain desktop Chrome, as Muse, dots and Grok Bot present themselves.
 const BROWSER_UA =
@@ -44,9 +51,16 @@ const BROWSER_UA =
 
 export const AGENT_READINESS_LIMITS = Object.freeze({
   jobPages: 5,
+  // Product pages read on a store, counting the one linked from home.
+  productPages: 3,
+  sitemapSample: 20,
   pageBytes: 2_000_000,
   fetchMilliseconds: 10_000,
   chromeMilliseconds: 150_000,
+  // The second Chrome load waits for the first, since Google queues loads
+  // of the same site, and runs only if it can finish by this point.
+  secondChromeBy: 120_000,
+  secondChromeAtLeast: 30_000,
   chromeBytes: 8_000_000,
   cacheSeconds: 86_400,
 })
@@ -197,6 +211,7 @@ export async function runChrome(
   url: string,
   key: string | undefined,
   fetcher: SitemapFetcher,
+  timeout: number = AGENT_READINESS_LIMITS.chromeMilliseconds,
 ): Promise<ChromeResult> {
   if (!key)
     return {
@@ -213,7 +228,7 @@ export async function runChrome(
     const response = await fetcher(
       `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?${query}`,
       {
-        signal: AbortSignal.timeout(AGENT_READINESS_LIMITS.chromeMilliseconds),
+        signal: AbortSignal.timeout(timeout),
       },
     )
     const data = await readJson<Lighthouse>(response, 'PageSpeed Insights', {
@@ -293,7 +308,7 @@ export async function runChrome(
       state: 'unavailable',
       reason:
         error instanceof Error && error.name === 'TimeoutError'
-          ? 'Chrome took longer than two and a half minutes to load the page, so this part could not finish.'
+          ? `Chrome took longer than ${Math.round(timeout / 1000)} seconds to load the page, so this part could not finish.`
           : 'Google’s real browser test failed for this page. Try again in a minute.',
     }
   }
@@ -313,26 +328,141 @@ export function snapshot(
         ? sentenceOf(state.site, steps)
         : `Reading ${state.site}…`,
     steps,
-    pages: [state.home, ...state.jobs]
+    pages: [state.home, ...state.jobs, ...state.samples]
       .filter((item): item is Fetched => Boolean(item))
       .map((item) => ({
         kind: item.kind === 'home' ? 'home' : JOB_NAMES[item.kind],
         url: item.url,
         status: item.status,
       })),
-    chrome: {
-      state: state.chrome.state,
-      note:
-        state.chrome.state === 'waiting'
-          ? "Loading your home page in real Chrome from Google's servers. This can take up to two minutes."
-          : state.chrome.state === 'done'
-            ? `Loaded in Chrome from Google's servers${state.chrome.webmcpTools.length ? `. It offers ${count(state.chrome.webmcpTools.length, 'WebMCP tool')}, ${state.chrome.webmcpTools.join(', ')}` : ''}.`
-            : state.chrome.reason,
-      screenshot:
-        state.chrome.state === 'done' ? state.chrome.screenshot : null,
-    },
+    chrome: chromeNote(state),
     checkedAt: now.toISOString(),
   }
+}
+
+function chromeNote(state: State): AgentReadinessSnapshot['chrome'] {
+  const { chrome, chrome2 } = state
+  const screenshot = chrome.state === 'done' ? chrome.screenshot : null
+  const second = chrome2 ? ` and your ${JOB_NAMES[chrome2.kind]} page` : ''
+  if (chrome.state === 'waiting')
+    return {
+      state: 'waiting',
+      note: `Loading your home page in real Chrome from Google's servers${second ? `, then${second.replace(' and', '')}` : ''}. This can take up to two minutes.`,
+      screenshot,
+    }
+  if (chrome2?.result.state === 'waiting')
+    return {
+      state: 'waiting',
+      note: `Loaded your home page. Now loading${second.replace(' and', '')} in Chrome.`,
+      screenshot,
+    }
+  if (chrome.state === 'unavailable')
+    return { state: 'unavailable', note: chrome.reason, screenshot }
+  const loaded = chrome2?.result.state === 'done' ? second : ''
+  const tools = chrome.webmcpTools
+  return {
+    state: 'done',
+    note: `Loaded your home page${loaded} in Chrome from Google's servers${tools.length ? `. Your home page offers ${count(tools.length, 'WebMCP tool')}, ${tools.join(', ')}` : ''}.`,
+    screenshot,
+  }
+}
+
+const wait = (milliseconds: number) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+// A product page read after a pause, and once more after a longer one if
+// the site asks us to slow down. Stores often rate-limit a burst of
+// requests, and an agent shopping for a person would not be that quick.
+async function readPolitely(
+  fetcher: SitemapFetcher,
+  url: string,
+): Promise<Fetched> {
+  await wait(1_500)
+  const first = await readPage(fetcher, url, 'product')
+  if (first.status !== 429) return first
+  await wait(6_000)
+  return readPage(fetcher, url, 'product')
+}
+
+// One more try when Google's browser test fails quickly for a reason other
+// than its daily limit, since those failures are often one-offs.
+async function runChromeOnce(
+  url: string,
+  key: string | undefined,
+  fetcher: SitemapFetcher,
+  timeout: number = AGENT_READINESS_LIMITS.chromeMilliseconds,
+): Promise<ChromeResult> {
+  const started = Date.now()
+  const result = await runChrome(url, key, fetcher, timeout)
+  const left = timeout - (Date.now() - started)
+  if (
+    result.state === 'unavailable' &&
+    key &&
+    !/limit|isn't set up|longer than/i.test(result.reason) &&
+    left > AGENT_READINESS_LIMITS.secondChromeAtLeast
+  )
+    return runChrome(url, key, fetcher, left)
+  return result
+}
+
+function hasPage(item: Fetched): item is Fetched & { page: AgentPage } {
+  return Boolean(item.page)
+}
+
+// Page URLs from the site's sitemap, or null when there is none to read.
+async function readSitemapUrls(
+  fetcher: SitemapFetcher,
+  url: string,
+): Promise<string[] | null> {
+  try {
+    const result = await importSitemap(parseSitemapUrl(url), fetcher)
+    return result.urls.map((item) => item.url)
+  } catch {
+    return null
+  }
+}
+
+// Product pages to sample: linked from the pages we read first, then from
+// the sitemap.
+function productCandidates(pages: Fetched[], sitemapUrls: string[]): string[] {
+  const urls = [
+    ...pages.flatMap((item) =>
+      (item.page?.links ?? [])
+        .filter((link) => agentJobKind(link.url, '') === 'product')
+        .map((link) => link.url),
+    ),
+    ...sitemapUrls.filter((url) => agentJobKind(url, '') === 'product'),
+  ]
+  // Gift cards have no stock, brand or GTIN, so they say little about the
+  // store's products.
+  return [...new Set(urls)].filter((url) => !/gift/i.test(url))
+}
+
+// Up to `limit` URLs spread across the site's sections, so one big section
+// does not fill the sample.
+function spread(urls: string[], limit: number): string[] {
+  const sections = new Map<string, string[]>()
+  for (const url of urls) {
+    let section = ''
+    try {
+      section = new URL(url).pathname.split('/')[1] ?? ''
+    } catch {
+      continue
+    }
+    sections.set(section, [...(sections.get(section) ?? []), url])
+  }
+  const picked: string[] = []
+  const lists = [...sections.keys()]
+    .sort()
+    .map((key) => sections.get(key) as string[])
+  for (let index = 0; picked.length < limit; index += 1) {
+    const round = lists
+      .map((list) => list[index])
+      .filter((url): url is string => Boolean(url))
+    if (!round.length) break
+    picked.push(...round.slice(0, limit - picked.length))
+  }
+  return picked
 }
 
 export async function checkAgentReadiness(
@@ -341,6 +471,7 @@ export async function checkAgentReadiness(
   fetcher: SitemapFetcher,
   emit: (value: AgentReadinessSnapshot) => void,
 ): Promise<AgentReadinessSnapshot> {
+  const startedAt = Date.now()
   const home = new URL('/', start)
   const state: State = {
     site: home.hostname.replace(/^www\./, ''),
@@ -356,9 +487,12 @@ export async function checkAgentReadiness(
     contentSignals: false,
     blockedAssets: [],
     chrome: { state: 'waiting' },
+    chrome2: null,
+    samples: [],
+    sitemapRobots: null,
   }
   // Chrome runs alongside everything else, since it is the slow part.
-  const chrome = runChrome(
+  const chrome = runChromeOnce(
     home.toString(),
     env.PAGESPEED_API_KEY,
     fetcher,
@@ -406,6 +540,10 @@ export async function checkAgentReadiness(
   }
   state.home = homePage
   if (!homePage.page) state.jobsRead = true
+  const sitemap = readSitemapUrls(
+    fetcher,
+    robotsRules?.getSitemaps()[0] ?? new URL('/sitemap.xml', home).toString(),
+  )
   if (robotsRules && homePage.page) {
     const rules = robotsRules
     state.blockedAssets = homePage.page.assets.filter(
@@ -418,6 +556,7 @@ export async function checkAgentReadiness(
     const picked = new Map<AgentJobKind, string>()
     for (const link of homePage.page.links) {
       const kind = agentJobKind(link.url, link.text)
+      if (kind === 'product' && /gift/i.test(link.url)) continue
       if (kind && !picked.has(kind) && link.url !== homePage.url)
         picked.set(kind, link.url)
     }
@@ -504,7 +643,98 @@ export async function checkAgentReadiness(
           : soft.status >= 400
             ? 'ok'
             : 'unknown'
+
+    // The second Chrome load starts as soon as we know the page.
+    const store = isStore(state, [homePage, ...jobPages].filter(hasPage))
+    const linked = productCandidates([homePage, ...jobPages], [])
+    let second = store
+      ? (jobPages.find((job) => job.kind === 'product' && job.status === 200)
+          ?.url ?? linked[0])
+      : jobPages.find((job) => job.kind === 'pricing' && job.status === 200)
+          ?.url
+    // Only a store with no product link waits for the sitemap first.
+    const sitemapUrls = second ? null : await sitemap
+    const candidates = productCandidates(
+      [homePage, ...jobPages],
+      sitemapUrls ?? [],
+    )
+    if (store && !second) second = candidates[0]
+    let chrome2: Promise<void> = Promise.resolve()
+    if (second) {
+      const kind: AgentJobKind = store ? 'product' : 'pricing'
+      const url = second
+      state.chrome2 = { kind, result: { state: 'waiting' } }
+      chrome2 = chrome.then(async () => {
+        const left =
+          AGENT_READINESS_LIMITS.secondChromeBy - (Date.now() - startedAt)
+        state.chrome2 = {
+          kind,
+          result:
+            state.chrome.state !== 'done'
+              ? {
+                  state: 'unavailable',
+                  reason:
+                    "Chrome couldn't load your home page, so we didn't try this one.",
+                }
+              : left < AGENT_READINESS_LIMITS.secondChromeAtLeast
+                ? {
+                    state: 'unavailable',
+                    reason: `Your home page took ${Math.round((Date.now() - startedAt) / 1000)} seconds in Chrome, which left no time to load this one too.`,
+                  }
+                : await runChromeOnce(
+                    url,
+                    env.PAGESPEED_API_KEY,
+                    fetcher,
+                    left,
+                  ),
+        }
+        emit(snapshot(state, false))
+      })
+    }
+    const allUrls = sitemapUrls ?? (await sitemap)
+    if (robotsRules && allUrls?.length) {
+      const rules = robotsRules
+      const sample = spread(allUrls, AGENT_READINESS_LIMITS.sitemapSample)
+      state.sitemapRobots = {
+        sampled: sample.length,
+        blocked: [...PERSON_AGENTS, ...SEARCH_AGENTS]
+          .filter((agent) => state.robots.allows[agent] !== false)
+          .map((agent) => ({
+            agent,
+            urls: sample.filter((url) => rules.isAllowed(url, agent) === false),
+          }))
+          .filter((item) => item.urls.length > 0),
+      }
+    }
     emit(snapshot(state, false))
+
+    // More product pages, one at a time so a store's rate limit is less
+    // likely to turn us away.
+    if (store) {
+      // A product page turned away in the first burst gets one more try.
+      const linkedProduct = state.jobs.findIndex(
+        (job) => job.kind === 'product' && job.status === 429,
+      )
+      if (linkedProduct >= 0) {
+        const job = state.jobs[linkedProduct] as Fetched
+        const retried = await readPolitely(fetcher, job.url)
+        state.jobs = state.jobs.map((item, index) =>
+          index === linkedProduct ? retried : item,
+        )
+        emit(snapshot(state, false))
+      }
+      const have = jobPages.some((job) => job.kind === 'product') ? 1 : 0
+      for (const url of productCandidates(
+        [homePage, ...jobPages],
+        allUrls ?? [],
+      )
+        .filter((url) => !jobPages.some((job) => job.url === url))
+        .slice(0, AGENT_READINESS_LIMITS.productPages - have)) {
+        state.samples = [...state.samples, await readPolitely(fetcher, url)]
+        emit(snapshot(state, false))
+      }
+    }
+    await chrome2
   }
 
   await chrome
@@ -550,7 +780,7 @@ export async function handleAgentReadiness(
 
   // One result per site for a day, so a shared link or a re-run is free.
   const cacheKey = new Request(
-    `https://seoskill.dev/api/tools/agent-readiness/cache/v2/${encodeURIComponent(start.hostname)}`,
+    `https://seoskill.dev/api/tools/agent-readiness/cache/v3/${encodeURIComponent(start.hostname)}`,
   )
   const cache = typeof caches === 'undefined' ? undefined : caches.default
   const cached = await cache?.match(cacheKey)

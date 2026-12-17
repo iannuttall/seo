@@ -7,12 +7,15 @@ import {
   priceShown,
 } from '@seo/core/agent-page'
 import {
+  type ChromeRun,
   fillMore,
   findMore,
   getInMore,
   isStore,
   payChecks,
+  productPageChecks,
   readMore,
+  sitemapRobotsChecks,
 } from './agent-readiness-more.ts'
 
 export const JOB_NAMES: Record<AgentJobKind, string> = {
@@ -97,6 +100,16 @@ export type State = {
   jobsRead: boolean
   soft404: 'ok' | 'soft' | 'unknown' | null
   chrome: ChromeResult
+  // A second Chrome load, on the product page for a store or the pricing
+  // page otherwise.
+  chrome2: { kind: AgentJobKind; result: ChromeResult } | null
+  // More product pages read on a store, from links and the sitemap.
+  samples: Fetched[]
+  // Sitemap URLs tested against robots.txt for each AI agent, by rules only.
+  sitemapRobots: {
+    sampled: number
+    blocked: Array<{ agent: string; urls: string[] }>
+  } | null
   https: 'yes' | 'no' | 'unknown' | null
   files: Array<{ name: string; url: string; found: boolean | null }>
   // Whether the home page answers Accept: text/markdown with Markdown.
@@ -171,11 +184,17 @@ function sells(state: State): boolean {
 
 // The six steps from what has been read so far.
 export function buildSteps(state: State): ReadinessStep[] {
-  const pages = [state.home, ...state.jobs].filter(
+  const pages = [state.home, ...state.jobs, ...state.samples].filter(
     (item): item is Fetched & { page: AgentPage } => Boolean(item?.page),
   )
+  const where2 = state.chrome2 ? `${JOB_NAMES[state.chrome2.kind]} page` : ''
+  const runs: ChromeRun[] = [
+    { where: 'home page', chrome: state.chrome },
+    ...(state.chrome2 ? [{ where: where2, chrome: state.chrome2.result }] : []),
+  ]
   const chrome = state.chrome
-  const chromeWaiting = chrome.state === 'waiting'
+  const chromeWaiting =
+    chrome.state === 'waiting' || state.chrome2?.result.state === 'waiting'
 
   // 1. Get in.
   const getIn: ReadinessCheck[] = []
@@ -267,6 +286,15 @@ export function buildSteps(state: State): ReadinessStep[] {
     }
   }
   getIn.push(...getInMore(state))
+  getIn.push(...sitemapRobotsChecks(state))
+  const second = state.chrome2?.result
+  if (second?.state === 'done' && second.blocked)
+    getIn.push({
+      level: 'fail',
+      title: `A real browser from a data centre was turned away from your ${where2}`,
+      detail: `Chrome loading it from Google's servers got ${second.blocked}. Agents that reach your home page may still be stopped there.`,
+      page: second.url,
+    })
 
   // 2. Find the job.
   const find: ReadinessCheck[] = []
@@ -350,6 +378,18 @@ export function buildSteps(state: State): ReadinessStep[] {
               'A sitemap in robots.txt helps agents find pages your links miss.',
           },
     )
+    if (state.samples.length) {
+      const read = state.samples.filter((item) => item.page)
+      const limited = state.samples.filter((item) => item.status === 429)
+      find.push({
+        level: limited.length ? 'unknown' : 'info',
+        title: read.length
+          ? `Sampled ${count(read.length, 'more product page')}`
+          : "We couldn't sample more product pages",
+        detail: `Found from your links and sitemap, to judge your products on more than one page.${limited.length ? ` ${count(limited.length, 'page')} asked us to slow down, so we couldn't read ${limited.length === 1 ? 'it' : 'them'}.` : ''}`,
+        page: read[0]?.url,
+      })
+    }
     find.push(...findMore(state, pages))
   }
 
@@ -392,8 +432,23 @@ export function buildSteps(state: State): ReadinessStep[] {
     item.page.products.map((product) => ({ product, item })),
   )
   const store = isStore(state, pages)
+  const productPages = pages.filter(
+    (item) => item.kind === 'product' && item.status === 200,
+  )
   if (sells(state)) {
-    if (!products.length) {
+    const triedProducts = [...state.jobs, ...state.samples].filter(
+      (item) => item.kind === 'product',
+    )
+    if (store && productPages.length) {
+      read.push(...productPageChecks(productPages))
+    } else if (store && !products.length && triedProducts.length) {
+      read.push({
+        level: 'unknown',
+        title: "We couldn't read any of your product pages",
+        detail: `${count(triedProducts.length, 'product page')} ${triedProducts.length === 1 ? 'was' : 'were'} out of reach, usually a rate limit. So we can't say whether your products have structured data. Run the check again in a few minutes.`,
+        page: triedProducts[0]?.url,
+      })
+    } else if (!products.length) {
       read.push(
         store
           ? {
@@ -453,26 +508,26 @@ export function buildSteps(state: State): ReadinessStep[] {
                 page: item.url,
               },
         )
-      const policy =
-        !store ||
-        products.some(({ product: p }) => p.returns || p.shipping) ||
-        pages.some((p) => p.page.returnsPolicyLink)
-      if (store)
-        read.push(
-          policy
-            ? {
-                level: 'pass',
-                title: 'Shipping or returns are easy to find',
-                detail: 'In structured data or linked from the page.',
-              }
-            : {
-                level: 'warn',
-                title: 'No shipping or returns details found',
-                detail:
-                  'Agents check these before they buy. Add them to your product structured data or link the policy from product pages.',
-              },
-        )
     }
+    const policy =
+      !store ||
+      products.some(({ product: p }) => p.returns || p.shipping) ||
+      pages.some((p) => p.page.returnsPolicyLink)
+    if (store)
+      read.push(
+        policy
+          ? {
+              level: 'pass',
+              title: 'Shipping or returns are easy to find',
+              detail: 'In structured data or linked from the page.',
+            }
+          : {
+              level: 'warn',
+              title: 'No shipping or returns details found',
+              detail:
+                'Agents check these before they buy. Add them to your product structured data or link the policy from product pages.',
+            },
+      )
   }
   if (state.home?.page)
     read.push(
@@ -634,7 +689,7 @@ export function buildSteps(state: State): ReadinessStep[] {
             },
       )
   }
-  if (pages.length) fill.push(...fillMore(pages, chrome))
+  if (pages.length) fill.push(...fillMore(pages, runs))
 
   // 5. Pay. Skipped only when we found nothing to pay for.
   const pay = pages.length && sells(state) ? payChecks(pages, store) : []

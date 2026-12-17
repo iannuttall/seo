@@ -6,6 +6,14 @@ import {
   fillsField,
   priceShown,
 } from '@seo/core/agent-page'
+import {
+  fillMore,
+  findMore,
+  getInMore,
+  isStore,
+  payChecks,
+  readMore,
+} from './agent-readiness-more.ts'
 
 export const JOB_NAMES: Record<AgentJobKind, string> = {
   pricing: 'pricing',
@@ -45,6 +53,7 @@ export type Fetched = {
   error?: string
   page: AgentPage | null
   noindex: boolean
+  linkHeader?: string | null
 }
 
 export type ChromeResult =
@@ -58,9 +67,16 @@ export type ChromeResult =
       warnings: string[]
       audits: Record<
         string,
-        { score: number | null; mode: string; title: string; items: number }
+        {
+          score: number | null
+          mode: string
+          title: string
+          items: number
+          value: number | null
+        }
       >
       webmcpTools: string[]
+      screenshot: string | null
     }
 
 export type State = {
@@ -81,6 +97,13 @@ export type State = {
   jobsRead: boolean
   soft404: 'ok' | 'soft' | 'unknown' | null
   chrome: ChromeResult
+  https: 'yes' | 'no' | 'unknown' | null
+  files: Array<{ name: string; url: string; found: boolean | null }>
+  // Whether the home page answers Accept: text/markdown with Markdown.
+  markdown: boolean | null
+  contentSignals: boolean
+  // Same-site scripts and stylesheets robots.txt blocks for ChatGPT-User.
+  blockedAssets: string[]
 }
 
 export type AgentReadinessSnapshot = {
@@ -89,7 +112,11 @@ export type AgentReadinessSnapshot = {
   sentence: string
   steps: ReadinessStep[]
   pages: Array<{ kind: string; url: string; status: number | null }>
-  chrome: { state: ChromeResult['state']; note: string }
+  chrome: {
+    state: ChromeResult['state']
+    note: string
+    screenshot: string | null
+  }
   checkedAt: string
 }
 
@@ -126,10 +153,16 @@ function stateOf(checks: ReadinessCheck[], waiting = false): StepState {
 function sells(state: State): boolean {
   const pages = [state.home, ...state.jobs].filter((item) => item?.page)
   return (
-    state.jobs.some((job) => job.kind === 'product' || job.kind === 'cart') ||
+    state.jobs.some(
+      (job) =>
+        job.kind === 'product' ||
+        job.kind === 'cart' ||
+        (job.kind === 'pricing' && (job.page?.priceInText.length ?? 0) > 0),
+    ) ||
     pages.some(
       (item) =>
         (item?.page?.products.length ?? 0) > 0 ||
+        (item?.page?.payLinks.length ?? 0) > 0 ||
         (item?.page?.wallets.length ?? 0) > 0 ||
         STORES.has(item?.page?.platform ?? ''),
     )
@@ -233,6 +266,7 @@ export function buildSteps(state: State): ReadinessStep[] {
       )
     }
   }
+  getIn.push(...getInMore(state))
 
   // 2. Find the job.
   const find: ReadinessCheck[] = []
@@ -280,7 +314,7 @@ export function buildSteps(state: State): ReadinessStep[] {
           detail: job.error ?? `It answered HTTP ${job.status}.`,
           page: job.url,
         })
-      else if (job.noindex)
+      else if (job.noindex && job.kind !== 'signup' && job.kind !== 'cart')
         find.push({
           level: 'warn',
           title: `Your ${JOB_NAMES[job.kind as AgentJobKind]} page is noindex`,
@@ -316,6 +350,7 @@ export function buildSteps(state: State): ReadinessStep[] {
               'A sitemap in robots.txt helps agents find pages your links miss.',
           },
     )
+    find.push(...findMore(state, pages))
   }
 
   // 3. Read what it compares.
@@ -356,34 +391,49 @@ export function buildSteps(state: State): ReadinessStep[] {
   const products = pages.flatMap((item) =>
     item.page.products.map((product) => ({ product, item })),
   )
+  const store = isStore(state, pages)
   if (sells(state)) {
     if (!products.length) {
-      read.push({
-        level: 'fail',
-        title: 'No product structured data found',
-        detail:
-          'Product structured data with a price, currency and stock lets an agent read what you sell without guessing from the page.',
-        page: state.jobs.find((job) => job.kind === 'product')?.url,
-      })
+      read.push(
+        store
+          ? {
+              level: 'fail',
+              title: 'No product structured data found',
+              detail:
+                'Product structured data with a price, currency and stock lets an agent read what you sell without guessing from the page.',
+              page: state.jobs.find((job) => job.kind === 'product')?.url,
+            }
+          : {
+              level: 'warn',
+              title: 'Your plans have no structured data',
+              detail:
+                'Offer structured data with each plan’s price and currency, on a SoftwareApplication or Product, lets an agent compare plans without guessing from the page.',
+              page: pricing?.url,
+            },
+      )
     } else {
       const { product, item } = products[0] as (typeof products)[number]
       const missing = [
         !product.price && 'price',
         !product.currency && 'currency',
-        !product.availability && 'stock',
+        product.type === 'product' && !product.availability && 'stock',
       ].filter(Boolean)
+      const what =
+        product.type === 'product'
+          ? 'Product structured data'
+          : 'Plan structured data'
       read.push(
         missing.length
           ? {
               level: 'fail',
-              title: `Product structured data has no ${missing.join(' or ')}`,
+              title: `${what} has no ${missing.join(' or ')}`,
               detail: `${product.name ?? 'The product'} is marked up, but an agent can't compare it without these.`,
               page: item.url,
             }
           : {
               level: 'pass',
-              title: 'Product structured data has price, currency and stock',
-              detail: `${product.name ?? 'The product'}: ${product.price} ${product.currency}, ${product.availability}.`,
+              title: `${what} has a price and currency${product.type === 'product' ? ' and stock' : ''}`,
+              detail: `${product.name ?? 'The product'} costs ${product.price} ${product.currency}${product.availability ? `, ${product.availability}` : ''}.`,
               page: item.url,
             },
       )
@@ -404,22 +454,24 @@ export function buildSteps(state: State): ReadinessStep[] {
               },
         )
       const policy =
+        !store ||
         products.some(({ product: p }) => p.returns || p.shipping) ||
         pages.some((p) => p.page.returnsPolicyLink)
-      read.push(
-        policy
-          ? {
-              level: 'pass',
-              title: 'Shipping or returns are easy to find',
-              detail: 'In structured data or linked from the page.',
-            }
-          : {
-              level: 'warn',
-              title: 'No shipping or returns details found',
-              detail:
-                'Agents check these before they buy. Add them to your product structured data or link the policy from product pages.',
-            },
-      )
+      if (store)
+        read.push(
+          policy
+            ? {
+                level: 'pass',
+                title: 'Shipping or returns are easy to find',
+                detail: 'In structured data or linked from the page.',
+              }
+            : {
+                level: 'warn',
+                title: 'No shipping or returns details found',
+                detail:
+                  'Agents check these before they buy. Add them to your product structured data or link the policy from product pages.',
+              },
+        )
     }
   }
   if (state.home?.page)
@@ -447,6 +499,13 @@ export function buildSteps(state: State): ReadinessStep[] {
         'Agents lose facts such as price and author and guess from the text instead.',
       page: invalid[0]?.url,
     })
+  else if (pages.length)
+    read.push({
+      level: 'pass',
+      title: 'All structured data parses',
+      detail: `On the ${count(pages.length, 'page')} we read.`,
+    })
+  read.push(...readMore(pages))
 
   // 4. Fill the form.
   const fill: ReadinessCheck[] = []
@@ -521,16 +580,41 @@ export function buildSteps(state: State): ReadinessStep[] {
         'A captcha may stop an agent finishing the form. It is often the right call for spam, so weigh it against the visitors who now send an agent.',
       page: captcha.url,
     })
+  else if (forms.length)
+    fill.push({
+      level: 'pass',
+      title: 'No captcha on your forms',
+      detail: 'Nothing in the HTML stops an agent sending them.',
+    })
   const unnamed = pages.reduce(
     (sum, item) => sum + item.page.unnamedControls,
     0,
   )
+  const namedInChrome =
+    chrome.state === 'done' &&
+    chrome.audits['button-name']?.score === 1 &&
+    chrome.audits['link-name']?.score === 1
   if (unnamed > 0)
+    fill.push(
+      namedInChrome
+        ? {
+            level: 'info',
+            title: `${count(unnamed, 'link or button', 'links or buttons')} get their names from scripts`,
+            detail:
+              'They have no name in the HTML the server sends, but Chrome found names after scripts ran. Agents that run scripts are fine. Agents that only fetch the HTML see empty controls.',
+          }
+        : {
+            level: 'warn',
+            title: `${count(unnamed, 'link or button', 'links or buttons')} with no name`,
+            detail:
+              'Usually an icon with no text or label. An agent sees an empty control and can only guess what it does.',
+          },
+    )
+  else if (pages.length)
     fill.push({
-      level: 'warn',
-      title: `${count(unnamed, 'link or button', 'links or buttons')} with no name`,
-      detail:
-        'Usually an icon with no text or label. An agent sees an empty control and can only guess what it does.',
+      level: 'pass',
+      title: 'Every link and button has a name',
+      detail: 'In the HTML of the pages we read.',
     })
   if (chrome.state === 'done') {
     const tree = chrome.audits['agent-accessibility-tree']
@@ -549,61 +633,11 @@ export function buildSteps(state: State): ReadinessStep[] {
               detail: `Lighthouse's agentic browsing check failed on ${count(tree.items, 'element')}. Agents use this tree to find and press things.`,
             },
       )
-    for (const [id, label] of [
-      ['label', 'Form fields without labels after scripts run'],
-      ['button-name', 'Buttons without names after scripts run'],
-      ['autocomplete-valid', 'Invalid autocomplete values'],
-    ] as const) {
-      const audit = chrome.audits[id]
-      if (audit && audit.score !== null && audit.score < 1)
-        fill.push({
-          level: 'fail',
-          title: label,
-          detail: `Chrome found ${count(audit.items, 'element')} on your home page.`,
-        })
-    }
-    const cls = chrome.audits['cumulative-layout-shift']
-    if (cls && cls.score !== null && cls.score < 0.9)
-      fill.push({
-        level: 'warn',
-        title: 'The page jumps while it loads',
-        detail:
-          'An agent can click the wrong thing when buttons move under it.',
-      })
   }
+  if (pages.length) fill.push(...fillMore(pages, chrome))
 
-  // 5. Pay.
-  const pay: ReadinessCheck[] = []
-  if (pages.length && !sells(state)) {
-    // Nothing to pay for.
-  } else if (pages.length) {
-    const wallets = [...new Set(pages.flatMap((item) => item.page.wallets))]
-    pay.push(
-      wallets.length
-        ? {
-            level: 'pass',
-            title: `Found ${wallets.join(', ')}`,
-            detail:
-              'Muse and Claude Duet pay with Link by Stripe or Shop Pay, and other agents with a saved card or Google Pay, so a wallet they carry lets them check out without typing card details.',
-          }
-        : {
-            level: 'warn',
-            title: 'No wallet agents carry was found',
-            detail:
-              'We looked for Shop Pay, Link by Stripe, Google Pay, Apple Pay and PayPal on the pages we read. Checkout itself often needs a cart, so it may be there and out of reach.',
-          },
-    )
-    const platform = pages.find((item) => item.page.platform)?.page.platform
-    if (platform)
-      pay.push({
-        level: 'info',
-        title: `Built on ${platform}`,
-        detail:
-          platform === 'Shopify'
-            ? 'Shopify stores get Shop Pay and agent checkout through Shopify Catalog by default.'
-            : `Check what ${platform} offers for agent checkout.`,
-      })
-  }
+  // 5. Pay. Skipped only when we found nothing to pay for.
+  const pay = pages.length && sells(state) ? payChecks(pages, store) : []
 
   // 6. Nothing steers the agent.
   const steer: ReadinessCheck[] = []
@@ -676,7 +710,7 @@ export function buildSteps(state: State): ReadinessStep[] {
 function summaryOf(step: ReadinessStep): string {
   if (step.state === 'waiting' && !step.checks.length) return 'Checking…'
   if (step.state === 'na')
-    return 'We found no products, cart or wallet, so we skipped this step.'
+    return 'We found no prices, plans, products or checkout, so we skipped this step.'
   const fails = step.checks.filter((check) => check.level === 'fail').length
   const warns = step.checks.filter((check) => check.level === 'warn').length
   const unknown = step.checks.filter(
@@ -736,6 +770,6 @@ export function sentenceOf(site: string, steps: ReadinessStep[]): string {
       : `An agent visiting ${site} ${stopWords[stop.id]}.`
   }
   if (partly.length)
-    return `An agent can use ${site}, with ${count(partly.length, 'step')} to tidy up: ${list(partly.map((step) => SHORT[step.id]))}.`
+    return `An agent can use ${site}. Tidy up ${list(partly.map((step) => SHORT[step.id]))} to make it easier.`
   return `Nothing we checked stops an agent using ${site}.`
 }

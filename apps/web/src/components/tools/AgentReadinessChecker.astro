@@ -45,9 +45,16 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
         </div>
         <span data-timer class="shrink-0 rounded-full bg-background px-2.5 py-1 text-xs tabular-nums text-foreground-muted"></span>
       </div>
-      <div data-chrome class="mt-4 flex items-start gap-2.5 text-sm/6 text-foreground-muted">
-        <span data-chrome-dot class="mt-2 size-2 shrink-0 rounded-full"></span>
-        <span data-chrome-note></span>
+      <div data-tally hidden class="mt-4 flex flex-wrap items-center gap-2 text-xs"></div>
+      <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div data-chrome class="flex flex-1 items-start gap-2.5 text-sm/6 text-foreground-muted">
+          <span data-chrome-dot class="mt-2 size-2 shrink-0 rounded-full"></span>
+          <span data-chrome-note></span>
+        </div>
+        <figure data-shot hidden class="w-full shrink-0 sm:w-48">
+          <img data-shot-img alt="Your home page as Chrome loaded it from Google's servers" class="aspect-[4/3] w-full rounded-md border border-border bg-background object-cover object-top" />
+          <figcaption class="mt-1.5 text-xs text-foreground-muted">What Chrome saw from a data centre</figcaption>
+        </figure>
       </div>
       <div data-bar class="mt-4 h-1 overflow-hidden rounded-full bg-background" aria-hidden="true">
         <div data-bar-fill class="agent-bar h-full rounded-full bg-primary"></div>
@@ -86,7 +93,7 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
     done: boolean
     sentence: string
     steps: Step[]
-    chrome: { state: 'waiting' | 'done' | 'unavailable'; note: string }
+    chrome: { state: 'waiting' | 'done' | 'unavailable'; note: string; screenshot?: string | null }
     error?: string
   }
 
@@ -105,6 +112,19 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
     info: { label: 'Note', className: 'bg-background text-foreground-muted' },
     pass: { label: 'OK', className: 'bg-primary-soft text-foreground' },
   }
+  const TALLY: Array<[Check['level'], string, string]> = [
+    ['pass', 'passed', 'passed'],
+    ['fail', 'to fix', 'to fix'],
+    ['warn', 'to check', 'to check'],
+    ['unknown', "couldn't check", "couldn't check"],
+    ['info', 'note', 'notes'],
+  ]
+  function tally(checks: Check[]): Array<[Check['level'], string]> {
+    return TALLY.flatMap(([level, one, many]) => {
+      const n = checks.filter((check) => check.level === level).length
+      return n ? [[level, `${n} ${n === 1 ? one : many}`] as [Check['level'], string]] : []
+    })
+  }
   const ORDER: Record<Check['level'], number> = { fail: 0, warn: 1, unknown: 2, info: 3, pass: 4 }
   // What each step is waiting on, shown before its first result.
   const WAITING: Record<string, string> = {
@@ -112,7 +132,7 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
     find: 'Looking for your pricing, sign-up, contact, product and cart pages…',
     read: 'Reading prices, product facts and structured data…',
     fill: 'Reading your forms for labels, autocomplete and captchas…',
-    pay: 'Looking for wallets agents carry, such as Shop Pay and Link…',
+    pay: 'Looking for prices, plans, checkout links and wallets agents carry…',
     steer: 'Looking for hidden instructions to AI…',
   }
 
@@ -154,6 +174,27 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
       $<HTMLElement>('[data-bar]').hidden = snapshot.done
       timer.hidden = snapshot.done
       $<HTMLElement>('[data-actions]').hidden = !snapshot.done
+      const shot = $<HTMLElement>('[data-shot]')
+      shot.hidden = !snapshot.chrome.screenshot
+      if (snapshot.chrome.screenshot) $<HTMLImageElement>('[data-shot-img]').src = snapshot.chrome.screenshot
+      const all = snapshot.steps.flatMap((step) => step.checks)
+      const tallyBox = $<HTMLElement>('[data-tally]')
+      tallyBox.hidden = !snapshot.done || !all.length
+      if (snapshot.done) {
+        const openable = snapshot.steps.filter((step) => step.checks.length)
+        const allOpen = openable.every((step) => open.has(step.id))
+        const toggle = el('button', 'ml-auto text-xs font-medium text-foreground underline underline-offset-2', allOpen ? 'Hide the checks' : `Show all ${all.length} checks`)
+        toggle.type = 'button'
+        toggle.addEventListener('click', () => {
+          for (const step of openable) allOpen ? open.delete(step.id) : open.add(step.id)
+          if (latest) render(latest)
+        })
+        tallyBox.replaceChildren(
+          el('span', 'text-sm text-foreground-muted', `We ran ${all.length} checks.`),
+          ...tally(all).map(([level, text]) => el('span', `rounded px-2 py-0.5 font-medium ${LEVELS[level].className}`, text)),
+          toggle,
+        )
+      }
 
       steps.replaceChildren(
         ...snapshot.steps.map((step, index) => {
@@ -169,6 +210,10 @@ import { buttonBaseStyles, buttonVariants } from '../ui/button'
           body.append(el('span', 'block text-base font-medium text-foreground', step.title))
           const waiting = step.state === 'waiting' && !step.checks.length
           body.append(el('span', 'mt-0.5 block text-sm/6 text-foreground-muted', waiting ? (WAITING[step.id] ?? step.summary) : step.summary))
+          if (step.checks.length) {
+            const counts = tally(step.checks).map(([, text]) => text).join(', ')
+            body.append(el('span', 'mt-1 block text-xs text-foreground-soft', `${step.checks.length} ${step.checks.length === 1 ? 'check' : 'checks'}, ${counts}`))
+          }
           const badge = el('span', `mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium ${state.className}`)
           if (step.state === 'waiting') badge.append(el('span', 'size-1.5 animate-pulse rounded-full bg-primary'))
           badge.append(document.createTextNode(state.label))

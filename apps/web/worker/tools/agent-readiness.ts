@@ -115,10 +115,52 @@ async function readPage(
       : { error: trace.error ?? 'It could not be loaded.' }),
     page,
     noindex,
+    linkHeader: trace.headers.link,
+  }
+}
+
+// Files under the site root that tell agents what it offers. Each is
+// optional; a web page at the address counts as not found.
+const AGENT_FILES: Array<[string, string]> = [
+  ['llms.txt', '/llms.txt'],
+  ['Agent skills index', '/.well-known/agent-skills/index.json'],
+  ['MCP server card', '/.well-known/mcp/server-card.json'],
+  ['API catalog', '/.well-known/api-catalog'],
+  ['OAuth protected resource', '/.well-known/oauth-protected-resource'],
+  ['Agent catalog (ARD)', '/.well-known/ard.json'],
+  ['Commerce profile (UCP)', '/.well-known/ucp'],
+]
+
+async function probeFile(
+  fetcher: SitemapFetcher,
+  home: URL,
+  name: string,
+  path: string,
+): Promise<State['files'][number]> {
+  const url = new URL(path, home).toString()
+  const result = await getText(fetcher, url, BROWSER_UA, 8_000)
+  if ('error' in result) return { name, url, found: null }
+  const html = /^\s*<(?:!doctype|html)/i.test(result.text)
+  return {
+    name,
+    url,
+    found: result.status === 200 && !html && result.text.trim().length > 0,
   }
 }
 
 const CHROME_AUDITS = [
+  'largest-contentful-paint',
+  'total-blocking-time',
+  'landmark-one-main',
+  'heading-order',
+  'image-alt',
+  'aria-hidden-focus',
+  'focus-traps',
+  'target-size',
+  'document-title',
+  'html-has-lang',
+  'webmcp-form-coverage',
+  'webmcp-schema-validity',
   'agent-accessibility-tree',
   'label',
   'button-name',
@@ -141,7 +183,8 @@ type Lighthouse = {
         score?: number | null
         scoreDisplayMode?: string
         title?: string
-        details?: { items?: unknown[] }
+        numericValue?: number
+        details?: { items?: unknown[]; data?: unknown }
       }
     >
   }
@@ -163,6 +206,9 @@ export async function runChrome(
   const query = new URLSearchParams({ url, strategy: 'DESKTOP', key })
   query.append('category', 'AGENTIC_BROWSING')
   query.append('category', 'ACCESSIBILITY')
+  // Performance adds LCP and the screenshot of what loaded, from the same
+  // page load.
+  query.append('category', 'PERFORMANCE')
   try {
     const response = await fetcher(
       `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?${query}`,
@@ -187,6 +233,7 @@ export async function runChrome(
           state: 'done',
           url,
           finalUrl: url,
+          screenshot: null,
           blocked: status ? `HTTP ${status}` : 'an error',
           warnings: [],
           audits: {},
@@ -211,8 +258,17 @@ export async function runChrome(
         items: Array.isArray(audit.details?.items)
           ? audit.details.items.length
           : 0,
+        value:
+          typeof audit.numericValue === 'number' ? audit.numericValue : null,
       }
     }
+    const shot = result.audits?.['final-screenshot']?.details?.data
+    const screenshot =
+      typeof shot === 'string' &&
+      shot.startsWith('data:image/') &&
+      shot.length < 400_000
+        ? shot
+        : null
     const tools = JSON.stringify(
       result.audits?.['webmcp-registered-tools']?.details ?? {},
     )
@@ -227,6 +283,7 @@ export async function runChrome(
           : null,
       warnings: (result.runWarnings ?? []).slice(0, 3),
       audits,
+      screenshot,
       webmcpTools: [...tools.matchAll(/"tool":"([^"]{1,60})"/g)]
         .map((match) => match[1] as string)
         .slice(0, 8),
@@ -269,8 +326,10 @@ export function snapshot(
         state.chrome.state === 'waiting'
           ? "Loading your home page in real Chrome from Google's servers. This can take up to two minutes."
           : state.chrome.state === 'done'
-            ? `Loaded in Chrome from Google's servers${state.chrome.webmcpTools.length ? `. It offers ${count(state.chrome.webmcpTools.length, 'WebMCP tool')}: ${state.chrome.webmcpTools.join(', ')}` : ''}.`
+            ? `Loaded in Chrome from Google's servers${state.chrome.webmcpTools.length ? `. It offers ${count(state.chrome.webmcpTools.length, 'WebMCP tool')}, ${state.chrome.webmcpTools.join(', ')}` : ''}.`
             : state.chrome.reason,
+      screenshot:
+        state.chrome.state === 'done' ? state.chrome.screenshot : null,
     },
     checkedAt: now.toISOString(),
   }
@@ -291,6 +350,11 @@ export async function checkAgentReadiness(
     jobs: [],
     jobsRead: false,
     soft404: null,
+    https: null,
+    files: [],
+    markdown: null,
+    contentSignals: false,
+    blockedAssets: [],
     chrome: { state: 'waiting' },
   }
   // Chrome runs alongside everything else, since it is the slow part.
@@ -304,6 +368,7 @@ export async function checkAgentReadiness(
   emit(snapshot(state, false))
 
   const robotsUrl = new URL('/robots.txt', home).toString()
+  let robotsRules: ReturnType<typeof robotsParser> | null = null
   const [robots, homePage] = await Promise.all([
     getText(fetcher, robotsUrl, BROWSER_UA, 500_000),
     readPage(fetcher, home.toString(), 'home'),
@@ -314,6 +379,8 @@ export async function checkAgentReadiness(
     !/<html/i.test(robots.text.slice(0, 500))
   ) {
     const parsed = robotsParser(robotsUrl, robots.text)
+    robotsRules = parsed
+    state.contentSignals = /^\s*content-signal\s*:/im.test(robots.text)
     state.robots = {
       state: 'read',
       sitemap: parsed.getSitemaps().length > 0,
@@ -339,6 +406,12 @@ export async function checkAgentReadiness(
   }
   state.home = homePage
   if (!homePage.page) state.jobsRead = true
+  if (robotsRules && homePage.page) {
+    const rules = robotsRules
+    state.blockedAssets = homePage.page.assets.filter(
+      (asset) => rules.isAllowed(asset, 'ChatGPT-User') === false,
+    )
+  }
   emit(snapshot(state, false))
 
   if (homePage.page) {
@@ -355,7 +428,9 @@ export async function checkAgentReadiness(
     const allowed = AI_FETCH_AGENTS.filter(
       ([agent]) => state.robots.allows[agent] !== false,
     )
-    const [jobPages, agents, soft] = await Promise.all([
+    const plain = new URL(home)
+    plain.protocol = 'http:'
+    const [jobPages, agents, soft, files, markdown, http] = await Promise.all([
       Promise.all(
         jobs.map((kind) => readPage(fetcher, picked.get(kind) as string, kind)),
       ),
@@ -389,7 +464,35 @@ export async function checkAgentReadiness(
         BROWSER_UA,
         4_000,
       ),
+      Promise.all(
+        AGENT_FILES.map(([name, path]) => probeFile(fetcher, home, name, path)),
+      ),
+      fetcher(homePage.url, {
+        headers: { 'user-agent': BROWSER_UA, accept: 'text/markdown' },
+        signal: AbortSignal.timeout(AGENT_READINESS_LIMITS.fetchMilliseconds),
+      })
+        .then((response) => {
+          response.body?.cancel().catch(() => undefined)
+          return /markdown/i.test(response.headers.get('content-type') ?? '')
+        })
+        .catch(() => null),
+      fetcher(plain.toString(), {
+        headers: { 'user-agent': BROWSER_UA },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(AGENT_READINESS_LIMITS.fetchMilliseconds),
+      })
+        .then((response) => {
+          response.body?.cancel().catch(() => undefined)
+          return response.url.startsWith('https:')
+            ? ('yes' as const)
+            : ('no' as const)
+        })
+        .catch(() => 'unknown' as const),
     ])
+    state.files = files
+    state.markdown = markdown
+    state.https =
+      home.protocol === 'https:' && http === 'unknown' ? 'yes' : http
     state.jobs = jobPages
     state.agents = agents
     state.jobsRead = true
@@ -447,7 +550,7 @@ export async function handleAgentReadiness(
 
   // One result per site for a day, so a shared link or a re-run is free.
   const cacheKey = new Request(
-    `https://seoskill.dev/api/tools/agent-readiness/cache/${encodeURIComponent(start.hostname)}`,
+    `https://seoskill.dev/api/tools/agent-readiness/cache/v2/${encodeURIComponent(start.hostname)}`,
   )
   const cache = typeof caches === 'undefined' ? undefined : caches.default
   const cached = await cache?.match(cacheKey)

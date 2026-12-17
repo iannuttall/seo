@@ -37,12 +37,30 @@ export type AgentForm = {
 }
 
 export type AgentProduct = {
+  // A Product for a store, or a SoftwareApplication or Service with plans.
+  type: 'product' | 'software'
   name: string | null
   price: string | null
   currency: string | null
   availability: string | null
   shipping: boolean
   returns: boolean
+  // Identifiers agents and shopping feeds match a product on.
+  gtin: boolean
+  sku: boolean
+  brand: boolean
+  image: boolean
+}
+
+// A link that starts paying: a hosted checkout, or a plan or upgrade link
+// on the site or its app.
+export type AgentPayLink = {
+  url: string
+  text: string
+  // A hosted checkout an agent can open without an account.
+  hosted: string | null
+  // The link goes to an app, sign-in or account page first.
+  account: boolean
 }
 
 export type AgentPage = {
@@ -63,6 +81,25 @@ export type AgentPage = {
   shippingPolicyLink: boolean
   unnamedControls: number
   hidden: HiddenInstruction[]
+  title: string | null
+  description: string | null
+  lang: string | null
+  canonical: string | null
+  h1Count: number
+  landmarks: { main: boolean; nav: boolean }
+  // Links that say nothing about where they go, such as "click here".
+  vagueLinks: string[]
+  images: number
+  imagesWithoutAlt: number
+  openGraph: boolean
+  sameAs: number
+  // The newest dateModified or datePublished in structured data.
+  modified: string | null
+  snippetLimit: string | null
+  markdownAlternate: string | null
+  payLinks: AgentPayLink[]
+  // Same-site scripts and stylesheets, to test against robots.txt.
+  assets: string[]
 }
 
 // Bounds on what one page can add to the result.
@@ -94,7 +131,7 @@ const JOB_TEXT: Array<[AgentJobKind, RegExp]> = [
   ['pricing', /^(?:pricing|plans|plans (?:and|&) pricing|see pricing)$/i],
   [
     'signup',
-    /^(?:sign up|signup|get started|start (?:for )?free|try (?:it )?(?:for )?free|start (?:your )?free trial|create (?:an )?account|register|join(?: now)?)$/i,
+    /^(?:sign up|signup|get started|start (?:for )?free|try (?:it )?(?:for )?free|start (?:your )?free trial|create (?:an )?account|register|join(?: now)?|get the app|open the app|start free)$/i,
   ],
   [
     'contact',
@@ -237,6 +274,26 @@ const PLATFORMS: Array<[string, RegExp]> = [
   ['Framer', /framerusercontent\.com|framer\.com\/m\//i],
 ]
 
+// Hosted checkouts an agent can open without an account on the site.
+const HOSTED_CHECKOUTS: Array<[string, RegExp]> = [
+  ['Stripe Checkout', /^(?:buy|checkout)\.stripe\.com$/i],
+  ['Paddle', /(?:^|\.)paddle\.(?:com|io)$|^pay\.paddle/i],
+  ['Lemon Squeezy', /lemonsqueezy\.com$/i],
+  ['Gumroad', /gumroad\.com$/i],
+  ['Polar', /^(?:buy\.)?polar\.sh$/i],
+  ['Chargebee', /chargebee\.com$/i],
+  ['PayPal', /^(?:www\.)?paypal\.(?:com|me)$/i],
+  ['Shopify checkout', /^shop\.app$/i],
+]
+const PAY_TEXT =
+  /\b(?:buy|subscribe|upgrade|purchase|checkout|check out|get (?:pro|plus|premium|started)|choose|select|start (?:free )?trial|start (?:with )?\w+ plan|add to (?:cart|bag|basket))\b/i
+const PAY_PATH =
+  /(?:plans?|pricing|billing|upgrade|checkout|subscribe|subscription|buy)(?:[/?#]|$)/i
+const ACCOUNT_PATH =
+  /\/(?:settings|account|login|log-in|signin|sign-in|signup|sign-up|register|app|dashboard)\b/i
+const VAGUE =
+  /^(?:click here|here|read more|learn more|more|this|link|go|details|continue)$/i
+
 const PRICE =
   /(?:[$£€¥₹]\s?\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{2})?\s?(?:USD|EUR|GBP|CAD|AUD)\b)/g
 
@@ -250,8 +307,12 @@ const ORGANIZATION_TYPES = new Set([
   'NGO',
 ])
 
+// The site's own host, its www twin or one of its subdomains, such as
+// app.example.com.
 function sameSite(a: URL, b: URL): boolean {
-  return a.hostname.replace(/^www\./, '') === b.hostname.replace(/^www\./, '')
+  const host = a.hostname.replace(/^www\./, '')
+  const root = b.hostname.replace(/^www\./, '')
+  return host === root || host.endsWith(`.${root}`)
 }
 
 function text(value: string | undefined): string {
@@ -393,7 +454,10 @@ function scalar(value: unknown): string | null {
   return null
 }
 
-function readProduct(node: Record<string, unknown>): AgentProduct {
+function readProduct(
+  node: Record<string, unknown>,
+  type: AgentProduct['type'],
+): AgentProduct {
   const offers = first(node.offers)
   const offer =
     offers && typesOf(offers).includes('AggregateOffer')
@@ -410,6 +474,13 @@ function readProduct(node: Record<string, unknown>): AgentProduct {
     returns: Boolean(
       offer?.hasMerchantReturnPolicy ?? node.hasMerchantReturnPolicy,
     ),
+    type,
+    gtin: Boolean(
+      node.gtin ?? node.gtin13 ?? node.gtin12 ?? node.gtin14 ?? node.gtin8,
+    ),
+    sku: Boolean(node.sku ?? node.mpn),
+    brand: Boolean(node.brand),
+    image: Boolean(node.image),
   }
 }
 
@@ -437,6 +508,8 @@ export function readAgentPage(html: string, pageUrl: string): AgentPage {
   const products: AgentProduct[] = []
   let invalidJsonLd = 0
   let organization = false
+  let sameAs = 0
+  let modified: string | null = null
   $('script[type="application/ld+json"]').each((_, element) => {
     let parsed: unknown
     try {
@@ -453,7 +526,24 @@ export function readAgentPage(html: string, pageUrl: string): AgentPage {
       if (types.some((type) => ORGANIZATION_TYPES.has(type)))
         organization = true
       if (types.includes('Product') || types.includes('ProductGroup')) {
-        if (products.length < 10) products.push(readProduct(node))
+        if (products.length < 10) products.push(readProduct(node, 'product'))
+      } else if (
+        node.offers &&
+        types.some((type) =>
+          /^(?:SoftwareApplication|WebApplication|MobileApplication|Service|Course)$/.test(
+            type,
+          ),
+        )
+      ) {
+        if (products.length < 10) products.push(readProduct(node, 'software'))
+      }
+      if (Array.isArray(node.sameAs)) sameAs += node.sameAs.length
+      else if (typeof node.sameAs === 'string') sameAs += 1
+      for (const key of ['dateModified', 'datePublished']) {
+        const value = scalar(node[key])
+        if (value && !Number.isNaN(Date.parse(value)))
+          if (!modified || Date.parse(value) > Date.parse(modified))
+            modified = value
       }
     }
   })
@@ -462,6 +552,8 @@ export function readAgentPage(html: string, pageUrl: string): AgentPage {
   const seen = new Set<string>()
   let returnsPolicyLink = false
   let shippingPolicyLink = false
+  const payLinks: AgentPayLink[] = []
+  const vagueLinks: string[] = []
   $('a[href]').each((_, element) => {
     if (links.length >= MAX_LINKS) return false
     const node = $(element)
@@ -473,6 +565,30 @@ export function readAgentPage(html: string, pageUrl: string): AgentPage {
     }
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return
     const label = text(node.text()) || text(node.attr('aria-label'))
+    if (VAGUE.test(label) && vagueLinks.length < 5) vagueLinks.push(label)
+    const hosted =
+      HOSTED_CHECKOUTS.find(([, host]) => host.test(url.hostname))?.[0] ?? null
+    if (
+      payLinks.length < 8 &&
+      !payLinks.some((link) => link.url === url.toString()) &&
+      (hosted ||
+        (sameSite(url, base) &&
+          (PAY_PATH.test(`${url.pathname}${url.search}`) ||
+            PAY_TEXT.test(label)) &&
+          !/^\/(?:[a-z]{2}\/)?(?:pricing|plans)\/?$/i.test(url.pathname)))
+    )
+      payLinks.push({
+        url: url.toString(),
+        text: label.slice(0, 60),
+        hosted,
+        account:
+          !hosted &&
+          (url.hostname !== base.hostname &&
+          url.hostname.replace(/^www\./, '') !==
+            base.hostname.replace(/^www\./, '')
+            ? true
+            : ACCOUNT_PATH.test(url.pathname)),
+      })
     if (/\breturns?\b|\brefund/i.test(`${url.pathname} ${label}`))
       returnsPolicyLink = true
     if (/\bshipping\b|\bdelivery\b/i.test(`${url.pathname} ${label}`))
@@ -534,6 +650,61 @@ export function readAgentPage(html: string, pageUrl: string): AgentPage {
     })
   })
 
+  const meta = (name: string) =>
+    text($(`meta[name="${name}"]`).attr('content')) || null
+  const robotsMeta = meta('robots') ?? ''
+  const snippetLimit =
+    /\bnosnippet\b/i.exec(robotsMeta)?.[0] ??
+    /\bmax-snippet\s*:\s*(\d+)/i.exec(robotsMeta)?.[0] ??
+    null
+  const images = $('img')
+  const imagesWithoutAlt = images
+    .toArray()
+    .filter((image) => $(image).attr('alt') === undefined).length
+  const assets = [
+    ...$('script[src]')
+      .toArray()
+      .map((element) => $(element).attr('src')),
+    ...$('link[rel="stylesheet"][href]')
+      .toArray()
+      .map((element) => $(element).attr('href')),
+  ]
+    .flatMap((value) => {
+      try {
+        const url = new URL(value ?? '', base)
+        return url.hostname === base.hostname ? [url.toString()] : []
+      } catch {
+        return []
+      }
+    })
+    .slice(0, 6)
+  const markdownHref = $('link[rel="alternate"][type="text/markdown"]').attr(
+    'href',
+  )
+  const basics = {
+    title: text($('title').first().text()) || null,
+    description: meta('description'),
+    lang: text($('html').attr('lang')) || null,
+    canonical: $('link[rel="canonical"]').attr('href')?.trim() || null,
+    h1Count: $('h1').length,
+    landmarks: {
+      main: $('main, [role="main"]').length > 0,
+      nav: $('nav, [role="navigation"]').length > 0,
+    },
+    vagueLinks,
+    images: images.length,
+    imagesWithoutAlt,
+    openGraph: $('meta[property="og:title"]').length > 0,
+    sameAs,
+    modified,
+    snippetLimit,
+    markdownAlternate: markdownHref
+      ? new URL(markdownHref, base).toString()
+      : null,
+    payLinks,
+    assets,
+  }
+
   $('script, style, noscript, template, svg').remove()
   const bodyText = text($('body').text())
   const words = bodyText ? bodyText.split(' ').length : 0
@@ -559,6 +730,7 @@ export function readAgentPage(html: string, pageUrl: string): AgentPage {
     shippingPolicyLink,
     unnamedControls,
     hidden,
+    ...basics,
   }
 }
 

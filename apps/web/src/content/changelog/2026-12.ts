@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
     kind: 'New',
+    title: 'See which outreach emails won a link',
+    text: 'Pages you pitch are read about once a week for a link to your site. Ask your agent which pitches link to you now, and your Monday summary lists links first seen that week, with whether each is nofollow.',
+    link: {
+      href: '/docs/ai-visibility#see-which-pitches-won-a-link',
+      label: 'See which pitches won a link',
+    },
+  },
+  {
+    date: '2026-12-17',
+    kind: 'New',
     title: 'Check whether AI agents can use your site',
     text: 'A free checker follows an AI agent through your site, from getting in to paying, and loads it in real Chrome the way personal agents arrive. It lists every check with how to fix it, and gives you a prompt to hand the fixes to your agent.',
     link: {

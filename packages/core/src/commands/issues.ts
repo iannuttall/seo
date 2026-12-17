@@ -6,6 +6,7 @@ import {
 } from '../gsc/dates.js'
 import type { AuditSnapshot } from './audit.js'
 import { redirectNote } from './audit-checks.js'
+import { checkPitches, linksWonText } from './link-won.js'
 import type { Detail } from './present.js'
 import {
   type DateInput,
@@ -31,7 +32,7 @@ import {
 export const ISSUES_SECTION = 'issues'
 
 export const ISSUES_SECTION_TEXT =
-  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed, dismissed or superseded, each with its reason). The agent can also add an idea of its own, such as a new page or a link target, as a suggestion to track or dismiss. Dismissed and superseded issues and suggestions are not suggested again for the site. A fixed page, or query on a page, gets its Search Console clicks and impressions for the 7, 28 and 56 days from the day it was marked fixed against the same days before, once final data covers them. 7 days is only an early warning; judge the change at 28 days. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
+  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed, dismissed or superseded, each with its reason). The agent can also add an idea of its own, such as a new page or a link target, as a suggestion to track or dismiss. A page URL suggestion marked started is a page the person pitched: each check reads it about once a week and says whether it links to the site. Dismissed and superseded issues and suggestions are not suggested again for the site. A fixed page, or query on a page, gets its Search Console clicks and impressions for the 7, 28 and 56 days from the day it was marked fixed against the same days before, once final data covers them. 7 days is only an early warning; judge the change at 28 days. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
 
 export const ISSUE_MARKS = [
   'open',
@@ -120,6 +121,9 @@ export type StoredIssue = {
   // once final data covers the days after. Only for a fixed issue whose
   // subject is a page, or a query on a page.
   measures?: IssueMeasure[]
+  // A pitched page (a URL suggestion marked started): the first check that
+  // found a link to the site in it (link-won.ts).
+  linked_at?: string | null
 }
 
 // 7 days is an early warning only: the Monday summary names a fixed page
@@ -888,9 +892,14 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
       typeof issue.mark === 'string' &&
       issueMark(issue.mark) !== null &&
       typeof issue.first_found === 'string' &&
-      ['evidence', 'marked_at', 'note', 'last_found', 'checked_at'].every(
-        (key) => optionalText(issue[key]),
-      ) &&
+      [
+        'evidence',
+        'marked_at',
+        'note',
+        'last_found',
+        'checked_at',
+        'linked_at',
+      ].every((key) => optionalText(issue[key])) &&
       (issue.seen === undefined || SEEN.has(issue.seen as string)) &&
       (issue.earlier === undefined ||
         (Array.isArray(issue.earlier) &&
@@ -925,6 +934,7 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
       ...(Array.isArray(issue.measures) && issue.measures.length
         ? { measures: issue.measures as IssueMeasure[] }
         : {}),
+      ...(issue.linked_at ? { linked_at: issue.linked_at as string } : {}),
     }
   })
 }
@@ -1054,8 +1064,13 @@ export async function runIssues(
     ),
     ...auditRuns(snapshot),
   ]
-  const measured = await measureFixed(
+  const pitches = await checkPitches(
     mergeIssues(start.issues, runs, now),
+    site,
+    new Date(now),
+  )
+  const measured = await measureFixed(
+    pitches.issues,
     site,
     deps.searchAnalytics,
     new Date(now),
@@ -1064,7 +1079,9 @@ export async function runIssues(
   if (start.stored) await deps.issues?.write(site, issues)
   return issuesResult(input, issues, runs, range, deps.call, {
     ...start,
-    measureStatus: measured.status,
+    measureStatus: [pitches.status, measured.status]
+      .filter(Boolean)
+      .join('\n- '),
   })
 }
 
@@ -1108,6 +1125,7 @@ function issuesResult(
     tooSoon
       ? `${tooSoon} fixed ${tooSoon === 1 ? 'issue still shows' : 'issues still show'} in search data from before the fix, which is expected until the checks read only days after it.`
       : null,
+    linksWonText(issues, call, site),
   ]
   const offset = detail === 'rows' ? (input.offset ?? 0) : 0
   const size = detail === 'rows' ? PAGE_SIZE : SUMMARY_ROWS

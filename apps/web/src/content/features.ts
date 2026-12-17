@@ -173,6 +173,12 @@ export const features = [
     icon: RoboticIcon,
   },
   {
+    path: '/features/auto-seo',
+    title: 'Auto SEO software',
+    text: 'Your own agent does the SEO work on a schedule and opens a pull request for each change. Big changes always wait for you.',
+    icon: Route01Icon,
+  },
+  {
     path: '/features/seo-reporting',
     title: 'SEO reporting tool',
     text: 'Weekly and client SEO reports your agent writes from Search Console and Google Analytics.',

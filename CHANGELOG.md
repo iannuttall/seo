@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.87.0
+
+### Added
+
+- `seo crawl`, the weekly site audit and the AI search check read Bing's
+  AI Grounding preference from the robots or `bingbot` meta tag and the
+  `X-Robots-Tag` header. New review issues: `bing_grounding_disallow` (the
+  page is kept out of Copilot and every AI answer Bing grounds) and
+  `bing_grounding_disallowextended` (kept out of the grounding Microsoft
+  gives other companies). Crawled pages' optional `bingAi` field can now
+  hold `grounding_disallow` or `grounding_disallowextended`, and
+  `BING_AI_CONTROLS` and `BingAiControl` are exported.
+
+### Changed
+
+- The `bing_noarchive` and `bing_nocache` advice now says to remove the
+  tag and add nothing to stay in Bing's AI answers. The grounding
+  preference is only for keeping an opt-out on purpose. A page that sets a
+  preference, Allow included, no longer gets either issue, because Bing
+  ignores both tags there.
+
 ## 0.86.0
 
 ### Added

@@ -1,0 +1,204 @@
+---
+import {
+  Analytics01Icon,
+  Calendar03Icon,
+  GitPullRequestIcon,
+  Link01Icon,
+  Robot01Icon,
+} from '@hugeicons/core-free-icons'
+import CodeBlock from '@/components/CodeBlock.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import { agentGuides, usageFaq } from '@/content/agent-guides'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Features', href: '/features' },
+  { label: 'Auto SEO software' },
+]
+
+const run = [
+  {
+    title: 'It checks your own data first',
+    text: 'Each run reads your Search Console, Google Analytics and Bing data, Google’s index and a crawl of your pages, then takes the one step that is due.',
+  },
+  {
+    title: 'It does up to five jobs',
+    text: 'Pages Google dropped come first, then titles that lose clicks and searches just off page one. Once a month it also looks for missing pages and sites that link to your competitors.',
+  },
+  {
+    title: 'Each change is a pull request',
+    text: 'Your agent edits your site’s code and opens one pull request per change, with the old and new text side by side.',
+  },
+  {
+    title: 'It leaves fresh changes alone',
+    text: 'A page changed in the last 28 days waits until its result is in, so the next run doesn’t undo the last one.',
+  },
+]
+
+const control = [
+  {
+    title: 'Small changes can merge on their own',
+    text: 'You choose whether titles, descriptions, internal links or fixes to broken pages merge without you.',
+  },
+  {
+    title: 'Big changes always wait',
+    text: 'New pages, template changes, redirects and deletions always wait for your review, because they move many pages at once or are hard to undo.',
+  },
+  {
+    title: 'Outreach waits for you too',
+    text: 'Your agent drafts emails to sites that link to your competitors. You read each one and send it from your own account.',
+  },
+]
+
+const measure = [
+  {
+    title: 'Clicks before and after each fix',
+    text: 'Once a fix is live, the issues list shows that page’s Search Console clicks 28 and 56 days later against the same days before.',
+    icon: Analytics01Icon,
+  },
+  {
+    title: 'Links won from outreach',
+    text: 'Pages you pitched are read about once a week, and the Monday summary lists the ones that now link to you.',
+    icon: Link01Icon,
+    href: '/docs/ai-visibility#see-which-pitches-won-a-link',
+    link: 'Links won',
+  },
+  {
+    title: 'A Monday summary of the work',
+    text: 'What your agent changed that week, what waits for your review and what moved in Google and AI answers.',
+    icon: Calendar03Icon,
+    href: '/docs/alerts#weekly-summary',
+    link: 'Weekly summary',
+  },
+  {
+    title: 'Every change has a pull request',
+    text: 'The issues list keeps each job with the pull request that made it, so you can see what changed and when.',
+    icon: GitPullRequestIcon,
+  },
+]
+
+const faq = [
+  {
+    question: 'What is auto SEO software?',
+    answer:
+      'Software that does SEO work on a schedule without being asked each time: it checks the data, picks what to fix, makes the change and checks the result. With SEO Skill, the agent doing the work is the one you already use, such as Claude Code, Codex, Cursor or Amp.',
+  },
+  {
+    question: 'Is auto SEO any good?',
+    answer:
+      'Auto SEO is good at routine work that follows from data: pages Google dropped, titles that lose clicks, broken links, searches just off page one. It still needs a person to decide which customers and pages matter, which is why new pages wait for you.',
+  },
+  {
+    question: 'Does it write and publish articles on its own?',
+    answer:
+      'No. Your agent drafts the pages you approve, in your codebase and your voice, and checks the copy before it ships. New pages always wait for your review.',
+  },
+  {
+    question: 'Do I need a code repository?',
+    answer:
+      'Autopilot opens pull requests, so it needs your agent to have access to your site’s code. Without one, your agent can still run the same loop with you and hand you each change.',
+  },
+  usageFaq,
+]
+---
+
+<BaseLayout
+  title="Auto SEO software that runs in your own agent"
+  description="Auto SEO in Claude Code, Codex, Cursor or Amp. Your agent checks your Search Console on a schedule and opens a pull request for each fix."
+  canonicalPath="/features/auto-seo"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title="Auto SEO software"
+      lead="Your own agent does the SEO work on a schedule, and every change reaches you as a pull request."
+      answer="Auto SEO with SEO Skill runs in the agent you already use. On a daily or weekly schedule, your agent reads your Search Console, analytics and Bing data, takes the step that is due, works through up to five jobs and opens a pull request for each change. You choose which small changes may merge on their own. New pages, template changes, redirects and deletions always wait for you."
+      setupId="auto-seo-setup"
+      author
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="run-heading"
+        title="What does each auto SEO run do?"
+        text="Your agent starts each run by asking SEO Skill what is due, so every run works from this week’s data instead of a fixed list."
+        items={run}
+      />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Turn on auto SEO"
+          text="Once SEO Skill is set up, ask your agent. It writes your business context first, then asks how often to run and what may merge on its own."
+        />
+        <div class="max-w-4xl">
+          <CodeBlock
+            label="Ask your agent"
+            prompt
+            value="Put example.com on autopilot with SEO Skill. Run weekly and let titles and descriptions merge on their own."
+            wrap
+          />
+        </div>
+      </section>
+
+      <SplitList
+        id="control-heading"
+        title="What can it change without asking?"
+        text="Only what you allow. The rules live in your site’s business context, so every run, in any agent, follows the same ones."
+        items={control}
+      />
+
+      <section class="site-frame" aria-labelledby="measure-heading">
+        <SectionHeading
+          id="measure-heading"
+          title="How do you know it worked?"
+          text="Before and after numbers show timing, not proof that a change caused the move. They still tell you which changes to keep making."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {measure.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="agents-heading">
+        <SectionHeading
+          id="agents-heading"
+          title="Which agents can run auto SEO?"
+          text="Any agent that connects to an MCP server and runs on a schedule. Each guide shows how to set up the schedule in that agent, and the SEO automation hub writes the schedule for you."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="SEO in your own agent" text="Every agent side by side, and a builder that writes your schedule." icon={Calendar03Icon} href="/guides/seo-automation" link="SEO automation hub" />
+          <HomeCard title="Claude" text="The Claude SEO skill in Claude Code and claude.ai." icon={Robot01Icon} href="/guides/claude-seo" link="Claude guide" />
+          {agentGuides.map((guide) => <HomeCard title={guide.name} text={guide.card} icon={Robot01Icon} href={guide.path} link={`${guide.name} guide`} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Auto SEO questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="auto-seo-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="setup-heading">
+        <SectionHeading
+          id="setup-heading"
+          title="Set up SEO Skill in your agent"
+          text="Copy the prompt for your agent. It adds SEO Skill, signs you in with Google and checks it connects."
+        />
+        <SetupPrompts id="auto-seo-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

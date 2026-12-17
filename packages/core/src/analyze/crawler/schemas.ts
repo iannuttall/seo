@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { providerIdSchema } from '../../providers/contracts.js'
+import { BING_AI_CONTROLS } from '../../robots-directives.js'
 import { listRules } from '../../rules.js'
 import { analyticsConnectionSchema } from '../../types.js'
 import { CRAWL_SKIP_REASONS } from './crawl-skip-reasons.js'
@@ -395,7 +396,7 @@ export const crawlPageSnapshotSchema = z.object({
     .optional(),
   metaRobots: z.string().optional(),
   xRobotsTag: z.string().optional(),
-  bingAi: z.enum(['noarchive', 'nocache']).optional(),
+  bingAi: z.enum(BING_AI_CONTROLS).optional(),
   h1: z.string().optional(),
   h1Count: z.number().int().optional(),
   h2Count: z.number().int().optional(),

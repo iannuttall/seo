@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.84.0
+
+### Added
+
+- `seo lint` flags lines that point at an idea instead of saying it.
+  `faux-insight` now catches endings such as "nobody is talking about",
+  "every team should see", "people keep overlooking", "doesn't get enough
+  attention", "that stood out to me" and "the part most teams are
+  missing". A new `ranking` review lens asks about sentences such as "the
+  one I would watch first", and the read-for list asks the agent to look
+  for lines that grade a point instead of adding to it.
+
 ## 0.83.2
 
 ### Fixed

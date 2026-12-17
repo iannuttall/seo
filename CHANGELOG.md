@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.86.0
+
+### Added
+
+- The issues list tracks links won from outreach. A page URL suggestion
+  marked `started` is a page the person pitched: the issues section, and
+  the weekly audit before the Monday summary, read each one about once a
+  week (at most 20 a run) and record whether it links to the site, the
+  link target, whether it is nofollow, sponsored or ugc, and the day a link
+  was first seen. A page that cannot be read is never counted as having no
+  link. `seo next`'s earn-links step and the outreach guide tell the agent
+  to mark each page it emails, and the Monday summary lists links first
+  seen that week.
+
 ## 0.85.0
 
 ### Added

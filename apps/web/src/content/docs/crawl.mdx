@@ -158,6 +158,14 @@ The result lists every check it ran, with passes as well as problems. Each check
 
 The checker reads your home page and up to a few more pages, such as pricing, sign-up and three product pages. To check every page, ask your agent to crawl the site.
 
+### Check a site for spam in your browser
+
+To check whether a site shows the practices Google's [spam policies](https://developers.google.com/search/docs/essentials/spam-policies) name, open the free [spam score checker](/tools/spam-score-checker) and enter the domain. Use it on your own site after a sudden drop, or on a site before you get a link from it.
+
+It reads the home page and up to five pages from the sitemap as a browser, a phone, Googlebot and a visitor from Google search. It looks for a different page for Googlebot, redirects only some visitors get, hidden links and text, links for sale, keyword stuffing and copied pages. It also looks for pages ranking in Google for spam keywords the site isn't about, and reads the links pointing at it.
+
+Every check shows the points it adds, and the 0 to 100 score is their sum. It's our estimate, since Google doesn't publish or use a spam score. Junk links other people point at a site add nothing, and a check that couldn't finish never shows as low risk. To hand the fixes over, copy the prompt under the result into your agent.
+
 ## Check many sites at once
 
 To compare robots.txt, home pages and llms.txt across many sites, such as a list of competitors, ask for the sites check. It reads up to 1,000 sites a run, eight at a time, with three requests per site. It reads robots.txt, then the home page (unless robots.txt disallows it), then llms.txt.

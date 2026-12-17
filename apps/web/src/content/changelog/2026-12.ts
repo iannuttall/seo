@@ -14,6 +14,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
     kind: 'Improved',
+    title: 'Check any site against Google’s spam policies',
+    text: 'The free spam score checker now tests a site for cloaking, sneaky redirects, hidden links, spam pages in Google and link spam. It shows every check with the points it adds, and gives you a prompt to hand the fixes to your agent.',
+    link: {
+      href: '/docs/crawl#check-a-site-for-spam-in-your-browser',
+      label: 'Check a site for spam',
+    },
+  },
+  {
+    date: '2026-12-17',
+    kind: 'Improved',
     title: "Find pages that opt out of Bing's AI answers",
     text: "Your crawl now reports pages whose tags keep them out of Copilot and Bing's AI answers. For old noarchive and nocache tags, it says to remove them and add nothing if you want to be in those answers.",
     link: {

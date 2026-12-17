@@ -60,7 +60,10 @@ function xDirectiveTokens(
       const scoped = token.match(/^([a-z][a-z0-9_-]*):\s*(.*)$/i)
       const prefix = scoped?.[1]?.toLowerCase()
       const parameterizedDirective =
-        prefix === 'unavailable_after' || prefix?.startsWith('max-')
+        prefix === 'unavailable_after' ||
+        prefix === 'ai-grounding' ||
+        prefix === 'ai-training' ||
+        prefix?.startsWith('max-')
       if (scoped && !parameterizedDirective) {
         scopedAgent = prefix
         const directiveValue = scoped[2]?.trim()
@@ -126,20 +129,40 @@ export function hasXRobotsDirective(
   return xRobotsDirectives(value).has(directive)
 }
 
+export const BING_AI_CONTROLS = [
+  'grounding_disallow',
+  'grounding_disallowextended',
+  'noarchive',
+  'nocache',
+] as const
+export type BingAiControl = (typeof BING_AI_CONTROLS)[number]
+
 // Bing's controls for Copilot and Bing's AI answers, from the robots and
-// bingbot meta tags and the X-Robots-Tag header: noarchive keeps a page from
-// being linked in Copilot, nocache shows only its URL, title and snippet.
-// Bing treats a page with both as nocache.
+// bingbot meta tags and the X-Robots-Tag header. ai-grounding:disallow keeps
+// a page out of every AI answer Bing grounds, and disallowextended out of
+// the grounding Microsoft gives other companies. noarchive keeps a page from
+// being linked in Copilot, nocache shows only its URL, title and snippet;
+// Bing treats a page with both as nocache, and ignores both once the page
+// sets an AI Grounding preference, Allow included. A value this returns can
+// be passed back in as a tag, to combine the tags with the header.
 export function bingAiControl(
   meta: string[],
   header?: string,
-): 'noarchive' | 'nocache' | null {
+): BingAiControl | null {
   const tokens = [
     ...metaDirectiveTokens(meta),
     ...xDirectiveTokens(header, 'bingbot'),
-  ].map((token) => token.trim().toLowerCase())
-  if (tokens.includes('nocache')) return 'nocache'
-  if (tokens.includes('noarchive')) return 'noarchive'
+  ].map((token) => token.toLowerCase().replace(/\s+/g, ''))
+  const has = (...names: string[]) => names.some((n) => tokens.includes(n))
+  if (has('ai-grounding:disallow', 'grounding_disallow')) {
+    return 'grounding_disallow'
+  }
+  if (has('ai-grounding:disallowextended', 'grounding_disallowextended')) {
+    return 'grounding_disallowextended'
+  }
+  if (has('ai-grounding:allow')) return null
+  if (has('nocache')) return 'nocache'
+  if (has('noarchive')) return 'noarchive'
   return null
 }
 

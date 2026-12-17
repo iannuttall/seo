@@ -8,6 +8,7 @@ import {
 } from '../ai-bots.js'
 import { aiQueriesReport } from '../analyze/ai-queries.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
+import type { BingAiControl } from '../robots-directives.js'
 import { boundedText } from './page-facts.js'
 import type { AiAction, AiBreakdown } from './surfaces.js'
 import type { IndexStatus, PageFacts } from './types.js'
@@ -256,8 +257,9 @@ export type AiPageReadiness = {
   nosnippet: boolean
   // A max-snippet limit above 0, in characters, or null.
   snippetLimit: number | null
-  // Bing's noarchive or nocache, which limit Copilot, or null.
-  bing: 'noarchive' | 'nocache' | null
+  // Bing's AI Grounding opt-out, noarchive or nocache, which limit Copilot
+  // and Bing's AI answers, or null.
+  bing: BingAiControl | null
   // The canonical tag, when it names another URL.
   canonicalElsewhere: string | null
   // Characters of main text in the HTML as served, before any script runs;
@@ -311,6 +313,8 @@ export type AiSearchFix = {
     | 'nosnippet'
     | 'thin_html'
     | 'client_rendered'
+    | 'bing_grounding_disallow'
+    | 'bing_grounding_disallowextended'
     | 'bing_noarchive'
     | 'bing_nocache'
     | 'snippet_limit'
@@ -500,11 +504,25 @@ export function aiPageFix(
       text: "Google's AI features only link pages that can show a snippet. Remove nosnippet or max-snippet:0, or put data-nosnippet on just the part to hide.",
     }
   }
+  if (page.bing === 'grounding_disallow') {
+    return {
+      kind: 'bing_grounding_disallow',
+      title: "A page opts out of Bing's AI answers",
+      text: `Its ai-grounding:disallow tag tells Bing not to use the page in Copilot or any AI answer Bing grounds, from 1 February 2027. Remove the tag if the page should show there: with no tag, Bing allows it.`,
+    }
+  }
+  if (page.bing === 'grounding_disallowextended') {
+    return {
+      kind: 'bing_grounding_disallowextended',
+      title: "A page opts out of other companies' AI answers built on Bing",
+      text: `Its ai-grounding:disallowextended tag keeps the page in Copilot and Bing's own AI answers, but out of the Bing grounding Microsoft sells to other companies' AI tools, from 1 February 2027. Remove the tag if the page should show there too: with no tag, Bing allows it.`,
+    }
+  }
   if (page.bing === 'noarchive') {
     return {
       kind: 'bing_noarchive',
       title: "A page says noarchive, so Copilot won't link it",
-      text: `Bing reads noarchive as “don't link in Copilot”. Remove it if you didn't mean that. If you did, add Bing's new AI Grounding setting to the page, because from 1 February 2027 Bing stops reading noarchive for AI answers.`,
+      text: `Bing reads noarchive as “don't link in Copilot”. To be in Bing's AI answers, remove it and add nothing in its place. Only if you meant to keep the page out, set Bing's AI Grounding preference on the page and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading noarchive for AI answers.`,
     }
   }
   if (
@@ -536,7 +554,7 @@ export function aiPageFix(
     return {
       kind: 'bing_nocache',
       title: 'A page says nocache, so Copilot shows only its title and snippet',
-      text: `Remove nocache if you want Copilot to use the page's text. From 1 February 2027 Bing replaces it with an AI Grounding setting for AI answers.`,
+      text: `To be in Bing's AI answers, remove nocache and add nothing in its place. Only if you meant to limit the page, set Bing's AI Grounding preference on it and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading nocache for AI answers.`,
     }
   }
   return null

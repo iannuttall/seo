@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  bingAiControl,
   effectiveRobotsDirectives,
   effectiveSnippetControl,
   xRobotsDirectives,
@@ -89,5 +90,37 @@ test('snippet controls distinguish limits, zero, unlimited, and other bots', () 
         },
       ],
     },
+  )
+})
+
+test("Bing's AI Grounding preference wins over noarchive and nocache", () => {
+  // Bing's own examples: the bingbot meta tag and a scoped header.
+  assert.equal(
+    bingAiControl(['noarchive, ai-grounding:disallowextended']),
+    'grounding_disallowextended',
+  )
+  assert.equal(
+    bingAiControl([], 'Bingbot: ai-grounding:disallow'),
+    'grounding_disallow',
+  )
+  // Unscoped, the preference is a directive, not a crawler name, so the
+  // noarchive after it still counts for every crawler.
+  assert.equal(
+    bingAiControl([], 'ai-grounding: DisallowExtended, nocache'),
+    'grounding_disallowextended',
+  )
+  assert.equal(bingAiControl([], 'googlebot: ai-grounding:disallow'), null)
+  // Bing ignores noarchive and nocache once a page sets a preference.
+  assert.equal(bingAiControl(['nocache', 'ai-grounding:allow']), null)
+  assert.equal(bingAiControl(['noarchive', 'nocache']), 'nocache')
+  // A returned value passed back as a tag combines the meta tags with the
+  // header.
+  assert.equal(
+    bingAiControl(['noarchive'], 'bingbot: ai-grounding:disallow'),
+    'grounding_disallow',
+  )
+  assert.equal(
+    bingAiControl(['grounding_disallowextended'], 'bingbot: nocache'),
+    'grounding_disallowextended',
   )
 })

@@ -308,8 +308,8 @@ async function facts(
     }
     out.robots = [headerRobots, head.robots].filter(Boolean).join(', ') || null
     out.google_noindex = headerNoindex || head.google_noindex
-    // Header and tag together: the tighter limit, and nocache over
-    // noarchive, as Bing reads both.
+    // Header and tag together: the tighter snippet limit, and Bing's
+    // controls read as one set of tags, as Bing reads both.
     if (out.google_nosnippet) delete out.google_snippet_limit
     else if (headerSnippet.maxCharacters && head.google_snippet_limit) {
       out.google_snippet_limit = Math.min(
@@ -317,9 +317,10 @@ async function facts(
         head.google_snippet_limit,
       )
     }
-    if (headerBing === 'nocache' || head.bing_ai === 'nocache') {
-      out.bing_ai = 'nocache'
-    }
+    const bingAi = bingAiControl(
+      [headerBing, head.bing_ai].flatMap((tag) => (tag ? [tag] : [])),
+    )
+    if (bingAi) out.bing_ai = bingAi
   } catch (error) {
     out.error = error instanceof Error ? error.message : 'fetch failed'
   }

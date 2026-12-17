@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    kind: 'Improved',
+    title: "Find pages that opt out of Bing's AI answers",
+    text: "Your crawl now reports pages whose tags keep them out of Copilot and Bing's AI answers. For old noarchive and nocache tags, it says to remove them and add nothing if you want to be in those answers.",
+    link: {
+      href: '/docs/crawl#pages-kept-out-of-copilot-answers',
+      label: 'Pages kept out of Copilot answers',
+    },
+  },
+  {
+    date: '2026-12-17',
     kind: 'New',
     title: 'See which outreach emails won a link',
     text: 'Pages you pitch are read about once a week for a link to your site. Ask your agent which pitches link to you now, and your Monday summary lists links first seen that week, with whether each is nofollow.',

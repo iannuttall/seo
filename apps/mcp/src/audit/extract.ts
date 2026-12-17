@@ -1,4 +1,4 @@
-import { bingAiControl } from '@seo/core/commands'
+import { type BingAiControl, bingAiControl } from '@seo/core/commands'
 import { hasMetaRobotsDirective } from '@seo/core/hosted'
 import { Parser } from 'htmlparser2'
 
@@ -28,9 +28,9 @@ export type PageFacts = {
   google_noindex: boolean
   // A nofollow in the robots meta tag, which this crawler honours.
   nofollow: boolean
-  // Bing's noarchive or nocache in the robots or bingbot meta tags (not the
-  // header).
-  bing_ai: 'noarchive' | 'nocache' | null
+  // Bing's AI Grounding opt-out, noarchive or nocache in the robots or
+  // bingbot meta tags (not the header).
+  bing_ai: BingAiControl | null
   lang: string | null
   // application/ld+json blocks whose JSON does not parse.
   jsonld_invalid: number

@@ -8,6 +8,7 @@ import {
 import { AUDIT_RULES } from './audit.js'
 import { type ConversionCount, conversionLine } from './conversions.js'
 import type { IssueMeasure, StoredIssue } from './issues.js'
+import { isPitch, weekLinks } from './link-won.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
 // The weekly summary of the sites in the weekly site audit beta: one
@@ -120,6 +121,10 @@ export type WeekSite = {
   work?: {
     live: { total: number; items: WeekWorkItem[] }
     waiting: { total: number; items: WeekWorkItem[] }
+    // Pitched pages (link-won.ts): links first seen during the week, and
+    // how many pitched pages there are. Missing from summaries saved
+    // before it was kept.
+    links?: { pitched: number; won: { total: number; items: WeekWorkItem[] } }
   }
 }
 
@@ -862,6 +867,7 @@ export function weekWork(
     within: (at: number) => boolean,
   ) => {
     const all = issues
+      .filter((issue) => !isPitch(issue))
       .filter((issue) => issue.mark === mark && issue.marked_at)
       .filter((issue) => within(Date.parse(issue.marked_at as string)))
       .map((issue) => ({
@@ -878,6 +884,7 @@ export function weekWork(
   return {
     live: items('fixed', (at) => at >= startMs && at < endMs),
     waiting: items('started', () => true),
+    links: weekLinks(issues, startMs, endMs, MAX_WORK),
   }
 }
 
@@ -885,7 +892,9 @@ export function weekWork(
 // wait for the person's review, each with its pull request when noted.
 function workLines(site: WeekSite, brief: boolean): string[] {
   const work = site.work
-  if (!work?.live.total && !work?.waiting.total) return []
+  if (!work) return []
+  const won = work.links?.won ?? { total: 0, items: [] }
+  if (!work.live.total && !work.waiting.total && !won.total) return []
   const item = (entry: WeekWorkItem, when: string) => {
     const subject = entry.subject.replace(/https?:\/\/[^\s/]+/g, '') || '/'
     const note = entry.note
@@ -919,13 +928,31 @@ function workLines(site: WeekSite, brief: boolean): string[] {
       work.waiting.total
         ? `${plural(work.waiting.total, 'change')} ${work.waiting.total === 1 ? 'waits' : 'wait'} for your review`
         : '',
+      won.total
+        ? `${plural(won.total, 'page')} you pitched ${won.total === 1 ? 'now links' : 'now link'} to you`
+        : '',
     ].filter(Boolean),
   )}.`
   if (brief) return [head]
+  const pitched = work.links?.pitched ?? 0
   return [
     head,
     ...group(work.live, 'Went live', 'live'),
     ...group(work.waiting, 'Waiting for review', 'since'),
+    ...(won.total
+      ? [
+          `  - Links won from outreach (${won.total} of ${plural(pitched, 'pitched page')}, read from each page's HTML):`,
+          ...won.items.map(
+            (entry) =>
+              `    - ${pageLink(entry.subject)}, first seen ${dayLabel(entry.on)}${entry.note ? `: ${entry.note}` : ''}.`,
+          ),
+          ...(won.total > won.items.length
+            ? [
+                `    - And ${won.total - won.items.length} more in the issues list.`,
+              ]
+            : []),
+        ]
+      : []),
   ]
 }
 

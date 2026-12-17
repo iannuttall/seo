@@ -133,6 +133,16 @@ Each reason points to a real page on your site. When nothing on your site fits, 
 
 Your agent never offers payment, a link back, a guest post or anchor text, and it skips sites that sell links. Google calls those [link schemes](https://developers.google.com/search/docs/essentials/spam-policies#link-spam). A page that turns you down is marked, so the [SEO loop](/docs/next) doesn't propose it again.
 
+### See which pitches won a link
+
+Once you've sent an email, your agent adds the page to the site's issues list as pitched. About once a week, the [SEO loop](/docs/next) and the [weekly site audit](/docs/alerts#weekly-summary) read each pitched page and look for a link to your site in its HTML.
+
+```prompt
+Which pages I pitched link to example.com now?
+```
+
+You get each page that links to you, the page it links to, whether the link is marked nofollow, sponsored or ugc, and the day it was first seen. The Monday summary lists links first seen that week. A page that couldn't be read, such as one that returns an error or draws its content with JavaScript, says so and is tried again later. It's never counted as having no link. When you give up on a pitch, ask your agent to dismiss it and the reads stop.
+
 ## Check what AI says about you
 
 Once a month, [the SEO loop](/docs/next) has your agent ask AI assistants up to 10 questions about your business by name, such as "How much does it cost?" or "Does it have this feature?". It takes them from what buyers really ask: searches in Search Console that name your brand and ask something, the questions your customers ask support or sales, and what visitors search for on your site. Questions about price, plans, limits, billing, security and who it's for come first. Ten questions cost about {usage(10 * COST.aiQuestion)} of usage.

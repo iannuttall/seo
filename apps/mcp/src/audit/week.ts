@@ -4,7 +4,9 @@ import {
   brandNames,
   brandSplit,
   can,
+  checkPitches,
   conversionNames,
+  LINK_CHECKS_PER_RUN,
   MEASURES_PER_RUN,
   measureFixed,
   notBrand,
@@ -251,16 +253,26 @@ async function aiVisits(
 // summary reads them: at most MEASURES_PER_RUN Search Console calls for
 // the whole account, sites in order. A call that fails, or a fix past the
 // cap, waits for the next run (the issues section, or next week).
+// It also reads the pitched pages that are due for a link to the site, at
+// most LINK_CHECKS_PER_RUN for the account.
 async function measureSites(env: Env, userId: string, now: number) {
   const store = siteIssues(env, userId)
   const read = directory(env, await accountsOf(env, userId)).searchAnalytics()
   let left = MEASURES_PER_RUN
+  let reads = LINK_CHECKS_PER_RUN
   for (const site of await auditSites(env, userId)) {
-    if (left <= 0) return
+    if (left <= 0 && reads <= 0) return
     const issues = await store.read(site.property)
-    if (!issues?.some((issue) => issue.mark === 'fixed')) continue
-    const measured = await measureFixed(
+    if (!issues?.length) continue
+    const pitches = await checkPitches(
       issues,
+      site.property,
+      new Date(now),
+      reads,
+    )
+    reads -= pitches.calls
+    const measured = await measureFixed(
+      pitches.issues,
       site.property,
       read,
       new Date(now),

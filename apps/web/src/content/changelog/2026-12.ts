@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    kind: 'Improved',
+    title: 'Copy checks catch lines that point at an idea',
+    text: 'Lines such as "the thing nobody is talking about" or "the shift every team should see" are now errors. A line such as "the one I would watch first" comes back for review, so your agent says the point instead.',
+    link: {
+      href: '/docs/lint#catch-lines-that-point-at-an-idea-instead-of-saying-it',
+      label: 'Catch lines that point at an idea',
+    },
+  },
+  {
+    date: '2026-12-17',
     kind: 'Fixed',
     title: 'Copy checks catch more "X, not Y" lines',
     text: 'A line such as "If a page ranks third and still gets no clicks, the fix is the title, not the ranking" was only flagged for review. It is now an error with a fix, like the same line without its opening clause.',

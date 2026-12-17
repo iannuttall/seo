@@ -386,6 +386,13 @@ const PROOF =
 const ABSOLUTE =
   /\b(?:(?:and|or) )?(?:almost |practically |virtually )?nothing else\b|\bthe only (?:way|route|thing|reason|factor|signal|path|source)\b|(?<!\b(?:that|which|who) )\b(?:never|always) (?:works?|helps?|ranks?|gets?|cites?|matters?|counts?|wins?|fails?)\b|(?<!\b(?:not|no|never|cannot|\w+n['\u2019]t) )\bguarantee[sd]? (?:a|an|the|you|your|that|it|rankings?|results?|traffic|citations?|clicks)\b|\bno (?:one|site|page|brand|engine) (?:can|will|ever)\b/gi
 
+// A sentence that ranks a point instead of saying it: "The result blocks
+// change is the one I would watch first", "the one agencies can act on this
+// week". The frame alone is an ordinary decision ("the one I'd write
+// first"), so it needs an attention verb in the same clause.
+const RANKING =
+  /\b(?:is|are|was) the (?:one|part|thing|shift|bit|unlock|piece|change|point)\b[^.!?]{0,40}?(?:\b(?:I|I'd|I would|we|we'd|we would|you|you'd) (?:watch|build around|act on|keep an eye on)\b|\bto watch\b|\b(?:can|could|should) act on\b|\bstood out\b)/gi
+
 // Title shapes Google's AI search guide gives as commodity content: "7
 // Tips for First-Time Homebuyers", "top 10 things to consider". A heuristic.
 const COMMODITY_TITLE =
@@ -504,6 +511,19 @@ function reviews(ctx: Context) {
         start,
         end,
         `Does your source cover every case "${found[0]}" claims? Narrow it to what the evidence shows, or say it's your view.`,
+      )
+    }
+    RANKING.lastIndex = 0
+    for (const found of block.norm.matchAll(RANKING)) {
+      const start = found.index ?? 0
+      if (insideQuotes(block.norm, start, start + found[0].length)) continue
+      const sentence = sentenceAt(sentences, start)
+      ctx.review(
+        'ranking',
+        block,
+        sentence.start,
+        sentence.end,
+        'This ranks a point ("the one I would watch") instead of saying it. What does the reader learn? State the finding or the reason instead.',
       )
     }
     SUPERLATIVE.lastIndex = 0

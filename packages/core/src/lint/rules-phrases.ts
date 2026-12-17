@@ -216,10 +216,17 @@ export const PHRASE_RULES: PhraseRule[] = [
     family: 'ai',
     level: 'error',
     description:
-      'Claims of hidden knowledge: "what nobody tells you", "the part most people miss", "This is the finding that only shows up...".',
+      'Claims of hidden knowledge: "what nobody tells you", "the part most teams are missing", "the thing nobody is talking about", "This is the finding that only shows up...".',
     patterns: [
       /\bwhat (?:nobody|no one|most people) (?:tells? you|gets? wrong|misses|realizes?|realises?|talks? about|knows?)\b/gi,
-      /\bthe (?:part|thing|bit) (?:everyone|most people|nobody|no one) (?:miss(?:es)?|skips?|gets? wrong|ignores?|forgets?|overlooks?)\b/gi,
+      /\bthe (?:part|thing|bit|one|shift|unlock|piece) (?:that )?(?:everyone|most (?:people|teams|marketers|brands|sites|founders|agencies|SEOs|businesses|writers)|nobody|no one) (?:(?:is|are|keep) )?(?:miss(?:es|ing)?|skip(?:s|ping)?|gets? wrong|getting wrong|ignor(?:es|ing)|forget(?:s|ting)?|overlook(?:s|ing)?)\b/gi,
+      // Attention endings: "the shift every team should see", "the part
+      // that doesn't get enough attention".
+      /\b(?:nobody|no one)(?:'s| is| are) (?:talking|writing) about\b/gi,
+      /\bevery (?:team|marketer|founder|SEO|brand|agency|business|site owner|developer|writer) (?:should|needs to|must) (?:see|know|read|watch|hear)\b/gi,
+      /\bpeople keep (?:overlooking|missing|ignoring|forgetting|getting wrong)\b/gi,
+      /\b(?:doesn't|does not|don't|do not) get (?:enough|nearly enough|the) attention\b/gi,
+      /\b(?:that|which|what) (?:really )?stood out to me\b/gi,
       /\bthis is the (?:part|finding|insight|bit|thing|lesson|piece) (?:that )?(?:only|most|nobody|no one|everyone|I didn't|I did not|you won't)\b/gi,
       /\bthe (?:dirty|open|best-kept|little-known) secret\b/gi,
       /\b(?:a problem nobody talks about|the insight everyone's missing|most people don't reali[sz]e)\b/gi,

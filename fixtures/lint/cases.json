@@ -3118,6 +3118,74 @@
       "id": "control-554",
       "text": "## 2 cited, 1 mentioned\n\nThree answers in total.",
       "expect": null
+    },
+    {
+      "id": "tell-346",
+      "text": "The pricing page is the part most teams are missing.",
+      "expect": ["faux-insight"]
+    },
+    {
+      "id": "tell-347",
+      "text": "Internal linking is the thing nobody is talking about.",
+      "expect": ["faux-insight"]
+    },
+    {
+      "id": "tell-348",
+      "text": "Query fan-out is the shift every team should see.",
+      "expect": ["faux-insight"]
+    },
+    {
+      "id": "tell-349",
+      "text": "The second chart is the bit that stood out to me.",
+      "expect": ["faux-insight"]
+    },
+    {
+      "id": "tell-350",
+      "text": "Entity coverage is the unlock people keep overlooking.",
+      "expect": ["faux-insight"]
+    },
+    {
+      "id": "tell-351",
+      "text": "The crawl budget section is the part that doesn't get enough attention.",
+      "expect": ["faux-insight"]
+    },
+    {
+      "id": "tell-352",
+      "text": "The result blocks change is the one I would watch first. When raters judge the snippet separately from the page, a title that overpromises will drag a good page down.",
+      "expect": ["ranking"],
+      "review": true
+    },
+    {
+      "id": "tell-353",
+      "text": "The multi-part point is the one agencies can act on this week. We'd pull the longest questions a page already shows up for in Search Console.",
+      "expect": ["ranking"],
+      "review": true
+    },
+    {
+      "id": "tell-354",
+      "text": "The multi-part queries point is the one I'd build around first, because a page that answers every part of a query is also the page other sites can cite.",
+      "expect": ["ranking"],
+      "review": true
+    },
+    {
+      "id": "control-555",
+      "text": "\"pdf generator api\" is the one I'd go after. It has a difficulty of 3, and the results page is weak.",
+      "expect": null
+    },
+    {
+      "id": "control-556",
+      "text": "\"devin vs cursor\" is the one I'd write first. Someone searching it already knows both tools.",
+      "expect": null
+    },
+    {
+      "id": "control-557",
+      "text": "Update the page that day and send it to Index My Site, so the page with the new number is the one Google sees first.",
+      "expect": null
+    },
+    {
+      "id": "control-558",
+      "text": "I think most sites skip it because it does nothing for Google.",
+      "expect": null
     }
   ]
 }

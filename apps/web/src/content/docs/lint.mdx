@@ -116,6 +116,20 @@ Your agent can also list every rule with its id, category, level and what it loo
 
 One AI word on its own, such as a single "delve", is a warning. Two or more in a piece are errors, because the pile-up is the signal.
 
+## Catch lines that point at an idea instead of saying it
+
+AI-written posts and comments often spotlight a point instead of making it: "Internal linking is the thing nobody is talking about", or "The result blocks change is the one I would watch first". The reader learns that something matters, but not what it is or why.
+
+```prompt
+Check my LinkedIn post draft for lines that point at an idea instead of saying it
+```
+
+The check finds these in three ways:
+
+- An ending that claims hidden knowledge, such as "most teams are missing", "every team should see", "people keep overlooking", "doesn't get enough attention" or "that stood out to me", is an error. Cut the setup and state the finding.
+- A sentence that ranks a point with "the one I would watch", "the one agencies can act on" or "the one I'd build around" comes back to review, because "the one I'd write first" is often a real decision. Keep it when the next words give the reason.
+- Lines that grade a point, such as "The X point is a useful audit prompt", are too varied for a pattern, so every result asks your agent to read the copy for them.
+
 ## Fix a finding without adding facts
 
 Each fix asks you to cut the words or to use a fact the text already gives. When you rewrite a flagged line, don't add a number, name or customer story to make it concrete. If the text has no fact to use, cut the line. Then run the check again until it reports no errors.

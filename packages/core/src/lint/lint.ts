@@ -39,6 +39,8 @@ export const LINT_REVIEW_LENSES: Record<string, string> = {
   absolute:
     'A claim that covers every case, such as "and nothing else" or "the only way", that may be broader than its source.',
   'mic-drop': 'A short closing line that may only restate the paragraph.',
+  ranking:
+    'A sentence that ranks a point instead of saying it, such as "the one I would watch first" or "the one agencies can act on this week".',
   'swap-test':
     'A headline or description that could sit on a competitor’s page unchanged.',
   proof: 'A customer count or percentage that needs a source.',
@@ -55,10 +57,11 @@ export const LINT_REVIEW_LENSES: Record<string, string> = {
 // What a pattern can't judge, for the agent to read the copy for itself.
 // From Google's 10 December 2026 rater guidelines, which rate clearly
 // exaggerated product claims (section 5.2.3) and fake dates (section 9.4)
-// Low.
+// Low, plus the grading lines the ranking lens is too narrow to find.
 export const LINT_READ_FOR = [
   'Claims about the product or business that nothing on the page backs up, such as "the best on the market", "#1 rated", "the highest rated CRM in the UK" or "the best in the industry". Add the number or source beside each one, or say it plainly.',
   'An "updated" date on copy whose content did not change. Change the date only when the content changed.',
+  'Sentences that grade or rank a point instead of adding to it, such as "The X point is a useful audit prompt" or "X is the one I would watch first". Say the finding or the reason instead.',
 ]
 
 // The rules and review lenses as a readable list, optionally limited to
@@ -112,6 +115,7 @@ const LENS_CATEGORY: Record<string, LintCategory> = {
   staccato: 'ai',
   anaphora: 'ai',
   'mic-drop': 'ai',
+  ranking: 'ai',
 }
 const lensCategory = (lens: string): LintCategory =>
   LENS_CATEGORY[lens] ?? 'copy'

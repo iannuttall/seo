@@ -974,6 +974,54 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'bing_grounding_disallow',
+    title: "ai-grounding:disallow keeps the page out of Bing's AI answers",
+    category: 'indexability',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      'From 1 February 2027 Bing reads ai-grounding:disallow, in the robots or bingbot meta tag or the X-Robots-Tag header, as "don\'t use this page in Copilot or any AI answer Bing grounds". The page can still rank in Bing search.',
+    howToFix:
+      "Remove the tag if the page should show in Bing's AI answers. With no tag, Bing allows it, so add nothing in its place.",
+    impactIfIgnored:
+      "Copilot and Bing's AI answers use other sites' pages instead of this one.",
+    howToVerify:
+      'Re-run the crawl and confirm neither the robots or bingbot meta tag nor the X-Robots-Tag header has ai-grounding:disallow.',
+    review: {
+      question: "Is the page meant to stay out of Bing's AI answers?",
+      changeOnlyIf:
+        "Remove the tag when the person wants the page in Bing's AI answers.",
+      ifNotNeeded: 'Record that the opt-out is deliberate.',
+    },
+    agentHints: {
+      evidenceFields: ['page.bingAi', 'page.metaRobots', 'page.xRobotsTag'],
+    },
+  },
+  {
+    id: 'bing_grounding_disallowextended',
+    title:
+      "ai-grounding:disallowextended keeps the page out of other companies' AI answers built on Bing",
+    category: 'indexability',
+    defaultSeverity: 'low',
+    whyItMatters:
+      'From 1 February 2027 Bing reads ai-grounding:disallowextended, in the robots or bingbot meta tag or the X-Robots-Tag header, as "use this page in Copilot and Bing\'s own AI answers, but not in the grounding Microsoft provides to other companies\' AI tools".',
+    howToFix:
+      'Remove the tag if the page should show in AI tools that search the web through Bing. With no tag, Bing allows it, so add nothing in its place.',
+    impactIfIgnored:
+      'AI tools that ground their answers on Bing through Microsoft can no longer use the page.',
+    howToVerify:
+      'Re-run the crawl and confirm neither the robots or bingbot meta tag nor the X-Robots-Tag header has ai-grounding:disallowextended.',
+    review: {
+      question:
+        "Is the page meant to stay out of other companies' AI tools that use Bing?",
+      changeOnlyIf:
+        'Remove the tag when the person wants the page in those AI tools too.',
+      ifNotNeeded: 'Record that the opt-out is deliberate.',
+    },
+    agentHints: {
+      evidenceFields: ['page.bingAi', 'page.metaRobots', 'page.xRobotsTag'],
+    },
+  },
+  {
     id: 'bing_noarchive',
     title: "noarchive keeps the page out of Copilot's links",
     category: 'indexability',
@@ -981,7 +1029,7 @@ const RULE_DEFINITIONS = [
     whyItMatters:
       'Bing reads noarchive, in the robots or bingbot meta tag or the X-Robots-Tag header, as "don\'t link this page in Copilot". It is often left over from when it only hid the cached copy.',
     howToFix:
-      "Remove noarchive if you didn't mean that. If you did, publish Bing's AI Grounding preference on the page and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading noarchive for AI answers.",
+      "To be in Bing's AI answers, remove noarchive and add nothing in its place. Only if you meant to keep the page out, publish Bing's AI Grounding preference on the page and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading noarchive for AI answers.",
     impactIfIgnored:
       'Copilot can answer from the page without linking to it, so the page earns no visits from those answers.',
     howToVerify:
@@ -1006,7 +1054,7 @@ const RULE_DEFINITIONS = [
     whyItMatters:
       'Bing reads nocache, in the robots or bingbot meta tag or the X-Robots-Tag header, as "use only the URL, title and snippet in Copilot". Copilot cannot use the rest of the page to answer, so it is less likely to cite it.',
     howToFix:
-      "Remove nocache if you want Copilot to use the page's text. If you meant it, publish Bing's AI Grounding preference on the page and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading nocache for AI answers.",
+      "To be in Bing's AI answers, remove nocache and add nothing in its place. Only if you meant to limit the page, publish Bing's AI Grounding preference on the page and record it in Bing Webmaster Tools before 1 March 2027, when Bing stops reading nocache for AI answers.",
     impactIfIgnored:
       'Copilot answers from other pages that let it read their text.',
     howToVerify:
@@ -1649,6 +1697,8 @@ const RULE_RECOMMENDATIONS: Partial<Record<RuleId, RuleRecommendation>> = {
   title_too_wide: 'review',
   title_too_short: 'review',
   meta_description_too_short: 'review',
+  bing_grounding_disallow: 'review',
+  bing_grounding_disallowextended: 'review',
   bing_noarchive: 'review',
   bing_nocache: 'review',
   h1_multiple: 'review',

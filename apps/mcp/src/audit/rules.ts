@@ -364,6 +364,18 @@ function rules(
     },
     {
       // A noindex page is out of Bing too, so its noindex finding says it.
+      rule: 'bing_grounding_disallow',
+      sql: `SELECT url AS subject, json_object('meta', robots, 'header', x_robots) AS details
+        FROM pages WHERE ${HTML_OK} AND bing_ai = 'grounding_disallow' AND NOT ${NOINDEX}
+        ORDER BY url`,
+    },
+    {
+      rule: 'bing_grounding_disallowextended',
+      sql: `SELECT url AS subject, json_object('meta', robots, 'header', x_robots) AS details
+        FROM pages WHERE ${HTML_OK} AND bing_ai = 'grounding_disallowextended' AND NOT ${NOINDEX}
+        ORDER BY url`,
+    },
+    {
       rule: 'bing_noarchive',
       sql: `SELECT url AS subject, json_object('meta', robots, 'header', x_robots) AS details
         FROM pages WHERE ${HTML_OK} AND bing_ai = 'noarchive' AND NOT ${NOINDEX}

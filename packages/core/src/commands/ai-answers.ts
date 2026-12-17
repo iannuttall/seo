@@ -188,8 +188,9 @@ const ENGINES: Engine[] = [
     means: 'the Gemini app, read by DataForSEO',
     post: 'v3/ai_optimization/gemini/llm_scraper/task_post',
     get: 'v3/ai_optimization/gemini/llm_scraper/task_get/advanced/',
+    // No locations: Gemini's list is over 40 MB of cities and outlasts the
+    // read timeout, and its countries and codes are the same as Google's.
     languages: 'v3/ai_optimization/gemini/llm_scraper/languages',
-    locations: 'v3/ai_optimization/gemini/llm_scraper/locations',
     task: (question, market) => ({ keyword: question, ...market }),
     // The answer as Markdown and the sources Gemini cited.
     shown: (result) => {

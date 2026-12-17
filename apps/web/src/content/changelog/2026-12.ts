@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-17',
+    kind: 'Fixed',
+    title: 'AI answer checks no longer stop before asking',
+    text: 'Checking what ChatGPT, Gemini and Google’s AI say about your site could stop after 30 seconds without an answer on a slower connection. It now starts asking in seconds.',
+    link: {
+      href: '/docs/ai-visibility#check-whether-ai-answers-cite-your-site',
+      label: 'Check whether AI answers cite your site',
+    },
+  },
+  {
     date: '2026-12-16',
     kind: 'New',
     title: 'Find what AI answers leave out about your business',

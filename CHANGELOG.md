@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.89.0
+
+### Added
+
+- The AI agent fetch checks in `seo crawl`, the weekly site audit and the
+  AI search check also ask for pages as `Google-Lens`, the fetcher Google's
+  AI Mode uses when someone pastes a URL, so a firewall that turns it away
+  is reported. `AI_FETCH_AGENTS` gains the entry.
+- Server log parsing counts `Google-Lens` as an AI fetch for a person. It
+  gets no robots.txt verdict, because Google says its user-triggered
+  fetchers generally ignore robots.txt.
+
+### Changed
+
+- The AI search check's noindex fix no longer says noindex keeps a page
+  out of AI Mode altogether: AI Mode won't find it for a question, but
+  reads it when someone pastes its URL.
+
 ## 0.88.0
 
 ### Changed

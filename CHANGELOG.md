@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.85.0
+
+### Added
+
+- The shared core now includes the page reader behind the free agent
+  readiness checker on seoskill.dev. It reads a page's links, forms,
+  prices, sign-in walls and agent files. No CLI command or MCP tool changes
+  in this release.
+
 ## 0.84.0
 
 ### Added

@@ -59,6 +59,14 @@ const CRAWLERS: readonly Crawler[] = [
       patterns: [family.toLowerCase()],
     }),
   ),
+  // Google's fetcher for URLs a person gives AI Mode or Google Lens. It
+  // ignores robots.txt, so it stays out of AI_BOTS and its robots verdicts.
+  {
+    family: 'Google-Lens',
+    category: 'ai',
+    purpose: 'user',
+    patterns: ['google-lens'],
+  },
   ...SEARCH_CRAWLERS,
 ]
 

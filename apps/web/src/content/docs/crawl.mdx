@@ -127,7 +127,9 @@ None of these change your Google rankings: Google says [its Search doesn't use l
 
 ### Pages that turn AI agents away
 
-Ask your agent to crawl your site and check that AI assistants can open your key pages. The crawl asks for your home page and up to five pages buyers ask about, such as pricing, docs, sign-up and contact, as OAI-SearchBot, ChatGPT-User, PerplexityBot and Claude-SearchBot. It only asks as an agent your robots.txt lets in, and only for pages the crawl itself loaded.
+Ask your agent to crawl your site and check that AI assistants can open your key pages. The crawl asks for your home page and up to five pages buyers ask about, such as pricing, docs, sign-up and contact, as OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot and Google-Lens. It only asks as an agent your robots.txt lets in, and only for pages the crawl itself loaded.
+
+Google [lists Google-Lens](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers) as the fetcher for URLs people give Google Lens and Google Search, and [tests by SEOs](https://tamethebots.com/blog-n-bits/google-and-google-lens-user-agents) found AI Mode uses it when someone pastes a URL. Google says fetchers like it generally ignore robots.txt, so your firewall decides whether it gets in. It asked only for the HTML, and [another test](https://natzir.com/posicionamiento-buscadores/gemini-ai-mode-noindex/) found it runs no JavaScript and reads noindex pages too, so put anything private behind a sign-in.
 
 A page that answers an agent with an error or a bot check comes back as an issue, with each agent and what it got. That usually means a firewall or CDN rule, such as Cloudflare's AI crawler setting. The requests come from the crawl's address, not the agents' own, so check that rule or your server logs before you change anything. A rate limit isn't counted, since the check's own requests can cause it. Pages are picked by their address, so a pricing page at an unusual address can be missed.
 

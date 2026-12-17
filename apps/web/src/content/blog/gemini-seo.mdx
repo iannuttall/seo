@@ -32,6 +32,8 @@ The controls are easy to mix up, so here's what each one reaches:
 | Search generative AI control | Search Console settings | AI Overviews, AI Mode and generative AI in Discover |
 | Googlebot rules, `noindex`, snippet tags | robots.txt or page HTML | Google Search, AI Overviews and AI Mode included, and anything grounded in the Search index, the Gemini app included |
 
+Noindex doesn't stop Gemini or AI Mode reading a page when someone pastes its URL, and robots.txt may not either. [Natzir Turrado](https://natzir.com/posicionamiento-buscadores/gemini-ai-mode-noindex/) found both fetch it live and read it, noindex or not, though Gemini failed on pages that weren't indexed and weighed 170 KB or more. Google says the [fetcher AI Mode uses](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers) generally ignores robots.txt. Put anything private behind a sign-in.
+
 The Search Console control's [help page](https://support.google.com/webmasters/answer/16908024) doesn't list the Gemini app, so it isn't the switch for Gemini. If you want the Gemini app to cite you, check that nobody added Google-Extended to your robots.txt. The [AI crawler list](/blog/ai-crawler-user-agents#google-extended) has the token next to every other AI bot, and SEO Skill's crawl reads your robots.txt rules for each of them.
 
 <AgentStep setup prompt="Check whether my robots.txt blocks Google-Extended or any other AI bot, with search bots and training bots listed separately." local="Crawls fetch pages from your site, so they run on your own machine." />

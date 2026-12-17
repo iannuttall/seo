@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
     kind: 'Improved',
+    title: 'Catch a firewall that blocks AI Mode',
+    text: "Crawls and AI search checks now ask for your key pages as Google-Lens, the fetcher Google's AI Mode uses when someone pastes your URL, and flag a firewall that turns it away. Server logs count its visits as fetches for a person.",
+    link: {
+      href: '/docs/crawl#pages-that-turn-ai-agents-away',
+      label: 'Pages that turn AI agents away',
+    },
+  },
+  {
+    date: '2026-12-17',
+    kind: 'Improved',
     title: "Find pages that opt out of Bing's AI answers",
     text: "Your crawl now reports pages whose tags keep them out of Copilot and Bing's AI answers. For old noarchive and nocache tags, it says to remove them and add nothing if you want to be in those answers.",
     link: {

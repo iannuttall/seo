@@ -78,6 +78,11 @@ const faq = [
       'Not if you want it out of Google. robots.txt controls crawling. It does not keep a URL out of the index: Google can still list a blocked URL from links to it, and it never sees a noindex on a page it is not allowed to crawl.',
   },
   {
+    question: 'Does noindex hide a page from AI Mode and Gemini?',
+    answer:
+      "Not when someone pastes its URL. AI Mode and Gemini won't find a noindex page for a question, but in tests by SEOs they fetched a URL a person gave them and read it, noindex or not. Google says the fetcher AI Mode uses generally ignores robots.txt too. Put anything private behind a sign-in.",
+  },
+  {
     question: 'How long does Google take to drop a noindex page?',
     answer:
       'As long as it takes Googlebot to recrawl the page. Google says that can be months for a page it rarely visits. Request indexing in URL Inspection to ask for a recrawl. The Removals tool hides a URL faster, but only for about six months.',

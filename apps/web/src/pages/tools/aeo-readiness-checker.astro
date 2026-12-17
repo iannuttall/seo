@@ -25,7 +25,7 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 
 const ready = [
   { title: 'AI crawlers in robots.txt', text: 'Your robots.txt read as each AI search crawler and Googlebot would read it. Crawlers that only collect pages for model training are kept apart, since blocking them is a choice. Google-Extended is the exception we flag, because blocking it also keeps you out of Gemini’s answers.' },
-  { title: 'Firewalls that turn AI crawlers away', text: 'Your home page asked for as OAI-SearchBot, ChatGPT-User, PerplexityBot and Claude-SearchBot, and as a browser. A 403 or a bot check for a crawler that robots.txt allows usually means a CDN rule, such as Cloudflare’s AI crawler setting.' },
+  { title: 'Firewalls that turn AI crawlers away', text: 'Your home page asked for as OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot and Google-Lens, the fetcher AI Mode uses for a page someone gives it, and as a browser. A 403 or a bot check for a crawler that robots.txt allows usually means a CDN rule, such as Cloudflare’s AI crawler setting.' },
   { title: 'Google index status', text: 'Each key page checked in Google’s URL Inspection. A page has to be indexed to show in AI Overviews or AI Mode.' },
   { title: 'noindex and snippet limits', text: 'A noindex tag, nosnippet or a max-snippet limit on a key page. Google only links pages in its AI features that can show a snippet, and quotes no more than the limit.' },
   { title: 'Copilot controls', text: 'Bing’s noarchive, which keeps a page from being linked in Copilot, and nocache, which shows only its title and snippet. Many sites set them for old cache reasons.' },

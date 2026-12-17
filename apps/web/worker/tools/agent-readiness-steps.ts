@@ -17,6 +17,7 @@ import {
   readMore,
   sitemapRobotsChecks,
 } from './agent-readiness-more.ts'
+import { type SelfServe, selfServeChecks } from './agent-readiness-self.ts'
 
 export const JOB_NAMES: Record<AgentJobKind, string> = {
   pricing: 'pricing',
@@ -42,7 +43,7 @@ export type ReadinessCheck = {
   page?: string
 }
 export type ReadinessStep = {
-  id: 'in' | 'find' | 'read' | 'fill' | 'pay' | 'steer'
+  id: 'in' | 'find' | 'read' | 'fill' | 'pay' | 'self' | 'steer'
   title: string
   state: StepState
   summary: string
@@ -111,9 +112,19 @@ export type State = {
     blocked: Array<{ agent: string; urls: string[] }>
   } | null
   https: 'yes' | 'no' | 'unknown' | null
-  files: Array<{ name: string; url: string; found: boolean | null }>
+  files: Array<{
+    name: string
+    url: string
+    found: boolean | null
+    // Kept only for llms.txt and the MCP card, which later checks read.
+    text?: string
+  }>
   // Whether the home page answers Accept: text/markdown with Markdown.
   markdown: boolean | null
+  // The Markdown copy an agent gets when it asks for text/markdown.
+  markdownText?: string | null
+  // Set only for a site that looks built for agents.
+  selfServe: SelfServe | null
   contentSignals: boolean
   // Same-site scripts and stylesheets robots.txt blocks for ChatGPT-User.
   blockedAssets: string[]
@@ -694,7 +705,15 @@ export function buildSteps(state: State): ReadinessStep[] {
   // 5. Pay. Skipped only when we found nothing to pay for.
   const pay = pages.length && sells(state) ? payChecks(pages, store) : []
 
-  // 6. Nothing steers the agent.
+  // 6. Sign up and pay on its own, for sites built for agents.
+  const self = selfServeChecks(
+    state,
+    pages,
+    pages.length > 0 && sells(state),
+    store,
+  )
+
+  // 7. Nothing steers the agent.
   const steer: ReadinessCheck[] = []
   for (const item of pages)
     for (const found of item.page.hidden.slice(0, 2))
@@ -751,6 +770,13 @@ export function buildSteps(state: State): ReadinessStep[] {
       checks: done ? pay : [],
     },
     {
+      id: 'self',
+      title: 'Agents can sign up and pay on their own',
+      state: done ? (state.selfServe ? stateOf(self) : 'na') : 'waiting',
+      summary: '',
+      checks: done ? self : [],
+    },
+    {
       id: 'steer',
       title: 'Nothing on the page steers the agent',
       state: done ? stateOf(steer) : 'waiting',
@@ -765,7 +791,9 @@ export function buildSteps(state: State): ReadinessStep[] {
 function summaryOf(step: ReadinessStep): string {
   if (step.state === 'waiting' && !step.checks.length) return 'Checking…'
   if (step.state === 'na')
-    return 'We found no prices, plans, products or checkout, so we skipped this step.'
+    return step.id === 'self'
+      ? "Your site publishes no llms.txt, Markdown copy or agent files, so it doesn't look built for agents to use. We skipped this step."
+      : 'We found no prices, plans, products or checkout, so we skipped this step.'
   const fails = step.checks.filter((check) => check.level === 'fail').length
   const warns = step.checks.filter((check) => check.level === 'warn').length
   const unknown = step.checks.filter(
@@ -789,6 +817,7 @@ const SHORT: Record<ReadinessStep['id'], string> = {
   read: 'reading prices and facts',
   fill: 'filling forms',
   pay: 'paying',
+  self: 'signing up without help',
   steer: 'hidden instructions',
 }
 
@@ -811,6 +840,7 @@ export function sentenceOf(site: string, steps: ReadinessStep[]): string {
     read: "can't read what it needs to compare",
     fill: 'gets stuck on your forms',
     pay: "can't find a way to pay",
+    self: 'has to hand back to the person to sign up or pay',
     steer: 'meets hidden instructions trying to steer it',
   }
   if (stop) {

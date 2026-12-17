@@ -23,6 +23,7 @@ import {
 import { readJson } from '@seo/core/hosted'
 import robotsParser from 'robots-parser'
 import { isStore } from './agent-readiness-more.ts'
+import { agentFocused, probeSelfServe } from './agent-readiness-self.ts'
 import {
   type AgentReadinessSnapshot,
   buildSteps,
@@ -143,6 +144,7 @@ const AGENT_FILES: Array<[string, string]> = [
   ['OAuth protected resource', '/.well-known/oauth-protected-resource'],
   ['Agent catalog (ARD)', '/.well-known/ard.json'],
   ['Commerce profile (UCP)', '/.well-known/ucp'],
+  ['Agent checkout (ACP)', '/.well-known/acp.json'],
 ]
 
 async function probeFile(
@@ -152,14 +154,14 @@ async function probeFile(
   path: string,
 ): Promise<State['files'][number]> {
   const url = new URL(path, home).toString()
-  const result = await getText(fetcher, url, BROWSER_UA, 8_000)
+  // llms.txt and the MCP card are read by later checks, so they get more
+  // room and keep their text.
+  const keep = name === 'llms.txt' || name === 'MCP server card'
+  const result = await getText(fetcher, url, BROWSER_UA, keep ? 64_000 : 8_000)
   if ('error' in result) return { name, url, found: null }
   const html = /^\s*<(?:!doctype|html)/i.test(result.text)
-  return {
-    name,
-    url,
-    found: result.status === 200 && !html && result.text.trim().length > 0,
-  }
+  const found = result.status === 200 && !html && result.text.trim().length > 0
+  return { name, url, found, ...(keep && found ? { text: result.text } : {}) }
 }
 
 const CHROME_AUDITS = [
@@ -488,6 +490,7 @@ export async function checkAgentReadiness(
     blockedAssets: [],
     chrome: { state: 'waiting' },
     chrome2: null,
+    selfServe: null,
     samples: [],
     sitemapRobots: null,
   }
@@ -610,9 +613,12 @@ export async function checkAgentReadiness(
         headers: { 'user-agent': BROWSER_UA, accept: 'text/markdown' },
         signal: AbortSignal.timeout(AGENT_READINESS_LIMITS.fetchMilliseconds),
       })
-        .then((response) => {
-          response.body?.cancel().catch(() => undefined)
-          return /markdown/i.test(response.headers.get('content-type') ?? '')
+        .then(async (response) => {
+          if (!/markdown/i.test(response.headers.get('content-type') ?? '')) {
+            response.body?.cancel().catch(() => undefined)
+            return null
+          }
+          return boundedText(response, 200_000)
         })
         .catch(() => null),
       fetcher(plain.toString(), {
@@ -629,7 +635,26 @@ export async function checkAgentReadiness(
         .catch(() => 'unknown' as const),
     ])
     state.files = files
-    state.markdown = markdown
+    state.markdown = markdown !== null
+    state.markdownText = markdown
+    // Sites that look built for agents get the sign up and pay step, which
+    // follows the MCP server's sign-in the way a client does.
+    if (agentFocused(state)) {
+      state.selfServe = await probeSelfServe(
+        fetcher,
+        home,
+        files.find((file) => file.name === 'MCP server card')?.text,
+      )
+      // The protected resource file sits under the MCP path, so the root
+      // probe misses it. Count it once the MCP server points us to it.
+      const found = state.selfServe.resourceMetadata
+      if (found)
+        state.files = state.files.map((file) =>
+          file.name === 'OAuth protected resource'
+            ? { ...file, url: found, found: true }
+            : file,
+        )
+    }
     state.https =
       home.protocol === 'https:' && http === 'unknown' ? 'yes' : http
     state.jobs = jobPages
@@ -780,7 +805,7 @@ export async function handleAgentReadiness(
 
   // One result per site for a day, so a shared link or a re-run is free.
   const cacheKey = new Request(
-    `https://seoskill.dev/api/tools/agent-readiness/cache/v3/${encodeURIComponent(start.hostname)}`,
+    `https://seoskill.dev/api/tools/agent-readiness/cache/v4/${encodeURIComponent(start.hostname)}`,
   )
   const cache = typeof caches === 'undefined' ? undefined : caches.default
   const cached = await cache?.match(cacheKey)

@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
     kind: 'Fixed',
+    title: 'Copy checks catch more "X, not Y" lines',
+    text: 'A line such as "If a page ranks third and still gets no clicks, the fix is the title, not the ranking" was only flagged for review. It is now an error with a fix, like the same line without its opening clause.',
+    link: {
+      href: '/docs/lint#check-a-draft',
+      label: 'Check a draft',
+    },
+  },
+  {
+    date: '2026-12-17',
+    kind: 'Fixed',
     title: 'AI answer checks no longer stop before asking',
     text: 'Checking what ChatGPT, Gemini and Google’s AI say about your site could stop after 30 seconds without an answer on a slower connection. It now starts asking in seconds.',
     link: {

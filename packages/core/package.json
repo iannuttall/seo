@@ -21,6 +21,11 @@
       "workerd": "./src/hosted.ts",
       "import": "./dist/hosted.js"
     },
+    "./agent-page": {
+      "types": "./src/extract/agent-page.ts",
+      "workerd": "./src/extract/agent-page.ts",
+      "import": "./dist/extract/agent-page.js"
+    },
     "./commands": {
       "types": "./src/commands/index.ts",
       "workerd": "./src/commands/index.ts",

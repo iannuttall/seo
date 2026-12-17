@@ -1,0 +1,308 @@
+---
+// The agent readiness checker's form and result. The Worker streams one
+// snapshot of all six steps per line, so the page only draws the latest
+// one. Chrome can take up to two minutes, so the steps fill in as they land
+// and a timer shows the check is still working.
+import { cn } from '@/lib/cn'
+import { buttonBaseStyles, buttonVariants } from '../ui/button'
+---
+
+<section data-agent-ready class="space-y-6">
+  <form data-form class="mx-auto w-full max-w-xl" novalidate>
+    <div class="flex h-12 items-center gap-1.5 rounded-full border border-input bg-card p-1 pl-4 transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:h-14 sm:p-1.5 sm:pl-5">
+      <label class="sr-only" for="agent-ready-site">Your website</label>
+      <input
+        id="agent-ready-site"
+        data-site
+        name="site"
+        type="text"
+        inputmode="url"
+        autocomplete="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="2048"
+        placeholder="yoursite.com"
+        class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-soft"
+      />
+      <button
+        data-submit
+        type="submit"
+        class={cn(buttonBaseStyles, buttonVariants.variant.default, 'h-10 shrink-0 !rounded-full px-4 text-sm sm:h-11 sm:px-5 sm:text-[15px]')}
+      >
+        Check my site
+      </button>
+    </div>
+    <p class="mt-3 text-center text-sm/6 text-foreground-muted">Free, no account. Up to two minutes, because we load your site in a real browser.</p>
+    <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
+
+  <div data-result hidden class="space-y-3 text-left">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <p data-site-name class="text-sm text-foreground-muted"></p>
+          <p data-sentence class="mt-1 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground sm:text-2xl/9"></p>
+        </div>
+        <span data-timer class="shrink-0 rounded-full bg-background px-2.5 py-1 text-xs tabular-nums text-foreground-muted"></span>
+      </div>
+      <div data-chrome class="mt-4 flex items-start gap-2.5 text-sm/6 text-foreground-muted">
+        <span data-chrome-dot class="mt-2 size-2 shrink-0 rounded-full"></span>
+        <span data-chrome-note></span>
+      </div>
+      <div data-bar class="mt-4 h-1 overflow-hidden rounded-full bg-background" aria-hidden="true">
+        <div data-bar-fill class="agent-bar h-full rounded-full bg-primary"></div>
+      </div>
+    </div>
+
+    <ol data-steps class="space-y-2" aria-live="polite"></ol>
+
+    <div data-actions hidden class="flex flex-wrap items-center gap-2 pt-2">
+      <button data-copy type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Copy findings</button>
+      <button data-again type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Check another site</button>
+      <span data-status class="text-xs text-foreground-muted" aria-live="polite"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .agent-bar {
+    width: 30%;
+    animation: agent-bar 1.6s ease-in-out infinite;
+  }
+  @keyframes agent-bar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(340%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .agent-bar { animation: none; width: 100%; opacity: 0.4; }
+  }
+</style>
+
+<script>
+  type Check = { level: 'pass' | 'warn' | 'fail' | 'info' | 'unknown'; title: string; detail: string; page?: string }
+  type Step = { id: string; title: string; state: 'yes' | 'partly' | 'no' | 'unknown' | 'na' | 'waiting'; summary: string; checks: Check[] }
+  type Snapshot = {
+    site: string
+    done: boolean
+    sentence: string
+    steps: Step[]
+    chrome: { state: 'waiting' | 'done' | 'unavailable'; note: string }
+    error?: string
+  }
+
+  const STATES: Record<Step['state'], { label: string; className: string }> = {
+    yes: { label: 'Yes', className: 'bg-primary-soft text-foreground' },
+    partly: { label: 'Partly', className: 'bg-warning-soft text-foreground' },
+    no: { label: 'No', className: 'bg-destructive-soft text-destructive' },
+    unknown: { label: "Couldn't check", className: 'bg-background text-foreground-muted' },
+    na: { label: 'Skipped', className: 'bg-background text-foreground-muted' },
+    waiting: { label: 'Checking', className: 'bg-background text-foreground-muted' },
+  }
+  const LEVELS: Record<Check['level'], { label: string; className: string }> = {
+    fail: { label: 'Fix', className: 'bg-destructive-soft text-destructive' },
+    warn: { label: 'Check', className: 'bg-warning-soft text-foreground' },
+    unknown: { label: 'Unknown', className: 'bg-background text-foreground-muted' },
+    info: { label: 'Note', className: 'bg-background text-foreground-muted' },
+    pass: { label: 'OK', className: 'bg-primary-soft text-foreground' },
+  }
+  const ORDER: Record<Check['level'], number> = { fail: 0, warn: 1, unknown: 2, info: 3, pass: 4 }
+  // What each step is waiting on, shown before its first result.
+  const WAITING: Record<string, string> = {
+    in: 'Reading robots.txt and asking for your home page as a browser and as AI agents…',
+    find: 'Looking for your pricing, sign-up, contact, product and cart pages…',
+    read: 'Reading prices, product facts and structured data…',
+    fill: 'Reading your forms for labels, autocomplete and captchas…',
+    pay: 'Looking for wallets agents carry, such as Shop Pay and Link…',
+    steer: 'Looking for hidden instructions to AI…',
+  }
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text) node.textContent = text
+    return node
+  }
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.ready === 'true') return
+    root.dataset.ready = 'true'
+    const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector) as T
+    const form = $<HTMLFormElement>('[data-form]')
+    const input = $<HTMLInputElement>('[data-site]')
+    const button = $<HTMLButtonElement>('[data-submit]')
+    const error = $<HTMLElement>('[data-error]')
+    const result = $<HTMLElement>('[data-result]')
+    const timer = $<HTMLElement>('[data-timer]')
+    const steps = $<HTMLOListElement>('[data-steps]')
+    const open = new Set<string>()
+    let latest: Snapshot | undefined
+    let started = 0
+    let tick: number | undefined
+
+    const showTime = () => {
+      const seconds = Math.floor((Date.now() - started) / 1000)
+      timer.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+    }
+
+    function render(snapshot: Snapshot): void {
+      latest = snapshot
+      $<HTMLElement>('[data-site-name]').textContent = snapshot.done ? `Agent readiness for ${snapshot.site}` : `Checking ${snapshot.site}`
+      $<HTMLElement>('[data-sentence]').textContent = snapshot.done ? snapshot.sentence : `Following an agent through ${snapshot.site}…`
+      const dot = $<HTMLElement>('[data-chrome-dot]')
+      dot.className = cn('mt-2 size-2 shrink-0 rounded-full', snapshot.chrome.state === 'waiting' ? 'animate-pulse bg-primary' : snapshot.chrome.state === 'done' ? 'bg-primary' : 'bg-foreground-soft')
+      $<HTMLElement>('[data-chrome-note]').textContent = snapshot.chrome.note
+      $<HTMLElement>('[data-bar]').hidden = snapshot.done
+      timer.hidden = snapshot.done
+      $<HTMLElement>('[data-actions]').hidden = !snapshot.done
+
+      steps.replaceChildren(
+        ...snapshot.steps.map((step, index) => {
+          const state = STATES[step.state]
+          const item = el('li', 'rounded-lg bg-muted')
+          const head = el('button', 'flex w-full items-start gap-3 p-4 text-left sm:p-5')
+          head.type = 'button'
+          const expandable = step.checks.length > 0
+          head.disabled = !expandable
+          head.setAttribute('aria-expanded', String(open.has(step.id)))
+          const number = el('span', 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-background text-xs tabular-nums text-foreground-muted', String(index + 1))
+          const body = el('span', 'min-w-0 flex-1')
+          body.append(el('span', 'block text-base font-medium text-foreground', step.title))
+          const waiting = step.state === 'waiting' && !step.checks.length
+          body.append(el('span', 'mt-0.5 block text-sm/6 text-foreground-muted', waiting ? (WAITING[step.id] ?? step.summary) : step.summary))
+          const badge = el('span', `mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium ${state.className}`)
+          if (step.state === 'waiting') badge.append(el('span', 'size-1.5 animate-pulse rounded-full bg-primary'))
+          badge.append(document.createTextNode(state.label))
+          head.append(number, body, badge)
+          item.append(head)
+          head.addEventListener('click', () => {
+            if (open.has(step.id)) open.delete(step.id)
+            else open.add(step.id)
+            if (latest) render(latest)
+          })
+          if (expandable && open.has(step.id)) {
+            const list = el('ul', 'mx-4 mb-4 divide-y divide-border rounded-lg bg-background px-4 text-sm sm:mx-5 sm:mb-5')
+            list.append(
+              ...[...step.checks].sort((a, b) => ORDER[a.level] - ORDER[b.level]).map((check) => {
+                const row = el('li', 'flex items-start gap-3 py-3')
+                const level = LEVELS[check.level]
+                const text = el('div', 'min-w-0 space-y-1')
+                text.append(el('p', 'font-medium leading-6 text-foreground [overflow-wrap:anywhere]', check.title))
+                text.append(el('p', 'leading-6 text-foreground-muted [overflow-wrap:anywhere]', check.detail))
+                if (check.page) {
+                  const link = el('a', 'text-xs text-foreground-muted underline underline-offset-2 [overflow-wrap:anywhere]', check.page)
+                  link.href = check.page
+                  link.rel = 'nofollow noopener'
+                  link.target = '_blank'
+                  text.append(link)
+                }
+                row.append(el('span', `mt-0.5 inline-flex w-16 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${level.className}`, level.label), text)
+                return row
+              }),
+            )
+            item.append(list)
+          }
+          return item
+        }),
+      )
+    }
+
+    function stop(): void {
+      window.clearInterval(tick)
+      button.disabled = false
+      button.textContent = 'Check my site'
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      error.hidden = true
+      const url = input.value.trim()
+      if (!url) {
+        error.textContent = 'Enter your website.'
+        error.hidden = false
+        return
+      }
+      button.disabled = true
+      button.textContent = 'Checking…'
+      open.clear()
+      started = Date.now()
+      timer.hidden = false
+      showTime()
+      tick = window.setInterval(showTime, 1000)
+      try {
+        const response = await fetch('/api/tools/agent-readiness', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url }),
+          signal: AbortSignal.timeout(200_000),
+        })
+        if (!response.ok || !response.body) {
+          const data = (await response.json().catch(() => ({}))) as { error?: string }
+          throw new Error(data.error || 'The site could not be checked.')
+        }
+        result.hidden = false
+        result.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+        let buffer = ''
+        let last: Snapshot | undefined
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += value
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
+          for (const line of lines) {
+            if (!line.trim()) continue
+            const snapshot = JSON.parse(line) as Snapshot
+            if (snapshot.error) throw new Error(snapshot.error)
+            last = snapshot
+            render(snapshot)
+          }
+        }
+        if (!last?.done) throw new Error('The check stopped before it finished. Try again.')
+        // Open the first step that needs work.
+        const first = last.steps.find((step) => step.state === 'no' || step.state === 'partly')
+        if (first) {
+          open.add(first.id)
+          render(last)
+        }
+      } catch (caught) {
+        error.textContent = caught instanceof Error && caught.name !== 'TimeoutError' ? caught.message : 'The check took too long. Try again.'
+        error.hidden = false
+      } finally {
+        stop()
+      }
+    })
+
+    $<HTMLButtonElement>('[data-copy]').addEventListener('click', async () => {
+      if (!latest) return
+      const lines = [
+        `Agent readiness for ${latest.site}: ${latest.sentence}`,
+        ...latest.steps.flatMap((step) => [
+          `${step.title}: ${STATES[step.state].label}`,
+          ...step.checks.filter((check) => check.level === 'fail' || check.level === 'warn').map((check) => `  ${LEVELS[check.level].label}: ${check.title}. ${check.detail}`),
+        ]),
+      ]
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'))
+        $<HTMLElement>('[data-status]').textContent = 'Findings copied.'
+      } catch {
+        $<HTMLElement>('[data-status]').textContent = 'The findings could not be copied.'
+      }
+    })
+    $<HTMLButtonElement>('[data-again]').addEventListener('click', () => {
+      result.hidden = true
+      input.value = ''
+      input.focus()
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+
+    const preset = new URLSearchParams(location.search).get('url')
+    if (preset) input.value = preset
+  }
+
+  function cn(...names: string[]): string {
+    return names.filter(Boolean).join(' ')
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-agent-ready]')) initialise(root)
+</script>

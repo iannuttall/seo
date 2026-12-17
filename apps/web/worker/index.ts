@@ -15,6 +15,7 @@ import {
   type Traffic,
 } from './discovery.ts'
 import { founderCounts, refreshFounderCounts } from './founder.ts'
+import { handleAgentReadiness } from './tools/agent-readiness.ts'
 import { handleAiOverview } from './tools/ai-overview.ts'
 import { handleAiVisibility } from './tools/ai-visibility.ts'
 import {
@@ -963,6 +964,11 @@ app.all('/api/tools/noindex-checker', (context) =>
   handleNoindexCheck(context.req.raw),
 )
 app.all('/api/tools/seo-checker', (context) => handleSeoCheck(context.req.raw))
+app.all('/api/tools/agent-readiness', (context) =>
+  handleAgentReadiness(context.req.raw, context.env, (promise) =>
+    context.executionCtx.waitUntil(promise),
+  ),
+)
 app.all('/api/tools/internal-links', (context) =>
   handleInternalLinks(context.req.raw, fetch, context.env),
 )

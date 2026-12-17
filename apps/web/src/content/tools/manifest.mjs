@@ -54,6 +54,15 @@ export const tools = [
     kind: 'protected',
   },
   {
+    id: 'agent-readiness-checker',
+    path: '/tools/agent-readiness-checker',
+    title: 'Agent readiness checker',
+    action: 'Open the agent readiness checker',
+    description:
+      'Follow an AI agent through your site, from getting in to paying, in a real browser, and see where it gets stuck and what to fix first.',
+    kind: 'worker',
+  },
+  {
     id: 'aeo-readiness-checker',
     path: '/tools/aeo-readiness-checker',
     title: 'AEO readiness checker',

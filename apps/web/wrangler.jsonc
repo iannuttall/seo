@@ -59,7 +59,10 @@
       "AHREFS_API_KEY",
       "DATAFORSEO_LOGIN",
       "DATAFORSEO_PASSWORD",
-      "CLICKY_SITEKEY"
+      "CLICKY_SITEKEY",
+      // Google's PageSpeed Insights, for the agent readiness checker's
+      // real browser test. Use its own key, apart from the reports'.
+      "PAGESPEED_API_KEY"
     ]
   },
   // Records the daily skills.sh install count, leaderboard places and search

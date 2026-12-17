@@ -43,6 +43,7 @@ import {
 // One icon per free tool, keyed by the tool id in tools/manifest.mjs.
 export const toolIcons = {
   'aeo-readiness-checker': AiSearchIcon,
+  'agent-readiness-checker': Robot01Icon,
   'ai-overview-traffic-checker': ChartLineData01Icon,
   'google-algorithm-update-checker': Calendar03Icon,
   'competitor-keyword-research': UserGroupIcon,

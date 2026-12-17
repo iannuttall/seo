@@ -4,6 +4,7 @@ description: The user agent, purpose, robots.txt rule and official IP list for G
 heading: AI crawler user agents and what each bot does
 lead: Most AI bots in your logs do one of three jobs. Each collects pages for training, builds a search index, or opens a page because a person asked. The job decides what blocking it costs you.
 date: '2026-11-19'
+updated: '2026-12-17'
 topic: crawlers
 draft: false
 cover:
@@ -45,11 +46,11 @@ Allow: /`
 
 The bots that matter for AI answers are the search crawlers and the user fetchers: OAI-SearchBot and ChatGPT-User for ChatGPT, Claude-SearchBot and Claude-User for Claude, PerplexityBot and Perplexity-User for Perplexity. Block the search crawlers and you can drop out of their answers: OpenAI says sites that block OAI-SearchBot "will not be shown in ChatGPT search answers". The training crawlers, GPTBot and ClaudeBot among them, are a separate choice.
 
-Every fact below comes from the company's own crawler page, read on 19 November 2026 and linked in each section. Where a company doesn't publish something, the table says so.
+Every fact below comes from the company's own crawler page, read on 19 November 2026 and linked in each section, apart from the Google-Lens row and section, which add Google's 27 November entry and name the outside tests they rely on. Where a company doesn't publish something, the table says so.
 
 <KeywordTable
   title="AI crawlers and fetchers"
-  caption="Each company's own crawler documentation, read on 19 November 2026. Token means a robots.txt name that controls how pages are used and never sends a request itself."
+  caption="Each company's own crawler documentation, read on 19 November 2026. Google-Lens added from Google's 27 November entry and outside tests. Token means a robots.txt name that controls how pages are used and never sends a request itself."
   sortBy="bot"
   columns={[{ key: 'bot', label: 'Bot', format: 'text' }, { key: 'company', label: 'Company', format: 'text' }, { key: 'purpose', label: 'Purpose', format: 'text' }, { key: 'robots', label: 'Follows robots.txt', format: 'text', short: 'Robots' }, { key: 'ips', label: 'IP list', format: 'text', short: 'IPs' }]}
   rows={[
@@ -63,6 +64,7 @@ Every fact below comes from the company's own crawler page, read on 19 November 
     { bot: 'Perplexity-User', company: 'Perplexity', purpose: 'User fetch', robots: 'Generally ignores', ips: 'perplexity-user.json' },
     { bot: 'Google-Extended', company: 'Google', purpose: 'Training and Gemini grounding (token)', robots: 'Token', ips: 'No IPs because there is no crawler' },
     { bot: 'Google-Agent', company: 'Google', purpose: 'Agent acting for a user', robots: 'Generally ignores', ips: 'user-triggered-agents.json' },
+    { bot: 'Google-Lens', company: 'Google', purpose: 'User fetch (Lens and Google Search; AI Mode in outside tests)', robots: 'Generally ignores', ips: "One of Google's three user-triggered lists" },
     { bot: 'Applebot-Extended', company: 'Apple', purpose: 'Training (token)', robots: 'Token', ips: 'No IPs because there is no crawler' },
     { bot: 'Meta-ExternalAgent', company: 'Meta', purpose: 'Training and product indexing', robots: 'Yes', ips: 'Not published' },
     { bot: 'CCBot', company: 'Common Crawl', purpose: 'Public web dataset', robots: 'Yes', ips: 'ccbot.json' },
@@ -70,7 +72,7 @@ Every fact below comes from the company's own crawler page, read on 19 November 
   ]}
 />
 
-Three of the 14, ChatGPT-User, Perplexity-User and Google-Agent, may skip robots.txt because a person asked for the page. For those three, your firewall decides whether they get in, not your robots.txt.
+Four of the 15, ChatGPT-User, Perplexity-User, Google-Agent and Google-Lens, may skip robots.txt because a person asked for the page. For those four, your firewall decides whether they get in, not your robots.txt.
 
 ## Allow AI search and block training in robots.txt
 
@@ -171,6 +173,20 @@ Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatibl
 ```
 
 Google-Agent's addresses are in [user-triggered-agents.json](https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json), a separate file from the one its common crawlers use. Google is also testing [Web Bot Auth](https://developers.google.com/crawling/docs/crawlers-fetchers/web-bot-auth) for Google-Agent, but only "a subset of requests" are signed, so Google tells you to keep checking IP addresses too.
+
+## Google-Lens
+
+In two published log tests, Google-Lens is the fetcher AI Mode used when someone pasted a URL into it. Google added it to its [list of user-triggered fetchers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers) on [27 November 2026](https://developers.google.com/crawling/docs/changelog), for URLs "that users provide when searching with Google Lens and Google Search". The whole user agent is one word:
+
+```txt
+Google-Lens
+```
+
+Google's entry doesn't name AI Mode. The link comes from log tests: Dave Smart of [Tame the Bots](https://tamethebots.com/blog-n-bits/google-and-google-lens-user-agents) gave AI Mode a URL with a made-up parameter and found the request in his logs as Google-Lens, and [Natzir Turrado](https://natzir.com/posicionamiento-buscadores/gemini-ai-mode-noindex/) got the same answer from an echo page. Smart saw it fetch only the HTML, with no scripts, styles or images, and Turrado's test page showed it doesn't run JavaScript, so text that only JavaScript draws isn't in what Google-Lens fetches. AI Mode can also read Google's indexed copy of a page, so the live fetch is one of two ways in.
+
+Turrado also found that AI Mode reads noindex pages and pages Google has never indexed this way, and Google says these fetchers "generally ignore robots.txt rules". You can't count on noindex or robots.txt to keep a page from AI Mode once someone has its URL. Put anything private behind a sign-in. In his tests, AI Overviews didn't fetch pages live.
+
+Turrado found both addresses it used in [user-triggered-fetchers-google.json](https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers-google.json). Google lists three user-triggered IP files and two reverse DNS masks for these fetchers without saying which Google-Lens uses, so check a request against all of them. Google Lens image searches send the same user agent, so not every Google-Lens request in your logs is AI Mode. Gemini fetches a pasted URL under a different name: Tame the Bots saw a bare `Google`, Turrado saw `GoogleAgent-URLContext`, and neither is on Google's list.
 
 ## Applebot-Extended
 

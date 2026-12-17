@@ -28,9 +28,10 @@ export const AI_BOTS: ReadonlyArray<readonly [string, AiBotPurpose]> = [
   ['Diffbot', 'other'],
 ]
 
-// The published user agents of four AI crawlers and assistants, to ask for
+// The published user agents of five AI crawlers and assistants, to ask for
 // a page as each one would. Googlebot and Bingbot are left out: many
 // firewalls block anyone who claims to be them from other addresses.
+// Google-Lens is the fetcher AI Mode uses when a person gives it a URL.
 export const AI_FETCH_AGENTS: ReadonlyArray<readonly [string, string]> = [
   [
     'OAI-SearchBot',
@@ -48,6 +49,7 @@ export const AI_FETCH_AGENTS: ReadonlyArray<readonly [string, string]> = [
     'Claude-SearchBot',
     'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +https://www.anthropic.com)',
   ],
+  ['Google-Lens', 'Google-Lens'],
 ]
 
 // How much of a page to read to spot a bot check.

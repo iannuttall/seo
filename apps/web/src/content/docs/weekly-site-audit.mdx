@@ -63,7 +63,7 @@ The crawler identifies itself as `SEOSkillBot` and follows your robots.txt, incl
 
 ### Key pages that turn AI agents away
 
-When the crawl ends, the audit asks for your home page and up to five conversion pages from your business context, such as pricing, docs and sign-up, as OAI-SearchBot, ChatGPT-User, PerplexityBot and Claude-SearchBot. Without a business context, it picks pages whose address reads like pricing, docs, sign-up or contact. It only asks as an agent your robots.txt lets in, and only for pages the crawl loaded.
+When the crawl ends, the audit asks for your home page and up to five conversion pages from your business context, such as pricing, docs and sign-up, as OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot and Google-Lens, the fetcher AI Mode uses when someone pastes your URL. Without a business context, it picks pages whose address reads like pricing, docs, sign-up or contact. It only asks as an agent your robots.txt lets in, and only for pages the crawl loaded.
 
 A page that answers an agent with an error or a bot check becomes a finding, with each agent and what it got. That usually means a firewall or CDN rule, such as Cloudflare's AI crawler setting. The requests come from our address, not the agents' own, so check that rule or your server logs before you change anything. A rate limit isn't counted. The finding closes once a later week asks for the page and every agent gets it.
 

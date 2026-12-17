@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-17',
     kind: 'Improved',
+    title: 'Catch a firewall that blocks AI Mode',
+    text: "Crawls and AI search checks now ask for your key pages as Google-Lens, the fetcher Google's AI Mode uses when someone pastes your URL, and flag a firewall that turns it away. Server logs count its visits as fetches for a person.",
+    link: {
+      href: '/docs/crawl#pages-that-turn-ai-agents-away',
+      label: 'Pages that turn AI agents away',
+    },
+  },
+  {
+    date: '2026-12-17',
+    kind: 'Improved',
     title: 'Check any site against Google’s spam policies',
     text: 'The free spam score checker now tests a site for cloaking, sneaky redirects, hidden links, spam pages in Google and link spam. It shows every check with the points it adds, and gives you a prompt to hand the fixes to your agent.',
     link: {

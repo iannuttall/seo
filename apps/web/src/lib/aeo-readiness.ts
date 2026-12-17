@@ -92,7 +92,7 @@ export function freeSections(free: AiSearchFree): Section[] {
           ? 'Your site has no robots.txt, so every crawler may read it.'
           : 'We read your robots.txt as each crawler would, for your home page.',
         fetches.state === 'read'
-          ? 'Then we asked for your home page as four AI crawlers and as a browser, to catch a firewall that turns crawlers away.'
+          ? "Then we asked for your home page as four AI crawlers, as the fetcher Google's AI Mode uses and as a browser, to catch a firewall that turns crawlers away."
           : `We couldn't test your firewall: ${lower(fetches.reason)}`,
         training.length
           ? `It ${blocked.length ? 'also ' : ''}blocks ${count(training.length, 'training crawler')}, such as ${training[0]?.bot}. That keeps your pages out of model training, not out of AI search answers.`

@@ -480,7 +480,7 @@ export function aiPageFix(
     return {
       kind: 'noindex',
       title: 'A page says noindex',
-      text: 'Google keeps a noindex page out of Search, AI Overviews and AI Mode. Remove the tag if the page should show.',
+      text: "Google keeps a noindex page out of Search and AI Overviews, and AI Mode won't find it for a question. It only reads the page when someone pastes its URL. Remove the tag if the page should show.",
     }
   }
   if (page.indexed === 'not_indexed') {

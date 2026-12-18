@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.91.0
+
+### Added
+
+- seo_next's new pages step reads the Search Console searches with vs,
+  versus, alternative, compare or instead of in them from the last 180
+  days, including the ones with the site's own brand that other reports
+  leave out, and tells the agent to find which have no comparison page.
+- The same step runs `keyword_ideas` on "<competitor> vs", "vs
+  <competitor>" and "<competitor> alternative" for the top 3 competitors,
+  since `ranked_keywords` with `non_brand` drops those searches.
+- Page types in the report overview show the Google Analytics sessions AI
+  assistants sent to each type, in `page_types.rows[].aiSessions`.
+
 ## 0.90.0
 
 ### Added

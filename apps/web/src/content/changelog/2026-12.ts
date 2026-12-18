@@ -3,6 +3,19 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-18',
+    kind: 'New',
+    title: 'See the AI questions your competitors win, and why',
+    text: 'Your agent now lists the questions where AI answers name a competitor and never you, reads the competitor page they cite beside your own, and turns what yours leaves out into fixes.',
+    points: [
+      'Sites AI answers keep citing that may be competitors you haven’t listed',
+    ],
+    link: {
+      href: '/docs/ai-visibility#see-the-questions-competitors-win',
+      label: 'Questions competitors win',
+    },
+  },
+  {
+    date: '2026-12-18',
     kind: 'Improved',
     title: 'See whether AI recommends your business, starting from your site',
     text: 'The free AI visibility checker now reads your home page and suggests the questions your buyers ask AI. Answers from ChatGPT, Gemini, AI Mode and AI Overviews fill in as they land, with one sentence on where you stand.',

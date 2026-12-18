@@ -23,7 +23,7 @@ import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 
 export const CITED_PAGES_SECTION = 'cited-pages'
 export const CITED_PAGES_SECTION_TEXT =
-  "every page on another site that the latest AI answer check of the site cites (of the business context's AI questions when there is one, else of any questions), most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live), which competitors in the business context it mentions, and the next step for it. Pages that mention a competitor but not the site come first, with how to find a topical reason to pitch each one. Spends no provider credit."
+  "every page on another site that the latest AI answer check of the site cites (of the business context's AI questions when there is one, else of any questions), most cited first, with the answers that cite it against the check before, the engines and the first question, its type (a guess from the URL and title: listicle, review, article, directory, app_store, video, social, forum and so on, or competitor and rival_list for the competitors in the business context, and homepage for another business's home page), whether it mentions the site (mentioned, not_mentioned, or unknown when the page could not be read or was not read; the most cited are read live), which competitors in the business context it mentions, and the next step for it. Pages that mention a competitor but not the site come first, with how to find a topical reason to pitch each one. The notes also list the questions competitors win (answers cite or name a competitor and never the site), with the competitors' cited pages and how to compare them with the site's own page, and the sites that may be competitors missing from the business context (a guess). Spends no provider credit."
 
 // Pages read live each time, most cited first.
 const MAX_READ = 20
@@ -233,6 +233,121 @@ function nextStep(
   }
 }
 
+type Answer = AnswerRun['answers'][number]
+const NAMED = new Set(['cited', 'mentioned'])
+const CAME_BACK = new Set(['cited', 'mentioned', 'neither'])
+const bare = (domain: string) => domain.toLowerCase().replace(/^www\./, '')
+
+export type CompetitorWin = {
+  question: string
+  // Answers that came back, and how many of them cite or name a competitor.
+  answers: number
+  named: number
+  // Each competitor with the answers that cite or name it, most first.
+  competitors: { domain: string; answers: number }[]
+  // The competitors' own pages the answers cite.
+  pages: string[]
+}
+
+// The questions competitors win: no answer that came back cites or names
+// the site, and at least one cites or names a competitor. A question one
+// engine answers with the site is not won by anyone else.
+export function competitorWins(
+  answers: Answer[],
+  competitors: string[],
+): CompetitorWin[] {
+  const domains = competitors.map(bare)
+  const byQuestion = new Map<string, Answer[]>()
+  for (const answer of answers) {
+    if (!CAME_BACK.has(answer.result)) continue
+    byQuestion.set(answer.question, [
+      ...(byQuestion.get(answer.question) ?? []),
+      answer,
+    ])
+  }
+  const wins: CompetitorWin[] = []
+  for (const [question, read] of byQuestion) {
+    if (read.some((answer) => NAMED.has(answer.result))) continue
+    const counts = new Map<string, number>()
+    let named = 0
+    for (const answer of read) {
+      const rivals = Object.entries(answer.competitors ?? {})
+        .filter(([, result]) => NAMED.has(result))
+        .map(([domain]) => bare(domain))
+      if (rivals.length) named++
+      for (const domain of new Set(rivals)) {
+        counts.set(domain, (counts.get(domain) ?? 0) + 1)
+      }
+    }
+    if (!named) continue
+    wins.push({
+      question,
+      answers: read.length,
+      named,
+      competitors: [...counts]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([domain, n]) => ({ domain, answers: n })),
+      pages: [...new Set(read.flatMap((answer) => answer.sources ?? []))]
+        .filter((url) => domains.some((d) => onDomain(hostOf(url), d)))
+        .sort(),
+    })
+  }
+  return wins.sort(
+    (a, b) => b.named - a.named || a.question.localeCompare(b.question),
+  )
+}
+
+// Sites outside the business context's competitors that look like other
+// products: a home page an answer cites, or only article pages cited for 2
+// or more questions. A heuristic from the URL and title; the person decides.
+const PRODUCT_TYPES = new Set<CitedType>(['article', 'homepage'])
+function unlistedSites(
+  pages: {
+    url: string
+    type: CitedType
+    answers: number
+    questions: string[]
+  }[],
+): { host: string; answers: number; questions: number }[] {
+  const hosts = new Map<
+    string,
+    { answers: number; questions: Set<string>; home: boolean; other: boolean }
+  >()
+  for (const page of pages) {
+    const host = hostOf(page.url)
+    const found = hosts.get(host) ?? {
+      answers: 0,
+      questions: new Set<string>(),
+      home: false,
+      other: false,
+    }
+    found.answers += page.answers
+    for (const question of page.questions) found.questions.add(question)
+    if (page.type === 'homepage') found.home = true
+    if (!PRODUCT_TYPES.has(page.type)) found.other = true
+    hosts.set(host, found)
+  }
+  return [...hosts]
+    .filter(
+      ([, found]) => !found.other && (found.home || found.questions.size >= 2),
+    )
+    .map(([host, found]) => ({
+      host,
+      answers: found.answers,
+      questions: found.questions.size,
+    }))
+    .sort(
+      (a, b) =>
+        b.questions - a.questions ||
+        b.answers - a.answers ||
+        a.host.localeCompare(b.host),
+    )
+}
+
+// Sites shown that may be competitors. Every won question is shown: a
+// check asks at most 30.
+const UNLISTED_SHOWN = 5
+
 export async function runCitedPages(
   input: { site: string; detail?: Detail; offset?: number },
   deps: CommandDeps,
@@ -392,6 +507,41 @@ export async function runCitedPages(
     !['n/a', 'unknown', 'none'].includes(row.names_competitors)
   const rows = [...unsorted.filter(gap), ...unsorted.filter((row) => !gap(row))]
   const gaps = rows.filter(gap).length
+  const wins = competitorWins(latest.answers, competitors)
+  const unlisted = unlistedSites(
+    cited.map(([url, found]) => ({
+      url,
+      type: typeOf(url, checks.get(url)?.title ?? ''),
+      answers: found.answers,
+      questions: found.questions,
+    })),
+  )
+  const asked = new Set(latest.answers.map((a) => a.question)).size
+  const winsNote = wins.length
+    ? [
+        `Questions competitors win: ${wins.length} of ${asked} questions get answers that cite or name a competitor and never the site, most answers first.`,
+        ...wins.map(
+          (win) =>
+            `- "${win.question}": ${win.competitors.map((c) => `${c.domain} in ${c.answers}`).join(', ')} of ${win.answers} answers; their pages cited: ${win.pages.join(', ') || 'none, only named'}`,
+        ),
+        `For each, compare the competitor's page with the site's. Find the site's page for the question, the one Search Console shows for its closest search with ${deps.call('data', { site, dimensions: 'page', query: '<main words of the question>' })}, and read it and the competitor's cited pages with ${deps.call('page', { url: '<url>' })}; with none of theirs cited, read the pages the rows below list for the question. List what the competitor's page explains that the site's page doesn't, such as what the product does for that job, how it works, its limits, prices and integrations. Each point that is true of the business is an improve job for the site's page; with no page, the question is a candidate when new pages are due. A claim about a competitor goes on a page only when the competitor's own pages confirm it.`,
+      ]
+    : []
+  const unlistedNote = unlisted.length
+    ? [
+        `Sites that may be competitors missing from "## Competitors". A guess: the answers cite their home page, or their product pages for 2 or more questions:`,
+        ...unlisted
+          .slice(0, UNLISTED_SHOWN)
+          .map(
+            (s) =>
+              `- ${s.host}: cited ${s.answers} ${s.answers === 1 ? 'time' : 'times'} for ${s.questions} ${s.questions === 1 ? 'question' : 'questions'}`,
+          ),
+        ...(unlisted.length > UNLISTED_SHOWN
+          ? [`- and ${unlisted.length - UNLISTED_SHOWN} more, cited less.`]
+          : []),
+        `Ask the person which are real competitors, and add those under "## Competitors" in the business context, so share of voice and these lists count them from the next check.`,
+      ]
+    : []
 
   const tally = (values: string[]) =>
     [
@@ -412,6 +562,8 @@ export async function runCitedPages(
       : context
         ? 'The business context lists no competitors, so names_competitors says none. Add them under "## Competitors" to see which pages mention them but not the site.'
         : `The site has no business context, so names_competitors says none and the site is matched by its domain name only. Write it to add competitors and brand names: ${deps.call('next', { site })}.`,
+    ...winsNote,
+    ...unlistedNote,
     `Each answer is one sample and the cited pages change from check to check, so work on the pages cited again and again first. Never pay for a mention, offer a link back or post as anyone but yourself.`,
     `Outreach: ${OUTREACH_GUIDE}`,
   ]
@@ -431,6 +583,12 @@ export async function runCitedPages(
           offset,
         }),
     }),
-    data: { site, checked_at: latest.ran_at, rows },
+    data: {
+      site,
+      checked_at: latest.ran_at,
+      rows,
+      competitor_wins: wins,
+      unlisted_sites: unlisted,
+    },
   }
 }

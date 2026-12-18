@@ -791,7 +791,7 @@ export function runsText(
             ([url, n]) =>
               `- ${url}: ${before ? `${before.get(url) ?? 0} → ` : ''}${n} ${n === 1 ? 'answer' : 'answers'}`,
           ),
-        `The report's cited-pages section lists all ${latest.length}, each with its type, whether it mentions the site and the next step.`,
+        `The report's cited-pages section lists all ${latest.length}, each with its type, whether it mentions the site and the next step, and the questions competitors win with their pages to compare with the site's.`,
       )
     }
     const searched = fanOuts(answerRuns)

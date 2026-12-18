@@ -29,6 +29,9 @@ const BROKEN_PAGE_LIMIT = 20
 const BROKEN_SOURCE_LIMIT = 3
 const GAP_READ_LIMIT = 100
 const GAP_SITE_LIMIT = 25
+// Heuristic: an editorial site links to a competitor from a handful of
+// pages; one that links from more is a widget, badge or template link.
+const SITEWIDE_PAGES = 50
 // DataForSEO calls a spam score of 0 to 30 low. Above that, a link is
 // grouped as likely spam.
 const SPAM_LOW_BAND = 30
@@ -68,6 +71,8 @@ export type DataForSeoGapSite = {
   domain: string
   rank: number | null
   backlinks: number | null
+  pages: number | null
+  sitewide: boolean
   firstSeen: string | null
 }
 
@@ -138,6 +143,8 @@ export type DataForSeoBacklinksResult = {
     competitor: string
     sitesTotal: number | null
     sitesRead: number
+    // Gap sites that link from many pages, including any past the cap.
+    sitewideSites: number
     sites: DataForSeoGapSite[]
   } | null
   anchors: DataForSeoAnchor[]
@@ -363,6 +370,7 @@ export async function checkDataForSeoBacklinks(
             competitor,
             sitesTotal: nonNegativeInteger(gapResult?.total_count),
             sitesRead: gapSites.read,
+            sitewideSites: gapSites.sitewide,
             sites: gapSites.sites,
           }
         : null,
@@ -520,11 +528,13 @@ function normalizeBroken(value: unknown): DataForSeoBrokenPage[] {
 
 // Keeps the gap sites whose links to the competitor sit mostly in the
 // page's body. Site-wide footer and menu credits can't be pitched for.
+// Sites that link from many pages are kept but marked and listed last.
 function normalizeGap(value: unknown): {
   read: number
+  sitewide: number
   sites: DataForSeoGapSite[]
 } {
-  if (!Array.isArray(value)) return { read: 0, sites: [] }
+  if (!Array.isArray(value)) return { read: 0, sitewide: 0, sites: [] }
   const sites: DataForSeoGapSite[] = []
   let read = 0
   for (const item of value) {
@@ -546,18 +556,23 @@ function normalizeGap(value: unknown): {
       }
     }
     if (body === 0 || boilerplate > body) continue
+    const pages = nonNegativeInteger(row.referring_pages)
     sites.push({
       domain: domain.toLowerCase(),
       rank: scaled(row.rank),
       backlinks: nonNegativeInteger(row.backlinks),
+      pages,
+      sitewide: pages !== null && pages > SITEWIDE_PAGES,
       firstSeen: providerDate(row.first_seen),
     })
   }
   return {
     read,
+    sitewide: sites.filter((site) => site.sitewide).length,
     sites: sites
       .sort(
         (left, right) =>
+          Number(left.sitewide) - Number(right.sitewide) ||
           (right.rank ?? -1) - (left.rank ?? -1) ||
           (left.domain < right.domain ? -1 : 1),
       )

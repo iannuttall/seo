@@ -199,7 +199,7 @@ const toggle =
   }
   type Group = 'content' | 'boilerplate' | 'nofollow' | 'spam' | 'unknown'
   type BrokenPage = { url: string; statusCode: number | null; referringDomains: number; sources: Array<{ domain: string; url: string; rank: number | null }> }
-  type GapSite = { domain: string; rank: number | null; backlinks: number | null; firstSeen: string | null }
+  type GapSite = { domain: string; rank: number | null; backlinks: number | null; pages: number | null; sitewide: boolean; firstSeen: string | null }
   type Anchor = { anchor: string; referringDomains: number | null; referringDomainsNofollow: number | null; backlinks: number | null }
   type Month = { month: string; backlinks: number | null; referringDomains: number | null; newReferringDomains: number | null; lostReferringDomains: number | null }
   type Result = {
@@ -228,7 +228,7 @@ const toggle =
     groups: Record<Group, number>
     brokenPages: BrokenPage[] | null
     brokenPagesSites: number | null
-    gap: { competitor: string; sitesTotal: number | null; sitesRead: number; sites: GapSite[] } | null
+    gap: { competitor: string; sitesTotal: number | null; sitesRead: number; sitewideSites: number; sites: GapSite[] } | null
     warnings: Array<{ code?: string; message: string }>
     provenance: { checkedAt: string; providerCostUsd: number | null }
   }
@@ -559,31 +559,43 @@ const toggle =
       card.hidden = !result.gap
       if (!result.gap) return
       const gap = result.gap
+      const editorial = gap.sites.filter((site) => !site.sitewide).length
+      const shown = gap.sites.length - editorial
+      const sitewide = gap.sitewideSites
+      const sitewideNote = !sitewide
+        ? ''
+        : ` ${sitewide} ${sitewide === 1 ? 'site links' : 'sites link'} from more than 50 of ${sitewide === 1 ? 'its' : 'their'} pages, usually a widget, badge or template, which a note rarely wins. ${shown === sitewide ? `${sitewide === 1 ? 'It is' : 'They are'} marked sitewide and listed last.` : shown ? `The ${shown} that fit are marked sitewide and listed last.` : `${sitewide === 1 ? 'It is' : 'They are'} left off this list of 25.`}`
       setText(
         '[data-gap-title]',
-        gap.sites.length
-          ? `${gap.sites.length} ${gap.sites.length === 1 ? 'site links' : 'sites link'} to ${gap.competitor} but not to you`
-          : `No strong site links to ${gap.competitor} but not to you`,
+        editorial
+          ? `${editorial} ${editorial === 1 ? 'site links' : 'sites link'} to ${gap.competitor} but not to you`
+          : `No strong site links to ${gap.competitor} from its content but not to you`,
       )
       setText(
         '[data-gap-note]',
-        `From the ${gap.sitesRead} strongest sites that link to ${gap.competitor} and not to ${siteOf(result.target)}${gap.sitesTotal ? `, out of ${number.format(gap.sitesTotal)}` : ''}. Spam and sites that only link from a footer or menu are left out. Look for pages that list or review tools like yours, and give them a reason to add you. Never pay for a link.`,
+        `From the ${gap.sitesRead} strongest sites that link to ${gap.competitor} and not to ${siteOf(result.target)}${gap.sitesTotal ? `, out of ${number.format(gap.sitesTotal)}` : ''}. Spam and sites that only link from a footer or menu are left out.${sitewideNote} Look for pages that list or review tools like yours, and give them a reason to add you. Never pay for a link.`,
       )
       $<HTMLElement>('[data-gap]')?.replaceChildren(
         ...gap.sites.map((site) => {
           const item = el('li', 'flex items-center justify-between gap-3 py-2.5 first:pt-0')
+          const name = el('div', 'flex min-w-0 flex-wrap items-center gap-2')
+          name.append(sourceLink(`https://${site.domain}/`, site.domain))
+          if (site.sitewide) name.append(el('span', 'rounded-md border border-border bg-card px-1.5 py-0.5 text-[0.7rem] text-foreground-muted', 'Sitewide'))
+          const count = site.sitewide && site.pages !== null
+            ? `from ${number.format(site.pages)} pages`
+            : site.backlinks === null ? '' : `${number.format(site.backlinks)} ${site.backlinks === 1 ? 'link' : 'links'}`
           item.append(
-            sourceLink(`https://${site.domain}/`, site.domain),
-            el('span', 'shrink-0 text-xs text-foreground-muted', `${site.backlinks === null ? '' : `${number.format(site.backlinks)} ${site.backlinks === 1 ? 'link' : 'links'} · `}strength ${site.rank ?? 'N/A'}`),
+            name,
+            el('span', 'shrink-0 text-xs text-foreground-muted', `${count ? `${count} · ` : ''}strength ${site.rank ?? 'N/A'}`),
           )
           return item
         }),
       )
     }
 
-    function fixPrompt(result: Result): { text: string; count: number } | null {
+    function fixPrompt(result: Result): { text: string; sites: number } | null {
       const pages = result.brokenPages ?? []
-      const sites = result.gap?.sites ?? []
+      const sites = result.gap?.sites.filter((site) => !site.sitewide) ?? []
       if (!pages.length && !sites.length) return null
       const lines = [`Help me fix the backlinks to ${result.target}. This comes from a free backlink check on seoskill.dev, using DataForSEO's link index.`]
       if (pages.length) {
@@ -606,7 +618,7 @@ const toggle =
           ...sites.map((site) => `- ${site.domain}`),
         )
       }
-      return { text: lines.join('\n'), count: pages.length + sites.length }
+      return { text: lines.join('\n'), sites: sites.length }
     }
 
     function renderFix(result: Result): void {
@@ -617,7 +629,7 @@ const toggle =
       if (!prompt) return
       const parts = [
         result.brokenPages?.length ? `${result.brokenPages.length} ${result.brokenPages.length === 1 ? 'page' : 'pages'} to redirect` : '',
-        result.gap?.sites.length ? `${result.gap.sites.length} ${result.gap.sites.length === 1 ? 'site' : 'sites'} to contact` : '',
+        prompt.sites ? `${prompt.sites} ${prompt.sites === 1 ? 'site' : 'sites'} to contact` : '',
       ].filter(Boolean)
       setText('[data-fix-summary]', `${parts.join(' and ')}, with what to do for each. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`)
       setText('[data-fix-full]', prompt.text)

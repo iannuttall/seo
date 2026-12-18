@@ -174,5 +174,5 @@ still go.
 The product is SEO Skill when prose needs a name; `seo` is the command and
 package. Say "Google Analytics" everywhere outside `packages/core/src/ga4`.
 Speak of the skill in the singular. Do not publish or teach `@seo/*`
-workspace packages. The skill (`skills/seo/SKILL.md`) stays one router file
-under about a thousand words; follow `skills/README.md`.
+workspace packages. The skill (`skills/seo/SKILL.md`) is one router file, with detail needed
+only sometimes in `skills/seo/references/`; follow `skills/README.md`.

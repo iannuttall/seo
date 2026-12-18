@@ -5,6 +5,8 @@
 // docs. The server URL comes from integrations.ts. The first four prompts
 // are the box's tabs everywhere; the rest show only on their client's
 // integration pages. A page can add steps, such as saving a research key.
+// The skill's skills/seo/references/setup.md repeats each client's add and
+// sign-in commands, so a change here updates it in the same PR.
 import { mcpUrl, type Source } from './integrations'
 
 export type SetupPrompt = {

@@ -1,4 +1,4 @@
 interface:
-  display_name: "seo"
-  short_description: "Use immediately for anything touching SEO or organic search: traffic changes, quick wins, decay, indexing, keyword research, crawling, Search Console or Google Analytics"
-  default_prompt: "Use $seo to run the main report, pick the section that matters, and explain its evidence."
+  display_name: "SEO Skill"
+  short_description: "Fix your SEO and win customers from Google and AI answers. Work on a site's SEO, traffic drops, quick wins, indexing, keyword research, backlinks, crawls and AI answers"
+  default_prompt: "Use $seo to set up SEO Skill if its tools are missing, then run seo_next for my site and do the step it returns."

@@ -1,5 +1,5 @@
 ---
-import { Alert02Icon, Robot02Icon, Route01Icon, WebValidationIcon } from '@hugeicons/core-free-icons'
+import { Alert02Icon, Robot02Icon, Route01Icon, ViewIcon, WebValidationIcon } from '@hugeicons/core-free-icons'
 import CodeBlock from '@/components/CodeBlock.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import FounderBadge from '@/components/FounderBadge.astro'
@@ -59,6 +59,7 @@ const tools = [
   { title: 'robots.txt validator', text: 'Find the robots.txt line that blocks a URL, so Google can read the noindex again.', href: '/tools/robots-txt-validator', icon: Robot02Icon, link: 'Check robots.txt' },
   { title: 'Canonical tag checker', text: 'See where a page\u2019s canonical points, for a duplicate that needs a canonical instead of a noindex.', href: '/tools/canonical-checker', icon: WebValidationIcon, link: 'Check canonicals' },
   { title: 'Excluded by noindex tag', text: 'What the Search Console status means and how to check every URL it covers.', href: '/guides/excluded-by-noindex-tag', icon: Alert02Icon, link: 'Read the guide' },
+  { title: 'Googlebot tester', text: 'See the page before and after JavaScript runs, including a noindex or canonical that a script adds or removes.', href: '/tools/googlebot-tester', icon: ViewIcon, link: 'Test as Googlebot' },
 ]
 
 const faq = [

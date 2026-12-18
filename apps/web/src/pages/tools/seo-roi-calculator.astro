@@ -24,7 +24,7 @@ const breadcrumbs: SchemaBreadcrumb[] = [
 
 const steps = [
   { title: 'Monthly volume for each search', text: 'Each search you type is looked up for its monthly volume, its keyword difficulty and whether Google shows an AI Overview for it. Searches with no volume data stay unknown instead of counting as zero.' },
-  { title: 'Visits from a click-through rate by position', text: 'Each search gets a target position, starting from its difficulty. Visits are its monthly searches times the share that click that position: 27% at position 1, 10% at 3 and 1.2% at 10.' },
+  { title: 'Visits from a click-through rate by position', text: 'Each search gets a target position, starting from its difficulty. Visits are its monthly searches times the share of non-brand searches that click that position in Advanced Web Ranking’s CTR study: 19.4% at position 1, 6.0% at 3 and 0.8% at 10. On Ian’s own sites, positions 2 to 4 got about half those rates, so use your own when you have them.', href: '/blog/search-ctr-by-position' },
   { title: 'Fewer clicks where an AI Overview shows', text: 'Ahrefs measured the click-through rate at position 1 falling 58% when an AI Overview appears, and 19% at position 10. The calculator applies the cut for each position on each search that shows one.', href: AI_OVERVIEW_STUDY },
   { title: 'A ramp, then customers who stay', text: 'Rankings arrive gradually, over the months you choose. Visits become sign-ups and paying customers at your rates, and customers stay for the lifetime you set, so revenue builds month by month.' },
   { title: 'Cost and payback', text: 'Cost starts at the median price agencies publish for general SEO, from our SEO cost calculator, or our plan price if you do the work yourself. Payback is the first month total revenue covers total cost.' },
@@ -88,7 +88,7 @@ const faq = [
 ]
 
 const SITE = 'my site'
-const task = `Use SEO Skill to forecast the ROI of SEO for ${SITE} from my real numbers. Use my Search Console click-through rate by position instead of an industry curve, my sign-ups from organic search in my analytics, and the searches I already rank on page two for. Then tell me which pages to write or improve first and help me do it.`
+const task = `Use SEO Skill to forecast the ROI of SEO for ${SITE} from my real numbers. Use my Search Console click-through rate by position instead of a published average, my sign-ups from organic search in my analytics, and the searches I already rank on page two for. Then tell me which pages to write or improve first and help me do it.`
 ---
 
 <BaseLayout
@@ -115,7 +115,7 @@ const task = `Use SEO Skill to forecast the ROI of SEO for ${SITE} from my real 
           <div slot="join">
             <p class="text-base font-medium text-foreground">Use your real numbers instead of estimates.</p>
             <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
-              Add SEO Skill to your agent for free. It replaces the industry click-through curve with your own from Search Console, reads your sign-ups from search in your analytics, and finds the searches you already rank on page two for.
+              Add SEO Skill to your agent for free. It replaces the published click-through rates with your own from Search Console, reads your sign-ups from search in your analytics, and finds the searches you already rank on page two for.
             </p>
             <SetupPrompts id="roi-result" task={task} site={SITE} siteFrom="[data-roi] [data-site]" />
           </div>
@@ -149,7 +149,7 @@ const task = `Use SEO Skill to forecast the ROI of SEO for ${SITE} from my real 
         <SectionHeading
           id="limits-heading"
           title="What the forecast can’t tell you"
-          text="The forecast can’t say whether you will reach a position, how long that takes on your site, or how your pages convert. Search volumes are yearly averages, the click-through curve is an industry-style estimate, and the AI Overview cut comes from one study’s averages. Treat the low and high cases as the range, and replace each estimate with your own data as soon as you have it."
+          text="The forecast can’t say whether you will reach a position, how long that takes on your site, or how your pages convert. Search volumes are yearly averages, the click-through rates are a published average, and the AI Overview cut comes from one study’s averages. Treat the low and high cases as the range, and replace each estimate with your own data as soon as you have it."
         />
       </section>
 

@@ -3,20 +3,23 @@
 // customers, revenue, cost and the payback month out, for a low, likely
 // and high case. Every input is the visitor's to change.
 
-// Share of searches that click the result at each position. The same curve
-// as the product's own CTR reports (packages/core/src/analyze/shared.ts).
+// Share of non-brand searches that click the result at each position:
+// Advanced Web Ranking's CTR study, Google US, all devices. Ian's post on
+// CTR by position compares his own sites with these same figures.
 export const ROI_CTR: Record<number, number> = {
-  1: 0.27,
-  2: 0.15,
-  3: 0.1,
-  4: 0.07,
-  5: 0.05,
-  6: 0.035,
-  7: 0.025,
-  8: 0.02,
-  9: 0.015,
-  10: 0.012,
+  1: 0.1938,
+  2: 0.0964,
+  3: 0.0602,
+  4: 0.0388,
+  5: 0.0268,
+  6: 0.0186,
+  7: 0.0137,
+  8: 0.011,
+  9: 0.0094,
+  10: 0.0081,
 }
+
+export const CTR_STUDY = 'https://www.advancedwebranking.com/seo/organic-ctr'
 
 // How much lower the click-through rate is at each position when Google
 // shows an AI Overview: Ahrefs' study of 300,000 keywords, December 2025

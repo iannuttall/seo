@@ -12,7 +12,7 @@ import HugeIcon from '@/components/HugeIcon.astro'
 import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import { SEO_COST_MARKETS, seoCostSummary } from '@/lib/seo-cost'
-import { AI_OVERVIEW_STUDY } from '@/lib/seo-roi'
+import { AI_OVERVIEW_STUDY, CTR_STUDY } from '@/lib/seo-roi'
 
 const markets = [
   ['us', 'United States'],
@@ -136,7 +136,7 @@ const hint = 'font-normal text-foreground-muted'
     <div class="rounded-lg bg-muted p-5 sm:p-6">
       <p class="text-base font-medium text-foreground">Each search</p>
       <p class="mt-1 text-sm/6 text-foreground-muted">
-        Visits use a click-through rate for the position you pick, lowered where Google shows an AI Overview by the drop <a class="underline underline-offset-4" href={AI_OVERVIEW_STUDY} rel="noopener" target="_blank">Ahrefs measured</a> at that position. Looked-up positions start from keyword difficulty.
+        Visits use <a class="underline underline-offset-4" href={CTR_STUDY} rel="noopener" target="_blank">Advanced Web Ranking’s non-brand click-through rate</a> for the position you pick, lowered where Google shows an AI Overview by the drop <a class="underline underline-offset-4" href={AI_OVERVIEW_STUDY} rel="noopener" target="_blank">Ahrefs measured</a> at that position. Looked-up positions start from keyword difficulty.
       </p>
       <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-[34rem] text-sm">

@@ -122,7 +122,7 @@ If your pages are drawn by JavaScript, llms.txt is the wrong thing to worry abou
   after={{ label: "What a fetch-only agent gets", code: shell, note: "The price lives in app.js, which these crawlers download but never run." }}
 />
 
-The Vercel and ora.ai tests show the same thing from the agent's side. A client that doesn't run JavaScript found a JavaScript-only answer in 0 of 5 tries, and one that does run it found it in 5 of 5. Google can render that page and index it. ChatGPT's crawler sees an empty `div`.
+The Vercel and ora.ai tests show the same thing from the agent's side. A client that doesn't run JavaScript found a JavaScript-only answer in 0 of 5 tries, and one that does run it found it in 5 of 5. Google can render that page and index it. ChatGPT's crawler sees an empty `div`. To see which of your own pages do this, the free [Googlebot tester](/tools/googlebot-tester) shows a page before and after JavaScript runs.
 
 ## What I'd set up for AI agents
 

@@ -112,6 +112,10 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
       <p data-gap-title class="text-base font-medium text-foreground"></p>
       <p data-gap-note class="mt-1 text-sm/6 text-foreground-muted"></p>
       <ol data-gap class="mt-4 divide-y divide-border"></ol>
+      <details data-gap-hidden-wrap hidden class="mt-4 border-t border-border pt-4">
+        <summary data-gap-hidden-summary class="cursor-pointer text-sm/6 text-foreground-muted hover:text-foreground"></summary>
+        <ol data-gap-hidden class="mt-3 divide-y divide-border"></ol>
+      </details>
     </div>
 
     <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
@@ -274,6 +278,9 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
     estimatedOrganicTraffic: number
     keywords: number
     topKeywords: Array<{ keyword: string; searchVolume: number | null; rankGroup: number | null }>
+    // false when the model judged the topic doesn't fit the site; null when
+    // it didn't judge.
+    fits?: boolean | null
   }
   type CompetitorResult = {
     domain: string
@@ -296,6 +303,7 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
     topPages?: PageRow[]
     rankingPages?: number | null
     competitors?: CompetitorResult[]
+    gapFitChecked?: boolean
     warnings: Array<{ code?: string; message: string }>
     provenance: {
       checkedAt: string
@@ -620,10 +628,12 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
       ]
     }
 
-    // All the gap pages, biggest first, with the competitor each belongs to.
-    function gapPagesOf(result: TrafficResult): Array<GapPage & { domain: string }> {
+    // The gap pages that fit the site, or the ones judged not to, biggest
+    // first, with the competitor each belongs to.
+    function gapPagesOf(result: TrafficResult, which: 'fit' | 'hidden' = 'fit'): Array<GapPage & { domain: string }> {
       return (result.competitors ?? [])
         .flatMap((competitor) => competitor.gapPages.map((page) => ({ ...page, domain: competitor.domain })))
+        .filter((page) => (which === 'hidden') === (page.fits === false))
         .sort((left, right) => right.estimatedOrganicTraffic - left.estimatedOrganicTraffic || (left.url < right.url ? -1 : left.url > right.url ? 1 : 0))
     }
 
@@ -711,35 +721,41 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
         '[data-gap-title]',
         pages.length
           ? `Pages to write: ${pages.length} ${pages.length === 1 ? 'page wins' : 'pages win'} searches you don't rank for`
-          : `No pages found that win searches ${own} misses`,
+          : gapPagesOf(result, 'hidden').length
+            ? `None of the pages that win searches you miss fits ${own}`
+            : `No pages found that win searches ${own} misses`,
       )
       setText(
         '[data-gap-note]',
-        `From the ${number.format(read)} biggest searches ${competitors.map((competitor) => competitor.domain).join(' and ')} ${competitors.length === 1 ? 'ranks' : 'rank'} for where ${own} isn't in the top 100. Searches that name the competitor are left out. Write your own page for the topic, never a copy of theirs.`,
+        `From the ${number.format(read)} biggest searches ${competitors.map((competitor) => competitor.domain).join(' and ')} ${competitors.length === 1 ? 'ranks' : 'rank'} for where ${own} isn't in the top 100. Searches that name the competitor are left out${result.gapFitChecked ? ', and AI hid pages whose topic doesn\'t fit the searches that already bring you traffic' : ''}. Write your own page for the topic, never a copy of theirs.`,
       )
-      $<HTMLElement>('[data-gap]')?.replaceChildren(
-        ...pages.map((page) => {
-          const item = el('li', 'space-y-1 py-3 first:pt-0')
-          const top = el('div', 'flex items-baseline justify-between gap-3 text-sm')
-          const link = el('a', 'min-w-0 truncate font-mono text-xs text-foreground hover:text-primary', page.url.replace(/^https?:\/\/(www\.)?/u, ''))
-          link.href = page.url
-          link.title = page.url
-          link.rel = 'nofollow noopener'
-          link.target = '_blank'
-          top.append(link, el('span', 'shrink-0 font-mono text-xs', `${formatCount(page.estimatedOrganicTraffic)} visits`))
-          item.append(
-            top,
-            el(
-              'p',
-              'text-xs leading-5 text-foreground-muted [overflow-wrap:anywhere]',
-              page.topKeywords
-                .map((keyword) => `${keyword.keyword}${keyword.searchVolume === null ? '' : ` (${compact.format(keyword.searchVolume)})`}`)
-                .join(', ') + (page.keywords > page.topKeywords.length ? `, and ${page.keywords - page.topKeywords.length} more` : ''),
-            ),
-          )
-          return item
-        }),
-      )
+      const gapItem = (page: GapPage & { domain: string }) => {
+        const item = el('li', 'space-y-1 py-3 first:pt-0')
+        const top = el('div', 'flex items-baseline justify-between gap-3 text-sm')
+        const link = el('a', 'min-w-0 truncate font-mono text-xs text-foreground hover:text-primary', page.url.replace(/^https?:\/\/(www\.)?/u, ''))
+        link.href = page.url
+        link.title = page.url
+        link.rel = 'nofollow noopener'
+        link.target = '_blank'
+        top.append(link, el('span', 'shrink-0 font-mono text-xs', `${formatCount(page.estimatedOrganicTraffic)} visits`))
+        item.append(
+          top,
+          el(
+            'p',
+            'text-xs leading-5 text-foreground-muted [overflow-wrap:anywhere]',
+            page.topKeywords
+              .map((keyword) => `${keyword.keyword}${keyword.searchVolume === null ? '' : ` (${compact.format(keyword.searchVolume)})`}`)
+              .join(', ') + (page.keywords > page.topKeywords.length ? `, and ${page.keywords - page.topKeywords.length} more` : ''),
+          ),
+        )
+        return item
+      }
+      $<HTMLElement>('[data-gap]')?.replaceChildren(...pages.map(gapItem))
+      const hidden = gapPagesOf(result, 'hidden')
+      const hiddenWrap = $<HTMLElement>('[data-gap-hidden-wrap]')
+      if (hiddenWrap) hiddenWrap.hidden = hidden.length === 0
+      setText('[data-gap-hidden-summary]', `${hidden.length} ${hidden.length === 1 ? 'page' : 'pages'} hidden because the topic doesn't fit ${own}`)
+      $<HTMLElement>('[data-gap-hidden]')?.replaceChildren(...hidden.map(gapItem))
     }
 
     function fixPrompt(result: TrafficResult): { title: string; summary: string; text: string } {

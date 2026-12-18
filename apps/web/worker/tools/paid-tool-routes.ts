@@ -22,6 +22,7 @@ import {
 } from './protected-tool-handler.ts'
 import { normalizeProviderDomain } from './provider-adapter.ts'
 import { checkSpamLinks } from './spam-links.ts'
+import { markGapFit } from './traffic-gap-fit.ts'
 
 type TargetInput = { target: string }
 type TrafficInput = {
@@ -221,7 +222,18 @@ export function handleWebsiteTraffic(
           checkDataForSeoCompetitorTraffic({ ...market, competitor }),
         ),
       ])
-      return { ...own, competitors: others }
+      if (!others.length) return { ...own, competitors: [] }
+      const ownDomain = normalizeProviderDomain(target)
+      const judged = await markGapFit(
+        {
+          domain: ownDomain,
+          keywords: own.topKeywords.map((row) => row.keyword),
+          pages: (own.topPages ?? []).map((page) => page.url),
+        },
+        others,
+        env,
+      )
+      return { ...own, ...judged }
     },
   })
 }

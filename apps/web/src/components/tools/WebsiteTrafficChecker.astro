@@ -1,103 +1,150 @@
 ---
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { searchUpdatesFromIncidents, withRankingHistory } from '@seo/core/updates/browser'
 import Button from '@/components/Button.astro'
 import Card from '@/components/Card.astro'
 import FormInput from '@/components/FormInput.astro'
 import FormSelect from '@/components/FormSelect.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SiteBox from '@/components/SiteBox.astro'
 import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
+import { getButtonClasses } from '@/components/ui/button'
+
+// Google's released ranking updates from the last two years, to mark on the
+// twelve-month trend. Only the timing is shown, never a cause.
+const since = Date.now() - 2 * 365 * 86_400_000
+const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
+  product: 'Ranking',
+  limit: Number.POSITIVE_INFINITY,
+})
+  .filter((update) => update.status !== 'announced' && Date.parse(update.start) >= since)
+  .map(({ name, start, sourceUrl }) => ({ name, start, sourceUrl }))
 ---
 
-<section data-traffic-checker class="space-y-6">
-  <Card>
-    <form data-traffic-form class="space-y-5 p-5 sm:p-6" novalidate>
-      <div class="space-y-1">
-        <h2 class="text-lg font-medium">Estimate organic search traffic</h2>
-        <p class="text-sm leading-6 text-foreground-muted">
-          See a site's estimated Google traffic, its trend over twelve months, and the pages and keywords that bring it.
-        </p>
-      </div>
-      <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
-        <label class="block space-y-2 text-sm font-medium">
-          <span>Domain</span>
-          <FormInput
-            data-target
-            type="text"
-            inputmode="url"
-            autocomplete="url"
-            autocapitalize="off"
-            spellcheck="false"
-            maxlength="253"
-            placeholder="example.com"
-            required
-          />
-        </label>
-        <label class="block space-y-2 text-sm font-medium">
-          <span>Google market</span>
-          <FormSelect data-market>
-            <option value="2840:en:United States">United States</option>
-            <option value="2826:en:United Kingdom">United Kingdom</option>
-            <option value="2124:en:Canada">Canada</option>
-            <option value="2036:en:Australia">Australia</option>
-            <option value="2356:en:India">India</option>
-            <option value="2276:de:Germany">Germany</option>
-            <option value="2250:fr:France">France</option>
-            <option value="2724:es:Spain">Spain</option>
-            <option value="2380:it:Italy">Italy</option>
-            <option value="2528:nl:Netherlands">Netherlands</option>
-          </FormSelect>
-        </label>
-      </div>
-      <TurnstileWidget action="website-traffic" />
-      <div class="flex justify-end">
-        <Button data-submit type="submit" class="min-h-10 shrink-0 px-5 text-xs">Check traffic</Button>
-      </div>
-      <p data-error hidden class="text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
-    </form>
-  </Card>
+<section data-traffic-checker class="space-y-6" data-updates={JSON.stringify(updates)}>
+  <form data-traffic-form class="mx-auto w-full max-w-xl" novalidate>
+    <SiteBox id="traffic-site" label="Your website" data-target maxlength="253" placeholder="yoursite.com" button={{ 'data-submit': '' }}>
+      Check traffic
+    </SiteBox>
+    <div class="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem]">
+      <FormInput
+        data-competitor
+        type="text"
+        inputmode="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="253"
+        placeholder="competitor.com (optional)"
+        aria-label="A competitor's domain, optional"
+        class="h-9 text-sm"
+      />
+      <FormInput
+        data-competitor
+        type="text"
+        inputmode="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="253"
+        placeholder="another.com (optional)"
+        aria-label="A second competitor's domain, optional"
+        class="h-9 text-sm"
+      />
+      <FormSelect data-market aria-label="Google market" class="h-9 text-sm">
+        <option value="2840:en:United States">United States</option>
+        <option value="2826:en:United Kingdom">United Kingdom</option>
+        <option value="2124:en:Canada">Canada</option>
+        <option value="2036:en:Australia">Australia</option>
+        <option value="2356:en:India">India</option>
+        <option value="2276:de:Germany">Germany</option>
+        <option value="2250:fr:France">France</option>
+        <option value="2724:es:Spain">Spain</option>
+        <option value="2380:it:Italy">Italy</option>
+        <option value="2528:nl:Netherlands">Netherlands</option>
+      </FormSelect>
+    </div>
+    <div class="mt-3 flex justify-center"><TurnstileWidget action="website-traffic" /></div>
+    <p class="mt-2 text-center text-sm/6 text-foreground-muted">Free with no account, 3 checks a day. Estimates from DataForSEO.</p>
+    <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
 
-  <div data-results hidden class="space-y-6">
-    <Card inverted>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div class="min-w-0">
-            <p class="text-xs text-foreground-muted">Estimated monthly Google organic traffic</p>
-            <p data-traffic class="mt-1 text-5xl font-medium text-primary"></p>
-            <p data-change class="mt-2 text-sm text-foreground-muted"></p>
-          </div>
-          <div class="grid shrink-0 gap-2 sm:grid-cols-2">
-            <Button data-copy type="button" class="min-h-10 px-4 text-xs">Copy summary</Button>
-            <Button data-download type="button" class="min-h-10 px-4 text-xs">Download CSV</Button>
-          </div>
+  <div data-results hidden class="space-y-3 text-left">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <p data-site-name class="text-sm text-foreground-muted [overflow-wrap:anywhere]"></p>
+          <p data-sentence class="mt-1 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground sm:text-2xl/9"></p>
         </div>
-        <dl class="grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-4">
-          <div>
-            <dt class="text-xs text-foreground-muted">Ranking keywords</dt>
-            <dd data-keywords class="mt-1 font-mono text-lg"></dd>
-          </div>
-          <div>
-            <dt class="text-xs text-foreground-muted">Pages with traffic</dt>
-            <dd data-pages class="mt-1 font-mono text-lg"></dd>
-          </div>
-          <div>
-            <dt class="text-xs text-foreground-muted">Traffic value</dt>
-            <dd data-value class="mt-1 font-mono text-lg"></dd>
-          </div>
-          <div>
-            <dt class="text-xs text-foreground-muted">Market</dt>
-            <dd data-result-market class="mt-1 text-sm"></dd>
-          </div>
-        </dl>
-        <div class="space-y-2 border-t border-border pt-5">
-          <p data-checked-at class="text-xs text-foreground-muted"></p>
-          <ul data-warnings class="list-disc space-y-1 pl-5 text-xs leading-5 text-foreground-muted"></ul>
+        <div class="flex shrink-0 gap-2">
+          <Button data-copy type="button" variant="outline" class="min-h-9 px-3 text-xs">Copy summary</Button>
+          <Button data-download type="button" variant="outline" class="min-h-9 px-3 text-xs">Download CSV</Button>
         </div>
+      </div>
+      <dl data-stats class="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-4"></dl>
+      <div class="mt-4 space-y-2">
+        <p data-checked-at class="text-xs leading-5 text-foreground-muted"></p>
+        <ul data-warnings class="list-disc space-y-1 pl-5 text-xs leading-5 text-foreground-muted"></ul>
         <p data-action-status class="text-xs text-foreground-muted" aria-live="polite"></p>
       </div>
-    </Card>
+    </div>
+
+    <div data-compare-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Side by side</p>
+      <p class="mt-1 text-sm/6 text-foreground-muted">Every site checked the same way, in the same market, for the same month.</p>
+      <ul data-compare-bars class="mt-5 space-y-3"></ul>
+      <div class="mt-5 overflow-x-auto border-t border-border pt-5">
+        <table class="w-full min-w-[28rem] border-collapse text-left text-xs">
+          <thead class="border-b border-border text-foreground-muted">
+            <tr>
+              <th class="pb-2 pr-3 font-normal">Site</th>
+              <th class="pb-2 pr-3 text-right font-normal">Traffic</th>
+              <th class="pb-2 pr-3 text-right font-normal">Keywords</th>
+              <th class="pb-2 pr-3 text-right font-normal">Top 10</th>
+              <th class="pb-2 pr-3 text-right font-normal">Value</th>
+              <th class="pb-2 font-normal">Top page</th>
+            </tr>
+          </thead>
+          <tbody data-compare-body class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div data-gap-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p data-gap-title class="text-base font-medium text-foreground"></p>
+      <p data-gap-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <ol data-gap class="mt-4 divide-y divide-border"></ol>
+    </div>
+
+    <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p data-fix-title class="text-base font-medium text-foreground"></p>
+      <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <div class="relative mt-4">
+        <pre
+          id="traffic-fix-prompt"
+          data-fix-full
+          class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+        <div data-fix-fade class="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-lg bg-gradient-to-t from-background to-transparent"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class={getButtonClasses('default')} data-copy-value="" data-fix-copy aria-label="Copy the prompt for your agent">
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy prompt</span>
+        </button>
+        <button type="button" class="cursor-pointer text-sm/6 font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls="traffic-fix-prompt" data-fix-view>
+          View the full prompt
+        </button>
+      </div>
+    </div>
+
+    {/* The free sign-up, from the page: shown once a result is in. */}
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
 
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 class="text-sm font-medium">Twelve-month trend</h3>
+          <h2 class="text-sm font-medium">Twelve-month trend</h2>
           <div data-metrics role="group" aria-label="Number shown" class="inline-flex h-9 w-fit items-center gap-1 rounded-lg bg-muted p-0.5 text-xs">
             <button type="button" data-metric="traffic" aria-pressed="true" class="h-8 rounded-md px-3 aria-pressed:bg-background aria-pressed:text-foreground text-foreground-muted">Traffic</button>
             <button type="button" data-metric="keywords" aria-pressed="false" class="h-8 rounded-md px-3 aria-pressed:bg-background aria-pressed:text-foreground text-foreground-muted">Keywords</button>
@@ -107,20 +154,20 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
         <p data-readout class="min-h-6 text-sm" aria-live="polite"></p>
         <div data-bars class="flex h-44 items-end gap-1 sm:gap-2"></div>
         <div data-bar-labels class="flex gap-1 text-center text-[0.65rem] text-foreground-muted sm:gap-2" aria-hidden="true"></div>
-        <p class="text-xs leading-5 text-foreground-muted">Point at or tap a month to read it.</p>
+        <p data-chart-note class="text-xs leading-5 text-foreground-muted">Point at or tap a month to read it.</p>
       </div>
     </Card>
 
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h3 class="text-sm font-medium">Where it ranks now</h3>
+          <h2 class="text-sm font-medium">Where it ranks now</h2>
           <p data-positions-total class="text-xs leading-5 text-foreground-muted"></p>
         </div>
         <div data-position-bar class="flex h-4 w-full overflow-hidden rounded-full bg-muted"></div>
         <ul data-position-legend class="grid gap-2 text-xs sm:grid-cols-2"></ul>
         <div class="space-y-2 border-t border-border pt-5">
-          <h4 class="text-xs font-medium">Keyword movement since last month</h4>
+          <h3 class="text-xs font-medium">Keyword movement since last month</h3>
           <dl data-movement class="grid grid-cols-2 gap-4 sm:grid-cols-4"></dl>
         </div>
       </div>
@@ -129,7 +176,7 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h3 class="text-sm font-medium">Top pages by traffic</h3>
+          <h2 class="text-sm font-medium">Top pages by traffic</h2>
           <p class="text-xs leading-5 text-foreground-muted">The ten pages with the most estimated traffic, and their share of the site's total.</p>
         </div>
         <ol data-top-pages class="space-y-4"></ol>
@@ -141,7 +188,7 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
       <div class="space-y-5 p-5 sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div class="space-y-1">
-            <h3 class="text-sm font-medium">Top keywords by traffic</h3>
+            <h2 class="text-sm font-medium">Top keywords by traffic</h2>
             <p class="text-xs leading-5 text-foreground-muted">The twenty keywords that bring the most estimated traffic.</p>
           </div>
           <div class="grid grid-cols-2 gap-2 sm:w-80">
@@ -193,7 +240,6 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
     </Card>
   </div>
 </section>
-
 <script>
   import {
     buildTrafficHistoryCsv,
@@ -223,6 +269,24 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
     rankingResults: number | null
     topThree: number | null
   }
+  type GapPage = {
+    url: string
+    estimatedOrganicTraffic: number
+    keywords: number
+    topKeywords: Array<{ keyword: string; searchVolume: number | null; rankGroup: number | null }>
+  }
+  type CompetitorResult = {
+    domain: string
+    dataStatus: 'complete' | 'partial' | 'unavailable'
+    estimatedOrganicTraffic: number | null
+    rankingResults: number | null
+    topTen: number | null
+    estimatedTrafficValueUsd: number | null
+    topPages: PageRow[]
+    gapPages: GapPage[]
+    gapKeywordsRead: number
+  }
+  type Update = { name: string; start: string; sourceUrl: string }
   type TrafficResult = {
     target: string
     dataStatus: 'complete' | 'partial' | 'unavailable'
@@ -231,6 +295,7 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
     topKeywords: KeywordRow[]
     topPages?: PageRow[]
     rankingPages?: number | null
+    competitors?: CompetitorResult[]
     warnings: Array<{ code?: string; message: string }>
     provenance: {
       checkedAt: string
@@ -291,6 +356,30 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
     const rounded = Math.abs(change) < 10 ? change.toFixed(1) : Math.round(change).toString()
     return `${change >= 0 ? 'Up' : 'Down'} ${rounded.replace('-', '')}%`
   }
+  const siteOf = (target: string) =>
+    target.replace(/^https?:\/\//u, '').replace(/^www\./u, '').split(/[/?#]/u)[0] ?? target
+  // "3× the search traffic of" for a big lead, "40% more search traffic than"
+  // for a small one, so a 1.4× lead never rounds to 1×.
+  const lead = (big: number, small: number, smallName: string): string => {
+    if (small <= 0) return `search traffic, and ${smallName} gets almost none`
+    const ratio = big / small
+    if (ratio < 1.1) return `about the same search traffic as ${smallName}`
+    if (ratio < 1.95) return `${Math.round((ratio - 1) * 100)}% more search traffic than ${smallName}`
+    return `${ratio < 10 ? ratio.toFixed(1).replace(/\.0$/u, '') : number.format(Math.round(ratio))}× the search traffic of ${smallName}`
+  }
+  const shareText = (part: number, total: number) => {
+    const share = (part / total) * 100
+    return `${share < 1 ? share.toFixed(1) : Math.round(share)}%`
+  }
+  type SiteRow = {
+    domain: string
+    own: boolean
+    traffic: number | null
+    keywords: number | null
+    topTen: number | null
+    value: number | null
+    topPage: PageRow | undefined
+  }
 
   function initialiseTrafficChecker(root: HTMLElement): void {
     if (root.dataset.initialised === 'true') return
@@ -318,6 +407,12 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
       if (element) element.textContent = value
     }
     const marketName = () => marketSelect.options[marketSelect.selectedIndex]?.text ?? 'Selected market'
+    const competitorInputs = [...root.querySelectorAll<HTMLInputElement>('[data-competitor]')]
+    const updates = JSON.parse(root.dataset.updates ?? '[]') as Update[]
+    const updatesIn = (month: string) => updates.filter((update) => update.start.slice(0, 7) === month)
+    // The market a result was checked in, kept apart from the picker, which
+    // can change after the check.
+    let resultMarket = ''
 
     function renderReadout(result: TrafficResult): void {
       const row = result.history.find((entry) => entry.month === selectedMonth) ?? result.history.at(-1)
@@ -325,7 +420,11 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
         setText('[data-readout]', 'No monthly history was returned for this domain.')
         return
       }
-      setText('[data-readout]', `${monthName(row.month)}: ${formatCount(metricOf(row, metric))} ${metricWords[metric]}`)
+      const started = updatesIn(row.month)
+      setText(
+        '[data-readout]',
+        `${monthName(row.month)}: ${formatCount(metricOf(row, metric))} ${metricWords[metric]}${started.length ? `. ${started.map((update) => update.name).join(' and ')} started that month.` : ''}`,
+      )
       for (const bar of root.querySelectorAll<HTMLElement>('[data-bar]')) {
         bar.dataset.active = String(bar.dataset.bar === row.month)
       }
@@ -340,11 +439,18 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
       bars.replaceChildren(
         ...result.history.map((row, index) => {
           const value = metricOf(row, metric)
-          const button = el('button', 'group flex h-full min-w-0 flex-1 cursor-pointer items-end rounded-t-sm focus-visible:outline-2 focus-visible:outline-ring')
+          const button = el('button', 'group relative flex h-full min-w-0 flex-1 cursor-pointer items-end rounded-t-sm focus-visible:outline-2 focus-visible:outline-ring')
           button.type = 'button'
           button.dataset.bar = row.month
-          button.setAttribute('aria-label', `${monthName(row.month)}: ${formatCount(value)} ${metricWords[metric]}`)
-          const fill = el('span', 'block w-full rounded-t-sm bg-primary/35 transition-colors group-hover:bg-primary group-data-[active=true]:bg-primary')
+          const started = updatesIn(row.month)
+          button.setAttribute(
+            'aria-label',
+            `${monthName(row.month)}: ${formatCount(value)} ${metricWords[metric]}${started.length ? `, ${started.map((update) => update.name).join(' and ')} started` : ''}`,
+          )
+          if (started.length) {
+            button.append(el('span', 'absolute inset-y-0 left-1/2 border-l border-dashed border-foreground-soft'))
+          }
+          const fill = el('span', 'relative block w-full rounded-t-sm bg-primary/35 transition-colors group-hover:bg-primary group-data-[active=true]:bg-primary')
           fill.style.height = `${Math.max(value === null ? 0 : 2, ((values[index] ?? 0) / max) * 100)}%`
           button.append(fill)
           const select = () => {
@@ -358,6 +464,11 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
         }),
       )
       labels.replaceChildren(...result.history.map((row) => el('span', 'min-w-0 flex-1 truncate', monthName(row.month, 'short'))))
+      const marked = result.history.some((row) => updatesIn(row.month).length > 0)
+      setText(
+        '[data-chart-note]',
+        `Point at or tap a month to read it.${marked ? ' A dashed line marks a month when a Google ranking update started. The timing can match a change without causing it.' : ''}`,
+      )
       renderReadout(result)
     }
 
@@ -436,7 +547,7 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
           const fill = el('span', 'block h-full rounded-full bg-primary')
           fill.style.width = `${((page.estimatedOrganicTraffic ?? 0) / max) * 100}%`
           track.append(fill)
-          item.append(top, track, el('p', 'text-[0.7rem] text-foreground-muted', `${formatCount(page.rankingResults)} keywords, ${formatCount(page.topThree)} in the top 3`))
+          item.append(top, track, el('p', 'text-[0.7rem] text-foreground-muted', `${formatCount(page.rankingResults)} ${page.rankingResults === 1 ? 'keyword' : 'keywords'}, ${formatCount(page.topThree)} in the top 3`))
           return item
         }),
       )
@@ -485,11 +596,212 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
       }
     }
 
+    function siteRows(result: TrafficResult): SiteRow[] {
+      const latest = result.latest
+      return [
+        {
+          domain: siteOf(result.target),
+          own: true,
+          traffic: latest?.estimatedOrganicTraffic ?? null,
+          keywords: latest?.rankingResults ?? null,
+          topTen: latest ? top10Of(latest) : null,
+          value: latest?.estimatedTrafficValueUsd ?? null,
+          topPage: result.topPages?.[0],
+        },
+        ...(result.competitors ?? []).map((competitor) => ({
+          domain: competitor.domain,
+          own: false,
+          traffic: competitor.estimatedOrganicTraffic,
+          keywords: competitor.rankingResults,
+          topTen: competitor.topTen,
+          value: competitor.estimatedTrafficValueUsd,
+          topPage: competitor.topPages[0],
+        })),
+      ]
+    }
+
+    // All the gap pages, biggest first, with the competitor each belongs to.
+    function gapPagesOf(result: TrafficResult): Array<GapPage & { domain: string }> {
+      return (result.competitors ?? [])
+        .flatMap((competitor) => competitor.gapPages.map((page) => ({ ...page, domain: competitor.domain })))
+        .sort((left, right) => right.estimatedOrganicTraffic - left.estimatedOrganicTraffic || (left.url < right.url ? -1 : left.url > right.url ? 1 : 0))
+    }
+
+    function verdict(result: TrafficResult): string {
+      const own = siteOf(result.target)
+      const rows = siteRows(result)
+      const ownTraffic = rows[0]?.traffic ?? null
+      const rivals = rows.slice(1).filter((row) => row.traffic !== null)
+      if (rivals.length) {
+        const top = [...rivals].sort((left, right) => (right.traffic ?? 0) - (left.traffic ?? 0))[0]
+        if (top && ownTraffic !== null && top.traffic !== null) {
+          const gap = gapPagesOf(result)
+          const gapNote = gap.length ? `, and ${gap.length} of their pages win searches you have no page for` : ''
+          return top.traffic >= ownTraffic
+            ? `${top.domain} gets ${lead(top.traffic, ownTraffic, own)}${gapNote}.`
+            : `${own} gets ${lead(ownTraffic, top.traffic, top.domain)}${gapNote}.`
+        }
+      }
+      if (ownTraffic === null) return `No traffic estimate was available for ${own} in ${resultMarket}.`
+      if (ownTraffic < 1) return `${own} gets almost no traffic from Google in ${resultMarket}.`
+      const pages = (result.topPages ?? []).filter((page) => (page.estimatedOrganicTraffic ?? 0) > 0)
+      let sum = 0
+      let count = 0
+      for (const page of pages) {
+        if (sum / ownTraffic >= 0.5) break
+        sum += page.estimatedOrganicTraffic ?? 0
+        count += 1
+      }
+      const concentration =
+        count > 0 && count <= 3 && sum / ownTraffic >= 0.5
+          ? `, and ${count === 1 ? 'one page brings' : `${count} pages bring`} ${shareText(sum, ownTraffic)} of it`
+          : ''
+      return `${own} gets about ${formatCount(ownTraffic)} visits a month from Google in ${resultMarket}${concentration}.`
+    }
+
+    function renderCompare(result: TrafficResult): void {
+      const card = $<HTMLElement>('[data-compare-card]')
+      if (!card) return
+      const rows = siteRows(result)
+      card.hidden = rows.length < 2
+      if (rows.length < 2) return
+      const max = Math.max(1, ...rows.map((row) => row.traffic ?? 0))
+      $<HTMLElement>('[data-compare-bars]')?.replaceChildren(
+        ...rows.map((row) => {
+          const item = el('li', 'space-y-1.5')
+          const top = el('div', 'flex items-baseline justify-between gap-3 text-sm')
+          top.append(
+            el('span', `min-w-0 truncate ${row.own ? 'font-medium text-foreground' : 'text-foreground'}`, row.own ? `${row.domain} (you)` : row.domain),
+            el('span', 'shrink-0 font-mono', formatCount(row.traffic)),
+          )
+          const track = el('div', 'h-2 w-full overflow-hidden rounded-full bg-background')
+          const fill = el('span', `block h-full rounded-full ${row.own ? 'bg-primary' : 'bg-foreground-soft'}`)
+          fill.style.width = `${Math.max(row.traffic ? 1 : 0, ((row.traffic ?? 0) / max) * 100)}%`
+          track.append(fill)
+          item.append(top, track)
+          return item
+        }),
+      )
+      $<HTMLElement>('[data-compare-body]')?.replaceChildren(
+        ...rows.map((row) => {
+          const tr = el('tr')
+          tr.append(
+            el('td', `py-2.5 pr-3 whitespace-nowrap ${row.own ? 'font-medium' : ''}`, row.domain),
+            el('td', 'py-2.5 pr-3 text-right font-mono', formatCount(row.traffic)),
+            el('td', 'py-2.5 pr-3 text-right font-mono', formatCount(row.keywords)),
+            el('td', 'py-2.5 pr-3 text-right font-mono', formatCount(row.topTen)),
+            el('td', 'py-2.5 pr-3 text-right font-mono', row.value === null ? 'N/A' : money.format(row.value)),
+            el('td', 'py-2.5 font-mono text-[0.7rem] text-foreground-muted [overflow-wrap:anywhere]', row.topPage ? pathOf(row.topPage.url, row.domain) : 'N/A'),
+          )
+          return tr
+        }),
+      )
+    }
+
+    function renderGap(result: TrafficResult): void {
+      const card = $<HTMLElement>('[data-gap-card]')
+      if (!card) return
+      const competitors = result.competitors ?? []
+      card.hidden = competitors.length === 0
+      if (!competitors.length) return
+      const own = siteOf(result.target)
+      const pages = gapPagesOf(result)
+      const read = competitors.reduce((sum, competitor) => sum + competitor.gapKeywordsRead, 0)
+      setText(
+        '[data-gap-title]',
+        pages.length
+          ? `Pages to write: ${pages.length} ${pages.length === 1 ? 'page wins' : 'pages win'} searches you don't rank for`
+          : `No pages found that win searches ${own} misses`,
+      )
+      setText(
+        '[data-gap-note]',
+        `From the ${number.format(read)} biggest searches ${competitors.map((competitor) => competitor.domain).join(' and ')} ${competitors.length === 1 ? 'ranks' : 'rank'} for where ${own} isn't in the top 100. Searches that name the competitor are left out. Write your own page for the topic, never a copy of theirs.`,
+      )
+      $<HTMLElement>('[data-gap]')?.replaceChildren(
+        ...pages.map((page) => {
+          const item = el('li', 'space-y-1 py-3 first:pt-0')
+          const top = el('div', 'flex items-baseline justify-between gap-3 text-sm')
+          const link = el('a', 'min-w-0 truncate font-mono text-xs text-foreground hover:text-primary', page.url.replace(/^https?:\/\/(www\.)?/u, ''))
+          link.href = page.url
+          link.title = page.url
+          link.rel = 'nofollow noopener'
+          link.target = '_blank'
+          top.append(link, el('span', 'shrink-0 font-mono text-xs', `${formatCount(page.estimatedOrganicTraffic)} visits`))
+          item.append(
+            top,
+            el(
+              'p',
+              'text-xs leading-5 text-foreground-muted [overflow-wrap:anywhere]',
+              page.topKeywords
+                .map((keyword) => `${keyword.keyword}${keyword.searchVolume === null ? '' : ` (${compact.format(keyword.searchVolume)})`}`)
+                .join(', ') + (page.keywords > page.topKeywords.length ? `, and ${page.keywords - page.topKeywords.length} more` : ''),
+            ),
+          )
+          return item
+        }),
+      )
+    }
+
+    function fixPrompt(result: TrafficResult): { title: string; summary: string; text: string } {
+      const own = siteOf(result.target)
+      const pages = gapPagesOf(result)
+      const lines = [
+        `Help me grow the search traffic to ${own}. This comes from a free website traffic check on seoskill.dev, using DataForSEO estimates for Google in ${resultMarket}. The numbers are estimates, not measured visits.`,
+      ]
+      if (pages.length) {
+        lines.push(
+          '',
+          '## Pages to write',
+          '',
+          'Each page below belongs to a competitor and wins searches where my site isn\'t in the top 100. For each one, check whether my site already covers the topic. If it does, tell me which page and how to make it a better answer. If not, outline a new page that answers the search better than theirs, from what my product actually does. Don\'t copy their page, and skip any topic that doesn\'t fit my product.',
+          '',
+          ...pages.map(
+            (page) =>
+              `- ${page.url} (about ${formatCount(page.estimatedOrganicTraffic)} visits a month): ${page.topKeywords.map((keyword) => keyword.keyword).join(', ')}`,
+          ),
+        )
+      }
+      const topPages = (result.topPages ?? []).slice(0, 5)
+      if (topPages.length) {
+        lines.push(
+          '',
+          '## Protect the pages that bring my traffic',
+          '',
+          'These pages bring the most estimated traffic. Check each one still answers its main search well, loads fast and links to the pages I most want people to find.',
+          '',
+          ...topPages.map((page) => `- ${page.url} (about ${formatCount(page.estimatedOrganicTraffic)} visits a month)`),
+        )
+      }
+      lines.push(
+        '',
+        'If SEO Skill is connected, compare these estimates with my real Search Console clicks before you change anything.',
+      )
+      return {
+        title: pages.length ? 'Give the pages to write to your agent' : 'Give the next steps to your agent',
+        summary: `${pages.length ? `${pages.length} ${pages.length === 1 ? 'page' : 'pages'} to write` : 'Your top pages to protect'}, with what to do for each. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`,
+        text: lines.join('\n'),
+      }
+    }
+
+    function renderFix(result: TrafficResult): void {
+      const card = $<HTMLElement>('[data-fix]')
+      if (!card) return
+      const hasData = (result.topPages ?? []).length > 0 || gapPagesOf(result).length > 0
+      card.hidden = !hasData
+      if (!hasData) return
+      const prompt = fixPrompt(result)
+      setText('[data-fix-title]', prompt.title)
+      setText('[data-fix-summary]', prompt.summary)
+      setText('[data-fix-full]', prompt.text)
+      const copy = $<HTMLElement>('[data-fix-copy]')
+      if (copy) copy.dataset.copyValue = prompt.text
+    }
+
     function render(data: TrafficResponse): void {
       const result = data.result
       const latest = result.latest
       const history = result.history
-      setText('[data-traffic]', formatCount(latest?.estimatedOrganicTraffic))
+      const own = siteOf(result.target)
       const previous = history.at(-2)
       const first = history[0]
       const monthChange = percentChange(previous?.estimatedOrganicTraffic, latest?.estimatedOrganicTraffic)
@@ -497,29 +809,44 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
         first && first !== latest && first !== previous
           ? percentChange(first.estimatedOrganicTraffic, latest?.estimatedOrganicTraffic)
           : null
-      setText(
-        '[data-change]',
+      setText('[data-site-name]', `Estimated Google traffic for ${own}, ${resultMarket}${latest ? `, ${monthName(latest.month)}` : ''}`)
+      setText('[data-sentence]', verdict(result))
+      const stats: Array<[string, string]> = [
+        ['Monthly visits', formatCount(latest?.estimatedOrganicTraffic)],
+        ['Ranking keywords', formatCount(latest?.rankingResults)],
+        ['Pages with traffic', formatCount(result.rankingPages)],
         [
-          latest ? `${monthName(latest.month)} for ${result.target}` : result.target,
-          monthChange ? `${monthChange} on the month before` : null,
-          yearChange && first ? `${yearChange} since ${monthName(first.month)}` : null,
-        ]
-          .filter(Boolean)
-          .join('. ') + '.',
+          'Traffic value',
+          latest?.estimatedTrafficValueUsd === null || latest?.estimatedTrafficValueUsd === undefined
+            ? 'N/A'
+            : money.format(latest.estimatedTrafficValueUsd),
+        ],
+      ]
+      $<HTMLElement>('[data-stats]')?.replaceChildren(
+        ...stats.map(([label, value]) => {
+          const item = el('div')
+          item.append(el('dt', 'text-xs text-foreground-muted', label), el('dd', 'mt-1 font-mono text-lg', value))
+          return item
+        }),
       )
-      setText('[data-keywords]', formatCount(latest?.rankingResults))
-      setText('[data-pages]', formatCount(result.rankingPages))
-      setText(
-        '[data-value]',
-        latest?.estimatedTrafficValueUsd === null || latest?.estimatedTrafficValueUsd === undefined
-          ? 'N/A'
-          : money.format(latest.estimatedTrafficValueUsd),
-      )
-      setText('[data-result-market]', marketName())
+      const changes = [
+        monthChange ? `${monthChange} on the month before` : null,
+        yearChange && first ? `${yearChange} since ${monthName(first.month)}` : null,
+      ].filter(Boolean)
+      const partial = (result.competitors ?? []).filter((competitor) => competitor.dataStatus !== 'complete')
       setText(
         '[data-checked-at]',
-        `${result.dataStatus === 'complete' ? 'Complete result' : result.dataStatus === 'partial' ? 'Partial result' : 'Result unavailable'}. Estimates from DataForSEO, checked ${new Date(result.provenance.checkedAt).toLocaleString()}.`,
+        [
+          changes.length ? `${changes.join('. ')}.` : '',
+          `${result.dataStatus === 'complete' ? 'Complete result' : result.dataStatus === 'partial' ? 'Partial result' : 'Result unavailable'}. Estimates from DataForSEO, checked ${new Date(result.provenance.checkedAt).toLocaleString()}.`,
+          partial.length ? `Only part of the data came back for ${partial.map((competitor) => competitor.domain).join(' and ')}.` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
       )
+      renderCompare(result)
+      renderGap(result)
+      renderFix(result)
 
       const warnings = $<HTMLElement>('[data-warnings]')
       if (warnings) {
@@ -554,8 +881,21 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
           return tr
         }),
       )
+      const signupSite = root.querySelector<HTMLInputElement>('[data-signup-form] input[name="site"]')
+      if (signupSite && !signupSite.value) signupSite.value = own
+      root.querySelector('[data-setup-prompts]')?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: own }))
       resultsSection.hidden = false
     }
+
+    const fixView = $<HTMLButtonElement>('[data-fix-view]')
+    fixView?.addEventListener('click', () => {
+      const opened = fixView.getAttribute('aria-expanded') !== 'true'
+      fixView.setAttribute('aria-expanded', String(opened))
+      fixView.textContent = opened ? 'Hide the full prompt' : 'View the full prompt'
+      $<HTMLElement>('[data-fix-full]')?.classList.toggle('max-h-36', !opened)
+      const fade = $<HTMLElement>('[data-fix-fade]')
+      if (fade) fade.hidden = opened
+    })
 
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-metric]')) {
       button.addEventListener('click', () => {
@@ -586,6 +926,8 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
         return
       }
       const [locationCode, languageCode] = marketSelect.value.split(':')
+      const competitors = competitorInputs.map((input) => input.value.trim()).filter(Boolean)
+      const checkedMarket = marketName()
       submit.disabled = true
       submit.textContent = 'Checking...'
       try {
@@ -597,6 +939,7 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
             locationCode: Number(locationCode),
             languageCode,
             turnstileToken: token,
+            ...(competitors.length ? { competitors } : {}),
           }),
         })
         if (!response.headers.get('content-type')?.includes('application/json')) {
@@ -605,6 +948,7 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
         const data = (await response.json()) as TrafficResponse & { error?: string }
         if (!response.ok) throw new Error(data.error || 'The traffic estimate could not be completed.')
         latestResult = data
+        resultMarket = checkedMarket
         keywordFilter.value = ''
         render(data)
         resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -626,11 +970,16 @@ import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
       await navigator.clipboard.writeText(
         [
           `Target: ${result.target}`,
-          `Market: ${marketName()} (${result.provenance.market.languageCode})`,
+          `Market: ${resultMarket} (${result.provenance.market.languageCode})`,
           `Estimated monthly Google organic traffic: ${latest?.estimatedOrganicTraffic == null ? 'unavailable' : Math.round(latest.estimatedOrganicTraffic)}${latest ? ` (${latest.month})` : ''}`,
           `Ranking keywords: ${latest?.rankingResults ?? 'unavailable'}`,
           `Top pages: ${(result.topPages ?? []).slice(0, 5).map((page) => `${pathOf(page.url, result.target)} (${formatCount(page.estimatedOrganicTraffic)})`).join(', ') || 'unavailable'}`,
           `Top keywords: ${result.topKeywords.slice(0, 5).map((row) => `${row.keyword} (#${row.rankGroup ?? 'N/A'})`).join(', ') || 'unavailable'}`,
+          ...(result.competitors ?? []).map(
+            (competitor) =>
+              `Competitor ${competitor.domain}: ${competitor.estimatedOrganicTraffic == null ? 'unavailable' : Math.round(competitor.estimatedOrganicTraffic)} visits, ${competitor.rankingResults ?? 'unavailable'} keywords`,
+          ),
+          ...gapPagesOf(result).map((page) => `Page to write: ${page.url} (${formatCount(page.estimatedOrganicTraffic)} visits; ${page.topKeywords.map((keyword) => keyword.keyword).join(', ')})`),
           `Source: DataForSEO estimates, checked ${result.provenance.checkedAt}`,
         ].join('\n'),
       )

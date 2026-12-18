@@ -21,6 +21,9 @@ import WebsiteTrafficChecker from '@/components/tools/WebsiteTrafficChecker.astr
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
+const SITE = 'my site'
+const task = `Compare the search traffic for ${SITE} with SEO Skill. Put my real Search Console clicks beside the estimated traffic for my top competitors, then show me the competitor pages that win searches I have no page for, with the ones worth writing first.`
+
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
   { label: 'Tools', href: '/tools' },
@@ -56,6 +59,13 @@ const comparing = [
   { title: 'Compare the ratio between sites', text: 'A competitor with three times the estimate very likely gets more search traffic, even when neither number is exact.' },
   { title: 'Watch the trend', text: 'Month by month, the direction is usually right even when the level is not.' },
   { title: 'Calibrate with your own site', text: 'Set the estimate for your domain beside your Search Console clicks. The gap tells you roughly how far off estimates run in your niche.' },
+]
+
+const gap = [
+  { title: 'Pages to write', text: 'Each competitor page with the estimated visits it gets from searches you miss, and the top searches behind it.' },
+  { title: 'Brand searches left out', text: 'A search with the competitor\u2019s name in it is about them, so it never counts as a gap you could win.' },
+  { title: 'Write a better answer', text: 'Cover the topic from what your product does. A copy of their page rarely beats the page it copies.' },
+  { title: 'Give it to your agent', text: 'The result ends with a prompt that checks which topics your site already covers and outlines the rest.' },
 ]
 
 const drop = [
@@ -118,8 +128,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Free website traffic checker for any domain"
-  description="Check any website's estimated monthly Google organic traffic, its twelve-month trend and the top pages and keywords behind it, free and with no account."
+  title="Free website traffic checker: compare any site"
+  description="Check any website's estimated Google traffic beside two competitors, with its trend, top pages and keywords, and the pages they win that you miss."
   canonicalPath="/tools/website-traffic-checker"
   {breadcrumbs}
   framed={false}
@@ -128,19 +138,27 @@ const faq = [
     <section class="pt-4">
       <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
         <FounderBadge prefix="Written by AI and" ai />
-        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
-          Website traffic checker
+        <h1 data-og-title="How much traffic does a website get?" class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          How much traffic does a website get?
         </h1>
-        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          Estimate any site's Google traffic by country, with the pages and
-          keywords behind it.
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          A free website traffic checker that sets your site beside two
+          competitors and lists the pages they win that you have no page for.
         </p>
       </div>
-      <div class="site-frame mt-10 max-w-3xl sm:mt-12">
-        <WebsiteTrafficChecker />
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <WebsiteTrafficChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">Put your real Search Console clicks beside this estimate.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              This is an estimate from rankings. Add SEO Skill to your agent and it reads your measured clicks, compares them with up to five competitors and helps you write the pages they win.
+            </p>
+            <SetupPrompts id="traffic-result" task={task} site={SITE} siteFrom="#traffic-site" />
+          </div>
+        </WebsiteTrafficChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="For a site you do not own, you can only estimate its traffic. Enter a domain and pick a country to see its estimated monthly Google organic traffic, a year of history, and the top pages and keywords behind it. The estimate is built from rankings, search volumes and typical click rates, so it misses other channels and long, rare searches. Use it to compare sites checked the same way and to see a trend, and read Search Console and Google Analytics for your own site." />
+        <ShortAnswer text="For a site you do not own, you can only estimate its traffic. Enter a domain and a country to see its estimated monthly Google organic traffic, a year of history and the top pages and keywords behind it, and add up to two competitors to see the pages they win that you have no page for. The estimate comes from rankings, search volumes and typical click rates, so it misses other channels and long, rare searches. Use it to compare sites checked the same way, and read Search Console and Google Analytics for your own site." />
       </div>
     </section>
 
@@ -173,8 +191,15 @@ const faq = [
       <SplitList
         id="compare-heading"
         title="How do you compare two sites' traffic?"
-        text="Use the estimate to compare sites. It is at its best when every site is checked the same way."
+        text="Add a competitor or two beside your site. The estimate is at its best when every site is checked the same way, which the checker does for you."
         items={comparing}
+      />
+
+      <SplitList
+        id="gap-heading"
+        title="Which competitor pages should you write your own version of?"
+        text="Add up to two competitors and the checker reads the biggest searches each one ranks for where your site is not in the top 100, then groups them by the competitor page that wins them."
+        items={gap}
       />
 
       <SplitList
@@ -232,7 +257,7 @@ const faq = [
           title="Compare your traffic with your competitors'"
           text="Add SEO Skill to your agent, sign in with Google and ask how your Search Console clicks compare with a competitor's estimated traffic."
         />
-        <SetupPrompts id="traffic-setup" />
+        <SetupPrompts id="traffic-setup" task={task} site={SITE} siteFrom="#traffic-site" inline />
       </section>
     </div>
   </main>

@@ -3,10 +3,24 @@
 This package ships one skill: `seo`. It teaches an agent how to use `seo`
 without reading the whole repo.
 
-The skill is a short map of the CLI and MCP tools, not a manual. It says
-what each command returns, how to reach it, and that `seo crawl` needs no
-sign-in. It sets no rules for how the agent works: each result states its own
-limits and names the command to run next, so the skill stays small.
+`SKILL.md` opens with what the skill does, then sets up the CLI and the
+hosted MCP the way the setup prompts on seoskill.dev do, picks the tool for
+each request, runs the SEO loop through `seo_next` and sets the rules for
+reporting. Detail an agent needs only sometimes lives in `references/`, one
+file per job: setup, the loop, reports, research, site work (crawls, links,
+copy and new sites), indexing, and the account. Together they map the whole
+product, so an agent can build its own routines from the tools. Tool options
+and prices stay in the tool descriptions, so the skill never repeats them.
+A new tool, report section or research action updates the reference file
+that owns its job in the same PR.
+
+skills.sh search matches the skill's name and description, not its body, and
+counts installs per repo and folder. Keep the name `seo`, the folder
+`skills/seo` and the search phrases in the description.
+
+The hosted MCP resource and `/.well-known/agent-skills/` publish `SKILL.md`
+alone, so it must work without the reference files. It links their GitHub
+copy for agents that don't have them.
 
 ## Install during setup
 

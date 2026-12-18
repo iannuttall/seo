@@ -18,18 +18,21 @@ rewritten.
 
 ## Pitch
 
-SEO Skill is autonomous SEO and AI search for SaaS and B2B teams. It is not
-a Search Console or Google Analytics data pipe: the person's own data is one
-input, and the product is what their agent does with it. Use these words
+SEO Skill fixes your SEO and wins customers from Google and AI answers, for
+SaaS and B2B teams. It is not a Search Console or Google Analytics data
+pipe: the person's own data is one input, and the product is what their
+agent does with it. Use these words
 everywhere the product is described (site, README, package and registry
 descriptions, directory listings, MCP server info), and don't lead with the
 data sources.
 
-- Tagline: Autonomous SEO and AI search to get customers.
-- Short (30 characters): Autonomous SEO and AI search
-- One line: Autonomous SEO and AI search for SaaS and B2B teams. Your agent
-  finds where Google and AI answers send buyers to competitors, then fixes
-  your pages and builds the ones you're missing.
+- Tagline: Fix your SEO and win customers from Google, ChatGPT and Claude.
+  This is the home page H1.
+- Short (30 characters): Fix your SEO, win customers
+- One line: Fix your SEO and win customers from Google and AI answers. Your
+  agent finds where Google and ChatGPT send your buyers to competitors,
+  then fixes your pages to win them back and builds the ones you're
+  missing.
 - Elevator pitch: For SaaS and B2B teams that work in Claude Code, Codex or
   ChatGPT. Your agent finds where Google and AI answers send your buyers to
   competitors, then fixes your pages, builds the ones you're missing and

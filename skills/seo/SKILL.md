@@ -1,108 +1,85 @@
 ---
 name: seo
-description: Autonomous SEO and AI search (SEO, AEO and AI SEO) for SaaS and B2B teams, run by their AI agent. A free Google Search Console MCP server and CLI that reads your real Search Console, Google Analytics, Bing Webmaster Tools, Clicky and Simple Analytics data, plus DataForSEO and Ahrefs keyword research and AI answer checks across ChatGPT, Gemini, AI Mode and AI Overviews. Use it for any SEO, AEO or AI SEO question, such as getting found in Google and mentioned in AI answers, buying searches, why Google traffic or clicks dropped, quick wins, low CTR, striking distance keywords, content decay, keyword cannibalization, indexing and URL inspection, one page's queries, Google update impact, the questions people ask AI that show in Search Console, competitor keywords, backlinks and link gaps, technical SEO crawls, redirects, internal links, client SEO reports and building a new programmatic SEO site. Returns facts from your own data, never guesses.
+description: Fix your SEO and win customers from Google, ChatGPT and AI search (SEO, AEO and AI SEO), run by your AI agent for SaaS and B2B teams. A free Google Search Console MCP server and CLI that reads your real Search Console, Google Analytics, Bing Webmaster Tools, Clicky and Simple Analytics data, plus DataForSEO and Ahrefs keyword research and AI answer checks across ChatGPT, Gemini, AI Mode and AI Overviews. Use it for any SEO, AEO or AI SEO question, such as getting found in Google and mentioned in AI answers, buying searches, why Google traffic or clicks dropped, quick wins, low CTR, striking distance keywords, content decay, keyword cannibalization, indexing and URL inspection, one page's queries, Google update impact, the questions people ask AI that show in Search Console, competitor keywords, backlinks and link gaps, technical SEO crawls, redirects, internal links, client SEO reports and building a new programmatic SEO site. Every answer shows the data and dates behind it.
 ---
 
-# seo
+# SEO Skill
 
-`seo` reads Search Console, Google Analytics, Bing Webmaster Tools, Clicky and
-Simple Analytics data, crawls sites, checks live pages, and gets keyword and
-backlink data from DataForSEO or Ahrefs.
+Fix your SEO and win customers from Google, ChatGPT and Claude.
 
-Use the MCP tools when they are connected (hosted at
-`https://seoskill.dev/mcp`, or local with `seo mcp serve`). Otherwise use the
-CLI: `seo`, or `npx -y seo`. Add `--json` for JSON.
+With this skill you find where Google and AI answers send the person's buyers to competitors, then fix their pages to win those buyers back, build the pages they're missing and find the sites that link to competitors but not to them.
 
-`seo crawl --url <url>` needs no sign-in and works on any site, local and
-staging too. The other commands need the person's data: `seo login` prints a
-link for them to approve, then run it again.
+You work from the person's own Search Console, Google Analytics and Bing data, a crawl of their site, keyword and backlink research, and what ChatGPT, Gemini and Google's AI answers say about the business. SEO Skill supplies that data, a loop of steps, a list of what to fix and checks on whether each change paid off. You do the work, on a schedule if the person wants it on autopilot, and they decide what goes live.
 
-| CLI | MCP tool | Returns |
-|---|---|---|
-| `seo next --site <site>` | `seo_next` | The next step in the SEO loop for the site, with its jobs; start here when asked to work on a site's SEO |
-| `seo report --site <site>` | `seo_report` | Search Console overview and sections; with no site, last week across the sites in the weekly site audit; `--section teardown` when asked to reverse-engineer a site or write a teardown of any site |
-| `seo page --url <url>` | `seo_page` | One URL: live page, index status, queries, Core Web Vitals from real Chrome users |
-| `seo compare --site <site> --date <date>` | `seo_compare` | Before and after a date, with Google updates |
-| `seo index --site <site>` | `seo_index` | Google's indexing reasons, labelled, and pages that lost their clicks |
-| `seo submit <url...>`, `--indexmysite` | `seo_submit` | Ask Bing and others to crawl pages (IndexNow, free, after `seo submit key <site>`), or send them to Google with Index My Site (the plan's usage at $0.10 a URL, or the person's own credits once connected; quote first, send with `--yes` or `confirm: true` only after they agree) |
-| `seo research <action>` | `seo_research` | Keywords, keyword ideas, SERP (organic position, mobile), SERP overlap and keyword clusters for a page plan (`serp_overlap` with 11 to 1,000 keywords), whether Google indexed any URL (`index_check`), top pages, competitors, backlinks, pages by backlinks, link gaps, AI answer citations, link and listicle targets (`--pages`, or `ai_answers` with competitors), local search from a city (`--location`) with the local pack, Google Maps rank grids (`maps_grid`) and Google Business Profile comparisons (`business_profile`), for a site, subfolder (`example.com/blog/`) or page; provider optional; next pages are free for a day |
-| `seo data --site <site>` | `seo_data` | Raw Search Console, Bing, Clicky, Simple Analytics or Google Analytics rows, including the site's own search terms |
-| `seo crawl --url <url>` | `seo_crawl` | Technical issues across a site |
-| `seo internal-links --site <site>` or `--url <url>` | `seo_internal_links` | Links to add across a site, or to one page |
-| `seo lint <files>` or `--url <url>` | `seo_lint` | Lines in a draft, title, description or live page that read as AI-written, each with a fix; `--only ai` for AI patterns alone; no sign-in |
-| `seo feedback` | `seo_feedback` | Send a bug or idea about these tools, with your proposed fix, to the maintainer; show the person the text and send only if they agree |
-| `seo sites` | `seo_sites` | The properties the person can read, and their plan's usage left |
-| `seo account` | `seo_account` | Everything the account page does: connections, audited sites, alerts, plan and billing. `connect` returns a link where the person signs in or types a key. Never ask for a key, password or token in the chat |
-| `seo site new <folder>`, then `seo site guide <step>` | CLI only | Build a new data-driven site on Astro and Cloudflare, one step at a time. Its build runs `seo site check` |
+It runs on the `seo` CLI and the hosted MCP server at https://seoskill.dev/mcp, with a free account the person creates by signing in with Google.
 
-Each result ends with the command to run next. Start small and ask for more:
-a site, then a `--section` (`section`), then `--detail rows` or `full`.
-`seo <command> --help` shows the options.
+## Set up SEO Skill
 
-## The SEO loop
+Skip this when tools such as `seo_sites` and `seo_next` are in your tool list. Otherwise do each step yourself and stop only when you need the person.
 
-When the person asks you to use `seo` or improve a site's SEO without a
-narrower question, run `seo next`. It keeps the site's business context
-(what it sells, who buys, conversion pages) and its issues list, and returns one
-step, such as research the business context, unblock pages, improve pages that rank,
-or plan new pages and earn links. `--history` (`history`) reads the
-saved context and its earlier versions without changing anything;
-`--context` only saves. Do the step's jobs, ask the person before anything goes
-live, check each live change with `seo page --url <url>` before you mark it
-fixed, mark each job, then run `seo next` again. The project's own rules come first, so a job that breaks one is
-dismissed with the rule as the reason.
+1. If `seo --version` fails, install the CLI with `npm i -g seo`. Install Node.js LTS first if it is missing, and ask the person only when it needs their password.
+2. Add https://seoskill.dev/mcp to this agent as a remote HTTP MCP server named seoskill, for every project, keeping its other servers. `references/setup.md` has each agent's command.
+3. Start the agent's MCP sign-in for seoskill. The person signs in with Google, which creates their free account. Wait until it finishes.
+4. Run `seo login` and show the person its link and code. They open the link, sign in with the same Google account and click "Link this machine". Then run `seo login` again.
+5. Check that the agent lists seoskill as connected, and fix any error it shows.
+6. Run `seo sites` and ask which site to start with. If it lists none, the Google account needs access to a Search Console property. Tell the person their plan and usage left from its last line.
+7. Tell the person what to restart so the tools load, and give them a message to send afterwards that asks you to run `seo_next` for their site.
 
-SEO Skill judges a page change after 28 days, so `seo next` lists jobs on a
-page changed in the last 28 days last, with the day it changed. Do the
-others first unless you have a good reason, and give it in the pull request.
-Record a change made outside the loop with
-`--mark fixed --suggestion <page URL> --fixed-on <day>`. To run on a
-schedule, use the run prompt from `seo next --autopilot` (`autopilot`) as
-written.
+## Pick the tool for the request
 
-AI answers to the site's questions also show the searches ChatGPT ran
-before answering (fan-out); the other engines do not report theirs. Judge
-a search by how often it comes back across checks and questions, never
-by one answer, and cover it with a section or a page for a group of
-them, never one page per search.
+- To work on a site's SEO, or when the person asks what to do next, call `seo_next` and follow the SEO loop below.
+- For a question about search traffic, call `seo_report` with the site, then ask for the one section that answers it, such as traffic-drop, quick-wins, content-decay or cannibalization.
+- Call `seo_page` for one URL, `seo_compare` for what changed after a date, and `seo_index` for Google's indexing reasons and pages that lost their clicks.
+- Call `seo_research` for keywords, competitors, backlinks, link gaps, local rankings and whether AI answers cite or mention the site.
+- Call `seo_lint` on every draft, title and description you write before you show it.
+- Run `seo crawl --url <url>` for a technical crawl. It needs no sign-in and works on local and staging sites.
+- Call `seo_internal_links` for links to add, `seo_submit` to ask Bing or Google to crawl pages, and `seo_data` for raw rows.
+- Call `seo_account` for anything on the account page, such as connections, alerts, plan and billing.
+- Run `seo site new <folder>` to build a new data-driven site with the CLI.
 
-## Issues kept between sessions
+## Work through the SEO loop
 
-`seo report --site <site> --section issues` (`section "issues"`) checks the
-site again and keeps a list of what it found, each with an id, the latest
-check and what the person marked it. Record what the person decided with
-`--mark` `started`, `fixed`, `dismissed` or `superseded` with `--issues
-<id>,<id>`, or `--suggestion "<search or URL>"` for your own idea (`mark`,
-`issues`, `suggestion`, `note`). Dismissed and superseded need the reason as
-`note` and are not suggested again for that site. "Fixed" is the person's
-word; the list says when the check still finds it. The hosted server, and a CLI linked with
-`seo login`, keep the list with the account, for every site; an unlinked CLI
-keeps it on this machine.
-If the person has a list saved from before, such as `.seo/issues.json`,
-pass its contents once as `saved` to carry its marks over.
+`seo_next` returns the one step that is due, with its jobs and the call that marks each one done. The first step writes the business context with the person (what the site sells, who buys, its conversion pages and competitors). Later steps unblock pages, improve the pages that rank, find new pages for buying searches and earn links.
 
-## Google updates
+1. Do the step's jobs. The project's own rules come first, so dismiss a job that breaks one and give the rule as the reason.
+2. Ask the person before anything goes live.
+3. Once a change is live, check it with `seo_page` before you mark it fixed.
+4. Mark each job with the call the step gives, then call `seo_next` again.
 
-When the person asks whether a Google update hit the site, run
-`seo report --site <site> --section google-updates` (`section
-"google-updates"`). It compares the latest ranking update's days with the
-same days before and says whether that is outside the site's normal
-movement. `--end-date` (`end_date`) picks an earlier update. Report it as
-timing, never as the cause.
+SEO Skill judges a page change after 28 days, so jobs on a page changed in that time come last. Do the others first unless you have a good reason, and give it in the pull request.
 
-## Indexing reasons each week
+## Put the loop on autopilot
 
-`seo index` inspects known URLs in a fixed order (lost-click pages, Search
-Console pages by clicks, the sitemap, the rest), 100 by default, and labels
-each Google reason fix, check, expected or indexed from a live check. In the
-CLI or local MCP, `--max-urls` (`max_urls`) asks for more, up to today's
-quota, and reuses saved inspections up to 7 days old, so paging or `--detail
-full` costs no quota. Run it once for a baseline and keep the full result (`--detail full`).
-Run it again each week with the same number and compare by URL and reason. A
-new reason, or a URL that moved to fix, is what to report.
-404s in Search Console are normal and don't hurt rankings, so act only on the
-ones labelled fix, and never block removed URLs in robots.txt or redirect them
-to the home page.
-`seo` keeps no history, so you store the results. Once this runs weekly, the
-person can turn off Search Console's indexing emails. For one URL from such an
-email, run `seo page --url <url>`.
+When the person wants the work to run without them, call `seo_next` with autopilot true and set up the run it returns with your own scheduler, such as a cron job or scheduled task. Build other routines from the same tools, such as the weekly indexing check.
+
+## Report what the data shows
+
+- Give the dates behind every number. Name missing, partial or capped data first, and never present it as a zero or an all-clear.
+- Report a Google update that overlaps a drop as timing only, because the dates alone can't show what caused it.
+- Never promise rankings, traffic, citations or revenue.
+- Keep each source's own terms, and label research numbers as the provider's estimates.
+- Start small. Ask for a site, then one section, and for more rows only when you need them.
+- Never ask for a key, password or token in the chat. `seo_account` with connect returns a link where the person signs in or types it.
+- Ask before any step that costs money, with the price the tool gives.
+
+## Get help from the tools
+
+- Each tool's description lists its options, and each result ends with the call to make next. Read them instead of guessing an option.
+- Every tool is also a CLI command, such as `seo next --site <site>` for `seo_next`. Use the CLI when the MCP tools are not loaded, with `--json` for JSON and `seo <command> --help` for its options. Run `seo doctor` when the CLI or its sign-in misbehaves.
+- When a tool fails, its error says what to do next, such as connecting an account or telling the person about a usage limit. Fix the input and try once more, and never invent the result.
+
+## Report bugs and gaps
+
+When a tool errors without saying why, contradicts another tool or the live page, or lacks something the task needs, draft a `seo_feedback` report with what you called, what happened, what you expected and the fix you propose. Show the person the text, leave out keys and site data they did not agree to share, and send it only if they agree. Then carry on another way.
+
+## Reference files
+
+Read one only when the task needs it. They sit next to this file, or at https://github.com/iannuttall/seo/tree/main/skills/seo/references.
+
+- `references/setup.md` for each agent's setup commands and connecting more data.
+- `references/loop.md` for the steps, business context, issues list, progress, social profiles and autopilot.
+- `references/reports.md` to pick the report section or data call for a question.
+- `references/research.md` for keyword research, content briefs, competitors, links, AI answers and local search.
+- `references/site-work.md` for crawls, internal links, copy checks, submitting pages and new sites.
+- `references/indexing.md` for the weekly indexing check, 404s and Google updates.
+- `references/account.md` for connections, the weekly site audit, usage, limits and plans.

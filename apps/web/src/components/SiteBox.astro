@@ -1,0 +1,40 @@
+---
+// The rounded box with one site or URL field and its button, from the home
+// page hero. Every tool that starts from a site uses it, as does the sign-up
+// form. Input attributes (data-*, name, placeholder) pass through to the
+// field; `button` holds the button's attributes and the slot its content.
+import type { HTMLAttributes } from 'astro/types'
+import { cn } from '@/lib/cn'
+import { buttonBaseStyles, buttonVariants } from './ui/button'
+
+type Props = HTMLAttributes<'input'> & {
+  id: string
+  label: string
+  button?: HTMLAttributes<'button'>
+}
+
+const { id, label, button = {}, class: className, ...input } = Astro.props
+const { class: buttonClass, ...buttonAttrs } = button
+---
+
+<div class={cn('flex h-12 items-center gap-1.5 rounded-full border border-input bg-card p-1 pl-4 transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:h-14 sm:p-1.5 sm:pl-5', className)}>
+  <label class="sr-only" for={id}>{label}</label>
+  <input
+    id={id}
+    type="text"
+    inputmode="url"
+    autocomplete="url"
+    autocapitalize="off"
+    spellcheck="false"
+    maxlength="2048"
+    {...input}
+    class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-soft"
+  />
+  <button
+    type="submit"
+    {...buttonAttrs}
+    class={cn(buttonBaseStyles, buttonVariants.variant.default, 'h-10 shrink-0 !rounded-full px-4 text-sm sm:h-11 sm:px-5 sm:text-[15px]', buttonClass)}
+  >
+    <slot />
+  </button>
+</div>

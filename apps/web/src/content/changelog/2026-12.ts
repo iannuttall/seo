@@ -3,6 +3,20 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-18',
+    kind: 'Improved',
+    title: 'See whether AI recommends your business, starting from your site',
+    text: 'The free AI visibility checker now reads your home page and suggests the questions your buyers ask AI. Answers from ChatGPT, Gemini, AI Mode and AI Overviews fill in as they land, with one sentence on where you stand.',
+    points: [
+      'What to do next, from the sites the answers cite and what ChatGPT searched',
+      'A prompt that hands the whole result to your agent',
+    ],
+    link: {
+      href: '/docs/ai-visibility#check-one-site-free-without-an-account',
+      label: 'Check AI visibility free',
+    },
+  },
+  {
+    date: '2026-12-18',
     kind: 'Fixed',
     title: 'Run a free tool again without reloading the page',
     text: 'The free tools with a security check, such as the backlink checker and the SEO ROI calculator, failed verification on a second run. They now refresh the check after each run, and the ROI calculator shows its first result straight away.',

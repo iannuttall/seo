@@ -3,8 +3,7 @@
 // account page's first run. The button sits inside the field. The
 // Turnstile check loads once someone starts on the form; the server only
 // notes whether it passed, for the free credit (apps/mcp/src/credit.ts).
-import { cn } from '@/lib/cn'
-import { buttonBaseStyles, buttonVariants } from './ui/button'
+import SiteBox from '@/components/SiteBox.astro'
 
 type Props = { cta: string; class?: string }
 
@@ -23,29 +22,13 @@ const sitekey = '0x4AAAAAAELILTANEKSe0zaB'
 >
   <input type="hidden" name="cta" value={cta.slice(0, 40)} />
   <input type="hidden" name="from" value={Astro.url.pathname} />
-  <div class="flex h-12 items-center gap-1.5 rounded-full border border-input bg-card p-1 pl-4 transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:h-14 sm:p-1.5 sm:pl-5">
-    <label class="sr-only" for={`${cta}-site`}>Your website</label>
-    <input
-      id={`${cta}-site`}
-      name="site"
-      type="text"
-      inputmode="url"
-      autocomplete="url"
-      spellcheck="false"
-      placeholder="yoursite.com"
-      class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-soft"
-    />
-    <button
-      type="submit"
-      class={cn(buttonBaseStyles, buttonVariants.variant.default, 'h-10 shrink-0 !rounded-full px-4 text-sm sm:h-11 sm:px-5 sm:text-[15px]')}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4" fill="currentColor">
-        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09ZM12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Zm-6.16-8.91A6.6 6.6 0 0 1 5.49 12c0-.73.13-1.43.35-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84ZM12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1 11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" />
-      </svg>
-      <span class="sm:hidden">Start free</span>
-      <span class="hidden sm:inline">Start free with Google</span>
-    </button>
-  </div>
+  <SiteBox id={`${cta}-site`} label="Your website" name="site" placeholder="yoursite.com">
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="size-4" fill="currentColor">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09ZM12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Zm-6.16-8.91A6.6 6.6 0 0 1 5.49 12c0-.73.13-1.43.35-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84ZM12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1 11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" />
+    </svg>
+    <span class="sm:hidden">Start free</span>
+    <span class="hidden sm:inline">Start free with Google</span>
+  </SiteBox>
   {/* Out of the layout, so loading the invisible check never moves the
       page; it takes space only when Cloudflare must show a challenge. */}
   <div class="pointer-events-none absolute h-0 w-0 overflow-hidden" data-signup-turnstile></div>

@@ -23,6 +23,8 @@ export const PAID_TOOL_PROVIDERS = {
   'internal-links-jev': 'typesafe',
   // Cloudflare's browser loading a page for the Googlebot tester.
   'googlebot-render': 'cloudflare-browser',
+  // Workers AI suggesting questions for the AI visibility checker.
+  'ai-visibility-questions': 'workers-ai',
 } as const
 
 // What one run costs the provider's daily budget. The AI search tools share
@@ -51,6 +53,7 @@ export function paidToolCost(tool: PaidToolId): number {
 // it keeps the free tools' allowance instead of the paid tools' three.
 export const PAID_TOOL_IDENTITY_LIMIT: Partial<Record<PaidToolId, number>> = {
   'googlebot-render': FREE_TOOL_DAILY_LIMIT,
+  'ai-visibility-questions': FREE_TOOL_DAILY_LIMIT,
 }
 
 export function paidToolIdentityLimit(tool: PaidToolId): number {
@@ -74,6 +77,7 @@ export const PUBLIC_WORKER_TOOLS = [
   'internal-links',
   'agent-readiness',
   'googlebot-tester',
+  'ai-visibility-questions',
 ] as const
 
 export type PaidToolId = keyof typeof PAID_TOOL_PROVIDERS

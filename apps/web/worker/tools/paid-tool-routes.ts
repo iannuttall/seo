@@ -509,6 +509,107 @@ async function pageTraffic(
   }
 }
 
+// The SEO ROI calculator's lookup: volume, difficulty, cost per click and
+// whether Google shows an AI Overview, for up to 20 searches in one
+// keyword overview call. The forecast itself runs in the browser.
+export const ROI_KEYWORDS = 20
+
+type RoiInput = { keywords: string[]; country: string }
+
+export function parseRoi(value: unknown): ProtectedToolParsedInput<RoiInput> {
+  const input = record(value)
+  exactFields(input, ['keywords', 'turnstileToken', 'country'])
+  if (
+    !Array.isArray(input.keywords) ||
+    typeof input.turnstileToken !== 'string'
+  ) {
+    throw new TypeError('Invalid request.')
+  }
+  const keywords = [
+    ...new Set(
+      input.keywords.map((keyword) => {
+        if (typeof keyword !== 'string') throw new TypeError('Invalid keyword.')
+        const clean = keyword.trim().replace(/\s+/gu, ' ').toLowerCase()
+        if (!clean || clean.length > 80) throw new TypeError('Invalid keyword.')
+        return clean
+      }),
+    ),
+  ]
+  if (keywords.length === 0 || keywords.length > ROI_KEYWORDS) {
+    throw new TypeError('Invalid keywords.')
+  }
+  return {
+    target: keywords.join('\n'),
+    turnstileToken: input.turnstileToken,
+    providerInput: { keywords, country: country(input.country) },
+  }
+}
+
+const finite = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null
+
+export function handleSeoRoi(
+  request: Request,
+  env: Cloudflare.Env,
+): Promise<Response> {
+  return handleProtectedTool(request, env, {
+    tool: 'seo-roi',
+    providerDailyLimit: dailyLimit(
+      env.DATAFORSEO_RESEARCH_DAILY_PROVIDER_LIMIT,
+    ),
+    allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
+    parse: parseRoi,
+    provider: async ({ keywords, country }) => {
+      const done = await dataForSeoTask(
+        serpKeys(env),
+        'v3/dataforseo_labs/google/keyword_overview/live',
+        {
+          ...(await dataForSeoMarket(
+            serpKeys(env),
+            country,
+            dataForSeoLanguage(country),
+          )),
+          keywords,
+          include_serp_info: true,
+        },
+      )
+      const found = new Map<string, Record<string, unknown>>()
+      for (const item of (done.result?.items ?? []) as Record<
+        string,
+        unknown
+      >[]) {
+        if (typeof item.keyword === 'string') {
+          found.set(item.keyword.toLowerCase(), item)
+        }
+      }
+      return {
+        country,
+        // A search DataForSEO has no data for is left out of its answer, so
+        // it comes back with unknown figures, never as zero searches.
+        rows: keywords.map((keyword) => {
+          const item = found.get(keyword)
+          const info = item?.keyword_info as Record<string, unknown> | undefined
+          const properties = item?.keyword_properties as
+            | Record<string, unknown>
+            | undefined
+          const serp = item?.serp_info as Record<string, unknown> | undefined
+          const types = serp?.serp_item_types
+          return {
+            keyword,
+            volume: finite(info?.search_volume),
+            difficulty: finite(properties?.keyword_difficulty),
+            cpc: finite(info?.cpc),
+            aiOverview: Array.isArray(types)
+              ? types.includes('ai_overview')
+              : null,
+          }
+        }),
+        checkedAt: new Date().toISOString(),
+      }
+    },
+  })
+}
+
 export function handlePeopleAlsoAsk(
   request: Request,
   env: Cloudflare.Env,

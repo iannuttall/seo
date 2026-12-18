@@ -404,6 +404,15 @@ export const tools = [
     kind: 'browser',
   },
   {
+    id: 'seo-roi-calculator',
+    path: '/tools/seo-roi-calculator',
+    title: 'SEO ROI calculator',
+    action: 'Open the SEO ROI calculator',
+    description:
+      'Forecast the visits, sign-ups, revenue and payback month from ranking for real searches, with AI Overviews counted, against what the SEO costs.',
+    kind: 'hybrid',
+  },
+  {
     id: 'seo-cost-calculator',
     path: '/tools/seo-cost-calculator',
     title: 'SEO and AEO cost calculator',

@@ -12,6 +12,7 @@ export const PAID_TOOL_PROVIDERS = {
   'title-words': 'dataforseo-research',
   'people-also-ask': 'dataforseo-research',
   'content-brief': 'dataforseo-research',
+  'seo-roi': 'dataforseo-research',
   backlinks: 'dataforseo-backlinks',
   'ai-visibility': 'dataforseo-ai',
   'ai-overview': 'dataforseo-ai',

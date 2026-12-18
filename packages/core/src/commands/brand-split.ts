@@ -375,6 +375,9 @@ export async function splitsBeside(
   // Google Analytics landing pages for the current dates, for key events
   // by page type.
   landing?: Promise<OrganicPages | string | null> | null,
+  // Sessions AI assistants sent by landing page, for AI sessions by page
+  // type; read only when the site has page types.
+  ai?: () => Promise<OrganicPages | string | null>,
 ) {
   const [split, markets, pageTypes] = await Promise.all([
     brandSplit(read, site, current, previous, names).catch(() => null),
@@ -386,6 +389,7 @@ export async function splitsBeside(
       current,
       previous,
       await (landing ?? null)?.catch(() => null),
+      ai,
     ),
   ])
   return {

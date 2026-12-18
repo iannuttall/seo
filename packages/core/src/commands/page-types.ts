@@ -91,6 +91,9 @@ export type PageTypeRow = {
   // Some pages of the type were not in Google Analytics' list, so
   // keyEvents may be low.
   keyEventsPartial?: boolean
+  // Google Analytics sessions that AI assistants sent to the type's landing
+  // pages, for the current dates; null without Google Analytics.
+  aiSessions: number | null
 }
 
 export type PageTypeTotals = {
@@ -101,6 +104,9 @@ export type PageTypeTotals = {
   capped: boolean
   // Why key events are missing, when Google Analytics could not say.
   keyEventsNote?: string
+  // Google Analytics hid or left out some AI landing pages, so aiSessions
+  // may be low.
+  aiCapped?: boolean
 }
 
 const folderOf = (url: string) => {
@@ -116,6 +122,8 @@ export async function pageTypeTotals(
   current: DateRange,
   previous: DateRange,
   landing?: OrganicPages | string | null,
+  // Sessions AI assistants sent, by landing page, for the current dates.
+  ai?: OrganicPages | string | null,
 ): Promise<PageTypeTotals> {
   const rows = (range: DateRange) =>
     read(site, {
@@ -144,6 +152,7 @@ export async function pageTypeTotals(
         current: { clicks: 0, impressions: 0 },
         previous: { clicks: 0, impressions: 0 },
         keyEvents: ga ? 0 : null,
+        aiSessions: ai && typeof ai !== 'string' ? 0 : null,
       },
     ]),
   )
@@ -163,6 +172,16 @@ export async function pageTypeTotals(
       else entry.keyEventsPartial = true
     }
   }
+  // AI landing pages are read on their own, so a page with AI visits and no
+  // Search Console row still counts.
+  if (ai && typeof ai !== 'string') {
+    for (const [path, page] of ai.pages) {
+      const entry = byName.get(
+        pageTypeOf(`https://${ai.host}${path}`, compiled),
+      ) as PageTypeRow
+      entry.aiSessions = (entry.aiSessions ?? 0) + page.sessions
+    }
+  }
   for (const row of then) {
     const entry = byName.get(
       pageTypeOf(row.keys[0] ?? '', compiled),
@@ -179,7 +198,8 @@ export async function pageTypeTotals(
         row.name !== OTHER ||
         row.current.clicks ||
         row.current.impressions ||
-        row.previous.clicks,
+        row.previous.clicks ||
+        row.aiSessions,
     ),
     otherFolders:
       clicks && other.current.clicks / clicks > OTHER_SHARE
@@ -189,6 +209,7 @@ export async function pageTypeTotals(
             .map(([folder, clicks]) => ({ folder, clicks }))
         : [],
     capped: now.length >= PAGE_ROWS || then.length >= PAGE_ROWS,
+    ...(ai && typeof ai !== 'string' && ai.capped ? { aiCapped: true } : {}),
     ...(typeof landing === 'string'
       ? { keyEventsNote: landing }
       : found && !anyKeyEvents
@@ -216,7 +237,11 @@ export function pageTypeLines(totals: PageTypeTotals): string {
       row.keyEvents === null
         ? ''
         : `; Google Analytics key events from Organic Search ${count(row.keyEvents)}${row.keyEventsPartial ? ' or more (some pages were not in its list)' : ''}`
-    return `- ${row.name}: clicks ${count(row.current.clicks)}, ${trend(row.current.clicks, row.previous.clicks)}; impressions ${count(row.current.impressions)}, ${trend(row.current.impressions, row.previous.impressions)}${keyEvents}`
+    const ai =
+      row.aiSessions === null
+        ? ''
+        : `; sessions from AI assistants ${count(row.aiSessions)}${totals.aiCapped ? ' or more' : ''}`
+    return `- ${row.name}: clicks ${count(row.current.clicks)}, ${trend(row.current.clicks, row.previous.clicks)}; impressions ${count(row.current.impressions)}, ${trend(row.current.impressions, row.previous.impressions)}${keyEvents}${ai}`
   })
   return [
     'Page types from the business context (each page counts once, in the first type whose pattern matches):',
@@ -229,6 +254,9 @@ export function pageTypeLines(totals: PageTypeTotals): string {
       : null,
     totals.keyEventsNote
       ? `No key events by type: ${totals.keyEventsNote}`
+      : null,
+    totals.rows.some((row) => row.aiSessions !== null)
+      ? `Sessions from AI assistants are Google Analytics sessions whose source is ChatGPT, Perplexity, Claude, Gemini, Copilot or another assistant, on any channel, for the current dates only. They are a floor: assistants that send no referrer show as direct visits.${totals.aiCapped ? ' Google Analytics hid or left out some landing pages, so they may be higher.' : ''} They show which kinds of page AI sends people to, not why.`
       : null,
   ]
     .filter(Boolean)
@@ -245,11 +273,20 @@ export async function savedPageTypes(
   current: DateRange,
   previous: DateRange,
   landing?: OrganicPages | string | null,
+  // Read only when the site has page types.
+  ai?: () => Promise<OrganicPages | string | null>,
 ): Promise<PageTypeTotals | null> {
   const context = store ? await store.read(site).catch(() => null) : null
   const types = context ? pageTypeGroups(context.text) : []
   if (!types.length) return null
-  return pageTypeTotals(read, site, types, current, previous, landing).catch(
-    () => null,
-  )
+  const aiPages = ai ? await ai().catch(() => null) : null
+  return pageTypeTotals(
+    read,
+    site,
+    types,
+    current,
+    previous,
+    landing,
+    aiPages,
+  ).catch(() => null)
 }

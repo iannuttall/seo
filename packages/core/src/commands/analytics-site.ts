@@ -542,16 +542,18 @@ export type OrganicPages = {
 
 // Organic Search sessions and key events by landing page, for the same
 // dates, from the property whose web stream matches the site (the one with
-// the most sessions when several match). With everyPage, page views and the
-// key events that happened on each page, by page path, from every channel,
-// in the same fields. Null on a surface without Google Analytics; a
-// sentence when it cannot be read.
+// the most sessions when several match). With 'every-page', page views and
+// the key events that happened on each page, by page path, from every
+// channel, in the same fields. With 'ai', the sessions AI assistants sent
+// (AI_REFERRAL_SOURCES, on any channel) by landing page. Null on a surface
+// without Google Analytics; a sentence when it cannot be read.
 export async function organicPages(
   access: AnalyticsAccess | undefined,
   site: string,
   range: DateRange,
-  everyPage = false,
+  kind: 'organic' | 'every-page' | 'ai' = 'organic',
 ): Promise<OrganicPages | string | null> {
+  const everyPage = kind === 'every-page'
   if (!access) return null
   try {
     const found = await findProperty(access, site)
@@ -573,10 +575,14 @@ export async function organicPages(
             ...(everyPage
               ? {}
               : {
-                  dimensionFilter: filter(
-                    'sessionDefaultChannelGroup',
-                    'Organic Search',
-                  ),
+                  dimensionFilter:
+                    kind === 'ai'
+                      ? filter(
+                          'sessionSource',
+                          AI_SOURCE_PATTERN,
+                          'FULL_REGEXP',
+                        )
+                      : filter('sessionDefaultChannelGroup', 'Organic Search'),
                 }),
             orderBys: [
               {

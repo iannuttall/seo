@@ -4,6 +4,20 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-18',
     kind: 'New',
+    title: 'Find the comparison pages buyers are already looking for',
+    text: 'When your agent plans new pages, it finds the "you vs competitor" and "competitor alternatives" searches Google already shows you for, and which have no page. Reports show AI assistant visits for each kind of page.',
+    points: [
+      'Searches with your own brand in them, which other reports leave out',
+      'Comparisons buyers make between your competitors',
+    ],
+    link: {
+      href: '/docs/next#find-the-comparison-searches-you-already-show-for',
+      label: 'Find comparison searches',
+    },
+  },
+  {
+    date: '2026-12-18',
+    kind: 'New',
     title: 'See the AI questions your competitors win, and why',
     text: 'Your agent now lists the questions where AI answers name a competitor and never you, reads the competitor page they cite beside your own, and turns what yours leaves out into fixes.',
     points: [

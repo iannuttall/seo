@@ -83,7 +83,7 @@ For every query with its page, clicks, impressions and position, ask for an [SEO
 
 ## See which kinds of page bring customers
 
-Group your pages by kind, such as comparison, alternatives, integration, docs and blog pages, and the overview shows each group's clicks and impressions against the period before, with its Google Analytics key events from Organic Search. You can see that your comparison pages bring sign-ups while your blog brings visits, and plan new pages from that.
+Group your pages by kind, such as comparison, alternatives, integration, docs and blog pages, and the overview shows each group's clicks and impressions against the period before. With Google Analytics, it also shows each group's key events from Organic Search and its sessions from AI assistants such as ChatGPT, Perplexity and Gemini. You can see that your comparison pages bring sign-ups and AI visits while your blog brings Google visits, and plan new pages from that.
 
 ```prompt
 Group example.com's pages by type in its business context, then show me which types bring sign-ups.
@@ -100,7 +100,7 @@ Docs: /docs/*
 Blog: /blog/*
 ```
 
-Each page counts once, in the first group whose pattern matches, so `/blog/a-vs-b` above is a comparison page, not a blog post. `/docs/*` also covers `/docs` itself. Pages that match no group go under Other, and when Other holds more than a fifth of your clicks, the report names its biggest folders so you can give them a group. The groups cover the top 5,000 pages Search Console lists in each period. Key events are Google Analytics' count for the whole landing page, and they're left out when the property counted none, because that usually means it doesn't mark sign-ups as key events. The [compare report](/docs/compare) shows the groups too, without key events.
+Each page counts once, in the first group whose pattern matches, so `/blog/a-vs-b` above is a comparison page, not a blog post. `/docs/*` also covers `/docs` itself. Pages that match no group go under Other, and when Other holds more than a fifth of your clicks, the report names its biggest folders so you can give them a group. The groups cover the top 5,000 pages Search Console lists in each period. Key events are Google Analytics' count for the whole landing page, and they're left out when the property counted none, because that usually means it doesn't mark sign-ups as key events. Sessions from AI assistants are the visits Google Analytics credits to an assistant by its referrer, for the current dates. They're a floor, because some assistants send no referrer and show up as direct visits. They show which kinds of page AI sends people to, not why it chose them. The [compare report](/docs/compare) shows the groups too, without key events or AI sessions.
 
 ## Ask for one section
 

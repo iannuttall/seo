@@ -316,7 +316,7 @@ export async function runPrune(
       partial: true,
       notes: [error instanceof Error ? error.message : String(error)],
     })),
-    organicPages(deps.analytics, site, range, true),
+    organicPages(deps.analytics, site, range, 'every-page'),
     bingClicks(deps, site, range),
     // null: the saved context could not be read.
     deps.context

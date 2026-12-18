@@ -18,6 +18,7 @@ import { founderCounts, refreshFounderCounts } from './founder.ts'
 import { handleAgentReadiness } from './tools/agent-readiness.ts'
 import { handleAiOverview } from './tools/ai-overview.ts'
 import { handleAiVisibility } from './tools/ai-visibility.ts'
+import { handleAiVisibilityQuestions } from './tools/ai-visibility-questions.ts'
 import {
   handleContentBrief,
   handleContentBriefOutlines,
@@ -973,6 +974,9 @@ app.all('/api/tools/agent-readiness', (context) =>
     context.executionCtx.waitUntil(promise),
   ),
 )
+app.all('/api/tools/ai-visibility/questions', (context) =>
+  handleAiVisibilityQuestions(context.req.raw, context.env),
+)
 app.all('/api/tools/googlebot-tester', (context) =>
   handleGooglebotTester(context.req.raw, context.env, (promise) =>
     context.executionCtx.waitUntil(promise),
@@ -1024,7 +1028,9 @@ app.all('/api/tools/content-brief/outlines', (context) =>
   handleContentBriefOutlines(context.req.raw, context.env),
 )
 app.all('/api/tools/ai-visibility', (context) =>
-  handleAiVisibility(context.req.raw, context.env),
+  handleAiVisibility(context.req.raw, context.env, (promise) =>
+    context.executionCtx.waitUntil(promise),
+  ),
 )
 app.all('/api/tools/ai-overview', (context) =>
   handleAiOverview(context.req.raw, context.env),

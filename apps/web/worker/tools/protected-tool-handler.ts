@@ -51,7 +51,14 @@ export type ProtectedToolHandlerOptions<TInput, TResult> = {
   tool: PaidToolId
   providerDailyLimit: number
   parse(value: unknown): ProtectedToolParsedInput<TInput>
-  provider(input: TInput): Promise<TResult>
+  // progress is given only with waitUntil: each partial result it gets is
+  // sent as one NDJSON line before the final one.
+  provider(
+    input: TInput,
+    progress?: (partial: TResult) => void,
+  ): Promise<TResult>
+  // Streams the result as NDJSON lines instead of one JSON response.
+  waitUntil?: (promise: Promise<unknown>) => void
   now?: () => Date
   verifyTurnstile?: (
     options: VerifyTurnstileOptions,
@@ -292,21 +299,49 @@ export async function handleProtectedTool<TInput, TResult>(
     )
   }
 
+  // The same input within an hour gets the answer already given, from this
+  // data centre's Workers cache, or shares the check still running, so
+  // running a tool twice does not pay the provider twice. A failed check is
+  // never kept.
+  const run = async (progress?: (partial: TResult) => void) =>
+    (
+      await shareRecent(
+        workersResearchStore(),
+        await researchKey(['free_tool', options.tool, parsed.providerInput]),
+        () => options.provider(parsed.providerInput, progress),
+      )
+    ).value
+  const failed = {
+    error: 'The provider could not complete this check. Try again later.',
+  }
+
+  if (options.waitUntil) {
+    const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>()
+    const writer = writable.getWriter()
+    const encoder = new TextEncoder()
+    const send = (value: unknown) => {
+      writer
+        .write(encoder.encode(`${JSON.stringify(value)}\n`))
+        .catch(() => undefined)
+    }
+    options.waitUntil(
+      run((partial) => send({ schema: 1, partial: true, result: partial }))
+        .then((result) => send({ schema: 1, result }))
+        .catch(() => send(failed))
+        .finally(() => writer.close().catch(() => undefined)),
+    )
+    return new Response(readable, {
+      headers: {
+        'content-type': 'application/x-ndjson; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+      },
+    })
+  }
+
   try {
-    // The same input within an hour gets the answer already given, from this
-    // data centre's Workers cache, or shares the check still running, so
-    // running a tool twice does not pay the provider twice. A failed check is
-    // never kept.
-    const { value: result } = await shareRecent(
-      workersResearchStore(),
-      await researchKey(['free_tool', options.tool, parsed.providerInput]),
-      () => options.provider(parsed.providerInput),
-    )
-    return jsonResponse({ schema: 1, result }, 200)
+    return jsonResponse({ schema: 1, result: await run() }, 200)
   } catch {
-    return jsonResponse(
-      { error: 'The provider could not complete this check. Try again later.' },
-      502,
-    )
+    return jsonResponse(failed, 502)
   }
 }

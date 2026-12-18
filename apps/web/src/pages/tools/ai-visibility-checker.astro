@@ -1,6 +1,7 @@
 ---
 import { AiSearchIcon, AiChat02Icon, SearchList01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
 import CodeBlock from '@/components/CodeBlock.astro'
+import EngineSwap from '@/components/EngineSwap.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
@@ -27,10 +28,22 @@ const matching = [
 ]
 
 const questions = [
+  { title: 'Start from the suggestions', text: 'Enter your site and the checker reads your home page, works out what you sell and who buys it, and writes three questions a buyer would ask before they know your name. They are a starting point: change any of them.' },
   { title: 'Ask before the buyer has picked', text: 'The useful questions are the ones where a buyer has not picked yet: “best invoicing app for freelancers”, “alternatives to example.com”, “how do I send an invoice in euros”.' },
-  { title: 'Leave your brand out', text: 'A question with your brand in it will nearly always mention you, which tells you very little.' },
+  { title: 'Leave your brand out', text: 'A question with your brand in it will nearly always mention you, which tells you very little. Suggestions that name you are dropped.' },
   { title: 'Write each question in full', text: 'Write it the way someone would ask a person. AI engines answer short keywords too, but a whole question is closer to what people type into ChatGPT.' },
+  { title: 'Use the questions people already ask', text: 'With Google connected, your agent can take them from the AI-style searches your site already gets in Search Console, with each one’s impressions.', href: '/docs/ai-visibility#choose-the-ai-questions-to-track' },
 ]
+
+const related = [
+  { title: 'AI visibility', text: 'Whether AI answers recommend you today, for the questions buyers ask. This page.' },
+  { title: 'Agent readiness', text: 'Whether an AI agent can get into your site, find your pricing, fill your forms and pay.', href: '/tools/agent-readiness-checker' },
+  { title: 'AEO readiness', text: 'Whether your pages are built to be cited, from your own Search Console and Google Analytics.', href: '/tools/aeo-readiness-checker' },
+]
+
+const engines = ['ChatGPT', 'Gemini', 'AI Mode', 'AI Overviews']
+const SITE = 'my site'
+const task = `Ask ChatGPT, Gemini, AI Mode and AI Overviews the questions people ask before they buy what ${SITE} sells, and tell me which answers cite or mention ${SITE}, which competitors they name instead and which page to write or change first.`
 
 const competitors = [
   { title: 'Share of voice for up to 3 competitors', text: 'Add up to 3 competitor domains and each answer also says which of them it cites or mentions. Share of voice adds that up over the answers that came back, with your site in the first row, so you can see who the engines reach for on your questions.' },
@@ -55,12 +68,12 @@ const faq = [
   {
     question: 'What does an AI visibility checker do?',
     answer:
-      'It asks AI search engines the questions your customers ask and reads each answer for your brand. This one asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, mentions your brand without a link, or does neither, and which competitors it picks instead.',
+      'It asks AI search engines the questions your customers ask and reads each answer for your brand. This one reads your home page to suggest three questions a buyer would ask, asks them of ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, mentions your brand without a link, or does neither, and which competitors it picks instead.',
   },
   {
     question: 'Is the AI visibility checker free?',
     answer:
-      'Yes. You get 3 checks a day of up to 3 questions each, with no account, email or signup. For more questions, or the same questions asked several times, run it from your agent on your plan\'s usage or your own DataForSEO key.',
+      'Yes. You get 3 checks a day of up to 3 questions each, with no account, email or signup, and the suggested questions are free too. For more questions, or the same questions asked several times, run it from your agent on your plan\'s usage or your own DataForSEO key.',
   },
   {
     question: 'What is the difference between a citation and a mention?',
@@ -101,17 +114,26 @@ const faq = [
     <section class="pt-4">
       <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
         <FounderBadge prefix="Written by AI and" ai />
-        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
-          Free AI visibility checker
+        <h1 data-og-title="Does AI recommend your business?" class="mt-4 max-w-4xl text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">
+          <span class="block">Does <EngineSwap names={engines} /></span>
+          <span class="block">recommend your business?</span>
         </h1>
-        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          Ask the AI search engines your own questions and see whether each
-          answer cites your site, mentions your brand, or picks a competitor
-          instead.
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          Enter your site and we suggest the questions your buyers ask AI.
+          See which answers cite you, which name a competitor instead, and
+          what to fix first.
         </p>
       </div>
-      <div class="site-frame mt-10 sm:mt-12">
-        <AiVisibilityChecker />
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <AiVisibilityChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">This was one snapshot. Track it free every week.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent and it asks up to 30 questions, takes them from your own Search Console, follows the share over time and helps you change the pages that should be cited.
+            </p>
+            <SetupPrompts id="ai-visibility-result" task={task} site={SITE} siteFrom="[data-site]" />
+          </div>
+        </AiVisibilityChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
         <ShortAnswer text="An AI visibility checker asks AI search engines the questions your customers ask and reads each answer for your brand. This one asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews, then says whether each answer cites your site, mentions your brand without a link, or does neither, and which competitors it picks instead. Answers change from run to run, so read one check as a snapshot. An answer that never came back is not a no." />
@@ -123,7 +145,7 @@ const faq = [
         <SectionHeading
           id="engines-heading"
           title="Which AI engines does the checker ask?"
-          text="Four: ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews. You write up to 3 questions the way a customer would type them, and each is asked live through DataForSEO in the country you pick, so one check reads up to 12 answers."
+          text="Four: ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews. You pick up to 3 questions, starting from the three the checker suggests, and each is asked live through DataForSEO in the country you pick, so one check reads up to 12 answers."
         />
         <div class="docs-prose max-w-4xl">
           <table>
@@ -213,8 +235,15 @@ const faq = [
       <SplitList
         id="questions-heading"
         title="Which questions should you check?"
-        text="The ones a customer would ask before they have chosen a product. Write them in full."
+        text="The ones a customer would ask before they have chosen a product. The checker suggests three from your home page, and you can change them."
         items={questions}
+      />
+
+      <SplitList
+        id="related-heading"
+        title="AI visibility, agent readiness or AEO readiness?"
+        text="Three free checks that answer different questions. Start here if you want to know whether AI recommends you."
+        items={related}
       />
 
       <SplitList
@@ -279,7 +308,7 @@ const faq = [
           title="Check your AI visibility with your agent"
           text="Add SEO Skill to your agent and ask it which AI answers cite you for the questions your customers ask."
         />
-        <SetupPrompts id="ai-visibility-setup" />
+        <SetupPrompts id="ai-visibility-setup" task={task} site={SITE} siteFrom="[data-site]" inline />
       </section>
     </div>
   </main>

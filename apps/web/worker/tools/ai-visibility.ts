@@ -22,8 +22,12 @@ const MAX_QUESTION_CHARACTERS = 200
 const MAX_BRANDS = 3
 const MAX_BRAND_CHARACTERS = 60
 const MAX_COMPETITORS = 3
-// How long queued answers are read back before the rest show as not ready.
-const WAIT_SECONDS = 120
+// How long queued answers are read back before the rest show as not ready:
+// the first read waits FIRST_WAIT_SECONDS, then one every ROUND_MS.
+// Google AI Overviews took 105 seconds in testing, the slowest engine.
+const WAIT_SECONDS = 165
+const FIRST_WAIT_SECONDS = 12
+const ROUND_MS = 4_000
 const TOP_SITES = 10
 const TOP_SEARCHES = 15
 
@@ -173,34 +177,85 @@ const resultOf = (value: unknown): AnswerResult =>
     ? (value as AnswerResult)
     : 'unavailable'
 
+const keysOf = (env: Cloudflare.Env) =>
+  new Headers({
+    'x-dataforseo-login': env.DATAFORSEO_LOGIN,
+    'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+  })
+
+type AiVisibilityResult = ReturnType<typeof shape>
+
+// Queues the answers, reads back the first that land, then reads the rest
+// back every few seconds at no cost, sending a snapshot after each round
+// that adds an answer.
 async function checkAiVisibility(
   env: Cloudflare.Env,
   input: AiVisibilityInput,
-) {
-  const { data } = await runAiAnswers(
-    {
-      site: input.domain,
-      country: input.country,
-      detail: 'full',
-      offset: 0,
-      questions: input.questions,
-      brand: input.brands,
-      // Always given, so no business context is looked up.
-      others: input.competitors.map((other) => ({ domain: other })),
-      store: null,
-      waitSeconds: WAIT_SECONDS,
-      samples: 1,
-    },
-    new Headers({
-      'x-dataforseo-login': env.DATAFORSEO_LOGIN,
-      'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
-    }),
-    NO_DEPS,
-    () => '',
-  )
-  const result = data as Record<string, unknown>
-  const coreRows = (Array.isArray(result.rows) ? result.rows : []) as CoreRow[]
+  progress?: (partial: AiVisibilityResult) => void,
+): Promise<AiVisibilityResult> {
+  const ask = (more: { tasks?: string[]; waitSeconds: number }) =>
+    runAiAnswers(
+      {
+        site: input.domain,
+        country: input.country,
+        detail: 'full',
+        offset: 0,
+        questions: input.questions,
+        brand: input.brands,
+        // Always given, so no business context is looked up.
+        others: input.competitors.map((other) => ({ domain: other })),
+        store: null,
+        samples: 1,
+        allRows: true,
+        ...more,
+      },
+      keysOf(env),
+      NO_DEPS,
+      () => '',
+    ).then(({ data }) => data as Record<string, unknown>)
 
+  const deadline = Date.now() + WAIT_SECONDS * 1000
+  const first = await ask({ waitSeconds: FIRST_WAIT_SECONDS })
+  const brandTerms = strings(first.brandTerms)
+  const costUsd = typeof first.costUsd === 'number' ? first.costUsd : null
+  // One answer per question and engine, so that pair names a row.
+  const rowKey = (row: CoreRow) => `${row.question}\u0000${row.engine}`
+  const byKey = new Map<string, CoreRow>()
+  const keep = (rows: unknown) => {
+    for (const row of (Array.isArray(rows) ? rows : []) as CoreRow[]) {
+      // A pending answer read back has no question yet; the one queued does.
+      if (
+        row.result !== 'pending' ||
+        (row.question && !byKey.has(rowKey(row)))
+      ) {
+        byKey.set(rowKey(row), row)
+      }
+    }
+  }
+  keep(first.rows)
+  const snapshot = () => shape(input, [...byKey.values()], brandTerms, costUsd)
+
+  let pending = strings(first.pendingTasks)
+  while (pending.length && Date.now() + ROUND_MS < deadline) {
+    progress?.(snapshot())
+    await new Promise((done) => setTimeout(done, ROUND_MS))
+    // Reading back costs nothing; the answers were paid for when queued.
+    const round = await ask({ tasks: pending, waitSeconds: 0 }).catch(
+      () => null,
+    )
+    if (!round) continue
+    keep(round.rows)
+    pending = strings(round.pendingTasks)
+  }
+  return snapshot()
+}
+
+function shape(
+  input: AiVisibilityInput,
+  coreRows: CoreRow[],
+  brandTerms: string[],
+  costUsd: number | null,
+) {
   const rows = coreRows
     .map((row) => {
       const answer = resultOf(row.result)
@@ -301,7 +356,7 @@ async function checkAiVisibility(
   return {
     domain: input.domain,
     brands: input.brands,
-    brandTerms: strings(result.brandTerms),
+    brandTerms,
     competitors: input.competitors,
     country: input.country,
     questions: input.questions,
@@ -310,7 +365,7 @@ async function checkAiVisibility(
     shareOfVoice,
     topCitedSites,
     chatgptSearches,
-    costUsd: typeof result.costUsd === 'number' ? result.costUsd : null,
+    costUsd,
     checkedAt: new Date().toISOString(),
   }
 }
@@ -318,12 +373,14 @@ async function checkAiVisibility(
 export function handleAiVisibility(
   request: Request,
   env: Cloudflare.Env,
+  waitUntil: (promise: Promise<unknown>) => void,
 ): Promise<Response> {
   return handleProtectedTool(request, env, {
     tool: 'ai-visibility',
     providerDailyLimit: dailyLimit(env.DATAFORSEO_AI_DAILY_CENTS),
     allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
     parse: parseAiVisibility,
-    provider: (input) => checkAiVisibility(env, input),
+    provider: (input, progress) => checkAiVisibility(env, input, progress),
+    waitUntil,
   })
 }

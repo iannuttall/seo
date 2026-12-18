@@ -28,7 +28,8 @@ write any site copy, metadata included.
   badge, card, accordion, toggle group, lucide icons); use it for new
   controls instead of hand-styled elements.
 - Never build a form or tool without the site's own components: `FormInput`,
-  `FormSelect` and `FormTextarea` in `src/components`, and the checkbox and
+  `FormSelect`, `FormTextarea` and `SiteBox` (the rounded site box with its
+  button) in `src/components`, and the checkbox and
   other controls in `src/components/ui`. Never hand-style a native input,
   select or checkbox, including one a script creates: render the component
   in a `<template>` and clone it.

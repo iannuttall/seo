@@ -1,4 +1,5 @@
 ---
+import SiteBox from '@/components/SiteBox.astro'
 import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/Button.astro'
 import Card from '@/components/Card.astro'
@@ -6,8 +7,7 @@ import FormInput from '@/components/FormInput.astro'
 import FormSelect from '@/components/FormSelect.astro'
 import HugeIcon from '@/components/HugeIcon.astro'
 import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
-import { cn } from '@/lib/cn'
-import { buttonBaseStyles, buttonVariants, getButtonClasses } from '@/components/ui/button'
+import { getButtonClasses } from '@/components/ui/button'
 
 const toggle =
   'h-8 rounded-md px-3 text-foreground-muted aria-pressed:bg-background aria-pressed:text-foreground'
@@ -15,28 +15,9 @@ const toggle =
 
 <section data-backlink-checker class="space-y-6">
   <form data-backlink-form class="mx-auto w-full max-w-xl" novalidate>
-    <div class="flex h-12 items-center gap-1.5 rounded-full border border-input bg-card p-1 pl-4 transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:h-14 sm:p-1.5 sm:pl-5">
-      <label class="sr-only" for="backlink-site">Your website or page</label>
-      <input
-        id="backlink-site"
-        data-target
-        type="text"
-        inputmode="url"
-        autocomplete="url"
-        autocapitalize="off"
-        spellcheck="false"
-        maxlength="2048"
-        placeholder="yoursite.com"
-        class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-soft"
-      />
-      <button
-        data-submit
-        type="submit"
-        class={cn(buttonBaseStyles, buttonVariants.variant.default, 'h-10 shrink-0 !rounded-full px-4 text-sm sm:h-11 sm:px-5 sm:text-[15px]')}
-      >
-        Check backlinks
-      </button>
-    </div>
+    <SiteBox id="backlink-site" label="Your website or page" data-target placeholder="yoursite.com" button={{ 'data-submit': '' }}>
+      Check backlinks
+    </SiteBox>
     <label class="mx-auto mt-3 flex max-w-sm items-center gap-2 text-sm text-foreground-muted">
       <span class="shrink-0">Compare with</span>
       <FormInput

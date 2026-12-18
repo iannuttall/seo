@@ -35,6 +35,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "alpinejs": "^3.17.6",
     "astro": "^7.5.1",
+    "cheerio": "^1.2.0",
     "hono": "^4.13.23",
     "lucide": "^1.91.0",
     "robots-parser": "^3.1.2",

@@ -36,6 +36,7 @@ import {
   TextFontIcon,
   TranslateIcon,
   UserGroupIcon,
+  ViewIcon,
   ViewOffIcon,
   WebValidationIcon,
 } from '@hugeicons/core-free-icons'
@@ -44,6 +45,7 @@ import {
 export const toolIcons = {
   'aeo-readiness-checker': AiSearchIcon,
   'agent-readiness-checker': Robot01Icon,
+  'googlebot-tester': ViewIcon,
   'ai-overview-traffic-checker': ChartLineData01Icon,
   'google-algorithm-update-checker': Calendar03Icon,
   'competitor-keyword-research': UserGroupIcon,

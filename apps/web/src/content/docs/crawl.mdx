@@ -158,6 +158,14 @@ The result lists every check it ran, with passes as well as problems. Each check
 
 The checker reads your home page and up to a few more pages, such as pricing, sign-up and three product pages. To check every page, ask your agent to crawl the site.
 
+### Test one page as Googlebot in your browser
+
+To see what Google and AI crawlers can read on one page, open the free [Googlebot tester](/tools/googlebot-tester) and enter its URL. It asks for the page as Googlebot smartphone and as Chrome, then loads it in a real browser as Googlebot, which takes up to 30 seconds. Choose desktop under the box to test as Googlebot desktop.
+
+The result says in one sentence whether Google can index the page and what only appears after JavaScript runs. Four steps follow: whether Google can crawl and index it, whether Googlebot gets the same page as a browser, what the HTML holds before JavaScript, and what AI crawlers can read. Below them are the headings and links that only appear after JavaScript, the HTML before and after, the redirects and headers, and a prompt with the fixes for your agent.
+
+The requests come from Cloudflare's network with Googlebot's user agent, not from Google. When a site blocks them, the result says our browser was blocked, and URL Inspection in Search Console shows what Google itself gets. Google's [JavaScript SEO guide](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) explains how it renders pages. To find every page built by scripts, ask your agent to crawl the site with JavaScript rendering on.
+
 ### Check a site for spam in your browser
 
 To check whether a site shows the practices Google's [spam policies](https://developers.google.com/search/docs/essentials/spam-policies) name, open the free [spam score checker](/tools/spam-score-checker) and enter the domain. Use it on your own site after a sudden drop, or on a site before you get a link from it.

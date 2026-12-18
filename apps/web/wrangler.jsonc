@@ -50,8 +50,13 @@
     "DATAFORSEO_AI_DAILY_CENTS": "500",
     // Jev for the free internal links check, in US cents a day. Optional
     // secret TYPESAFE_API_KEY; without it the check uses text matching.
-    "TYPESAFE_DAILY_CENTS": "300"
+    "TYPESAFE_DAILY_CENTS": "300",
+    // Browser loads a day for the Googlebot tester, across everyone. Workers
+    // Paid includes 10 browser hours a month, then $0.09 an hour.
+    "GOOGLEBOT_RENDER_DAILY_LIMIT": "500"
   },
+  // Cloudflare's Browser Run, for the Googlebot tester's rendered page.
+  "browser": { "binding": "BROWSER" },
   "secrets": {
     "required": [
       "TURNSTILE_SECRET_KEY",

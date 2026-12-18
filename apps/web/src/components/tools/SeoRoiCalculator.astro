@@ -9,6 +9,7 @@ import FormInput from '@/components/FormInput.astro'
 import FormSelect from '@/components/FormSelect.astro'
 import FormTextarea from '@/components/FormTextarea.astro'
 import HugeIcon from '@/components/HugeIcon.astro'
+import { Checkbox } from '@/components/ui/checkbox'
 import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
 import { getButtonClasses } from '@/components/ui/button'
 import { SEO_COST_MARKETS, seoCostSummary } from '@/lib/seo-cost'
@@ -162,6 +163,16 @@ const hint = 'font-normal text-foreground-muted'
         </button>
       </div>
     </div>
+
+    <template data-row-controls>
+      <FormInput data-control="volume" type="number" min="0" step="10" placeholder="No data" class="h-8 w-24" />
+      <Checkbox data-control="aio" />
+      <div data-control="position" class="w-20">
+        <FormSelect class="h-8">
+          {Array.from({ length: 10 }, (_, i) => <option value={String(i + 1)}>{i + 1}</option>)}
+        </FormSelect>
+      </div>
+    </template>
 
     <div data-join class="rounded-lg bg-muted p-5 sm:p-6">
       <slot name="join" />
@@ -319,14 +330,12 @@ const hint = 'font-normal text-foreground-muted'
       name.textContent = row.keyword
       cell(name)
 
-      const volume = document.createElement('input')
-      volume.type = 'number'
-      volume.min = '0'
-      volume.step = '10'
+      // The row's controls are the site's own input, checkbox and select,
+      // copied from a template so they match every other form.
+      const controls = (root.querySelector<HTMLTemplateElement>('[data-row-controls]') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment
+      const volume = controls.querySelector<HTMLInputElement>('[data-control="volume"]') as HTMLInputElement
       volume.value = row.volume === null ? '' : String(row.volume)
-      volume.placeholder = 'No data'
       volume.setAttribute('aria-label', `Monthly searches for ${row.keyword}`)
-      volume.className = 'h-8 w-24 rounded-md border border-input bg-card px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20'
       volume.addEventListener('input', () => {
         const value = Number(volume.value)
         rows[index].volume = volume.value.trim() && Number.isFinite(value) && value >= 0 ? value : null
@@ -335,10 +344,8 @@ const hint = 'font-normal text-foreground-muted'
       cell(volume)
       cell(row.difficulty === null ? '–' : String(row.difficulty), 'text-foreground-muted')
 
-      const aio = document.createElement('input')
-      aio.type = 'checkbox'
+      const aio = controls.querySelector<HTMLInputElement>('[data-control="aio"]') as HTMLInputElement
       aio.checked = row.aiOverview
-      aio.className = 'size-4 accent-[var(--color-primary)]'
       aio.setAttribute('aria-label', `Google shows an AI Overview for ${row.keyword}`)
       aio.addEventListener('change', () => {
         rows[index].aiOverview = aio.checked
@@ -354,21 +361,15 @@ const hint = 'font-normal text-foreground-muted'
       })
       cell(aioLabel)
 
-      const position = document.createElement('select')
-      position.className = 'h-8 rounded-md border border-input bg-card px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20'
+      const positionBox = controls.querySelector<HTMLElement>('[data-control="position"]') as HTMLElement
+      const position = positionBox.querySelector('select') as HTMLSelectElement
       position.setAttribute('aria-label', `Target position for ${row.keyword}`)
-      for (let p = 1; p <= 10; p++) {
-        const option = document.createElement('option')
-        option.value = String(p)
-        option.textContent = `${p}`
-        option.selected = p === row.position
-        position.append(option)
-      }
+      position.value = String(row.position)
       position.addEventListener('change', () => {
         rows[index].position = Number(position.value)
         draw()
       })
-      cell(position)
+      cell(positionBox)
       cell('', 'text-right text-foreground last:pr-0').dataset.visits = String(index)
       return tr
     }

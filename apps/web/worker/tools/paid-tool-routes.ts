@@ -17,6 +17,7 @@ import {
   handleProtectedTool,
   type ProtectedToolParsedInput,
 } from './protected-tool-handler.ts'
+import { normalizeProviderDomain } from './provider-adapter.ts'
 import { checkSpamLinks } from './spam-links.ts'
 
 type TargetInput = { target: string }
@@ -114,6 +115,35 @@ export function handleSpamScore(
   })
 }
 
+type BacklinksInput = { target: string; competitor?: string }
+
+// The target, plus an optional competitor domain for the link gap.
+function parseBacklinks(
+  value: unknown,
+): ProtectedToolParsedInput<BacklinksInput> {
+  const input = record(value)
+  exactFields(input, ['target', 'turnstileToken', 'competitor'])
+  if (
+    typeof input.target !== 'string' ||
+    typeof input.turnstileToken !== 'string' ||
+    (input.competitor !== undefined &&
+      (typeof input.competitor !== 'string' || input.competitor.length > 253))
+  ) {
+    throw new TypeError('Invalid request.')
+  }
+  const competitor = input.competitor?.trim()
+  // A competitor that isn't a public domain fails here, before Turnstile
+  // and the quota, not after the provider is paid.
+  if (competitor) normalizeProviderDomain(competitor)
+  return {
+    target: input.target,
+    turnstileToken: input.turnstileToken,
+    providerInput: competitor
+      ? { target: input.target, competitor }
+      : { target: input.target },
+  }
+}
+
 export function handleBacklinks(
   request: Request,
   env: Cloudflare.Env,
@@ -124,10 +154,11 @@ export function handleBacklinks(
       env.DATAFORSEO_BACKLINKS_DAILY_PROVIDER_LIMIT,
     ),
     allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
-    parse: parseTarget,
-    provider: ({ target }) =>
+    parse: parseBacklinks,
+    provider: ({ target, competitor }) =>
       checkDataForSeoBacklinks({
         target,
+        competitor,
         login: env.DATAFORSEO_LOGIN,
         password: env.DATAFORSEO_PASSWORD,
       }),

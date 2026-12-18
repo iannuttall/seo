@@ -128,6 +128,12 @@ import { ROBOTS_CRAWLER_PRESETS } from '@/lib/robots-txt-validator'
       <p class="text-xs leading-5 text-foreground-muted">
         Enter one URL or root-relative path per line, up to 100. Rules apply only to the exact protocol, host, and port shown above.
       </p>
+      <div class="flex flex-col gap-2 rounded-lg bg-muted p-3 sm:flex-row sm:items-center sm:justify-between">
+        <p data-files-status class="text-xs leading-5 text-foreground-muted" aria-live="polite">
+          Test whether robots.txt blocks the CSS, JavaScript and images a page needs. Google renders pages like a browser, so a blocked file can leave it a broken page.
+        </p>
+        <Button data-check-files type="button" variant="outline" class="min-h-9 shrink-0 px-3 text-xs">Check a page's files</Button>
+      </div>
 
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p data-form-status class="text-sm leading-6 text-foreground-muted" aria-live="polite">
@@ -718,16 +724,16 @@ Sitemap: https://example.com/sitemap.xml`
       const errors = analysis.document.issueCounts.error
       const warnings = analysis.document.issueCounts.warning + sourceWarnings
 
-      resultTitle.classList.remove('text-primary', 'text-red-400', 'text-yellow-300')
+      resultTitle.classList.remove('text-primary', 'text-red-700', 'dark:text-red-400', 'text-warning-foreground')
       if (uncertain) {
         resultTitle.textContent = 'Access uncertain'
-        resultTitle.classList.add('text-yellow-300')
+        resultTitle.classList.add('text-warning-foreground')
       } else if (errors > 0) {
         resultTitle.textContent = 'Rules need attention'
-        resultTitle.classList.add('text-red-400')
+        resultTitle.classList.add('text-red-700', 'dark:text-red-400')
       } else if (warnings > 0) {
         resultTitle.textContent = 'Rules parsed with warnings'
-        resultTitle.classList.add('text-yellow-300')
+        resultTitle.classList.add('text-warning-foreground')
       } else {
         resultTitle.textContent = 'Rules parsed'
         resultTitle.classList.add('text-primary')
@@ -890,6 +896,54 @@ Sitemap: https://example.com/sitemap.xml`
     form.addEventListener('submit', (event) => {
       event.preventDefault()
       void run()
+    })
+
+    // Lists the CSS, JavaScript and images the page loads, keeps those on
+    // the host the rules cover, and tests them as Googlebot.
+    const checkFiles = required<HTMLButtonElement>('[data-check-files]')
+    const filesStatus = required<HTMLElement>('[data-files-status]')
+    checkFiles.addEventListener('click', async () => {
+      const page = (mode === 'live' ? liveUrl.value : customOrigin.value).trim()
+      if (!page) {
+        filesStatus.textContent = 'Enter a page URL above first.'
+        return
+      }
+      checkFiles.disabled = true
+      checkFiles.textContent = 'Reading the page…'
+      try {
+        const response = await fetch('/api/tools/page-files', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url: page }),
+        })
+        const payload = (await response.json().catch(() => undefined)) as
+          | { finalUrl?: string; files?: Array<{ url: string; kind: string }>; error?: string }
+          | undefined
+        if (!response.ok || !payload?.files || !payload.finalUrl) {
+          throw new Error(payload?.error || 'The page could not be read.')
+        }
+        const origin = new URL(payload.finalUrl).origin
+        const own = payload.files.filter((file) => new URL(file.url).origin === origin)
+        const other = payload.files.length - own.length
+        if (!own.length) {
+          filesStatus.textContent = `${payload.finalUrl} loads no CSS, JavaScript or image files from ${origin}${other ? `. ${other} load from other sites, where their own robots.txt applies` : ''}.`
+          return
+        }
+        testUrls.value = own.map((file) => new URL(file.url).pathname + new URL(file.url).search).slice(0, 100).join('\n')
+        userAgent.value = 'Googlebot'
+        customUserAgentLabel.hidden = true
+        const kinds = ['css', 'javascript', 'image']
+          .map((kind) => [kind, own.filter((file) => file.kind === kind).length] as const)
+          .filter(([, count]) => count)
+          .map(([kind, count]) => `${count} ${kind === 'css' ? 'CSS' : kind === 'javascript' ? 'JavaScript' : 'image'}`)
+        filesStatus.textContent = `Testing ${kinds.join(', ')} ${own.length === 1 ? 'file' : 'files'} from ${payload.finalUrl} as Googlebot.${other ? ` ${other} more load from other sites, where their own robots.txt applies.` : ''}`
+        form.requestSubmit()
+      } catch (caught) {
+        filesStatus.textContent = caught instanceof Error ? caught.message : 'The page could not be read.'
+      } finally {
+        checkFiles.disabled = false
+        checkFiles.textContent = "Check a page's files"
+      }
     })
     for (const tab of tabs) {
       tab.addEventListener('click', () => setMode(tab.dataset.inputTab as 'live' | 'custom', true))

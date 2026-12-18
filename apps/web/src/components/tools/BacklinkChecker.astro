@@ -1,69 +1,120 @@
 ---
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/Button.astro'
 import Card from '@/components/Card.astro'
-import AgentKeyCard from './AgentKeyCard.astro'
 import FormInput from '@/components/FormInput.astro'
 import FormSelect from '@/components/FormSelect.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
 import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
+import { cn } from '@/lib/cn'
+import { buttonBaseStyles, buttonVariants, getButtonClasses } from '@/components/ui/button'
 
 const toggle =
   'h-8 rounded-md px-3 text-foreground-muted aria-pressed:bg-background aria-pressed:text-foreground'
 ---
 
 <section data-backlink-checker class="space-y-6">
-  <Card>
-    <form data-backlink-form class="space-y-5 p-5 sm:p-6" novalidate>
-      <div class="space-y-1">
-        <h2 class="text-lg font-medium">Check backlinks</h2>
-        <p class="text-sm leading-6 text-foreground-muted">
-          Enter a domain for the whole site, or a full URL for one page.
-        </p>
-      </div>
-      <label class="block space-y-2 text-sm font-medium">
-        <span>Domain or URL</span>
-        <FormInput
-          data-target
-          type="text"
-          inputmode="url"
-          autocomplete="url"
-          autocapitalize="off"
-          spellcheck="false"
-          maxlength="2048"
-          placeholder="example.com"
-          required
-        />
-      </label>
-      <TurnstileWidget action="backlinks" />
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs leading-5 text-foreground-muted">Free, 3 checks a day. Data from DataForSEO.</p>
-        <Button data-submit type="submit" class="min-h-10 shrink-0 px-5 text-xs">Check backlinks</Button>
-      </div>
-      <p data-error hidden class="text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
-    </form>
-  </Card>
+  <form data-backlink-form class="mx-auto w-full max-w-xl" novalidate>
+    <div class="flex h-12 items-center gap-1.5 rounded-full border border-input bg-card p-1 pl-4 transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:h-14 sm:p-1.5 sm:pl-5">
+      <label class="sr-only" for="backlink-site">Your website or page</label>
+      <input
+        id="backlink-site"
+        data-target
+        type="text"
+        inputmode="url"
+        autocomplete="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="2048"
+        placeholder="yoursite.com"
+        class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-soft"
+      />
+      <button
+        data-submit
+        type="submit"
+        class={cn(buttonBaseStyles, buttonVariants.variant.default, 'h-10 shrink-0 !rounded-full px-4 text-sm sm:h-11 sm:px-5 sm:text-[15px]')}
+      >
+        Check backlinks
+      </button>
+    </div>
+    <label class="mx-auto mt-3 flex max-w-sm items-center gap-2 text-sm text-foreground-muted">
+      <span class="shrink-0">Compare with</span>
+      <FormInput
+        data-competitor
+        type="text"
+        inputmode="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="253"
+        placeholder="competitor.com (optional)"
+        aria-label="A competitor's domain, optional"
+        class="h-9 text-sm"
+      />
+    </label>
+    <div class="mt-3 flex justify-center"><TurnstileWidget action="backlinks" /></div>
+    <p class="mt-2 text-center text-sm/6 text-foreground-muted">Free with no account, 3 checks a day. Link data from DataForSEO.</p>
+    <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
 
-  <div data-results hidden class="space-y-6">
-    <Card inverted>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div class="min-w-0">
-            <p class="text-xs text-foreground-muted">Referring domains</p>
-            <p data-domains class="mt-1 text-5xl font-medium text-primary"></p>
-            <p data-headline class="mt-2 text-sm leading-6 text-foreground-muted [overflow-wrap:anywhere]"></p>
-          </div>
-          <div class="grid shrink-0 gap-2 sm:grid-cols-2">
-            <Button data-copy type="button" class="min-h-10 px-4 text-xs">Copy summary</Button>
-            <Button data-download type="button" class="min-h-10 px-4 text-xs">Download CSV</Button>
-          </div>
+  <div data-results hidden class="space-y-3 text-left">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <p data-site-name class="text-sm text-foreground-muted [overflow-wrap:anywhere]"></p>
+          <p data-sentence class="mt-1 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground sm:text-2xl/9"></p>
         </div>
-        <dl data-stats class="grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-3"></dl>
-        <div class="space-y-2 border-t border-border pt-5">
-          <p data-checked-at class="text-xs leading-5 text-foreground-muted"></p>
-          <ul data-warnings class="list-disc space-y-1 pl-5 text-xs leading-5 text-foreground-muted"></ul>
+        <div class="flex shrink-0 gap-2">
+          <Button data-copy type="button" variant="outline" class="min-h-9 px-3 text-xs">Copy summary</Button>
+          <Button data-download type="button" variant="outline" class="min-h-9 px-3 text-xs">Download CSV</Button>
         </div>
+      </div>
+      <ul data-groups class="mt-5 grid gap-2 sm:grid-cols-2"></ul>
+      <dl data-stats class="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-3"></dl>
+      <div class="mt-4 space-y-2">
+        <p data-checked-at class="text-xs leading-5 text-foreground-muted"></p>
+        <ul data-warnings class="list-disc space-y-1 pl-5 text-xs leading-5 text-foreground-muted"></ul>
         <p data-action-status class="text-xs text-foreground-muted" aria-live="polite"></p>
       </div>
-    </Card>
+    </div>
+
+    <div data-broken-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Pages to redirect</p>
+      <p data-broken-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <ol data-broken class="mt-4 divide-y divide-border"></ol>
+    </div>
+
+    <div data-gap-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p data-gap-title class="text-base font-medium text-foreground [overflow-wrap:anywhere]"></p>
+      <p data-gap-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <ol data-gap class="mt-4 divide-y divide-border"></ol>
+    </div>
+
+    <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Give the fixes to your agent</p>
+      <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <div class="relative mt-4">
+        <pre
+          id="backlink-fix-prompt"
+          data-fix-full
+          class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+        <div data-fix-fade class="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-lg bg-gradient-to-t from-background to-transparent"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class={getButtonClasses('default')} data-copy-value="" data-fix-copy aria-label="Copy the prompt for your agent">
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy prompt</span>
+        </button>
+        <button type="button" class="cursor-pointer text-sm/6 font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls="backlink-fix-prompt" data-fix-view>
+          View the full prompt
+        </button>
+      </div>
+    </div>
+
+    {/* The free sign-up, from the page: shown once a result is in. */}
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
 
     <div data-history-card>
     <Card>
@@ -124,7 +175,6 @@ const toggle =
       </div>
     </Card>
 
-    <AgentKeyCard inverted text='This page gives you 3 checks a day. With SEO Skill connected, on your plan’s usage or your own DataForSEO or Ahrefs key, your agent lists the referring domains for any site whenever it needs to, and sets them beside your own Search Console data.' task='List the referring domains for two competitors I name, and show the sites that link to both of them but not to my site.' />
   </div>
 </section>
 
@@ -145,7 +195,11 @@ const toggle =
     lastSeen: string | null
     isNew: boolean
     isBroken: boolean
+    group: Group
   }
+  type Group = 'content' | 'boilerplate' | 'nofollow' | 'spam' | 'unknown'
+  type BrokenPage = { url: string; statusCode: number | null; referringDomains: number; sources: Array<{ domain: string; url: string; rank: number | null }> }
+  type GapSite = { domain: string; rank: number | null; backlinks: number | null; firstSeen: string | null }
   type Anchor = { anchor: string; referringDomains: number | null; referringDomainsNofollow: number | null; backlinks: number | null }
   type Month = { month: string; backlinks: number | null; referringDomains: number | null; newReferringDomains: number | null; lostReferringDomains: number | null }
   type Result = {
@@ -171,6 +225,10 @@ const toggle =
     anchors: Anchor[]
     anchorsTotal: number | null
     history: Month[]
+    groups: Record<Group, number>
+    brokenPages: BrokenPage[] | null
+    brokenPagesSites: number | null
+    gap: { competitor: string; sitesTotal: number | null; sitesRead: number; sites: GapSite[] } | null
     warnings: Array<{ code?: string; message: string }>
     provenance: { checkedAt: string; providerCostUsd: number | null }
   }
@@ -220,6 +278,7 @@ const toggle =
     if (text !== undefined) node.textContent = text
     return node
   }
+  const siteOf = (target: string) => target.replace(/^https?:\/\//u, '').replace(/^www\./u, '').split(/[/?#]/u)[0] ?? target
   const csvCell = (value: string | number | boolean | null) => {
     const text = value === null ? '' : String(value)
     return /[",\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text
@@ -237,6 +296,7 @@ const toggle =
     const filter = $<HTMLInputElement>('[data-link-filter]')
     const view = $<HTMLSelectElement>('[data-link-view]')
     const more = $<HTMLButtonElement>('[data-more]')
+    const competitorEl = $<HTMLInputElement>('[data-competitor]')
     if (!form || !target || !submit || !error || !results || !filter || !view || !more) return
     const [formEl, targetEl, submitEl, errorEl, resultsEl, filterEl, viewEl, moreEl] = [form, target, submit, error, results, filter, view, more]
     let current: Result | undefined
@@ -423,17 +483,151 @@ const toggle =
       return block
     }
 
+    function renderVerdict(result: Result): void {
+      const g = result.groups
+      const read = result.backlinks.length
+      setText('[data-site-name]', `Backlinks for ${result.target}`)
+      setText(
+        '[data-sentence]',
+        read === 0
+          ? `DataForSEO found no live links to ${result.target}.`
+          : `Of the ${read === 1 ? 'strongest linking site' : `${read} strongest linking sites`}, ${g.content} link from the body of a page, ${g.boilerplate} from a footer, menu or sidebar, ${g.nofollow} with nofollow, and ${g.spam} look like spam.`,
+      )
+      const rows: Array<[Group, string, string]> = [
+        ['content', 'In the body of a page', 'Followed links inside articles and main content, the links that usually count most.'],
+        ['boilerplate', 'Footer, menu or sidebar', 'Followed, but repeated on every page of the site, so they count for less.'],
+        ['nofollow', 'Nofollow, sponsored or ugc', 'Links that ask search engines not to pass ranking signals.'],
+        ['spam', 'Likely spam', 'Spam score above 30, which DataForSEO calls medium or high. Google says its systems ignore most spam links.'],
+        ['unknown', 'Placement not known', 'Followed links where DataForSEO could not tell where they sit on the page.'],
+      ]
+      $<HTMLElement>('[data-groups]')?.replaceChildren(
+        ...rows
+          .filter(([group]) => group !== 'unknown' || g.unknown > 0)
+          .map(([group, title, text]) => {
+            const item = el('li', 'rounded-md bg-background p-3')
+            const top = el('div', 'flex items-baseline justify-between gap-3')
+            top.append(el('span', 'text-sm font-medium', title), el('span', 'font-mono text-lg', String(g[group])))
+            item.append(top, el('p', 'mt-1 text-xs leading-5 text-foreground-muted', text))
+            return item
+          }),
+      )
+    }
+
+    function sourceLink(url: string, label: string): HTMLAnchorElement {
+      const link = el('a', 'text-foreground hover:text-primary [overflow-wrap:anywhere]', label)
+      link.href = url
+      link.rel = 'nofollow noopener noreferrer'
+      link.target = '_blank'
+      return link
+    }
+
+    function renderBroken(result: Result): void {
+      const card = $<HTMLElement>('[data-broken-card]')
+      if (!card) return
+      const pages = result.brokenPages ?? []
+      card.hidden = result.targetType === 'page' || result.brokenPages === null
+      if (card.hidden) return
+      setText(
+        '[data-broken-note]',
+        pages.length
+          ? `${pages.length === 1 ? 'This page' : `These ${pages.length} pages`} on your site no longer work, but other sites still link to ${pages.length === 1 ? 'it' : 'them'}. Redirect each one with a 301 to the closest live page and the links count again.${result.brokenPagesSites ? ` ${number.format(result.brokenPagesSites)} linking sites in all.` : ''}`
+          : 'No linking site points at a page that no longer works. Nothing to redirect.',
+      )
+      $<HTMLElement>('[data-broken]')?.replaceChildren(
+        ...pages.map((page) => {
+          const item = el('li', 'grid gap-1 py-3 first:pt-0')
+          const top = el('div', 'flex items-start justify-between gap-3')
+          top.append(
+            el('span', 'min-w-0 font-mono text-xs text-foreground [overflow-wrap:anywhere]', pathOf(page.url)),
+            el('span', 'shrink-0 text-xs text-foreground-muted', `${page.statusCode ?? 'Error'} · ${page.referringDomains} ${page.referringDomains === 1 ? 'site' : 'sites'}`),
+          )
+          const from = el('p', 'text-xs leading-5 text-foreground-muted')
+          from.append(document.createTextNode('Linked from '))
+          page.sources.forEach((source, index) => {
+            if (index) from.append(document.createTextNode(', '))
+            from.append(sourceLink(source.url, source.domain))
+          })
+          item.append(top, from)
+          return item
+        }),
+      )
+    }
+
+    function renderGap(result: Result): void {
+      const card = $<HTMLElement>('[data-gap-card]')
+      if (!card) return
+      card.hidden = !result.gap
+      if (!result.gap) return
+      const gap = result.gap
+      setText(
+        '[data-gap-title]',
+        gap.sites.length
+          ? `${gap.sites.length} ${gap.sites.length === 1 ? 'site links' : 'sites link'} to ${gap.competitor} but not to you`
+          : `No strong site links to ${gap.competitor} but not to you`,
+      )
+      setText(
+        '[data-gap-note]',
+        `From the ${gap.sitesRead} strongest sites that link to ${gap.competitor} and not to ${siteOf(result.target)}${gap.sitesTotal ? `, out of ${number.format(gap.sitesTotal)}` : ''}. Spam and sites that only link from a footer or menu are left out. Look for pages that list or review tools like yours, and give them a reason to add you. Never pay for a link.`,
+      )
+      $<HTMLElement>('[data-gap]')?.replaceChildren(
+        ...gap.sites.map((site) => {
+          const item = el('li', 'flex items-center justify-between gap-3 py-2.5 first:pt-0')
+          item.append(
+            sourceLink(`https://${site.domain}/`, site.domain),
+            el('span', 'shrink-0 text-xs text-foreground-muted', `${site.backlinks === null ? '' : `${number.format(site.backlinks)} ${site.backlinks === 1 ? 'link' : 'links'} · `}strength ${site.rank ?? 'N/A'}`),
+          )
+          return item
+        }),
+      )
+    }
+
+    function fixPrompt(result: Result): { text: string; count: number } | null {
+      const pages = result.brokenPages ?? []
+      const sites = result.gap?.sites ?? []
+      if (!pages.length && !sites.length) return null
+      const lines = [`Help me fix the backlinks to ${result.target}. This comes from a free backlink check on seoskill.dev, using DataForSEO's link index.`]
+      if (pages.length) {
+        lines.push(
+          '',
+          '## Redirect pages that other sites still link to',
+          '',
+          'Each URL below no longer works, but other sites link to it. For each one, find the closest live page on my site and add a permanent (301) redirect. Show me the redirects before you add them. If a URL is a typo in the linking page, such as a trailing full stop, redirect it anyway.',
+          '',
+          ...pages.map((page) => `- ${page.url} (${page.statusCode ?? 'error'}), linked from ${page.referringDomains} ${page.referringDomains === 1 ? 'site' : 'sites'}: ${page.sources.map((source) => source.url).join(', ')}`),
+        )
+      }
+      if (sites.length && result.gap) {
+        lines.push(
+          '',
+          `## Sites that link to ${result.gap.competitor} but not to me`,
+          '',
+          `Open each site's page that links to ${result.gap.competitor}. Tell me which are lists, reviews, comparisons or resource pages where my site would fit, and draft a short, honest note to the person who runs each one. Don't offer payment or a link swap; Google treats both as link spam.`,
+          '',
+          ...sites.map((site) => `- ${site.domain}`),
+        )
+      }
+      return { text: lines.join('\n'), count: pages.length + sites.length }
+    }
+
+    function renderFix(result: Result): void {
+      const card = $<HTMLElement>('[data-fix]')
+      if (!card) return
+      const prompt = fixPrompt(result)
+      card.hidden = !prompt
+      if (!prompt) return
+      const parts = [
+        result.brokenPages?.length ? `${result.brokenPages.length} ${result.brokenPages.length === 1 ? 'page' : 'pages'} to redirect` : '',
+        result.gap?.sites.length ? `${result.gap.sites.length} ${result.gap.sites.length === 1 ? 'site' : 'sites'} to contact` : '',
+      ].filter(Boolean)
+      setText('[data-fix-summary]', `${parts.join(' and ')}, with what to do for each. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`)
+      setText('[data-fix-full]', prompt.text)
+      const copy = $<HTMLElement>('[data-fix-copy]')
+      if (copy) copy.dataset.copyValue = prompt.text
+    }
+
     function render(result: Result): void {
       const summary = result.summary
-      setText('[data-domains]', count(summary.referringDomains))
-      const followed =
-        summary.referringDomains !== null && summary.referringDomainsNofollow !== null
-          ? summary.referringDomains - summary.referringDomainsNofollow
-          : null
-      setText(
-        '[data-headline]',
-        `${result.targetType === 'page' ? 'Websites linking to this page' : 'Websites linking to'} ${result.target}${followed !== null && summary.referringDomains ? `. ${number.format(followed)} of them (${Math.round((followed / summary.referringDomains) * 100)}%) send at least one followed link.` : '.'}`,
-      )
+      renderVerdict(result)
       const stats: Array<[string, string]> = [
         ['Backlinks', count(summary.backlinks)],
         ['Linking pages', count(summary.referringPages)],
@@ -506,8 +700,25 @@ const toggle =
         bars('Link types', summary.linkTypes, linkTotal, (name) => name),
         bars('Linking domain endings', summary.tlds, linkTotal, (name) => `.${name}`),
       )
+      renderBroken(result)
+      renderGap(result)
+      renderFix(result)
+      // The setup box under the result names the site that was checked.
+      const signupSite = root.querySelector<HTMLInputElement>('[data-signup-form] input[name="site"]')
+      if (signupSite && !signupSite.value) signupSite.value = siteOf(result.target)
+      root.querySelector('[data-setup-prompts]')?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: siteOf(result.target) }))
       resultsEl.hidden = false
     }
+
+    const fixView = $<HTMLButtonElement>('[data-fix-view]')
+    fixView?.addEventListener('click', () => {
+      const opened = fixView.getAttribute('aria-expanded') !== 'true'
+      fixView.setAttribute('aria-expanded', String(opened))
+      fixView.textContent = opened ? 'Hide the full prompt' : 'View the full prompt'
+      $<HTMLElement>('[data-fix-full]')?.classList.toggle('max-h-36', !opened)
+      const fade = $<HTMLElement>('[data-fix-fade]')
+      if (fade) fade.hidden = opened
+    })
 
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-metric]')) {
       button.addEventListener('click', () => {
@@ -546,7 +757,11 @@ const toggle =
         const response = await fetch('/api/tools/backlinks', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ target: targetEl.value.trim(), turnstileToken: token }),
+          body: JSON.stringify({
+            target: targetEl.value.trim(),
+            turnstileToken: token,
+            ...(competitorEl?.value.trim() ? { competitor: competitorEl.value.trim() } : {}),
+          }),
         })
         if (!response.headers.get('content-type')?.includes('application/json')) {
           throw new Error('The backlink check could not be completed.')

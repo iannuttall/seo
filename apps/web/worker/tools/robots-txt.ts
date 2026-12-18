@@ -1,6 +1,12 @@
+import { parseAttributes } from './favicon-image.ts'
 import { jsonResponse } from './http.ts'
+import { parsePublicUrl, tracePage } from './page-signals.ts'
 import { safePublicFetchMessage } from './public-fetch-errors.ts'
-import { isBrowserRequestFromSameSite, parseSitemapUrl } from './sitemap.ts'
+import {
+  isBrowserRequestFromSameSite,
+  parseSitemapUrl,
+  type SitemapFetcher,
+} from './sitemap.ts'
 
 export const ROBOTS_TXT_FETCH_LIMITS = Object.freeze({
   bodyBytes: 4_096,
@@ -336,5 +342,112 @@ export async function handleRobotsTxtFetch(
       { error: 'The robots.txt file could not be checked.' },
       503,
     )
+  }
+}
+
+const PAGE_FILE_LIMIT = 60
+
+export type PageFile = { url: string; kind: 'css' | 'javascript' | 'image' }
+
+// The CSS, JavaScript and image files a page's HTML loads before scripts
+// run, read from its link, script and img tags, so the checker can test
+// them against robots.txt. Google renders pages like a browser, so a
+// blocked file can leave it a broken page.
+export function pageFiles(html: string, base: string): PageFile[] {
+  const files = new Map<string, PageFile['kind']>()
+  const visible = html
+    .replace(/<!--[\s\S]*?-->/gu, ' ')
+    .replace(/<template\b[\s\S]*?<\/template\s*>/giu, ' ')
+  for (const match of visible.matchAll(/<(link|script|img)\b[^>]*>/giu)) {
+    const tag = match[0]
+    const name = match[1]?.toLowerCase()
+    const attributes = parseAttributes(tag)
+    let kind: PageFile['kind'] | null = null
+    let raw: string | undefined
+    if (name === 'link') {
+      const rel = attributes.get('rel')?.toLowerCase().split(/\s+/u) ?? []
+      if (rel.includes('stylesheet')) {
+        kind = 'css'
+        raw = attributes.get('href')
+      } else if (rel.includes('modulepreload')) {
+        kind = 'javascript'
+        raw = attributes.get('href')
+      }
+    } else if (name === 'script') {
+      kind = 'javascript'
+      raw = attributes.get('src')
+    } else {
+      kind = 'image'
+      raw = attributes.get('src')
+    }
+    if (!kind || !raw?.trim() || raw.trim().startsWith('data:')) continue
+    let url: URL
+    try {
+      url = new URL(raw.trim(), base)
+    } catch {
+      continue
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') continue
+    url.hash = ''
+    if (!files.has(url.toString())) files.set(url.toString(), kind)
+    if (files.size >= PAGE_FILE_LIMIT) break
+  }
+  return [...files].map(([url, kind]) => ({ url, kind }))
+}
+
+export async function handlePageFiles(
+  request: Request,
+  fetcher: RobotsTxtFetcher = fetch,
+): Promise<Response> {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405)
+  }
+  if (!isBrowserRequestFromSameSite(request)) {
+    return jsonResponse({ error: 'Not found' }, 404)
+  }
+  if (!request.headers.get('content-type')?.startsWith('application/json')) {
+    return jsonResponse({ error: 'Send a JSON request.' }, 400)
+  }
+  let start: URL
+  try {
+    const body = await readBoundedRequest(request)
+    const fields =
+      body && typeof body === 'object' && !Array.isArray(body)
+        ? Object.keys(body)
+        : []
+    if (fields.length !== 1 || fields[0] !== 'url') {
+      throw new ToolInputError('Send only the page URL.')
+    }
+    start = parsePublicUrl((body as { url?: unknown }).url)
+  } catch (error) {
+    return jsonResponse(
+      {
+        error:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Enter a public website URL.',
+      },
+      400,
+    )
+  }
+  try {
+    const trace = await tracePage(start, fetcher as SitemapFetcher, {
+      readBody: true,
+    })
+    if (trace.error) return jsonResponse({ error: trace.error }, 422)
+    if (trace.html === null) {
+      return jsonResponse(
+        {
+          error: `${trace.finalUrl} returned HTTP ${trace.finalStatus ?? 'error'} or no HTML, so there are no files to list.`,
+        },
+        422,
+      )
+    }
+    return jsonResponse({
+      finalUrl: trace.finalUrl,
+      files: pageFiles(trace.html, trace.finalUrl),
+    })
+  } catch {
+    return jsonResponse({ error: 'The page could not be checked.' }, 503)
   }
 }

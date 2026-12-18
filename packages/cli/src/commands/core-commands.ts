@@ -245,7 +245,7 @@ export const reportCommand = defineCommand({
   meta: {
     name: 'report',
     description:
-      'Start here. No --site: last week across your audited sites (weekly site audit, after `seo login`). --site: overview and every section. Add --section for one',
+      'Questions about search traffic. No --site: last week across your audited sites (weekly site audit, after `seo login`). --site: overview and every section. Add --section for one',
   },
   args: {
     site: {

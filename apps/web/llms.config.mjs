@@ -11,7 +11,7 @@ const docsSection = (title) =>
 export const llmsTxt = {
   title: 'SEO Skill',
   summary:
-    "Fix your SEO and win customers from Google, ChatGPT and Claude. Your AI agent finds where Google and ChatGPT send your buyers to competitors, then fixes your pages to win them back.",
+    "An AI SEO tool that helps you win customers from Google and AI search, such as ChatGPT and AI Overviews, using SEO best practice.",
   sections: [
     {
       heading: 'Start here',

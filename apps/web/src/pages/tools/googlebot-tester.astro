@@ -43,6 +43,12 @@ const tools = [
 
 const faq = [
   {
+    question: 'How close is this to URL Inspection in Search Console?',
+    answer:
+      'As close as you can get without Search Console. Sending Googlebot’s user agent only shows the HTML your server returns. The tester also loads the page in real Chrome on a phone screen and runs its JavaScript, which is what Google’s renderer and the live test in URL Inspection do. It differs in three ways: the requests come from Cloudflare’s addresses, our browser also loads files your robots.txt blocks for Google, and only URL Inspection shows what Google actually indexed.',
+    links: [{ text: 'live test in URL Inspection', href: 'https://support.google.com/webmasters/answer/9012289' }],
+  },
+  {
     question: 'How do I see my page as Googlebot?',
     answer:
       'Enter the URL above. The tester asks for the page with Googlebot smartphone’s user agent, shows the HTML your server sends, loads it in a browser as Googlebot and shows the HTML after scripts run and a screenshot. For your own site, URL Inspection in Search Console shows the page as Google itself rendered it.',
@@ -135,7 +141,11 @@ const task = `Crawl ${SITE} with SEO Skill, rendering JavaScript, and find the p
         title="What does the Googlebot tester check?"
         text="Four steps, in the order Google meets them. A page Google can't crawl never gets rendered, so the first step that fails is the one to fix."
         items={steps}
-      />
+      >
+        <p class="mt-4 text-base leading-7 text-foreground-muted">
+          Every check loads the page in real Chrome as Googlebot and runs its JavaScript, the way Google renders pages, instead of only sending Googlebot's user agent. That makes it the closest test to the live test in URL Inspection for any page, including ones not in your Search Console.
+        </p>
+      </SplitList>
 
       <SplitList
         id="javascript-heading"

@@ -46,7 +46,7 @@ const hint = 'font-normal text-foreground-muted'
     </label>
     <p class="-mt-2 text-sm/6 text-foreground-muted">
       Know a search's monthly volume? Add it after a comma, like <code class="rounded bg-background px-1 py-0.5 text-xs">crm for startups, 480</code>, and it costs no lookup. We look up the rest.
-      <button type="button" data-example class="cursor-pointer font-medium text-foreground underline underline-offset-4">Try an example</button>
+      <button type="button" data-example class="cursor-pointer font-medium text-foreground underline underline-offset-4">Try an example for SOC 2 software at $800 a month</button>
     </p>
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <label class={label}>
@@ -506,18 +506,22 @@ const hint = 'font-normal text-foreground-muted'
       result.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
 
-    // The example is five real US searches with the figures our lookup
-    // returned for them, so it runs without spending a lookup.
+    // The example is a compliance software company: five real US searches
+    // with the figures our lookup returned for them, so it runs without
+    // spending a lookup, and a B2B price per customer.
     const EXAMPLE: Lookup[] = [
-      { keyword: 'best crm for small business', volume: 4400, difficulty: 40, aiOverview: true },
-      { keyword: 'hubspot alternatives', volume: 720, difficulty: 1, aiOverview: true },
-      { keyword: 'crm for startups', volume: 480, difficulty: 25, aiOverview: true },
-      { keyword: 'how to build a sales pipeline', volume: 390, difficulty: 30, aiOverview: true },
-      { keyword: 'sales pipeline template', volume: 210, difficulty: 18, aiOverview: true },
+      { keyword: 'what is soc 2 compliance', volume: 3600, difficulty: 28, aiOverview: true },
+      { keyword: 'soc 2 compliance checklist', volume: 590, difficulty: 7, aiOverview: true },
+      { keyword: 'soc 2 compliance software', volume: 390, difficulty: 12, aiOverview: true },
+      { keyword: 'compliance automation software', volume: 320, difficulty: 7, aiOverview: true },
+      { keyword: 'vanta alternatives', volume: 170, difficulty: 0, aiOverview: true },
     ]
     $<HTMLButtonElement>('[data-example]').addEventListener('click', () => {
       for (const row of EXAMPLE) known.set(`us|${row.keyword}`, row)
       country.value = 'us'
+      input('currency').value = 'USD'
+      input('revenue').value = '800'
+      setCost()
       searches.value = EXAMPLE.map((row) => row.keyword).join('\n')
       form.requestSubmit()
     })

@@ -67,7 +67,7 @@ Google has already answered whether it uses llms.txt (it doesn't), so the more u
         { item: "The HTML page", result: "The same docs pages people read were the most common source of the answer (394 of 844 traced answers).", read: true },
         { item: "JavaScript", result: "A client that doesn't run JavaScript found a JavaScript-only answer in 0 of 5 tries." },
       ],
-      verdict: "This is where llms.txt earns its place: an index an agent can follow, linked from pages it already reads.",
+      verdict: "This is where llms.txt helps most: an index an agent can follow, linked from pages it already reads.",
     },
   ]}
 />
@@ -118,7 +118,7 @@ If your pages are drawn by JavaScript, llms.txt is the wrong thing to worry abou
 
 <BeforeAfter
   title="What a browser and an agent see on one pricing page"
-  before={{ label: "What a browser shows", html: "<p><strong>Pro plan</strong></p><p>$49 a month, billed yearly. 10 seats and API access.</p>" }}
+  before={{ label: "What a browser shows", html: "<p><strong>Pro plan</strong></p><p>$49 a month when you pay yearly. 10 seats and API access.</p>" }}
   after={{ label: "What a fetch-only agent gets", code: shell, note: "The price lives in app.js, which these crawlers download but never run." }}
 />
 

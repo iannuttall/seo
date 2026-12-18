@@ -724,16 +724,16 @@ Sitemap: https://example.com/sitemap.xml`
       const errors = analysis.document.issueCounts.error
       const warnings = analysis.document.issueCounts.warning + sourceWarnings
 
-      resultTitle.classList.remove('text-primary', 'text-red-400', 'text-yellow-300')
+      resultTitle.classList.remove('text-primary', 'text-red-700', 'dark:text-red-400', 'text-warning-foreground')
       if (uncertain) {
         resultTitle.textContent = 'Access uncertain'
-        resultTitle.classList.add('text-yellow-300')
+        resultTitle.classList.add('text-warning-foreground')
       } else if (errors > 0) {
         resultTitle.textContent = 'Rules need attention'
-        resultTitle.classList.add('text-red-400')
+        resultTitle.classList.add('text-red-700', 'dark:text-red-400')
       } else if (warnings > 0) {
         resultTitle.textContent = 'Rules parsed with warnings'
-        resultTitle.classList.add('text-yellow-300')
+        resultTitle.classList.add('text-warning-foreground')
       } else {
         resultTitle.textContent = 'Rules parsed'
         resultTitle.classList.add('text-primary')

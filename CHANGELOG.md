@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.90.0
+
+### Added
+
+- The report's `cited-pages` section lists the questions competitors win:
+  tracked AI questions whose answers cite or name a competitor in the
+  business context and never the site. Each comes with the competitors
+  named and the competitors' own pages the answers cite, and the agent is
+  told to compare them with the site's page for the question. Results are
+  also in `data.competitor_wins`.
+- The same section names sites that may be competitors missing from
+  `## Competitors`: their home page is cited, or their product pages are
+  cited for two or more questions. A heuristic, in `data.unlisted_sites`.
+
+### Changed
+
+- seo_next's monthly new pages and links step, and the progress summary,
+  point to both lists.
+
 ## 0.89.0
 
 ### Added

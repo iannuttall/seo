@@ -8,7 +8,7 @@ export const entries: ChangelogEntry[] = [
     text: 'The free backlink checker now sorts your strongest links into body, footer, nofollow and likely spam, and gives you a prompt to hand the fixes to your agent.',
     points: [
       'Dead pages that still have links, with the redirect to add',
-      'Add a competitor to see the sites that link to them but not to you',
+      'Add a competitor to see the sites that link to them but not to you, with sitewide links listed last',
     ],
     link: { href: '/tools/backlink-checker', label: 'Backlink checker' },
   },

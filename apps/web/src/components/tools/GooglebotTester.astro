@@ -1,0 +1,518 @@
+---
+// The Googlebot tester's form and result. The Worker streams a snapshot
+// per line: the plain fetches first, then the page loaded in a browser as
+// Googlebot. The page only draws the latest one.
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import HugeIcon from '../HugeIcon.astro'
+import { cn } from '@/lib/cn'
+import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button'
+---
+
+<section data-googlebot class="space-y-6">
+  <form data-form class="mx-auto w-full max-w-xl" novalidate>
+    <div class="flex h-12 items-center gap-1.5 rounded-full border border-input bg-card p-1 pl-4 transition-shadow focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 sm:h-14 sm:p-1.5 sm:pl-5">
+      <label class="sr-only" for="googlebot-url">Page URL</label>
+      <input
+        id="googlebot-url"
+        data-site
+        name="url"
+        type="text"
+        inputmode="url"
+        autocomplete="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="2048"
+        placeholder="yoursite.com/pricing"
+        class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-soft"
+      />
+      <button
+        data-submit
+        type="submit"
+        class={cn(buttonBaseStyles, buttonVariants.variant.default, 'h-10 shrink-0 !rounded-full px-4 text-sm sm:h-11 sm:px-5 sm:text-[15px]')}
+      >
+        Test page
+      </button>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-foreground-muted">
+      <span id="googlebot-crawler-label">Test as</span>
+      <div role="radiogroup" aria-labelledby="googlebot-crawler-label" class="inline-flex h-8 items-center gap-1 rounded-lg bg-muted p-0.5 text-xs">
+        <label class="cursor-pointer rounded-md px-2.5 py-1.5 has-[:checked]:bg-background has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+          <input type="radio" name="crawler" value="smartphone" class="sr-only" checked />Googlebot smartphone
+        </label>
+        <label class="cursor-pointer rounded-md px-2.5 py-1.5 has-[:checked]:bg-background has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+          <input type="radio" name="crawler" value="desktop" class="sr-only" />Desktop
+        </label>
+      </div>
+    </div>
+    <p class="mt-3 text-center text-sm/6 text-foreground-muted">Free with no account. It takes up to 30 seconds because we load the page in a real browser.</p>
+    <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
+
+  <div data-result hidden class="space-y-3 text-left">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <p data-page-name class="text-sm text-foreground-muted [overflow-wrap:anywhere]"></p>
+          <p data-sentence class="mt-1 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground sm:text-2xl/9"></p>
+        </div>
+        <span data-timer class="shrink-0 rounded-full bg-background px-2.5 py-1 text-xs tabular-nums text-foreground-muted"></span>
+      </div>
+      <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div class="flex flex-1 flex-col gap-4">
+          <div class="flex items-start gap-2.5 text-sm/6 text-foreground-muted">
+            <span data-render-dot class="mt-2 size-2 shrink-0 rounded-full"></span>
+            <span data-render-note></span>
+          </div>
+          <dl data-counts hidden class="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 text-sm"></dl>
+        </div>
+        <figure data-shot hidden class="w-full shrink-0 sm:w-44">
+          <img data-shot-img alt="The page as our browser rendered it as Googlebot" class="max-h-80 w-full rounded-md border border-border bg-background object-cover object-top" />
+          <figcaption class="mt-1.5 text-xs text-foreground-muted">Rendered as Googlebot</figcaption>
+        </figure>
+      </div>
+      <div data-bar class="mt-4 h-1 overflow-hidden rounded-full bg-background" aria-hidden="true">
+        <div class="googlebot-bar h-full rounded-full bg-primary"></div>
+      </div>
+    </div>
+
+    <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Give the fixes to your agent</p>
+      <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <div class="relative mt-4">
+        <pre
+          id="googlebot-fix-prompt"
+          data-fix-full
+          class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+        <div data-fix-fade class="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-lg bg-gradient-to-t from-background to-transparent"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class={getButtonClasses('default')} data-copy-value="" data-fix-copy aria-label="Copy the prompt for your agent">
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy prompt</span>
+        </button>
+        <button type="button" class="cursor-pointer text-sm/6 font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls="googlebot-fix-prompt" data-fix-view>
+          View the full prompt
+        </button>
+      </div>
+    </div>
+
+    <ol data-steps class="space-y-2" aria-live="polite"></ol>
+
+    <div data-only-js hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Only there after JavaScript runs</p>
+      <p class="mt-1 text-sm/6 text-foreground-muted">What the browser added to the HTML your server sent. Google reads it after rendering; crawlers that skip JavaScript never do.</p>
+      <div data-only-js-lists class="mt-4 grid gap-6 sm:grid-cols-2"></div>
+    </div>
+
+    <div data-crawlers hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">What AI crawlers can read</p>
+      <p data-crawlers-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <ul data-crawler-list class="mt-4 divide-y divide-border text-sm"></ul>
+    </div>
+
+    <div data-source hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex flex-col gap-3">
+        <p class="text-base font-medium text-foreground">The HTML, the redirects and the headers</p>
+        <div role="tablist" aria-label="What to show" class="inline-flex h-9 w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-background p-0.5 text-xs" data-source-tabs>
+          <button type="button" role="tab" data-tab="rendered" class="rounded-md px-2.5 py-1.5">After JavaScript</button>
+          <button type="button" role="tab" data-tab="raw" class="rounded-md px-2.5 py-1.5">Before JavaScript</button>
+          <button type="button" role="tab" data-tab="headers" class="rounded-md px-2.5 py-1.5">Headers</button>
+        </div>
+      </div>
+      <p data-source-note class="mt-3 text-sm/6 text-foreground-muted"></p>
+      <pre data-source-body class="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button type="button" class={getButtonClasses('outline', 'sm')} data-copy-value="" data-source-copy>
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy</span>
+        </button>
+      </div>
+    </div>
+
+    <div data-join hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
+
+    <div data-actions hidden class="flex flex-wrap items-center gap-2 pt-2">
+      <button data-again type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Test another page</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .googlebot-bar {
+    width: 30%;
+    animation: googlebot-bar 1.6s ease-in-out infinite;
+  }
+  @keyframes googlebot-bar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(340%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .googlebot-bar { animation: none; width: 100%; opacity: 0.4; }
+  }
+</style>
+
+<script>
+  type Level = 'pass' | 'warn' | 'fail' | 'info' | 'unknown'
+  type Check = { level: Level; title: string; detail: string }
+  type Step = { id: string; title: string; state: 'yes' | 'partly' | 'no' | 'unknown' | 'waiting'; summary: string; checks: Check[] }
+  type View = { title: string | null; words: number; headings: Array<{ level: number; text: string }>; linksTotal: number; links: Array<{ internal: boolean }>; schemaTypes: string[] }
+  type Snapshot = {
+    url: string
+    crawler: 'smartphone' | 'desktop'
+    done: boolean
+    sentence: string
+    steps: Step[]
+    render: { state: 'waiting' | 'done' | 'blocked' | 'unavailable'; note: string; screenshot: string | null }
+    hops: Array<{ url: string; status: number; ms: number }>
+    headers: Record<string, string> | null
+    raw: View | null
+    rendered: View | null
+    difference: {
+      wordsBefore: number
+      wordsAfter: number
+      headingsAfter: Array<{ level: number; text: string }>
+      linksAfter: Array<{ url: string; text: string; internal: boolean }>
+      internalAfter: number
+      internalTotal: number
+      schemaAfter: string[]
+    } | null
+    html: { raw: string | null; rendered: string | null; truncated: boolean }
+    crawlers: Array<{ agent: string; product: string; robots: 'allowed' | 'blocked' | 'unknown' }>
+    error?: string
+  }
+
+  const STATES: Record<Step['state'], { label: string; className: string }> = {
+    yes: { label: 'Yes', className: 'bg-primary-soft text-foreground' },
+    partly: { label: 'Partly', className: 'bg-warning-soft text-foreground' },
+    no: { label: 'No', className: 'bg-destructive-soft text-destructive' },
+    unknown: { label: "Couldn't check", className: 'bg-background text-foreground-muted' },
+    waiting: { label: 'Checking', className: 'bg-background text-foreground-muted' },
+  }
+  const LEVELS: Record<Level, { label: string; className: string }> = {
+    fail: { label: 'Fix', className: 'bg-destructive-soft text-destructive' },
+    warn: { label: 'Check', className: 'bg-warning-soft text-foreground' },
+    unknown: { label: 'Unknown', className: 'bg-background text-foreground-muted' },
+    info: { label: 'Note', className: 'bg-background text-foreground-muted' },
+    pass: { label: 'OK', className: 'bg-primary-soft text-foreground' },
+  }
+  const ORDER: Record<Level, number> = { fail: 0, warn: 1, unknown: 2, info: 3, pass: 4 }
+  const number = new Intl.NumberFormat('en-US')
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text) node.textContent = text
+    return node
+  }
+
+  function fixPrompt(snapshot: Snapshot): { text: string; count: number } | null {
+    const items = snapshot.steps.flatMap((step) =>
+      step.checks.filter((check) => check.level === 'fail' || check.level === 'warn').map((check) => ({ step, check })),
+    )
+    if (!items.length) return null
+    const lines = [
+      `Help me fix how Google and AI crawlers read ${snapshot.url}. This comes from a free Googlebot test on seoskill.dev, which loaded the page as ${snapshot.crawler === 'desktop' ? 'Googlebot desktop' : 'Googlebot smartphone'} before and after JavaScript runs.`,
+      '',
+      'Confirm each problem in my code before you change anything. Prefer rendering content and links on the server over workarounds.',
+    ]
+    items
+      .sort((a, b) => ORDER[a.check.level] - ORDER[b.check.level])
+      .forEach(({ step, check }, index) => {
+        lines.push('', `## ${index + 1}. ${check.level === 'fail' ? 'Fix' : 'Check'} · ${check.title}`, '', `Step: ${step.title}`, '', check.detail)
+      })
+    const difference = snapshot.difference
+    if (difference?.headingsAfter.length) {
+      lines.push('', '## Headings that only appear after JavaScript', '', ...difference.headingsAfter.slice(0, 20).map((heading) => `- H${heading.level}: ${heading.text}`))
+    }
+    const internal = difference?.linksAfter.filter((link) => link.internal) ?? []
+    if (internal.length) {
+      lines.push('', '## Links to my own pages that only appear after JavaScript', '', ...internal.slice(0, 30).map((link) => `- ${link.url}${link.text ? ` (${link.text})` : ''}`))
+    }
+    lines.push('', "Google's guide to JavaScript SEO: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics")
+    return { text: lines.join('\n'), count: items.length }
+  }
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.ready === 'true') return
+    root.dataset.ready = 'true'
+    const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector) as T
+    const form = $<HTMLFormElement>('[data-form]')
+    const input = $<HTMLInputElement>('[data-site]')
+    const button = $<HTMLButtonElement>('[data-submit]')
+    const error = $<HTMLElement>('[data-error]')
+    const result = $<HTMLElement>('[data-result]')
+    const timer = $<HTMLElement>('[data-timer]')
+    const open = new Set<string>()
+    let latest: Snapshot | undefined
+    let tab: 'rendered' | 'raw' | 'headers' = 'rendered'
+    let started = 0
+    let tick: number | undefined
+
+    const showTime = () => {
+      const seconds = Math.floor((Date.now() - started) / 1000)
+      timer.textContent = `0:${String(seconds % 60).padStart(2, '0')}`
+    }
+
+    function renderCounts(snapshot: Snapshot): void {
+      const box = $<HTMLElement>('[data-counts]')
+      const { raw, rendered } = snapshot
+      box.hidden = !raw
+      if (!raw) return
+      const internal = (view: View) => view.links.filter((link) => link.internal).length
+      const rows: Array<[string, number, number | null]> = [
+        ['Words', raw.words, rendered?.words ?? null],
+        ['Headings', raw.headings.length, rendered?.headings.length ?? null],
+        ['Links to your pages', internal(raw), rendered ? internal(rendered) : null],
+        ['Structured data types', raw.schemaTypes.length, rendered?.schemaTypes.length ?? null],
+      ]
+      box.replaceChildren(
+        ...rows.map(([label, before, after]) => {
+          const cell = el('div')
+          cell.append(el('dt', 'text-xs text-foreground-muted', label))
+          const value = el('dd', 'mt-0.5 font-mono text-sm text-foreground')
+          value.textContent = after === null ? `${number.format(before)} before JavaScript` : `${number.format(before)} → ${number.format(after)}`
+          if (after !== null && after > before * 1.15 + 2) value.classList.add('font-medium')
+          cell.append(value)
+          return cell
+        }),
+      )
+    }
+
+    function renderOnlyJs(snapshot: Snapshot): void {
+      const box = $<HTMLElement>('[data-only-js]')
+      const difference = snapshot.difference
+      const headings = difference?.headingsAfter ?? []
+      const links = difference?.linksAfter.filter((link) => link.internal) ?? []
+      box.hidden = !snapshot.done || (!headings.length && !links.length && !difference?.schemaAfter.length)
+      if (box.hidden || !difference) return
+      const list = (title: string, items: string[], more: number) => {
+        const block = el('div', 'min-w-0')
+        block.append(el('p', 'text-sm font-medium text-foreground', title))
+        const ul = el('ul', 'mt-2 space-y-1 text-xs/5 text-foreground-muted')
+        ul.append(...items.map((text) => el('li', '[overflow-wrap:anywhere]', text)))
+        if (more > 0) ul.append(el('li', 'text-foreground-soft', `and ${more} more`))
+        block.append(ul)
+        return block
+      }
+      const blocks: HTMLElement[] = []
+      if (headings.length) blocks.push(list(`${headings.length} ${headings.length === 1 ? 'heading' : 'headings'}`, headings.slice(0, 12).map((heading) => `H${heading.level} · ${heading.text}`), headings.length - 12))
+      if (links.length) blocks.push(list(`${links.length} ${links.length === 1 ? 'link' : 'links'} to your pages`, links.slice(0, 12).map((link) => `${new URL(link.url).pathname}${new URL(link.url).search}${link.text ? ` · ${link.text.length > 40 ? `${link.text.slice(0, 40)}…` : link.text}` : ''}`), links.length - 12))
+      if (difference.schemaAfter.length) blocks.push(list('Structured data', difference.schemaAfter, 0))
+      $<HTMLElement>('[data-only-js-lists]').replaceChildren(...blocks)
+    }
+
+    function renderCrawlers(snapshot: Snapshot): void {
+      const box = $<HTMLElement>('[data-crawlers]')
+      box.hidden = !snapshot.done || !snapshot.crawlers.length
+      if (box.hidden) return
+      const difference = snapshot.difference
+      $<HTMLElement>('[data-crawlers-note]').textContent = difference
+        ? `None of these run JavaScript, so each one that robots.txt lets in reads ${number.format(difference.wordsBefore)} of the ${number.format(difference.wordsAfter)} words Google reads after rendering.`
+        : 'None of these run JavaScript, so each reads only the HTML your server sends.'
+      $<HTMLElement>('[data-crawler-list]').replaceChildren(
+        ...snapshot.crawlers.map((crawler) => {
+          const row = el('li', 'flex items-center justify-between gap-3 py-2.5 first:pt-0')
+          const name = el('div', 'min-w-0')
+          name.append(el('p', 'font-mono text-sm text-foreground', crawler.agent), el('p', 'text-xs text-foreground-muted', crawler.product))
+          const label = crawler.robots === 'blocked' ? 'Blocked by robots.txt' : crawler.robots === 'unknown' ? "robots.txt couldn't be read" : 'Allowed, reads the HTML before JavaScript'
+          row.append(name, el('span', `shrink-0 rounded px-2 py-0.5 text-xs ${crawler.robots === 'blocked' ? 'bg-warning-soft text-foreground' : 'bg-background text-foreground-muted'}`, label))
+          return row
+        }),
+      )
+    }
+
+    function renderSource(snapshot: Snapshot): void {
+      const box = $<HTMLElement>('[data-source]')
+      box.hidden = !snapshot.done || (!snapshot.html.raw && !snapshot.html.rendered)
+      if (box.hidden) return
+      for (const button of root.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
+        const selected = button.dataset.tab === tab
+        button.setAttribute('aria-selected', String(selected))
+        button.className = cn('whitespace-nowrap rounded-md px-2.5 py-1.5', selected ? 'bg-muted text-foreground' : 'text-foreground-muted hover:text-foreground')
+        button.disabled = button.dataset.tab === 'rendered' && !snapshot.html.rendered
+      }
+      let body = ''
+      let note = ''
+      if (tab === 'headers') {
+        const hops = snapshot.hops.map((hop) => `${hop.status}  ${hop.url}  (${hop.ms} ms)`)
+        const headers = Object.entries(snapshot.headers ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, value]) => `${name}: ${value}`)
+        body = [...hops, ...(headers.length ? ['', ...headers] : [])].join('\n')
+        note = `${snapshot.hops.length > 1 ? `${snapshot.hops.length - 1} ${snapshot.hops.length === 2 ? 'redirect' : 'redirects'}, then the` : 'The'} response headers the page sent our browser.`
+      } else {
+        body = (tab === 'raw' ? snapshot.html.raw : snapshot.html.rendered) ?? ''
+        note = tab === 'raw' ? 'The HTML your server sent Googlebot, which crawlers that skip JavaScript read.' : 'The HTML after scripts ran, which Google indexes after rendering.'
+        if (snapshot.html.truncated) note += ' Long pages are cut short here.'
+      }
+      $<HTMLElement>('[data-source-note]').textContent = note
+      $<HTMLElement>('[data-source-body]').textContent = body
+      $<HTMLElement>('[data-source-copy]').dataset.copyValue = body
+    }
+
+    function render(snapshot: Snapshot): void {
+      latest = snapshot
+      $<HTMLElement>('[data-page-name]').textContent = snapshot.done ? `Googlebot test for ${snapshot.url}` : `Testing ${snapshot.url}`
+      $<HTMLElement>('[data-sentence]').textContent = snapshot.done ? snapshot.sentence : 'Fetching the page as Googlebot and as a browser…'
+      $<HTMLElement>('[data-render-dot]').className = cn('mt-2 size-2 shrink-0 rounded-full', snapshot.render.state === 'waiting' ? 'animate-pulse bg-primary' : snapshot.render.state === 'done' ? 'bg-primary' : 'bg-foreground-soft')
+      $<HTMLElement>('[data-render-note]').textContent = snapshot.render.note
+      $<HTMLElement>('[data-bar]').hidden = snapshot.done
+      timer.hidden = snapshot.done
+      $<HTMLElement>('[data-actions]').hidden = !snapshot.done
+      const shot = $<HTMLElement>('[data-shot]')
+      shot.hidden = !snapshot.render.screenshot
+      if (snapshot.render.screenshot) $<HTMLImageElement>('[data-shot-img]').src = snapshot.render.screenshot
+      renderCounts(snapshot)
+      const prompt = snapshot.done ? fixPrompt(snapshot) : null
+      $<HTMLElement>('[data-fix]').hidden = !prompt
+      if (prompt) {
+        $<HTMLElement>('[data-fix-summary]').textContent = `${prompt.count === 1 ? 'One thing' : `${prompt.count} things`} to fix or check, with the headings and links JavaScript adds. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`
+        $<HTMLElement>('[data-fix-full]').textContent = prompt.text
+        $<HTMLElement>('[data-fix-copy]').dataset.copyValue = prompt.text
+      }
+      const join = $<HTMLElement>('[data-join]')
+      join.hidden = !snapshot.done
+      const signupSite = join.querySelector<HTMLInputElement>('input[name="site"]')
+      if (signupSite && !signupSite.value) signupSite.value = new URL(snapshot.url).hostname
+
+      $<HTMLOListElement>('[data-steps]').replaceChildren(
+        ...snapshot.steps.map((step, index) => {
+          const state = STATES[step.state]
+          const item = el('li', 'rounded-lg bg-muted')
+          const head = el('button', 'flex w-full items-start gap-3 p-4 text-left sm:p-5')
+          head.type = 'button'
+          head.disabled = !step.checks.length
+          head.setAttribute('aria-expanded', String(open.has(step.id)))
+          const body = el('span', 'min-w-0 flex-1')
+          body.append(el('span', 'block text-base font-medium text-foreground', step.title), el('span', 'mt-0.5 block text-sm/6 text-foreground-muted', step.summary))
+          const badge = el('span', `mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium ${state.className}`)
+          if (step.state === 'waiting') badge.append(el('span', 'size-1.5 animate-pulse rounded-full bg-primary'))
+          badge.append(document.createTextNode(state.label))
+          head.append(el('span', 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-background text-xs tabular-nums text-foreground-muted', String(index + 1)), body, badge)
+          head.addEventListener('click', () => {
+            open.has(step.id) ? open.delete(step.id) : open.add(step.id)
+            if (latest) render(latest)
+          })
+          item.append(head)
+          if (step.checks.length && open.has(step.id)) {
+            const list = el('ul', 'mx-4 mb-4 divide-y divide-border rounded-lg bg-background px-4 text-sm sm:mx-5 sm:mb-5')
+            list.append(
+              ...[...step.checks].sort((a, b) => ORDER[a.level] - ORDER[b.level]).map((check) => {
+                const row = el('li', 'flex items-start gap-3 py-3')
+                const text = el('div', 'min-w-0 space-y-1')
+                text.append(el('p', 'font-medium leading-6 text-foreground [overflow-wrap:anywhere]', check.title), el('p', 'leading-6 text-foreground-muted [overflow-wrap:anywhere]', check.detail))
+                row.append(el('span', `mt-0.5 inline-flex w-16 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${LEVELS[check.level].className}`, LEVELS[check.level].label), text)
+                return row
+              }),
+            )
+            item.append(list)
+          }
+          return item
+        }),
+      )
+      renderOnlyJs(snapshot)
+      renderCrawlers(snapshot)
+      renderSource(snapshot)
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      error.hidden = true
+      const url = input.value.trim()
+      if (!url) {
+        error.textContent = 'Enter a page URL.'
+        error.hidden = false
+        return
+      }
+      const crawler = new FormData(form).get('crawler') === 'desktop' ? 'desktop' : 'smartphone'
+      button.disabled = true
+      button.textContent = 'Testing…'
+      open.clear()
+      tab = 'rendered'
+      started = Date.now()
+      timer.hidden = false
+      showTime()
+      tick = window.setInterval(showTime, 1000)
+      try {
+        const response = await fetch('/api/tools/googlebot-tester', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url, crawler }),
+          signal: AbortSignal.timeout(90_000),
+        })
+        if (!response.ok || !response.body) {
+          const data = (await response.json().catch(() => ({}))) as { error?: string }
+          throw new Error(data.error || 'The page could not be tested.')
+        }
+        result.hidden = false
+        result.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+        let buffer = ''
+        let last: Snapshot | undefined
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += value
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
+          for (const line of lines) {
+            if (!line.trim()) continue
+            const snapshot = JSON.parse(line) as Snapshot
+            if (snapshot.error) throw new Error(snapshot.error)
+            last = snapshot
+            render(snapshot)
+          }
+        }
+        if (!last?.done) throw new Error('The test stopped before it finished. Try again.')
+        const first = last.steps.find((step) => step.state === 'no' || step.state === 'partly')
+        if (first) {
+          open.add(first.id)
+          render(last)
+        }
+      } catch (caught) {
+        error.textContent = caught instanceof Error && caught.name !== 'TimeoutError' ? caught.message : 'The test took too long. Try again.'
+        error.hidden = false
+      } finally {
+        window.clearInterval(tick)
+        button.disabled = false
+        button.textContent = 'Test page'
+      }
+    })
+
+    for (const tabButton of root.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
+      tabButton.addEventListener('click', () => {
+        tab = tabButton.dataset.tab as typeof tab
+        if (latest) renderSource(latest)
+      })
+    }
+    const view = $<HTMLButtonElement>('[data-fix-view]')
+    view.addEventListener('click', () => {
+      const opened = view.getAttribute('aria-expanded') !== 'true'
+      view.setAttribute('aria-expanded', String(opened))
+      view.textContent = opened ? 'Hide the full prompt' : 'View the full prompt'
+      const full = $<HTMLElement>('[data-fix-full]')
+      full.classList.toggle('max-h-36', !opened)
+      full.classList.toggle('overflow-hidden', !opened)
+      full.classList.toggle('max-h-[32rem]', opened)
+      full.classList.toggle('overflow-y-auto', opened)
+      $<HTMLElement>('[data-fix-fade]').hidden = opened
+    })
+    $<HTMLButtonElement>('[data-again]').addEventListener('click', () => {
+      result.hidden = true
+      input.value = ''
+      input.focus()
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+
+    const preset = new URLSearchParams(location.search).get('url')
+    if (preset) input.value = preset
+  }
+
+  function cn(...names: string[]): string {
+    return names.filter(Boolean).join(' ')
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-googlebot]')) initialise(root)
+</script>

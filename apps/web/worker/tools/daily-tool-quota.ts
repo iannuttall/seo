@@ -38,6 +38,7 @@ const PUBLIC_TOOL_BY_PATH = new Map<string, PublicWorkerToolId>([
   ['/api/tools/seo-checker', 'seo-checker'],
   ['/api/tools/internal-links', 'internal-links'],
   ['/api/tools/agent-readiness', 'agent-readiness'],
+  ['/api/tools/googlebot-tester', 'googlebot-tester'],
 ])
 
 async function reserveIdentityQuota(

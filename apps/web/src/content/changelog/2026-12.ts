@@ -3,6 +3,17 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-18',
+    kind: 'New',
+    title: 'See any page the way Googlebot does',
+    text: 'The free Googlebot tester loads a page as Googlebot before and after JavaScript runs, and shows what Google and AI crawlers miss, with a fix for each problem.',
+    points: [
+      'The words, headings and links that only appear after JavaScript',
+      'The HTML both ways, the redirects, the headers and a screenshot',
+    ],
+    link: { href: '/tools/googlebot-tester', label: 'Googlebot tester' },
+  },
+  {
+    date: '2026-12-18',
     kind: 'Improved',
     title: 'See which of your backlinks count',
     text: 'The free backlink checker now sorts your strongest links into body, footer, nofollow and likely spam, and gives you a prompt to hand the fixes to your agent.',

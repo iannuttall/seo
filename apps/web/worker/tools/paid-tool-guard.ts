@@ -12,6 +12,7 @@ import {
   type PaidToolQuotaDecision,
   type PublicWorkerToolId,
   paidToolCost,
+  paidToolIdentityLimit,
   paidToolQuotaCleanupAt,
   validateProviderDailyLimit,
 } from './paid-tool-guard-core.ts'
@@ -434,6 +435,7 @@ export class PaidToolGuard {
         providerUsed,
         providerDailyLimit,
         cost,
+        identityLimit: paidToolIdentityLimit(parsed.tool),
       })
       if (!result.allowed) return result
 

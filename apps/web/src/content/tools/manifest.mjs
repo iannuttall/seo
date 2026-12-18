@@ -63,6 +63,15 @@ export const tools = [
     kind: 'worker',
   },
   {
+    id: 'googlebot-tester',
+    path: '/tools/googlebot-tester',
+    title: 'Googlebot tester',
+    action: 'Open the Googlebot tester',
+    description:
+      'See a page the way Googlebot does, before and after JavaScript runs, and what Google and AI crawlers miss, with the fix for each problem.',
+    kind: 'worker',
+  },
+  {
     id: 'aeo-readiness-checker',
     path: '/tools/aeo-readiness-checker',
     title: 'AEO readiness checker',

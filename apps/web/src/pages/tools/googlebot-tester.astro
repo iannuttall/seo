@@ -1,0 +1,187 @@
+---
+import {
+  AiSearchIcon,
+  Robot01Icon,
+  ViewOffIcon,
+} from '@hugeicons/core-free-icons'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import SplitList from '@/components/SplitList.astro'
+import GooglebotTester from '@/components/tools/GooglebotTester.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'Googlebot tester' },
+]
+
+const steps = [
+  { title: 'Google can crawl and index it', text: 'The status code and every redirect Googlebot follows, your robots.txt tested as Googlebot, noindex in the robots meta tag or the X-Robots-Tag header, and where the canonical points.' },
+  { title: 'Googlebot gets the same page as a browser', text: 'The page asked for as Googlebot and as Chrome, with the status, final URL, title and amount of text compared. A 403 for Googlebot alone usually means a firewall or bot rule.' },
+  { title: 'Your content is in the HTML before JavaScript runs', text: 'The HTML your server sends compared with the page after a browser runs its scripts: words, headings, links to your own pages, structured data, and any title, canonical or robots tag that JavaScript changes.' },
+  { title: 'AI crawlers can read it', text: 'Your robots.txt tested as OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and GPTBot, and how much of the page they read, since they skip JavaScript.' },
+]
+
+const javascript = [
+  { title: 'Google renders, but later', text: 'Google crawls the HTML first and queues the page to run its JavaScript when it has the resources. Content in the HTML is read straight away; content added by scripts waits for rendering.', href: 'https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics' },
+  { title: 'Links must be in the HTML as links', text: 'Google can only follow links that are <a> tags with an href. A menu built from buttons or click handlers hides your pages from Googlebot.', href: 'https://developers.google.com/search/docs/crawling-indexing/links-crawlable' },
+  { title: 'Never remove a noindex with JavaScript', text: 'If Google finds noindex in the HTML before JavaScript runs, it may skip rendering, so the page stays out even when a script removes the tag.', href: 'https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics' },
+  { title: 'Server rendering fixes most of it', text: 'React, Next.js, Nuxt, SvelteKit and Astro can all send the full page as HTML. In Next.js, render the page on the server or at build time instead of fetching its content in the browser.' },
+]
+
+const tools = [
+  { title: 'Noindex checker', text: 'Every robots rule on a page, from the meta tags to the X-Robots-Tag header, and whether Google may index it.', href: '/tools/noindex-checker', icon: ViewOffIcon, link: 'Check for noindex' },
+  { title: 'robots.txt tester', text: 'Every rule in your robots.txt, any URL tested against any crawler, and the page files it blocks.', href: '/tools/robots-txt-validator', icon: Robot01Icon, link: 'Test robots.txt' },
+  { title: 'Agent readiness checker', text: 'Whether AI agents can get into your site, find your pricing, fill your forms and pay.', href: '/tools/agent-readiness-checker', icon: AiSearchIcon, link: 'Check agent readiness' },
+]
+
+const faq = [
+  {
+    question: 'How do I see my page as Googlebot?',
+    answer:
+      'Enter the URL above. The tester asks for the page with Googlebot smartphone’s user agent, shows the HTML your server sends, loads it in a browser as Googlebot and shows the HTML after scripts run and a screenshot. For your own site, URL Inspection in Search Console shows the page as Google itself rendered it.',
+    links: [{ text: 'URL Inspection', href: 'https://support.google.com/webmasters/answer/9012289' }],
+  },
+  {
+    question: 'Is this the real Googlebot?',
+    answer:
+      'No. The requests come from Cloudflare’s network with Googlebot’s user agent, so the result shows what your server sends to that user agent. A firewall that checks Google’s addresses may treat us differently from the real Googlebot, which is why a blocked load says our browser was blocked, not Googlebot.',
+  },
+  {
+    question: 'What replaced Fetch as Google?',
+    answer:
+      'URL Inspection in Search Console. It shows whether Google indexed a page, the HTML Google rendered, a screenshot and any blocked resources, and it can test the live URL. It only works for sites you own in Search Console, so this tester covers any page, including a competitor’s.',
+    links: [{ text: 'URL Inspection in Search Console', href: 'https://support.google.com/webmasters/answer/9012289' }],
+  },
+  {
+    question: 'What is Googlebot’s user agent?',
+    answer:
+      'Googlebot smartphone sends a Chrome on Android user agent with “compatible; Googlebot/2.1” in it, and Googlebot desktop a desktop Chrome one. Google crawls most sites with the smartphone crawler, so the tester uses it unless you choose desktop. The Chrome version changes as Google updates its renderer.',
+    links: [{ text: 'Googlebot smartphone', href: 'https://developers.google.com/search/docs/crawling-indexing/googlebot' }],
+  },
+  {
+    question: 'How do I check a request really came from Googlebot?',
+    answer:
+      'Anyone can send Googlebot’s user agent, this tester included. Google says to run a reverse DNS lookup on the IP address, check it ends in googlebot.com, google.com or googleusercontent.com, then run a forward lookup on that name, or to match the address against the IP ranges Google publishes.',
+    links: [{ text: 'Google says', href: 'https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot' }],
+  },
+  {
+    question: 'Does Google index content added by JavaScript?',
+    answer:
+      'It can. Google renders pages with a recent Chrome and indexes what it finds, but after it reads the HTML, and Google itself still recommends server or static rendering because not every bot runs JavaScript. Content in the HTML is safer, and it’s the only content ChatGPT, Claude and Perplexity read.',
+    links: [{ text: 'Google itself', href: 'https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics' }],
+  },
+  {
+    question: 'Do AI crawlers run JavaScript?',
+    answer:
+      'Most don’t. Vercel’s crawler study found that the crawlers from OpenAI, Anthropic, Perplexity, Meta and ByteDance fetch the HTML without running scripts, while Googlebot, which Gemini uses, and Applebot render pages. A page built in the browser is close to empty for most AI search.',
+    links: [{ text: 'Vercel’s crawler study', href: 'https://vercel.com/blog/the-rise-of-the-ai-crawler' }],
+  },
+  {
+    question: 'Why does Googlebot get a 403 when my browser gets the page?',
+    answer:
+      'A firewall, CDN or bot rule is turning away requests by their user agent. Check your Cloudflare, Vercel or host bot settings let verified Googlebot in, then confirm with URL Inspection. If the tester shows both Googlebot and Chrome blocked, the rule likely blocks data centres, which the real Googlebot’s verified addresses can pass.',
+  },
+]
+
+const SITE = 'my site'
+const task = `Crawl ${SITE} with SEO Skill, rendering JavaScript, and find the pages whose words, headings or internal links only appear after JavaScript runs, and any noindex or canonical that JavaScript changes. Check what Google indexed with URL Inspection. Then tell me what to render on the server first and help me fix it.`
+---
+
+<BaseLayout
+  title="Googlebot tester: see your page as Googlebot and AI crawlers"
+  description="Free Googlebot tester and simulator. See any page before and after JavaScript runs, and what Google and AI crawlers miss, with a fix for each problem."
+  canonicalPath="/tools/googlebot-tester"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-pretty text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">
+          What does Googlebot see on your page?
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          Test any page as Googlebot, before and after JavaScript runs, and see
+          what Google and AI crawlers miss.
+        </p>
+      </div>
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <GooglebotTester>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">See what Google actually indexed for this page.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent for free. It checks the page with URL Inspection in your Search Console, crawls the rest of your site for pages built by scripts and helps you fix them.
+            </p>
+            <SetupPrompts id="googlebot-result" task={task} site={SITE} siteFrom="[data-site]" />
+          </div>
+        </GooglebotTester>
+      </div>
+      <div class="site-frame mt-12 sm:mt-16">
+        <ShortAnswer text="Enter a URL and the Googlebot tester asks for the page as Googlebot smartphone and as Chrome, then loads it in a real browser as Googlebot. It checks whether Google can crawl and index the page, whether Googlebot gets the same page as people, and what only appears after JavaScript runs. You get the HTML before and after scripts, the redirects, the headers, a screenshot and a fix for each problem, plus how much of the page AI crawlers that skip JavaScript can read." />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="steps-heading"
+        title="What does the Googlebot tester check?"
+        text="Four steps, in the order Google meets them. A page Google can't crawl never gets rendered, so the first step that fails is the one to fix."
+        items={steps}
+      />
+
+      <SplitList
+        id="javascript-heading"
+        title="JavaScript SEO for React, Next.js and single-page apps"
+        text="Most of what this tester finds on SaaS sites comes from pages built in the browser. Google’s own guidance on them, and the change to make."
+        items={javascript}
+      />
+
+      <section class="site-frame" aria-labelledby="ai-heading">
+        <SectionHeading
+          id="ai-heading"
+          title="Why AI crawlers see less than Google"
+          text="Vercel’s crawler study found the crawlers behind ChatGPT, Claude and Perplexity read the HTML your server sends without running scripts. When the tester shows 40 words before JavaScript and 1,200 after, those AI tools read the 40. Rendering on the server is the fix for Google and AI search at once."
+        />
+      </section>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading
+          id="tools-heading"
+          title="More free crawl checks"
+          text="The Googlebot tester covers one page. These go deeper on the rules that decide what crawlers may read."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {tools.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Googlebot questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="googlebot-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Check every page with your agent"
+          text="Add SEO Skill to your agent and ask it to find the pages whose content only appears after JavaScript. It checks what Google indexed and can fix what it finds in your code."
+        />
+        <SetupPrompts id="googlebot-setup" task={task} site={SITE} siteFrom="[data-site]" inline />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

@@ -25,6 +25,7 @@ import {
 import { applyDailyToolQuota } from './tools/daily-tool-quota.ts'
 import { handleDomainAge } from './tools/domain-age.ts'
 import { handleFaviconCheck } from './tools/favicon-checker.ts'
+import { handleGooglebotTester } from './tools/googlebot-tester.ts'
 import { handleIndexChecker } from './tools/index-checker.ts'
 import { handleInternalLinks } from './tools/internal-links.ts'
 import { handleKeywordClustering } from './tools/keyword-clustering.ts'
@@ -968,6 +969,11 @@ app.all('/api/tools/noindex-checker', (context) =>
 app.all('/api/tools/seo-checker', (context) => handleSeoCheck(context.req.raw))
 app.all('/api/tools/agent-readiness', (context) =>
   handleAgentReadiness(context.req.raw, context.env, (promise) =>
+    context.executionCtx.waitUntil(promise),
+  ),
+)
+app.all('/api/tools/googlebot-tester', (context) =>
+  handleGooglebotTester(context.req.raw, context.env, (promise) =>
     context.executionCtx.waitUntil(promise),
   ),
 )

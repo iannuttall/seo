@@ -20,6 +20,8 @@ export const PAID_TOOL_PROVIDERS = {
   'index-checker': 'dataforseo-ai',
   // Jev judging the free internal links check, beside its text matching.
   'internal-links-jev': 'typesafe',
+  // Cloudflare's browser loading a page for the Googlebot tester.
+  'googlebot-render': 'cloudflare-browser',
 } as const
 
 // What one run costs the provider's daily budget. The AI search tools share
@@ -44,6 +46,16 @@ export function paidToolCost(tool: PaidToolId): number {
   return PAID_TOOL_COST[tool] ?? 1
 }
 
+// Runs a person may make a day. A browser load is part of a free check, so
+// it keeps the free tools' allowance instead of the paid tools' three.
+export const PAID_TOOL_IDENTITY_LIMIT: Partial<Record<PaidToolId, number>> = {
+  'googlebot-render': FREE_TOOL_DAILY_LIMIT,
+}
+
+export function paidToolIdentityLimit(tool: PaidToolId): number {
+  return PAID_TOOL_IDENTITY_LIMIT[tool] ?? PAID_TOOL_DAILY_LIMIT
+}
+
 export const PUBLIC_WORKER_TOOLS = [
   'llms-txt',
   'sitemap',
@@ -60,6 +72,7 @@ export const PUBLIC_WORKER_TOOLS = [
   'seo-checker',
   'internal-links',
   'agent-readiness',
+  'googlebot-tester',
 ] as const
 
 export type PaidToolId = keyof typeof PAID_TOOL_PROVIDERS
@@ -227,6 +240,8 @@ export function decidePaidToolQuota(input: {
   providerDailyLimit: number
   // How much of the provider budget this call takes. Default 1.
   cost?: number
+  // Runs a person may make a day. Default PAID_TOOL_DAILY_LIMIT.
+  identityLimit?: number
 }): PaidToolQuotaDecision {
   const providerDailyLimit = validateProviderDailyLimit(
     input.providerDailyLimit,
@@ -245,7 +260,7 @@ export function decidePaidToolQuota(input: {
 
   const identity = decideToolIdentityQuota(
     input.identityUsed,
-    PAID_TOOL_DAILY_LIMIT,
+    input.identityLimit ?? PAID_TOOL_DAILY_LIMIT,
   )
   const providerRemaining = Math.max(0, providerDailyLimit - input.providerUsed)
 

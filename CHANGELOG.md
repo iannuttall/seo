@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.92.0
+
+### Changed
+
+- The `seo` skill is rewritten. It sets up the CLI and the hosted MCP the
+  way the seoskill.dev setup prompt does, starts work with `seo_next`, and
+  adds sections on autopilot, getting help from the tools and reporting
+  bugs with `seo_feedback`. Detail needed only sometimes moved to seven
+  files in `skills/seo/references/`: setup, loop, reports, research, site
+  work, indexing and account.
+
 ## 0.91.0
 
 ### Added

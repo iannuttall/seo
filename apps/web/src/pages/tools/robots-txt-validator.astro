@@ -6,6 +6,7 @@ import {
   Link01Icon,
   Search01Icon,
   UserIcon,
+  ViewIcon,
 } from '@hugeicons/core-free-icons'
 import CodeBlock from '@/components/CodeBlock.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
@@ -90,6 +91,7 @@ const tools = [
   { title: 'Blocked by robots.txt in Search Console', text: 'Which blocks to keep, which keep good pages out of Google, and how Google picks the rule.', href: '/guides/blocked-by-robots-txt', icon: Alert02Icon, link: 'Read the guide' },
   { title: 'Indexed, though blocked by robots.txt', text: 'Why a blocked page can still be in Google, and how to keep it out or let it in properly.', href: '/guides/indexed-though-blocked-by-robots-txt', icon: Alert02Icon, link: 'Read the guide' },
   { title: 'SEO checker', text: 'Check one page for the problems that stop it ranking, including its robots rules.', href: '/tools/seo-checker', icon: Search01Icon, link: 'Check a page' },
+  { title: 'Googlebot tester', text: 'See whether Googlebot gets the same page as a browser, and what it sees after JavaScript runs.', href: '/tools/googlebot-tester', icon: ViewIcon, link: 'Test as Googlebot' },
 ]
 
 const files = [
@@ -155,8 +157,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Free robots.txt tester and validator for Google and AI crawlers"
-  description="Test and validate your robots.txt for free. Load a site's file or paste a draft, see which search, AI and training crawlers can read each URL, and check whether it blocks your CSS and JavaScript."
+  title="Free robots.txt tester and validator for Google and AI bots"
+  description="Test and validate your robots.txt for free. See which search, AI and training crawlers can read each URL, and whether it blocks your CSS and JavaScript."
   canonicalPath="/tools/robots-txt-validator"
   {breadcrumbs}
   framed={false}
@@ -231,7 +233,7 @@ const faq = [
       <SplitList
         id="guidance-heading"
         title="Where is the current guidance for each crawler?"
-        text="With each company, because crawler names and uses change, so read it before you change your policy. Applebot has one quirk: Apple says that when no group names Applebot but one names Googlebot, Applebot follows the Googlebot rules. The checker does the same and says so in the result."
+        text="With each company, because crawler names and uses change, so read it before you change your policy. Applebot has one quirk. Apple says that when no group names Applebot but one names Googlebot, Applebot follows the Googlebot rules. The checker does the same and says so in the result."
         items={guidance}
       />
 

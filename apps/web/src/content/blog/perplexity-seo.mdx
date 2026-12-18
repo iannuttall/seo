@@ -289,7 +289,7 @@ In the SaaS check, Algolia answered a request sent as PerplexityBot with a Cloud
 
 Single-page apps need extra care. A React or Vue app built in the browser sends an empty shell until its scripts run. [Vercel's AI crawler study](https://vercel.com/blog/the-rise-of-the-ai-crawler) found PerplexityBot didn't render JavaScript, though a later [searchVIU test](https://www.searchviu.com/en/schema-markup-and-ai-in-2025-what-chatgpt-claude-perplexity-gemini-really-see/) saw Perplexity's index pick up a price only JavaScript showed.
 
-Either way, rendering is unreliable. Prerender or server-render every commercial and guide page so the text sits in the first HTML response.
+Either way, rendering is unreliable. Prerender or server-render every commercial and guide page so the text sits in the first HTML response. The free [Googlebot tester](/tools/googlebot-tester) shows how many of a page's words arrive before JavaScript runs.
 
 ## What Perplexity actually cites, and why single-platform playbooks break
 

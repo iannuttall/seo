@@ -4,6 +4,17 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-18',
     kind: 'New',
+    title: 'Forecast whether SEO will pay for itself',
+    text: 'The free SEO ROI calculator turns the searches you want to rank for into visits, sign-ups, revenue and the month the work pays back, against what an agency or SEO Skill costs.',
+    points: [
+      'Real search volumes, with fewer clicks counted where Google shows an AI Overview',
+      'A low, likely and high case, and every assumption editable',
+    ],
+    link: { href: '/tools/seo-roi-calculator', label: 'SEO ROI calculator' },
+  },
+  {
+    date: '2026-12-18',
+    kind: 'New',
     title: 'See any page the way Googlebot does',
     text: 'The free Googlebot tester loads a page as Googlebot before and after JavaScript runs, and shows what Google and AI crawlers miss, with a fix for each problem.',
     points: [

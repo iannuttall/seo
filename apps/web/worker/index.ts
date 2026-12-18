@@ -37,6 +37,7 @@ import {
   handleCompetitorKeywords,
   handleDomainRating,
   handlePeopleAlsoAsk,
+  handleSeoRoi,
   handleSerpChecker,
   handleSpamScore,
   handleTitleWords,
@@ -1012,6 +1013,9 @@ app.all('/api/tools/title-words', (context) =>
 )
 app.all('/api/tools/people-also-ask', (context) =>
   handlePeopleAlsoAsk(context.req.raw, context.env),
+)
+app.all('/api/tools/seo-roi', (context) =>
+  handleSeoRoi(context.req.raw, context.env),
 )
 app.all('/api/tools/content-brief', (context) =>
   handleContentBrief(context.req.raw, context.env),

@@ -1,0 +1,188 @@
+---
+import {
+  ChartLineData01Icon,
+  Money03Icon,
+  SearchList01Icon,
+} from '@hugeicons/core-free-icons'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import SplitList from '@/components/SplitList.astro'
+import SeoRoiCalculator from '@/components/tools/SeoRoiCalculator.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+import { AI_OVERVIEW_STUDY } from '@/lib/seo-roi'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'SEO ROI calculator' },
+]
+
+const steps = [
+  { title: 'Monthly volume for each search', text: 'Each search you type is looked up for its monthly volume, its keyword difficulty and whether Google shows an AI Overview for it. Searches with no volume data stay unknown instead of counting as zero.' },
+  { title: 'Visits from a click-through rate by position', text: 'Each search gets a target position, starting from its difficulty. Visits are its monthly searches times the share of non-brand searches that click that position in Advanced Web Ranking’s CTR study: 19.4% at position 1, 6.0% at 3 and 0.8% at 10. On Ian’s own sites, positions 2 to 4 got about half those rates, so use your own when you have them.', href: '/blog/search-ctr-by-position' },
+  { title: 'Fewer clicks where an AI Overview shows', text: 'Ahrefs measured the click-through rate at position 1 falling 58% when an AI Overview appears, and 19% at position 10. The calculator applies the cut for each position on each search that shows one.', href: AI_OVERVIEW_STUDY },
+  { title: 'A ramp, then customers who stay', text: 'Rankings arrive gradually, over the months you choose. Visits become sign-ups and paying customers at your rates, and customers stay for the lifetime you set, so revenue builds month by month.' },
+  { title: 'Cost and payback', text: 'Cost starts at the median price agencies publish for general SEO, from our SEO cost calculator, or our plan price if you do the work yourself. Payback is the first month total revenue covers total cost.' },
+]
+
+const measure = [
+  { title: 'Clicks for searches that aren’t your brand', text: 'Search Console shows clicks by query. Brand searches grow with everything else you do, so the clicks SEO earned are on the searches that don’t mention you.' },
+  { title: 'Sign-ups from organic search', text: 'Count the conversions your analytics attributes to organic search, each tool in its own terms. Clicks can fall while sign-ups rise, as AI Overviews answer more searches on the results page.' },
+  { title: 'A baseline before the work starts', text: 'Save the numbers on the day the work begins and compare the same measures every month. Without a baseline, any month looks like growth or decline depending on the season.', href: '/docs/report#follow-progress-since-your-baseline' },
+  { title: 'Revenue from those customers', text: 'Multiply the paying customers from search by what they pay, over the months they stay. Compare that with what the work cost to the same date, the way this calculator does.' },
+]
+
+const tools = [
+  { title: 'SEO and AEO cost calculator', text: 'What agencies publish for SEO and AEO work, by service and currency, with the providers behind each price.', href: '/tools/seo-cost-calculator', icon: Money03Icon, link: 'Compare SEO prices' },
+  { title: 'Competitor keyword research', text: 'The searches a competitor ranks for, with volumes, to find the ones to forecast.', href: '/tools/competitor-keyword-research', icon: SearchList01Icon, link: 'Find competitor keywords' },
+  { title: 'AI Overview traffic checker', text: 'How much of your search traffic comes from queries that show an AI Overview.', href: '/tools/ai-overview-traffic-checker', icon: ChartLineData01Icon, link: 'Check AI Overview traffic' },
+]
+
+const faq = [
+  {
+    question: 'How do you calculate the ROI of SEO?',
+    answer:
+      'ROI is the revenue SEO brought minus what it cost, divided by what it cost. Revenue comes from the paying customers who arrived from organic search times what they pay over the months they stay. This calculator forecasts that from search volumes; after launch, count it from Search Console and your analytics.',
+  },
+  {
+    question: 'Is SEO worth it for a SaaS business?',
+    answer:
+      'SEO is worth it when the searches your buyers make have enough volume and a customer is worth enough to pay back the work. Enter those searches above: if the likely case pays back within two years at what the work costs you, start with those searches. If it doesn’t, the result says the monthly cost at which it would.',
+  },
+  {
+    question: 'How long does SEO take to pay back?',
+    answer:
+      'Payback depends on the searches, the positions and what a customer is worth. New pages usually take months to reach their positions, which is why the forecast ramps visits in over 3 to 12 months. A customer who stays two years pays back much faster than one who stays three months.',
+  },
+  {
+    question: 'What is a good ROI for SEO?',
+    answer:
+      'Any ROI above 0% means the work earned more than it cost over the period. A 3% ROI means it earned 3% more than it cost, and 22% means 22% more. Compare it with the return on your other channels over the same period, such as paid search, since SEO keeps earning after the spend stops.',
+  },
+  {
+    question: 'What is SEO forecasting?',
+    answer:
+      'Estimating the visits and conversions a site would get from ranking for a set of searches. A forecast multiplies each search’s volume by the share of people who click the position you expect, then by your conversion rates. It says what ranking would be worth, not whether you will rank.',
+  },
+  {
+    question: 'How do AI Overviews change the forecast?',
+    answer:
+      'AI Overviews lower the share of people who click. Ahrefs found the presence of an AI Overview correlates with a 58% lower click-through rate for the top result, and Seer Interactive measured drops of a similar size. The lookup marks each search that shows one, and you can tick or untick it.',
+    links: [{ text: 'Ahrefs found', href: AI_OVERVIEW_STUDY }],
+  },
+  {
+    question: 'Where does the search volume come from?',
+    answer:
+      'DataForSEO’s keyword data for Google, in the country you choose. It’s an average of monthly searches over the last year, rounded, so seasonal searches will be higher in some months and lower in others. You can type your own figure for any search.',
+  },
+  {
+    question: 'Why are the default rates so low?',
+    answer:
+      'The default rates are cautious examples: 2% of visits sign up and 10% of sign-ups pay. Your own rates are better, so replace them. With SEO Skill connected, your agent reads them from your analytics.',
+  },
+]
+
+const SITE = 'my site'
+const task = `Use SEO Skill to forecast the ROI of SEO for ${SITE} from my real numbers. Use my Search Console click-through rate by position instead of a published average, my sign-ups from organic search in my analytics, and the searches I already rank on page two for. Then tell me which pages to write or improve first and help me do it.`
+---
+
+<BaseLayout
+  title="SEO ROI calculator: forecast visits, sign-ups and payback"
+  description="Free SEO ROI calculator for SaaS. Forecast visits, sign-ups, revenue and the payback month from real search volumes, with AI Overviews counted."
+  canonicalPath="/tools/seo-roi-calculator"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-pretty text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">
+          Is SEO worth it for your business?
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          Type the searches you want to rank for. See the visits, sign-ups and
+          revenue they could bring, and the month the SEO pays for itself.
+        </p>
+      </div>
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <SeoRoiCalculator>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">Use your real numbers instead of estimates.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent for free. It replaces the published click-through rates with your own from Search Console, reads your sign-ups from search in your analytics, and finds the searches you already rank on page two for.
+            </p>
+            <SetupPrompts id="roi-result" task={task} site={SITE} siteFrom="[data-roi] [data-site]" />
+          </div>
+        </SeoRoiCalculator>
+      </div>
+      <div class="site-frame mt-12 sm:mt-16">
+        <ShortAnswer text="The SEO ROI calculator looks up each search's monthly volume, difficulty and whether Google shows an AI Overview. It turns them into visits with a click-through rate for the position you target, cut where an AI Overview shows, then into sign-ups, paying customers and revenue at your rates. It sets that against the monthly cost of the work and gives a low, likely and high case with the month each one pays back." />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="method-heading"
+        title="How the SEO ROI calculator works"
+        text="Five steps, and every number in them is yours to change."
+        items={steps}
+      >
+        <p class="mt-4 text-base leading-7 text-foreground-muted">
+          ROI over two years is total revenue minus total cost, divided by total cost. The low case halves the likely visits and the high case adds half again, so you can see how much the answer depends on the rankings.
+        </p>
+      </SplitList>
+
+      <SplitList
+        id="measure-heading"
+        title="How to measure SEO ROI after launch"
+        text="A forecast is a starting point. Once the work starts, these four numbers show what it actually returned."
+        items={measure}
+      />
+
+      <section class="site-frame" aria-labelledby="limits-heading">
+        <SectionHeading
+          id="limits-heading"
+          title="What the forecast can’t tell you"
+          text="The forecast can’t say whether you will reach a position, how long that takes on your site, or how your pages convert. Search volumes are yearly averages, the click-through rates are a published average, and the AI Overview cut comes from one study’s averages. Treat the low and high cases as the range, and replace each estimate with your own data as soon as you have it."
+        />
+      </section>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading
+          id="tools-heading"
+          title="More free tools for planning SEO"
+          text="Find searches to forecast, and check what the work should cost."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {tools.map((item) => <HomeCard {...item} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            SEO ROI questions
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="roi-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Forecast from your own data with your agent"
+          text="Add SEO Skill to your agent and ask it what SEO is worth for your site. It uses your Search Console click-through rates and your analytics sign-ups, then helps you write the pages."
+        />
+        <SetupPrompts id="roi-setup" task={task} site={SITE} siteFrom="[data-roi] [data-site]" inline />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

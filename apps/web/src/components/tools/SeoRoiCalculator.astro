@@ -1,0 +1,544 @@
+---
+// The SEO ROI calculator. Searches typed with a monthly figure are
+// forecast in the browser for free; the rest are looked up once (volume,
+// difficulty and AI Overview) behind Turnstile. Every assumption stays
+// editable and the forecast redraws as it changes.
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { RECOMMENDED_PLAN } from '@seo/core/commands'
+import FormInput from '@/components/FormInput.astro'
+import FormSelect from '@/components/FormSelect.astro'
+import FormTextarea from '@/components/FormTextarea.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
+import { getButtonClasses } from '@/components/ui/button'
+import { SEO_COST_MARKETS, seoCostSummary } from '@/lib/seo-cost'
+import { AI_OVERVIEW_STUDY, CTR_STUDY } from '@/lib/seo-roi'
+
+const markets = [
+  ['us', 'United States'],
+  ['gb', 'United Kingdom'],
+  ['ca', 'Canada'],
+  ['au', 'Australia'],
+  ['in', 'India'],
+  ['de', 'Germany'],
+  ['fr', 'France'],
+  ['es', 'Spain'],
+  ['it', 'Italy'],
+  ['nl', 'Netherlands'],
+]
+// The median published monthly price for general SEO in each currency,
+// from the SEO cost calculator's research.
+const agency = Object.fromEntries(
+  SEO_COST_MARKETS.map((market) => [
+    market.value,
+    { symbol: market.symbol, median: Math.round(seoCostSummary(market.value, 'general', 1).median) },
+  ]),
+)
+const label = 'block space-y-2 text-sm font-medium text-foreground'
+const hint = 'font-normal text-foreground-muted'
+---
+
+<section data-roi class="space-y-3 text-left" data-agency={JSON.stringify(agency)} data-plan={RECOMMENDED_PLAN}>
+  <form data-form class="space-y-5 rounded-lg bg-muted p-5 sm:p-6" novalidate>
+    <label class={label}>
+      <span>Searches you want to rank for <span class={hint}>(one a line, up to 20)</span></span>
+      <FormTextarea data-searches rows="6" maxlength="2000" spellcheck="false" placeholder={'crm for startups\nbest crm for small business, 2400'} />
+    </label>
+    <p class="-mt-2 text-sm/6 text-foreground-muted">
+      Know a search's monthly volume? Add it after a comma, like <code class="rounded bg-background px-1 py-0.5 text-xs">crm for startups, 480</code>, and it costs no lookup. We look up the rest.
+      <button type="button" data-example class="cursor-pointer font-medium text-foreground underline underline-offset-4">Try an example for SOC 2 software at $800 a month</button>
+    </p>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <label class={label}>
+        <span>Country</span>
+        <FormSelect data-country>
+          {markets.map(([code, name]) => <option value={code}>{name}</option>)}
+        </FormSelect>
+      </label>
+      <label class={label}>
+        <span>Your site <span class={hint}>(optional)</span></span>
+        <FormInput data-site type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="253" placeholder="yoursite.com" />
+      </label>
+    </div>
+    <div data-turnstile-slot class="flex justify-center"><TurnstileWidget action="seo-roi" /></div>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <button data-submit type="submit" class={getButtonClasses('default')}>Forecast ROI</button>
+      <p class="text-sm/6 text-foreground-muted">Free with no account. Up to 3 lookups a day; typed volumes are unlimited.</p>
+    </div>
+    <p data-error hidden class="text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
+
+  <div data-result hidden class="space-y-3">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-sm text-foreground-muted">The likely case from your numbers</p>
+      <p data-sentence class="mt-1 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground sm:text-2xl/9" aria-live="polite"></p>
+      <p class="mt-5 text-sm/6 text-foreground-muted">Visits and new paying customers a month once the positions are reached.</p>
+      <div class="mt-2">
+        <table class="w-full text-sm">
+          <thead class="text-left text-foreground-muted">
+            <tr>
+              <th scope="col" class="py-2 pr-3 font-normal">Case</th>
+              <th scope="col" class="py-2 pr-3 text-right font-normal">Visits</th>
+              <th scope="col" class="py-2 pr-3 text-right font-normal">Customers</th>
+              <th scope="col" class="py-2 pr-3 text-right font-normal">Payback</th>
+              <th scope="col" class="py-2 text-right font-normal">2-year ROI</th>
+            </tr>
+          </thead>
+          <tbody data-cases class="divide-y divide-border tabular-nums"></tbody>
+        </table>
+      </div>
+      <figure class="mt-6">
+        <div data-chart class="text-foreground-muted"></div>
+        <figcaption class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-foreground-muted">
+          <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="h-0.5 w-4 bg-primary"></span><span>Revenue, likely case</span></span>
+          <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="h-2 w-4 rounded-sm bg-primary/20"></span><span>Low to high case</span></span>
+          <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="h-0 w-4 border-t-2 border-dashed border-foreground-muted"></span><span>What the SEO costs</span></span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Your assumptions</p>
+      <p class="mt-1 text-sm/6 text-foreground-muted">These are examples to replace with your own. Change any of them and the forecast redraws.</p>
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class={label}><span>Visits that sign up <span class={hint}>(%)</span></span><FormInput data-a="signup" type="number" min="0" max="100" step="0.1" value="2" /></label>
+        <label class={label}><span>Sign-ups that pay <span class={hint}>(%)</span></span><FormInput data-a="paid" type="number" min="0" max="100" step="0.5" value="10" /></label>
+        <label class={label}><span>Revenue per customer a month</span><FormInput data-a="revenue" type="number" min="0" step="1" value="100" /></label>
+        <label class={label}><span>Months a customer stays</span><FormInput data-a="lifetime" type="number" min="1" max="240" step="1" value="24" /></label>
+        <label class={label}>
+          <span>Months to reach the positions</span>
+          <FormSelect data-a="ramp">
+            <option value="3">3 months</option>
+            <option value="6" selected>6 months</option>
+            <option value="9">9 months</option>
+            <option value="12">12 months</option>
+          </FormSelect>
+        </label>
+        <label class={label}>
+          <span>Currency</span>
+          <FormSelect data-a="currency">
+            {SEO_COST_MARKETS.map((market) => <option value={market.value}>{market.label}</option>)}
+          </FormSelect>
+        </label>
+        <label class={label}>
+          <span>Who does the SEO</span>
+          <FormSelect data-a="who">
+            <option value="agency">An agency, median price</option>
+            <option value="skill">You, with SEO Skill</option>
+            <option value="custom">My own figure</option>
+          </FormSelect>
+        </label>
+        <label class={label}><span>Cost a month</span><FormInput data-a="cost" type="number" min="0" step="10" /></label>
+      </div>
+      <p data-cost-note class="mt-3 text-sm/6 text-foreground-muted"></p>
+    </div>
+
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Each search</p>
+      <p class="mt-1 text-sm/6 text-foreground-muted">
+        Visits use <a class="underline underline-offset-4" href={CTR_STUDY} rel="noopener" target="_blank">Advanced Web Ranking’s non-brand click-through rate</a> for the position you pick, lowered where Google shows an AI Overview by the drop <a class="underline underline-offset-4" href={AI_OVERVIEW_STUDY} rel="noopener" target="_blank">Ahrefs measured</a> at that position. Looked-up positions start from keyword difficulty.
+      </p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[34rem] text-sm">
+          <thead class="text-left text-foreground-muted">
+            <tr>
+              <th scope="col" class="py-2 pr-3 font-normal">Search</th>
+              <th scope="col" class="py-2 pr-3 font-normal">Monthly searches</th>
+              <th scope="col" class="py-2 pr-3 font-normal">Difficulty</th>
+              <th scope="col" class="py-2 pr-3 font-normal">AI Overview</th>
+              <th scope="col" class="py-2 pr-3 font-normal">Target position</th>
+              <th scope="col" class="py-2 text-right font-normal">Visits a month</th>
+            </tr>
+          </thead>
+          <tbody data-rows class="divide-y divide-border tabular-nums"></tbody>
+        </table>
+      </div>
+      <p data-unknown hidden class="mt-3 text-sm/6 text-foreground-muted"></p>
+      <div class="mt-4">
+        <button type="button" class={getButtonClasses('outline', 'sm')} data-copy-value="" data-copy-forecast>
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy the forecast</span>
+        </button>
+      </div>
+    </div>
+
+    <div data-join class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    clickRate,
+    forecastRoi,
+    parseSearches,
+    positionFromDifficulty,
+    ROI_MONTHS,
+    type RoiCaseResult,
+    type RoiRow,
+  } from '@/lib/seo-roi'
+
+  // aiSeen is what the lookup found: true, false, or null when it couldn't tell.
+  type Row = RoiRow & { difficulty: number | null; aiSeen: boolean | null }
+  type Lookup = {
+    keyword: string
+    volume: number | null
+    difficulty: number | null
+    aiOverview: boolean | null
+  }
+  type Agency = Record<string, { symbol: string; median: number }>
+
+  declare global {
+    interface Window {
+      turnstile?: { reset(container?: HTMLElement): void }
+    }
+  }
+
+  const MAX = 20
+  const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+  const one = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+  // Small counts keep a decimal so 0.4 customers never reads as 0.
+  const count = (value: number) => (value > 0 && value < 10 ? one : whole).format(value)
+  const plural = (value: number, word: string) => `${count(value)} ${word}${count(value) === '1' ? '' : 's'}`
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.initialised === 'true') return
+    root.dataset.initialised = 'true'
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector) as T
+    const form = $<HTMLFormElement>('[data-form]')
+    const searches = $<HTMLTextAreaElement>('[data-searches]')
+    const country = $<HTMLSelectElement>('[data-country]')
+    const site = $<HTMLInputElement>('[data-site]')
+    const submit = $<HTMLButtonElement>('[data-submit]')
+    const errorEl = $<HTMLElement>('[data-error]')
+    const result = $<HTMLElement>('[data-result]')
+    const input = (name: string) => $<HTMLInputElement | HTMLSelectElement>(`[data-a="${name}"]`)
+    const agency = JSON.parse(root.dataset.agency ?? '{}') as Agency
+    const plan = Number(root.dataset.plan ?? 20)
+
+    // Looked-up figures by country and search, so a search is paid for once.
+    const known = new Map<string, Lookup>()
+    let rows: Row[] = []
+
+    const showError = (message: string) => {
+      errorEl.textContent = message
+      errorEl.hidden = !message
+    }
+    const num = (name: string, fallback: number) => {
+      const value = Number(input(name).value)
+      return Number.isFinite(value) && value >= 0 ? value : fallback
+    }
+    const symbol = () => agency[input('currency').value]?.symbol ?? '$'
+    const money = (value: number) => `${symbol()}${whole.format(Math.round(value))}`
+
+    function setCost(): void {
+      const who = input('who').value
+      const cost = input('cost') as HTMLInputElement
+      const market = agency[input('currency').value]
+      if (who === 'agency' && market) cost.value = String(market.median)
+      if (who === 'skill') cost.value = String(plan)
+      cost.readOnly = who !== 'custom'
+      $<HTMLElement>('[data-cost-note]').textContent =
+        who === 'agency'
+          ? `The median middle price of general SEO plans that agencies publish, from our SEO cost calculator. Choose “My own figure” to use a quote.`
+          : who === 'skill'
+            ? `SEO Skill's $${plan} plan, billed in US dollars, plus your own time to write and change pages. Your agent does the research and the checks.`
+            : 'Type what the work costs you a month.'
+    }
+
+    function caseRow(name: string, data: RoiCaseResult, full: number, newCustomers: number): HTMLTableRowElement {
+      const tr = document.createElement('tr')
+      const cells = [
+        name,
+        count(full),
+        count(newCustomers),
+        data.payback === null ? 'Not in 2 years' : `Month ${data.payback}`,
+        `${data.roi >= 0 ? '' : '−'}${whole.format(Math.abs(Math.round(data.roi * 100)))}%`,
+      ]
+      cells.forEach((text, index) => {
+        const td = document.createElement(index === 0 ? 'th' : 'td')
+        if (index === 0) td.setAttribute('scope', 'row')
+        td.className = index === 0 ? 'py-2 pr-3 text-left font-medium text-foreground' : 'py-2 pr-3 text-right text-foreground last:pr-0'
+        td.textContent = text
+        tr.append(td)
+      })
+      return tr
+    }
+
+    function chart(cases: ReturnType<typeof forecastRoi>): string {
+      // Drawn at the width it shows at, so the labels stay readable on a phone.
+      const w = Math.max(280, Math.round($<HTMLElement>('[data-chart]').clientWidth || 640))
+      const h = w < 480 ? 200 : 240
+      const pad = { l: 4, r: 4, t: 16, b: 24 }
+      const top = Math.max(
+        cases.high.months[ROI_MONTHS - 1].totalRevenue,
+        cases.likely.months[ROI_MONTHS - 1].totalCost,
+        1,
+      )
+      const x = (month: number) => pad.l + ((w - pad.l - pad.r) * month) / ROI_MONTHS
+      const y = (value: number) => h - pad.b - ((h - pad.t - pad.b) * value) / top
+      const line = (values: number[]) => values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')
+      const series = (data: RoiCaseResult, key: 'totalRevenue' | 'totalCost') => [0, ...data.months.map((m) => m[key])]
+      const high = series(cases.high, 'totalRevenue')
+      const low = series(cases.low, 'totalRevenue')
+      const band = `${line(high)}${low
+        .map((v, i) => [i, v] as const)
+        .reverse()
+        .map(([i, v]) => `L${x(i).toFixed(1)},${y(v).toFixed(1)}`)
+        .join('')}Z`
+      const ticks = (w < 480 ? [12, 24] : [6, 12, 18, 24])
+        .map((m) => `<text x="${x(m)}" y="${h - 6}" text-anchor="${m === 24 ? 'end' : 'middle'}" font-size="12" fill="currentColor">Month ${m}</text>`)
+        .join('')
+      const payback = cases.likely.payback
+      const mark = payback
+        ? `<circle cx="${x(payback)}" cy="${y(cases.likely.months[payback - 1].totalRevenue)}" r="4" class="fill-primary"/>`
+        : ''
+      return `<svg viewBox="0 0 ${w} ${h}" class="h-auto w-full" role="img" aria-label="Total revenue against total cost over ${ROI_MONTHS} months">
+        <line x1="${pad.l}" x2="${w - pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" stroke-opacity="0.3"/>
+        <text x="${pad.l}" y="${pad.t + 2}" font-size="12" fill="currentColor">${money(top)}</text>
+        <path d="${band}" class="fill-primary/20"/>
+        <path d="${line(series(cases.likely, 'totalCost'))}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
+        <path d="${line(series(cases.likely, 'totalRevenue'))}" fill="none" class="stroke-primary" stroke-width="2.5"/>
+        ${mark}${ticks}
+      </svg>`
+    }
+
+    function rowCell(row: Row, index: number): HTMLTableRowElement {
+      const tr = document.createElement('tr')
+      const cell = (child: Node | string, extra = '') => {
+        const td = document.createElement('td')
+        td.className = `py-2 pr-3 align-middle ${extra}`
+        td.append(child)
+        tr.append(td)
+        return td
+      }
+      const name = document.createElement('span')
+      name.className = 'text-foreground [overflow-wrap:anywhere]'
+      name.textContent = row.keyword
+      cell(name)
+
+      const volume = document.createElement('input')
+      volume.type = 'number'
+      volume.min = '0'
+      volume.step = '10'
+      volume.value = row.volume === null ? '' : String(row.volume)
+      volume.placeholder = 'No data'
+      volume.setAttribute('aria-label', `Monthly searches for ${row.keyword}`)
+      volume.className = 'h-8 w-24 rounded-md border border-input bg-card px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20'
+      volume.addEventListener('input', () => {
+        const value = Number(volume.value)
+        rows[index].volume = volume.value.trim() && Number.isFinite(value) && value >= 0 ? value : null
+        draw()
+      })
+      cell(volume)
+      cell(row.difficulty === null ? '–' : String(row.difficulty), 'text-foreground-muted')
+
+      const aio = document.createElement('input')
+      aio.type = 'checkbox'
+      aio.checked = row.aiOverview
+      aio.className = 'size-4 accent-[var(--color-primary)]'
+      aio.setAttribute('aria-label', `Google shows an AI Overview for ${row.keyword}`)
+      aio.addEventListener('change', () => {
+        rows[index].aiOverview = aio.checked
+        draw()
+      })
+      const aioLabel = document.createElement('label')
+      aioLabel.className = 'inline-flex items-center gap-2 text-foreground-muted'
+      const aioText = () => (aio.checked ? 'Shown' : row.aiSeen === false ? 'Not shown' : 'Tick if shown')
+      const aioNote = document.createTextNode(aioText())
+      aioLabel.append(aio, aioNote)
+      aio.addEventListener('change', () => {
+        aioNote.textContent = aioText()
+      })
+      cell(aioLabel)
+
+      const position = document.createElement('select')
+      position.className = 'h-8 rounded-md border border-input bg-card px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20'
+      position.setAttribute('aria-label', `Target position for ${row.keyword}`)
+      for (let p = 1; p <= 10; p++) {
+        const option = document.createElement('option')
+        option.value = String(p)
+        option.textContent = `${p}`
+        option.selected = p === row.position
+        position.append(option)
+      }
+      position.addEventListener('change', () => {
+        rows[index].position = Number(position.value)
+        draw()
+      })
+      cell(position)
+      cell('', 'text-right text-foreground last:pr-0').dataset.visits = String(index)
+      return tr
+    }
+
+    function forecastText(cases: ReturnType<typeof forecastRoi>, visits: number, newCustomers: number, cost: number): string {
+      const counted = rows.filter((row) => row.volume !== null).length
+      const searches = counted === 1 ? 'this search' : `these ${counted} searches`
+      const likely = cases.likely
+      const head = `Ranking for ${searches} could bring about ${plural(visits, 'visit')} and ${plural(newCustomers, 'new paying customer')} a month once the positions are reached`
+      if (likely.payback !== null) {
+        return `${head}, paying back ${money(cost)} a month in month ${likely.payback}.`
+      }
+      // The most a month could cost and still pay back within two years.
+      const breakEven = likely.months[ROI_MONTHS - 1].totalRevenue / ROI_MONTHS
+      return `${head}. At ${money(cost)} a month that doesn't pay back within 2 years; it would at about ${money(breakEven)} a month or less.`
+    }
+
+    function draw(): void {
+      const cost = num('cost', 0)
+      const cases = forecastRoi({
+        rows,
+        signupRate: num('signup', 2) / 100,
+        paidRate: num('paid', 10) / 100,
+        revenue: num('revenue', 0),
+        lifetime: Math.max(1, num('lifetime', 24)),
+        ramp: Number(input('ramp').value) || 6,
+        cost,
+      })
+      const signup = num('signup', 2) / 100
+      const paid = num('paid', 10) / 100
+      const full = (scale: number) => rows.reduce((sum, row) => sum + (row.volume ?? 0) * clickRate(row.position, row.aiOverview), 0) * scale
+      const sentence = $<HTMLElement>('[data-sentence]')
+      const unknown = rows.filter((row) => row.volume === null)
+      const unknownEl = $<HTMLElement>('[data-unknown]')
+      unknownEl.hidden = unknown.length === 0
+      unknownEl.textContent = unknown.length
+        ? `No search volume data for ${unknown.map((row) => `“${row.keyword}”`).join(', ')}, so ${unknown.length === 1 ? 'it adds' : 'they add'} nothing to the forecast. Type a figure if you know one.`
+        : ''
+      if (rows.every((row) => row.volume === null)) {
+        sentence.textContent = 'None of these searches has a known monthly volume yet. Type a figure for any of them to forecast.'
+      } else {
+        sentence.textContent = forecastText(cases, full(1), full(1) * signup * paid, cost)
+      }
+      $<HTMLElement>('[data-cases]').replaceChildren(
+        caseRow('Low', cases.low, full(0.5), full(0.5) * signup * paid),
+        caseRow('Likely', cases.likely, full(1), full(1) * signup * paid),
+        caseRow('High', cases.high, full(1.5), full(1.5) * signup * paid),
+      )
+      $<HTMLElement>('[data-chart]').innerHTML = chart(cases)
+      rows.forEach((row, index) => {
+        const td = root.querySelector<HTMLElement>(`[data-visits="${index}"]`)
+        if (td) td.textContent = row.volume === null ? '–' : count((row.volume ?? 0) * clickRate(row.position, row.aiOverview))
+      })
+      $<HTMLElement>('[data-copy-forecast]').dataset.copyValue = [
+        sentence.textContent,
+        '',
+        `Assumptions: ${input('signup').value}% of visits sign up, ${input('paid').value}% of sign-ups pay, ${money(num('revenue', 0))} a customer a month for ${input('lifetime').value} months, positions reached over ${input('ramp').value} months, ${money(cost)} a month of SEO.`,
+        '',
+        'Search | monthly searches | AI Overview | target position | visits a month',
+        ...rows.map((row) => `${row.keyword} | ${row.volume ?? 'no data'} | ${row.aiOverview ? 'yes' : 'no'} | ${row.position} | ${row.volume === null ? '–' : count(row.volume * clickRate(row.position, row.aiOverview))}`),
+        '',
+        'Forecast with the SEO ROI calculator: https://seoskill.dev/tools/seo-roi-calculator',
+      ].join('\n')
+    }
+
+    function render(): void {
+      $<HTMLElement>('[data-rows]').replaceChildren(...rows.map(rowCell))
+      result.hidden = false
+      draw()
+    }
+
+    async function lookUp(missing: string[], token: string): Promise<void> {
+      const response = await fetch('/api/tools/seo-roi', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ keywords: missing, country: country.value, turnstileToken: token }),
+      })
+      if (!response.headers.get('content-type')?.includes('application/json')) {
+        throw new Error('The lookup could not be completed. Add volumes after a comma to forecast without it.')
+      }
+      const data = (await response.json()) as { result?: { rows: Lookup[] }; error?: string }
+      if (!response.ok || !data.result) {
+        throw new Error(`${data.error || 'The lookup could not be completed.'} Add volumes after a comma to forecast without it.`)
+      }
+      for (const row of data.result.rows) known.set(`${country.value}|${row.keyword}`, row)
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      showError('')
+      const typed = parseSearches(searches.value)
+      if (typed.length === 0) {
+        showError('Enter at least one search, one a line.')
+        searches.focus()
+        return
+      }
+      if (typed.length > MAX) {
+        showError(`Enter up to ${MAX} searches. You have ${typed.length}.`)
+        return
+      }
+      const missing = typed.filter((row) => row.volume === null && !known.has(`${country.value}|${row.keyword}`)).map((row) => row.keyword)
+      if (missing.length) {
+        const token = new FormData(form).get('turnstileToken')
+        if (typeof token !== 'string' || !token) {
+          showError('Complete the security check first, or add a volume after a comma to every search.')
+          return
+        }
+        submit.disabled = true
+        submit.textContent = 'Looking up…'
+        try {
+          await lookUp(missing, token)
+        } catch (caught) {
+          showError(caught instanceof Error ? caught.message : 'The lookup could not be completed.')
+          return
+        } finally {
+          submit.disabled = false
+          submit.textContent = 'Forecast ROI'
+          const widget = root.querySelector<HTMLElement>('[data-turnstile-container]')
+          if (widget) window.turnstile?.reset(widget)
+        }
+      }
+      rows = typed.map((row) => {
+        const found = known.get(`${country.value}|${row.keyword}`)
+        if (row.volume !== null || !found) return { ...row, difficulty: found?.difficulty ?? null, aiSeen: null }
+        return {
+          ...row,
+          volume: found.volume,
+          difficulty: found.difficulty,
+          aiOverview: found.aiOverview === true,
+          aiSeen: found.aiOverview,
+          position: positionFromDifficulty(found.difficulty),
+        }
+      })
+      render()
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+
+    // The example is a compliance software company: five real US searches
+    // with the figures our lookup returned for them, so it runs without
+    // spending a lookup, and a B2B price per customer.
+    const EXAMPLE: Lookup[] = [
+      { keyword: 'what is soc 2 compliance', volume: 3600, difficulty: 28, aiOverview: true },
+      { keyword: 'soc 2 compliance checklist', volume: 590, difficulty: 7, aiOverview: true },
+      { keyword: 'soc 2 compliance software', volume: 390, difficulty: 12, aiOverview: true },
+      { keyword: 'compliance automation software', volume: 320, difficulty: 7, aiOverview: true },
+      { keyword: 'vanta alternatives', volume: 170, difficulty: 0, aiOverview: true },
+    ]
+    $<HTMLButtonElement>('[data-example]').addEventListener('click', () => {
+      for (const row of EXAMPLE) known.set(`us|${row.keyword}`, row)
+      country.value = 'us'
+      input('currency').value = 'USD'
+      input('revenue').value = '800'
+      setCost()
+      searches.value = EXAMPLE.map((row) => row.keyword).join('\n')
+      form.requestSubmit()
+    })
+    for (const name of ['signup', 'paid', 'revenue', 'lifetime', 'ramp', 'cost']) {
+      input(name).addEventListener('input', () => rows.length && draw())
+    }
+    for (const name of ['who', 'currency']) {
+      input(name).addEventListener('change', () => {
+        setCost()
+        if (rows.length) draw()
+      })
+    }
+    setCost()
+    site.dispatchEvent(new Event('input'))
+  }
+
+  const start = () => document.querySelectorAll<HTMLElement>('[data-roi]').forEach(initialise)
+  start()
+  document.addEventListener('astro:page-load', start)
+</script>

@@ -664,6 +664,7 @@ function growSection(
 Once a month, beside improving the pages that rank, look for the money pages the site lacks and the pages that send links and AI answers to its competitors, so neither waits for the improve list to empty. Do this before the improve jobs that are neither on a conversion page nor on a page with key events.
 ${approvedWaiting ? 'Approved pages still wait to be drafted, so propose no new pages this month: build them first, under "Build approved pages".' : newPagesGuide(site, call)}
 Earn links: ${linksGuide(site, call, included)}
+Questions competitors win: ${call('report', { site, section: CITED_PAGES_SECTION })} also lists the AI questions whose answers cite or name a competitor and never the site, with the competitors' pages the answers cite. Compare each with the site's own page for the question as its notes say, and show the person what the competitor's page explains that the site's doesn't, as improve jobs or candidates for new pages. Ask the person which of the sites it lists as possible competitors to add under "## Competitors".
 Once the person has seen both, run ${call('report', { site, mark: 'dismissed', suggestion: GROW_DONE, note: '<n> pages proposed, <n> link targets shown' })}, so the next check is in a month.`
 }
 

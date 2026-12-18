@@ -3,6 +3,13 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-18',
+    kind: 'Fixed',
+    title: 'Run a free tool again without reloading the page',
+    text: 'The free tools with a security check, such as the backlink checker and the SEO ROI calculator, failed verification on a second run. They now refresh the check after each run, and the ROI calculator shows its first result straight away.',
+    link: { href: '/tools', label: 'Free SEO tools' },
+  },
+  {
+    date: '2026-12-18',
     kind: 'New',
     title: 'Forecast whether SEO will pay for itself',
     text: 'The free SEO ROI calculator turns the searches you want to rank for into visits, sign-ups, revenue and the month the work pays back, against what an agency or SEO Skill costs.',

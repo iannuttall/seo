@@ -13,8 +13,11 @@ const disabledForLocalDevelopment =
   disabledForLocalDevelopment ? (
     <input type="hidden" name="turnstileToken" value="local-preview" />
   ) : sitekey ? (
-    <div data-turnstile-container>
+    <div>
+      {/* Tools reset this element after each run: turnstile.reset() only
+          accepts the element the widget renders into, not a wrapper. */}
       <div
+        data-turnstile-container
         class="cf-turnstile min-h-[65px]"
         data-sitekey={sitekey}
         data-action={action}

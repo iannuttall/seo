@@ -27,6 +27,11 @@ write any site copy, metadata included.
   `src/components/ui` is ilo's Kiwa UI kit (checkbox, input, select,
   badge, card, accordion, toggle group, lucide icons); use it for new
   controls instead of hand-styled elements.
+- Never build a form or tool without the site's own components: `FormInput`,
+  `FormSelect` and `FormTextarea` in `src/components`, and the checkbox and
+  other controls in `src/components/ui`. Never hand-style a native input,
+  select or checkbox, including one a script creates: render the component
+  in a `<template>` and clone it.
 - Docs order, index, breadcrumbs, sitemap and llms.txt all come from
   `src/content/docs-nav.mjs`. The `seo index` page is
   `/docs/indexing` because Cloudflare folds `/index` paths.

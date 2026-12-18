@@ -543,6 +543,7 @@ async function allSections(
       confirmed,
       deps.call,
       landing,
+      () => organicPages(deps.analytics, input.site, range, 'ai'),
     ),
   ])
   const parts = [overviewText(overview, `Report on ${input.site}`, origin, 5)]
@@ -676,6 +677,8 @@ async function oneSection(
         report.comparisonRange as DateRange,
         confirmed,
         deps.call,
+        null,
+        () => organicPages(deps.analytics, site, range, 'ai'),
       ),
       analyticsBeside(deps.analytics, site, range, earlierRange(range)),
       deps.bing ? bingLead(report, bing, origin, 10) : null,

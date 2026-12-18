@@ -43,7 +43,7 @@ import {
 } from './tools/paid-tool-routes.ts'
 import { handleQueryFanOut } from './tools/query-fan-out.ts'
 import { handleRedirectMap, REDIRECT_CHECKER } from './tools/redirect-map.ts'
-import { handleRobotsTxtFetch } from './tools/robots-txt.ts'
+import { handlePageFiles, handleRobotsTxtFetch } from './tools/robots-txt.ts'
 import { handleSeoCheck } from './tools/seo-checker.ts'
 import { handleSerpPreviewFetch } from './tools/serp-preview.ts'
 import { handleSitemapImport } from './tools/sitemap.ts'
@@ -951,6 +951,7 @@ app.all('/api/tools/sitemap-validator', (context) =>
 app.all('/api/tools/robots-txt', (context) =>
   handleRobotsTxtFetch(context.req.raw),
 )
+app.all('/api/tools/page-files', (context) => handlePageFiles(context.req.raw))
 app.all('/api/tools/serp-preview', (context) =>
   handleSerpPreviewFetch(context.req.raw),
 )

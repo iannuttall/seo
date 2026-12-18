@@ -129,7 +129,8 @@ test('builds a backlink result and marks it partial when anchors fail', async ()
       ['2026-09', 80],
     ],
   )
-  assert.equal(result.provenance.providerCostUsd, 0.06)
+  // Summary, backlinks, history and the broken-page links; anchors failed.
+  assert.equal(result.provenance.providerCostUsd, 0.08)
   assert.deepEqual(bodies.get('history/live'), [
     {
       target: 'example.com',

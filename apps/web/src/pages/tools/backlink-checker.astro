@@ -1,6 +1,5 @@
 ---
 import { Analytics01Icon, Link01Icon, SearchList01Icon, SpamIcon } from '@hugeicons/core-free-icons'
-import CodeBlock from '@/components/CodeBlock.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
@@ -18,66 +17,52 @@ const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Backlink checker' },
 ]
 
-const lists = [
-  { title: 'Twelve months of history', text: 'The chart shows twelve months of referring domains, backlinks, or the sites won and lost each month.' },
-  { title: 'The 100 strongest linking sites', text: 'The list shows one link from each of the 100 strongest linking sites, with the anchor text, where the link sits on the page and whether it is followed.' },
-  { title: 'Filter, sort or download it', text: 'Filter the list, switch to the newest links, or download it as a spreadsheet.' },
+const SITE = 'my site'
+const task = `Check the backlinks to ${SITE} with SEO Skill. List the pages on my site that other sites still link to but that no longer work, and the redirect for each. Then run a link gap against my competitors and show me the pages that link to them but not to me, with the ones worth contacting first.`
+
+const groups = [
+  { title: 'In the body of a page', text: 'A followed link inside an article or the main content of a page. Someone chose to link to you while writing about the subject, which is what a link is meant to say. These usually count most.' },
+  { title: 'Footer, menu or sidebar', text: 'A followed link that sits in a part of the page that repeats on every page, such as a partner logo or a "built by" credit. One site can add thousands of these, and they say less than a link in the text.' },
+  { title: 'Nofollow, sponsored or ugc', text: 'A link that asks search engines not to pass ranking signals. Google reads these as hints. They still bring visitors and help pages get found.', href: 'https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links' },
+  { title: 'Likely spam', text: 'A link from a page with a spam score above 30, which DataForSEO calls medium or high. Every site collects these. Google says its systems ignore most spam links, so leave them alone unless you bought or traded them.', href: 'https://developers.google.com/search/docs/essentials/spam-policies#link-spam' },
 ]
 
-const basics = [
-  { title: 'Links help search engines find pages', text: 'Search engines follow links to find new pages.' },
-  { title: 'A link reads as a recommendation', text: 'Search engines read a link as a sign that the linking page thinks the target is worth visiting.' },
-  { title: 'Many independent sites build trust', text: 'Many links from many independent sites about the same subject tell Google that a page is known and trusted on that subject.' },
-  { title: 'Referring domains matter more than backlinks', text: 'Ten thousand links from one site are still one site’s opinion. Fifty links from fifty different sites are fifty opinions. When you compare two sites, compare referring domains first.' },
+const broken = [
+  { title: 'Find the dead page', text: 'The checker lists each page on your site that returned an error at DataForSEO’s last crawl but still has links, most linking sites first.' },
+  { title: 'Pick the closest live page', text: 'The page that now covers the same thing. Sending every old URL to the home page throws away what the link was about.' },
+  { title: 'Add a permanent redirect', text: 'A 301 or 308 from the old URL to the new one. Google treats a permanent redirect as a strong signal that the new page should take the old one’s place.', href: 'https://developers.google.com/search/docs/crawling-indexing/301-redirects' },
+  { title: 'Check it again', text: 'Open the old URL to confirm it lands on the new page in one hop, then run the check again after DataForSEO’s next crawl.' },
 ]
 
-const anchors = [
-  { title: 'Brand and domain anchors are normal', text: 'Most sites earn anchors that are their brand name, their domain or a plain phrase like “this guide”. That is normal.' },
-  { title: 'Check the anchors match your subject', text: 'Read the anchor list to check that the anchors describe what you want the site to be known for.' },
-  { title: 'Watch for exact match anchors from unrelated sites', text: 'Many exact match keyword anchors from unrelated sites are a warning sign. Google’s spam policies name links with keyword rich anchors placed in bulk as a link scheme.' },
-]
-
-const audit = [
-  { title: 'Look at the trend first', text: 'A steady rise in referring domains means the site keeps earning links. A sharp drop often means a partner removed a site wide link, or pages that earned links were deleted.' },
-  { title: 'Read the strongest linking sites', text: 'Are they real sites about your subject? A few strong, relevant sites are worth more than the total suggests.' },
-  { title: 'Check where the links sit', text: 'Links in the main content of an article count for more than footer or sidebar links, which repeat on every page.' },
-  { title: 'Fix broken backlinks', text: 'When links point at pages that no longer exist, redirect those URLs to the closest live page so the links count again.' },
-  { title: 'Leave most spam alone', text: 'Every site collects junk links. Google ignores most of them. Only act when you know links were bought or traded.' },
-]
-
-const opportunities = [
-  { title: 'Run the checker on a competing page', text: 'Check who links to the pages that outrank you, then switch the list to followed links.' },
-  { title: 'Look for sites that cover your subject', text: 'Resource pages, guides that cite sources, and directories people actually use.' },
-  { title: 'Start with sites that link to your competitors', text: 'Sites that link to two or three of your competitors but not to you are the best place to start.' },
-  {
-    title: 'Find the pages that earned their links',
-    text: 'Links follow content people want to cite: original data, useful tools, clear explanations. Competitor keyword research shows which of their pages bring their traffic, which is often the same set of pages that earned their links.',
-    href: '/tools/competitor-keyword-research',
-  },
+const gap = [
+  { title: 'Add one competitor', text: 'Type a competitor in the box above. The checker lists the sites that link to it but not to you, strongest first, leaving out spam and sites that only credit it in a footer or menu.' },
+  { title: 'Open the page that links to them', text: 'Look for lists, reviews, comparisons and resource pages where your product would fit as well as theirs.' },
+  { title: 'Give them a reason to add you', text: 'A short, honest note that says what you do and why their readers would care, or something worth citing, such as data or a tool.' },
+  { title: 'Never pay or swap for a link', text: 'Google’s spam policies name buying links that pass ranking signals and excessive link exchanges as link spam.', href: 'https://developers.google.com/search/docs/essentials/spam-policies#link-spam' },
 ]
 
 const tools = [
   { title: 'Spam score checker', text: 'What the 0 to 100 spam score measures, what counts as low or high, and when a high score matters for links.', href: '/tools/spam-score-checker', icon: SpamIcon, link: 'Check a spam score' },
   { title: 'Domain Rating checker', text: 'The strength of a domain’s backlinks as one 0 to 100 score, to compare sites in the same market.', href: '/tools/domain-rating-checker', icon: Analytics01Icon, link: 'Check Domain Rating' },
-  { title: 'Backlink gap analysis', text: 'The sites that link to two or more of your competitors but not to you, from DataForSEO or Ahrefs link data.', href: '/features/backlink-gap', icon: Link01Icon, link: 'See the backlink gap' },
-  { title: 'Competitor keyword research', text: 'The keywords a competitor ranks for and the pages that bring their traffic, free and with no account.', href: '/tools/competitor-keyword-research', icon: SearchList01Icon, link: 'Research a competitor' },
+  { title: 'Backlink gap analysis', text: 'The sites that link to two or more of your competitors but not to you, for up to five competitors, from your agent.', href: '/features/backlink-gap', icon: Link01Icon, link: 'See the backlink gap' },
+  { title: 'Redirect checker', text: 'Follow each hop of a redirect and check the old URL lands on the right page.', href: '/tools/redirect-checker', icon: SearchList01Icon, link: 'Check a redirect' },
 ]
 
 const faq = [
   {
     question: 'How do I check the backlinks to my website?',
     answer:
-      'Enter your domain above. You get the number of sites and links pointing at it, a year of history, the 100 strongest linking sites with their anchor text, and the most used anchors. For a list Google itself has found, open the Links report in Search Console.',
+      'Enter your domain above. You get how many of your strongest linking sites link from the body of a page, a footer or menu, with nofollow or from spam, the pages to redirect, a year of history and the anchor text. For a list Google itself has found, open the Links report in Search Console.',
   },
   {
     question: 'Is this backlink checker free?',
     answer:
-      'Yes. There is no account and nothing to install. Each person gets 3 checks a day. For more, connect your agent with your own DataForSEO or Ahrefs key.',
+      'Yes. There is no account and nothing to install. Each person gets 3 checks a day, with or without a competitor. For more, add SEO Skill to your agent.',
   },
   {
     question: 'Can I check the backlinks of a single page?',
     answer:
-      'Yes. Enter the full URL instead of the domain. You get the same counts, links and anchors for that page. The twelve-month history is only available for whole domains.',
+      'Yes. Enter the full URL instead of the domain. You get the same groups, links and anchors for that page. The twelve-month history and the pages to redirect are only available for whole domains.',
   },
   {
     question: 'Why does it show fewer links than Search Console?',
@@ -104,8 +89,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Free backlink checker for any site or page"
-  description="Check the backlinks to any domain or page for free. See referring domains, a year of link history, the 100 strongest linking sites and their anchor text."
+  title="Free backlink checker: which of your links count?"
+  description="Check the backlinks to any site or page for free. See which links sit in the body of a page, which are footers or spam, the dead pages to redirect, and the sites that link to a competitor but not you."
   canonicalPath="/tools/backlink-checker"
   {breadcrumbs}
   framed={false}
@@ -114,28 +99,58 @@ const faq = [
     <section class="pt-4">
       <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
         <FounderBadge prefix="Written by AI and" ai />
-        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
-          Backlink checker
+        <h1 data-og-title="Which of your backlinks count?" class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          Which of your backlinks count?
         </h1>
-        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          Look up the links pointing at any domain or page, with a year of
-          history.
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          A free backlink checker that sorts your strongest links, finds the
+          dead pages to redirect and shows who links to a competitor but not
+          to you.
         </p>
       </div>
-      <div class="site-frame mt-10 sm:mt-12">
-        <BacklinkChecker />
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <BacklinkChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">See every site that links to your competitors but not you.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              This checked one competitor and your 100 strongest links. Add SEO Skill to your agent and it runs the gap against up to five competitors, then helps you redirect dead pages and reach the sites worth contacting.
+            </p>
+            <SetupPrompts id="backlink-result" task={task} site={SITE} siteFrom="#backlink-site" />
+          </div>
+        </BacklinkChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="Enter a domain or a page URL to see which websites link to it, how strong those sites are and what the links say. Read referring domains first, because links from many different sites count for more than many links from one. Then check the twelve-month trend, the 100 strongest linking sites and their anchor text. No outside index sees every link Google sees, so for your own site, the Links report in Search Console shows the links Google found." />
+        <ShortAnswer text="Enter your site and the backlink checker reads your 100 strongest linking sites from DataForSEO and sorts them: links in the body of a page, links in a footer or menu, nofollow links and likely spam. It lists the dead pages on your site that still have links, and, when you add a competitor, the sites that link to them but not to you. No outside index sees every link Google sees, so for your own site, the Links report in Search Console shows the links Google found." />
       </div>
     </section>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="groups-heading"
+        title="What each group of links means"
+        text="The checker sorts your 100 strongest linking sites, one link from each. The groups are our labels, built from DataForSEO’s spam score, the link’s rel attribute and where DataForSEO saw it on the page, so read them as estimates."
+        items={groups}
+      />
+
+      <SplitList
+        id="broken-heading"
+        title="How do you fix broken backlinks?"
+        text="Redirect the dead page. A link to a page that no longer works sends visitors to an error, and the link stops pointing at anything useful. A redirect is the one link fix you can make today without asking anyone."
+        items={broken}
+      />
+
+      <SplitList
+        id="gap-heading"
+        title="How do you use the link gap?"
+        text="As a list of sites that already link to products like yours. A site that links to a competitor and not to you is the most likely place to earn a link, as long as you earn it."
+        items={gap}
+      />
+
       <section class="site-frame" aria-labelledby="figures-heading">
         <SectionHeading
           id="figures-heading"
-          title="What does the backlink checker show?"
-          text="Referring domains first: how many different websites link to the site or page. Under it you get the total number of links and how the profile looks from every angle."
+          title="What do the other numbers mean?"
+          text="Referring domains first: how many different websites link to the site or page. Ten thousand links from one site are still one site’s opinion."
         />
         <div class="docs-prose max-w-4xl">
           <table>
@@ -146,137 +161,21 @@ const faq = [
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Referring domains</td>
-                <td>Different websites with at least one live link to the target.</td>
-              </tr>
-              <tr>
-                <td>Backlinks</td>
-                <td>Every live link, counting each page and each repeat. One site wide footer link can add thousands.</td>
-              </tr>
-              <tr>
-                <td>Linking pages</td>
-                <td>Pages that hold at least one of those links.</td>
-              </tr>
-              <tr>
-                <td>Link strength</td>
-                <td>DataForSEO's score for the target from 0 to 100, based on the links pointing at it. Each linking site in the list has the same score.</td>
-              </tr>
-              <tr>
-                <td>Spam score</td>
-                <td>DataForSEO's estimate of how many of the links look like spam. The <a href="/tools/spam-score-checker">spam score checker</a> explains it.</td>
-              </tr>
-              <tr>
-                <td>Broken backlinks</td>
-                <td>Links that point at a URL on the target that no longer works.</td>
-              </tr>
+              <tr><td>Referring domains</td><td>Different websites with at least one live link to the target.</td></tr>
+              <tr><td>Backlinks</td><td>Every live link, counting each page and each repeat. One site wide footer link can add thousands.</td></tr>
+              <tr><td>Link strength</td><td>DataForSEO’s score for a site from 0 to 100, based on the links pointing at it. It is not Domain Rating by Ahrefs.</td></tr>
+              <tr><td>Spam score</td><td>DataForSEO’s estimate of how many of the links look like spam. The <a href="/tools/spam-score-checker">spam score checker</a> explains it.</td></tr>
+              <tr><td>Won and lost</td><td>Referring domains gained and lost each month over the last year. A sharp drop often means a partner removed a site wide link.</td></tr>
             </tbody>
           </table>
         </div>
       </section>
-
-      <SplitList
-        id="lists-heading"
-        title="What do the link chart and list show?"
-        text="Where the links come from and how they changed. The chart covers a year and the list covers the strongest sites."
-        items={lists}
-      />
-
-      <SplitList
-        id="basics-heading"
-        title="What are backlinks?"
-        text="A backlink is a link on another website that points to yours. Search engines use them in two ways, which is why the number of sites matters more than the number of links."
-        items={basics}
-      />
-
-      <section class="site-frame" aria-labelledby="follow-heading">
-        <SectionHeading
-          id="follow-heading"
-          title="What is the difference between followed and nofollow links?"
-          text="A followed link can pass ranking signals, and a nofollow, sponsored or ugc link asks search engines to treat it differently. The link carries a rel attribute that says how, and Google reads these as hints rather than orders."
-        />
-        <div class="docs-prose max-w-4xl">
-          <table>
-            <thead>
-              <tr>
-                <th>Attribute</th>
-                <th>Meaning</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>None (followed)</td>
-                <td>A normal link. It can pass ranking signals to the target.</td>
-              </tr>
-              <tr>
-                <td><code>nofollow</code></td>
-                <td>The site does not vouch for the target.</td>
-              </tr>
-              <tr>
-                <td><code>sponsored</code></td>
-                <td>The link was paid for, or is an ad or affiliate link.</td>
-              </tr>
-              <tr>
-                <td><code>ugc</code></td>
-                <td>The link was added by users, for example in comments or forums.</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>
-            A healthy profile has both kinds. Nofollow links from busy sites
-            still bring visitors and get pages found. A profile where every link
-            is followed and the anchor text matches one keyword can look built
-            rather than earned.
-          </p>
-        </div>
-      </section>
-
-      <SplitList
-        id="anchors-heading"
-        title="What should backlink anchor text say?"
-        text="What the target page is about. Anchor text is the clickable text of a link, and Google uses it to understand the page, so it is one of the clearest signals a link carries."
-        items={anchors}
-      />
-
-      <SplitList
-        id="audit-heading"
-        title="How do you check backlinks and audit them?"
-        text="Start with the trend, then read the sites behind it. These five steps cover most of an audit."
-        items={audit}
-      />
-
-      <SplitList
-        id="opportunities-heading"
-        title="How do you find link opportunities from competitors?"
-        text="Check who links to the pages that outrank you. That is the fastest way to find sites that might link to you."
-        items={opportunities}
-      />
-
-      <SplitList
-        id="agent-heading"
-        title="How do you check backlinks with your AI agent?"
-        text="Ask it, once SEO Skill is connected with your own DataForSEO or Ahrefs key. One check here shows one site, and your agent can compare several."
-        items={[
-          { title: 'Referring domains for several sites', text: 'Your agent lists the referring domains for your site and several competitors with seo research, then compares the lists.', href: '/docs/research' },
-          { title: 'Beside your own Search Console data', text: 'Research data stays labelled as research and is never mixed into your own numbers.' },
-          { title: 'A backlink gap for up to 5 competitors', text: 'The backlink gap analysis does that comparison for up to 5 competitors in one run.', href: '/features/backlink-gap' },
-        ]}
-      >
-        <div class="mt-6">
-          <CodeBlock
-            label="Ask your agent"
-            prompt
-            value="List the referring domains for competitor.example and other.example, and show the sites that link to both of them but not to example.com"
-            wrap
-          />
-        </div>
-      </SplitList>
 
       <section class="site-frame" aria-labelledby="tools-heading">
         <SectionHeading
           id="tools-heading"
           title="Which tools go with a backlink check?"
-          text="These, which cover the quality of the links, the strength of a domain and the sites your competitors earn links from."
+          text="These, which cover the quality of the links, the strength of a domain and the redirects you add."
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {tools.map((item) => <HomeCard {...item} />)}
@@ -297,10 +196,10 @@ const faq = [
       <section class="site-frame" aria-labelledby="start-heading">
         <SectionHeading
           id="start-heading"
-          title="Compare your backlinks with your competitors'"
-          text="Add SEO Skill to your agent and ask which sites link to your competitors but not to you."
+          title="Check every link with your agent"
+          text="Add SEO Skill to your agent and ask which sites link to your competitors but not to you, and which dead pages to redirect."
         />
-        <SetupPrompts id="backlink-setup" />
+        <SetupPrompts id="backlink-setup" task={task} site={SITE} siteFrom="#backlink-site" inline />
       </section>
     </div>
   </main>

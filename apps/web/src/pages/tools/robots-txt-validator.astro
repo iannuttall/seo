@@ -92,6 +92,19 @@ const tools = [
   { title: 'SEO checker', text: 'Check one page for the problems that stop it ranking, including its robots rules.', href: '/tools/seo-checker', icon: Search01Icon, link: 'Check a page' },
 ]
 
+const files = [
+  { title: 'Check a page\'s files', text: 'Enter a page above and choose Check a page\'s files. The tester reads the page, lists the CSS, JavaScript and images it loads from your site, and tests each one as Googlebot.' },
+  { title: 'Files on other sites follow their own rules', text: 'A script from a CDN or another domain is governed by that host\'s robots.txt, so the tester lists how many there are and leaves them out.' },
+  { title: 'Unblock what rendering needs', text: 'Remove or narrow a Disallow that matches your asset folders, such as /assets/ or /_next/. Google asks sites not to block the files a page needs to render.', href: 'https://developers.google.com/search/docs/crawling-indexing/robots/intro' },
+  { title: 'Only files in the HTML are found', text: 'Files a script loads later are not in the HTML the server sends, so test those paths by hand.' },
+]
+
+const placement = [
+  { title: 'Noindex in robots.txt does nothing', text: 'Google stopped supporting noindex lines in robots.txt in 2019. Put a noindex meta tag or X-Robots-Tag header on the page, and leave the page crawlable so Google can read it.', href: '/tools/noindex-checker' },
+  { title: 'Add your sitemap with a Sitemap line', text: 'Write Sitemap: followed by the full URL, such as Sitemap: https://example.com/sitemap.xml. It can go anywhere in the file and applies to every crawler.' },
+  { title: 'List more than one sitemap if you have them', text: 'Add one Sitemap line for each file or a single line for a sitemap index. The validator lists every sitemap it finds.' },
+]
+
 const faq = [
   {
     question: 'How do I test my robots.txt file?',
@@ -142,8 +155,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Free robots.txt checker for Google and AI crawlers"
-  description="Free robots.txt checker. Load a site's file or paste a draft, and see which search, AI and training crawlers can read each URL, and the line that decides."
+  title="Free robots.txt tester and validator for Google and AI crawlers"
+  description="Test and validate your robots.txt for free. Load a site's file or paste a draft, see which search, AI and training crawlers can read each URL, and check whether it blocks your CSS and JavaScript."
   canonicalPath="/tools/robots-txt-validator"
   {breadcrumbs}
   framed={false}
@@ -164,7 +177,7 @@ const faq = [
         <RobotsTxtValidator />
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="Load a site's robots.txt or paste a draft, add the URLs you care about and pick a crawler. Each URL comes back allowed or blocked, with the group and the exact line that decided it, matched the way Google's parser does. A robots.txt block only stops crawling, and Google can still index a blocked URL. To keep a page out of Google, use a noindex on a page it can crawl, and let search and AI answer crawlers in." />
+        <ShortAnswer text="To test your robots.txt, load a site's file or paste a draft, add the URLs you care about and pick a crawler, and the validator flags lines crawlers ignore or misread. Each URL comes back allowed or blocked, with the group and the exact line that decided it, matched the way Google's parser does. A robots.txt block only stops crawling, and Google can still index a blocked URL. To keep a page out of Google, use a noindex on a page it can crawl, and let search and AI answer crawlers in." />
       </div>
     </section>
 
@@ -177,10 +190,24 @@ const faq = [
       />
 
       <SplitList
+        id="files-heading"
+        title="Does your robots.txt block the files your pages need?"
+        text="Check it in one click. Google renders a page like a browser, so if robots.txt blocks the CSS, JavaScript or images the page loads, Google may see a broken or empty page."
+        items={files}
+      />
+
+      <SplitList
         id="matching-heading"
         title="How does the checker pick the rule that wins?"
         text="It follows the Robots Exclusion Protocol, the same way Google's parser does."
         items={matching}
+      />
+
+      <SplitList
+        id="noindex-heading"
+        title="How do noindex and sitemaps work in robots.txt?"
+        text="A noindex line in robots.txt is ignored, and a Sitemap line is the one way robots.txt helps crawlers find pages."
+        items={placement}
       />
 
       <SplitList

@@ -283,7 +283,7 @@ export const tools = [
     title: 'robots.txt checker and tester',
     action: 'Open the robots.txt checker',
     description:
-      'Check a robots.txt file for errors and see which search, AI and training crawlers can read each URL.',
+      "Test and validate a robots.txt file, see which search, AI and training crawlers can read each URL, and check whether it blocks a page's CSS and JavaScript.",
     kind: 'hybrid',
   },
   {

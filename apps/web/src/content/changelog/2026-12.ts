@@ -2,6 +2,27 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-18',
+    kind: 'Improved',
+    title: 'See which of your backlinks count',
+    text: 'The free backlink checker now sorts your strongest links into body, footer, nofollow and likely spam, and gives you a prompt to hand the fixes to your agent.',
+    points: [
+      'Dead pages that still have links, with the redirect to add',
+      'Add a competitor to see the sites that link to them but not to you',
+    ],
+    link: { href: '/tools/backlink-checker', label: 'Backlink checker' },
+  },
+  {
+    date: '2026-12-18',
+    kind: 'Improved',
+    title: 'Test whether robots.txt blocks the files a page needs',
+    text: 'The robots.txt tester reads a page, lists the CSS, JavaScript and images it loads from your site, and tests each one as Googlebot, so you can see when a rule leaves Google a broken page.',
+    link: {
+      href: '/tools/robots-txt-validator#files-heading',
+      label: 'robots.txt tester',
+    },
+  },
+  {
     date: '2026-12-17',
     kind: 'Improved',
     title: 'Catch a firewall that blocks AI Mode',

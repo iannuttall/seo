@@ -256,7 +256,7 @@ export const tools = [
     title: 'Website traffic checker',
     action: 'Open the website traffic checker',
     description:
-      "Estimate a website's monthly organic traffic, ranking keywords, and position changes by country.",
+      "Compare a website's estimated Google traffic with two competitors, and see the pages they win that you have no page for.",
     kind: 'protected',
   },
   {

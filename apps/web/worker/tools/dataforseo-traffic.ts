@@ -291,6 +291,248 @@ export async function checkDataForSeoWebsiteTraffic(
   }
 }
 
+const OVERVIEW_ENDPOINT =
+  'https://api.dataforseo.com/v3/dataforseo_labs/google/domain_rank_overview/live'
+const GAP_ENDPOINT =
+  'https://api.dataforseo.com/v3/dataforseo_labs/google/domain_intersection/live'
+// Searches read from the competitor's side of the gap, its strongest first,
+// and the pages and searches shown from them.
+const GAP_KEYWORDS = 100
+const GAP_PAGES = 8
+const GAP_PAGE_KEYWORDS = 3
+const COMPETITOR_PAGES = 5
+
+export type DataForSeoGapPage = {
+  url: string
+  // The competitor's estimated visits from searches the target doesn't
+  // rank for in the top 100, summed over the searches read.
+  estimatedOrganicTraffic: number
+  keywords: number
+  topKeywords: Array<{
+    keyword: string
+    searchVolume: number | null
+    rankGroup: number | null
+  }>
+}
+
+export type DataForSeoCompetitorTraffic = {
+  domain: string
+  dataStatus: ProviderDataStatus
+  estimatedOrganicTraffic: number | null
+  rankingResults: number | null
+  topTen: number | null
+  estimatedTrafficValueUsd: number | null
+  topPages: DataForSeoTopPage[]
+  // The competitor's pages that win searches the target has no ranking
+  // for, by the visits those searches bring them. Searches that name the
+  // competitor are left out.
+  gapPages: DataForSeoGapPage[]
+  gapKeywordsRead: number
+  providerCostUsd: number | null
+}
+
+// One competitor next to the target: its traffic this month, its top pages
+// and the searches it wins that the target doesn't rank for. Three calls,
+// about $0.04, and no twelve-month history, which costs $0.13 on its own.
+export async function checkDataForSeoCompetitorTraffic(
+  input: DataForSeoTrafficInput & { competitor: string },
+  dependencies: ProviderAdapterDependencies = {},
+): Promise<DataForSeoCompetitorTraffic> {
+  const target = normalizeProviderDomain(input.target)
+  const domain = normalizeProviderDomain(input.competitor)
+  const locationCode = validLocationCode(input.locationCode)
+  const languageCode = validLanguageCode(input.languageCode)
+  const authorization = basicAuthorization(input.login, input.password)
+  const request = (body: Record<string, unknown>) => ({
+    method: 'POST',
+    headers: {
+      authorization,
+      accept: 'application/json',
+      'content-type': 'application/json; charset=utf-8',
+    },
+    body: JSON.stringify([
+      { location_code: locationCode, language_code: languageCode, ...body },
+    ]),
+  })
+  const [overviewSettled, pagesSettled, gapSettled] = await Promise.allSettled([
+    fetchProviderJson(
+      OVERVIEW_ENDPOINT,
+      request({ target: domain }),
+      dependencies,
+    ),
+    fetchProviderJson(
+      PAGES_ENDPOINT,
+      request({
+        target: domain,
+        item_types: ['organic'],
+        order_by: ['metrics.organic.etv,desc'],
+        limit: COMPETITOR_PAGES,
+      }),
+      dependencies,
+    ),
+    fetchProviderJson(
+      GAP_ENDPOINT,
+      request({
+        target1: domain,
+        target2: target,
+        intersections: false,
+        item_types: ['organic'],
+        filters: [['first_domain_serp_element.etv', '>', 0]],
+        order_by: ['first_domain_serp_element.etv,desc'],
+        limit: GAP_KEYWORDS,
+      }),
+      dependencies,
+    ),
+  ])
+  const costs: number[] = []
+  const task = (settled: PromiseSettledResult<unknown>) => {
+    if (settled.status === 'rejected') return null
+    try {
+      const value = dataForSeoTask(settled.value)
+      if (
+        value.result.location_code !== locationCode ||
+        value.result.language_code !== languageCode
+      ) {
+        return null
+      }
+      if (value.costUsd !== null) costs.push(value.costUsd)
+      return value.result
+    } catch {
+      return null
+    }
+  }
+
+  const overview = task(overviewSettled)
+  const firstItem =
+    overview?.target === domain && Array.isArray(overview.items)
+      ? overview.items[0]
+      : undefined
+  const organic =
+    isRecord(firstItem) && isRecord(firstItem.metrics)
+      ? isRecord(firstItem.metrics.organic)
+        ? firstItem.metrics.organic
+        : undefined
+      : undefined
+
+  const pagesResult = task(pagesSettled)
+  const topPages =
+    pagesResult?.target === domain
+      ? normalizePages(pagesResult.items, domain).slice(0, COMPETITOR_PAGES)
+      : []
+
+  const gapResult = task(gapSettled)
+  const gapItems =
+    gapResult?.target1 === domain &&
+    gapResult.target2 === target &&
+    Array.isArray(gapResult.items)
+      ? gapResult.items
+      : null
+  const gapPages = gapItems ? normalizeGap(gapItems, domain) : []
+
+  const known = [organic, gapItems].filter(Boolean).length
+  return {
+    domain,
+    dataStatus: known === 2 ? 'complete' : known ? 'partial' : 'unavailable',
+    estimatedOrganicTraffic: nonNegativeNumber(organic?.etv),
+    rankingResults: nonNegativeInteger(organic?.count),
+    topTen: organic
+      ? sumKnownIntegers([organic.pos_1, organic.pos_2_3, organic.pos_4_10])
+      : null,
+    estimatedTrafficValueUsd: nonNegativeNumber(
+      organic?.estimated_paid_traffic_cost,
+    ),
+    topPages,
+    gapPages,
+    gapKeywordsRead: gapItems?.length ?? 0,
+    providerCostUsd: costs.length
+      ? Number(costs.reduce((sum, cost) => sum + cost, 0).toFixed(6))
+      : null,
+  }
+}
+
+// The words in a domain's name, such as "typeform" for typeform.com, which
+// make a search about that brand rather than a topic another site can win.
+function brandWord(domain: string): string {
+  return domain.split('.')[0]?.toLowerCase() ?? domain
+}
+
+function normalizeGap(items: unknown[], domain: string): DataForSeoGapPage[] {
+  const brand = brandWord(domain)
+  const pages = new Map<
+    string,
+    {
+      traffic: number
+      keywords: Array<{
+        keyword: string
+        searchVolume: number | null
+        rankGroup: number | null
+        etv: number
+      }>
+    }
+  >()
+  for (const item of items) {
+    if (!isRecord(item) || !isRecord(item.keyword_data)) continue
+    const keyword = item.keyword_data.keyword
+    const serp = item.first_domain_serp_element
+    if (
+      typeof keyword !== 'string' ||
+      !keyword.trim() ||
+      keyword.length > 500 ||
+      hasControlCharacters(keyword) ||
+      !isRecord(serp) ||
+      serp.type !== 'organic'
+    ) {
+      continue
+    }
+    // A search that names the competitor is about the competitor.
+    if (
+      brand.length >= 3 &&
+      keyword.toLowerCase().replace(/\s+/gu, '').includes(brand)
+    ) {
+      continue
+    }
+    const url = safeRankingUrl(serp.url, domain)
+    const etv = nonNegativeNumber(serp.etv)
+    if (!url || etv === null) continue
+    // Subdomains such as help., community. or a form builder's hosted forms
+    // are often written by users, not pages the competitor chose to write.
+    if (new URL(url).hostname.replace(/^www\./u, '') !== domain) continue
+    const info = isRecord(item.keyword_data.keyword_info)
+      ? item.keyword_data.keyword_info
+      : undefined
+    const page = pages.get(url) ?? { traffic: 0, keywords: [] }
+    page.traffic += etv
+    page.keywords.push({
+      keyword: keyword.trim(),
+      searchVolume: nonNegativeInteger(info?.search_volume),
+      rankGroup: nonNegativeInteger(serp.rank_group),
+      etv,
+    })
+    pages.set(url, page)
+  }
+  return [...pages]
+    .map(([url, page]) => ({
+      url,
+      estimatedOrganicTraffic: Number(page.traffic.toFixed(2)),
+      keywords: page.keywords.length,
+      topKeywords: page.keywords
+        .sort(
+          (left, right) =>
+            right.etv - left.etv ||
+            codepointCompare(left.keyword, right.keyword),
+        )
+        .slice(0, GAP_PAGE_KEYWORDS)
+        .map(({ etv: _, ...keyword }) => keyword),
+    }))
+    .filter((page) => page.estimatedOrganicTraffic >= 1)
+    .sort(
+      (left, right) =>
+        right.estimatedOrganicTraffic - left.estimatedOrganicTraffic ||
+        codepointCompare(left.url, right.url),
+    )
+    .slice(0, GAP_PAGES)
+}
+
 function validLocationCode(value: number): number {
   if (!Number.isSafeInteger(value) || value < 1 || value > 999_999_999) {
     throw new ProviderAdapterError(

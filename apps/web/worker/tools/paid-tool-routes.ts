@@ -11,7 +11,10 @@ import {
 } from '@seo/core/commands'
 import { checkAhrefsDomainRating } from './ahrefs-domain-rating.ts'
 import { checkDataForSeoBacklinks } from './dataforseo-backlinks.ts'
-import { checkDataForSeoWebsiteTraffic } from './dataforseo-traffic.ts'
+import {
+  checkDataForSeoCompetitorTraffic,
+  checkDataForSeoWebsiteTraffic,
+} from './dataforseo-traffic.ts'
 import { exactFields, record } from './http.ts'
 import {
   handleProtectedTool,
@@ -19,14 +22,18 @@ import {
 } from './protected-tool-handler.ts'
 import { normalizeProviderDomain } from './provider-adapter.ts'
 import { checkSpamLinks } from './spam-links.ts'
+import { markGapFit } from './traffic-gap-fit.ts'
 
 type TargetInput = { target: string }
 type TrafficInput = {
   target: string
+  // Up to MAX_TRAFFIC_COMPETITORS other domains to set beside the target.
+  competitors: string[]
   locationCode: number
   languageCode: string
 }
 
+const MAX_TRAFFIC_COMPETITORS = 2
 const TRAFFIC_MARKETS = new Map<number, string>([
   [2840, 'en'],
   [2826, 'en'],
@@ -63,6 +70,7 @@ function parseTraffic(value: unknown): ProtectedToolParsedInput<TrafficInput> {
     'turnstileToken',
     'locationCode',
     'languageCode',
+    'competitors',
   ])
   if (
     typeof input.target !== 'string' ||
@@ -77,10 +85,22 @@ function parseTraffic(value: unknown): ProtectedToolParsedInput<TrafficInput> {
   if (TRAFFIC_MARKETS.get(locationCode) !== languageCode) {
     throw new TypeError('Invalid market.')
   }
+  const raw = input.competitors ?? []
+  if (
+    !Array.isArray(raw) ||
+    raw.length > MAX_TRAFFIC_COMPETITORS ||
+    raw.some((item) => typeof item !== 'string' || item.length > 253)
+  ) {
+    throw new TypeError('Invalid competitors.')
+  }
+  const target = normalizeProviderDomain(input.target)
+  const competitors = [
+    ...new Set((raw as string[]).map((item) => normalizeProviderDomain(item))),
+  ].filter((domain) => domain !== target)
   return {
     target: input.target,
     turnstileToken: input.turnstileToken,
-    providerInput: { target: input.target, locationCode, languageCode },
+    providerInput: { target, competitors, locationCode, languageCode },
   }
 }
 
@@ -188,14 +208,33 @@ export function handleWebsiteTraffic(
     providerDailyLimit: dailyLimit(env.DATAFORSEO_TRAFFIC_DAILY_PROVIDER_LIMIT),
     allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
     parse: parseTraffic,
-    provider: ({ target, locationCode, languageCode }) =>
-      checkDataForSeoWebsiteTraffic({
+    provider: async ({ target, competitors, locationCode, languageCode }) => {
+      const market = {
         target,
         login: env.DATAFORSEO_LOGIN,
         password: env.DATAFORSEO_PASSWORD,
         locationCode,
         languageCode,
-      }),
+      }
+      const [own, ...others] = await Promise.all([
+        checkDataForSeoWebsiteTraffic(market),
+        ...competitors.map((competitor) =>
+          checkDataForSeoCompetitorTraffic({ ...market, competitor }),
+        ),
+      ])
+      if (!others.length) return { ...own, competitors: [] }
+      const ownDomain = normalizeProviderDomain(target)
+      const judged = await markGapFit(
+        {
+          domain: ownDomain,
+          keywords: own.topKeywords.map((row) => row.keyword),
+          pages: (own.topPages ?? []).map((page) => page.url),
+        },
+        others,
+        env,
+      )
+      return { ...own, ...judged }
+    },
   })
 }
 

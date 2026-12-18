@@ -17,6 +17,20 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-18',
     kind: 'Improved',
+    title: 'Compare your search traffic with two competitors',
+    text: 'The free website traffic checker now sets your site beside up to two competitors, says in one sentence who gets more, and lists the pages they win for searches you have no page for.',
+    points: [
+      'Google ranking updates marked on the twelve-month trend',
+      'A prompt that hands the pages to write to your agent',
+    ],
+    link: {
+      href: '/tools/website-traffic-checker',
+      label: 'Website traffic checker',
+    },
+  },
+  {
+    date: '2026-12-18',
+    kind: 'Improved',
     title: 'See whether AI recommends your business, starting from your site',
     text: 'The free AI visibility checker now reads your home page and suggests the questions your buyers ask AI. Answers from ChatGPT, Gemini, AI Mode and AI Overviews fill in as they land, with one sentence on where you stand.',
     points: [

@@ -261,11 +261,28 @@ Finding and writing pages uses [research](/docs/research), which runs on your pl
 - What the searcher wants.
 - The kind of page that fits, such as a tool, comparison, alternatives page, pricing page, buying guide, case study, data study or about page, and what a good one has. Every kind is a landing page for your business, with your proof and a way to sign up or get in touch, not a blog post.
 - The People Also Ask questions and the sources the AI Overview cites.
+- The [questions people ask Bing](#add-the-questions-people-ask-bing) about the search, free when Bing is connected.
 - The headings and word count of the top 5 pages, to check what the page must cover, not an outline to copy.
 - What only your business can show on the page, such as your own testing, data, customer results, photos or video, and who supplies it.
 - The structured data (JSON-LD) the kind of page uses, holding only facts the page shows.
 
 The first-hand part comes from Google's [guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide#create-valuable-content), which asks for non-commodity content: a page built on your own testing or experience instead of a summary of what already ranks. Google's [post on the AI search conversation](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation) gives the same example, a shop sharing its own tests of running shoes instead of a top 10 list.
+
+### Add the questions people ask Bing
+
+When Bing is [connected](/docs/bing), the brief for the next page you approved also lists the questions people ask Bing about its search. They come from Bing Webmaster Tools' [keyword research](https://www.bing.com/webmasters/help/keyword-research-628070b6), at no cost to your plan or your keys. Your agent picks the ones a buyer of the page would ask and answers them on the page, as sections or an FAQ, beside the People Also Ask questions.
+
+You don't need to ask for it: it arrives with the step. To see the list on its own, ask:
+
+```prompt
+Which questions do people ask Bing about the next page I approved for example.com?
+```
+
+You get up to 10 questions, most searched first, each with its Bing impressions over the last 90 days in your site's top country in Search Console (the US for a site with no clicks yet). For "seo audit" in the UK, the list starts with "what is seo" and "what does seo stand for".
+
+Read the numbers as a way to compare the questions with each other. Bing impressions count searches on Bing only, so they aren't Google search volume. Bing picks the searches it relates to yours, and SEO Skill keeps the ones that start with a question word and share a word with your search. That's a rule of thumb, so leave out a question that's about something else.
+
+Short searches get the most questions. A long buying search such as "invoice app for freelancers" often gets none, and the brief says so rather than leaving the line out. If Bing can't answer, the brief says the questions are unknown and why. Without Bing connected, the brief says Bing can add them.
 
 ### Check the brief against an example
 

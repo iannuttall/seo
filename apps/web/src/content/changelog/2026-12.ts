@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
+    kind: 'New',
+    title: 'New page briefs include the questions people ask Bing',
+    text: 'With Bing connected, the brief for each new page you approve lists the questions people ask Bing about its search, with Bing impressions, so your agent can answer them on the page. It costs nothing from your plan or keys.',
+    link: {
+      href: '/docs/next#add-the-questions-people-ask-bing',
+      label: 'Add the questions people ask Bing',
+    },
+  },
+  {
+    date: '2026-12-19',
     kind: 'Improved',
     title: 'Score 25 pages of your site with the free SEO checker',
     text: 'The free SEO checker now reads up to 25 pages of your site, follows their links and scores the site out of 100, with the points each problem cost and the fix for it.',

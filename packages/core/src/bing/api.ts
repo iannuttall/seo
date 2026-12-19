@@ -208,6 +208,81 @@ export const bingPages = (call: BingCall, site: string) =>
 export const bingPageQueries = (call: BingCall, site: string, page: string) =>
   keyed(call, 'GetPageQueryStats', { siteUrl: site, page })
 
+// A search from Bing's keyword research, with Bing's impressions for the
+// dates: exact matches, and broad ones that contain it.
+export type BingKeyword = {
+  query: string
+  impressions: number
+  broadImpressions: number
+}
+
+// The searches Bing relates to a query in one country, in Bing's relevance
+// order. Keyword research is not tied to a site, and Bing keeps about six
+// months of it. Country is Bing's lowercase two-letter code (bingCountry).
+export async function bingRelatedKeywords(
+  call: BingCall,
+  query: string,
+  country: string,
+  range: { startDate: string; endDate: string },
+): Promise<BingRows<BingKeyword>> {
+  const rows: BingKeyword[] = []
+  let invalidRows = 0
+  for (const row of list(
+    await call('GetRelatedKeywords', { q: query, country, ...range }),
+    'keyword list',
+  )) {
+    const text = typeof row.Query === 'string' ? row.Query.trim() : ''
+    const impressions = count(row.Impressions)
+    const broadImpressions = count(row.BroadImpressions)
+    if (!text || impressions === null || broadImpressions === null) {
+      invalidRows += 1
+      continue
+    }
+    rows.push({ query: text, impressions, broadImpressions })
+  }
+  return { rows, invalidRows }
+}
+
+// ISO 3166 three-letter codes, as Search Console names countries, to the
+// lowercase two-letter codes Bing's keyword research takes. Bing refuses
+// any other form, even GB in capitals.
+const COUNTRIES: ReadonlyMap<string, string> = new Map(
+  `
+  abw:aw afg:af ago:ao aia:ai ala:ax alb:al and:ad are:ae arg:ar arm:am
+  asm:as ata:aq atf:tf atg:ag aus:au aut:at aze:az bdi:bi bel:be ben:bj
+  bes:bq bfa:bf bgd:bd bgr:bg bhr:bh bhs:bs bih:ba blm:bl blr:by blz:bz
+  bmu:bm bol:bo bra:br brb:bb brn:bn btn:bt bvt:bv bwa:bw caf:cf can:ca
+  cck:cc che:ch chl:cl chn:cn civ:ci cmr:cm cod:cd cog:cg cok:ck col:co
+  com:km cpv:cv cri:cr cub:cu cuw:cw cxr:cx cym:ky cyp:cy cze:cz deu:de
+  dji:dj dma:dm dnk:dk dom:do dza:dz ecu:ec egy:eg eri:er esh:eh esp:es
+  est:ee eth:et fin:fi fji:fj flk:fk fra:fr fro:fo fsm:fm gab:ga gbr:gb
+  geo:ge ggy:gg gha:gh gib:gi gin:gn glp:gp gmb:gm gnb:gw gnq:gq grc:gr
+  grd:gd grl:gl gtm:gt guf:gf gum:gu guy:gy hkg:hk hmd:hm hnd:hn hrv:hr
+  hti:ht hun:hu idn:id imn:im ind:in iot:io irl:ie irn:ir irq:iq isl:is
+  isr:il ita:it jam:jm jey:je jor:jo jpn:jp kaz:kz ken:ke kgz:kg khm:kh
+  kir:ki kna:kn kor:kr kwt:kw lao:la lbn:lb lbr:lr lby:ly lca:lc lie:li
+  lka:lk lso:ls ltu:lt lux:lu lva:lv mac:mo maf:mf mar:ma mco:mc mda:md
+  mdg:mg mdv:mv mex:mx mhl:mh mkd:mk mli:ml mlt:mt mmr:mm mne:me mng:mn
+  mnp:mp moz:mz mrt:mr msr:ms mtq:mq mus:mu mwi:mw mys:my myt:yt nam:na
+  ncl:nc ner:ne nfk:nf nga:ng nic:ni niu:nu nld:nl nor:no npl:np nru:nr
+  nzl:nz omn:om pak:pk pan:pa pcn:pn per:pe phl:ph plw:pw png:pg pol:pl
+  pri:pr prk:kp prt:pt pry:py pse:ps pyf:pf qat:qa reu:re rou:ro rus:ru
+  rwa:rw sau:sa sdn:sd sen:sn sgp:sg sgs:gs shn:sh sjm:sj slb:sb sle:sl
+  slv:sv smr:sm som:so spm:pm srb:rs ssd:ss stp:st sur:sr svk:sk svn:si
+  swe:se swz:sz sxm:sx syc:sc syr:sy tca:tc tcd:td tgo:tg tha:th tjk:tj
+  tkl:tk tkm:tm tls:tl ton:to tto:tt tun:tn tur:tr tuv:tv twn:tw tza:tz
+  uga:ug ukr:ua umi:um ury:uy usa:us uzb:uz vat:va vct:vc ven:ve vgb:vg
+  vir:vi vnm:vn vut:vu wlf:wf wsm:ws xkk:xk yem:ye zaf:za zmb:zm zwe:zw
+`
+    .trim()
+    .split(/\s+/)
+    .map((pair) => pair.split(':') as [string, string]),
+)
+
+// Bing's code for a Search Console country, or null when it has none.
+export const bingCountry = (code: string): string | null =>
+  COUNTRIES.get(code.toLowerCase()) ?? null
+
 // The Bing site that covers a Search Console property or URL: the same host,
 // with or without www. A verified site wins over one that is not.
 export function bingSiteFor(

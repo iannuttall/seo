@@ -1,8 +1,10 @@
 import {
   type BingCall,
   type BingRow,
+  bingCountry,
   bingPages,
   bingQueries,
+  bingRelatedKeywords,
   bingSiteFor,
   bingTraffic,
   listBingSites,
@@ -687,4 +689,96 @@ export function bingOverviewText(
   ]
     .filter(Boolean)
     .join('\n\n')
+}
+
+// The questions Bing's keyword research relates to a page's search, for
+// its content brief. Free with the connected Bing account: one Search
+// Console request for the site's top country and one Bing request. Null on
+// a surface without Bing.
+
+const QUESTIONS_SHOWN = 10
+const QUESTION_DAYS = 90
+
+const QUESTION_START =
+  /^(?:how|what|why|when|where|who|whom|whose|which|is|are|was|were|can|could|do|does|did|should|would|will|has|have)\s/i
+const SHARED_SKIP = new Set(
+  'how what why when where who whom whose which is are was were can could do does did should would will has have the and for with from into your you vs best'.split(
+    ' ',
+  ),
+)
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 2 && !SHARED_SKIP.has(word))
+
+// The site's country with the most Search Console clicks, as Bing's code.
+async function topCountry(
+  deps: CommandDeps,
+  site: string,
+  range: DateRange,
+): Promise<string | null> {
+  const { rows } = await deps.searchAnalytics(site, {
+    ...range,
+    dimensions: ['country'],
+    type: 'web',
+    dataState: 'final',
+    maxRows: 10,
+  })
+  const top = rows
+    .filter((row) => row.keys[0])
+    .sort(
+      (a, b) =>
+        b.clicks - a.clicks ||
+        b.impressions - a.impressions ||
+        (a.keys[0] ?? '').localeCompare(b.keys[0] ?? '', 'en'),
+    )[0]
+  return top ? bingCountry(top.keys[0] ?? '') : null
+}
+
+export async function bingQuestions(
+  deps: CommandDeps,
+  site: string,
+  search: string,
+): Promise<string | null> {
+  if (!deps.bing) return null
+  const about = `Bing's questions for "${search}"`
+  try {
+    const call = await deps.bing()
+    if (!call) {
+      return `${about}: not included, because Bing is not connected. Connected, Bing's keyword research adds the questions people ask about this search to the brief for free. ${deps.bingConnect ?? ''}`.trim()
+    }
+    const range = dateWindow({}, QUESTION_DAYS)
+    // A site with no clicks yet gets the US, as research does.
+    const found = await topCountry(deps, site, range).catch(() => null)
+    const country = found ?? 'us'
+    const where = `${country.toUpperCase()}${found ? ", the site's top Search Console country" : ''}, ${range.startDate} to ${range.endDate}`
+    const { rows, invalidRows } = await bingRelatedKeywords(
+      call,
+      search,
+      country,
+      range,
+    )
+    const unread = invalidRows
+      ? ` Bing sent ${invalidRows} ${invalidRows === 1 ? 'row' : 'rows'} that could not be read, so the list may be partial.`
+      : ''
+    const shared = new Set(words(search))
+    const questions = rows
+      .filter(
+        (row) =>
+          QUESTION_START.test(row.query) &&
+          words(row.query).some((word) => shared.has(word)),
+      )
+      .sort(
+        (a, b) =>
+          b.impressions - a.impressions || a.query.localeCompare(b.query, 'en'),
+      )
+    if (!questions.length) {
+      return `${about} (${where}): none. ${rows.length ? `Bing relates ${rows.length} searches to it, and none of them is a question that shares a word with it.` : 'Bing lists no searches related to it.'}${unread}`
+    }
+    const shown = questions.slice(0, QUESTIONS_SHOWN)
+    return `${about} (${where}), free from Bing Webmaster keyword research, ${shown.length === questions.length ? `all ${shown.length}` : `top ${shown.length} of ${questions.length}`} by Bing impressions: ${shown.map((row) => `"${row.query}" (${row.impressions.toLocaleString('en')})`).join(', ')}. Add the ones this page's buyer would ask to the questions to answer, as sections or an FAQ on the page, beside the People Also Ask questions. Bing impressions count searches on Bing only, so they compare these questions with each other and are not Google search volume. A question here is a related search that starts with a question word and shares a word with the search, which is a heuristic, so leave out any that ask about something else.${unread}`
+  } catch (error) {
+    return `${about}: unknown, because ${error instanceof Error ? error.message : String(error)}`
+  }
 }

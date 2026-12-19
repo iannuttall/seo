@@ -411,7 +411,7 @@ export const REVERSE_DNS: ReadonlyArray<{
     family: 'bingbot',
   },
   { owner: 'Apple', covers: 'Applebot', hosts: [/\.applebot\.apple\.com$/] },
-  // Semrush publishes no host names or IP list. Only Semrush can point a
+  // Semrush publishes no host names, and no IP list for SemrushBot. Only Semrush can point a
   // semrush.com name at an address, so a match is a strong sign, never proof.
   {
     owner: 'Semrush',

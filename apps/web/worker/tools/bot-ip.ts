@@ -318,7 +318,7 @@ function verdictFor(
       return check.dns.unpublished
         ? {
             verdict: 'unknown',
-            sentence: `Probably. ${check.ip} resolves to ${check.dns.host}, which resolves back to the same address, and only ${expected} can create those names. ${expected} publishes no complete IP list or host names for its bots, so no check can prove it.`,
+            sentence: `Probably. ${check.ip} resolves to ${check.dns.host}, which resolves back to the same address, and only ${expected} can create those names. ${expected} publishes no IP list or host names for ${bot}, so no check can prove it.`,
           }
         : {
             verdict: 'real',
@@ -361,7 +361,7 @@ function verdictFor(
     if (!IP_SOURCES.some((source) => source.owner === expected)) {
       return {
         verdict: 'not-real',
-        sentence: `Probably not. ${check.ip} doesn’t resolve to a ${expected} host name and back${check.dns.host ? ` (its name is ${check.dns.host})` : ''}. ${expected} publishes no complete IP list, so no check can prove it either way.${registered}`,
+        sentence: `Probably not. ${check.ip} doesn’t resolve to a ${expected} host name and back${check.dns.host ? ` (its name is ${check.dns.host})` : ''}. ${expected} publishes no IP list for ${bot}, so no check can prove it either way.${registered}`,
       }
     }
     const rented =
@@ -384,7 +384,7 @@ function verdictFor(
     return check.dns.unpublished
       ? {
           verdict: 'unknown',
-          sentence: `${check.ip} resolves to ${check.dns.host} and back, a name only ${check.dns.owner} can create. ${check.dns.owner} publishes no complete IP list or host names for its bots, so this is a strong sign it’s ${possessive(check.dns.owner)}, not proof.`,
+          sentence: `${check.ip} resolves to ${check.dns.host} and back, a name only ${check.dns.owner} can create. ${check.dns.owner} publishes no IP list or host names for ${check.dns.family ? CRAWLERS[BOT_FAMILIES[check.dns.family][0]].token : 'its bots'}, so this is a strong sign it’s ${possessive(check.dns.owner)}, not proof.`,
         }
       : {
           verdict: 'real',

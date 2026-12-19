@@ -17,7 +17,7 @@ export const CONTENT_TYPES: ContentType[] = [
     name: 'Tool',
     signals:
       'checker, generator, calculator, converter, downloader, viewer, finder, or "free <task>", with tools in the top results',
-    has: 'the working tool first, its result explained, what it cannot do, the next step with the product, and related tools',
+    has: 'the working tool first, its result explained, what it cannot do, the next step with the product, and related tools. Its first run is free without an account, more runs need sign-in, and the usual rate limits apply after that, so each person who comes back is a lead and bots cannot farm it',
   },
   {
     name: 'Task page',

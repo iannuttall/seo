@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { bingCallback } from './account.ts'
+import { account, bingCallback } from './account.ts'
 import { freshAccess } from './google.ts'
 import { seal } from './seal.ts'
 import { accountsOf } from './store.ts'
@@ -150,12 +150,24 @@ test('a second Bing sign-in adds an account, and Reconnect replaces only its own
     exp: Date.now() + 60_000,
   })}`
   const signIn = async (subject?: string) => {
-    const state = await seal(SEAL_KEY, {
-      k: 'bing',
+    const form = await seal(SEAL_KEY, {
+      k: 'form',
       userId: 'u1',
-      ...(subject ? { subject } : {}),
       exp: Date.now() + 60_000,
     })
+    const start = await account(
+      new Request('https://seoskill.example/account/bing', {
+        method: 'POST',
+        headers: { cookie: sessionCookie },
+        body: new URLSearchParams({ form, ...(subject ? { subject } : {}) }),
+      }),
+      env,
+      '/account/bing',
+    )
+    const state = new URL(start.headers.get('location') ?? '').searchParams.get(
+      'state',
+    )
+    assert.ok(state)
     const response = await bingCallback(
       new Request(
         `https://seoskill.example/account/bing/done?code=c&state=${encodeURIComponent(state)}`,
@@ -188,6 +200,34 @@ test('a second Bing sign-in adds an account, and Reconnect replaces only its own
     ],
   )
   assert.equal(accounts[1]?.subject, second)
+
+  // An outage must not turn a linked account into a rejected sign-in.
+  db.exec('UPDATE accounts SET access_exp = 1')
+  const [linked] = await accountsOf(env, 'u1')
+  assert.ok(linked)
+  try {
+    globalThis.fetch = async () => new Response('Unavailable', { status: 503 })
+    await assert.rejects(freshAccess(env, linked), { code: 'PROVIDER_ERROR' })
+    assert.equal((await accountsOf(env, 'u1'))[0]?.access, 'access-1')
+    globalThis.fetch = async () =>
+      Response.json({ error: 'invalid_grant' }, { status: 400 })
+    await assert.rejects(freshAccess(env, linked), { code: 'NOT_CONNECTED' })
+    const [rejected, other] = await accountsOf(env, 'u1')
+    assert.equal(rejected?.access, null)
+    assert.equal(rejected?.refresh, 'refresh-1')
+    assert.equal(other?.access, 'access-3')
+
+    // A delayed rejection must not undo a successful retry.
+    globalThis.fetch = async () => Response.json({ access_token: 'restored' })
+    assert.ok(rejected)
+    await freshAccess(env, rejected)
+    globalThis.fetch = async () =>
+      Response.json({ error: 'invalid_grant' }, { status: 400 })
+    await assert.rejects(freshAccess(env, linked), { code: 'NOT_CONNECTED' })
+    assert.equal((await accountsOf(env, 'u1'))[0]?.access, 'restored')
+  } finally {
+    globalThis.fetch = realFetch
+  }
 
   // A Bing callback without a matching seo_session cookie must not link.
   const attackerState = await seal(SEAL_KEY, {

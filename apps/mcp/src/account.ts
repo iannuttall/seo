@@ -5,7 +5,6 @@ import {
   clickySites,
   isClickySiteId,
   isSimpleAnalyticsKey,
-  listBingSites,
   SIMPLE_ANALYTICS_KEY,
   SIMPLE_ANALYTICS_SITE_PREFIX,
   simpleAnalyticsHost,
@@ -51,7 +50,7 @@ import {
   saveClickySite,
 } from './clicky.ts'
 import { noteSignIn, turnstilePassed, turnstileSiteKey } from './credit.ts'
-import { hostedBing } from './google.ts'
+import { bingLabel } from './google.ts'
 import {
   indexMySiteCallback,
   indexMySiteConnectedAt,
@@ -254,7 +253,12 @@ async function accountPage(
         .map((account) => ({ email: account.label, subject: account.subject })),
       bing: accounts
         .filter((account) => account.provider === 'bing')
-        .map((account) => ({ label: account.label, subject: account.subject })),
+        .map((account) => ({
+          label: account.label,
+          subject: account.subject,
+          reconnect:
+            !account.refresh || (!account.access && account.accessExp > 0),
+        })),
       bingReady: Boolean(env.BING_CLIENT_ID),
       indexmysite: { connectedAt: indexmysite, ready: indexMySiteReady(env) },
       keys: KEY_FIELDS.map((field) => field.header).filter(
@@ -986,19 +990,20 @@ export async function bingCallback(
   const state = await unseal(env.SEAL_KEY, params.get('state'), 'bing')
   const code = params.get('code')
   const signedIn = await sessionUser(request, env)
-  if (
-    !state ||
-    signedIn !== state.userId ||
-    !(await userExists(env, state.userId))
-  ) {
-    return signedIn
-      ? accountPage(
-          env,
-          signedIn,
-          'This Bing sign-in expired or belongs to another session. Try again.',
-          { tab: 'accounts' },
-        )
-      : signInPage(env, 'This Bing sign-in expired. Sign in and try again.')
+  if (!signedIn)
+    return signInPage(env, 'Sign in to SEO Skill and try Bing again.')
+  // sessionUser already checked that the signed-in user exists.
+  if (!state || signedIn !== state.userId) {
+    return accountPage(
+      env,
+      signedIn,
+      state
+        ? 'Sign in to the SEO Skill account where you started connecting Bing and try again.'
+        : !params.get('state')
+          ? 'Bing did not return the sign-in details. Start again from this page.'
+          : 'SEO Skill could not verify this Bing sign-in. Start again and finish within 10 minutes.',
+      { tab: 'accounts' },
+    )
   }
   if (!code) return redirect(`${env.PUBLIC_URL}/account`)
   const tokens = await bingSignedIn(env, code).catch(() => null)
@@ -1034,20 +1039,6 @@ export async function bingCallback(
       ? `${new URL(env.PUBLIC_URL).origin}${state.next}`
       : `${env.PUBLIC_URL}/account`,
   )
-}
-
-// "example.com and 31 more", from the account's verified sites.
-async function bingLabel(env: Env, access: string): Promise<string | null> {
-  const sites = await listBingSites(hostedBing(env, () => access)).catch(
-    () => null,
-  )
-  const verified = (sites ?? [])
-    .filter((site) => site.verified)
-    .map((site) => site.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))
-  const first = verified[0]
-  if (!first) return null
-  const more = verified.length - 1
-  return more ? `${first} and ${more} more` : first
 }
 
 // Google sends the write-scope sign-in back here: add each folder still to

@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
+    kind: 'Fixed',
+    title: 'Know when to reconnect Bing',
+    text: 'If Bing rejects your saved sign-in, your account page shows which account needs a new sign-in. A temporary failure now prompts your agent to try again later.',
+    link: {
+      href: '/docs/bing#check-your-bing-connection',
+      label: 'Check your Bing connection',
+    },
+  },
+  {
+    date: '2026-12-19',
     kind: 'New',
     title: 'New page briefs include the questions people ask Bing',
     text: 'With Bing connected, the brief for each new page you approve lists the questions people ask Bing about its search, with Bing impressions, so your agent can answer them on the page. It costs nothing from your plan or keys.',

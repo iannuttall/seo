@@ -99,7 +99,7 @@ const hint = 'font-normal text-foreground-muted'
     </div>
 
     <div class="rounded-lg bg-muted p-5 sm:p-6">
-      <p class="text-base font-medium text-foreground">Your assumptions</p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Your assumptions</p>
       <p class="mt-1 text-sm/6 text-foreground-muted">These are examples to replace with your own. Change any of them and the forecast redraws.</p>
       <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label class={label}><span>Visits that sign up <span class={hint}>(%)</span></span><FormInput data-a="signup" type="number" min="0" max="100" step="0.1" value="2" /></label>
@@ -135,7 +135,7 @@ const hint = 'font-normal text-foreground-muted'
     </div>
 
     <div class="rounded-lg bg-muted p-5 sm:p-6">
-      <p class="text-base font-medium text-foreground">Each search</p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Each search</p>
       <p class="mt-1 text-sm/6 text-foreground-muted">
         Visits use <a class="underline underline-offset-4" href={CTR_STUDY} rel="noopener" target="_blank">Advanced Web Ranking’s non-brand click-through rate</a> for the position you pick, lowered where Google shows an AI Overview by the drop <a class="underline underline-offset-4" href={AI_OVERVIEW_STUDY} rel="noopener" target="_blank">Ahrefs measured</a> at that position. Looked-up positions start from keyword difficulty.
       </p>

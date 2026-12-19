@@ -1,22 +1,24 @@
 ---
-// What shipped, newest first, from src/content/changelog.ts. This page
-// holds the newest month; older months load in from their own pages as the
-// reader scrolls. The kind switch counts every entry ever shipped.
+// What shipped, newest first, from src/content/changelog. This page holds
+// the newest entries; older list pages load in as the reader scrolls, and
+// each entry has its own page. The kind switch counts every entry shipped.
 import ChangelogFeed from '@/components/ChangelogFeed.astro'
 import LandingHero from '@/components/LandingHero.astro'
 import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import ToggleGroup from '@/components/ui/toggle-group.astro'
 import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
-import { type ChangeKind, changelog, changelogPages } from '@/content/changelog'
+import { type ChangeKind, changelog, changelogListPages, groupByMonth, listPath } from '@/content/changelog'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
 const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Changelog' }]
 
-const { front, archive } = changelogPages()
+const pages = changelogListPages()
+const first = pages[0] ?? []
 const kinds: ChangeKind[] = ['New', 'Improved', 'Fixed']
-const latest = front[0]?.entries[0]?.date
+const latest = first[0]?.date
+const older = pages[1] ? { href: listPath(2), label: `Page 2 of ${pages.length}` } : undefined
 ---
 
 <BaseLayout
@@ -51,7 +53,7 @@ const latest = front[0]?.entries[0]?.date
     </LandingHero>
 
     <div class="space-y-24 py-16 sm:space-y-32 sm:py-24">
-      <ChangelogFeed months={front} older={archive[0]} />
+      <ChangelogFeed months={groupByMonth(first)} {older} />
 
       <section class="site-frame" aria-labelledby="start-heading">
         <SectionHeading

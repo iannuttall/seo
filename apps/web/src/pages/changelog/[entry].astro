@@ -1,0 +1,100 @@
+---
+// One changelog entry on its own page, such as
+// /changelog/2026-12-19-free-tools-go-up-to-100-checks-a-day-on-a-plan:
+// its kind, date, text and points, the page that explains it, and the
+// entries either side of it.
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import Button from '@/components/Button.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import { type ChangelogEntry, changelogEntries, entryPath, entrySlug } from '@/content/changelog'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+export function getStaticPaths() {
+  const entries = changelogEntries()
+  return entries.map((entry, index) => ({
+    params: { entry: entrySlug(entry) },
+    props: { entry, newer: entries[index - 1], older: entries[index + 1] },
+  }))
+}
+
+type Props = { entry: ChangelogEntry; newer?: ChangelogEntry; older?: ChangelogEntry }
+
+const { entry, newer, older } = Astro.props
+const plain = (text: string) => text.replace(/`/g, '')
+// Search shows about 160 characters of a description, and entries run to
+// about 220, so the description is the text's whole sentences up to 160,
+// or the text cut at a word when those would be under 70.
+const describe = (text: string) => {
+  let out = ''
+  for (const sentence of plain(text).match(/[^.!?]+[.!?]+\s*/g) ?? [plain(text)]) {
+    if ((out + sentence).trim().length > 160) break
+    out += sentence
+  }
+  if (out.trim().length >= 70) return out.trim()
+  const cut = plain(text).slice(0, 157)
+  return `${cut.slice(0, cut.lastIndexOf(' '))}…`
+}
+const day = new Date(`${entry.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const kindColour = { New: 'text-primary', Improved: 'text-violet-600 dark:text-violet-400', Fixed: 'text-success' } as const
+const codeClass = 'rounded-md bg-background px-1.5 py-0.5 font-mono text-[0.9em] text-foreground'
+const parts = (text: string) => text.split('`').map((value, index) => ({ value, code: index % 2 === 1 }))
+const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Changelog', href: '/changelog' }, { label: plain(entry.title) }]
+const neighbours = [
+  newer ? { entry: newer, label: 'Newer change' } : null,
+  older ? { entry: older, label: 'Older change' } : null,
+].filter((item) => item !== null)
+---
+
+<BaseLayout title={plain(entry.title)} description={describe(entry.text)} canonicalPath={entryPath(entry)} {breadcrumbs} dateModified={entry.date} framed={false}>
+  <main data-agent-content>
+    <LandingHero title={plain(entry.title)} lead={plain(entry.text)} setupId="changelog-entry-setup">
+      <p slot="note" class="mt-4 text-sm/6 text-foreground-muted">
+        <span class:list={['font-medium', kindColour[entry.kind]]}>{entry.kind}</span>
+        <span aria-hidden="true"> · </span>
+        <time datetime={entry.date}>{day}</time>
+      </p>
+    </LandingHero>
+
+    <div class="space-y-16 py-16 sm:space-y-24 sm:py-24">
+      {
+        entry.points?.length || entry.link ? (
+          <section class="site-frame" aria-label="What changed">
+            <div class="max-w-3xl rounded-lg bg-muted p-6 sm:p-8">
+              {entry.points?.length ? (
+                <ul class="list-disc space-y-2 pl-5 text-base/7 text-foreground-muted marker:text-foreground-soft">
+                  {entry.points.map((point) => (
+                    <li>{parts(point).map((part) => (part.code ? <code class={codeClass}>{part.value}</code> : part.value))}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {entry.link ? (
+                <Button href={entry.link.href} class={entry.points?.length ? 'mt-6' : undefined}>
+                  {entry.link.label}
+                  <HugeIcon icon={ArrowRight01Icon} class="size-4" />
+                </Button>
+              ) : null}
+            </div>
+          </section>
+        ) : null
+      }
+
+      <nav class="site-frame" aria-label="More changes">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            neighbours.map((item) => (
+              <a href={entryPath(item.entry)} class="flex flex-col gap-1 rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover">
+                <span class="text-sm/6 text-foreground-muted">{item.label}</span>
+                <span class="text-base/6 font-medium text-foreground">{plain(item.entry.title)}</span>
+              </a>
+            ))
+          }
+        </div>
+        <p class="mt-6 text-base/7">
+          <a class="font-medium text-foreground underline underline-offset-4" href="/changelog">See every change</a>
+        </p>
+      </nav>
+    </div>
+  </main>
+</BaseLayout>

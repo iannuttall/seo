@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 11 December 2026
+Last updated: 19 December 2026
 
 This policy covers SEO Skill: the `seo` command-line tool and library, the
 local and hosted MCP servers, your account at seoskill.dev, its paid plans
@@ -230,8 +230,14 @@ read a Search Console export.
   not keep your input or the results.
 - **Limits.** These forms use Cloudflare Turnstile to stop bots. To apply
   daily limits we keep a code made from your IP address that changes each
-  day, with a count, and delete it after 48 hours. We never store the IP
+  day, with a count, and delete it after 48 hours. When you're signed in,
+  the code is made from your account instead. We never store the IP
   address itself.
+- **One free run a month.** Without an account, each tool runs free once a
+  month. To count that we keep a code made from your IP address that
+  changes each month, with the tools you used and when, and delete it two
+  days after the month ends. Your browser keeps the same list, and you can
+  clear it with its site data.
 - The update checker loads Google's public Search Status feed straight
   from your browser.
 

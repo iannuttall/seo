@@ -68,6 +68,9 @@
     "required": [
       "TURNSTILE_SECRET_KEY",
       "TOOL_QUOTA_HASH_KEY",
+      // Signs the free tools' sign-in pass. The same value is set on the
+      // hosted MCP Worker (apps/mcp), which issues the pass.
+      "TOOL_PASS_KEY",
       "AHREFS_API_KEY",
       "DATAFORSEO_LOGIN",
       "DATAFORSEO_PASSWORD",

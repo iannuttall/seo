@@ -2,6 +2,7 @@
 import { ogImageUrl } from '@/lib/og-image-format'
 import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
+import ToolGate from '@/components/tools/ToolGate.astro'
 import { site } from '@/lib/site'
 import {
   type PageSchemaType,
@@ -58,6 +59,11 @@ const isLocalHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(
 )
 const showClicky =
   analytics && import.meta.env.PROD && !isLocalHost && site.clickySiteId
+// Every tool page has the free tools' sign-in gate, named by its last
+// breadcrumb.
+const toolName = /^\/tools\/[a-z0-9-]+$/.test(canonicalPath)
+  ? breadcrumbs?.at(-1)?.label
+  : undefined
 const schema = pageSchema({
   breadcrumbs,
   canonical,
@@ -157,6 +163,7 @@ const schema = pageSchema({
     <title>{pageTitle}</title>
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
+    {toolName ? <ToolGate name={toolName} /> : null}
     <div class="flex min-h-screen flex-col">
       <Header />
       <div class="flex-1">

@@ -200,6 +200,8 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
           form, so a person who leaves comes back to it. */}
       <div class="mb-4 flex items-center justify-between gap-4 px-1">
         <ol class="flex min-w-0 items-center gap-4 sm:gap-6" aria-label="Setup steps" data-onboarding-rail></ol>
+        {/* After signing up from a free tool's sign-in gate (lib/tool-gate.ts). */}
+        <a class={quiet + ' ml-auto shrink-0'} data-tool-back hidden></a>
         <form method="post" data-action="/account/onboarding" class="shrink-0">
           <input type="hidden" name="form" />
           <input type="hidden" name="status" value="skipped" />
@@ -2300,6 +2302,16 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
         plan: 'Plan',
         agent: 'Your agent',
       }
+      // A new account from a free tool's sign-in gate can go back to it.
+      try {
+        const back = JSON.parse(sessionStorage.getItem('seo_tool_back') ?? 'null') as { path?: string; name?: string } | null
+        const link = root.querySelector<HTMLAnchorElement>('[data-tool-back]')
+        if (link && back?.path && /^\/tools\/[a-z0-9-]+$/.test(back.path)) {
+          link.href = back.path
+          link.textContent = back.name ? `Back to the ${back.name}` : 'Back to the tool'
+          show(link)
+        }
+      } catch {}
       const rail = root.querySelector('[data-onboarding-rail]')
       for (const [index, id] of steps.entries()) {
         const item = document.createElement('li')

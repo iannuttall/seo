@@ -112,7 +112,9 @@
   // alerts, send welcome emails, and check the DataForSEO balance and
   // Cloudflare cost estimate.
   "triggers": { "crons": ["0 8 * * MON", "17 * * * *"] }
-  // Secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SEAL_KEY, AHREFS_DR_KEY,
+  // Secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SEAL_KEY,
+  // TOOL_PASS_KEY (the same value as the site Worker's, for the free tools'
+  // sign-in pass), AHREFS_DR_KEY,
   // BING_CLIENT_ID, BING_CLIENT_SECRET, and optionally TELEGRAM_BOT_TOKEN and
   // TELEGRAM_CHAT_ID for the weekly sign-up, failure and cost reports and
   // the cost alerts, and optionally CLOUDFLARE_ANALYTICS_TOKEN (Account

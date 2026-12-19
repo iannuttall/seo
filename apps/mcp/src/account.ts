@@ -499,10 +499,13 @@ export async function account(
   if (path === '/account/signin') {
     const link = linkCode(String(data?.get('link') ?? ''))
     const next = backPath(String(data?.get('next') ?? ''))
-    // The site tool pages' sign-in buttons carry no Turnstile widget.
-    const human = toolPage(next ?? null)
-      ? undefined
-      : await turnstilePassed(env, request, data)
+    // The site tool pages' sign-in buttons carry no Turnstile widget; the
+    // free tools' sign-in gate (cta tool-gate, web ToolGate.astro) uses the
+    // sign-up form, which does.
+    const human =
+      toolPage(next ?? null) && data?.get('cta') !== 'tool-gate'
+        ? undefined
+        : await turnstilePassed(env, request, data)
     return redirect(
       googleSignInUrl(
         env,
@@ -956,7 +959,8 @@ export async function accountCallback(
     exp: Date.now() + SESSION_TTL,
   })
   // A new web account starts its first run, there now or, from a tool page,
-  // after it goes back to the tool's result. Others go back where they were.
+  // after it goes back to the tool's result; from the free tools' sign-in
+  // gate, now (the page links back). Others go back where they were.
   const firstRun = created && !state.link && !isConnectPath(next ?? '')
   if (firstRun) await first.startOnboarding(env, userId, state.site ?? null)
   // A returning person goes back to the page they signed in from.
@@ -965,7 +969,7 @@ export async function accountCallback(
   return redirect(
     state.link
       ? loginUrl(env, state.link)
-      : firstRun && !toolPage(next ?? null)
+      : firstRun && (!toolPage(next ?? null) || state.cta === 'tool-gate')
         ? `${env.PUBLIC_URL}/account`
         : page,
     cookie(env, session, SESSION_TTL / 1000),

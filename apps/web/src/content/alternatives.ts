@@ -285,7 +285,7 @@ export const suiteRanked: Record<
 > = {
   semrush: {
     job: 'keyword, competitor and backlink research',
-    ours: 'Free with no account, 3 checks a day each, for competitor keywords, SERPs, traffic estimates and backlinks for any domain. Your own Search Console in your AI agent at no cost.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for competitor keywords, SERPs, traffic estimates and backlinks for any domain. Your own Search Console in your AI agent at no cost.',
     picks: [
       'ubersuggest',
       'spyfu',
@@ -298,7 +298,7 @@ export const suiteRanked: Record<
   },
   ahrefs: {
     job: 'backlink and competitor research',
-    ours: 'Free with no account, 3 checks a day each, for backlinks, Domain Rating by Ahrefs, competitor keywords and traffic estimates for any domain. Your own Search Console in your AI agent at no cost.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for backlinks, Domain Rating by Ahrefs, competitor keywords and traffic estimates for any domain. Your own Search Console in your AI agent at no cost.',
     picks: [
       'semrush',
       'ubersuggest',
@@ -312,7 +312,7 @@ export const suiteRanked: Record<
   },
   moz: {
     job: 'authority, link and keyword checks',
-    ours: 'Free with no account, 3 checks a day each, for Domain Rating by Ahrefs, spam score, backlinks and competitor keywords for any domain.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for Domain Rating by Ahrefs, spam score, backlinks and competitor keywords for any domain.',
     picks: [
       'semrush',
       'mangools',
@@ -326,7 +326,7 @@ export const suiteRanked: Record<
   },
   similarweb: {
     job: 'traffic estimates for any website',
-    ours: 'Free with no account, 3 checks a day each, for organic search traffic estimates, competitor keywords, Domain Rating by Ahrefs and domain age for any domain. It does not estimate total visits, traffic channels or audiences, so it does not replace Similarweb for those. Your own Search Console and Google Analytics in your AI agent at no cost.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for organic search traffic estimates, competitor keywords, Domain Rating by Ahrefs and domain age for any domain. It does not estimate total visits, traffic channels or audiences, so it does not replace Similarweb for those. Your own Search Console and Google Analytics in your AI agent at no cost.',
     picks: [
       'ahrefs-traffic-explorer',
       'semrush-traffic',
@@ -337,17 +337,17 @@ export const suiteRanked: Record<
   },
   ubersuggest: {
     job: 'keyword ideas, site audits and competitor checks',
-    ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, traffic estimates and SERPs. A site crawl of up to 10,000 pages in the CLI, on your own machine.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for competitor keywords, backlinks, traffic estimates and SERPs. A site crawl of up to 10,000 pages in the CLI, on your own machine.',
     picks: ['semrush', 'mangools', 'answerthepublic', 'spyfu', 'moz'],
   },
   spyfu: {
     job: 'competitor keyword research',
-    ours: 'Free with no account, 3 checks a day each, for the organic keywords a competitor ranks for, SERPs, traffic estimates and backlinks. No ad history.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for the organic keywords a competitor ranks for, SERPs, traffic estimates and backlinks. No ad history.',
     picks: ['semrush', 'ubersuggest', 'mangools', 'se-ranking'],
   },
   mangools: {
     job: 'keyword research and SERP checks',
-    ours: 'Free with no account, 3 checks a day each, for competitor keywords, SERPs, backlinks and Domain Rating by Ahrefs. Keyword volumes in your AI agent on your plan’s usage.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for competitor keywords, SERPs, backlinks and Domain Rating by Ahrefs. Keyword volumes in your AI agent on your plan’s usage.',
     picks: [
       'semrush',
       'ubersuggest',
@@ -359,7 +359,7 @@ export const suiteRanked: Record<
   },
   'se-ranking': {
     job: 'all-round SEO research and tracking',
-    ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, SERPs and traffic estimates. Your own Search Console reports in your AI agent at no cost.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for competitor keywords, backlinks, SERPs and traffic estimates. Your own Search Console reports in your AI agent at no cost.',
     picks: [
       'semrush',
       'ubersuggest',
@@ -371,17 +371,17 @@ export const suiteRanked: Record<
   },
   serpstat: {
     job: 'keyword, competitor and backlink research',
-    ours: 'Free with no account, 3 checks a day each, for competitor keywords, backlinks, SERPs and traffic estimates for any domain. Your own Search Console in your AI agent at no cost.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for competitor keywords, backlinks, SERPs and traffic estimates for any domain. Your own Search Console in your AI agent at no cost.',
     picks: ['semrush', 'ubersuggest', 'mangools', 'spyfu', 'se-ranking'],
   },
   majestic: {
     job: 'backlink research',
-    ours: 'Free with no account, 3 checks a day each, for backlinks, Domain Rating by Ahrefs, spam score and domain age for any domain.',
+    ours: 'Free to try once a month without an account, then 3 checks a day each with a free account, for backlinks, Domain Rating by Ahrefs, spam score and domain age for any domain.',
     picks: ['semrush', 'seo-powersuite', 'ubersuggest', 'moz'],
   },
   'seo-powersuite': {
     job: 'rank checks, site audits and backlinks',
-    ours: 'A free site crawl of up to 10,000 pages in the CLI on your own machine, and backlinks and SERPs on the web with no account. Your real positions from your own Search Console in your AI agent.',
+    ours: 'A free site crawl of up to 10,000 pages in the CLI on your own machine, and backlinks and SERPs on the web, free to try without an account. Your real positions from your own Search Console in your AI agent.',
     picks: ['screaming-frog', 'semrush', 'ubersuggest', 'ahrefs', 'mangools'],
   },
   'screaming-frog': {
@@ -413,12 +413,12 @@ export const suiteRanked: Record<
   },
   answerthepublic: {
     job: 'finding the questions people search',
-    ours: 'A free People Also Ask tool and competitor keyword lookup with no account (3 checks a day each), and a free word combiner. The questions your own site already shows for, from Search Console, in your AI agent.',
+    ours: 'A free People Also Ask tool and competitor keyword lookup (once a month without an account, then 3 checks a day each with a free account), and a free word combiner. The questions your own site already shows for, from Search Console, in your AI agent.',
     picks: ['ubersuggest', 'semrush', 'mangools'],
   },
   'surfer-seo': {
     job: 'content research and optimization',
-    ours: 'A free content brief generator and SERP checker with no account (3 checks a day each), and a free SEO content checker. Your agent can also check new copy with seo lint before you publish.',
+    ours: 'A free content brief generator and SERP checker (once a month without an account, then 3 checks a day each with a free account), and a free SEO content checker. Your agent can also check new copy with seo lint before you publish.',
     picks: ['ubersuggest', 'ahrefs', 'neuronwriter', 'frase', 'clearscope'],
   },
 }
@@ -776,7 +776,7 @@ export const rankedGroups: {
 
 /** The same, on SEO suite pages. */
 const suiteFit =
-  'you want free lookups with no account and your own Search Console in your agent'
+  'you want free lookups you can try without an account and your own Search Console in your agent'
 
 /** The ranked list on a page: its own suite list, or the rest of its group. */
 export const rankingFor = (slug: string) => {
@@ -841,7 +841,7 @@ export const seoSkill = {
 export const seoSkillAsTool = {
   ...seoSkill,
   signIn:
-    'Use the free web tools with no account. For your own data, add https://seoskill.dev/mcp to your AI agent and sign in with Google (read only).',
+    'Try the free web tools without an account. For your own data, add https://seoskill.dev/mcp to your AI agent and sign in with Google (read only).',
   tools:
     'Free web tools for backlinks, Domain Rating, competitor keywords, SERPs, traffic estimates, robots.txt, sitemaps, schema and more. In your AI agent, Search Console reports (quick wins, low CTR, striking distance, content decay, cannibalization, traffic drops), page checks, index checks, before and after comparisons, and keyword research. A site crawler and internal links in the CLI.',
   clients:
@@ -934,7 +934,7 @@ export const reasonsFor = (item: Competitor): string[] => {
       ]
     case 'seo suite':
       return [
-        'You want free backlink, Domain Rating, competitor keyword, SERP and traffic lookups, with no account.',
+        'You want free backlink, Domain Rating, competitor keyword, SERP and traffic lookups you can try without an account.',
         'You want your AI agent to answer from your own Search Console and Google Analytics data, not only from an index estimate.',
         'You already pay for keyword data. SEO Skill can use your own DataForSEO or Ahrefs key, so you pay that provider and nothing on top.',
         'You want a weekly crawl, daily index checks and drop alerts from $10 a month, with unlimited sites and no seats to buy.',

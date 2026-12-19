@@ -1,0 +1,287 @@
+---
+import { AiChat02Icon, Analytics01Icon, GoogleIcon, Search01Icon } from '@hugeicons/core-free-icons'
+import { marginPoints } from '@seo/core/commands'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import EngineMatrix from '@/components/trackers/EngineMatrix.astro'
+import SampleCalculator from '@/components/trackers/SampleCalculator.astro'
+import TrackerQuiz from '@/components/trackers/TrackerQuiz.astro'
+import TrackerTable from '@/components/trackers/TrackerTable.astro'
+import { engines, kinds, sources, trackers } from '@/content/ai-visibility-trackers'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+// Every tool fact lives in ai-visibility-trackers.ts with its vendor source.
+// The page links only Google, Microsoft and OpenAI docs and seoskill.dev's own
+// pages, never smaller vendors (decision eab15fa4). The year in the title comes
+// from the build date, and the site rebuilds every 1 January (be7441e2).
+
+const year = new Date().getFullYear()
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Guides', href: '/guides' },
+  { label: 'AI visibility tools' },
+]
+
+const trackersOnly = trackers.filter((tracker) => tracker.kind !== 'measured')
+// Coverage on the cheapest published plan, so tools priced only on request are left out.
+const priced = trackersOnly.filter((tracker) => tracker.priceFrom !== null)
+const offered = (id: (typeof engines)[number]['id'], list = priced) => list.filter((tracker) => tracker.engines[id] === 'yes').length
+const everyTracker = offered('chatgpt', trackersOnly) === trackersOnly.length && offered('aio', trackersOnly) === trackersOnly.length
+
+// The engine-level answers come from the vendor's own docs, which the page links.
+const docs = sources.filter((source) => /google\.com|bing\.com|openai\.com/.test(new URL(source.url).hostname))
+
+const faq = [
+  {
+    question: 'How do you track AI Overviews?',
+    answer:
+      'Open the Generative AI performance report in Google Search Console. The report is free and shows the clicks and impressions your pages got from AI Overviews and AI Mode by page, country, device and date. To see which keywords show an AI Overview and who it cites, add a rank tracker that records AI Overviews, such as Semrush, SE Ranking or Advanced Web Ranking.',
+    links: [{ text: 'Generative AI performance report', href: '/tools/ai-overview-traffic-checker' }],
+  },
+  {
+    question: 'Is there a free AI visibility tool?',
+    answer:
+      'Google, Microsoft and OpenAI each give you a free count. Google Search Console counts AI Overview and AI Mode clicks, Bing Webmaster Tools counts Copilot citations and ChatGPT Business Hub counts the ChatGPT answers that link to or cite you. Each covers only its own engine and only your own site. Among trackers, AthenaHQ has a free plan, SE Ranking gives 5 free AI checks a day, Ahrefs has a free AI Overviews tracker and SEO Skill has a free checker for 3 questions.',
+    links: [{ text: 'a free checker', href: '/tools/ai-visibility-checker' }],
+  },
+  {
+    question: 'Why do two AI visibility tools give different numbers?',
+    answer: `Two tools ask different questions, of different engines, from different places, on different days, and AI answers change between runs. A share measured on 30 questions is accurate to about ±${marginPoints(30)} points, so a gap smaller than that between two tools can’t be told apart from noise. Compare one tool with itself over time, on the same questions.`,
+  },
+  {
+    question: 'How often should you check AI visibility?',
+    answer:
+      'Weekly is enough for most sites. Asking the same question every day adds answers, but the margin depends mostly on how many different questions you ask. Daily tracking helps when you launch a page or run a campaign and want to see the first week.',
+  },
+  {
+    question: 'What is the difference between AI visibility and AI Overview tracking?',
+    answer:
+      'AI Overview tracking covers one engine, Google’s AI Overviews, usually for the keywords you already track. AI visibility covers every AI answer that could mention you, including ChatGPT, Gemini, Perplexity and Copilot, usually for questions you write as prompts.',
+  },
+  {
+    question: 'Do AI visibility tools show real traffic?',
+    answer:
+      'Only the free counts from Google, Microsoft and OpenAI come from the engines. Trackers sample answers by asking questions themselves, so they show whether you appear, not how many people saw it. Some trackers add AI referral visits from your analytics, which are real visits but only the ones that clicked through.',
+  },
+]
+---
+
+<BaseLayout
+  title={`Best AI visibility tools compared for ${year}`}
+  description="Compare AI visibility tools and AI Overview trackers by the engines they ask, how often and the price, with free counts from Google, Bing and ChatGPT."
+  canonicalPath="/guides/ai-visibility-tools"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      author
+      title="AI visibility tools compared"
+      lead="What each AI visibility tool and AI Overview tracker measures, which engines it asks and how often, and which one fits you."
+      answer="Start with the free counts. Google Search Console shows your clicks from AI Overviews and AI Mode, Bing Webmaster Tools counts your citations in Copilot and ChatGPT Business Hub counts the ChatGPT answers that link to or cite you. To see competitors, or engines those three don’t cover, you need a tracker that asks AI your questions on a schedule. Pick one by the engines it asks, how often it asks and what an answer costs."
+      setupId="ai-visibility-tools-setup"
+    />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="kinds-heading">
+        <SectionHeading
+          id="kinds-heading"
+          title="Three kinds of AI visibility tool"
+          text="The three kinds answer different questions, so most sites use a free count from the engine and one tracker."
+        />
+        <div class="max-w-3xl rounded-lg bg-muted p-2">
+          {
+            kinds.map((kind) => (
+              <div class="rounded-md p-4 sm:p-5">
+                <h3 class="text-base font-medium text-foreground">{kind.label}</h3>
+                <p class="mt-1 text-pretty text-sm/6 text-foreground-muted">{kind.text}</p>
+                <p class="mt-2 text-sm/6 text-foreground-muted">
+                  {trackers
+                    .filter((tracker) => tracker.kind === kind.id)
+                    .map((tracker) => tracker.name)
+                    .join(', ')}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="quiz-heading">
+        <SectionHeading
+          id="quiz-heading"
+          title="Which AI visibility tool should you use?"
+          text="Answer four questions to get a pick and a runner-up from the table below. Every pick sends you to that tool’s facts, and it isn’t always SEO Skill."
+        />
+        <TrackerQuiz />
+      </section>
+
+      <section class="site-frame site-frame-wide" aria-labelledby="table-heading">
+        <SectionHeading
+          id="table-heading"
+          title="What each AI visibility tool measures and costs"
+          text={`${trackers.length} tools, with the engines each asks, how often, the entry price and when to pick it. Filter by kind, budget or the engines you need.`}
+        />
+        <TrackerTable />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Prices are the cheapest plan that tracks AI, in the currency the vendor shows, and each fact comes from the vendor’s own
+            pages. A tool marked for a higher plan asks that engine only on a bigger plan, as an add-on or for
+            extra credits.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame site-frame-wide" aria-labelledby="engines-heading">
+        <SectionHeading
+          id="engines-heading"
+          title={`${everyTracker ? 'Every' : 'Nearly every'} tracker can ask ChatGPT and AI Overviews, and ${offered('claude')} offer Claude on the cheapest plan`}
+          text="Check the engines your buyers use before you compare prices. A cheap plan that skips them measures the wrong place."
+        />
+        <EngineMatrix />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Copilot, Claude and Grok are where the plans differ most. Of the {priced.length} trackers with a published price,
+            {' '}{offered('copilot')} offer Copilot on the cheapest plan, {offered('claude')} offer Claude and {offered('grok')} offer Grok.
+            {' '}Several cheapest plans let you choose only 3 or 4 engines from the list, so check that one plan covers every engine you
+            need at the same time.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="measured-heading">
+        <SectionHeading
+          id="measured-heading"
+          title="Free counts are real numbers, trackers are samples"
+          text="A count from the engine shows what happened to your site. A tracker shows what the engine says when the tracker asks."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Google Search Console counts the clicks and impressions your pages got from AI Overviews and AI Mode. It doesn’t show which
+            queries triggered the AI answer or where your link sat in it, and it shows nothing about competitors.
+          </p>
+          <p>
+            Bing Webmaster Tools counts how often Copilot and Bing’s AI summaries used each of your pages as a source, with grouped
+            versions of the searches the AI ran to find them. Microsoft says the data is sampled and has no clicks.
+          </p>
+          <p>
+            ChatGPT Business Hub counts the ChatGPT answers that link to or cite your website, and the clicks they sent. Its numbers
+            stay blank until activity reaches a reporting threshold, so a small site may see nothing yet.
+          </p>
+          <p>
+            Trackers fill the gaps. They ask any engine any question, about you and your competitors, and record who the answer
+            mentions and cites. Each answer is one sample, and the same question can get a different answer the next day, so read a
+            tracker for the trend across many questions.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="sample-heading">
+        <SectionHeading
+          id="sample-heading"
+          title="How many AI answers you need to trust a trend"
+          text={`The margin narrows mainly with more different questions. At 10 questions a share is accurate to about ±${marginPoints(10)} points, and at 50 to about ±${marginPoints(50)}.`}
+        />
+        <SampleCalculator />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            The margin is the typical error of a share of answers measured on that many questions, in line with SISTRIX’s figure of
+            about ±10 points at 20 questions. A change smaller than the margin isn’t a trend. The plans table shows how many answers a
+            month each entry plan includes, so you can see which one your setup fits before you buy.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="free-heading">
+        <SectionHeading
+          id="free-heading"
+          title="Check your own AI visibility free"
+          text="Three free tools on seoskill.dev, and the docs for running the same check from your agent."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard
+            title="AI Overview checker"
+            text="See whether Google shows an AI Overview for up to five keywords, read it and see each cited source next to its organic rank."
+            icon={Search01Icon}
+            href="/tools/ai-overview-checker"
+            link="Check AI Overviews"
+          />
+          <HomeCard
+            title="AI Overview traffic checker"
+            text="Your clicks and impressions from AI Overviews and AI Mode in Search Console, with your top pages."
+            icon={GoogleIcon}
+            href="/tools/ai-overview-traffic-checker"
+            link="Check your AI traffic"
+          />
+          <HomeCard
+            title="AI visibility checker"
+            text="Whether ChatGPT search, Gemini, AI Mode and AI Overviews cite or mention your site for 3 questions, and who they cite instead."
+            icon={AiChat02Icon}
+            href="/tools/ai-visibility-checker"
+            link="Check AI answers"
+          />
+          <HomeCard
+            title="AI visibility in SEO Skill"
+            text="How your agent asks AI your buyer questions, compares the answers with your competitors and checks again after a change."
+            icon={Analytics01Icon}
+            href="/docs/ai-visibility"
+            link="Read the AI visibility docs"
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <SectionHeading
+          id="faq-heading"
+          title="Questions about AI visibility tools"
+          text="Tracking AI Overviews, free options, why tools disagree and how often to check."
+        />
+        <FaqAccordion id="ai-visibility-tools-faq" items={faq} />
+      </section>
+
+      <section class="site-frame" aria-labelledby="method-heading">
+        <SectionHeading
+          id="method-heading"
+          title="How the facts were checked"
+          text="Every tool fact on this page comes from the vendor’s own pages, re-read before each change."
+        />
+        <div class="docs-prose max-w-3xl">
+          <p>
+            Engines, cadence, entry prices, trials and API access come from each vendor’s own site.
+            Where two of a vendor’s pages disagree, the table says what each says. Prices are monthly at the rate the vendor shows, and
+            a tool billed by use shows its rate. The engine counts come from Google, Microsoft and OpenAI’s own documentation.
+          </p>
+          <ul>
+            {
+              docs.map((source) => (
+                <li>
+                  <a href={source.url}>{source.fact}</a>
+                </li>
+              ))
+            }
+          </ul>
+          <p>
+            Compare any of these tools with SEO Skill in more depth on the <a href="/alternatives">alternatives pages</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Ask your agent what AI says about your site"
+          text="Add SEO Skill to your agent and sign in with Google. It asks AI your buyer questions, reads your Search Console AI numbers and checks again after each change."
+        />
+        <SetupPrompts
+          id="ai-visibility-tools-setup-end"
+          task="Check whether ChatGPT, Gemini, AI Mode and AI Overviews cite my site for my buyers’ questions, and show my Search Console AI clicks next to the answers."
+        />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,480 @@
+---
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import Button from '@/components/Button.astro'
+import Card from '@/components/Card.astro'
+import FormInput from '@/components/FormInput.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SiteBox from '@/components/SiteBox.astro'
+import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
+import { getButtonClasses } from '@/components/ui/button'
+---
+
+<section data-dr-checker class="space-y-6">
+  <form data-dr-form class="mx-auto w-full max-w-xl" novalidate>
+    <SiteBox id="dr-site" label="Your website" data-target maxlength="253" placeholder="yoursite.com" button={{ 'data-submit': '' }}>
+      Check Domain Rating
+    </SiteBox>
+    <label class="mx-auto mt-3 flex max-w-md items-center gap-2 text-sm text-foreground-muted">
+      <span class="shrink-0">Compare with</span>
+      <FormInput
+        data-competitors
+        type="text"
+        inputmode="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="800"
+        placeholder="up to 3, or we find them"
+        aria-label="Up to three competitors' domains, separated by commas. Leave empty to find them."
+        class="h-9 text-sm"
+      />
+    </label>
+    <div class="mt-3 flex justify-center"><TurnstileWidget action="domain-rating" /></div>
+    <p class="mt-2 text-center text-sm/6 text-foreground-muted">One free check a month without an account, then 3 a day with a free account. Domain Rating by <a class="underline underline-offset-4" href="https://ahrefs.com/">Ahrefs</a>, links from DataForSEO.</p>
+    <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
+
+  <div data-results hidden class="space-y-3 text-left">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <p data-site-name class="text-sm text-foreground-muted [overflow-wrap:anywhere]"></p>
+          <p data-sentence class="mt-1 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground sm:text-2xl/9"></p>
+        </div>
+        <Button data-copy type="button" variant="outline" class="min-h-9 shrink-0 px-3 text-xs">Copy summary</Button>
+      </div>
+      <dl data-stats class="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-5"></dl>
+      <p class="mt-4 text-xs leading-5 text-foreground-muted">
+        Domain Rating by <a class="underline underline-offset-4" href="https://ahrefs.com/">Ahrefs</a>. Linking domains from DataForSEO's index, counted the same way for every site.
+      </p>
+      <p data-action-status class="mt-1 text-xs text-foreground-muted" aria-live="polite"></p>
+    </div>
+
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <h2 class="text-base font-medium text-foreground">You and your competitors</h2>
+      <p data-compare-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <ol data-rows class="mt-5 space-y-5"></ol>
+      <p class="mt-5 border-t border-border pt-4 text-xs leading-5 text-foreground-muted">
+        Domain Rating by <a class="underline underline-offset-4" href="https://ahrefs.com/">Ahrefs</a> runs from 0 to 100 on a log scale, so each point near the top takes far more links than one near the bottom.
+      </p>
+    </div>
+
+    <div data-gap hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <h2 class="text-base font-medium text-foreground">Where the gap is</h2>
+      <p data-gap-text class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <ul data-gap-links class="mt-4 space-y-2 text-sm"></ul>
+    </div>
+
+    <Card>
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="space-y-1">
+          <h2 class="text-base font-medium">Linking domains over twelve months</h2>
+          <p class="text-sm leading-6 text-foreground-muted">Domains linking to your site at the end of each month, with the ones that started and stopped.</p>
+        </div>
+        <p data-readout class="min-h-6 text-sm" aria-live="polite"></p>
+        <div data-bars class="flex h-40 items-end gap-1 sm:gap-2"></div>
+        <div data-bar-labels class="flex gap-1 text-center text-[0.65rem] text-foreground-muted sm:gap-2" aria-hidden="true"></div>
+        <p data-history-note class="text-xs leading-5 text-foreground-muted"></p>
+      </div>
+    </Card>
+
+    <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p data-fix-title class="text-base font-medium text-foreground"></p>
+      <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <div class="relative mt-4">
+        <pre
+          id="dr-fix-prompt"
+          data-fix-full
+          class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+        <div data-fix-fade class="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-lg bg-gradient-to-t from-background to-transparent"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class={getButtonClasses('default')} data-copy-value="" data-fix-copy aria-label="Copy the prompt for your agent">
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy prompt</span>
+        </button>
+        <button type="button" class="cursor-pointer text-sm/6 font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls="dr-fix-prompt" data-fix-view>
+          View the full prompt
+        </button>
+      </div>
+    </div>
+
+    {/* The free sign-up, from the page: shown once a result is in. */}
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
+  </div>
+</section>
+
+<script>
+  type Row = { domain: string; own: boolean; domainRating: number | null; referringDomains: number | null }
+  type Month = {
+    month: string
+    referringDomains: number | null
+    newReferringDomains: number | null
+    lostReferringDomains: number | null
+  }
+  type Result = {
+    target: string
+    rows: Row[]
+    competitorsFrom: 'typed' | 'suggested' | 'none'
+    history: Month[]
+    checkedAt: string
+  }
+
+  const number = new Intl.NumberFormat('en')
+  const count = (value: number | null) => (value === null ? 'N/A' : number.format(value))
+  const signed = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${number.format(Math.abs(value))}`
+  const ordinal = (value: number) => {
+    const ends = ['th', 'st', 'nd', 'rd']
+    const last = value % 100
+    return `${value}${ends[(last - 20) % 10] ?? ends[last] ?? ends[0]}`
+  }
+  const listOf = (items: string[]) =>
+    items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+  const monthName = (month: string, style: 'long' | 'short' = 'long') =>
+    new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en', { month: style, year: style === 'long' ? 'numeric' : undefined, timeZone: 'UTC' })
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string) => {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (text !== undefined) node.textContent = text
+    return node
+  }
+
+  // What the history says over the year: the change in linking domains and
+  // the month that gained the most. Null when there's too little history.
+  function yearOf(history: Month[]) {
+    const known = history.filter((row) => row.referringDomains !== null)
+    const first = known[0]
+    const last = known.at(-1)
+    if (!first || !last || first === last) return null
+    const best = [...history]
+      .filter((row) => (row.newReferringDomains ?? 0) > 0)
+      .sort((a, b) => (b.newReferringDomains ?? 0) - (a.newReferringDomains ?? 0) || a.month.localeCompare(b.month))[0]
+    return {
+      change: (last.referringDomains ?? 0) - (first.referringDomains ?? 0),
+      from: first.month,
+      best,
+    }
+  }
+
+  function sentenceOf(result: Result): string {
+    const own = result.rows.find((row) => row.own)
+    const others = result.rows.filter((row) => !row.own)
+    if (!own) return ''
+    const links = own.referringDomains === null ? '' : `, with ${count(own.referringDomains)} linking domains`
+    if (own.domainRating === null) {
+      return `Ahrefs has no Domain Rating for ${own.domain} yet${links}.`
+    }
+    if (!others.length) {
+      return `${own.domain} has a Domain Rating of ${own.domainRating}${links}. No competitors came up to compare, so add up to three above.`
+    }
+    const place = result.rows.indexOf(own) + 1
+    const leader = result.rows[0]
+    if (place === 1 || !leader) {
+      return `${own.domain} has the highest Domain Rating of the ${result.rows.length} sites, at ${own.domainRating}${links}.`
+    }
+    const leaderLinks =
+      leader.referringDomains !== null && own.referringDomains !== null
+        ? `, with ${count(leader.referringDomains)} linking domains to your ${count(own.referringDomains)}`
+        : ''
+    return `${own.domain} has a Domain Rating of ${own.domainRating}, ${ordinal(place)} of ${result.rows.length}. ${leader.domain} leads at ${leader.domainRating}${leaderLinks}.`
+  }
+
+  function promptOf(result: Result): { title: string; summary: string; text: string } {
+    const own = result.rows.find((row) => row.own)
+    const ahead = result.rows.filter((row) => !row.own && (row.referringDomains ?? 0) > (own?.referringDomains ?? 0))
+    const lines = result.rows.map(
+      (row) => `- ${row.domain}${row.own ? ' (my site)' : ''}: Domain Rating ${row.domainRating ?? 'N/A'}, ${count(row.referringDomains)} linking domains`,
+    )
+    const steps = ahead.length
+      ? [
+          `1. For ${ahead.map((row) => row.domain).join(', ')}, find the sites that link to them but not to me. Leave out spam, sitewide footer links and directories, and list the 20 best by authority, each with the page that links and why it would link to me too.`,
+          '2. For each site, tell me which of my pages it would most likely link to, and what that page needs first.',
+          '3. Only suggest links a site would give on the merits of my page. No bought links, swaps or link schemes.',
+        ]
+      : [
+          '1. Find the domains that stopped linking to my site in the last three months, and which of them are worth asking back, with the page that used to link.',
+          '2. List the pages on my site that earn the most links, so I can make more pages like them.',
+          '3. Only suggest links a site would give on the merits of my page. No bought links, swaps or link schemes.',
+        ]
+    return {
+      title: 'Give the link plan to your agent',
+      summary: ahead.length
+        ? `Your agent finds the sites that link to ${listOf(ahead.map((row) => row.domain))} but not to you, and which of your pages each would link to.`
+        : 'You have the most linking domains here. Your agent finds the links you lost and the pages that earn the most.',
+      text: [
+        `My site is ${result.target}. Domain Rating by Ahrefs and linking domains from DataForSEO:`,
+        ...lines,
+        '',
+        "Use SEO Skill's backlink research:",
+        ...steps,
+      ].join('\n'),
+    }
+  }
+
+  function initialise(root: HTMLElement): void {
+    if (root.dataset.initialised === 'true') return
+    root.dataset.initialised = 'true'
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)
+    const form = $<HTMLFormElement>('[data-dr-form]')
+    const target = $<HTMLInputElement>('[data-target]')
+    const competitorsInput = $<HTMLInputElement>('[data-competitors]')
+    const submit = $<HTMLButtonElement>('[data-submit]')
+    const error = $<HTMLElement>('[data-error]')
+    const results = $<HTMLElement>('[data-results]')
+    if (!form || !target || !competitorsInput || !submit || !error || !results) return
+    const [formEl, targetEl, competitorsEl, submitEl, errorEl, resultsEl] = [form, target, competitorsInput, submit, error, results]
+    let current: Result | undefined
+    let selectedMonth = ''
+
+    const setText = (selector: string, value: string) => {
+      const node = $<HTMLElement>(selector)
+      if (node) node.textContent = value
+    }
+
+    function renderStats(result: Result): void {
+      const own = result.rows.find((row) => row.own)
+      const year = yearOf(result.history)
+      const stats: Array<[string, string]> = [
+        ['Domain Rating', own?.domainRating == null ? 'N/A' : String(own.domainRating)],
+        ['Place', own && result.rows.length > 1 ? `${ordinal(result.rows.indexOf(own) + 1)} of ${result.rows.length}` : 'No competitors'],
+        ['Linking domains', count(own?.referringDomains ?? null)],
+        ['Change in twelve months', year ? signed(year.change) : 'N/A'],
+      ]
+      $<HTMLElement>('[data-stats]')?.replaceChildren(
+        ...stats.map(([label, value]) => {
+          const wrap = el('div')
+          wrap.append(el('dt', 'text-xs text-foreground-muted', label), el('dd', 'mt-1 text-2xl font-medium tabular-nums text-foreground', value))
+          return wrap
+        }),
+      )
+    }
+
+    function renderRows(result: Result): void {
+      const most = Math.max(1, ...result.rows.map((row) => row.referringDomains ?? 0))
+      const own = result.rows.find((row) => row.own)
+      setText(
+        '[data-compare-note]',
+        result.competitorsFrom === 'suggested'
+          ? 'We suggested the three sites that share the most Google searches with yours in the US. Type your own above and check again to change them.'
+          : result.competitorsFrom === 'typed'
+            ? 'Ranked by Domain Rating, then linking domains.'
+            : 'No competitors came up from Google searches. Type up to three above and check again.',
+      )
+      $<HTMLElement>('[data-rows]')?.replaceChildren(
+        ...result.rows.map((row) => {
+          const item = el('li')
+          const head = el('div', 'flex items-baseline justify-between gap-3')
+          const name = el('p', `min-w-0 text-sm [overflow-wrap:anywhere] ${row.own ? 'font-medium text-foreground' : 'text-foreground'}`, row.domain)
+          if (row.own) name.append(el('span', 'ml-2 rounded bg-primary-soft px-1.5 py-0.5 text-xs text-foreground', 'You'))
+          head.append(name, el('p', 'shrink-0 text-2xl font-medium tabular-nums text-foreground', row.domainRating === null ? 'N/A' : String(row.domainRating)))
+          const bar = (value: number | null, max: number, tone: string) => {
+            const track = el('div', 'h-2 w-full overflow-hidden rounded-full bg-background')
+            const fill = el('div', `h-full rounded-full ${tone}`)
+            fill.style.width = `${value === null ? 0 : Math.max(1, (value / max) * 100)}%`
+            track.append(fill)
+            return track
+          }
+          const links = el('p', 'mt-2 text-xs text-foreground-muted', `${count(row.referringDomains)} linking domains`)
+          if (!row.own && own && row.referringDomains !== null && own.referringDomains !== null && own.referringDomains > 0) {
+            const ratio = row.referringDomains / own.referringDomains
+            if (ratio >= 1.5) links.append(` · ${ratio < 10 ? ratio.toFixed(1) : Math.round(ratio)} times yours`)
+          }
+          item.append(
+            head,
+            el('p', 'sr-only', 'Domain Rating out of 100'),
+            bar(row.domainRating, 100, row.own ? 'bg-primary' : 'bg-foreground-soft'),
+            links,
+            bar(row.referringDomains, most, row.own ? 'bg-primary/50' : 'bg-foreground-soft/50'),
+          )
+          return item
+        }),
+      )
+    }
+
+    function renderGap(result: Result): void {
+      const own = result.rows.find((row) => row.own)
+      const ahead = result.rows.filter((row) => !row.own && own && (row.referringDomains ?? 0) > (own.referringDomains ?? 0))
+      const card = $<HTMLElement>('[data-gap]')
+      if (!card) return
+      card.hidden = !own || !ahead.length
+      if (card.hidden || !own) return
+      setText(
+        '[data-gap-text]',
+        `Domain Rating follows the domains that link to a site with followed links, and how strong they are. ${listOf(ahead.map((row) => row.domain))} ${ahead.length === 1 ? 'has' : 'have'} more of them than ${own.domain}. The sites that link to ${ahead.length === 1 ? 'it' : 'them'} and not to you are the place to start.`,
+      )
+      $<HTMLElement>('[data-gap-links]')?.replaceChildren(
+        ...ahead.map((row) => {
+          const item = el('li')
+          const link = el('a', 'underline underline-offset-4 hover:text-foreground', `See who links to ${row.domain} but not to you`)
+          link.href = `/tools/backlink-checker?site=${encodeURIComponent(own.domain)}&competitor=${encodeURIComponent(row.domain)}`
+          item.append(link)
+          return item
+        }),
+      )
+    }
+
+    function renderReadout(result: Result): void {
+      const row = result.history.find((entry) => entry.month === selectedMonth) ?? result.history.at(-1)
+      if (!row) {
+        setText('[data-readout]', 'No monthly history came back for this domain.')
+        return
+      }
+      setText(
+        '[data-readout]',
+        `${monthName(row.month)}: ${count(row.referringDomains)} linking domains, ${count(row.newReferringDomains)} started and ${count(row.lostReferringDomains)} stopped linking.`,
+      )
+      for (const bar of root.querySelectorAll<HTMLElement>('[data-bar]')) bar.dataset.active = String(bar.dataset.bar === row.month)
+    }
+
+    function renderHistory(result: Result): void {
+      const values = result.history.map((row) => row.referringDomains ?? 0)
+      const max = Math.max(1, ...values)
+      const min = Math.min(...values.filter((value) => value > 0), max)
+      // Start the bars a little below the smallest month so a change shows.
+      const floor = Math.max(0, min - (max - min) * 0.5)
+      $<HTMLElement>('[data-bars]')?.replaceChildren(
+        ...result.history.map((row) => {
+          const button = el('button', 'group relative flex h-full min-w-0 flex-1 cursor-pointer items-end rounded-t-sm focus-visible:outline-2 focus-visible:outline-ring')
+          button.type = 'button'
+          button.dataset.bar = row.month
+          button.setAttribute('aria-label', `${monthName(row.month)}: ${count(row.referringDomains)} linking domains`)
+          const fill = el('span', 'block w-full rounded-t-sm bg-primary/35 transition-colors group-hover:bg-primary group-data-[active=true]:bg-primary')
+          const value = row.referringDomains ?? 0
+          fill.style.height = `${Math.max(2, ((value - floor) / Math.max(1, max - floor)) * 100)}%`
+          button.append(fill)
+          const select = () => {
+            selectedMonth = row.month
+            renderReadout(result)
+          }
+          button.addEventListener('mouseenter', select)
+          button.addEventListener('focus', select)
+          button.addEventListener('click', select)
+          return button
+        }),
+      )
+      $<HTMLElement>('[data-bar-labels]')?.replaceChildren(...result.history.map((row) => el('span', 'min-w-0 flex-1 truncate', monthName(row.month, 'short'))))
+      selectedMonth = ''
+      renderReadout(result)
+      const year = yearOf(result.history)
+      setText(
+        '[data-history-note]',
+        year
+          ? `${signed(year.change)} linking domains since ${monthName(year.from)}.${year.best ? ` The most started linking in ${monthName(year.best.month)}, ${count(year.best.newReferringDomains)} of them.` : ''} The bars start above zero so a change shows. Point at or tap a month to read it.`
+          : 'Point at or tap a month to read it.',
+      )
+    }
+
+    function renderFix(result: Result): void {
+      const prompt = promptOf(result)
+      const card = $<HTMLElement>('[data-fix]')
+      if (!card) return
+      card.hidden = false
+      setText('[data-fix-title]', prompt.title)
+      setText('[data-fix-summary]', prompt.summary)
+      setText('[data-fix-full]', prompt.text)
+      const copy = $<HTMLElement>('[data-fix-copy]')
+      if (copy) copy.dataset.copyValue = prompt.text
+    }
+
+    function render(result: Result): void {
+      current = result
+      setText('[data-site-name]', `Domain Rating for ${result.target}`)
+      setText('[data-sentence]', sentenceOf(result))
+      renderStats(result)
+      renderRows(result)
+      renderGap(result)
+      renderHistory(result)
+      renderFix(result)
+      const signupSite = root.querySelector<HTMLInputElement>('[data-signup-form] input[name="site"]')
+      if (signupSite && !signupSite.value) signupSite.value = result.target
+      root.querySelector('[data-setup-prompts]')?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: result.target }))
+      resultsEl.hidden = false
+    }
+
+    formEl.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      errorEl.hidden = true
+      const token = new FormData(formEl).get('turnstileToken')
+      if (!targetEl.value.trim()) {
+        errorEl.textContent = 'Enter a domain.'
+        errorEl.hidden = false
+        targetEl.focus()
+        return
+      }
+      const competitors = competitorsEl.value
+        .split(/[,\s]+/u)
+        .map((value) => value.trim())
+        .filter(Boolean)
+      if (competitors.length > 3) {
+        errorEl.textContent = 'Enter up to three competitors.'
+        errorEl.hidden = false
+        competitorsEl.focus()
+        return
+      }
+      if (typeof token !== 'string' || token.length === 0) {
+        errorEl.textContent = 'Complete the security check first.'
+        errorEl.hidden = false
+        return
+      }
+      submitEl.disabled = true
+      submitEl.textContent = 'Checking...'
+      try {
+        const response = await fetch('/api/tools/domain-rating', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ target: targetEl.value.trim(), competitors, turnstileToken: token }),
+        })
+        if (!response.headers.get('content-type')?.includes('application/json')) {
+          throw new Error('The Domain Rating check could not be completed.')
+        }
+        const data = (await response.json()) as { result?: Result; error?: string }
+        if (!response.ok || !data.result) throw new Error(data.error || 'The Domain Rating check could not be completed.')
+        render(data.result)
+        resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } catch (caught) {
+        errorEl.textContent = caught instanceof Error ? caught.message : 'The Domain Rating check could not be completed.'
+        errorEl.hidden = false
+      } finally {
+        submitEl.disabled = false
+        submitEl.textContent = 'Check Domain Rating'
+        const widget = $<HTMLElement>('[data-turnstile-container]')
+        const turnstile = (window as { turnstile?: { reset(container?: HTMLElement): void } }).turnstile
+        if (widget) turnstile?.reset(widget)
+      }
+    })
+
+    const fixView = $<HTMLButtonElement>('[data-fix-view]')
+    fixView?.addEventListener('click', () => {
+      const opened = fixView.getAttribute('aria-expanded') !== 'true'
+      fixView.setAttribute('aria-expanded', String(opened))
+      fixView.textContent = opened ? 'Hide the full prompt' : 'View the full prompt'
+      $<HTMLElement>('[data-fix-full]')?.classList.toggle('max-h-36', !opened)
+      const fade = $<HTMLElement>('[data-fix-fade]')
+      if (fade) fade.hidden = opened
+    })
+
+    $<HTMLElement>('[data-copy]')?.addEventListener('click', async () => {
+      if (!current) return
+      const year = yearOf(current.history)
+      await navigator.clipboard.writeText(
+        [
+          sentenceOf(current),
+          ...current.rows.map((row) => `${row.domain}${row.own ? ' (you)' : ''}: Domain Rating ${row.domainRating ?? 'N/A'}, ${count(row.referringDomains)} linking domains`),
+          year ? `Linking domains since ${monthName(year.from)}: ${signed(year.change)}` : '',
+          'Domain Rating by Ahrefs (https://ahrefs.com/). Linking domains from DataForSEO.',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      )
+      setText('[data-action-status]', 'Summary copied.')
+    })
+  }
+
+  function initialiseAll(): void {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-dr-checker]')) initialise(root)
+  }
+  initialiseAll()
+  document.addEventListener('astro:page-load', initialiseAll)
+</script>

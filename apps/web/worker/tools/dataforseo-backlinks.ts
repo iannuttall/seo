@@ -603,7 +603,7 @@ function normalizeAnchors(value: unknown): DataForSeoAnchor[] {
     .slice(0, ANCHOR_LIMIT)
 }
 
-function normalizeHistory(value: unknown): DataForSeoBacklinkMonth[] {
+export function normalizeHistory(value: unknown): DataForSeoBacklinkMonth[] {
   if (!Array.isArray(value)) return []
   const byMonth = new Map<string, DataForSeoBacklinkMonth>()
   for (const item of value) {

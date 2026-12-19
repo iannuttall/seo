@@ -1,0 +1,114 @@
+---
+// How many AI answers a tracking setup reads a month, how precise a share
+// measured on it is, and which entry plans hold that many answers. The
+// margin is SEO Skill's own (marginPoints in @seo/core): it narrows with
+// more different questions, never with asking the same ones more often.
+import { marginPoints } from '@seo/core/commands'
+import FormInput from '@/components/FormInput.astro'
+import FormSelect from '@/components/FormSelect.astro'
+import { allowances, trackerById } from '@/content/ai-visibility-trackers'
+
+const plans = allowances.map((plan) => ({
+  ...plan,
+  name: trackerById(plan.id).name,
+  per1000: plan.perAnswer ? plan.perAnswer * 1000 : plan.price / plan.answers! * 1000,
+}))
+const money = (currency: string, value: number) =>
+  `${currency}${Number.isInteger(value) ? value.toLocaleString('en-US') : value < 100 ? value.toFixed(2) : Math.round(value).toLocaleString('en-US')}`
+const label = 'block space-y-2 text-sm font-medium text-foreground'
+---
+
+<div class="rounded-lg bg-muted p-5 sm:p-8" data-sample-calculator data-margin-k={marginPoints(1)} data-agent-markdown="exclude">
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    <div class="grid grid-cols-1 content-start items-end gap-4 sm:grid-cols-2">
+      <label class={label}>
+        <span>Different questions</span>
+        <FormInput type="number" min="1" max="2000" value="30" inputmode="numeric" data-calc="questions" />
+      </label>
+      <label class={label}>
+        <span>Engines</span>
+        <FormInput type="number" min="1" max="20" value="4" inputmode="numeric" data-calc="engines" />
+      </label>
+      <label class={label}>
+        <span>Times asked a run</span>
+        <FormInput type="number" min="1" max="10" value="1" inputmode="numeric" data-calc="samples" />
+      </label>
+      <label class={label}>
+        <span>How often</span>
+        <FormSelect data-calc="cadence">
+          <option value="30">Daily</option>
+          <option value="4.33" selected>Weekly</option>
+          <option value="1">Monthly</option>
+        </FormSelect>
+      </label>
+    </div>
+
+    <div class="rounded-lg bg-background p-5 sm:p-6" aria-live="polite">
+      <p class="text-sm text-foreground-muted">AI answers a month</p>
+      <p class="mt-1 text-3xl font-medium -tracking-[0.6px] text-foreground tabular-nums" data-out="answers">520</p>
+      <p class="mt-4 text-sm text-foreground-muted">A share of answers that mention you is accurate to about</p>
+      <p class="mt-1 text-3xl font-medium -tracking-[0.6px] text-foreground tabular-nums" data-out="margin">±8 points</p>
+      <p class="mt-4 text-sm/6 text-foreground-muted" data-out="note">
+        Asking more often adds answers. The margin narrows mainly with more different questions.
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-8 overflow-x-auto">
+    <table class="w-full min-w-[34rem] text-left text-sm/6">
+      <thead>
+        <tr class="text-foreground">
+          <th class="p-2 font-medium">Entry plan</th>
+          <th class="p-2 text-right font-medium">Answers a month</th>
+          <th class="p-2 text-right font-medium">Per 1,000 answers</th>
+          <th class="p-2 font-medium">Your setup</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          plans.map((plan) => (
+            <tr data-plan data-answers={plan.answers ?? ''} data-per-answer={plan.perAnswer ?? ''} data-currency={plan.currency}>
+              <td class="p-2 text-foreground">{plan.name} {plan.plan}, {money(plan.currency, plan.price)}</td>
+              <td class="p-2 text-right tabular-nums text-foreground-muted">{plan.answers ? plan.answers.toLocaleString('en-US') : 'Billed by use'}</td>
+              <td class="p-2 text-right tabular-nums text-foreground-muted">{money(plan.currency, plan.per1000)}</td>
+              <td class="p-2 text-foreground-muted" data-fit />
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-sample-calculator]')
+  if (root) {
+    const k = Number(root.dataset.marginK)
+    const read = (name: string, min: number, max: number) => {
+      const field = root.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-calc="${name}"]`)!
+      const value = Number(field.value)
+      return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min
+    }
+    const set = (name: string, text: string) => (root.querySelector(`[data-out="${name}"]`)!.textContent = text)
+
+    const update = () => {
+      const questions = Math.round(read('questions', 1, 2000))
+      const answers = Math.round(questions * read('engines', 1, 20) * read('samples', 1, 10) * read('cadence', 1, 30))
+      set('answers', answers.toLocaleString('en-US'))
+      set('margin', `±${Math.round(k / Math.sqrt(questions))} points`)
+      for (const row of root.querySelectorAll<HTMLElement>('[data-plan]')) {
+        const fit = row.querySelector('[data-fit]')!
+        const allowance = Number(row.dataset.answers)
+        if (allowance) {
+          fit.textContent = answers <= allowance ? 'Fits' : `Over by ${(answers - allowance).toLocaleString('en-US')}`
+        } else {
+          const cost = answers * Number(row.dataset.perAnswer)
+          fit.textContent = `About ${row.dataset.currency}${cost < 10 ? cost.toFixed(2) : Math.round(cost).toLocaleString('en-US')} a month`
+        }
+      }
+    }
+    root.addEventListener('input', update)
+    root.addEventListener('change', update)
+    update()
+  }
+</script>

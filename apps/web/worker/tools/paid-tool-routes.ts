@@ -9,12 +9,15 @@ import {
   runResearch,
   titleWords,
 } from '@seo/core/commands'
-import { checkAhrefsDomainRating } from './ahrefs-domain-rating.ts'
 import { checkDataForSeoBacklinks } from './dataforseo-backlinks.ts'
 import {
   checkDataForSeoCompetitorTraffic,
   checkDataForSeoWebsiteTraffic,
 } from './dataforseo-traffic.ts'
+import {
+  checkDomainRating,
+  DOMAIN_RATING_LIMITS,
+} from './domain-rating-check.ts'
 import { exactFields, record } from './http.ts'
 import {
   handleProtectedTool,
@@ -185,17 +188,56 @@ export function handleBacklinks(
   })
 }
 
+type DomainRatingInput = { target: string; competitors: string[] }
+
+// The site, plus up to three competitors; none means the check suggests them.
+function parseDomainRating(
+  value: unknown,
+): ProtectedToolParsedInput<DomainRatingInput> {
+  const input = record(value)
+  exactFields(input, ['target', 'turnstileToken', 'competitors'])
+  const competitors = input.competitors ?? []
+  if (
+    typeof input.target !== 'string' ||
+    typeof input.turnstileToken !== 'string' ||
+    !Array.isArray(competitors) ||
+    competitors.length > DOMAIN_RATING_LIMITS.competitors ||
+    competitors.some(
+      (domain) => typeof domain !== 'string' || domain.length > 253,
+    )
+  ) {
+    throw new TypeError('Invalid request.')
+  }
+  const typed = (competitors as string[])
+    .map((domain) => domain.trim())
+    .filter(Boolean)
+  // A domain that isn't public fails here, before Turnstile and the quota.
+  normalizeProviderDomain(input.target)
+  for (const domain of typed) normalizeProviderDomain(domain)
+  return {
+    target: input.target,
+    turnstileToken: input.turnstileToken,
+    providerInput: { target: input.target, competitors: typed },
+  }
+}
+
 export function handleDomainRating(
   request: Request,
   env: Cloudflare.Env,
 ): Promise<Response> {
   return handleProtectedTool(request, env, {
     tool: 'domain-rating',
-    providerDailyLimit: dailyLimit(env.AHREFS_DAILY_PROVIDER_LIMIT),
+    providerDailyLimit: dailyLimit(env.DATAFORSEO_RATING_DAILY_PROVIDER_LIMIT),
     allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
-    parse: parseTarget,
-    provider: ({ target }) =>
-      checkAhrefsDomainRating({ target, apiKey: env.AHREFS_API_KEY }),
+    parse: parseDomainRating,
+    provider: ({ target, competitors }) =>
+      checkDomainRating({
+        target,
+        competitors,
+        login: env.DATAFORSEO_LOGIN,
+        password: env.DATAFORSEO_PASSWORD,
+        ahrefsKey: env.AHREFS_API_KEY,
+      }),
   })
 }
 

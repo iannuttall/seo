@@ -5,11 +5,12 @@ import {
   CommandError,
   commandErrorFrom,
   LinkedAccounts,
+  listBingSites,
 } from '@seo/core/commands'
 import { DEMO_SUBJECT, demoGoogleFetch } from './demo.ts'
 import { reportProblem } from './feedback.ts'
-import { refreshBing, refreshGoogle } from './providers.ts'
-import { type Account, saveAccess } from './store.ts'
+import { BingGrantError, refreshBing, refreshGoogle } from './providers.ts'
+import { type Account, markBingRejected, saveAccess } from './store.ts'
 
 // One person's linked accounts for one request. Access tokens refresh here
 // when they expire; the routing of sites to accounts is shared in core.
@@ -64,11 +65,23 @@ export async function freshAccess(
     return { token: fresh.access, expiresAt: fresh.accessExp }
   } catch (error) {
     console.error(`${account.provider} refresh failed`, String(error))
+    if (account.provider === 'bing') {
+      if (!(error instanceof BingGrantError)) {
+        throw new CommandError(
+          'PROVIDER_ERROR',
+          'SEO Skill could not refresh Bing access. Try again later.',
+          'Bing refresh failed',
+        )
+      }
+      await markBingRejected(env, account)
+      throw new CommandError(
+        'NOT_CONNECTED',
+        `Bing rejected the saved sign-in for ${account.label}. ${bingSignInHint(env)}`,
+      )
+    }
     throw new CommandError(
       'NOT_CONNECTED',
-      account.provider === 'google'
-        ? `The Google sign-in for ${account.label} expired or was removed. ${signInHint(env)}`
-        : `The Bing sign-in for ${account.label} expired or was removed. ${bingSignInHint(env)}`,
+      `The Google sign-in for ${account.label} expired or was removed. ${signInHint(env)}`,
     )
   }
 }
@@ -79,6 +92,23 @@ function tokenFor(env: Env, account: Account): () => Promise<string> {
     token ??= freshAccess(env, account).then((fresh) => fresh.token)
     return token
   }
+}
+
+// "example.com and 31 more", from the account's verified sites.
+export async function bingLabel(
+  env: Env,
+  access: string,
+): Promise<string | null> {
+  const sites = await listBingSites(hostedBing(env, () => access)).catch(
+    () => null,
+  )
+  const verified = (sites ?? [])
+    .filter((site) => site.verified)
+    .map((site) => site.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))
+  const first = verified[0]
+  if (!first) return null
+  const more = verified.length - 1
+  return more ? `${first} and ${more} more` : first
 }
 
 // Bing calls from this server, with Bing's own failures (ThrottleIP,

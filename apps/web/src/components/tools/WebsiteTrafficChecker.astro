@@ -148,7 +148,7 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 class="text-sm font-medium">Twelve-month trend</h2>
+          <h2 class="text-base font-medium">Twelve-month trend</h2>
           <div data-metrics role="group" aria-label="Number shown" class="inline-flex h-9 w-fit items-center gap-1 rounded-lg bg-muted p-0.5 text-xs">
             <button type="button" data-metric="traffic" aria-pressed="true" class="h-8 rounded-md px-3 aria-pressed:bg-background aria-pressed:text-foreground text-foreground-muted">Traffic</button>
             <button type="button" data-metric="keywords" aria-pressed="false" class="h-8 rounded-md px-3 aria-pressed:bg-background aria-pressed:text-foreground text-foreground-muted">Keywords</button>
@@ -165,13 +165,13 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h2 class="text-sm font-medium">Where it ranks now</h2>
-          <p data-positions-total class="text-xs leading-5 text-foreground-muted"></p>
+          <h2 class="text-base font-medium">Where it ranks now</h2>
+          <p data-positions-total class="text-sm leading-6 text-foreground-muted"></p>
         </div>
         <div data-position-bar class="flex h-4 w-full overflow-hidden rounded-full bg-muted"></div>
         <ul data-position-legend class="grid gap-2 text-xs sm:grid-cols-2"></ul>
         <div class="space-y-2 border-t border-border pt-5">
-          <h3 class="text-xs font-medium">Keyword movement since last month</h3>
+          <h3 class="text-sm font-medium">Keyword movement since last month</h3>
           <dl data-movement class="grid grid-cols-2 gap-4 sm:grid-cols-4"></dl>
         </div>
       </div>
@@ -180,8 +180,8 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h2 class="text-sm font-medium">Top pages by traffic</h2>
-          <p class="text-xs leading-5 text-foreground-muted">The ten pages with the most estimated traffic, and their share of the site's total.</p>
+          <h2 class="text-base font-medium">Top pages by traffic</h2>
+          <p class="text-sm leading-6 text-foreground-muted">The ten pages with the most estimated traffic, and their share of the site's total.</p>
         </div>
         <ol data-top-pages class="space-y-4"></ol>
         <p data-no-pages hidden class="text-sm text-foreground-muted">No top pages were available.</p>
@@ -192,8 +192,8 @@ const updates = searchUpdatesFromIncidents(withRankingHistory([]), {
       <div class="space-y-5 p-5 sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div class="space-y-1">
-            <h2 class="text-sm font-medium">Top keywords by traffic</h2>
-            <p class="text-xs leading-5 text-foreground-muted">The twenty keywords that bring the most estimated traffic.</p>
+            <h2 class="text-base font-medium">Top keywords by traffic</h2>
+            <p class="text-sm leading-6 text-foreground-muted">The twenty keywords that bring the most estimated traffic.</p>
           </div>
           <div class="grid grid-cols-2 gap-2 sm:w-80">
             <FormInput data-keyword-filter type="search" placeholder="Filter" aria-label="Filter keywords" class="h-9 text-xs" />

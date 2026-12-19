@@ -4,7 +4,6 @@
 // before JavaScript runs, and fetches nothing but the page and robots.txt.
 import { sameTarget } from '@seo/core/commands'
 import { parseAttributes } from './favicon-image.ts'
-import { jsonResponse } from './http.ts'
 import {
   type NoindexCheck,
   type NoindexVerdict,
@@ -15,18 +14,11 @@ import {
 import { parseHead } from './open-graph.ts'
 import {
   type PageSignals,
-  parsePublicUrl,
   readPageSignals,
   stripInert,
   tracePage,
 } from './page-signals.ts'
-import {
-  readRequest,
-  ToolFetchError,
-  ToolInputError,
-  ToolLimitError,
-} from './serp-preview.ts'
-import { isBrowserRequestFromSameSite, type SitemapFetcher } from './sitemap.ts'
+import type { SitemapFetcher } from './sitemap.ts'
 
 const USER_AGENT = 'SEO-Checker/1.0 (+https://seoskill.dev/tools/seo-checker)'
 

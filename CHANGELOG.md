@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.97.2
+
+### Fixed
+
+- Google updates that Google posts as released some days after the
+  release start on the date Google gives in its post, instead of the day
+  it posted. The December 2026 core update now runs from 2 to 18 December
+  in `seo report`, `seo compare`, update alerts and the traffic drop
+  check, so a drop in early December finds it. The saved ranking history
+  adds the November and December 2026 updates.
+
 ## 0.97.1
 
 ### Fixed

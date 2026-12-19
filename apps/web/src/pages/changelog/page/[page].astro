@@ -1,0 +1,65 @@
+---
+// One older page of the changelog list, such as /changelog/page/2, 30
+// entries newest first. /changelog fetches these as the reader scrolls; each
+// also stands on its own, with a link to the next older page.
+import ChangelogFeed from '@/components/ChangelogFeed.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import { type ChangelogEntry, changelogListPages, groupByMonth, listPath, monthName } from '@/content/changelog'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+export function getStaticPaths() {
+  const pages = changelogListPages()
+  return pages.slice(1).map((entries, index) => ({
+    params: { page: String(index + 2) },
+    props: { entries, page: index + 2, total: pages.length },
+  }))
+}
+
+type Props = { entries: ChangelogEntry[]; page: number; total: number }
+
+const { entries, page, total } = Astro.props
+const newest = entries[0]?.date ?? ''
+const oldest = entries.at(-1)?.date ?? ''
+const span = (date: string) => monthName(date.slice(0, 7))
+const covers = span(newest) === span(oldest) ? span(newest) : `${span(oldest)} to ${span(newest)}`
+const older = page < total ? { href: listPath(page + 1), label: `Page ${page + 1} of ${total}` } : undefined
+const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Changelog', href: '/changelog' }, { label: `Page ${page}` }]
+---
+
+<BaseLayout
+  title={`Changelog page ${page} of ${total}`}
+  description={`${entries.length} earlier changes in SEO Skill from ${covers}, newest first, from new reports and free tools to fixes your agent would notice.`}
+  canonicalPath={listPath(page)}
+  schemaType="CollectionPage"
+  {breadcrumbs}
+  dateModified={newest}
+  framed={false}
+>
+  <main data-agent-content>
+    <LandingHero
+      title={`Changelog page ${page} of ${total}`}
+      lead={`Earlier changes in SEO Skill from ${covers}, newest first, with what each one lets your agent do.`}
+      setupId="changelog-page-setup"
+    >
+      <p class="text-center text-base/7">
+        <a class="font-medium text-foreground underline underline-offset-4" href="/changelog">See the latest changes</a>
+      </p>
+    </LandingHero>
+
+    <div class="space-y-24 py-16 sm:space-y-32 sm:py-24">
+      <ChangelogFeed months={groupByMonth(entries)} {older} />
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Add SEO Skill to your agent"
+          text="Paste the prompt into your agent. It adds the hosted MCP server, which picks up each new change the day it ships."
+        />
+        <SetupPrompts id="changelog-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

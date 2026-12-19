@@ -3,6 +3,7 @@
 // them now, so links and search results keep working.
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { changelogMonthRedirects } from '../src/content/changelog/index.ts'
 import {
   legacyReportAliases,
   reportDestination,
@@ -140,16 +141,21 @@ export function reportRedirects() {
 }
 
 export function redirectRules() {
-  const rules = [...Object.entries(pageRedirects), ...reportRedirects()]
+  const rules = [
+    ...Object.entries(pageRedirects),
+    ...reportRedirects(),
+    ...changelogMonthRedirects(),
+  ]
   const lines = []
   for (const [from, to] of rules) {
     lines.push(`${from} ${to} 301`)
     if (from.endsWith('/')) continue
     // The Markdown twin of each old page goes to the new page's twin, or to
     // the same place when the new home is on another site.
-    const twin = to.startsWith('https://')
-      ? to
-      : `${to === '/' ? '/index' : to}.md`
+    const page = to.split('#')[0]
+    const twin = page.startsWith('https://')
+      ? page
+      : `${page === '/' ? '/index' : page}.md`
     lines.push(`${from}.md ${twin} 301`)
   }
   // Anything else under the old report and feature paths.

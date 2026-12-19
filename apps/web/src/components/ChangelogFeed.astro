@@ -1,14 +1,15 @@
 ---
-// Changelog months with their days and entries, then a link to the next
-// older month's page. As the link scrolls near, the script fetches that
-// static page and adds its month here, so the history loads a month at a
-// time; without JavaScript the link still works. The kind filter, when the
-// page has one, applies to loaded months too.
+// One page of the changelog list: its entries by month and day, each title
+// linking to the entry's own page, then a link to the next older page. As
+// that link scrolls near, the script fetches the page and adds its entries
+// here, joining a month or day that carries on from this page; without
+// JavaScript the link still works. The kind filter, when the page has one,
+// applies to loaded entries too.
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
 import HugeIcon from './HugeIcon.astro'
-import { type ChangelogMonth, changelogMonthPath, monthName } from '@/content/changelog'
+import { type ChangelogMonth, entryPath, monthName } from '@/content/changelog'
 
-type Props = { months: ChangelogMonth[]; older?: ChangelogMonth }
+type Props = { months: ChangelogMonth[]; older?: { href: string; label: string } }
 
 const { months, older } = Astro.props
 
@@ -37,13 +38,13 @@ const parts = (text: string) => text.split('`').map((value, index) => ({ value, 
 <div class="space-y-24 sm:space-y-32" data-changelog-feed>
   {
     months.map((month) => (
-      <section class="site-frame" aria-labelledby={`m-${month.key}`} data-changelog-month>
-        <h2 id={`m-${month.key}`} class="mb-10 text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+      <section class="site-frame" aria-labelledby={`m-${month.key}`} data-changelog-month={month.key}>
+        <h2 id={`m-${month.key}`} class="mb-10 scroll-mt-24 text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
           {monthName(month.key)}
         </h2>
-        <div class="space-y-12 sm:space-y-16">
+        <div class="space-y-12 sm:space-y-16" data-changelog-days>
           {days(month).map((day) => (
-            <section id={day.date} class="grid scroll-mt-24 gap-4 sm:grid-cols-[10rem_1fr] sm:gap-10" aria-labelledby={`d-${day.date}`} data-changelog-day>
+            <section id={day.date} class="grid scroll-mt-24 gap-4 sm:grid-cols-[10rem_1fr] sm:gap-10" aria-labelledby={`d-${day.date}`} data-changelog-day={day.date}>
               <div class="sm:sticky sm:top-24 sm:self-start">
                 <h3 id={`d-${day.date}`} class="text-base/6 font-medium text-foreground">
                   <a href={`#${day.date}`} class="no-underline">
@@ -52,12 +53,14 @@ const parts = (text: string) => text.split('`').map((value, index) => ({ value, 
                 </h3>
                 <p class="text-sm/6 text-foreground-muted">{format(day.date, { weekday: 'long' })}</p>
               </div>
-              <div class="space-y-2">
+              <div class="space-y-2" data-changelog-entries>
                 {day.entries.map((entry) => (
                   <article class="rounded-lg bg-muted p-6" data-changelog-kind={entry.kind}>
                     <p class:list={['text-sm/6 font-medium', kindColour[entry.kind]]}>{entry.kind}</p>
                     <h4 class="mt-1 text-lg/7 font-medium text-foreground">
-                      {parts(entry.title).map((part) => (part.code ? <code class={codeClass}>{part.value}</code> : part.value))}
+                      <a href={entryPath(entry)} class="no-underline underline-offset-4 hover:underline">
+                        {parts(entry.title).map((part) => (part.code ? <code class={codeClass}>{part.value}</code> : part.value))}
+                      </a>
                     </h4>
                     <p class="mt-2 max-w-3xl text-base/7 text-foreground-muted">
                       {parts(entry.text).map((part) => (part.code ? <code class={codeClass}>{part.value}</code> : part.value))}
@@ -89,12 +92,12 @@ const parts = (text: string) => text.split('`').map((value, index) => ({ value, 
     older ? (
       <div class="site-frame" data-changelog-more>
         <a
-          href={changelogMonthPath(older.key)}
+          href={older.href}
           class="flex items-center justify-between gap-4 rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover sm:ml-[12.5rem]"
         >
           <span>
             <span class="block text-base/6 font-medium text-foreground">Earlier changes</span>
-            <span class="block text-sm/6 text-foreground-muted" data-changelog-more-label>{monthName(older.key)}, {older.entries.length} changes</span>
+            <span class="block text-sm/6 text-foreground-muted">{older.label}</span>
           </span>
           <HugeIcon icon={ArrowRight01Icon} class="size-5 text-foreground-soft" />
         </a>
@@ -167,7 +170,7 @@ const parts = (text: string) => text.split('`').map((value, index) => ({ value, 
       const response = await fetch(link.href)
       if (!response.ok) throw new Error(String(response.status))
       const page = new DOMParser().parseFromString(await response.text(), 'text/html')
-      for (const month of page.querySelectorAll('[data-changelog-feed] [data-changelog-month]')) more.before(document.adoptNode(month))
+      for (const month of page.querySelectorAll<HTMLElement>('[data-changelog-feed] [data-changelog-month]')) addMonth(more, month)
       const next = page.querySelector<HTMLElement>('[data-changelog-feed] [data-changelog-more]')
       if (next) {
         more.replaceWith(document.adoptNode(next))
@@ -178,6 +181,25 @@ const parts = (text: string) => text.split('`').map((value, index) => ({ value, 
       applyFilter()
     } catch {
       // The link still works when the fetch fails.
+    }
+  }
+
+  // A month or day can carry on from one list page to the next, so its
+  // entries join the one already shown instead of repeating its heading.
+  function addMonth(more: HTMLElement, month: HTMLElement) {
+    const shown = [...document.querySelectorAll<HTMLElement>('[data-changelog-feed] [data-changelog-month]')].at(-1)
+    if (!shown || shown.dataset.changelogMonth !== month.dataset.changelogMonth) {
+      more.before(document.adoptNode(month))
+      return
+    }
+    const days = shown.querySelector('[data-changelog-days]')
+    for (const day of month.querySelectorAll<HTMLElement>('[data-changelog-day]')) {
+      const last = [...shown.querySelectorAll<HTMLElement>('[data-changelog-day]')].at(-1)
+      if (last && last.dataset.changelogDay === day.dataset.changelogDay) {
+        last.querySelector('[data-changelog-entries]')?.append(...[...day.querySelectorAll('[data-changelog-kind]')].map((entry) => document.adoptNode(entry)))
+      } else {
+        days?.append(document.adoptNode(day))
+      }
     }
   }
 

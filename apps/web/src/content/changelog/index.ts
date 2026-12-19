@@ -7,8 +7,9 @@ import { entries as m2026_11 } from './2026-11.ts'
 import { entries as m2026_12 } from './2026-12.ts'
 import { entries as m2026_12_01 } from './2026-12-01.ts'
 
-// The /changelog page. Entries live in one file per month, such as
-// 2026-11.ts, newest first; a new month gets a new file, imported below.
+// The changelog. Entries live in one file per month, such as 2026-11.ts,
+// newest first; a new month gets a new file, imported below. Each entry gets
+// its own page, and /changelog lists them all, 30 to a page.
 // The thread that ships a pull request adds its entry in the same pull
 // request; the rules are in the root AGENTS.md under "Changelog". Backticks
 // mark the rare command an entry has to name.
@@ -40,13 +41,15 @@ export const changelog: ChangelogEntry[] = [
 
 export type ChangelogMonth = { key: string; entries: ChangelogEntry[] }
 
-// Months newest first, each with its entries newest first. The sort is
-// stable, so entries on one day keep the order they are written in.
-export function changelogMonths(): ChangelogMonth[] {
+// Every entry newest first. The sort is stable, so entries on one day keep
+// the order they are written in.
+export const changelogEntries = (): ChangelogEntry[] =>
+  [...changelog].sort((a, b) => b.date.localeCompare(a.date))
+
+// Entries grouped by month, newest first.
+export function groupByMonth(entries: ChangelogEntry[]): ChangelogMonth[] {
   const months: ChangelogMonth[] = []
-  for (const entry of [...changelog].sort((a, b) =>
-    b.date.localeCompare(a.date),
-  )) {
+  for (const entry of entries) {
     const key = entry.date.slice(0, 7)
     const month = months.at(-1)
     if (month?.key === key) month.entries.push(entry)
@@ -55,19 +58,54 @@ export function changelogMonths(): ChangelogMonth[] {
   return months
 }
 
-// /changelog shows the newest month, and the month before while the newest
-// has fewer than 10 entries. Each older month has its own page, which
-// /changelog loads in as the reader scrolls.
-export function changelogPages(): {
-  front: ChangelogMonth[]
-  archive: ChangelogMonth[]
-} {
-  const months = changelogMonths()
-  const front = (months[0]?.entries.length ?? 0) < 10 ? 2 : 1
-  return { front: months.slice(0, front), archive: months.slice(front) }
+export const changelogMonths = () => groupByMonth(changelogEntries())
+
+const plain = (text: string) => text.replace(/`/g, '')
+
+// Each entry has its own page, such as
+// /changelog/2026-12-19-free-tools-go-up-to-100-checks-a-day-on-a-plan, from
+// its date and title. Changing a shipped entry's title changes its address.
+export const entrySlug = (entry: ChangelogEntry) =>
+  `${entry.date}-${plain(entry.title)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}`
+
+export const entryPath = (entry: ChangelogEntry) =>
+  `/changelog/${entrySlug(entry)}`
+
+// The list is paged by count, newest first: /changelog, then
+// /changelog/page/2 and on. A month can hold over a hundred entries, so
+// pages by count keep each one far under seo lint's 200,000 characters.
+export const changelogPageSize = 30
+
+export const listPath = (page: number) =>
+  page === 1 ? '/changelog' : `/changelog/page/${page}`
+
+export function changelogListPages(): ChangelogEntry[][] {
+  const entries = changelogEntries()
+  const pages: ChangelogEntry[][] = []
+  for (let index = 0; index < entries.length; index += changelogPageSize) {
+    pages.push(entries.slice(index, index + changelogPageSize))
+  }
+  return pages
 }
 
-export const changelogMonthPath = (key: string) => `/changelog/${key}`
+// Months used to have their own pages, such as /changelog/2026-10. Each
+// now goes to the list page where that month starts, rebuilt on each deploy.
+export function changelogMonthRedirects(): [string, string][] {
+  const seen = new Set<string>()
+  const rules: [string, string][] = []
+  changelogListPages().forEach((entries, index) => {
+    for (const entry of entries) {
+      const key = entry.date.slice(0, 7)
+      if (seen.has(key)) continue
+      seen.add(key)
+      rules.push([`/changelog/${key}`, `${listPath(index + 1)}#m-${key}`])
+    }
+  })
+  return rules
+}
 
 // "November 2026" for "2026-11".
 export const monthName = (key: string) =>
@@ -77,7 +115,14 @@ export const monthName = (key: string) =>
     timeZone: 'UTC',
   })
 
-export const changelogPaths = () => [
-  '/changelog',
-  ...changelogPages().archive.map((month) => changelogMonthPath(month.key)),
-]
+export function changelogPaths() {
+  const entries = changelogEntries().map(entryPath)
+  const duplicate = entries.find(
+    (path, index) => entries.indexOf(path) !== index,
+  )
+  if (duplicate) throw new Error(`Two changelog entries share ${duplicate}`)
+  return [
+    ...changelogListPages().map((_, index) => listPath(index + 1)),
+    ...entries,
+  ]
+}

@@ -107,11 +107,13 @@ seoskill.dev under `apps/web/src/content/docs/`.
 
 The thread that ships a PR writes its entry for seoskill.dev/changelog
 (`apps/web/src/content/changelog/`, one file per month) in the same PR,
-before it merges.
+before it merges. Each entry gets its own page,
+`/changelog/<date>-<title as a slug>`, and the list at `/changelog` and
+`/changelog/page/<n>` is built from the entries, 30 to a page.
 Entries are written by hand, never generated from commits.
-Never submit `/changelog` or a `/changelog/<month>` page to Index My Site:
-they get no search traffic, so it wastes credits. Other new live URLs
-still go.
+Never submit any changelog page to Index My Site: not `/changelog`, a list
+page or an entry page. They get no search traffic, so it wastes credits.
+Other new live URLs still go.
 
 - Add an entry only for a change a person would notice: something new they
   can do, something that works better, or a fix for a problem they could
@@ -136,10 +138,13 @@ still go.
 - `kind` is New, Improved or Fixed, and `date` is the day it merges.
   Several PRs for one feature share one entry: update it instead of adding
   another.
+- The date and title make the entry page's address, so don't change them
+  once the entry has shipped. Fix a typo in the text instead.
 - `CHANGELOG.md` stays the npm release notes, so a release PR adds no entry
   of its own.
-- Build the site and run `seo lint apps/web/dist/changelog/index.html`: 0
-  errors and 0 warnings.
+- Build the site and run `seo lint` on `apps/web/dist/changelog/index.html`
+  and on the new entry's page under `apps/web/dist/changelog/`: 0 errors
+  and 0 warnings.
 
 ## Release and deploy
 

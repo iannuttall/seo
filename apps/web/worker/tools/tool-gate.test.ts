@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   derivePaidToolIdentityFromRequest,
+  FREE_TOOL_DAILY_LIMIT,
   hmacHex,
+  identityLimitFor,
+  PLAN_TOOL_DAILY_LIMIT,
 } from './paid-tool-guard-core.ts'
 import { applyToolGate, TOOL_PASS_HEADER } from './tool-gate.ts'
 
@@ -12,9 +15,20 @@ const now = new Date('2026-12-19T12:00:00.000Z')
 const userId = '0f6f0b9e-1d3a-4c55-9f0e-6a1b2c3d4e5f'
 
 // The pass as the account server writes it (apps/mcp/src/tool-pages.ts).
-async function passFor(account: string, expiry: number, key = passKey) {
+async function passFor(
+  account: string,
+  expiry: number,
+  key = passKey,
+  tier = 'free',
+) {
   const encoded = btoa(account).replace(/=+$/, '')
-  return `${encoded}.${expiry}.${await hmacHex(key, `tool-pass:v1\n${account}\n${expiry}`)}`
+  return `${encoded}.${tier}.${expiry}.${await hmacHex(key, `tool-pass:v2\n${account}\n${tier}\n${expiry}`)}`
+}
+
+// A pass from before tiers, still in browsers for 15 minutes after a deploy.
+async function oldPassFor(account: string, expiry: number) {
+  const encoded = btoa(account).replace(/=+$/, '')
+  return `${encoded}.${expiry}.${await hmacHex(passKey, `tool-pass:v1\n${account}\n${expiry}`)}`
 }
 
 function gateEnv(allowed: boolean) {
@@ -78,12 +92,17 @@ test('a valid pass skips the monthly gate and counts daily limits per account', 
 test('an expired, forged or re-signed pass is treated as signed out', async () => {
   const later = Math.floor(now.getTime() / 1000) + 600
   const good = await passFor(userId, later)
-  const [encoded, expiry, signature] = good.split('.')
+  const [encoded, , expiry, signature] = good.split('.')
   const passes = [
+    // A free pass that claims a plan or the unlimited-tools flag.
+    `${encoded}.plan.${expiry}.${signature}`,
+    `${encoded}.unlimited.${expiry}.${signature}`,
+    // The old format's signature under the new format.
+    `${encoded}.free.${expiry}.${(await oldPassFor(userId, later)).split('.')[2]}`,
     await passFor(userId, Math.floor(now.getTime() / 1000) - 1),
     await passFor(userId, later, 'some-other-secret-with-32-characters-plus'),
-    `${btoa('someone-else').replace(/=+$/, '')}.${expiry}.${signature}`,
-    `${encoded}.${later + 3600}.${signature}`,
+    `${btoa('someone-else').replace(/=+$/, '')}.free.${expiry}.${signature}`,
+    `${encoded}.free.${later + 3600}.${signature}`,
     'not-a-pass',
   ]
   for (const pass of passes) {
@@ -96,6 +115,31 @@ test('an expired, forged or re-signed pass is treated as signed out', async () =
     assert.equal(response?.status, 401, pass)
     assert.equal(fixture.calls.length, 1)
   }
+})
+
+test("a pass's tier sets the daily limit, and an old pass counts as free", async () => {
+  const later = Math.floor(now.getTime() / 1000) + 600
+  const fixture = gateEnv(false)
+  const limitOf = async (pass: string) => {
+    const request = post('/api/tools/backlinks', { [TOOL_PASS_HEADER]: pass })
+    assert.equal(await applyToolGate(request, fixture.env, now), undefined)
+    return identityLimitFor(request, FREE_TOOL_DAILY_LIMIT)
+  }
+  assert.equal(
+    await limitOf(await passFor(userId, later)),
+    FREE_TOOL_DAILY_LIMIT,
+  )
+  assert.equal(
+    await limitOf(await oldPassFor(userId, later)),
+    FREE_TOOL_DAILY_LIMIT,
+  )
+  for (const tier of ['plan', 'unlimited']) {
+    assert.equal(
+      await limitOf(await passFor(userId, later, passKey, tier)),
+      PLAN_TOOL_DAILY_LIMIT,
+    )
+  }
+  assert.equal(fixture.calls.length, 0)
 })
 
 test('signed out, a step of a tool shares its monthly run', async () => {

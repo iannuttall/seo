@@ -6,7 +6,9 @@ import {
 } from '@seo/core/commands'
 import { aiSearchFree, aiSearchPaid, forgetAiSearch } from './ai-search.ts'
 import { propertyChoices } from './audit/choices.ts'
+import { betaFlags } from './beta.ts'
 import { directory } from './google.ts'
+import { charge, MARKUP, onPlanWithUsage } from './meter.ts'
 import { accountsOf } from './store.ts'
 
 // JSON for the free tools on the seoskill.dev site, read with the account
@@ -42,6 +44,7 @@ export async function toolRoute(
   userId: string | null,
   waitUntil: (promise: Promise<unknown>) => void = () => {},
 ): Promise<Response> {
+  if (path === '/account/tools/charge') return chargeToolRun(request, env)
   const paid = path === '/account/tools/ai-search/answers'
   if (request.method !== (paid ? 'POST' : 'GET')) {
     return json({ error: 'not_found' }, 404)
@@ -62,7 +65,9 @@ export async function toolRoute(
   if (path === '/account/tools/pass') {
     if (!userId) return json({ error: 'not_signed_in' }, 401)
     if (!env.TOOL_PASS_KEY) return json({ error: 'unavailable' }, 503)
-    return json(await toolPass(env.TOOL_PASS_KEY, userId))
+    return json(
+      await toolPass(env.TOOL_PASS_KEY, userId, await toolTier(env, userId)),
+    )
   }
   if (!userId) return json({ error: 'not_signed_in' }, 401)
   const property = new URL(request.url).searchParams.get('property') ?? ''
@@ -144,16 +149,21 @@ export async function toolRoute(
 
 // The site's free tools stop after one free run a month for signed-out
 // visitors. The site Worker cannot read this server's cookie, so a signed-in
-// page asks here for a pass it sends with each tool request: the account id
-// and an expiry, signed with TOOL_PASS_KEY, which the site Worker shares
-// (apps/web/worker/tools/tool-gate.ts).
+// page asks here for a pass it sends with each tool request: the account id,
+// its tier and an expiry, signed with TOOL_PASS_KEY, which the site Worker
+// shares (apps/web/worker/tools/tool-gate.ts).
 const PASS_TTL_SECONDS = 15 * 60
 
-async function toolPass(
-  key: string,
-  userId: string,
-): Promise<{ pass: string; expiresAt: number }> {
-  const expiry = Math.floor(Date.now() / 1000) + PASS_TTL_SECONDS
+type ToolTier = 'free' | 'plan' | 'unlimited'
+
+// What the free tools allow the account: everything for the unlimited-tools
+// flag, a plan's limits while it has usage left, else the free account's.
+async function toolTier(env: Env, userId: string): Promise<ToolTier> {
+  if ((await betaFlags(env, userId)).has('unlimited-tools')) return 'unlimited'
+  return (await onPlanWithUsage(env, userId)) ? 'plan' : 'free'
+}
+
+async function hmacHex(key: string, text: string): Promise<string> {
   const encoder = new TextEncoder()
   const hmac = await crypto.subtle.importKey(
     'raw',
@@ -162,19 +172,69 @@ async function toolPass(
     false,
     ['sign'],
   )
-  const signature = await crypto.subtle.sign(
-    'HMAC',
-    hmac,
-    encoder.encode(`tool-pass:v1\n${userId}\n${expiry}`),
-  )
-  const hex = Array.from(new Uint8Array(signature), (byte) =>
+  const signature = await crypto.subtle.sign('HMAC', hmac, encoder.encode(text))
+  return Array.from(new Uint8Array(signature), (byte) =>
     byte.toString(16).padStart(2, '0'),
   ).join('')
+}
+
+async function toolPass(
+  key: string,
+  userId: string,
+  tier: ToolTier,
+): Promise<{ pass: string; expiresAt: number }> {
+  const expiry = Math.floor(Date.now() / 1000) + PASS_TTL_SECONDS
+  const signature = await hmacHex(
+    key,
+    `tool-pass:v2\n${userId}\n${tier}\n${expiry}`,
+  )
   const account = btoa(userId)
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '')
-  return { pass: `${account}.${expiry}.${hex}`, expiresAt: expiry * 1000 }
+  return {
+    pass: `${account}.${tier}.${expiry}.${signature}`,
+    expiresAt: expiry * 1000,
+  }
+}
+
+// A run of a paid-data tool by an account on a plan, sent by the site Worker
+// over its service binding once the run is done, charged to the plan's usage
+// at what DataForSEO charged. The body is signed with TOOL_PASS_KEY, so only the site
+// Worker can send one, and it must be fresh.
+const CHARGE_HEADER = 'x-seo-tool-charge'
+const CHARGE_MAX_AGE_MS = 5 * 60_000
+const CHARGE_MAX_USD = 1
+
+async function chargeToolRun(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST' || !env.TOOL_PASS_KEY) {
+    return json({ error: 'not_found' }, 404)
+  }
+  const text = await request.text()
+  const signature = request.headers.get(CHARGE_HEADER) ?? ''
+  const expected = await hmacHex(env.TOOL_PASS_KEY, `tool-charge:v1\n${text}`)
+  let difference = text.length > 1_024 ? 1 : expected.length ^ signature.length
+  for (let index = 0; index < expected.length; index += 1) {
+    difference |= expected.charCodeAt(index) ^ signature.charCodeAt(index)
+  }
+  if (difference !== 0) return json({ error: 'not_found' }, 404)
+  const body = JSON.parse(text) as {
+    account?: unknown
+    costUsd?: unknown
+    at?: unknown
+  }
+  if (
+    typeof body.account !== 'string' ||
+    typeof body.costUsd !== 'number' ||
+    !(body.costUsd > 0 && body.costUsd <= CHARGE_MAX_USD) ||
+    typeof body.at !== 'number' ||
+    Math.abs(Date.now() - body.at) > CHARGE_MAX_AGE_MS
+  ) {
+    return json({ error: 'invalid' }, 400)
+  }
+  // At cost: charge adds research's MARKUP, which the free tools don't.
+  await charge(env, body.account, body.costUsd / MARKUP)
+  return json({ charged: true })
 }
 
 // The AI traffic checker's breakdown, kept a few minutes per person and

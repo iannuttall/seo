@@ -26,6 +26,8 @@ import {
 } from './page-signals.ts'
 import {
   derivePaidToolIdentityFromRequest,
+  identityLimitFor,
+  paidToolIdentityLimit,
   paidToolQuotaObjectName,
   utcDay,
 } from './paid-tool-guard-core.ts'
@@ -872,6 +874,10 @@ async function renderAllowed(
         identityHash,
         tool: 'googlebot-render',
         providerDailyLimit: limit,
+        identityLimit: identityLimitFor(
+          request,
+          paidToolIdentityLimit('googlebot-render'),
+        ),
       },
     )
     if (reservation.allowed) return null

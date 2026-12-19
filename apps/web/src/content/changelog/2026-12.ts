@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
     kind: 'Improved',
+    title: 'Free tools go up to 100 checks a day on a plan',
+    text: 'On a plan, each free tool on seoskill.dev runs up to 100 times a day instead of 3 or 10. Checks that read DataForSEO data use your plan at what the check cost, usually a few cents.',
+    link: {
+      href: '/pricing',
+      label: 'See what a plan includes',
+    },
+  },
+  {
+    date: '2026-12-19',
+    kind: 'Improved',
     title: 'Score 25 pages of your site with the free SEO checker',
     text: 'The free SEO checker now reads up to 25 pages of your site, follows their links and scores the site out of 100, with the points each problem cost and the fix for it.',
     points: [

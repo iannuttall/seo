@@ -4,8 +4,11 @@ import type {
   ToolIdentityReservationInput,
 } from './paid-tool-guard.ts'
 import {
+  dailyLimitMessage,
   derivePaidToolIdentityFromRequest,
   FREE_TOOL_DAILY_LIMIT,
+  identityLimitFor,
+  PLAN_TOOL_DAILY_LIMIT,
   type PublicWorkerToolId,
   paidToolQuotaObjectName,
   utcDay,
@@ -76,7 +79,7 @@ function validReservation(
     reservation.tool === tool &&
     Number.isSafeInteger(reservation.identityRemaining) &&
     reservation.identityRemaining >= 0 &&
-    reservation.identityRemaining <= FREE_TOOL_DAILY_LIMIT &&
+    reservation.identityRemaining <= PLAN_TOOL_DAILY_LIMIT &&
     reservation.resetAt === expectedResetAt
   )
 }
@@ -119,16 +122,15 @@ export async function applyDailyToolQuota(
       day,
       identityHash,
       tool,
+      identityLimit: identityLimitFor(request, FREE_TOOL_DAILY_LIMIT),
     })
     if (!validReservation(reservation, day, tool)) {
       throw new Error('Invalid quota response.')
     }
     if (!reservation.allowed) {
-      return jsonResponse(
-        { error: 'Daily check limit reached. Try again tomorrow.' },
-        429,
-        { 'retry-after': retryAfter(reservation.resetAt, now) },
-      )
+      return jsonResponse({ error: dailyLimitMessage(request) }, 429, {
+        'retry-after': retryAfter(reservation.resetAt, now),
+      })
     }
   } catch {
     return jsonResponse({ error: 'The tool is temporarily unavailable.' }, 503)

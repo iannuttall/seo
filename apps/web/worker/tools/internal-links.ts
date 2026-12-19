@@ -23,6 +23,8 @@ import { jsonResponse, readBoundedBytes } from './http.ts'
 import { parsePublicUrl, tracePage } from './page-signals.ts'
 import {
   derivePaidToolIdentityFromRequest,
+  identityLimitFor,
+  paidToolIdentityLimit,
   paidToolQuotaObjectName,
   utcDay,
 } from './paid-tool-guard-core.ts'
@@ -328,6 +330,10 @@ async function jevFor(
         identityHash,
         tool: 'internal-links-jev',
         providerDailyLimit: limit,
+        identityLimit: identityLimitFor(
+          request,
+          paidToolIdentityLimit('internal-links-jev'),
+        ),
       },
     )
     return reservation.allowed ? typesafeDecisionModel({ apiKey }) : null

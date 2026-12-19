@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
     kind: 'Fixed',
+    title: 'The writing check catches reframes split over two sentences',
+    text: 'Lines like "It isn\'t a list of links. It\'s the pages AI answers cite." and "Google doesn\'t rank pages. It ranks answers." are now errors, however long the first sentence runs, and in lower case posts too.',
+    link: {
+      href: '/docs/lint#catch-reframes-split-over-two-sentences',
+      label: 'Catch reframes split over two sentences',
+    },
+  },
+  {
+    date: '2026-12-19',
+    kind: 'Fixed',
     title: 'Know when to reconnect Bing',
     text: 'If Bing rejects your saved sign-in, your account page shows which account needs a new sign-in. A temporary failure now prompts your agent to try again later.',
     link: {

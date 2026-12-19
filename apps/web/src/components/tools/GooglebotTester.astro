@@ -57,7 +57,7 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
     </div>
 
     <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
-      <p class="text-base font-medium text-foreground">Give the fixes to your agent</p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Give the fixes to your agent</p>
       <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
       <div class="relative mt-4">
         <pre
@@ -81,20 +81,20 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
     <ol data-steps class="space-y-2" aria-live="polite"></ol>
 
     <div data-only-js hidden class="rounded-lg bg-muted p-5 sm:p-6">
-      <p class="text-base font-medium text-foreground">Only there after JavaScript runs</p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Only there after JavaScript runs</p>
       <p class="mt-1 text-sm/6 text-foreground-muted">What the browser added to the HTML your server sent. Google reads it after rendering; crawlers that skip JavaScript never do.</p>
       <div data-only-js-lists class="mt-4 grid gap-6 sm:grid-cols-2"></div>
     </div>
 
     <div data-crawlers hidden class="rounded-lg bg-muted p-5 sm:p-6">
-      <p class="text-base font-medium text-foreground">What AI crawlers can read</p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">What AI crawlers can read</p>
       <p data-crawlers-note class="mt-1 text-sm/6 text-foreground-muted"></p>
       <ul data-crawler-list class="mt-4 divide-y divide-border text-sm"></ul>
     </div>
 
     <div data-source hidden class="rounded-lg bg-muted p-5 sm:p-6">
       <div class="flex flex-col gap-3">
-        <p class="text-base font-medium text-foreground">The HTML, the redirects and the headers</p>
+        <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">The HTML, the redirects and the headers</p>
         <div role="tablist" aria-label="What to show" class="inline-flex h-9 w-fit max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-background p-0.5 text-xs" data-source-tabs>
           <button type="button" role="tab" data-tab="rendered" class="rounded-md px-2.5 py-1.5">After JavaScript</button>
           <button type="button" role="tab" data-tab="raw" class="rounded-md px-2.5 py-1.5">Before JavaScript</button>

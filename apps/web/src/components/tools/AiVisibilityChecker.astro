@@ -39,7 +39,7 @@ const head = 'py-2 pr-3 font-normal'
 
   <form data-ask-form hidden class="space-y-5 rounded-lg bg-muted p-5 text-left sm:p-6" novalidate>
     <div class="space-y-1">
-      <p class="text-base font-medium text-foreground">Questions for <span data-ask-site></span></p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Questions for <span data-ask-site></span></p>
       <p data-ask-note class="text-sm/6 text-foreground-muted"></p>
     </div>
 
@@ -100,13 +100,13 @@ const head = 'py-2 pr-3 font-normal'
     </div>
 
     <div data-next hidden class="rounded-lg bg-muted p-5 sm:p-6">
-      <p class="text-base font-medium text-foreground">What to do next</p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">What to do next</p>
       <ol data-next-list class="mt-3 list-decimal space-y-2 pl-5 text-sm/6 text-foreground-muted marker:text-foreground-soft"></ol>
     </div>
 
     <div class="space-y-5 rounded-lg bg-muted p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-base font-medium text-foreground">Every answer</p>
+        <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Every answer</p>
         <button data-download type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Download CSV</button>
       </div>
       <div class="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
@@ -158,7 +158,7 @@ const head = 'py-2 pr-3 font-normal'
     </div>
 
     <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
-      <p class="text-base font-medium text-foreground">Give the result to your agent</p>
+      <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Give the result to your agent</p>
       <p class="mt-1 text-sm/6 text-foreground-muted">Every answer, the sites cited instead of you and what ChatGPT searched, with what to do about it. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.</p>
       <div class="relative mt-4">
         <pre id="ai-visibility-fix-prompt" data-fix-full class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>

@@ -1,0 +1,86 @@
+---
+// The newest Google core update: announced, rolling out (with the day it is
+// on) or finished. Drawn from the saved history at build time, then again
+// from Google's live feed in the browser, so the post never states a status
+// that has gone stale.
+import {
+  searchUpdatesFromIncidents,
+  withRankingHistory,
+} from '@seo/core/updates/browser'
+import { describeUpdates } from '@/lib/google-updates'
+import { latestCoreLines } from '@/lib/core-updates'
+
+const lines = latestCoreLines(
+  describeUpdates(
+    searchUpdatesFromIncidents(withRankingHistory([]), {
+      product: 'Ranking',
+      limit: Number.POSITIVE_INFINITY,
+    }),
+  ),
+  Date.now(),
+)
+---
+
+<figure class="mt-8 mb-10" data-latest-core>
+  <div class="rounded-lg bg-muted p-4 sm:p-6">
+    <p class="text-sm font-medium text-foreground">Latest Google core update</p>
+    <div class="mt-3 space-y-3" data-lines aria-live="polite">
+      {lines.map((line) => (
+        <div>
+          <p class="text-lg/7 font-medium text-foreground">{line.title}</p>
+          <p class="text-[0.9375rem]/6 text-foreground-muted">
+            {line.text}{' '}
+            <a class="text-foreground underline underline-offset-4" href={line.url}>Google’s post</a>
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+  <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">
+    From Google’s Search Status Dashboard, read again when this page opens.
+  </figcaption>
+</figure>
+
+<script>
+  import {
+    type SearchStatusIncident,
+    searchUpdatesFromIncidents,
+    withRankingHistory,
+  } from '@seo/core/updates/browser'
+  import { describeUpdates } from '@/lib/google-updates'
+  import { latestCoreLines } from '@/lib/core-updates'
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-latest-core]')) {
+    const target = root.querySelector<HTMLElement>('[data-lines]')
+    if (!target) continue
+    fetch('https://status.search.google.com/incidents.json', { signal: AbortSignal.timeout(8000) })
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((live: unknown) => {
+        if (!Array.isArray(live)) return
+        const lines = latestCoreLines(
+          describeUpdates(
+            searchUpdatesFromIncidents(withRankingHistory(live as SearchStatusIncident[]), {
+              product: 'Ranking',
+              limit: Number.POSITIVE_INFINITY,
+            }),
+          ),
+          Date.now(),
+        )
+        const template = target.firstElementChild
+        if (!template) return
+        target.replaceChildren(
+          ...lines.map((line) => {
+            const block = template.cloneNode(true) as HTMLElement
+            const [title, text] = block.querySelectorAll('p')
+            const link = block.querySelector('a')
+            if (!title || !text || !link) return block
+            title.textContent = line.title
+            link.href = line.url
+            text.replaceChildren(`${line.text} `, link)
+            return block
+          }),
+        )
+      })
+      .catch(() => {})
+  }
+</script>

@@ -13,6 +13,7 @@ import {
   weighByKeyEvents,
 } from './analytics-site.js'
 import { autopilotAsk, autopilotGuide, autopilotState } from './autopilot.js'
+import { bingQuestions } from './bing.js'
 import { CITED_PAGES_SECTION } from './cited-pages.js'
 import { CONTENT_TYPES_SECTION } from './content-types.js'
 import {
@@ -310,6 +311,17 @@ export async function runNext(
   const started = list.issues.filter((issue) => issue.mark === 'started')
   const toBuild = headingLines(context.text, 'pages to build')
   const drafted = toBuild.filter((line) => /https?:\/\//.test(line))
+  // The next page to draft: its search is the line before its path, such
+  // as "invoice app for freelancers /invoice-app-for-freelancers".
+  const nextSearch = toBuild
+    .find((line) => !/https?:\/\//.test(line))
+    ?.split(/\s\/\S*/)[0]
+    ?.replace(/[`"*]/g, '')
+    .replace(/[\s:,;\-\u2013\u2014]+$/, '')
+    .trim()
+  const questions = nextSearch
+    ? await bingQuestions(deps, site, nextSearch)
+    : null
   // A pruned page is gone or redirected, so it has nothing to measure.
   const fixed = list.issues.filter(
     (issue) =>
@@ -397,6 +409,7 @@ export async function runNext(
             drafted.length,
             call,
             included,
+            questions,
           )
         : null,
       gaps ? gapsSection(site, gaps, call) : null,
@@ -787,6 +800,7 @@ function buildSection(
   drafted: number,
   call: Caller,
   included: boolean,
+  questions: string | null,
 ): string {
   const asked = (
     3 * (included ? AI_ANSWER_QUESTION_USAGE_USD : AI_ANSWER_QUESTION_USD)
@@ -795,6 +809,7 @@ function buildSection(
     approved
       ? `${approved} approved ${approved === 1 ? 'page waits' : 'pages wait'} under "## Pages to build" in the business context. Beside the due step, build the first line without a link. Before you write, put together its content brief from research: size the search and its close variants with ${call('research', { action: 'keyword_metrics', keywords: '<search and variants>' })}, or find variants with ${call('research', { action: 'keyword_ideas', keywords: '<search>' })}. Decide one page or several with ${call('research', { action: 'serp_overlap', keywords: '<search and variants>' })}: variants that share most of their top pages belong on this page. Read the results page with ${call('research', { action: 'serp', keywords: '<search>' })} for the intent the top results serve, the People Also Ask questions and the sources the AI Overview cites, and get the headings and word count of the top ${OUTLINE_TOP} pages with ${call('research', { action: 'outlines', keywords: '<search>' })}, which takes a minute or two: work on the brief while it runs and call it again for the rest. Ask the question a buyer would put to an AI assistant for this search with ${call('research', { action: 'ai_answers', target: site, keywords: '<the buyer question>', samples: 3 })}, about $${asked}${included ? ' of usage' : ' on DataForSEO'}: the searches ChatGPT ran before answering, ranked in its notes, are what it looks up to answer that buyer, and the sites it cites are the pages the new one competes with. The brief says which searches the page targets with their volumes, why one page, the intent, its type under "Content types" and what a good one of that type has, the questions to answer, ChatGPT's searches for the buyer question with how many answers ran each (the ones that fit become sections or answers on the page, never pages of their own), the sections the top pages share and what they leave out as a check on coverage rather than an outline to copy, and their word count range as a guide rather than a target, and the JSON-LD the page type uses, holding only facts the page shows. It also says what only this business can show on the page, starting from "## ${WHY_CHOOSE}" in the business context, such as its own testing, data, customer results, photos, screenshots or video, or an expert's view, and who supplies it. Before you write, show the person the brief and ask for what only they can give: their view on the topic, such as what they'd tell a buyer and when they'd send them elsewhere, and the proof they have or who has it, such as data, a test, a customer story or a screenshot. Help them get it where you can. When they can't name anything, tell them the page would restate what already ranks, which Google's guide calls commodity content, and ask whether to build it. Write the page in the site's own templates and the voice in the business context, with their view and proof, so it helps that searcher choose. Link to it from the related pages, and check its copy with ${call('lint', {})}. As you write, keep a short list of what the person should check, most important first: the claims and numbers the page rests on, what you assumed, how you used their view and proof, and the images it needs and how you'll get them. Then give the person the page, the list and the brief, and ask them to read it before it goes live. Does it say something no other page says? Would they send it to a customer? For a page in another language, suggest a native speaker reads it. Publish it the way this project ships changes, only once they say it's ready. Add a link to the page, or to where it waits for them, at the end of its line and save the context. Start the next page once the person has read this one, and propose more new pages only once every approved page has a link.`
       : null,
+    approved ? questions : null,
     drafted
       ? `${drafted} ${drafted === 1 ? 'line has' : 'lines have'} a link. When that page is live, remove its line and add its search under "## Tracked searches", if there is room, so progress follows it. When the person dropped it, remove its line.`
       : null,

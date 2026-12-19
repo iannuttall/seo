@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
+    kind: 'New',
+    title: 'New page briefs include the questions people ask Bing',
+    text: 'With Bing connected, the brief for each new page you approve lists the questions people ask Bing about its search, with Bing impressions, so your agent can answer them on the page. It costs nothing from your plan or keys.',
+    link: {
+      href: '/docs/next#add-the-questions-people-ask-bing',
+      label: 'Add the questions people ask Bing',
+    },
+  },
+  {
+    date: '2026-12-19',
     kind: 'Improved',
     title: 'Free tools go up to 100 checks a day on a plan',
     text: 'On a plan, each free tool on seoskill.dev runs up to 100 times a day instead of 3 or 10. Checks that read DataForSEO data use your plan at what the check cost, usually a few cents.',

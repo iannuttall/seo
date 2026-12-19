@@ -1,0 +1,200 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import BotGuide from '@/components/bots/BotGuide.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY } from '@/content/bots/log-study'
+import { CRAWLERS } from '@/lib/bots'
+
+const BOT = 'https://www.semrush.com/bot/'
+const SITE_AUDIT = 'https://www.semrush.com/knowledge-base/en/articles/18179658-troubleshooting-site-audit'
+const ON_PAGE = 'https://www.semrush.com/knowledge-base/en/articles/18178843-why-did-i-get-a-page-is-not-accessible-note-for-some-of-my-pages'
+const log = LOG_STUDY.bots
+const semrush = log['Semrush bots']
+const n = (value: number) => value.toLocaleString('en-US')
+const share = (part: number, whole: number) => ((100 * part) / whole).toFixed(1)
+// Two decimals, and never 100% while any request was fake.
+const exact = (part: number, whole: number) => Math.min((100 * part) / whole, part < whole ? 99.99 : 100).toFixed(2)
+// Requests each token sent from Semrush's own host names in the study week.
+const BACKLINKS = 369_653
+
+const tokens = [
+  { token: 'SemrushBot', blocks: 'Backlink Analytics, Semrush’s index of links', requests: BACKLINKS },
+  { token: 'SiteAuditBot', blocks: 'Site Audit, when a Semrush user audits your site', requests: 270 },
+  { token: 'SemrushBot-BA', blocks: 'Backlink Audit', requests: 1_138 },
+  { token: 'SemrushBot-SI', blocks: 'On Page SEO Checker and similar tools', requests: 172 },
+  { token: 'SemrushBot-SWA', blocks: 'SEO Writing Assistant checking your URLs', requests: 10 },
+  { token: 'SplitSignalBot', blocks: 'SplitSignal SEO A/B tests', requests: 0 },
+  { token: 'SemrushBot-OCOB', blocks: 'Content Toolkit', requests: 0 },
+  { token: 'SemrushBot-FT', blocks: 'Plagiarism Checker and similar tools', requests: 0 },
+  { token: 'RyteBot', blocks: 'Tools from Ryte.com', requests: 0 },
+  { token: 'SemrushBot-ESI', blocks: 'Semrush Enterprise Site Intelligence', requests: 2 },
+]
+
+const facts = [
+  { label: 'Owner', value: 'Semrush' },
+  { label: 'What it does', value: 'Crawls the web for Backlink Analytics, Semrush’s public index of links. Nine more tokens cover Semrush’s other tools', href: BOT },
+  { label: 'User agent seen from Semrush’s addresses', value: CRAWLERS.semrushbot.userAgent, code: true },
+  { label: 'robots.txt token', value: 'SemrushBot, the token for Backlink Analytics. Other tools have their own', href: BOT },
+  { label: 'IP list', value: 'None. Semrush says not to block SemrushBot by IP because it doesn’t use consecutive IP blocks', href: BOT },
+  { label: 'Published subnets', value: '85.208.98.128/25 for Site Audit, and 85.208.98.0/24 for On Page SEO Checker, in Semrush’s help articles', href: SITE_AUDIT },
+  { label: 'Reverse DNS', value: 'Not published. In our logs every real request came from a name ending in bot.semrush.com' },
+  { label: 'Crawl-delay', value: 'Followed up to 10 seconds, and longer delays are cut to 10. Without one, it adjusts to your server’s load', href: BOT },
+  { label: 'robots.txt changes', value: 'Up to an hour or 100 requests to notice', href: BOT },
+  { label: 'robots.txt errors', value: 'A 4xx means no restrictions, so it crawls everything. A 5xx stops it crawling the whole site', href: BOT },
+  { label: 'Subdomains', value: 'Each needs its own robots.txt. Without one, it treats the subdomain as open', href: BOT },
+]
+
+const costs = [
+  {
+    title: 'Blocking SemrushBot doesn’t hide your backlinks',
+    text: 'Links to you sit on other people’s sites, and SemrushBot finds them there. A block on your site stops Semrush reading your pages and the links on them.',
+    href: BOT,
+  },
+  {
+    title: 'It doesn’t stop the other Semrush tools',
+    text: 'SemrushBot is the token Semrush gives for Backlink Analytics. Site Audit, Backlink Audit and the rest have their own tokens, so name each one you want to block.',
+    href: BOT,
+  },
+  {
+    title: 'Blocking SiteAuditBot breaks your own audits',
+    text: 'If you or your agency audit your site in Semrush, SiteAuditBot needs to get in. Semrush’s help gives its subnet for your allowlist.',
+    href: SITE_AUDIT,
+  },
+  {
+    title: 'A Crawl-delay over a second skips On Page SEO Checker',
+    text: 'Semrush says its On Page SEO Checker accepts a Crawl-delay of 1 second only and ignores the page above that. If you use it, give SemrushBot-SI a group of its own with Crawl-delay: 1.',
+    href: ON_PAGE,
+  },
+]
+
+const stats = [
+  { value: n(semrush.requests), label: 'Requests from Semrush’s bots in seven days', text: `On ${semrush.sites} of the 71 sites, more than AhrefsBot’s ${n(log.AhrefsBot.requests)}. ${share(BACKLINKS, semrush.verified)}% of the real ones came from SemrushBot’s backlink crawler.` },
+  { value: `${exact(semrush.verified, semrush.requests)}%`, label: 'Came from a semrush.com name', text: `They resolved to a name under semrush.com and back to the same address. The other ${semrush.fakeRequests} came from ${semrush.fakeIps} addresses, mostly with no host name at all.` },
+  { value: '39', label: 'Addresses behind the backlink crawler', text: 'In two unbroken runs, 85.208.96.193 to .212 and 185.191.171.1 to .19, on networks registered to SEMrush CY LTD.' },
+  { value: n(semrush.robotsFetches), label: 'robots.txt fetches', text: `About ${Math.round(semrush.robotsFetches / semrush.sites / 7)} a site a day, second only to Googlebot in the study. That fits Semrush’s note that a change can take up to an hour or 100 requests to notice.` },
+]
+
+const faq = [
+  {
+    question: 'What is SemrushBot?',
+    answer: 'SemrushBot is the crawler Semrush uses to build Backlink Analytics, its index of links, and the data some of its other tools use. It follows robots.txt and Crawl-delay up to 10 seconds. Semrush’s other tools crawl under nine more tokens.',
+    links: [{ text: 'Semrush uses', href: BOT }],
+  },
+  {
+    question: 'How do I block SemrushBot?',
+    answer: 'Add a group for SemrushBot with Disallow: / to robots.txt, plus a group for each other Semrush token you want to stop, such as SiteAuditBot or SemrushBot-BA. Semrush says it notices a change within an hour or 100 requests. The rule builder above writes all of them.',
+    links: [{ text: 'Semrush says', href: BOT }],
+  },
+  {
+    question: 'Should I block SemrushBot?',
+    answer: 'Only if its crawling costs you something, such as server load. Blocking it doesn’t hide your backlinks, which Semrush finds on other sites, and a Crawl-delay on the SemrushBot group slows it without blocking it.',
+  },
+  {
+    question: 'Can I block SemrushBot by IP?',
+    answer: 'Semrush says not to, because it doesn’t use consecutive IP blocks, and it publishes no IP list for SemrushBot. In our logs its backlink crawler came from 39 addresses in two runs, but Semrush can move them without notice. Use robots.txt instead.',
+    links: [{ text: 'Semrush says not to', href: BOT }],
+  },
+  {
+    question: 'How do I verify SemrushBot?',
+    answer: 'Semrush publishes no way to. The strongest check is a reverse DNS lookup that gives a name under semrush.com, such as 210.bl.bot.semrush.com, which then resolves back to the same address. Only Semrush can create those names, so it’s a strong sign, but not proof Semrush stands behind.',
+  },
+  {
+    question: 'What does SemrushBot do if robots.txt returns an error?',
+    answer: 'A 4xx answer, such as 404 or 403, tells SemrushBot there are no rules, so it crawls everything. A 5xx answer stops it crawling the whole site. Semrush asks for a 200 answer, and handles redirects.',
+    links: [{ text: 'Semrush asks', href: BOT }],
+  },
+  {
+    question: 'What is SiteAuditBot?',
+    answer: 'The crawler behind Semrush’s Site Audit, which runs when a Semrush user audits a site. It has its own robots.txt token and crawls from 85.208.98.128/25, a subnet Semrush says only Site Audit uses.',
+    links: [{ text: 'a subnet Semrush says only Site Audit uses', href: SITE_AUDIT }],
+  },
+]
+
+const task = 'Check whether SemrushBot and the other Semrush bots can reach the pages on my site, including robots.txt rules, Crawl-delay and firewall or CDN blocks. Tell me what each can crawl today and help me set the rules I choose.'
+---
+
+<BotGuide
+  bot="semrushbot"
+  title="What SemrushBot is and how to block or slow it"
+  description="SemrushBot crawls for Semrush’s backlink index. Check if it can reach your site, see the addresses it really uses and block or slow each Semrush bot."
+  h1="SemrushBot and Semrush’s other crawlers"
+  lead="Check whether Semrush’s bots can reach your site, see which of its ten robots.txt tokens blocks what, and decide whether to block or slow them."
+  answer="SemrushBot is the crawler behind Semrush’s backlink index, and nine more robots.txt tokens cover Semrush’s other tools, so blocking SemrushBot alone leaves Site Audit and the rest running. It follows robots.txt and Crawl-delay up to 10 seconds. Semrush publishes no IP list for SemrushBot and says not to block it by IP, so use robots.txt."
+  facts={facts}
+  factsHeading={{ title: 'SemrushBot at a glance', text: 'Everything here comes from Semrush’s bot page and help articles unless it says it was seen in our logs. Semrush doesn’t publish its full user agents.' }}
+  stats={stats}
+  statsHeading={{ title: 'What Semrush’s bots did on 71 sites in a week', text: 'Semrush publishes no IP list for SemrushBot, so we checked each address with a reverse DNS lookup under semrush.com and a forward lookup back.' }}
+  statsCaption="Seven days of Cloudflare logs from 71 sites on one account. Cloudflare samples busy traffic, so counts are its estimates."
+  rulesHeading={{ title: 'Block SemrushBot, slow it down or allow it', text: 'Pick Semrush’s bots and what to do with them. You get the robots.txt group, an nginx rule and a Cloudflare rule expression. Nothing you type leaves your browser.' }}
+  delayNote="SemrushBot follows Crawl-delay up to 10 seconds and cuts longer delays to 10. On Page SEO Checker skips pages with a delay over 1 second."
+  fakesHeading={{ title: 'How to spot a fake SemrushBot', text: 'Semrush publishes no IP list or host names for SemrushBot, so the reverse DNS name is the best check there is.' }}
+  faq={faq}
+  task={task}
+>
+  <Fragment slot="costs">
+    <section class="site-frame" aria-labelledby="tokens-heading">
+      <SectionHeading
+        id="tokens-heading"
+        title="Semrush’s ten robots.txt tokens and what each blocks"
+        text="Each Semrush tool reads its own token, and Semrush doesn’t say any of them follows a SemrushBot group. Name each one you want to stop."
+      />
+      <KeywordTable
+        title="Semrush tokens and their requests"
+        caption="Tokens and what they block from Semrush’s bot page. Requests sent from Semrush’s own host names in seven days of Cloudflare logs from 71 sites."
+        sortBy="requests"
+        columns={[
+          { key: 'token', label: 'Token', format: 'text' },
+          { key: 'blocks', label: 'What it blocks', format: 'text', short: 'Blocks' },
+          { key: 'requests', label: 'Requests in a week', format: 'number', short: 'Requests' },
+        ]}
+        rows={tokens}
+      />
+    </section>
+    <SplitList
+      id="costs-heading"
+      title="Block SemrushBot, slow it or leave it"
+      text="Semrush lists no search engine or AI answer among SemrushBot’s uses, so blocking it is a small decision. It still has side effects."
+      items={costs}
+    />
+  </Fragment>
+
+  <Fragment slot="data">
+    <CompareBars
+      title="Requests from each SEO tool crawler in seven days"
+      caption="Every request that sent each user agent, real or fake. Semrush counts all of its bots. Seven days of Cloudflare logs from 71 sites."
+      rows={[
+        { label: 'Semrush bots', value: semrush.requests, note: `${semrush.sites} sites` },
+        { label: 'AhrefsBot', value: log.AhrefsBot.requests, note: `${log.AhrefsBot.sites} sites` },
+        { label: 'AhrefsSiteAudit', value: log.AhrefsSiteAudit.requests, note: `${log.AhrefsSiteAudit.sites} sites` },
+      ]}
+      highlight="Semrush bots"
+      unit="requests"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Semrush says it doesn’t use consecutive IP blocks. In our logs its backlink crawler used neighbouring addresses in two networks, and its other tools used a third, 85.208.98.0/24. Site Audit came only from inside the 85.208.98.128/25 subnet Semrush gives for it, and On Page SEO Checker from 85.208.98.55 to .60, the addresses Semrush lists.
+    </p>
+    <CodeBlock label="Addresses SemrushBot’s backlink crawler used in a week" value={`85.208.96.193 to 85.208.96.212    20 addresses\n185.191.171.1 to 185.191.171.19   19 addresses`} />
+    <p class="mt-4 max-w-2xl text-base/7 text-foreground-muted">
+      Semrush doesn’t publish these, so treat them as a snapshot. A firewall rule built on them can miss SemrushBot the day Semrush adds an address, and robots.txt works whatever address it comes from.
+    </p>
+  </Fragment>
+
+  <Fragment slot="fakes">
+    <div class="max-w-2xl space-y-4 text-base/7 text-foreground-muted">
+      <p>
+        Fakes were rare and small. {semrush.fakeRequests} of {n(semrush.requests)} requests claiming a Semrush bot came from {semrush.fakeIps} addresses without a semrush.com name, and none of them sent more than 18 requests. Three were Google Cloud machines.
+      </p>
+      <p>
+        The fakes gave themselves away in the user agent. 87 requests used SemrushBot-EO, a token Semrush doesn’t list, and 27 used a plain SemrushBot string with no version, which the backlink crawler never sent. Neither came from a Semrush name.
+      </p>
+    </div>
+    <CodeBlock label="A real SemrushBot request in our logs" value={`host 85.208.96.210\n210.96.208.85.in-addr.arpa domain name pointer 210.bl.bot.semrush.com.\n\nhost 210.bl.bot.semrush.com\n210.bl.bot.semrush.com has address 85.208.96.210`} />
+    <CodeBlock label="Fake user agents from our logs" value={`SemrushBot-EO\nMozilla/5.0 (compatible; SemrushBot; +http://www.semrush.com/bot.html)`} wrap />
+    <p class="mt-4 max-w-2xl text-base/7 text-foreground-muted">
+      Semrush doesn’t document the bot.semrush.com names, so the checker below calls a match probable rather than proven. A real request has bl in the name for the backlink crawler and siteaudit for Site Audit.
+    </p>
+  </Fragment>
+</BotGuide>

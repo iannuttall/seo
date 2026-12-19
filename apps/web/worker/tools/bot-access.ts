@@ -10,6 +10,7 @@ import {
   BOT_FAMILIES,
   type BotFamily,
   CRAWLERS,
+  type Crawler,
   type CrawlerId,
   isBotFamily,
   possessive,
@@ -43,6 +44,8 @@ export type CrawlerAccess = {
   group: string | null
   rule: { line: number; text: string } | null
   crawlDelay: number | null
+  // What the owner says about the group it follows, when that applies.
+  note: string | null
 }
 
 type Fetched = {
@@ -123,7 +126,7 @@ function crawlerAccess(
   content: string,
   state: BotAccess['robots']['state'],
 ): CrawlerAccess {
-  const crawler = CRAWLERS[id]
+  const crawler: Crawler = CRAWLERS[id]
   const base = {
     id,
     token: crawler.token,
@@ -137,6 +140,7 @@ function crawlerAccess(
       group: null,
       rule: null,
       crawlDelay: null,
+      note: null,
     }
   }
   if (!document) {
@@ -146,9 +150,11 @@ function crawlerAccess(
       group: null,
       rule: null,
       crawlDelay: null,
+      note: null,
     }
   }
   const test = testRobotsUrl(document, url, crawler.token, origin)
+  const group = test.groupUserAgents[0] ?? null
   return {
     ...base,
     verdict:
@@ -157,7 +163,7 @@ function crawlerAccess(
         : test.verdict === 'allowed'
           ? 'allowed'
           : 'unknown',
-    group: test.groupUserAgents[0] ?? null,
+    group,
     rule: test.rule
       ? {
           line: test.rule.line,
@@ -165,6 +171,12 @@ function crawlerAccess(
         }
       : null,
     crawlDelay: crawlDelayFor(content, crawler.token),
+    note:
+      group === null || group === '*'
+        ? (crawler.noGroup ?? null)
+        : group !== crawler.token.toLowerCase()
+          ? (crawler.otherGroup ?? null)
+          : null,
   }
 }
 

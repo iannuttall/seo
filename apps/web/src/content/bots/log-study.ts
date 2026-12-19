@@ -2,8 +2,10 @@
 // request logs from 71 sites on one Cloudflare account, all anonymous: no
 // site is named and only totals leave the study. Every request whose user
 // agent claimed a bot was checked against the owner's published IP list,
-// and, for Google and Ahrefs, the reverse and forward DNS check they
-// document. Cloudflare samples busy traffic, so counts are its estimates.
+// and, for Google, Ahrefs and Bing, the reverse and forward DNS check they
+// document. Semrush publishes neither, so its requests count as verified
+// when the address resolves to a semrush.com name and back. Cloudflare
+// samples busy traffic, so counts are its estimates.
 // `requests` covers every request that sent the bot's user agent; the
 // status shares and robots.txt fetches cover the verified ones only.
 
@@ -20,6 +22,8 @@ export type BotLog = {
   status: { ok: number; redirect: number; clientError: number }
   // The busiest site's share of all requests, in percent.
   topSiteShare: number
+  // Requests on each of the seven days, oldest first, real or fake.
+  perDay?: readonly number[]
 }
 
 export const LOG_STUDY = {
@@ -125,6 +129,56 @@ export const LOG_STUDY = {
       status: { ok: 84.5, redirect: 12, clientError: 3.5 },
       topSiteShare: 77.8,
     },
+    Bingbot: {
+      sites: 43,
+      requests: 812_772,
+      verified: 812_653,
+      fakeRequests: 119,
+      fakeIps: 55,
+      ips: 1_273,
+      robotsFetches: 935,
+      status: { ok: 68.4, redirect: 20.7, clientError: 10.8 },
+      topSiteShare: 19.5,
+      perDay: [115_156, 111_637, 109_303, 110_210, 120_449, 118_056, 127_961],
+    },
+    Amazonbot: {
+      sites: 28,
+      requests: 168_087,
+      verified: 167_978,
+      fakeRequests: 109,
+      fakeIps: 4,
+      ips: 432,
+      robotsFetches: 39,
+      status: { ok: 98.2, redirect: 1.8, clientError: 0 },
+      topSiteShare: 90,
+      perDay: [24_783, 24_853, 24_254, 23_711, 23_613, 23_436, 23_437],
+    },
+    'Amzn-SearchBot': {
+      sites: 20,
+      requests: 98_627,
+      verified: 98_627,
+      fakeRequests: 0,
+      fakeIps: 0,
+      ips: 432,
+      robotsFetches: 2,
+      status: { ok: 86.3, redirect: 12.6, clientError: 1.1 },
+      topSiteShare: 32.2,
+      perDay: [12_312, 12_460, 13_036, 14_516, 14_916, 15_663, 15_724],
+    },
+    // Every Semrush bot together. SemrushBot's backlink crawler sent 99.6%
+    // of the requests from Semrush's names.
+    'Semrush bots': {
+      sites: 39,
+      requests: 371_359,
+      verified: 371_245,
+      fakeRequests: 114,
+      fakeIps: 74,
+      ips: 61,
+      robotsFetches: 5_692,
+      status: { ok: 63.5, redirect: 25.3, clientError: 11.2 },
+      topSiteShare: 15.4,
+      perDay: [58_502, 60_109, 61_688, 54_017, 44_573, 43_768, 48_702],
+    },
   } satisfies Record<string, BotLog>,
 } as const
 
@@ -141,6 +195,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 11.3,
     GPTBot: 12.7,
     'OAI-SearchBot': 1.8,
+    Bingbot: 9.9,
+    Amazonbot: 4.8,
   },
   {
     month: 'Feb',
@@ -148,6 +204,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 10.5,
     GPTBot: 12.7,
     'OAI-SearchBot': 2.6,
+    Bingbot: 9.3,
+    Amazonbot: 5.2,
   },
   {
     month: 'Mar',
@@ -155,6 +213,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 11.9,
     GPTBot: 11.7,
     'OAI-SearchBot': 2.3,
+    Bingbot: 8.3,
+    Amazonbot: 4.4,
   },
   {
     month: 'Apr',
@@ -162,6 +222,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 11.5,
     GPTBot: 10.1,
     'OAI-SearchBot': 1.8,
+    Bingbot: 8.2,
+    Amazonbot: 4.7,
   },
   {
     month: 'May',
@@ -169,6 +231,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 9.5,
     GPTBot: 11.6,
     'OAI-SearchBot': 1.6,
+    Bingbot: 8.4,
+    Amazonbot: 5.3,
   },
   {
     month: 'Jun',
@@ -176,6 +240,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 19.6,
     GPTBot: 9.3,
     'OAI-SearchBot': 1.5,
+    Bingbot: 7.9,
+    Amazonbot: 5.5,
   },
   {
     month: 'Jul',
@@ -183,6 +249,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 15.6,
     GPTBot: 9.8,
     'OAI-SearchBot': 1.6,
+    Bingbot: 9,
+    Amazonbot: 6,
   },
   {
     month: 'Aug',
@@ -190,6 +258,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 11.3,
     GPTBot: 7.7,
     'OAI-SearchBot': 3.3,
+    Bingbot: 7.4,
+    Amazonbot: 8.1,
   },
   {
     month: 'Sep',
@@ -197,6 +267,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 11.9,
     GPTBot: 6,
     'OAI-SearchBot': 3.6,
+    Bingbot: 7.1,
+    Amazonbot: 6,
   },
   {
     month: 'Oct',
@@ -204,6 +276,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 12.6,
     GPTBot: 5.5,
     'OAI-SearchBot': 4.4,
+    Bingbot: 7.4,
+    Amazonbot: 4.6,
   },
   {
     month: 'Nov',
@@ -211,6 +285,8 @@ export const RADAR_AI_SHARE = [
     ClaudeBot: 11.4,
     GPTBot: 7.7,
     'OAI-SearchBot': 5.7,
+    Bingbot: 7.9,
+    Amazonbot: 4.1,
   },
 ] as const
 

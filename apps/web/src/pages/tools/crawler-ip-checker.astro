@@ -24,7 +24,7 @@ const n = (value: number) => value.toLocaleString('en-US')
 
 const steps = [
   { title: 'The owner’s published IP lists', text: 'The address is matched against every list Google, OpenAI, Anthropic, Ahrefs, Microsoft, Apple, Perplexity and Amazon publish, read live from their sites and kept for an hour.' },
-  { title: 'Reverse and forward DNS', text: 'The address’s host name is looked up, checked against the exact names Google, Ahrefs, Bing, Apple and Semrush give for their crawlers, then looked up again to make sure it points back to the same address.', href: 'https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests' },
+  { title: 'Reverse and forward DNS', text: 'The address’s host name is looked up, checked against the exact names Google, Ahrefs, Bing and Apple give for their crawlers, then looked up again to make sure it points back to the same address. Semrush publishes no names, so a semrush.com name counts as a strong sign, not proof.', href: 'https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests' },
   { title: 'Who holds the network', text: 'The regional internet registry’s record says which organisation the address is registered to, such as a hosting company or a cloud provider.' },
   { title: 'A plain answer', text: 'Pick the bot the request claimed to be and you get a yes or no for that bot. Leave it on any crawler to see whose crawler it is.' },
 ]
@@ -47,14 +47,19 @@ const faq = [
     links: [{ text: 'Google’s verification page', href: 'https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests' }],
   },
   {
+    question: 'Is an address on Amazon’s, Google’s or Microsoft’s cloud a real crawler?',
+    answer: 'Not by itself. Anyone can rent a machine on AWS, Google Cloud or Azure, and in our logs fakes came from all three. Only the owner’s crawler list or its documented host names prove it. Amazon publishes a separate list for Amazonbot, Amzn-SearchBot and Amzn-User.',
+    links: [{ text: 'a separate list', href: 'https://developer.amazon.com/amazonbot' }],
+  },
+  {
     question: 'How do I check ClaudeBot or GPTBot?',
     answer: 'Anthropic and OpenAI publish IP lists but no host names, so the list is the only check. Anthropic’s bots.json covers all three of its bots. OpenAI publishes a separate list for GPTBot, OAI-SearchBot, ChatGPT-User and OAI-AdsBot.',
     links: [{ text: 'bots.json', href: 'https://claude.com/crawling/bots.json' }],
   },
   {
     question: 'What about crawlers that publish no IP list?',
-    answer: 'Semrush publishes no list and says it doesn’t use consecutive blocks, so the checker uses the reverse DNS check instead. Meta publishes neither. A request that claims to be a crawler with no published list can’t be proved either way from its address.',
-    links: [{ text: 'Semrush publishes no list', href: 'https://www.semrush.com/bot/' }],
+    answer: 'Semrush publishes no IP list or host names for SemrushBot. The checker looks for a name under semrush.com that resolves back to the address, which only Semrush can create, and calls a match probable rather than proven. Meta publishes neither, so a request that claims to be one of its crawlers can’t be checked from its address.',
+    links: [{ text: 'Semrush publishes no IP list or host names for SemrushBot', href: 'https://www.semrush.com/bot/' }],
   },
   {
     question: 'Is my IP address stored?',
@@ -128,7 +133,7 @@ const task = 'Check whether the crawlers that matter can reach the pages on my s
       <section class="site-frame" aria-labelledby="tools-heading">
         <SectionHeading id="tools-heading" title="More free crawler checks" text="The IP checker proves who sent a request. These show what crawlers can read once they arrive." />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <HomeCard title="Bot guides" text="Googlebot, ClaudeBot, GPTBot and AhrefsBot, each with a live check of whether it can reach your site." href="/bots" icon={AiSearchIcon} link="Read the bot guides" />
+          <HomeCard title="Bot guides" text="Googlebot, Bingbot, ClaudeBot, GPTBot, Amazonbot, AhrefsBot and SemrushBot, each with a live check of whether it can reach your site." href="/bots" icon={AiSearchIcon} link="Read the bot guides" />
           <HomeCard title="Server log analyzer" text="Drop in a log file and see which crawlers visited, what they fetched and what they got back." href="/tools/server-log-analyzer" icon={ServerStack01Icon} link="Analyze a log file" />
           <HomeCard title="robots.txt tester" text="Every rule in your robots.txt, any URL tested against any crawler." href="/tools/robots-txt-validator" icon={FileValidationIcon} link="Test robots.txt" />
           <HomeCard title="Googlebot tester" text="See any page as Googlebot does, before and after JavaScript runs." href="/tools/googlebot-tester" icon={ViewIcon} link="Test a page" />

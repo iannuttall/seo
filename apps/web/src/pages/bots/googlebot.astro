@@ -120,7 +120,11 @@ const task = 'Check whether Googlebot can crawl and index the pages on my site t
   rulesHeading={{ title: 'Block Googlebot from folders, or block the fakes', text: 'Pick what to do and copy the rules. Blocking the fakes is the one most sites want, since it stops scrapers without touching Google.' }}
   action="fakes"
   delayNote="Google ignores Crawl-delay. To slow it in an emergency, Google asks for 503 or 429 answers for a day or two at most."
-  ignoresDelay
+  ignoresDelay={{
+    robots: '# Google ignores Crawl-delay, so robots.txt cannot slow Googlebot.\n# For a lasting change, file a special request in Search Console.',
+    note: 'Google asks for 500, 503 or 429 answers only to slow it urgently, for a few hours or a day or two. If the same URLs keep failing for several days, Google may drop them from its index.',
+    emergency: true,
+  }}
   fakesHeading={{ title: 'How to spot a fake Googlebot', text: 'Step 2 of Google’s DNS check accepts any googlebot.com, google.com or googleusercontent.com name. Only the names in Google’s own table prove which crawler it is, and Googlebot’s end in googlebot.com.' }}
   faq={faq}
   task={task}

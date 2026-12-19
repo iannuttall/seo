@@ -1,0 +1,211 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import VerticalBars from '@/components/blog/VerticalBars.astro'
+import BotGuide from '@/components/bots/BotGuide.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY, RADAR_AI_SHARE, RADAR_CRAWLS_PER_REFERRAL } from '@/content/bots/log-study'
+import { CRAWLERS } from '@/lib/bots'
+
+const CRAWLERS_PAGE = 'https://www.bing.com/webmasters/help/which-crawlers-does-bing-use-8c184ec0'
+const VERIFY = 'https://www.bing.com/webmasters/help/how-to-verify-bingbot-3905dc26'
+const LIST = 'https://www.bing.com/toolbox/bingbot.json'
+const ROBOTS = 'https://www.bing.com/webmaster/help/?topicid=cb7c31ec'
+const GUIDELINES = 'https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a'
+const AI_PREFS = 'https://www.bing.com/webmasters/help/new-ai-preferences-2t1cc16d'
+const META = 'https://www.bing.com/webmasters/help/which-robots-metatags-does-bing-support-5198d240'
+const log = LOG_STUDY.bots
+const bing = log.Bingbot
+const n = (value: number) => value.toLocaleString('en-US')
+const share = (part: number, whole: number) => ((100 * part) / whole).toFixed(1)
+// Two decimals, and never 100% while any request was fake.
+const exact = (part: number, whole: number) => Math.min((100 * part) / whole, part < whole ? 99.99 : 100).toFixed(2)
+// User agents sent from Bing's own addresses in the study week.
+const CHROME_116 = 794_303
+const CHROME_136 = 18_349
+const SHORT_FAKES = 92
+
+const facts = [
+  { label: 'Owner', value: 'Microsoft' },
+  { label: 'What it does', value: 'Bing’s standard crawler. Bing’s guidelines cover what it finds in Bing search, Copilot and Bing’s grounding results', href: GUIDELINES },
+  { label: 'User agent in Bing’s docs', value: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/W.X.Y.Z Safari/537.36', code: true, href: CRAWLERS_PAGE },
+  { label: 'User agent seen from Bing’s addresses', value: CRAWLERS.bingbot.userAgent, code: true },
+  { label: 'Other documented user agents', value: 'A short Mozilla/5.0 (compatible; bingbot/2.0) string and a Nexus 5X smartphone string. Neither came from Bing’s addresses in our logs', href: CRAWLERS_PAGE },
+  { label: 'robots.txt token', value: 'Bingbot. A Bingbot group replaces your * group for it, so repeat any rules it still needs', href: ROBOTS },
+  { label: 'IP list', value: 'bingbot.json lists IPv4 prefixes, and Bing says to refresh it daily', href: LIST },
+  { label: 'Reverse DNS', value: 'Ends in search.msn.com, then a forward lookup back to the same address', href: VERIFY },
+  { label: 'Crawl-delay', value: 'Read in a Bingbot group. Bing Webmaster Tools also has Crawl control, which sets the rate hour by hour', href: ROBOTS },
+  { label: 'robots.txt cache', value: 'At least a few hours, so changes take a few hours to show', href: ROBOTS },
+  { label: 'AI controls', value: 'An AI Training preference in robots.txt and a page-level AI Grounding preference, replacing noarchive and nocache', href: AI_PREFS },
+]
+
+const costs = [
+  {
+    title: 'Blocking Bingbot can keep you out of Copilot too',
+    text: 'Bing’s webmaster guidelines cover Bing search, Copilot and the grounding results Bing gives other services, and list blocking Bingbot in robots.txt as something to avoid. Bing lists no separate Copilot crawler to allow instead.',
+    href: GUIDELINES,
+  },
+  {
+    title: 'It also feeds other companies’ AI answers',
+    text: 'Microsoft provides grounding to other companies through services such as Web IQ and the grounding API in Microsoft Foundry. Pages Bingbot can’t crawl may not ground those answers either.',
+    href: AI_PREFS,
+  },
+  {
+    title: 'Stay in Bing but out of AI training',
+    text: 'Microsoft’s AI Training preference goes in robots.txt and doesn’t change your place in Bing search. Microsoft is replacing noarchive and nocache with it, on the dates in its FAQ.',
+    href: AI_PREFS,
+  },
+  {
+    title: 'Keep a page out of AI answers, page by page',
+    text: 'AI Grounding is a meta tag or header, never a robots.txt rule. Once Microsoft honours it, Disallow keeps the page out of AI answers. DisallowExtended allows Copilot and Microsoft’s own products but not the grounding Microsoft provides to others.',
+    href: AI_PREFS,
+  },
+]
+
+const stats = [
+  { value: n(bing.requests), label: 'Requests that said they were Bingbot', text: `On ${bing.sites} of the 71 sites in seven days, almost four times Googlebot’s ${n(log.Googlebot.requests)}. ${exact(bing.verified, bing.requests)}% came from Bing’s published list.` },
+  { value: `${share(CHROME_116, bing.verified)}%`, label: 'Sent Chrome 116 in the user agent', text: `Bing says the version follows the latest stable Edge. Googlebot sent Chrome 158 on the same sites. The other ${share(CHROME_136, bing.verified)}% sent Chrome 136.` },
+  { value: '0', label: 'Requests with the smartphone user agent', text: 'Bing documents a Nexus 5X smartphone Bingbot, but every real request in the week used the desktop string. Googlebot sent its smartphone string about nine times in ten.' },
+  { value: n(bing.ips), label: 'Different Bing addresses', text: `All in 12 of the 29 prefixes in bingbot.json, and four /24 networks carried 98% of the requests. It fetched robots.txt ${n(bing.robotsFetches)} times, about three a site a day.` },
+]
+
+const faq = [
+  {
+    question: 'What is Bingbot?',
+    answer: 'Bingbot is Microsoft’s main web crawler. It fetches pages for Bing search, and Bing’s guidelines say the same crawling decides what Copilot and Bing’s grounding results can use. It follows robots.txt and reads Crawl-delay.',
+    links: [{ text: 'Bing’s guidelines', href: GUIDELINES }],
+  },
+  {
+    question: 'Does blocking Bingbot affect Copilot?',
+    answer: 'Yes. Bing’s guidelines describe crawling for Bing search, Copilot and grounding results together, and tell you not to block Bingbot in robots.txt. To stay out of AI answers but in Bing search, use the page-level AI Grounding preference once Microsoft honours it, and noarchive until then.',
+    links: [{ text: 'AI Grounding preference', href: AI_PREFS }],
+  },
+  {
+    question: 'How do I block Bingbot?',
+    answer: 'Add a Bingbot group with Disallow: / to robots.txt, or Disallow lines for only the folders you want to keep it out of. Bing caches robots.txt for at least a few hours, so the change takes that long to show. The rule builder above writes the group and matching firewall rules.',
+    links: [{ text: 'Bing caches robots.txt', href: ROBOTS }],
+  },
+  {
+    question: 'How do I verify Bingbot?',
+    answer: 'Run a reverse DNS lookup on the address and check the name ends in search.msn.com, then look the name up and check it gives back the same address. Or match it against bingbot.json. The crawler IP checker does both, and Bing has its own Verify Bingbot tool.',
+    links: [{ text: 'Verify Bingbot tool', href: 'https://www.bing.com/toolbox/verify-bingbot' }],
+  },
+  {
+    question: 'What is the Bingbot user agent?',
+    answer: `Bing documents three, a desktop string with a Chrome version, a short compatible string and a Nexus 5X smartphone string. In our logs ${share(CHROME_116, bing.verified)}% of real Bingbot requests sent the desktop string with Chrome 116.0.1938.76, and none sent the short or smartphone strings.`,
+    links: [{ text: 'Bing documents three', href: CRAWLERS_PAGE }],
+  },
+  {
+    question: 'Does Bingbot follow Crawl-delay?',
+    answer: 'Yes. Bing’s robots.txt help uses Crawl-delay in a Bingbot group as its example. For finer control, Crawl control in Bing Webmaster Tools sets how fast Bingbot crawls in each hour of the day.',
+    links: [{ text: 'Crawl control', href: 'https://www.bing.com/webmaster/help/?topicid=55a30303' }],
+  },
+  {
+    question: 'What are BingPreview and MicrosoftPreview?',
+    answer: 'BingPreview makes page snapshots for Bing and sends the same user agents as Bingbot. MicrosoftPreview makes snapshots for other Microsoft products and has its own user agent. Bing also runs AdIdxBot for Bing Ads and BingVideoPreview for video previews.',
+    links: [{ text: 'BingPreview', href: CRAWLERS_PAGE }],
+  },
+  {
+    question: 'Do noarchive and nocache still work on Bing?',
+    answer: 'For now, noarchive keeps a page out of Copilot answers and Microsoft’s AI training, and nocache limits Copilot to the title, URL and snippet. Microsoft is moving both jobs to its AI Training and AI Grounding preferences, and its FAQ gives the dates.',
+    links: [{ text: 'noarchive', href: META }],
+  },
+]
+
+const task = 'Check whether Bingbot can crawl the pages on my site that matter, including robots.txt rules, firewall or CDN blocks and noindex, and use my Bing Webmaster Tools data if it’s connected. Tell me what blocks Bingbot today and help me fix it.'
+---
+
+<BotGuide
+  bot="bingbot"
+  title="Bingbot user agent, IP ranges and how to verify it"
+  description="Check if Bingbot can reach your site, get its real user agent and IP list, and verify an IP is Bing. With what blocking it costs you in Copilot."
+  h1="Bingbot user agent, IP list and verification"
+  lead="Check whether Bingbot can reach your pages, verify that an address in your logs is really Bing, and see what blocking it costs you in Copilot."
+  answer="Bingbot is the crawler behind Bing search, and Bing’s guidelines tie Copilot and Bing’s AI grounding to the same crawl, so blocking it costs you more than Bing. Check an address against bingbot.json or a reverse DNS name ending in search.msn.com. In our logs almost every real Bingbot request sent Chrome 116 in its user agent, and none used the smartphone string Bing documents."
+  facts={facts}
+  factsHeading={{ title: 'Bingbot at a glance', text: 'Everything here comes from Bing’s own webmaster help unless it says it was seen in our logs. W.X.Y.Z is the browser version.' }}
+  stats={stats}
+  statsHeading={{ title: 'What Bingbot did on 71 sites in a week', text: 'We checked every request that claimed to be Bingbot against bingbot.json and Bing’s DNS check. Almost all were real, but their browser version was far older than the latest Edge Bing describes.' }}
+  statsCaption="Seven days of Cloudflare logs from 71 sites on one account. Cloudflare samples busy traffic, so counts are its estimates."
+  rulesHeading={{ title: 'Block Bingbot from folders, slow it or block the fakes', text: 'Pick what to do and copy the rules. Blocking the fakes is the one most sites want, since it stops scrapers without touching Bing.' }}
+  action="fakes"
+  delayNote="Bing reads Crawl-delay in a Bingbot group. Crawl control in Bing Webmaster Tools can also slow it in your busy hours only."
+  fakesHeading={{ title: 'How to spot a fake Bingbot', text: 'Bing publishes both an IP list and the host names its crawler uses, so you can check either way.' }}
+  faq={faq}
+  task={task}
+>
+  <SplitList
+    slot="costs"
+    id="costs-heading"
+    title="What blocking Bingbot costs you"
+    text="Blocking Bingbot can look like it only costs you Bing search. Bing lists no separate crawler for Copilot, though, and its index grounds other companies’ AI answers too."
+    items={costs}
+  >
+    <CodeBlock label="Out of AI training, still in Bing search" value={`User-Agent: __usage_ai-training\nDisallow: /`} wrap />
+    <p class="mt-3 text-sm/6 text-foreground-muted">
+      The token comes from an IETF draft meant to be shared with other companies, and each says how it honours it. Microsoft starts honouring it on the date in its FAQ, as it recrawls your robots.txt.
+    </p>
+  </SplitList>
+
+  <Fragment slot="data">
+    <CompareBars
+      title="Requests from each search crawler in seven days"
+      caption="Every request that sent each user agent, real or fake. Seven days of Cloudflare logs from 71 sites."
+      rows={[
+        { label: 'Bingbot', value: bing.requests, note: `${bing.sites} sites` },
+        { label: 'OAI-SearchBot', value: log['OAI-SearchBot'].requests, note: `${log['OAI-SearchBot'].sites} sites` },
+        { label: 'Googlebot', value: log.Googlebot.requests, note: `${log.Googlebot.sites} sites` },
+        { label: 'Amzn-SearchBot', value: log['Amzn-SearchBot'].requests, note: `${log['Amzn-SearchBot'].sites} sites` },
+      ]}
+      highlight="Bingbot"
+      unit="requests"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Bingbot sent the old Chrome version on almost every request, and nothing from Bing’s addresses used the short or smartphone strings Bing lists. A rule that matches the full user agent Bing documents would miss real Bingbot. Match on bingbot/2.0 instead.
+    </p>
+    <CompareBars
+      title="User agents sent from Bing’s addresses"
+      caption="Real Bingbot requests in seven days of Cloudflare logs from 71 sites, grouped by the user agent they sent. One more sent an AdIdxBot string with the Bingbot one added on."
+      rows={[
+        { label: 'Desktop, Chrome 116', value: CHROME_116 },
+        { label: 'Desktop, Chrome 136', value: CHROME_136 },
+        { label: 'Short compatible string', value: 0, note: `${SHORT_FAKES} requests sent it, all from outside Bing’s list` },
+        { label: 'Smartphone, Nexus 5X', value: 0 },
+      ]}
+      highlight="Desktop, Chrome 116"
+      unit="requests"
+      keepOrder
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Across Cloudflare’s network, Radar counts Bingbot in its AI crawler category, at about one request in twelve all year. Microsoft also crawled about {RADAR_CRAWLS_PER_REFERRAL.find((row) => row.label === 'Microsoft')?.value} pages for each visit its products sent back over 28 days, against about 3.5 for Google.
+    </p>
+    <VerticalBars
+      title="Bingbot’s share of AI crawler requests on Cloudflare"
+      caption="Cloudflare Radar, monthly average of its weekly figures, full months only. Radar counts Bingbot in its AI crawler category."
+      data={RADAR_AI_SHARE.map((row) => ({ label: row.month, value: row.Bingbot }))}
+      unit="%"
+    />
+    <CompareBars
+      title="Pages crawled for each visit referred back"
+      caption="Cloudflare Radar figures for the last 28 days. Crawls by each company’s bots divided by visits its products referred."
+      rows={RADAR_CRAWLS_PER_REFERRAL.map((row) => ({ label: row.label, value: row.value }))}
+      highlight="Microsoft"
+    />
+  </Fragment>
+
+  <Fragment slot="fakes">
+    <div class="max-w-2xl space-y-4 text-base/7 text-foreground-muted">
+      <p>
+        Fakes were rare. {bing.fakeRequests} of {n(bing.requests)} Bingbot requests came from {bing.fakeIps} addresses outside bingbot.json, and none of those resolved to a search.msn.com name. Most sent a handful of requests from home and mobile broadband, hosting networks or cloud machines. The busiest, with 12 requests, was on Microsoft’s own Azure cloud, which is why an address registered to Microsoft proves nothing.
+      </p>
+      <p>
+        The giveaway is often the user agent. Every request that sent Bing’s short documented string came from outside Bing’s list, and one fake copied the string from Bing’s docs so closely that it sent Chrome/W.X.Y.Z, placeholder and all.
+      </p>
+    </div>
+    <CodeBlock label="A real Bingbot request in our logs" value={`host 52.167.144.166\n166.144.167.52.in-addr.arpa domain name pointer msnbot-52-167-144-166.search.msn.com.\n\nhost msnbot-52-167-144-166.search.msn.com\nmsnbot-52-167-144-166.search.msn.com has address 52.167.144.166`} />
+    <CodeBlock label="Fake, from a Google Cloud machine in our logs" value={`host 34.116.134.79\n79.134.116.34.in-addr.arpa domain name pointer 79.134.116.34.bc.googleusercontent.com.`} />
+    <p class="mt-4 max-w-2xl text-base/7 text-foreground-muted">
+      Bing says to refresh bingbot.json daily. Its date stamp hasn’t changed in years, but every real Bingbot request in our logs still came from an address on it.
+    </p>
+  </Fragment>
+</BotGuide>

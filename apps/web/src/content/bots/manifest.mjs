@@ -37,6 +37,33 @@ export const bots = [
     description:
       'What AhrefsBot feeds, including the Yep search engine, and how to block it, slow it or leave it alone.',
   },
+  {
+    id: 'bingbot',
+    path: '/bots/bingbot',
+    name: 'Bingbot',
+    owner: 'Microsoft',
+    job: 'Search crawler',
+    description:
+      'Why blocking Bingbot can also keep you out of Copilot, how to verify it, and what it really sends in its user agent.',
+  },
+  {
+    id: 'amazonbot',
+    path: '/bots/amazonbot',
+    name: 'Amazonbot',
+    owner: 'Amazon',
+    job: 'Training crawler',
+    description:
+      'Amazonbot, Amzn-SearchBot and Amzn-User, how to keep pages out of Amazon’s AI training, and its IP lists.',
+  },
+  {
+    id: 'semrushbot',
+    path: '/bots/semrushbot',
+    name: 'SemrushBot',
+    owner: 'Semrush',
+    job: 'SEO tool crawler',
+    description:
+      'Semrush’s ten robots.txt tokens, the addresses its crawler really uses, and how to block or slow it.',
+  },
 ]
 
 export const botPaths = ['/bots', ...bots.map((bot) => bot.path)]

@@ -7,23 +7,28 @@ import FormInput from '@/components/FormInput.astro'
 import Checkbox from '@/components/ui/checkbox.astro'
 import ToggleGroup from '@/components/ui/toggle-group.astro'
 import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
-import { BOT_FAMILIES, type BotFamily, CRAWLERS } from '@/lib/bots'
+import { BOT_FAMILIES, type BotFamily, CRAWLERS, type Crawler } from '@/lib/bots'
 
 type Props = {
   bot: BotFamily
   // What the main crawler does with Crawl-delay, from its owner's docs.
   delayNote: string
-  // The main crawler ignores Crawl-delay, so robots.txt can't slow it.
-  ignoresDelay?: boolean
+  // The main crawler ignores Crawl-delay, so robots.txt can't slow it: the
+  // robots.txt comment and note to show instead. `emergency` is Google's
+  // case, where the owner asks for error codes for a day or two only.
+  ignoresDelay?: { robots: string; note: string; emergency?: boolean }
   // The choice the builder opens on.
   action?: 'block' | 'fakes'
 }
 
-const { bot, delayNote, ignoresDelay = false, action = 'block' } = Astro.props
+const { bot, delayNote, ignoresDelay, action = 'block' } = Astro.props
+const showDelay = !ignoresDelay?.emergency
 const tokens = BOT_FAMILIES[bot]
-  .map((id) => CRAWLERS[id])
+  .map((id): Crawler => CRAWLERS[id])
   .map((crawler, index) => ({
     token: crawler.token,
+    match: crawler.match ?? crawler.token,
+    maxDelay: crawler.maxDelay,
     purpose: crawler.purpose,
     checked: index === 0,
     // Google-Extended is only a robots.txt token. It sends no requests, so
@@ -40,28 +45,36 @@ const actions = [
 // The first crawler blocked, as the script draws it, so the page has the
 // rules before any script runs.
 const first = tokens[0]?.token ?? ''
+const firstMatch = tokens[0]?.match ?? ''
 const initial =
   action === 'fakes'
     ? {
         robots: '# Robots.txt cannot stop fake crawlers. They ignore it.\n# Use the Cloudflare rule, or match the owner’s IP list on your server.',
         nginx: '# nginx cannot verify a crawler from its user agent alone.\n# Allow the owner’s published IP ranges for these user agents\n# and deny the rest, or verify in your app with reverse DNS.',
-        cloudflare: `lower(http.user_agent) contains "${first.toLowerCase()}" and not cf.client.bot\n\n# Action: Block`,
+        cloudflare: `lower(http.user_agent) contains "${firstMatch.toLowerCase()}" and not cf.client.bot\n\n# Action: Block`,
       }
     : {
         robots: `User-agent: ${first}\nDisallow: /`,
-        nginx: `# In the server block\nif ($http_user_agent ~* "(${first.replace(/-/g, '\\-')})") {\n    return 403;\n}`,
-        cloudflare: `lower(http.user_agent) contains "${first.toLowerCase()}"\n\n# Action: Block`,
+        nginx: `# In the server block\nif ($http_user_agent ~* "(${firstMatch.replace(/[.-]/g, '\\$&')})") {\n    return 403;\n}`,
+        cloudflare: `lower(http.user_agent) contains "${firstMatch.toLowerCase()}"\n\n# Action: Block`,
       }
 ---
 
-<div data-rule-builder data-action={action} data-ignores-delay={ignoresDelay ? 'true' : undefined} class="space-y-5 rounded-lg bg-muted p-5 sm:p-6">
+<div
+  data-rule-builder
+  data-action={action}
+  data-ignores-delay={ignoresDelay ? 'true' : undefined}
+  data-delay-robots={ignoresDelay?.robots}
+  data-delay-note={ignoresDelay?.note}
+  data-emergency={ignoresDelay?.emergency ? 'true' : undefined}
+  class="space-y-5 rounded-lg bg-muted p-5 sm:p-6">
   <fieldset>
     <legend class="text-base font-medium text-foreground">Crawlers</legend>
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
       {
         tokens.map((item) => (
           <label class="flex cursor-pointer items-start gap-3 rounded-lg bg-background p-3">
-            <Checkbox class="mt-1" value={item.token} checked={item.checked} data-token data-sends={item.sends ? 'true' : undefined} />
+            <Checkbox class="mt-1" value={item.token} checked={item.checked} data-token data-match={item.match} data-max-delay={item.maxDelay} data-sends={item.sends ? 'true' : undefined} />
             <span class="min-w-0">
               <span class="block text-base font-medium text-foreground">{item.token}</span>
               <span class="block text-sm/6 text-foreground-muted">{item.purpose}</span>
@@ -93,14 +106,14 @@ const initial =
   </div>
   <div data-when-action="slow" hidden>
     {
-      !ignoresDelay && (
+      showDelay && (
         <>
           <label for={`${bot}-rule-delay`} class="text-sm/6 text-foreground-muted">Seconds between requests</label>
           <FormInput id={`${bot}-rule-delay`} class="mt-1.5 w-32" type="number" min="1" max="60" value="10" data-delay inputmode="numeric" />
         </>
       )
     }
-    <p class:list={['text-sm/6 text-foreground-muted', !ignoresDelay && 'mt-2']}>{delayNote}</p>
+    <p class:list={['text-sm/6 text-foreground-muted', showDelay && 'mt-2']}>{delayNote}</p>
   </div>
 
   <p data-note class="text-sm/6 text-foreground-muted"></p>
@@ -127,6 +140,7 @@ const initial =
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-rule-builder]')) {
     const ignoresDelay = root.dataset.ignoresDelay === 'true'
+    const emergency = root.dataset.emergency === 'true'
     let action = (root.dataset.action as Action | undefined) ?? 'block'
     const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-token]')]
     const folders = root.querySelector<HTMLInputElement>('[data-folders]')
@@ -147,7 +161,7 @@ const initial =
         return
       }
       const agents = tokens.map((token) => `User-agent: ${token}`).join('\n')
-      const sending = boxes.filter((box) => box.checked && box.dataset.sends === 'true').map((box) => box.value)
+      const sending = boxes.filter((box) => box.checked && box.dataset.sends === 'true').map((box) => box.dataset.match ?? box.value)
       const ua = sending.map((token) => `lower(http.user_agent) contains "${quote(token.toLowerCase())}"`).join(' or ')
       const uaExpression = sending.length > 1 ? `(${ua})` : ua
       const match = `"(${regex(sending)})"`
@@ -169,25 +183,31 @@ const initial =
         note.textContent = 'Robots.txt paths match from the start of the URL, so /search also covers /search-results. End a folder with a slash to keep it to that folder.'
       } else if (action === 'slow') {
         const perMinute = Math.max(1, Math.round(60 / seconds))
-        if (ignoresDelay) {
+        const limit = `# In the http block\nmap $http_user_agent $bot_limit {\n    default "";\n${sending.map((token) => `    ~*${regex([token])} "${token}";`).join('\n')}\n}\nlimit_req_zone $bot_limit zone=bots:10m rate=${perMinute}r/m;\n\n# In the server block\nlimit_req zone=bots burst=5;\nlimit_req_status 429;`
+        if (ignoresDelay && emergency) {
           // Google ignores Crawl-delay and asks for 500, 503 or 429 answers
           // only in an emergency, for a day or two at most.
-          robots.textContent = '# Google ignores Crawl-delay, so robots.txt cannot slow Googlebot.\n# For a lasting change, file a special request in Search Console.'
+          robots.textContent = root.dataset.delayRobots ?? ''
           nginx.textContent = sending.length
             ? `# For an emergency only. Remove it within a day or two.\n# In the server block\nif ($http_user_agent ~* ${match}) {\n    return 503;\n}`
             : tokenOnly
           cloudflare.textContent = sending.length
             ? `${uaExpression} and cf.client.bot\n\n# Use this in a rate limiting rule, for a day or two at most.`
             : tokenOnly
-          note.textContent = 'Google asks for 500, 503 or 429 answers only to slow it urgently, for a few hours or a day or two. If the same URLs keep failing for several days, Google may drop them from its index.'
+          note.textContent = root.dataset.delayNote ?? ''
         } else {
-          robots.textContent = `${copyStar}${agents}\nCrawl-delay: ${seconds}`
           // Each crawler gets one key, so the limit covers all its addresses.
-          nginx.textContent = sending.length
-            ? `# In the http block\nmap $http_user_agent $bot_limit {\n    default "";\n${sending.map((token) => `    ~*${regex([token])} "${token}";`).join('\n')}\n}\nlimit_req_zone $bot_limit zone=bots:10m rate=${perMinute}r/m;\n\n# In the server block\nlimit_req zone=bots burst=5;\nlimit_req_status 429;`
-            : tokenOnly
+          // A crawler that skips the page above its owner's limit gets that limit.
+          const capped = boxes.filter((box) => box.checked && Number(box.dataset.maxDelay) < seconds)
+          const rest = tokens.filter((token) => !capped.some((box) => box.value === token))
+          const groups = [
+            ...(rest.length ? [`${rest.map((token) => `User-agent: ${token}`).join('\n')}\nCrawl-delay: ${seconds}`] : []),
+            ...capped.map((box) => `# ${box.value} skips the page above ${box.dataset.maxDelay} second\nUser-agent: ${box.value}\nCrawl-delay: ${box.dataset.maxDelay}`),
+          ]
+          robots.textContent = ignoresDelay ? (root.dataset.delayRobots ?? '') : `${copyStar}${groups.join('\n\n')}`
+          nginx.textContent = sending.length ? limit : tokenOnly
           cloudflare.textContent = sending.length ? `${uaExpression}\n\n# Use this in a rate limiting rule, with the rate you want.` : tokenOnly
-          note.textContent = 'The nginx rule counts each crawler across all its addresses and answers extra requests with 429 Too Many Requests. Requests from other visitors are not limited.'
+          note.textContent = `${ignoresDelay ? `${root.dataset.delayNote ?? ''} ` : ''}The nginx rule counts each crawler across all its addresses and answers extra requests with 429 Too Many Requests. Requests from other visitors are not limited.`
         }
       } else if (action === 'fakes') {
         robots.textContent = '# Robots.txt cannot stop fake crawlers. They ignore it.\n# Use the Cloudflare rule, or match the owner’s IP list on your server.'

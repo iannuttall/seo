@@ -39,21 +39,38 @@ export async function markGapFit(
   competitors: DataForSeoCompetitorTraffic[],
   env: QuestionsEnv,
 ): Promise<GapFitResult> {
-  const pages = competitors.flatMap((competitor) => competitor.gapPages)
-  const unjudged = (): GapFitResult => ({
+  const fits = await judgeGapPages(
+    own,
+    competitors.flatMap((competitor) => competitor.gapPages),
+    env,
+  )
+  let index = 0
+  return {
     competitors: competitors.map((competitor) => ({
       ...competitor,
-      gapPages: competitor.gapPages.map((page) => ({ ...page, fits: null })),
+      gapPages: competitor.gapPages.map((page) => ({
+        ...page,
+        fits: fits ? (fits[index++] ?? false) : null,
+      })),
     })),
-    gapFitChecked: false,
-  })
+    gapFitChecked: fits !== null,
+  }
+}
+
+// Whether each competitor page fits the site, in the order given, or null
+// when the model couldn't judge them, so the caller shows every page.
+export async function judgeGapPages(
+  own: Own,
+  pages: Array<{ url: string; topKeywords: Array<{ keyword: string }> }>,
+  env: QuestionsEnv,
+): Promise<boolean[] | null> {
   if (
     !pages.length ||
     !own.keywords.length ||
     !env.AI ||
     !env.AI_QUESTIONS_MODEL
   ) {
-    return unjudged()
+    return null
   }
   const list = pages
     .map(
@@ -89,29 +106,19 @@ export async function markGapFit(
       ),
     ])
   } catch {
-    return unjudged()
+    return null
   }
   const raw = replyJson(reply)
   const fit =
     raw && typeof raw === 'object' && !Array.isArray(raw)
       ? (raw as { fit?: unknown }).fit
       : undefined
-  if (!Array.isArray(fit)) return unjudged()
+  if (!Array.isArray(fit)) return null
   const chosen = new Set(
     fit.filter(
       (value): value is number =>
         Number.isInteger(value) && value >= 1 && value <= pages.length,
     ),
   )
-  let index = 0
-  return {
-    competitors: competitors.map((competitor) => ({
-      ...competitor,
-      gapPages: competitor.gapPages.map((page) => {
-        index += 1
-        return { ...page, fits: chosen.has(index) }
-      }),
-    })),
-    gapFitChecked: true,
-  }
+  return pages.map((_, index) => chosen.has(index + 1))
 }

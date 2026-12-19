@@ -452,7 +452,7 @@ export async function checkDataForSeoCompetitorTraffic(
 
 // The words in a domain's name, such as "typeform" for typeform.com, which
 // make a search about that brand rather than a topic another site can win.
-function brandWord(domain: string): string {
+export function brandWord(domain: string): string {
   return domain.split('.')[0]?.toLowerCase() ?? domain
 }
 
@@ -733,7 +733,7 @@ function normalizePages(value: unknown, target: string): DataForSeoTopPage[] {
     .slice(0, PAGE_LIMIT)
 }
 
-function safeRankingUrl(value: unknown, target: string): string | null {
+export function safeRankingUrl(value: unknown, target: string): string | null {
   const normalized = safeHttpUrl(value)
   if (!normalized) return null
   const hostname = new URL(normalized).hostname
@@ -748,7 +748,7 @@ function codepointCompare(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0
 }
 
-function hasControlCharacters(value: string): boolean {
+export function hasControlCharacters(value: string): boolean {
   for (const character of value) {
     const codepoint = character.codePointAt(0)
     if (codepoint !== undefined && (codepoint < 32 || codepoint === 127)) {

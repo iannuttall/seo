@@ -19,6 +19,7 @@ import {
   DOMAIN_RATING_LIMITS,
 } from './domain-rating-check.ts'
 import { exactFields, record } from './http.ts'
+import { checkKeywordGap, KEYWORD_GAP_LIMITS } from './keyword-gap-check.ts'
 import {
   handleProtectedTool,
   type ProtectedToolParsedInput,
@@ -66,7 +67,12 @@ function parseTarget(value: unknown): ProtectedToolParsedInput<TargetInput> {
   }
 }
 
-function parseTraffic(value: unknown): ProtectedToolParsedInput<TrafficInput> {
+// A site, its competitors and a market, for the traffic and keyword gap
+// checks. At most max competitors.
+function parseTraffic(
+  value: unknown,
+  max = MAX_TRAFFIC_COMPETITORS,
+): ProtectedToolParsedInput<TrafficInput> {
   const input = record(value)
   exactFields(input, [
     'target',
@@ -91,7 +97,7 @@ function parseTraffic(value: unknown): ProtectedToolParsedInput<TrafficInput> {
   const raw = input.competitors ?? []
   if (
     !Array.isArray(raw) ||
-    raw.length > MAX_TRAFFIC_COMPETITORS ||
+    raw.length > max ||
     raw.some((item) => typeof item !== 'string' || item.length > 253)
   ) {
     throw new TypeError('Invalid competitors.')
@@ -280,7 +286,7 @@ export function handleWebsiteTraffic(
   })
 }
 
-// Research lookups for the competitor keyword and SERP checker pages. They
+// Research lookups for the SERP checker page. They
 // run the same research as the agent's seo research command, on the site's
 // DataForSEO account, so the free page shows exactly what a person gets.
 export const RESEARCH_COUNTRIES = [
@@ -296,11 +302,6 @@ export const RESEARCH_COUNTRIES = [
   'nl',
 ] as const
 
-type CompetitorInput = {
-  action: 'ranked_keywords' | 'competitors'
-  target: string
-  country: string
-}
 type SerpInput = { keyword: string; country: string }
 
 function country(value: unknown): string {
@@ -311,33 +312,6 @@ function country(value: unknown): string {
     throw new TypeError('Invalid market.')
   }
   return value
-}
-
-function parseCompetitors(
-  value: unknown,
-): ProtectedToolParsedInput<CompetitorInput> {
-  const input = record(value)
-  exactFields(input, ['target', 'turnstileToken', 'country', 'mode'])
-  if (
-    typeof input.target !== 'string' ||
-    typeof input.turnstileToken !== 'string' ||
-    (input.mode !== 'keywords' && input.mode !== 'competitors')
-  ) {
-    throw new TypeError('Invalid request.')
-  }
-  const target = input.target.trim().toLowerCase()
-  if (!/^(https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}\/?$/u.test(target)) {
-    throw new TypeError('Invalid domain.')
-  }
-  return {
-    target,
-    turnstileToken: input.turnstileToken,
-    providerInput: {
-      action: input.mode === 'keywords' ? 'ranked_keywords' : 'competitors',
-      target,
-      country: country(input.country),
-    },
-  }
 }
 
 export function parseSerp(value: unknown): ProtectedToolParsedInput<SerpInput> {
@@ -361,7 +335,7 @@ export function parseSerp(value: unknown): ProtectedToolParsedInput<SerpInput> {
 async function researchRows(
   env: Cloudflare.Env,
   input: {
-    action: 'ranked_keywords' | 'competitors' | 'serp'
+    action: 'serp'
     target?: string
     keywords?: string[]
     country: string
@@ -401,8 +375,16 @@ export function handleCompetitorKeywords(
       env.DATAFORSEO_RESEARCH_DAILY_PROVIDER_LIMIT,
     ),
     allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
-    parse: parseCompetitors,
-    provider: (input) => researchRows(env, input),
+    parse: (value) => parseTraffic(value, KEYWORD_GAP_LIMITS.competitors),
+    provider: (input) =>
+      checkKeywordGap(
+        {
+          ...input,
+          login: env.DATAFORSEO_LOGIN,
+          password: env.DATAFORSEO_PASSWORD,
+        },
+        env,
+      ),
   })
 }
 

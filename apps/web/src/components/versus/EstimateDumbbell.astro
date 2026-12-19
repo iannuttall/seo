@@ -1,0 +1,193 @@
+---
+// One row per test pair, biggest first: real clicks as a ring, each tool's
+// estimate as a coloured dot on the same log scale, joined by a line so the
+// size of the miss is easy to see. Hover, tap or tab to a row for numbers.
+import Exhibit from '@/components/blog/Exhibit.astro'
+import { compactNumber, formatNumber } from '@/components/blog/chart'
+import { missFactor, testPairs, toolNames } from '@/content/ahrefs-vs-semrush-test'
+
+type Props = { title?: string; caption?: string }
+const { title, caption } = Astro.props
+
+const min = Math.log10(1)
+const max = Math.log10(200_000)
+const at = (value: number) => ((Math.log10(Math.max(value, 1)) - min) / (max - min)) * 100
+const ticks = [10, 100, 1_000, 10_000, 100_000]
+const tools = [
+  { key: 'ahrefs' as const, colour: 'var(--primary)' },
+  { key: 'semrush' as const, colour: 'var(--warning)' },
+]
+const closer = (pair: (typeof testPairs)[number]) => {
+  const a = missFactor(pair.ahrefs, pair.real)
+  const s = missFactor(pair.semrush, pair.real)
+  return a < s ? 'Ahrefs closer' : s < a ? 'Semrush closer' : 'Tied'
+}
+---
+
+<Exhibit title={title} caption={caption}>
+  <div data-dumbbell>
+    <div class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground-muted">
+      <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full border-2 border-foreground"></span>{' '}Search Console clicks</span>
+      {
+        tools.map((tool) => (
+          <span class="inline-flex items-center gap-1.5">
+            <span class="size-2.5 rounded-full" style={`background: ${tool.colour}`} />{' '}
+            {toolNames[tool.key]} estimate
+          </span>
+        ))
+      }
+    </div>
+    <ol class="db-list -mx-2 flex flex-col">
+      {
+        testPairs.map((pair) => {
+          const points = [pair.real, pair.ahrefs, pair.semrush].map(at)
+          const left = Math.min(...points)
+          const right = Math.max(...points)
+          return (
+            <li class="db-row" tabindex="0">
+              <span class="db-label">
+                {pair.label} <span class="text-foreground-soft">{compactNumber(pair.real)}</span>
+              </span>
+              <span class="db-track" aria-hidden="true">
+                <span class="db-line" style={`left:${left.toFixed(2)}%;width:${(right - left).toFixed(2)}%`} />
+                {tools.map((tool) => (
+                  <span class="db-dot" style={`left:${at(pair[tool.key]).toFixed(2)}%;background:${tool.colour}`} />
+                ))}
+                <span class="db-ring" style={`left:${at(pair.real).toFixed(2)}%`} />
+              </span>
+              <span class="sr-only">
+                {formatNumber(pair.real)} real clicks, Ahrefs {formatNumber(pair.ahrefs)}, Semrush {formatNumber(pair.semrush)}. {closer(pair)}.
+              </span>
+            </li>
+          )
+        })
+      }
+    </ol>
+    <div class="relative mt-2 h-4 text-xs text-foreground-soft sm:ml-[14rem]" aria-hidden="true">
+      {ticks.map((tick) => <span class="absolute -translate-x-1/2" style={`left: ${at(tick)}%`}>{compactNumber(tick)}</span>)}
+    </div>
+  </div>
+</Exhibit>
+
+<style is:global>
+  .db-row {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    border-radius: var(--radius-md, 0.375rem);
+    padding: 0.375rem 0.5rem;
+    outline: none;
+  }
+
+  .db-row:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 20%, transparent);
+  }
+
+  @media (min-width: 40rem) {
+    .db-row {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      align-items: center;
+      gap: 1rem;
+    }
+  }
+
+  .db-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--foreground-muted);
+  }
+
+  .db-track {
+    position: relative;
+    display: block;
+    height: 1rem;
+  }
+
+  .db-line,
+  .db-dot,
+  .db-ring {
+    position: absolute;
+    top: 50%;
+  }
+
+  .db-line {
+    height: 1px;
+    translate: 0 -50%;
+    background: color-mix(in oklch, var(--foreground) 25%, transparent);
+  }
+
+  .db-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    translate: -50% -50%;
+  }
+
+  .db-ring {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    translate: -50% -50%;
+    border: 2px solid var(--foreground);
+    background: var(--muted);
+  }
+
+  .db-row[data-active] {
+    background: color-mix(in oklch, var(--foreground) 5%, transparent);
+  }
+
+  .db-list:has([data-active]) .db-row:not([data-active]) {
+    opacity: 0.55;
+  }
+</style>
+
+<script>
+  import { hideTip, showTip, showTipAt, type Tip } from '@/components/blog/tooltip'
+  import { missFactor, testPairs } from '@/content/ahrefs-vs-semrush-test'
+
+  const tipFor = (index: number): Tip => {
+    const pair = testPairs[index]
+    const a = missFactor(pair.ahrefs, pair.real)
+    const s = missFactor(pair.semrush, pair.real)
+    return {
+      title: `${pair.label}, ${pair.band} clicks`,
+      lines: [
+        { name: 'Search Console', value: pair.real.toLocaleString('en-US'), colour: 'var(--foreground)' },
+        { name: 'Ahrefs', value: pair.ahrefs.toLocaleString('en-US'), colour: 'var(--primary)' },
+        { name: 'Semrush', value: pair.semrush.toLocaleString('en-US'), colour: 'var(--warning)' },
+      ],
+      notes: [a < s ? 'Ahrefs closer' : s < a ? 'Semrush closer' : 'Tied'],
+    }
+  }
+
+  for (const chart of document.querySelectorAll<HTMLElement>('[data-dumbbell]')) {
+    const rows = [...chart.querySelectorAll<HTMLElement>('.db-row')]
+    const activate = (row: HTMLElement | null) => {
+      for (const item of rows) item.toggleAttribute('data-active', item === row)
+      if (!row) hideTip()
+    }
+    for (const [index, row] of rows.entries()) {
+      const tip = tipFor(index)
+      row.addEventListener('pointermove', (event) => {
+        activate(row)
+        if (event.pointerType === 'mouse') showTip(tip, event.clientX, event.clientY)
+      })
+      row.addEventListener('pointerdown', (event) => {
+        activate(row)
+        if (event.pointerType !== 'mouse') showTipAt(tip, row)
+      })
+      row.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') activate(null)
+      })
+      row.addEventListener('focus', () => {
+        activate(row)
+        showTipAt(tip, row)
+      })
+      row.addEventListener('blur', () => activate(null))
+    }
+  }
+</script>

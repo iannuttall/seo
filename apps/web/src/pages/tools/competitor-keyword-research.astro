@@ -1,6 +1,5 @@
 ---
 import { Analytics01Icon, BrowserIcon, Link01Icon, SearchList01Icon } from '@hugeicons/core-free-icons'
-import CodeBlock from '@/components/CodeBlock.astro'
 import FaqAccordion from '@/components/FaqAccordion.astro'
 import FounderBadge from '@/components/FounderBadge.astro'
 import HomeCard from '@/components/HomeCard.astro'
@@ -8,7 +7,7 @@ import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
-import ResearchLookup from '@/components/tools/ResearchLookup.astro'
+import CompetitorKeywordChecker from '@/components/tools/CompetitorKeywordChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
@@ -18,79 +17,83 @@ const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Competitor keyword research' },
 ]
 
-const keywords = [
-  { title: 'Keep Keywords it ranks for selected', text: 'Enter a competitor’s domain. You get its 50 keywords with the most estimated traffic, the position it holds for each one, how many people search for it a month and the page that ranks.' },
-  { title: 'Read the page column first', text: 'It shows which of their pages pull in that traffic, which tells you more about what is working for them than the keyword list alone.' },
-  { title: 'Count the pages that earn the traffic', text: 'Three pages earning most of a site’s traffic is a very different competitor from three hundred pages earning a little each.' },
+const SITE = 'my site'
+const task = `Find the Google searches my competitors win that ${SITE} doesn't rank for, with SEO Skill and my Search Console. Group them into pages to write, and list the searches where I rank 11 to 30 and a competitor is on page one.`
+
+const shows = [
+  { title: 'Your competitors in Google', text: 'The sites you type, or the three that share the most Google searches with yours. For each, how many searches it ranks for that you don’t.' },
+  { title: 'Pages to write', text: 'The searches that bring competitors visits where your site isn’t in the top 100, grouped by the competitor page that wins them. Each group is one page to write, with its searches, their monthly volume and the visits it gets.' },
+  { title: 'Pages to improve', text: 'Searches where a competitor is on page one and you rank 11 to 30, with your page and theirs. Your page is already close, so it needs less work than a new one.' },
+  { title: 'Only searches you can win', text: 'Searches that name your brand or a competitor’s are left out. AI compares each topic with the searches that already bring you traffic and hides the ones that don’t fit, which you can still open.' },
+  { title: 'A CSV of every search', text: 'Download every search to write for and to improve, with positions, volumes and both pages, to sort in a spreadsheet or hand to your agent.' },
 ]
 
 const rivals = [
-  { title: 'Choose Sites it competes with', text: 'Enter your own domain. You get the domains that rank for the most of the same keywords, with a Domain Rating for the first 25.' },
-  { title: 'Expect publishers and forums', text: 'These are often not the businesses you think of as competitors (a publisher or a forum can share more keywords with you than a rival shop does).' },
-  { title: 'Large platforms are left out', text: 'Platforms that share keywords with nearly every site are left out so the list stays useful, and the result says which ones.' },
-  { title: 'Look up any row next', text: 'Choose Its keywords on any row to look up that domain next.' },
+  { title: 'Leave the box empty to find them', text: 'The tool picks the three sites that share the most Google searches with yours in the country you choose.' },
+  { title: 'Expect publishers and tools', text: 'Search competitors are often not the businesses you sell against. A publisher or a free tool can share more searches with you than a rival does.' },
+  { title: 'Large platforms are left out', text: 'Sites such as YouTube, Reddit and Wikipedia share searches with almost every site, so the tool leaves them out.' },
+  { title: 'Type your own to compare', text: 'Enter up to three domains, separated by commas, to see the gap against the sites you choose.' },
 ]
 
 const gap = [
-  { title: 'Find three to five search competitors', text: 'Use Sites it competes with. Pick sites near your size and leave the giants out.' },
-  { title: 'Note the keywords that match what you do', text: 'Look up each one’s keywords and note the ones that match what you sell or write about.' },
-  { title: 'Check each keyword against your Search Console', text: 'No impressions at all means you have no page Google shows for it. Impressions at position 20 or below means you have a page that is not good enough yet.' },
-  { title: 'Group the gaps by topic', text: 'One strong page usually ranks for a whole cluster of related searches, so group the gaps by topic.' },
-  { title: 'Trust your own data in step three', text: 'Step three is where most gap analyses go wrong. Comparing two estimates hides the keywords you already rank for but the index missed. Your own Search Console data is the side to trust.' },
+  { title: 'Pick three search competitors', text: 'Sites near your size teach you more than the giants. The tool suggests three if you have none in mind.' },
+  { title: 'List the searches they win and you miss', text: 'The tool reads the searches that bring each competitor the most visits where your site isn’t in the top 100.' },
+  { title: 'Group the gaps by page', text: 'One strong page usually ranks for a whole cluster of related searches, so the tool groups them by the competitor page that wins them.' },
+  { title: 'Check each one against your Search Console', text: 'Estimates miss some searches you already show for. Impressions in Search Console mean you have a page, and no impressions mean you don’t. Your agent does this for every search at once.' },
+  { title: 'Write your own page', text: 'Cover the topic better for your own buyers. Never copy the competitor’s page.' },
 ]
 
 const winnable = [
-  { title: 'A competitor’s keyword may not suit you', text: 'A competitor ranking for a keyword does not mean you should chase it.' },
-  { title: 'Look at who holds the top five', text: 'Run the keyword through the SERP checker. If they are much stronger sites than yours, a lower volume keyword where the results are thinner is often the better bet.', href: '/tools/serp-checker' },
-  { title: 'Positions and searches are estimates', text: 'The keywords, positions and search volumes come from DataForSEO’s own index for the country you pick. They are good for comparing sites in the same market.' },
-  { title: 'Positions count every block', text: 'Positions count every block on the results page, including the ones that are not organic results.' },
+  { title: 'A competitor’s search may not suit you', text: 'A competitor ranking for a search doesn’t mean your buyers make it. Keep the topics that fit what you sell.' },
+  { title: 'Look at who holds the top five', text: 'Run the search through the SERP checker. If the sites at the top are much stronger than yours, a smaller search with thinner results is often the better bet.', href: '/tools/serp-checker' },
+  { title: 'Start with pages to improve', text: 'A page at position 11 to 30 already ranks. Closing what it leaves out is usually faster than writing a new page.' },
+  { title: 'Treat the numbers as estimates', text: 'Searches, positions and visits come from DataForSEO’s index for the country you pick. They’re good for comparing sites in one market, and your Search Console has the real numbers for your site.' },
 ]
 
 const tools = [
+  { title: 'Website traffic checker', text: 'How much search traffic your competitors get next to yours, with the twelve-month trend.', href: '/tools/website-traffic-checker', icon: Analytics01Icon, link: 'Check traffic' },
   { title: 'Keyword gap analysis', text: 'The searches your competitors rank for and you don’t, from their ranked keywords and your Search Console queries.', href: '/features/keyword-gap', icon: SearchList01Icon, link: 'See the keyword gap' },
-  { title: 'SEO competitor analysis', text: 'Your real SEO competitors, the pages that earn their traffic and the sites that link to them and not you.', href: '/features/seo-competitor-analysis', icon: Analytics01Icon, link: 'Analyse competitors' },
-  { title: 'SERP checker', text: 'The live Google results for any keyword, with who ranks and where your domain ranks.', href: '/tools/serp-checker', icon: BrowserIcon, link: 'Check a SERP' },
-  { title: 'Backlink checker', text: 'Which websites link to a competitor’s site or page, and how strong those sites are, free to try without an account.', href: '/tools/backlink-checker', icon: Link01Icon, link: 'Check backlinks' },
+  { title: 'SERP checker', text: 'The live Google results for any search, with who ranks and how strong each site is.', href: '/tools/serp-checker', icon: BrowserIcon, link: 'Check a SERP' },
+  { title: 'Backlink checker', text: 'The sites that link to your competitors and not to you, free to try without an account.', href: '/tools/backlink-checker', icon: Link01Icon, link: 'Check backlinks' },
 ]
 
 const faq = [
   {
     question: 'How do I find the keywords a competitor ranks for?',
     answer:
-      'Enter their domain above with Keywords it ranks for selected. You get the 50 keywords that bring them the most estimated traffic, with their position, monthly searches and the page that ranks. For a longer list, your agent can page through up to 1,000 rows with seo research.',
+      'Enter your site and the competitor above. You get the searches that bring it visits where you’re not in the top 100, grouped by the page that wins them, and the searches where it beats you to page one. Your agent can read up to 1,000 of a competitor’s keywords with SEO Skill.',
   },
   {
     question: 'Can I see a competitor’s keywords for free?',
     answer:
-      'Yes. You get one free lookup a month on this page without an account, then 3 a day when you sign in free with Google. The data comes from DataForSEO’s index of Google results. With your own DataForSEO or Ahrefs key, your agent can run as many as you need.',
+      'Yes. You get one free check a month on this page without an account, then 3 a day when you sign in free with Google. The data comes from DataForSEO’s index of Google results.',
   },
   {
     question: 'What is a keyword gap analysis?',
     answer:
-      'Comparing the keywords your competitors rank for with the ones you rank for, to find searches you are missing. The useful version uses your real Search Console queries for your side, not an estimate, which is what your agent does with seo data and seo research together. The keyword gap analysis guide shows a worked example.',
-    links: [{ text: 'keyword gap analysis guide', href: '/features/keyword-gap' }],
+      'Comparing the searches your competitors rank for with the ones you rank for, to find the ones you’re missing. This tool compares two estimates. The full version checks your side against your own Search Console queries, which is what your agent does with SEO Skill. The keyword gap analysis page shows a worked example.',
+    links: [{ text: 'keyword gap analysis page', href: '/features/keyword-gap' }],
   },
   {
-    question: 'How do I find my real competitors in search?',
+    question: 'Which competitors does the tool compare?',
     answer:
-      'Choose Sites it competes with and enter your own domain. You get the domains that rank for the most of the same keywords. They are often publishers, forums or tools rather than the businesses you sell against. An SEO competitor analysis then shows the pages that earn their traffic.',
-    links: [{ text: 'SEO competitor analysis', href: '/features/seo-competitor-analysis' }],
+      'Up to three sites you type, or the three that share the most Google searches with yours in the country you pick, without platforms such as YouTube or Reddit.',
   },
   {
     question: 'How accurate are competitor keyword numbers?',
     answer:
-      'They are estimates for the country you pick. Positions are close to what the index last saw, and search volumes are monthly averages. They are good for comparing sites and spotting which pages earn traffic. For your own site, Search Console has the real numbers.',
+      'Competitor keyword numbers are estimates for the country you pick. Positions are close to what the index last saw, and search volumes are monthly averages. They’re good for comparing sites and spotting which pages earn traffic. For your own site, Search Console has the real numbers.',
   },
   {
     question: 'Can I see a competitor’s paid keywords?',
-    answer: 'No. This page shows organic rankings only. Ads change by the hour and depend on bids, so they are not in the results.',
+    answer: 'No. This page shows organic rankings only. Ads change by the hour and depend on bids, so they aren’t in the results.',
   },
 ]
 ---
 
 <BaseLayout
   title="Free competitor keyword research tool"
-  description="Find the keywords a competitor ranks for in Google, with positions, searches and the ranking page, and the sites you really compete with."
+  description="Find the Google searches your competitors win and you don’t, grouped into pages to write, and the searches where you’re close to page one. Free, with a CSV."
   canonicalPath="/tools/competitor-keyword-research"
   {breadcrumbs}
   framed={false}
@@ -103,48 +106,52 @@ const faq = [
           Competitor keyword research
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          Enter a competitor's domain to see the keywords it ranks for in
-          Google, or find the sites that compete with any domain.
+          See the Google searches your competitors win and you don't, as
+          pages to write and pages to improve.
         </p>
       </div>
-      <div class="site-frame mt-10 sm:mt-12">
-        <ResearchLookup
-          kind="competitors"
-          heading="Look up a competitor"
-          description="Choose what to look up, enter a domain and pick the country you care about."
-        />
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <CompetitorKeywordChecker>
+          <div slot="join">
+            <p class="font-display text-base font-medium tracking-[-0.01em] text-foreground">Check these against your own Search Console</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent and it checks every search here against your Search Console, drops the ones you already show for, and briefs the pages to write and the fixes for the pages to improve.
+            </p>
+            <SetupPrompts id="competitor-result" task={task} site={SITE} siteFrom="#gap-site" />
+          </div>
+        </CompetitorKeywordChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="Enter a competitor's domain to see the 50 keywords that bring it the most estimated traffic, with its position, monthly searches and the page that ranks for each. Read the page column first, because it shows which pages earn its traffic. Enter your own domain instead to find the sites that rank for the most of the same keywords, often publishers or forums rather than rival businesses. The numbers are estimates, so check any gap against your own Search Console data." />
+        <ShortAnswer text="Enter your site and up to three competitors, or leave the competitors empty and the tool finds them. It lists the Google searches that bring each competitor visits where your site isn't in the top 100, grouped by the page that wins them, so each group is one page to write. It also lists the searches where a competitor is on page one and you rank 11 to 30, which are quicker wins. Brand searches and topics that don't fit your site are left out, and the numbers are DataForSEO estimates to check against your own Search Console." />
       </div>
     </section>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
       <SplitList
-        id="keywords-heading"
-        title="How do you see the keywords a competitor ranks for?"
-        text="Enter its domain with Keywords it ranks for selected. You get the 50 keywords that bring it the most estimated traffic, and the pages behind them."
-        items={keywords}
-      />
-
-      <SplitList
-        id="rivals-heading"
-        title="Which sites do you actually compete with in search?"
-        text="The ones that rank for the most of the same keywords as you. Choose Sites it competes with and enter your own domain to find them."
-        items={rivals}
+        id="shows-heading"
+        title="What does the competitor keyword research tool show?"
+        text="The searches your competitors win and you don't, sorted into pages to write and pages to improve."
+        items={shows}
       />
 
       <SplitList
         id="gap-heading"
         title="How do you run a keyword gap analysis?"
-        text="Compare your competitors' keywords with your own Search Console queries, then group the gaps by topic. Four steps do it."
+        text="Pick your competitors, list the searches they win and you miss, group them by page, then check them against your own data. The tool does the first three."
         items={gap}
+      />
+
+      <SplitList
+        id="rivals-heading"
+        title="Which sites do you actually compete with in search?"
+        text="The ones that rank for the most of the same searches as you, which aren't always the businesses you sell against."
+        items={rivals}
       />
 
       <SplitList
         id="winnable-heading"
         title="How do you pick competitor keywords you can win?"
-        text="Look at who ranks before you chase a keyword, and treat the numbers as estimates."
+        text="Look at who ranks before you chase a search, start with the pages that are already close, and treat the numbers as estimates."
         items={winnable}
       />
 
@@ -153,20 +160,11 @@ const faq = [
         title="How do you compare their keywords with yours using your agent?"
         text="Ask it, once SEO Skill is connected. A competitor list only becomes a plan when you hold it up against your own site."
         items={[
-          { title: 'Their ranked keywords', text: 'Your agent pulls them with seo research.', href: '/docs/research' },
-          { title: 'Your own queries', text: 'It reads your Search Console queries with seo data, then does step three for every keyword at once.', href: '/docs/data' },
+          { title: 'Their ranked keywords', text: 'Your agent reads up to 1,000 of each competitor’s keywords with seo research.', href: '/docs/research' },
+          { title: 'Your own queries', text: 'It reads your Search Console queries with seo data, then checks every gap against them at once.', href: '/docs/data' },
           { title: 'Research kept apart', text: 'Research data stays labelled as research and is never mixed into your own numbers.' },
         ]}
-      >
-        <div class="mt-6">
-          <CodeBlock
-            label="Ask your agent"
-            prompt
-            value="Which keywords does competitor.example rank for in the top 10 that example.com gets no Search Console impressions for? Group them by topic."
-            wrap
-          />
-        </div>
-      </SplitList>
+      />
 
       <section class="site-frame" aria-labelledby="tools-heading">
         <SectionHeading
@@ -194,9 +192,9 @@ const faq = [
         <SectionHeading
           id="start-heading"
           title="Find the keywords you're missing"
-          text="Add SEO Skill to your agent and sign in with Google, then ask which competitor keywords you have no page for."
+          text="Add SEO Skill to your agent and sign in with Google, then ask which competitor searches you have no page for."
         />
-        <SetupPrompts id="competitor-setup" />
+        <SetupPrompts id="competitor-setup" task={task} site={SITE} siteFrom="#gap-site" inline />
       </section>
     </div>
   </main>

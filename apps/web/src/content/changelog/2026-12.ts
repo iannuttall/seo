@@ -3,6 +3,20 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
+    kind: 'Improved',
+    title: 'See the searches your competitors win and you don’t',
+    text: 'The free competitor keyword research tool now compares your site with up to three competitors, which you name or it finds, and turns the searches they win into pages to write.',
+    points: [
+      'Searches where a competitor is on page one and you rank 11 to 30',
+      'A CSV of every search and a prompt that hands the plan to your agent',
+    ],
+    link: {
+      href: '/tools/competitor-keyword-research#shows-heading',
+      label: 'What the tool shows',
+    },
+  },
+  {
+    date: '2026-12-19',
     kind: 'Fixed',
     title: 'The writing check catches reframes split over two sentences',
     text: 'Lines like "It isn\'t a list of links. It\'s the pages AI answers cite." and "Google doesn\'t rank pages. It ranks answers." are now errors, however long the first sentence runs, and in lower case posts too.',
@@ -45,7 +59,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-12-19',
     kind: 'Improved',
     title: 'Free tools go up to 100 checks a day on a plan',
-    text: 'On a plan, each free tool on seoskill.dev runs up to 100 times a day instead of 3 or 10. Checks that read DataForSEO data use your plan at what the check cost, usually a few cents.',
+    text: 'On a paid plan, each free tool on seoskill.dev runs up to 100 times a day, instead of 3 or 10 on a free account. Checks that read DataForSEO data use your plan at what the check cost, usually a few cents.',
     link: {
       href: '/pricing',
       label: 'See what a plan includes',

@@ -132,7 +132,13 @@ on SEO Skill's own account (keyword, competitor, backlink and AI answer
 research, on demand or from the weekly audit), charged at what DataForSEO
 reports the call cost plus `MARKUP`, and each site's weekly audit run
 (`AUDIT_USAGE_USD`, charged when `src/audit/schedule.ts` starts it; with
-nothing left the run waits). Search Console, Google Analytics, Bing and
+nothing left the run waits). A plan with usage left also lifts the free
+tools on seoskill.dev from the free account's 3 or 10 checks a day to 100,
+and each DataForSEO run there is charged at what DataForSEO reports, with no
+markup, when the site Worker sends it over its service binding
+(`/account/tools/charge` in `src/tool-pages.ts`); a cached run costs
+nothing. The `unlimited-tools` flag gives the same limits with no charge.
+Search Console, Google Analytics, Bing and
 index checks never use it, nor does a cached `seo_research` result. Spending takes the free credit first, then the
 plan's usage (which resets with Stripe's period), then top-ups ($10, $25 or
 $50, never expire, need an active plan). Auto-reload buys a top-up when

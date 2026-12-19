@@ -13,6 +13,8 @@ import {
 } from './page-signals.ts'
 import {
   derivePaidToolIdentityFromRequest,
+  identityLimitFor,
+  paidToolIdentityLimit,
   paidToolQuotaObjectName,
   utcDay,
 } from './paid-tool-guard-core.ts'
@@ -178,6 +180,10 @@ async function allowed(request: Request, env: QuestionsEnv): Promise<boolean> {
         identityHash,
         tool: 'ai-visibility-questions',
         providerDailyLimit: limit,
+        identityLimit: identityLimitFor(
+          request,
+          paidToolIdentityLimit('ai-visibility-questions'),
+        ),
       },
     )
     return reservation.allowed

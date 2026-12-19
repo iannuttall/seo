@@ -149,6 +149,17 @@ export async function spendable(env: Env, userId: string): Promise<number> {
   )
 }
 
+// Whether the account is on a plan, paid or gifted, with usage left. That
+// lifts the free web tools' daily limits, and their paid-data runs are
+// charged to it (apps/web/worker/tools/tool-gate.ts).
+export async function onPlanWithUsage(
+  env: Env,
+  userId: string,
+): Promise<boolean> {
+  const row = await read(env, userId)
+  return Boolean(row?.plan) && (await spendable(env, userId)) > 0
+}
+
 // A hold stops counting after this long, in case its call never finished.
 const HOLD_MS = 10 * 60_000
 

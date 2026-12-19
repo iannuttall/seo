@@ -18,6 +18,13 @@ export const BETA = {
     title: 'Sites without a plan',
     text: 'The weekly site audit runs on up to 100 of your sites at no charge.',
   },
+  // For the maintainer's own accounts: the free tools on seoskill.dev
+  // without the sign-in gate's daily limits or a charge. Turnstile and the
+  // tools' daily provider budgets still apply.
+  'unlimited-tools': {
+    title: 'Free tools without limits',
+    text: 'The free tools on seoskill.dev run up to 100 times a day each, at no charge.',
+  },
 } as const
 
 export type BetaFlag = keyof typeof BETA

@@ -9,15 +9,19 @@ import type {
   PaidToolReservationInput,
 } from './paid-tool-guard.ts'
 import {
+  dailyLimitMessage,
   derivePaidToolIdentityFromRequest,
-  PAID_TOOL_DAILY_LIMIT,
+  identityLimitFor,
   PAID_TOOL_PROVIDERS,
   type PaidToolId,
+  PLAN_TOOL_DAILY_LIMIT,
+  paidToolIdentityLimit,
   paidToolQuotaObjectName,
   utcDay,
   type VerifyTurnstileOptions,
   verifyTurnstile,
 } from './paid-tool-guard-core.ts'
+import { chargePlanRun, type PlanChargeEnv } from './plan-charge.ts'
 import { isBrowserRequestFromSameSite } from './sitemap.ts'
 
 export const PROTECTED_TOOL_LIMITS = {
@@ -40,7 +44,7 @@ export type ProtectedToolGuardNamespace = {
   getByName(name: string): ProtectedToolGuardStub
 }
 
-export type ProtectedToolEnvironment = {
+export type ProtectedToolEnvironment = PlanChargeEnv & {
   PAID_TOOL_GUARD: ProtectedToolGuardNamespace
   TURNSTILE_SECRET_KEY: string
   TOOL_QUOTA_HASH_KEY: string
@@ -67,7 +71,6 @@ export type ProtectedToolHandlerOptions<TInput, TResult> = {
 }
 
 type QuotaEnvelope = {
-  limit: typeof PAID_TOOL_DAILY_LIMIT
   remaining: number
   resetsAt: string
 }
@@ -143,7 +146,7 @@ function quotaEnvelope(
     reservation.provider !== PAID_TOOL_PROVIDERS[tool] ||
     !Number.isSafeInteger(reservation.identityRemaining) ||
     reservation.identityRemaining < 0 ||
-    reservation.identityRemaining > PAID_TOOL_DAILY_LIMIT ||
+    reservation.identityRemaining > PLAN_TOOL_DAILY_LIMIT ||
     !Number.isSafeInteger(reservation.resetAt) ||
     reservation.resetAt !== expectedResetAt
   ) {
@@ -152,7 +155,6 @@ function quotaEnvelope(
   const resetsAt = new Date(reservation.resetAt)
   if (!Number.isFinite(resetsAt.getTime())) return undefined
   return {
-    limit: PAID_TOOL_DAILY_LIMIT,
     remaining: reservation.identityRemaining,
     resetsAt: resetsAt.toISOString(),
   }
@@ -272,6 +274,10 @@ export async function handleProtectedTool<TInput, TResult>(
       identityHash,
       tool: options.tool,
       providerDailyLimit: options.providerDailyLimit,
+      identityLimit: identityLimitFor(
+        request,
+        paidToolIdentityLimit(options.tool),
+      ),
     })
   } catch {
     return jsonResponse({ error: 'This check is temporarily unavailable' }, 503)
@@ -286,11 +292,7 @@ export async function handleProtectedTool<TInput, TResult>(
       'retry-after': retryAfter(reservation.resetAt, now),
     }
     if (reservation.reason === 'identity-limit') {
-      return jsonResponse(
-        { error: 'Daily check limit reached. Try again tomorrow.' },
-        429,
-        headers,
-      )
+      return jsonResponse({ error: dailyLimitMessage(request) }, 429, headers)
     }
     return jsonResponse(
       { error: 'This check is temporarily unavailable' },
@@ -303,14 +305,17 @@ export async function handleProtectedTool<TInput, TResult>(
   // data centre's Workers cache, or shares the check still running, so
   // running a tool twice does not pay the provider twice. A failed check is
   // never kept.
-  const run = async (progress?: (partial: TResult) => void) =>
-    (
-      await shareRecent(
-        workersResearchStore(),
-        await researchKey(['free_tool', options.tool, parsed.providerInput]),
-        () => options.provider(parsed.providerInput, progress),
-      )
-    ).value
+  // A fresh run on a plan is charged to its usage; one shared from the
+  // cache cost the provider nothing, so it is not.
+  const run = async (progress?: (partial: TResult) => void) => {
+    const { value, reused } = await shareRecent(
+      workersResearchStore(),
+      await researchKey(['free_tool', options.tool, parsed.providerInput]),
+      () => options.provider(parsed.providerInput, progress),
+    )
+    if (!reused) await chargePlanRun(request, env, options.tool, value)
+    return value
+  }
   const failed = {
     error: 'The provider could not complete this check. Try again later.',
   }

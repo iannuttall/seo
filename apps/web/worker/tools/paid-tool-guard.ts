@@ -3,6 +3,7 @@ import {
   decideToolIdentityQuota,
   FREE_TOOL_DAILY_LIMIT,
   isGateId,
+  isIdentityLimit,
   isPaidToolId,
   isPaidToolIdentityHash,
   isPublicWorkerToolId,
@@ -11,6 +12,7 @@ import {
   type PaidToolId,
   type PaidToolProvider,
   type PaidToolQuotaDecision,
+  PLAN_TOOL_DAILY_LIMIT,
   type PublicWorkerToolId,
   paidToolCost,
   paidToolIdentityLimit,
@@ -25,6 +27,8 @@ export type PaidToolReservationInput = {
   identityHash: string
   tool: PaidToolId
   providerDailyLimit: number
+  // The person's runs a day (identityLimitFor). Default the tool's own.
+  identityLimit?: number
 }
 
 export type PaidToolReservation = PaidToolQuotaDecision & {
@@ -38,6 +42,8 @@ export type ToolIdentityReservationInput = {
   day: string
   identityHash: string
   tool: PublicWorkerToolId
+  // The person's runs a day (identityLimitFor). Default FREE_TOOL_DAILY_LIMIT.
+  identityLimit?: number
 }
 
 export type ToolIdentityReservation = ReturnType<
@@ -87,6 +93,7 @@ function reservationInput(value: unknown): {
   tool: PaidToolId
   provider: PaidToolProvider
   providerDailyLimit: number
+  identityLimit: number
 } {
   if (!value || typeof value !== 'object') {
     throw new Error('Invalid quota reservation.')
@@ -110,7 +117,17 @@ function reservationInput(value: unknown): {
     tool: input.tool,
     provider: PAID_TOOL_PROVIDERS[input.tool],
     providerDailyLimit: validateProviderDailyLimit(input.providerDailyLimit),
+    identityLimit: identityLimitOf(
+      input.identityLimit,
+      paidToolIdentityLimit(input.tool),
+    ),
   }
+}
+
+function identityLimitOf(value: unknown, fallback: number): number {
+  if (value === undefined) return fallback
+  if (!isIdentityLimit(value)) throw new Error('Invalid identity limit.')
+  return value
 }
 
 function identityReservationInput(
@@ -135,6 +152,7 @@ function identityReservationInput(
     day: input.day,
     identityHash: input.identityHash,
     tool: input.tool,
+    identityLimit: identityLimitOf(input.identityLimit, FREE_TOOL_DAILY_LIMIT),
   }
 }
 
@@ -190,7 +208,7 @@ export class PaidToolGuard {
           identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
           tool TEXT NOT NULL CHECK (length(tool) > 0 AND length(tool) <= 64),
           calls INTEGER NOT NULL CHECK (
-            calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
+            calls >= 0 AND calls <= ${PLAN_TOOL_DAILY_LIMIT}
           ),
           PRIMARY KEY (identity_hash, tool)
         ) WITHOUT ROWID;
@@ -245,7 +263,7 @@ export class PaidToolGuard {
               identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
               tool TEXT NOT NULL CHECK (length(tool) > 0 AND length(tool) <= 64),
               calls INTEGER NOT NULL CHECK (
-                calls >= 0 AND calls <= ${FREE_TOOL_DAILY_LIMIT}
+                calls >= 0 AND calls <= ${PLAN_TOOL_DAILY_LIMIT}
               ),
               PRIMARY KEY (identity_hash, tool)
             ) WITHOUT ROWID;
@@ -278,6 +296,46 @@ export class PaidToolGuard {
         }
         this.ctx.storage.sql.exec(
           'INSERT OR IGNORE INTO _sql_schema_migrations (id) VALUES (14);',
+        )
+      }
+
+      const hasPlanLimits = this.ctx.storage.sql
+        .exec<{ id: number }>(
+          'SELECT id FROM _sql_schema_migrations WHERE id = 15 LIMIT 1',
+        )
+        .toArray()[0]
+      if (!hasPlanLimits) {
+        // Today's object may have been made when identity_tool_usage
+        // allowed at most FREE_TOOL_DAILY_LIMIT calls; rebuild it once so
+        // an account on a plan can reach PLAN_TOOL_DAILY_LIMIT.
+        const identitySql = this.ctx.storage.sql
+          .exec<{ sql: string }>(
+            `SELECT sql FROM sqlite_master
+             WHERE type = 'table' AND name = 'identity_tool_usage'`,
+          )
+          .toArray()[0]?.sql
+        if (
+          identitySql &&
+          !identitySql.includes(`<= ${PLAN_TOOL_DAILY_LIMIT}`)
+        ) {
+          this.ctx.storage.sql.exec(`
+            CREATE TABLE identity_tool_usage_v15 (
+              identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
+              tool TEXT NOT NULL CHECK (length(tool) > 0 AND length(tool) <= 64),
+              calls INTEGER NOT NULL CHECK (
+                calls >= 0 AND calls <= ${PLAN_TOOL_DAILY_LIMIT}
+              ),
+              PRIMARY KEY (identity_hash, tool)
+            ) WITHOUT ROWID;
+
+            INSERT INTO identity_tool_usage_v15 (identity_hash, tool, calls)
+            SELECT identity_hash, tool, calls FROM identity_tool_usage;
+            DROP TABLE identity_tool_usage;
+            ALTER TABLE identity_tool_usage_v15 RENAME TO identity_tool_usage;
+          `)
+        }
+        this.ctx.storage.sql.exec(
+          'INSERT OR IGNORE INTO _sql_schema_migrations (id) VALUES (15);',
         )
       }
     })
@@ -420,7 +478,7 @@ export class PaidToolGuard {
       )
       const result = decideToolIdentityQuota(
         identityUsed,
-        FREE_TOOL_DAILY_LIMIT,
+        parsed.identityLimit ?? FREE_TOOL_DAILY_LIMIT,
       )
       if (!result.allowed) return result
 
@@ -522,7 +580,7 @@ export class PaidToolGuard {
         providerUsed,
         providerDailyLimit,
         cost,
-        identityLimit: paidToolIdentityLimit(parsed.tool),
+        identityLimit: parsed.identityLimit,
       })
       if (!result.allowed) return result
 

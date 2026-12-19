@@ -1,5 +1,8 @@
 export const PAID_TOOL_DAILY_LIMIT = 3
 export const FREE_TOOL_DAILY_LIMIT = 10
+// Runs of each tool a day for an account on a plan, or one with the
+// unlimited-tools flag: a cap against runaway scripts, not a quota.
+export const PLAN_TOOL_DAILY_LIMIT = 100
 export const MAX_PROVIDER_DAILY_LIMIT = 100_000
 export const PAID_TOOL_GUARD_RETENTION_DAYS = 2
 
@@ -373,17 +376,47 @@ export async function hmacHex(
   return bytesToHex(await subtle.sign('HMAC', key, encoder.encode(text)))
 }
 
+// What a sign-in pass says about the account: free, on a plan with usage
+// left, or granted the unlimited-tools flag.
+export type ToolTier = 'free' | 'plan' | 'unlimited'
+
+export type SignedIn = { account: string; tier: ToolTier }
+
 // The account behind a request that carried a valid sign-in pass, set by the
 // sign-in gate (tool-gate.ts) before any tool runs. A signed-in person's
 // daily limits count per account instead of per IP address.
-export const signedInAccount = new WeakMap<Request, string>()
+export const signedInAccount = new WeakMap<Request, SignedIn>()
+
+// A request's daily runs of a tool: the free limit, or PLAN_TOOL_DAILY_LIMIT
+// for an account on a plan or with the unlimited-tools flag.
+export function identityLimitFor(request: Request, free: number): number {
+  const tier = signedInAccount.get(request)?.tier
+  return tier === 'plan' || tier === 'unlimited' ? PLAN_TOOL_DAILY_LIMIT : free
+}
+
+// The error when a person reaches a tool's daily limit. A free account is
+// told a plan lifts it, since that is what the plan gives the free tools.
+export function dailyLimitMessage(request: Request): string {
+  return signedInAccount.get(request)?.tier === 'free'
+    ? `That's today's free checks. Try again tomorrow, or pick a plan on your account page for up to ${PLAN_TOOL_DAILY_LIMIT} a day.`
+    : 'Daily check limit reached. Try again tomorrow.'
+}
+
+export function isIdentityLimit(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value >= 1 &&
+    value <= PLAN_TOOL_DAILY_LIMIT
+  )
+}
 
 export async function derivePaidToolIdentityFromRequest(
   request: Request,
   day: string,
   secret: string,
 ): Promise<string | undefined> {
-  const account = signedInAccount.get(request)
+  const account = signedInAccount.get(request)?.account
   if (account) {
     if (!validUtcDay(day)) throw new Error('Invalid UTC day.')
     if (secret.length < 32) throw new Error('Identity secret is too short.')

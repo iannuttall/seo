@@ -64,6 +64,9 @@
   "browser": { "binding": "BROWSER" },
   // Workers AI, for the AI visibility checker's suggested questions.
   "ai": { "binding": "AI" },
+  // The hosted MCP Worker (apps/mcp), which charges a run of a paid-data
+  // tool to the plan usage of a signed-in account on a plan.
+  "services": [{ "binding": "ACCOUNT", "service": "seo-mcp" }],
   "secrets": {
     "required": [
       "TURNSTILE_SECRET_KEY",

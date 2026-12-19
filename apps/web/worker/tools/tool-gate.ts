@@ -2,8 +2,10 @@ import { jsonResponse } from './http.ts'
 import type { SignedOutRun } from './paid-tool-guard.ts'
 import {
   hmacHex,
+  type SignedIn,
   signedInAccount,
   signedOutObjectName,
+  type ToolTier,
   utcMonth,
 } from './paid-tool-guard-core.ts'
 import type { ProtectedToolGuardNamespace } from './protected-tool-handler.ts'
@@ -66,16 +68,31 @@ const GATE_BY_PATH = new Map<string, string>([
 const unavailable = () =>
   jsonResponse({ error: 'The tool is temporarily unavailable.' }, 503)
 
-// The pass: the account id, its expiry in Unix seconds, and an HMAC of both
-// with TOOL_PASS_KEY, which only this Worker and the account server hold.
+// The pass: the account id, what the account may do (ToolTier), its expiry
+// in Unix seconds, and an HMAC of them with TOOL_PASS_KEY, which only this
+// Worker and the account server hold. A pass from before tiers has no tier
+// and counts as free; one lasts 15 minutes, so they are gone soon after a
+// deploy.
 export async function verifyToolPass(
   pass: string | null,
   key: string,
   now = Date.now(),
-): Promise<string | undefined> {
+): Promise<SignedIn | undefined> {
   if (!pass || pass.length > 512 || key.length < 32) return undefined
-  const [encoded, expiry, signature] = pass.split('.')
-  if (!encoded || !expiry || !signature || !/^\d{1,12}$/.test(expiry)) {
+  const parts = pass.split('.')
+  const [encoded, tier, expiry, signature] =
+    parts.length === 3
+      ? [parts[0], 'free', parts[1], parts[2]]
+      : parts.length === 4
+        ? parts
+        : []
+  if (
+    !encoded ||
+    !isToolTier(tier) ||
+    !expiry ||
+    !signature ||
+    !/^\d{1,12}$/.test(expiry)
+  ) {
     return undefined
   }
   if (Number(expiry) * 1000 <= now) return undefined
@@ -86,14 +103,21 @@ export async function verifyToolPass(
     return undefined
   }
   if (!account || account.length > 128) return undefined
-  const expected = await hmacHex(key, `tool-pass:v1\n${account}\n${expiry}`)
+  const signed =
+    parts.length === 3
+      ? `tool-pass:v1\n${account}\n${expiry}`
+      : `tool-pass:v2\n${account}\n${tier}\n${expiry}`
+  const expected = await hmacHex(key, signed)
   if (expected.length !== signature.length) return undefined
   let difference = 0
   for (let index = 0; index < expected.length; index += 1) {
     difference |= expected.charCodeAt(index) ^ signature.charCodeAt(index)
   }
-  return difference === 0 ? account : undefined
+  return difference === 0 ? { account, tier } : undefined
 }
+
+const isToolTier = (value: unknown): value is ToolTier =>
+  value === 'free' || value === 'plan' || value === 'unlimited'
 
 export async function applyToolGate(
   request: Request,
@@ -104,13 +128,13 @@ export async function applyToolGate(
   const gate = GATE_BY_PATH.get(new URL(request.url).pathname)
   if (!gate) return undefined
 
-  const account = await verifyToolPass(
+  const signedIn = await verifyToolPass(
     request.headers.get(TOOL_PASS_HEADER),
     env.TOOL_PASS_KEY ?? '',
     now.getTime(),
   ).catch(() => undefined)
-  if (account) {
-    signedInAccount.set(request, account)
+  if (signedIn) {
+    signedInAccount.set(request, signedIn)
     return undefined
   }
 

@@ -1,0 +1,162 @@
+---
+// Four questions that pick an AI visibility tool and a runner-up from the
+// facts in ai-visibility-trackers.ts. The pick is often another company's
+// tool. Answers live in the URL hash, so a result can be shared.
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import { type Answers, engines, pickTracker, quiz, trackers } from '@/content/ai-visibility-trackers'
+
+// Every path through the quiz is worked out here at build time, so the
+// browser only looks up the answer key, such as "assistants.none.low.agent".
+const keys = quiz.reduce<string[][]>((paths, step) => paths.flatMap((path) => step.options.map((option) => [...path, option.id])), [[]])
+const picks = Object.fromEntries(
+  keys.map((key) => [key.join('.'), pickTracker(Object.fromEntries(quiz.map((step, index) => [step.id, key[index]])) as Answers)]),
+)
+const listEngines = (tracker: (typeof trackers)[number]) => {
+  const on = engines.filter((engine) => tracker.engines[engine.id] === 'yes').map((engine) => engine.label)
+  const more = engines.filter((engine) => tracker.engines[engine.id] === 'more').map((engine) => engine.label)
+  return on.join(', ') + (more.length ? `. ${more.join(', ')} on a higher plan or for more credits.` : '.')
+}
+const facts = Object.fromEntries(
+  trackers.map((tracker) => [
+    tracker.id,
+    {
+      name: tracker.name,
+      kind: tracker.kind,
+      href: tracker.href ?? null,
+      pickIf: tracker.pickIf,
+      engines: listEngines(tracker),
+      cadence: tracker.cadence,
+      price: tracker.price,
+      free: tracker.free ?? 'None stated.',
+    },
+  ]),
+)
+---
+
+<div class="rounded-lg bg-muted p-5 sm:p-8" data-tracker-quiz data-agent-markdown="exclude">
+  <script type="application/json" data-quiz-data set:html={JSON.stringify({ picks, facts })} />
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    <ol class="space-y-6">
+      {
+        quiz.map((step, index) => (
+          <li>
+            <p class="text-sm font-medium text-foreground" id={`quiz-${step.id}`}>
+              <span class="text-foreground-soft">{index + 1}.</span> {step.question}
+            </p>
+            <div role="group" aria-labelledby={`quiz-${step.id}`} class="mt-3 flex flex-wrap gap-1 rounded-lg bg-background p-1" data-quiz-step={step.id}>
+              {step.options.map((option) => (
+                <ToggleGroupItem value={option.id} class="min-h-9 px-3 py-1.5 text-left">
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="rounded-lg bg-background p-5 sm:p-6" aria-live="polite">
+      <div data-quiz-empty>
+        <p class="text-base font-medium text-foreground">Your pick shows here</p>
+        <p class="mt-2 text-sm/6 text-foreground-muted">
+          Answer the four questions. The pick comes from the facts in the table below, and it is often not SEO Skill.
+        </p>
+        <p class="mt-4 text-sm text-foreground-soft" data-quiz-progress>0 of 4 answered</p>
+      </div>
+      <div hidden data-quiz-result>
+        <p class="text-sm text-foreground-muted">Pick</p>
+        <p class="mt-1 text-2xl font-medium -tracking-[0.4px] text-foreground" data-result-name></p>
+        <p class="mt-2 text-base/7 text-foreground-muted" data-result-why></p>
+        <dl class="mt-5 space-y-3 text-sm/6">
+          <div><dt class="font-medium text-foreground">Engines</dt><dd class="text-foreground-muted" data-result-engines></dd></div>
+          <div><dt class="font-medium text-foreground">How often</dt><dd class="text-foreground-muted" data-result-cadence></dd></div>
+          <div><dt class="font-medium text-foreground">Cheapest plan</dt><dd class="text-foreground-muted" data-result-price></dd></div>
+          <div><dt class="font-medium text-foreground">Free option</dt><dd class="text-foreground-muted" data-result-free></dd></div>
+        </dl>
+        <p class="mt-5 text-sm/6 text-foreground-muted" data-result-runner></p>
+        <p class="mt-3 text-sm/6 text-foreground-muted" data-result-alongside></p>
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <a class="font-medium text-primary underline underline-offset-4" hidden data-result-link></a>
+          <button type="button" class="font-medium text-primary underline underline-offset-4" data-result-share>Copy a link to this result</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Facts = { name: string; kind: string; href: string | null; pickIf: string; engines: string; cadence: string; price: string; free: string }
+
+  const root = document.querySelector<HTMLElement>('[data-tracker-quiz]')
+  if (root) {
+    const { picks, facts } = JSON.parse(root.querySelector('[data-quiz-data]')!.textContent!) as {
+      picks: Record<string, [string, string]>
+      facts: Record<string, Facts>
+    }
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-quiz-step]')]
+    const answers: Record<string, string> = {}
+    const $ = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!
+
+    const render = () => {
+      const done = steps.filter((step) => answers[step.dataset.quizStep!]).length
+      $('quiz-progress').textContent = `${done} of ${steps.length} answered`
+      const complete = done === steps.length
+      $('quiz-empty').hidden = complete
+      $('quiz-result').hidden = !complete
+      if (!complete) return
+      const key = steps.map((step) => answers[step.dataset.quizStep!]).join('.')
+      const [pickId, runnerId] = picks[key]
+      const pick = facts[pickId]
+      const runner = facts[runnerId]
+      $('result-name').textContent = pick.name
+      $('result-why').textContent = `Pick ${pick.name} if ${pick.pickIf}.`
+      $('result-engines').textContent = pick.engines
+      $('result-cadence').textContent = pick.cadence
+      $('result-price').textContent = pick.price
+      $('result-free').textContent = pick.free
+      $('result-runner').textContent = `Runner-up ${runner.name}. Pick it if ${runner.pickIf}.`
+      $('result-alongside').textContent =
+        pick.kind === 'measured' || runner.kind === 'measured'
+          ? 'Turn on Bing Webmaster Tools beside it too, since it counts Copilot citations for free.'
+          : 'Turn on Search Console and Bing Webmaster Tools beside it. They count real AI clicks and citations for your site for free.'
+      const link = $('result-link') as HTMLAnchorElement
+      link.hidden = !pick.href
+      if (pick.href) {
+        link.href = pick.href
+        link.textContent =
+          pick.kind === 'measured' ? 'Check your Google AI clicks free' : pickId === 'seo-skill' ? 'See the AI visibility checker' : `${pick.name} alternatives`
+      }
+      history.replaceState(null, '', `#quiz=${key}`)
+    }
+
+    const choose = (step: HTMLElement, value: string) => {
+      answers[step.dataset.quizStep!] = value
+      for (const item of step.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')) {
+        const on = item.dataset.toggleItem === value
+        item.dataset.state = on ? 'on' : 'off'
+        item.setAttribute('aria-pressed', String(on))
+      }
+    }
+
+    for (const step of steps) {
+      for (const item of step.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')) {
+        item.addEventListener('click', () => {
+          choose(step, item.dataset.toggleItem!)
+          render()
+        })
+      }
+    }
+
+    // A shared link such as #quiz=assistants.none.low.agent fills the answers.
+    const saved = location.hash.match(/^#quiz=([a-z.]+)$/)?.[1]
+    if (saved && picks[saved]) saved.split('.').forEach((value, index) => choose(steps[index], value))
+    render()
+
+    $('result-share').addEventListener('click', async (event) => {
+      const button = event.currentTarget as HTMLButtonElement
+      await navigator.clipboard?.writeText(location.href).catch(() => {})
+      button.textContent = 'Link copied'
+      setTimeout(() => (button.textContent = 'Copy a link to this result'), 2000)
+    })
+  }
+</script>

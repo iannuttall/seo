@@ -4,7 +4,7 @@ description: The user agent, purpose, robots.txt rule and official IP list for G
 heading: AI crawler user agents and what each bot does
 lead: Most AI bots in your logs do one of three jobs. Each collects pages for training, builds a search index, or opens a page because a person asked. The job decides what blocking it costs you.
 date: '2026-11-19'
-updated: '2026-12-17'
+updated: '2026-12-19'
 topic: crawlers
 draft: false
 cover:
@@ -89,54 +89,27 @@ You only need the Allow group if a `User-agent: *` group disallows those pages. 
 
 ## GPTBot
 
-GPTBot is OpenAI's training crawler: it collects pages that may be used to train OpenAI's generative AI foundation models, and disallowing it in robots.txt tells OpenAI not to use your content for that. OpenAI's [crawler documentation](https://platform.openai.com/docs/bots) gives this example user agent, and says the version number may change:
-
-```txt
-Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.4; +https://openai.com/gptbot
-```
-
-GPTBot's addresses are in [gptbot.json](https://openai.com/gptbot.json). Blocking GPTBot doesn't remove you from ChatGPT search, because OpenAI says each robots.txt setting "is independent of the others". When a site allows both GPTBot and OAI-SearchBot, OpenAI says it "may use the results from just one crawl for both use cases".
+GPTBot is OpenAI's training crawler, and disallowing it in robots.txt tells OpenAI not to use your content to train its models. It has no effect on ChatGPT search, because OpenAI says "each setting is independent." The [GPTBot guide](/bots/gptbot) has its user agent, its IP list, a live check of whether it can reach your site and a week of real crawl data.
 
 ## OAI-SearchBot
 
-OAI-SearchBot is the crawler that finds pages for ChatGPT search, and OpenAI says sites that block it "will not be shown in ChatGPT search answers, though can still appear as navigational links." It follows robots.txt, and OpenAI says a change can take about 24 hours to reach its search systems. The example user agent:
-
-```txt
-Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot
-```
-
-When OAI-SearchBot and GPTBot fetch robots.txt itself, they may add a `robots.txt` marker to the string, so you can tell those requests apart in logs that don't record paths. OAI-SearchBot's addresses are in [searchbot.json](https://openai.com/searchbot.json), and OpenAI recommends allowing requests from them.
+OAI-SearchBot is the crawler that finds pages for ChatGPT search, and OpenAI says sites that block it "will not be shown in ChatGPT search answers, though can still appear as navigational links." Its user agent, IP list and robots.txt behaviour are in the [GPTBot guide](/bots/gptbot), which covers all of OpenAI's bots.
 
 ## ChatGPT-User
 
-ChatGPT-User is the agent ChatGPT and custom GPTs use to open a page when a person's question needs it, and OpenAI says "because these actions are initiated by a user, robots.txt rules may not apply." It doesn't crawl the web on its own, and OpenAI says it isn't used to decide whether content appears in ChatGPT search. The full user agent:
-
-```txt
-Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot
-```
-
-Its addresses are in [chatgpt-user.json](https://openai.com/chatgpt-user.json). Since robots.txt may not stop it, your firewall is what lets it in or keeps it out.
+ChatGPT-User opens a page when a person's question in ChatGPT needs it, and OpenAI says "because these actions are initiated by a user, robots.txt rules may not apply." Your firewall decides whether it gets in. The [GPTBot guide](/bots/gptbot) shows how often sites refuse it in real logs.
 
 ## ClaudeBot
 
-ClaudeBot is Anthropic's training crawler, and blocking it in robots.txt signals that your site's future pages should be left out of Anthropic's training data. Anthropic's [crawler help page](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler) gives the robots.txt token but not a full user agent string, and it supports the Crawl-delay rule:
-
-```txt
-User-agent: ClaudeBot
-Disallow: /
-```
-
-Anthropic publishes one IP list, [bots.json](https://claude.com/crawling/bots.json), for all three of its bots. It also says blocking its addresses instead of using robots.txt "may not work correctly", because that stops it reading your robots.txt. On 30 October 2026 Anthropic began recognising a "no AI training" preference signal based on an IETF draft, and is rolling it out over time. A robots.txt rule that names ClaudeBot takes priority over that signal.
+ClaudeBot is Anthropic's training crawler, and blocking it in robots.txt signals that your site's future pages should be left out of Anthropic's training data. It supports Crawl-delay, and Anthropic says blocking its addresses instead of using robots.txt "may not work correctly". The [ClaudeBot guide](/bots/claudebot) has its user agent, its IP list, a live check of whether it can reach your site and a week of real crawl data.
 
 ## Claude-SearchBot
 
-Claude-SearchBot is the crawler that indexes pages for Claude's search results, and Anthropic says blocking it "may reduce your site's visibility and accuracy in user search results." It follows robots.txt, like Anthropic's other two bots, and comes from the addresses in [bots.json](https://claude.com/crawling/bots.json). Anthropic doesn't publish its full user agent string, so match the `Claude-SearchBot` token in your logs.
+Claude-SearchBot is the crawler that indexes pages for Claude's search results, and Anthropic says blocking it "may reduce your site's visibility and accuracy in user search results." The [ClaudeBot guide](/bots/claudebot) covers it alongside Anthropic's other two bots.
 
 ## Claude-User
 
-Claude-User is the agent Claude uses to open a page when a person asks it a question, and unlike ChatGPT-User, it follows robots.txt. Anthropic says Claude-User lets site owners "control which sites can be accessed through these user-initiated requests", and that blocking it stops Claude retrieving your pages for a user's question, which "may reduce your site's visibility for user-directed web search." Its addresses are in the same [bots.json](https://claude.com/crawling/bots.json).
-
-Claude-User isn't the same as Claude-Agent, the token Anthropic adds to the browser it hosts for agentic tasks. Anthropic's [page on hosted browsers](https://support.claude.com/en/articles/18234133) says that traffic carries the browser's own user agent plus `Claude-Agent`, comes from the addresses in [claude.com/.well-known/sail](https://claude.com/.well-known/sail), and is controlled separately from the robots.
+Claude-User is the agent Claude uses to open a page when a person asks it a question, and unlike ChatGPT-User, it follows robots.txt. Claude-Agent is different. It's the token Anthropic adds to the browser it hosts for agentic tasks, which comes from the addresses in [claude.com/.well-known/sail](https://claude.com/.well-known/sail) and is controlled separately, as Anthropic's [page on hosted browsers](https://support.claude.com/en/articles/18234133) explains. More in the [ClaudeBot guide](/bots/claudebot).
 
 ## PerplexityBot
 
@@ -235,6 +208,6 @@ You can also paste the file into the [robots.txt validator](/tools/robots-txt-va
 
 ## Tell a real AI crawler from a fake one
 
-Anyone can send a request that says GPTBot or ClaudeBot, so match the address against the company's IP list before you trust the user agent. Every company above except Meta publishes its addresses, in a JSON file or on its docs page, and Apple, Common Crawl and ByteDance also document reverse DNS checks.
+Anyone can send a request that says GPTBot or ClaudeBot, so match the address against the company's IP list before you trust the user agent. The [crawler IP checker](/tools/crawler-ip-checker) does that for one address at a time. Every company above except Meta publishes its addresses, in a JSON file or on its docs page, and Apple, Common Crawl and ByteDance also document reverse DNS checks.
 
 Your server logs show which bots reached you and what they got back. The [server log analyzer](/tools/server-log-analyzer) groups each company's bots together and runs in your browser, and [how to check whether AI crawlers can reach your site](/blog/ai-crawlers-firewall) covers the Cloudflare settings that block crawlers you meant to allow.

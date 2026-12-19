@@ -125,7 +125,7 @@ const summary = (client: { agent: string; summary?: string }) =>
             <button
               type="button"
               class={getButtonClasses('default') + ' mt-4'}
-              data-copy-value={client.prompt}
+              data-copy-value=""
               data-setup-copy
               aria-label={`Copy the ${client.label} prompt`}
             >
@@ -160,6 +160,12 @@ const summary = (client: { agent: string; summary?: string }) =>
   for (const root of document.querySelectorAll('[data-setup-prompts]')) {
     if (!(root instanceof HTMLElement) || root.dataset.setupReady === 'true') continue
     root.dataset.setupReady = 'true'
+
+    // Each prompt ships once, in its panel's full-prompt block, and the copy
+    // button takes it from there, so pages with two boxes stay small.
+    for (const copy of root.querySelectorAll<HTMLElement>('[data-setup-copy]')) {
+      copy.dataset.copyValue = copy.closest('[data-setup-panel]')?.querySelector('[data-setup-full]')?.textContent ?? ''
+    }
 
     const tabs = Array.from(root.querySelectorAll('[data-setup-tab]')).filter(
       (tab): tab is HTMLButtonElement => tab instanceof HTMLButtonElement,

@@ -80,6 +80,7 @@ export {
   runClusters,
   saveClusterAlias,
 } from './research-clusters.js'
+export { GENERIC_PLATFORMS, realCompetitors } from './research-competitors.js'
 export { LOCATION_HELP } from './research-location.js'
 export { mapsGridRunKept } from './research-maps-grid.js'
 export {

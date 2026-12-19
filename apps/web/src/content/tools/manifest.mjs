@@ -364,7 +364,7 @@ export const tools = [
     title: 'SEO checker',
     action: 'Open the SEO checker',
     description:
-      'Run a free SEO audit of one page: whether Google can index it, then its title, description, headings, images, links, canonical, structured data and Open Graph tags.',
+      'Score up to 25 pages of your site out of 100: indexing, titles, broken links, structured data, Core Web Vitals and AI crawlers, with the fix for each problem.',
     kind: 'worker',
   },
   {

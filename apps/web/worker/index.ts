@@ -47,7 +47,7 @@ import {
 import { handleQueryFanOut } from './tools/query-fan-out.ts'
 import { handleRedirectMap, REDIRECT_CHECKER } from './tools/redirect-map.ts'
 import { handlePageFiles, handleRobotsTxtFetch } from './tools/robots-txt.ts'
-import { handleSeoCheck } from './tools/seo-checker.ts'
+import { handleSeoSiteCheck } from './tools/seo-site-check.ts'
 import { handleSerpPreviewFetch } from './tools/serp-preview.ts'
 import { handleSitemapImport } from './tools/sitemap.ts'
 import { handleSitemapExtraction } from './tools/sitemap-extractor.ts'
@@ -968,7 +968,11 @@ app.all('/api/tools/domain-age', (context) => handleDomainAge(context.req.raw))
 app.all('/api/tools/noindex-checker', (context) =>
   handleNoindexCheck(context.req.raw),
 )
-app.all('/api/tools/seo-checker', (context) => handleSeoCheck(context.req.raw))
+app.all('/api/tools/seo-checker', (context) =>
+  handleSeoSiteCheck(context.req.raw, context.env, (promise) =>
+    context.executionCtx.waitUntil(promise),
+  ),
+)
 app.all('/api/tools/agent-readiness', (context) =>
   handleAgentReadiness(context.req.raw, context.env, (promise) =>
     context.executionCtx.waitUntil(promise),

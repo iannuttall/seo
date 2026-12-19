@@ -1,5 +1,7 @@
 ---
 import {
+  Analytics01Icon,
+  AiBrain01Icon,
   CodeIcon,
   File01Icon,
   Image02Icon,
@@ -22,41 +24,66 @@ import { getButtonClasses } from '@/components/ui/button'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
 
+const SITE = 'my site'
+const task = `Run an SEO audit of ${SITE} with SEO Skill. Crawl every page, check the pages that matter one by one in Search Console, and list what to fix first, starting with pages that already get clicks. Then check it again every week and tell me what changed.`
+
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
   { label: 'Tools', href: '/tools' },
   { label: 'SEO checker' },
 ]
 
-// The four parts of the check, in the order they matter.
+// The parts of the check, in the order they matter.
 const parts = [
   {
     title: 'Access',
     icon: LockKeyIcon,
-    text: 'The status code, every redirect on the way, whether robots.txt lets Googlebot in, and noindex in the robots meta tag, googlebot tag or X-Robots-Tag header.',
+    text: 'The status code of the page you enter, every redirect, whether robots.txt lets Googlebot in, and noindex in the robots meta tag, googlebot tag or X-Robots-Tag header.',
   },
   {
-    title: 'Title and description',
-    icon: TextCheckIcon,
-    text: 'Missing, empty and long titles and meta descriptions, and pages with more than one title tag.',
-  },
-  {
-    title: 'Content',
+    title: 'Up to 25 pages',
     icon: File01Icon,
-    text: 'The H1, how many words are in the HTML, images without alt text, and how many links go to other pages on the site.',
+    text: 'Pages from your sitemap and the links on the page you enter, spread across the site\u2019s sections, each read with the same crawl audit SEO Skill runs on a whole site.',
+  },
+  {
+    title: 'Titles, descriptions and content',
+    icon: TextCheckIcon,
+    text: 'Missing, repeated, short and long titles and meta descriptions, missing H1s, near-empty pages and pages that show the same text.',
+  },
+  {
+    title: 'Links',
+    icon: Share08Icon,
+    text: 'Up to 60 internal links from those pages, followed to see which end at a missing page or an error, with the pages that link to each.',
   },
   {
     title: 'Markup',
     icon: CodeIcon,
-    text: 'The canonical link, the page language, the viewport tag for phones, JSON-LD structured data and whether it parses, hreflang alternates and Open Graph tags.',
+    text: 'Canonicals, the page language, the viewport tag for phones, JSON-LD structured data and whether it parses, hreflang and Open Graph tags.',
+  },
+  {
+    title: 'Speed',
+    icon: Analytics01Icon,
+    text: 'Core Web Vitals from Chrome users over 28 days, the numbers Google uses, or one test load on a phone when the page has too few visits.',
+  },
+  {
+    title: 'AI crawlers',
+    icon: AiBrain01Icon,
+    text: 'Whether robots.txt lets in the crawlers ChatGPT search, Claude, Perplexity and other AI search tools use to find pages to cite.',
   },
 ]
 
-const labels = [
-  { title: 'Fix', text: 'Something is wrong, such as a noindex, a 404 or structured data that isn\u2019t valid JSON. These come first.' },
-  { title: 'Check', text: 'Probably a problem, but it depends on what you meant, such as a missing meta description.' },
-  { title: 'Note', text: 'Context, such as a long description or how many links the page has.' },
-  { title: 'OK', text: 'The check passed.' },
+const score = [
+  { title: 'Start at 100', text: 'Each problem costs points by how much it matters. A problem that keeps pages out of Google or breaks them costs up to 12, one that weakens a page costs 5 and a small one costs 2.' },
+  { title: 'Spread counts', text: 'A problem on one page costs half its points. On every page checked, it costs all of them.' },
+  { title: 'Checks cost half', text: 'Something that depends on what you meant, such as a short title or a missing description, costs half what a fix does.' },
+  { title: 'Capped at 40', text: 'When Google can\u2019t index the page you entered, the score stops at 40, however well the rest does.' },
+]
+
+const sample = [
+  { title: 'Problems live in templates', text: 'A missing H1 or a repeated title usually comes from a layout, so it shows up on every page built from it. One page can\u2019t tell you that.' },
+  { title: 'Duplicates need two pages', text: 'Two pages with the same title or the same text only show up when both are read.' },
+  { title: 'Broken links point elsewhere', text: 'A dead link is on one page and the missing page is another. The checker follows the links to find both.' },
+  { title: 'Every page with your agent', text: 'The free checker reads 25 pages spread across the site\u2019s sections. A full crawl with SEO Skill reads every page.' },
 ]
 
 const audit = [
@@ -80,27 +107,27 @@ const faq = [
   {
     question: 'What is an SEO audit?',
     answer:
-      'A check of what stops a site doing well in search. It covers whether search engines can reach and index the pages, what each page tells them in its title, headings, canonical and structured data, and how the site performs in Search Console. This checker does the first two for one URL.',
+      'A check of what stops a site doing well in search. It covers whether search engines can reach and index the pages, what each page tells them in its title, headings, canonical and structured data, how fast they load, and how the site performs in Search Console. This checker does all but the last for up to 25 pages.',
   },
   {
     question: 'Is this SEO checker really free?',
     answer:
-      'Yes. It needs no account and no email address. You get 10 checks a day, because each one fetches a live page and its robots.txt.',
+      'Yes. It needs no account and no email address. You get 10 checks a day, because each one reads up to 25 live pages, 60 links and Google\u2019s speed data.',
   },
   {
-    question: 'Why is there no SEO score?',
+    question: 'How is the SEO score worked out?',
     answer:
-      'A single score adds up things that matter very differently. A missing Open Graph image and a noindex tag would each lose a few points, but only one of them takes the page out of Google. The checker counts what to fix and what to look at instead, and puts the fixes first.',
+      'The SEO score starts at 100 and each problem costs points by how much it matters and how many pages it is on, so a noindex costs far more than a missing Open Graph image. Every problem shows the points it cost. When Google can\u2019t index the page you entered, the score stops at 40.',
   },
   {
-    question: 'Does a page that passes every check rank?',
+    question: 'Does a site that scores 100 rank?',
     answer:
-      'No. Passing means nothing on the page stops Google indexing it or reading it. Rankings depend on whether the page answers the search better than the other results, and on links from other sites. Search Console shows the searches a page already shows up for.',
+      'No. A high score means nothing on the pages checked stops Google indexing them or reading them. Rankings depend on whether the page answers the search better than the other results, and on links from other sites. Search Console shows the searches a page already shows up for.',
   },
   {
     question: 'Does it check pages built with JavaScript?',
     answer:
-      'It reads the HTML the server sends, before any JavaScript runs. That is what Google sees first and what most AI crawlers see at all. If the word count is low on a page that looks full in the browser, the text arrives through JavaScript.',
+      'The SEO checker reads the HTML the server sends, before any JavaScript runs. That is what Google sees first and what most AI crawlers see at all. If the word count is low on a page that looks full in the browser, the text arrives through JavaScript.',
   },
   {
     question: 'Is a noindex or a canonical to another page a mistake?',
@@ -110,7 +137,7 @@ const faq = [
   {
     question: 'How do I audit my whole site for free?',
     answer:
-      'Run seo crawl from the SEO Skill CLI. It crawls any site, including staging and localhost, with no sign-in, and lists broken links, redirect chains, missing and repeated titles, canonicals and noindex pages across every page it finds.',
+      'This checker reads 25 pages. For every page, run seo crawl from the SEO Skill CLI. It crawls any site, including staging and localhost, with no sign-in, and runs the same checks on every page it finds.',
   },
   {
     question: 'Can my AI agent run an SEO audit?',
@@ -121,8 +148,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Free SEO checker for any page"
-  description="Run a free SEO audit of any page: whether Google can index it, then its title, meta description, headings, images, links, canonical and structured data."
+  title="Free SEO checker that scores your site in 30 seconds"
+  description="Check 25 pages of your site free for indexing, titles, broken links, schema, Core Web Vitals and AI crawlers, with a score and a fix for each problem."
   canonicalPath="/tools/seo-checker"
   {breadcrumbs}
   framed={false}
@@ -131,19 +158,27 @@ const faq = [
     <section class="pt-4">
       <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
         <FounderBadge prefix="Written by AI and" ai />
-        <h1 class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
-          Free SEO checker
+        <h1 data-og-title="Is your site's SEO OK?" class="mt-4 max-w-3xl text-pretty text-4xl/tight font-medium -tracking-[0.8px] xl:text-5xl/tight xl:-tracking-[1px]">
+          Is your site's SEO OK?
         </h1>
-        <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          Enter any URL for a free audit of that one page, with a fix for each
-          problem.
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          A free SEO checker that reads 25 pages of your site, scores it, and
+          gives you the fix for each problem.
         </p>
       </div>
-      <div class="site-frame mt-10 max-w-3xl sm:mt-12">
-        <SeoChecker />
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <SeoChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">Check every page, every week, and see what changed.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              This read 25 pages once. Add SEO Skill to your agent and it crawls the whole site, reads your Search Console to fix the pages that get clicks first, and checks again each week.
+            </p>
+            <SetupPrompts id="seo-checker-result" task={task} site={SITE} siteFrom="#seo-site" />
+          </div>
+        </SeoChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="Enter a URL and the SEO checker audits that one page in the order that matters: first whether Google can reach and index it, then its title, meta description, headings, images, links, canonical, structured data and share tags. Each finding is labelled Fix, Check, Note or OK, with the fixes first, instead of one score. Passing every check means nothing on the page stops Google indexing or reading it, not that the page will rank." />
+        <ShortAnswer text="Enter your site and the SEO checker reads up to 25 of its pages. It checks whether Google can index them, their titles, descriptions, headings and structured data, the links between them, Core Web Vitals and whether AI search crawlers may visit. It scores the site out of 100 and lists each problem with the points it cost and how to fix it. A high score means nothing on those pages stops Google reading them, not that they will rank." />
       </div>
     </section>
 
@@ -152,7 +187,7 @@ const faq = [
         <SectionHeading
           id="parts-heading"
           title="What does the SEO checker look at?"
-          text="Access first, then what the page tells search engines. A page Google can't index gains nothing from a better title, so the checks run in that order."
+          text="Access first, then what the pages tell search engines, then speed and AI crawlers. A page Google can't index gains nothing from a better title, so the checks run in that order."
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {parts.map((item) => <HomeCard title={item.title} text={item.text} icon={item.icon} />)}
@@ -160,10 +195,17 @@ const faq = [
       </section>
 
       <SplitList
-        id="labels-heading"
-        title="How do I read the result?"
-        text="Each line has one of four labels, and the fixes come first. Work down the list from the top, and stop at the notes unless one of them surprises you."
-        items={labels}
+        id="score-heading"
+        title="How is the SEO score worked out?"
+        text="So you can see where every point went. Each problem in the result shows what it cost, biggest first, and is marked Fix when it hurts how Google reads the pages or Check when it depends on what you meant."
+        items={score}
+      />
+
+      <SplitList
+        id="sample-heading"
+        title="Why check 25 pages?"
+        text="Because most SEO problems aren't about one page. The checker reads the page you enter in full, then 24 more from your sitemap and links."
+        items={sample}
       />
 
       <section class="site-frame grid gap-8 sm:grid-cols-[1fr_1.15fr] sm:items-start" aria-labelledby="indexed-heading">
@@ -237,7 +279,7 @@ const faq = [
           title="Audit the whole site with your agent"
           text="Add SEO Skill to your agent, sign in with the Google account that can read your Search Console, and ask it to audit your site."
         />
-        <SetupPrompts id="seo-checker-setup" />
+        <SetupPrompts id="seo-checker-setup" task={task} site={SITE} siteFrom="#seo-site" inline />
       </section>
     </div>
   </main>

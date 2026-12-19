@@ -2,6 +2,7 @@
 // MCP. Worker-safe: no Node built-ins.
 
 export {
+  AI_BOTS,
   AI_FETCH_AGENTS,
   AI_FETCH_BYTES,
   aiFetchResult,

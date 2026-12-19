@@ -1,72 +1,121 @@
 ---
+import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/Button.astro'
-import Card from '@/components/Card.astro'
-import FormInput from '@/components/FormInput.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SiteBox from '@/components/SiteBox.astro'
+import { getButtonClasses } from '@/components/ui/button'
 ---
 
 <section data-seo-checker class="space-y-6">
-  <Card>
-    <form data-seo-form class="space-y-5 p-5 sm:p-6" novalidate>
-      <div class="space-y-1">
-        <h2 class="text-lg font-medium">Check a page</h2>
-        <p class="text-sm leading-6 text-foreground-muted">
-          The checker loads the page the way a crawler does, follows its redirects, tests robots.txt and reads the HTML for the signals search engines use.
-        </p>
-      </div>
-      <label class="block space-y-2 text-sm font-medium">
-        <span>Page URL</span>
-        <FormInput
-          data-seo-url
-          type="text"
-          inputmode="url"
-          autocomplete="url"
-          autocapitalize="off"
-          spellcheck="false"
-          maxlength="2048"
-          placeholder="https://example.com/pricing"
-        />
-      </label>
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs leading-5 text-foreground-muted">Free, 10 checks a day, no account. The page must be public.</p>
-        <Button data-check type="submit" class="min-h-10 shrink-0 px-5 text-xs">Check SEO</Button>
-      </div>
-      <p data-error hidden class="text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
-    </form>
-  </Card>
+  <form data-seo-form class="mx-auto w-full max-w-xl" novalidate>
+    <SiteBox id="seo-site" label="Your website or a page on it" data-seo-url placeholder="yoursite.com" button={{ 'data-check': '' }}>
+      Check SEO
+    </SiteBox>
+    <p class="mt-3 text-center text-sm/6 text-foreground-muted">Free with no account, 10 checks a day. Checks up to 25 pages.</p>
+    <p data-error hidden class="mt-3 text-center text-sm leading-6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
 
-  <div data-results hidden class="space-y-6">
-    <Card inverted>
-      <div class="space-y-5 p-5 sm:p-6">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div class="min-w-0">
-            <p data-headline class="text-2xl font-medium text-primary"></p>
-            <p data-summary class="mt-1 text-sm leading-6 text-foreground"></p>
-            <p data-subline class="mt-1 break-words text-xs leading-5 text-foreground-muted"></p>
+  {/* The shared sign-in gate for free tools goes here. */}
+  <div data-gate></div>
+
+  <div data-results hidden class="space-y-3 text-left">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex min-w-0 items-start gap-4">
+          <div data-score-box hidden class="flex size-16 shrink-0 flex-col items-center justify-center rounded-full bg-background sm:size-20">
+            <span data-score class="font-mono text-2xl font-medium sm:text-3xl"></span>
+            <span class="text-[0.65rem] text-foreground-muted">out of 100</span>
           </div>
-          <div class="grid shrink-0 gap-2 sm:grid-cols-2">
-            <Button data-copy type="button" class="min-h-10 px-4 text-xs">Copy findings</Button>
-            <Button data-download type="button" class="min-h-10 px-4 text-xs">Download JSON</Button>
+          <div class="min-w-0">
+            <p data-site-name class="text-sm text-foreground-muted [overflow-wrap:anywhere]"></p>
+            <p data-sentence class="mt-1 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground sm:text-2xl/9"></p>
           </div>
         </div>
+        <div class="flex shrink-0 gap-2">
+          <Button data-copy type="button" variant="outline" class="min-h-9 px-3 text-xs">Copy findings</Button>
+          <Button data-download type="button" variant="outline" class="min-h-9 px-3 text-xs">Download JSON</Button>
+        </div>
+      </div>
+      <dl data-stats class="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-4"></dl>
+      <div class="mt-4 space-y-2">
+        <p data-progress class="text-xs leading-5 text-foreground-muted" aria-live="polite"></p>
         <p data-action-status class="text-xs text-foreground-muted" aria-live="polite"></p>
       </div>
-    </Card>
+    </div>
 
-    <Card>
-      <div class="space-y-4 p-5 sm:p-6">
-        <h3 class="text-sm font-medium">What the page says</h3>
-        <dl data-facts class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-x-6"></dl>
+    <div data-issues-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p data-issues-title class="text-base font-medium text-foreground"></p>
+      <p data-issues-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <ol data-issues class="mt-4 divide-y divide-border"></ol>
+    </div>
+
+    <div data-speed-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Speed</p>
+      <p data-speed-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <dl data-speed class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4"></dl>
+    </div>
+
+    <div data-ai-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">AI crawlers</p>
+      <p data-ai-note class="mt-1 text-sm/6 text-foreground-muted"></p>
+    </div>
+
+    <div data-fix hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Give the fixes to your agent</p>
+      <p data-fix-summary class="mt-1 text-sm/6 text-foreground-muted"></p>
+      <div class="relative mt-4">
+        <pre
+          id="seo-fix-prompt"
+          data-fix-full
+          class="max-h-36 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-background p-4 font-mono text-xs/5 text-foreground"></pre>
+        <div data-fix-fade class="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-lg bg-gradient-to-t from-background to-transparent"></div>
       </div>
-    </Card>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class={getButtonClasses('default')} data-copy-value="" data-fix-copy aria-label="Copy the prompt for your agent">
+          <HugeIcon icon={Copy01Icon} class="size-4" data-copy-icon />
+          <HugeIcon icon={Tick02Icon} class="hidden size-4" data-copy-check-icon />
+          <span>Copy prompt</span>
+        </button>
+        <button type="button" class="cursor-pointer text-sm/6 font-medium text-foreground-muted underline-offset-4 hover:text-foreground hover:underline" aria-expanded="false" aria-controls="seo-fix-prompt" data-fix-view>
+          View the full prompt
+        </button>
+      </div>
+    </div>
 
-    <div data-groups class="space-y-6"></div>
+    {/* The free sign-up, from the page: shown once a result is in. */}
+    <div data-join hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
+
+    <div data-page-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">The page you entered</p>
+      <p data-page-note class="mt-1 text-sm/6 text-foreground-muted [overflow-wrap:anywhere]"></p>
+      <dl data-facts class="mt-4 grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-x-6"></dl>
+      <ul data-page-checks class="mt-4 divide-y divide-border border-t border-border text-sm"></ul>
+    </div>
+
+    <details data-pages-card hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <summary data-pages-title class="cursor-pointer text-base font-medium text-foreground"></summary>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[30rem] border-collapse text-left text-xs">
+          <thead class="border-b border-border text-foreground-muted">
+            <tr>
+              <th class="pb-2 pr-3 font-normal">Page</th>
+              <th class="pb-2 pr-3 text-right font-normal">Status</th>
+              <th class="pb-2 text-right font-normal">Problems</th>
+            </tr>
+          </thead>
+          <tbody data-pages class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+    </details>
   </div>
 </section>
 
 <script>
-  type Check = { group: 'access' | 'content' | 'markup'; id: string; level: 'pass' | 'warn' | 'fail' | 'info'; message: string; fix?: string }
-  type Result = {
-    checkedAt: string
+  type Level = 'pass' | 'warn' | 'fail' | 'info'
+  type Check = { group: 'access' | 'content' | 'markup'; id: string; level: Level; message: string; fix?: string }
+  type PageResult = {
     finalUrl: string
     status: number | null
     verdict: string
@@ -87,29 +136,82 @@ import FormInput from '@/components/FormInput.astro'
       links?: { internal: number; external: number; nofollow: number }
       structuredData?: { types: string[]; invalid: number }
     }
-    counts: Record<Check['level'], number>
     checks: Check[]
   }
+  type Issue = {
+    ruleId: string
+    title: string
+    severity: 'high' | 'medium' | 'low'
+    review: boolean
+    whyItMatters: string
+    howToFix: string
+    urls: Array<{ url: string; detail?: string }>
+    pagesAffected: number
+    points: number
+  }
+  type Speed =
+    | { state: 'pending' }
+    | { state: 'unavailable'; reason: string }
+    | {
+        state: 'done'
+        source: 'field' | 'origin' | 'lab'
+        category: 'good' | 'needs-improvement' | 'poor' | null
+        lcpMs: number | null
+        inpMs: number | null
+        cls: number | null
+        performance: number | null
+      }
+  type Result = {
+    done: boolean
+    checkedAt: string
+    host: string
+    page: PageResult | null
+    sitemapUrl: string | null
+    sitemapPages: number | null
+    sitemapCapped: boolean
+    pagesPlanned: number
+    pagesChecked: number
+    blockedByRobots: number
+    linksChecked: number
+    pages: Array<{ url: string; status: number; title: string | null; problems: number }>
+    issues: Issue[]
+    ai: { robotsUrl: string; readable: boolean; searchBlocked: string[]; trainingBlocked: string[] } | null
+    speed: Speed
+    score: number | null
+    capped: string | null
+    sentence: string
+    error?: string
+  }
 
-  const LEVELS: Record<Check['level'], { label: string; className: string }> = {
+  const PAGE_LEVELS: Record<Level, { label: string; className: string }> = {
     fail: { label: 'Fix', className: 'bg-destructive-soft text-destructive' },
     warn: { label: 'Check', className: 'bg-warning-soft text-foreground' },
-    info: { label: 'Note', className: 'bg-muted text-foreground-muted' },
+    info: { label: 'Note', className: 'bg-background text-foreground-muted' },
     pass: { label: 'OK', className: 'bg-primary-soft text-foreground' },
   }
-  const GROUPS: Array<[Check['group'], string]> = [
-    ['access', 'Can Google reach and index it'],
-    ['content', 'Title, description and content'],
-    ['markup', 'Canonical, structured data and sharing'],
-  ]
-  const ORDER: Record<Check['level'], number> = { fail: 0, warn: 1, info: 2, pass: 3 }
+  const ORDER: Record<Level, number> = { fail: 0, warn: 1, info: 2, pass: 3 }
+  const number = new Intl.NumberFormat()
 
-  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag)
     if (className) node.className = className
-    if (text) node.textContent = text
+    if (text !== undefined) node.textContent = text
     return node
   }
+  // The path, with the host when it differs from the site's.
+  const pathOf = (url: string, host: string) => {
+    try {
+      const parsed = new URL(url)
+      const own = parsed.hostname.replace(/^www\./u, '')
+      return `${own === host ? '' : own}${parsed.pathname}${parsed.search}` || '/'
+    } catch {
+      return url
+    }
+  }
+  const pages = (count: number) => `${number.format(count)} ${count === 1 ? 'page' : 'pages'}`
+  // Google's Core Web Vitals thresholds.
+  const rate = (value: number | null, good: number, poor: number) =>
+    value === null ? null : value <= good ? 'Good' : value <= poor ? 'Needs work' : 'Poor'
 
   function initialise(root: HTMLElement): void {
     if (root.dataset.initialised === 'true') return
@@ -119,34 +221,199 @@ import FormInput from '@/components/FormInput.astro'
     const input = $<HTMLInputElement>('[data-seo-url]')
     const button = $<HTMLButtonElement>('[data-check]')
     const error = $<HTMLElement>('[data-error]')
+    const results = $<HTMLElement>('[data-results]')
     const status = $<HTMLElement>('[data-action-status]')
-    let result: Result | undefined
+    const setText = (selector: string, value: string) => {
+      $<HTMLElement>(selector).textContent = value
+    }
+    let current: Result | undefined
 
-    function render(): void {
-      if (!result) return
-      const r = result
-      $<HTMLElement>('[data-headline]').textContent = r.headline
-      $<HTMLElement>('[data-summary]').textContent = r.summary
-      $<HTMLElement>('[data-subline]').textContent = `${r.finalUrl}${r.redirects ? `, reached after ${r.redirects} ${r.redirects === 1 ? 'redirect' : 'redirects'}` : ''}. Checked ${new Date(r.checkedAt).toLocaleString()}.`
+    function renderSummary(r: Result): void {
+      const scoreBox = $<HTMLElement>('[data-score-box]')
+      scoreBox.hidden = r.score === null
+      if (r.score !== null) {
+        setText('[data-score]', String(r.score))
+        const tone = r.score >= 90 ? 'text-primary' : r.score >= 50 ? 'text-foreground' : 'text-destructive'
+        $<HTMLElement>('[data-score]').className = `font-mono text-2xl font-medium sm:text-3xl ${tone}`
+      }
+      setText('[data-site-name]', `SEO check for ${r.host}`)
+      const checking = r.page && r.page.verdict !== 'indexable' ? r.page.headline : `Checking ${r.host}…`
+      setText('[data-sentence]', r.done ? r.sentence : checking)
+      const speedText =
+        r.speed.state === 'pending'
+          ? 'Testing…'
+          : r.speed.state === 'unavailable'
+            ? 'N/A'
+            : r.speed.category
+              ? { good: 'Good', 'needs-improvement': 'Needs work', poor: 'Poor' }[r.speed.category]
+              : r.speed.performance === null
+                ? 'N/A'
+                : `${Math.round(r.speed.performance * 100)} / 100`
+      const stats: Array<[string, string]> = [
+        ['Pages checked', r.pagesChecked ? `${r.pagesChecked} of ${r.pagesPlanned}` : 'Starting…'],
+        ['Fixes', r.done || r.issues.length ? String(r.issues.filter((issue) => !issue.review).length) : '…'],
+        ['Links checked', r.linksChecked ? number.format(r.linksChecked) : '…'],
+        ['Speed', speedText],
+      ]
+      $<HTMLElement>('[data-stats]').replaceChildren(
+        ...stats.map(([label, value]) => {
+          const item = el('div')
+          item.append(el('dt', 'text-xs text-foreground-muted', label), el('dd', 'mt-1 font-mono text-lg', value))
+          return item
+        }),
+      )
+      setText(
+        '[data-progress]',
+        r.done
+          ? [
+              r.capped,
+              `Read ${pages(r.pagesChecked)}${r.sitemapPages ? ` of the ${r.sitemapCapped ? 'at least ' : ''}${number.format(r.sitemapPages)} in the sitemap` : r.sitemapUrl ? '' : ', with no sitemap found'}, spread across the site's sections.`,
+              r.blockedByRobots ? `${pages(r.blockedByRobots)} that robots.txt blocks for Googlebot were skipped.` : '',
+              `Checked ${new Date(r.checkedAt).toLocaleString()}.`,
+            ]
+              .filter(Boolean)
+              .join(' ')
+          : r.pagesChecked < r.pagesPlanned || !r.issues.length
+            ? `Reading up to ${r.pagesPlanned} pages and the links between them. This takes about 20 seconds.`
+            : 'Waiting for Google’s speed test, which takes up to 30 seconds.',
+      )
+    }
 
+    function renderIssues(r: Result): void {
+      const card = $<HTMLElement>('[data-issues-card]')
+      card.hidden = !r.issues.length && !r.done
+      if (card.hidden) return
+      const fixes = r.issues.filter((issue) => !issue.review).length
+      const checks = r.issues.length - fixes
+      setText(
+        '[data-issues-title]',
+        r.issues.length
+          ? `${fixes ? `${fixes} to fix` : 'Nothing to fix'}${checks ? `, ${checks} to check` : ''}`
+          : 'Nothing found to fix',
+      )
+      setText(
+        '[data-issues-note]',
+        'Fixes first, then checks, each biggest first. A fix is something that hurts how Google reads or ranks the pages. A check depends on what you meant. The points show what each one costs the score.',
+      )
+      $<HTMLElement>('[data-issues]').replaceChildren(
+        ...r.issues.map((issue) => {
+          const item = el('li', 'py-3 first:pt-0')
+          const details = el('details', 'group')
+          const summary = el('summary', 'flex cursor-pointer list-none items-start gap-3')
+          const badge = issue.review ? 'bg-warning-soft text-foreground' : 'bg-destructive-soft text-destructive'
+          const body = el('div', 'min-w-0 flex-1')
+          const where = issue.ruleId === 'core_web_vitals' || issue.ruleId === 'ai_search_bot_blocked' ? '' : `On ${issue.pagesAffected} of ${pages(r.pagesChecked)}`
+          body.append(el('p', 'text-sm/6 font-medium text-foreground', issue.title))
+          if (where) body.append(el('p', 'text-xs leading-5 text-foreground-muted', where))
+          summary.append(
+            el('span', `mt-0.5 inline-flex w-12 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${badge}`, issue.review ? 'Check' : 'Fix'),
+            body,
+            el('span', 'shrink-0 font-mono text-xs text-foreground-muted', `−${issue.points}`),
+          )
+          const more = el('div', 'mt-3 space-y-2 pl-15 text-sm/6')
+          if (issue.whyItMatters) more.append(el('p', 'text-foreground-muted', issue.whyItMatters))
+          if (issue.howToFix) more.append(el('p', 'text-foreground', issue.howToFix))
+          if (issue.urls.length) {
+            const list = el('ul', 'space-y-1 font-mono text-xs')
+            list.append(
+              ...issue.urls.map((entry) => {
+                const row = el('li', '[overflow-wrap:anywhere]')
+                const link = el('a', 'text-foreground hover:text-primary', pathOf(entry.url, r.host))
+                link.href = entry.url
+                link.rel = 'nofollow noopener'
+                link.target = '_blank'
+                row.append(link)
+                if (entry.detail) row.append(el('span', 'text-foreground-muted', ` · ${entry.detail}`))
+                return row
+              }),
+            )
+            more.append(list)
+          }
+          details.append(summary, more)
+          item.append(details)
+          return item
+        }),
+      )
+    }
+
+    function renderSpeed(r: Result): void {
+      const card = $<HTMLElement>('[data-speed-card]')
+      card.hidden = r.speed.state === 'pending'
+      if (r.speed.state === 'pending') return
+      if (r.speed.state === 'unavailable') {
+        setText('[data-speed-note]', r.speed.reason)
+        $<HTMLElement>('[data-speed]').replaceChildren()
+        return
+      }
+      const s = r.speed
+      setText(
+        '[data-speed-note]',
+        s.source === 'field'
+          ? 'From Chrome users who visited this page over the last 28 days, on phones and computers. Google uses these numbers.'
+          : s.source === 'origin'
+            ? 'From Chrome users across the whole site over the last 28 days, because this page has too few visits of its own.'
+            : 'Chrome has too few visits to report real users, so this is one test load on a phone in Google’s PageSpeed Insights.',
+      )
+      const rows: Array<[string, string]> =
+        s.source === 'lab'
+          ? [['Performance score', s.performance === null ? 'N/A' : `${Math.round(s.performance * 100)} / 100`]]
+          : [
+              ['Largest paint', s.lcpMs === null ? 'N/A' : `${(s.lcpMs / 1000).toFixed(1)} s · ${rate(s.lcpMs, 2500, 4000)}`],
+              ['Response to taps', s.inpMs === null ? 'N/A' : `${s.inpMs} ms · ${rate(s.inpMs, 200, 500)}`],
+              ['Layout shift', s.cls === null ? 'N/A' : `${s.cls.toFixed(2)} · ${rate(s.cls, 0.1, 0.25)}`],
+              ['Test load score', s.performance === null ? 'N/A' : `${Math.round(s.performance * 100)} / 100`],
+            ]
+      $<HTMLElement>('[data-speed]').replaceChildren(
+        ...rows.map(([label, value]) => {
+          const item = el('div')
+          item.append(el('dt', 'text-xs text-foreground-muted', label), el('dd', 'mt-1 font-mono text-sm', value))
+          return item
+        }),
+      )
+    }
+
+    function renderAi(r: Result): void {
+      const card = $<HTMLElement>('[data-ai-card]')
+      card.hidden = !r.ai
+      if (!r.ai) return
+      const ai = r.ai
+      setText(
+        '[data-ai-note]',
+        !ai.readable
+          ? `${ai.robotsUrl} couldn't be read, so it isn't clear which AI crawlers may visit.`
+          : [
+              ai.searchBlocked.length
+                ? `robots.txt blocks ${ai.searchBlocked.join(', ')}, which AI search tools use to find pages to cite.`
+                : 'robots.txt lets the AI search crawlers in, so ChatGPT search, Claude, Perplexity and others can read the site and cite it.',
+              ai.trainingBlocked.length
+                ? `It blocks ${ai.trainingBlocked.join(', ')} from collecting pages to train models. That doesn't affect search or AI answers.`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' '),
+      )
+    }
+
+    function renderPage(r: Result): void {
+      const card = $<HTMLElement>('[data-page-card]')
+      card.hidden = !r.page
+      if (!r.page) return
       const p = r.page
-      const read = p.words !== undefined
+      setText('[data-page-note]', `${p.finalUrl}${p.redirects ? `, reached after ${p.redirects} ${p.redirects === 1 ? 'redirect' : 'redirects'}` : ''}. ${p.summary}`)
+      const read = p.page.words !== undefined
       const shown = (value: string | null | undefined) => (value === null || value === undefined ? (read ? 'None' : 'Not read') : value || 'Empty')
       const rows: Array<[string, string]> = [
-        ['Status', r.status === null ? 'No response' : String(r.status)],
-        ['Title', shown(p.title)],
-        ['Meta description', shown(p.description)],
-        ['H1', shown(p.h1)],
-        ['Canonical', shown(p.canonical)],
+        ['Status', p.status === null ? 'No response' : String(p.status)],
+        ['Title', shown(p.page.title)],
+        ['Meta description', shown(p.page.description)],
+        ['H1', shown(p.page.h1)],
+        ['Canonical', shown(p.page.canonical)],
       ]
       if (read) {
         rows.push(
-          ['Headings', `${p.h1Count} H1, ${p.h2Count} H2`],
-          ['Words in the HTML', String(p.words)],
-          ['Images without alt', `${p.imagesWithoutAlt} of ${p.images}`],
-          ['Links', `${p.links?.internal} internal, ${p.links?.external} external`],
-          ['Structured data', p.structuredData?.types.length ? p.structuredData.types.join(', ') : 'None'],
-          ['Language', p.lang || 'Not set'],
+          ['Words in the HTML', String(p.page.words)],
+          ['Images without alt', `${p.page.imagesWithoutAlt} of ${p.page.images}`],
+          ['Structured data', p.page.structuredData?.types.length ? p.page.structuredData.types.join(', ') : 'None'],
         )
       }
       $<HTMLElement>('[data-facts]').replaceChildren(
@@ -155,59 +422,156 @@ import FormInput from '@/components/FormInput.astro'
           el('dd', 'min-w-0 break-words text-foreground [overflow-wrap:anywhere]', value),
         ]),
       )
+      $<HTMLElement>('[data-page-checks]').replaceChildren(
+        ...[...p.checks]
+          .filter((check) => check.level !== 'pass')
+          .sort((a, b) => ORDER[a.level] - ORDER[b.level])
+          .map((check) => {
+            const row = el('li', 'flex items-start gap-3 py-3')
+            const level = PAGE_LEVELS[check.level]
+            const body = el('div', 'min-w-0 space-y-1')
+            body.append(el('p', 'break-words leading-6 text-foreground [overflow-wrap:anywhere]', check.message))
+            if (check.fix) body.append(el('p', 'break-words leading-6 text-foreground-muted', check.fix))
+            row.append(el('span', `mt-0.5 inline-flex w-12 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${level.className}`, level.label), body)
+            return row
+          }),
+      )
+    }
 
-      $<HTMLElement>('[data-groups]').replaceChildren(
-        ...GROUPS.flatMap(([group, heading]) => {
-          const items = r.checks.filter((check) => check.group === group).sort((a, b) => ORDER[a.level] - ORDER[b.level])
-          if (!items.length) return []
-          const card = el('div', 'tool-form-panel min-w-0 text-foreground')
-          const inner = el('div', 'space-y-4 p-5 sm:p-6')
-          inner.append(el('h3', 'text-sm font-medium', heading))
-          const list = el('ul', 'divide-y divide-border text-sm')
-          list.append(
-            ...items.map((item) => {
-              const row = el('li', 'flex items-start gap-3 py-3')
-              const level = LEVELS[item.level]
-              const body = el('div', 'min-w-0 space-y-1')
-              body.append(el('p', 'break-words leading-6 text-foreground [overflow-wrap:anywhere]', item.message))
-              if (item.fix) body.append(el('p', 'break-words leading-6 text-foreground-muted', `Fix: ${item.fix}`))
-              row.append(el('span', `mt-0.5 inline-flex w-12 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${level.className}`, level.label), body)
-              return row
-            }),
+    function renderPages(r: Result): void {
+      const card = $<HTMLElement>('[data-pages-card]')
+      card.hidden = !r.pages.length
+      setText('[data-pages-title]', `Every page checked (${r.pages.length})`)
+      $<HTMLElement>('[data-pages]').replaceChildren(
+        ...r.pages.map((page) => {
+          const tr = el('tr')
+          const cell = el('td', 'py-2 pr-3 align-top')
+          const link = el('a', 'font-mono text-foreground hover:text-primary [overflow-wrap:anywhere]', pathOf(page.url, r.host))
+          link.href = page.url
+          link.rel = 'nofollow noopener'
+          link.target = '_blank'
+          cell.append(link)
+          if (page.title) cell.append(el('span', 'mt-0.5 block text-foreground-muted [overflow-wrap:anywhere]', page.title))
+          tr.append(
+            cell,
+            el('td', 'py-2 pr-3 text-right align-top font-mono', page.status ? String(page.status) : 'None'),
+            el('td', 'py-2 text-right align-top font-mono', String(page.problems)),
           )
-          inner.append(list)
-          card.append(inner)
-          return [card]
+          return tr
         }),
       )
-      $<HTMLElement>('[data-results]').hidden = false
     }
+
+    function fixPrompt(r: Result): string | null {
+      const fixes = r.issues.filter((issue) => !issue.review)
+      const checks = r.issues.filter((issue) => issue.review)
+      if (!r.issues.length) return null
+      const block = (issue: Issue) => [
+        `### ${issue.title}`,
+        issue.howToFix ?? '',
+        ...issue.urls.map((entry) => `- ${entry.url}${entry.detail ? ` (${entry.detail})` : ''}`),
+        issue.pagesAffected > issue.urls.length && issue.urls.length ? `- and ${issue.pagesAffected - issue.urls.length} more pages` : '',
+      ].filter(Boolean)
+      return [
+        `Help me fix the SEO problems on ${r.host}. They come from a free SEO check on seoskill.dev that read ${pages(r.pagesChecked)} of the site. Most problems live in a template or layout, so fix the template once rather than each page, and show me each change before you make it.`,
+        ...(fixes.length ? ['', '## Fix these', '', ...fixes.flatMap((issue) => [...block(issue), ''])] : []),
+        ...(checks.length
+          ? ['', '## Check these', '', 'Each one depends on what the page is for. Tell me which are deliberate before changing anything.', '', ...checks.flatMap((issue) => [...block(issue), ''])]
+          : []),
+        'If SEO Skill is connected, crawl the whole site with seo crawl afterwards to find the same problems on the pages this check didn\'t read.',
+      ].join('\n').replace(/\n{3,}/gu, '\n\n')
+    }
+
+    function renderFix(r: Result): void {
+      const card = $<HTMLElement>('[data-fix]')
+      const prompt = r.done ? fixPrompt(r) : null
+      card.hidden = !prompt
+      if (!prompt) return
+      const fixes = r.issues.filter((issue) => !issue.review).length
+      const checks = r.issues.length - fixes
+      setText(
+        '[data-fix-summary]',
+        `${[fixes ? `${fixes} ${fixes === 1 ? 'fix' : 'fixes'}` : '', checks ? `${checks} ${checks === 1 ? 'thing' : 'things'} to check` : ''].filter(Boolean).join(' and ')}, with the pages for each. Paste it into Claude Code, Codex, Cursor or any agent that can edit your site.`,
+      )
+      setText('[data-fix-full]', prompt)
+      $<HTMLElement>('[data-fix-copy]').dataset.copyValue = prompt
+    }
+
+    function render(r: Result): void {
+      current = r
+      renderSummary(r)
+      renderIssues(r)
+      renderSpeed(r)
+      renderAi(r)
+      renderFix(r)
+      renderPage(r)
+      renderPages(r)
+      $<HTMLElement>('[data-join]').hidden = !r.done
+      results.hidden = false
+    }
+
+    const fixView = $<HTMLButtonElement>('[data-fix-view]')
+    fixView.addEventListener('click', () => {
+      const opened = fixView.getAttribute('aria-expanded') !== 'true'
+      fixView.setAttribute('aria-expanded', String(opened))
+      fixView.textContent = opened ? 'Hide the full prompt' : 'View the full prompt'
+      $<HTMLElement>('[data-fix-full]').classList.toggle('max-h-36', !opened)
+      $<HTMLElement>('[data-fix-fade]').hidden = opened
+    })
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault()
       error.hidden = true
       const url = input.value.trim()
       if (!url) {
-        error.textContent = 'Enter a page URL.'
+        error.textContent = 'Enter your site, such as example.com.'
         error.hidden = false
+        input.focus()
         return
       }
       button.disabled = true
       button.textContent = 'Checking…'
+      status.textContent = ''
+      let scrolled = false
       try {
+        // The one request the shared sign-in gate wraps.
         const response = await fetch('/api/tools/seo-checker', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ url }),
+          signal: AbortSignal.timeout(120_000),
         })
-        const data = (await response.json().catch(() => ({}))) as Result & { error?: string }
-        if (!response.ok) throw new Error(data.error || 'The page could not be checked.')
-        result = data
-        status.textContent = ''
-        render()
-        $<HTMLElement>('[data-results]').scrollIntoView({ behavior: 'smooth', block: 'start' })
+        if (!response.ok || !response.body) {
+          const data = (await response.json().catch(() => ({}))) as { error?: string }
+          throw new Error(data.error || 'The site could not be checked.')
+        }
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+        let buffer = ''
+        let last: Result | undefined
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += value
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
+          for (const line of lines) {
+            if (!line.trim()) continue
+            const snapshot = JSON.parse(line) as Result
+            if (snapshot.error) throw new Error(snapshot.error)
+            last = snapshot
+            render(snapshot)
+            if (!scrolled) {
+              scrolled = true
+              results.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          }
+        }
+        if (!last?.done) throw new Error('The check stopped before it finished. Try again.')
+        const signupSite = root.querySelector<HTMLInputElement>('[data-signup-form] input[name="site"]')
+        if (signupSite && !signupSite.value) signupSite.value = last.host
+        root.querySelector('[data-setup-prompts]')?.dispatchEvent(new CustomEvent('setup-prompts:fill', { detail: last.host }))
       } catch (caught) {
-        error.textContent = caught instanceof Error ? caught.message : 'The page could not be checked.'
+        error.textContent = caught instanceof Error && caught.name !== 'TimeoutError' ? caught.message : 'The check took too long. Try again.'
         error.hidden = false
       } finally {
         button.disabled = false
@@ -216,12 +580,10 @@ import FormInput from '@/components/FormInput.astro'
     })
 
     $<HTMLButtonElement>('[data-copy]').addEventListener('click', async () => {
-      if (!result) return
+      if (!current) return
       const lines = [
-        `SEO check for ${result.finalUrl}: ${result.headline}. ${result.summary}`,
-        ...result.checks
-          .filter((item) => item.level !== 'pass')
-          .map((item) => `${LEVELS[item.level].label}: ${item.message}${item.fix ? ` Fix: ${item.fix}` : ''}`),
+        `SEO check for ${current.host}. ${current.sentence}`,
+        ...current.issues.map((issue) => `${issue.review ? 'Check' : 'Fix'} (−${issue.points}) ${issue.title}, on ${issue.pagesAffected} of ${pages(current?.pagesChecked ?? 0)}`),
       ]
       try {
         await navigator.clipboard.writeText(lines.join('\n'))
@@ -232,10 +594,10 @@ import FormInput from '@/components/FormInput.astro'
     })
 
     $<HTMLButtonElement>('[data-download]').addEventListener('click', () => {
-      if (!result) return
+      if (!current) return
       const link = document.createElement('a')
-      link.href = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }))
-      link.download = 'seo-check.json'
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }))
+      link.download = `${current.host}-seo-check.json`
       link.click()
       URL.revokeObjectURL(link.href)
       status.textContent = 'JSON downloaded.'
@@ -245,5 +607,9 @@ import FormInput from '@/components/FormInput.astro'
     if (preset) input.value = preset
   }
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-seo-checker]')) initialise(root)
+  function initialiseAll(): void {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-seo-checker]')) initialise(root)
+  }
+  initialiseAll()
+  document.addEventListener('astro:page-load', initialiseAll)
 </script>

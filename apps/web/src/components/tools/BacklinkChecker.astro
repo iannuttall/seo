@@ -101,7 +101,7 @@ const toggle =
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 class="text-sm font-medium">Twelve months of links</h2>
+          <h2 class="text-base font-medium">Twelve months of links</h2>
           <div role="group" aria-label="Number shown" class="inline-flex h-9 w-fit items-center gap-1 rounded-lg bg-muted p-0.5 text-xs">
             <button type="button" data-metric="referringDomains" aria-pressed="true" class={toggle}>Domains</button>
             <button type="button" data-metric="backlinks" aria-pressed="false" class={toggle}>Backlinks</button>
@@ -120,8 +120,8 @@ const toggle =
       <div class="space-y-5 p-5 sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div class="space-y-1">
-            <h2 class="text-sm font-medium">Backlinks from the strongest sites</h2>
-            <p data-links-note class="text-xs leading-5 text-foreground-muted"></p>
+            <h2 class="text-base font-medium">Backlinks from the strongest sites</h2>
+            <p data-links-note class="text-sm leading-6 text-foreground-muted"></p>
           </div>
           <div class="grid grid-cols-2 gap-2 sm:w-80">
             <FormInput data-link-filter type="search" placeholder="Filter" aria-label="Filter backlinks" class="h-9 text-xs" />
@@ -142,8 +142,8 @@ const toggle =
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h2 class="text-sm font-medium">Anchor text</h2>
-          <p data-anchors-note class="text-xs leading-5 text-foreground-muted"></p>
+          <h2 class="text-base font-medium">Anchor text</h2>
+          <p data-anchors-note class="text-sm leading-6 text-foreground-muted"></p>
         </div>
         <ol data-anchors class="space-y-3"></ol>
       </div>
@@ -151,7 +151,7 @@ const toggle =
 
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
-        <h2 class="text-sm font-medium">Link profile</h2>
+        <h2 class="text-base font-medium">Link profile</h2>
         <div data-profile class="grid gap-6 sm:grid-cols-2"></div>
       </div>
     </Card>

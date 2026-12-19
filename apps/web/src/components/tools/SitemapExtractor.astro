@@ -90,8 +90,8 @@ import FormSelect from '@/components/FormSelect.astro'
 
         <section class="border-t border-border pt-5" aria-labelledby="download-heading">
           <div class="space-y-1">
-            <h3 id="download-heading" class="text-sm font-medium">Copy or download URLs</h3>
-            <p class="text-xs leading-5 text-foreground-muted">
+            <h3 id="download-heading" class="text-base font-medium">Copy or download URLs</h3>
+            <p class="text-sm leading-6 text-foreground-muted">
               Actions use the active filters. CSV and JSON include sitemap metadata. TXT contains one URL per line.
             </p>
           </div>
@@ -109,14 +109,14 @@ import FormSelect from '@/components/FormSelect.astro'
     <Card>
       <div class="space-y-6 p-5 sm:p-6">
         <section data-warning-section hidden class="border-b border-border pb-5" aria-labelledby="sitemap-warning-heading">
-          <h3 id="sitemap-warning-heading" class="text-sm font-medium">Check these sitemap files</h3>
+          <h3 id="sitemap-warning-heading" class="text-base font-medium">Check these sitemap files</h3>
           <ul data-warning-list class="mt-3 space-y-3 text-xs leading-5 text-foreground-muted"></ul>
         </section>
 
         <section aria-labelledby="sitemap-files-heading">
           <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <h3 id="sitemap-files-heading" class="text-sm font-medium">Sitemap files</h3>
-            <p class="text-xs text-foreground-muted">Files over 10,000 URL entries are flagged</p>
+            <h3 id="sitemap-files-heading" class="text-base font-medium">Sitemap files</h3>
+            <p class="text-sm leading-6 text-foreground-muted">Files over 10,000 URL entries are flagged</p>
           </div>
           <div class="mt-4 overflow-x-auto">
             <table class="w-full min-w-[42rem] border-collapse text-left">
@@ -139,8 +139,8 @@ import FormSelect from '@/components/FormSelect.astro'
       <div class="space-y-6 p-5 sm:p-6">
         <section aria-labelledby="filter-heading">
           <div class="space-y-1">
-            <h3 id="filter-heading" class="text-sm font-medium">Filter the URL list</h3>
-            <p class="text-xs leading-5 text-foreground-muted">
+            <h3 id="filter-heading" class="text-base font-medium">Filter the URL list</h3>
+            <p class="text-sm leading-6 text-foreground-muted">
               Copy and download actions use the active filters. Clear the fields to include every extracted URL.
             </p>
           </div>
@@ -183,8 +183,8 @@ import FormSelect from '@/components/FormSelect.astro'
 
         <section class="border-t border-border pt-5" aria-labelledby="url-preview-heading">
           <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-            <h3 id="url-preview-heading" class="text-sm font-medium">URL preview</h3>
-            <p data-filter-count class="text-xs text-foreground-muted"></p>
+            <h3 id="url-preview-heading" class="text-base font-medium">URL preview</h3>
+            <p data-filter-count class="text-sm leading-6 text-foreground-muted"></p>
           </div>
           <div class="mt-4 overflow-x-auto">
             <table class="w-full min-w-[56rem] border-collapse text-left">

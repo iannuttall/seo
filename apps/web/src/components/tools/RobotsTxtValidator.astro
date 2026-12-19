@@ -177,7 +177,7 @@ import { ROBOTS_CRAWLER_PRESETS } from '@/lib/robots-txt-validator'
         </dl>
 
         <section class="border-t border-border pt-5" aria-labelledby="robots-source-heading">
-          <h3 id="robots-source-heading" class="text-sm font-medium">Source details</h3>
+          <h3 id="robots-source-heading" class="text-base font-medium">Source details</h3>
           <dl class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             <div class="min-w-0 lg:col-span-3">
               <dt class="text-xs text-foreground-muted">Requested</dt>
@@ -204,8 +204,8 @@ import { ROBOTS_CRAWLER_PRESETS } from '@/lib/robots-txt-validator'
 
         <section class="border-t border-border pt-5" aria-labelledby="robots-export-heading">
           <div class="space-y-1">
-            <h3 id="robots-export-heading" class="text-sm font-medium">Copy or download the report</h3>
-            <p class="text-xs leading-5 text-foreground-muted">
+            <h3 id="robots-export-heading" class="text-base font-medium">Copy or download the report</h3>
+            <p class="text-sm leading-6 text-foreground-muted">
               JSON includes the source, parsed groups, line findings, limits, and every URL verdict.
             </p>
           </div>
@@ -223,7 +223,7 @@ import { ROBOTS_CRAWLER_PRESETS } from '@/lib/robots-txt-validator'
       <Card>
         <div class="space-y-5 p-5 sm:p-6">
           <div class="space-y-1">
-            <h3 class="text-sm font-medium">Crawler access</h3>
+            <h3 class="text-base font-medium">Crawler access</h3>
             <p data-access-summary class="text-sm leading-6"></p>
             <p class="text-xs leading-5 text-foreground-muted">
               Every crawler below, tested against every URL above. Fix the first group first. If a search crawler cannot read a page, that engine cannot show or cite it.
@@ -237,8 +237,8 @@ import { ROBOTS_CRAWLER_PRESETS } from '@/lib/robots-txt-validator'
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h3 data-url-heading class="text-sm font-medium">URL test results</h3>
-          <p class="text-xs leading-5 text-foreground-muted">
+          <h3 data-url-heading class="text-base font-medium">URL test results</h3>
+          <p class="text-sm leading-6 text-foreground-muted">
             A result covers robots.txt matching only. It does not test a firewall, login, page response, or indexing state.
           </p>
         </div>
@@ -264,8 +264,8 @@ import { ROBOTS_CRAWLER_PRESETS } from '@/lib/robots-txt-validator'
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h3 class="text-sm font-medium">Line findings</h3>
-          <p class="text-xs leading-5 text-foreground-muted">
+          <h3 class="text-base font-medium">Line findings</h3>
+          <p class="text-sm leading-6 text-foreground-muted">
             Parseable rules remain active even when another line is ignored.
           </p>
         </div>
@@ -291,14 +291,14 @@ import { ROBOTS_CRAWLER_PRESETS } from '@/lib/robots-txt-validator'
     <Card>
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-1">
-          <h3 class="text-sm font-medium">Parsed groups and sitemaps</h3>
-          <p class="text-xs leading-5 text-foreground-muted">
+          <h3 class="text-base font-medium">Parsed groups and sitemaps</h3>
+          <p class="text-sm leading-6 text-foreground-muted">
             Repeated groups for the same specific crawler are combined when a URL is tested.
           </p>
         </div>
         <div data-group-list class="space-y-4"></div>
         <div data-sitemap-section hidden class="border-t border-border pt-5">
-          <h4 class="text-xs font-medium">Declared sitemaps</h4>
+          <h4 class="text-sm font-medium">Declared sitemaps</h4>
           <ul data-sitemap-list class="mt-3 space-y-2 font-mono text-xs text-foreground-muted"></ul>
         </div>
       </div>

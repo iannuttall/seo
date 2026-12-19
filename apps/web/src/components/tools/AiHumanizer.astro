@@ -40,7 +40,7 @@ import { HUMANIZER_MAX_CHARS } from '@/lib/ai-humanizer'
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
       <Card inverted class="lg:sticky lg:top-6">
         <div class="space-y-3 p-5 sm:p-6">
-          <h3 class="text-sm font-medium">Your text with each tell marked</h3>
+          <h3 class="text-base font-medium">Your text with each tell marked</h3>
           <div data-marked class="humanizer-text lg:max-h-[70vh] lg:overflow-y-auto whitespace-pre-wrap break-words text-sm leading-7"></div>
         </div>
       </Card>
@@ -49,7 +49,7 @@ import { HUMANIZER_MAX_CHARS } from '@/lib/ai-humanizer'
         <div data-groups class="space-y-4"></div>
         <Card inverted>
           <div class="space-y-3 p-5 sm:p-6">
-            <h3 class="text-sm font-medium">Make it clearer with your own AI</h3>
+            <h3 class="text-base font-medium">Make it clearer with your own AI</h3>
             <p class="text-sm leading-6 text-foreground-muted">Copy a prompt that asks for clearer, more direct versions of the marked lines, using only facts already in your text. Paste it into ChatGPT, Claude or Gemini.</p>
             <Button data-copy-prompt type="button" variant="default" class="px-4 py-2.5 text-xs">Copy rewrite prompt</Button>
           </div>

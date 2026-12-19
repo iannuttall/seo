@@ -49,7 +49,7 @@ export const entries: ChangelogEntry[] = [
     date: '2026-12-19',
     kind: 'New',
     title: 'Check whether a crawler’s IP address is real',
-    text: 'Paste an address from your logs into the free crawler IP checker and see whether it’s really Googlebot, GPTBot, ClaudeBot or another crawler, from the owner’s own IP lists and DNS.',
+    text: 'Paste an address from your logs into the free crawler IP checker and see whether it’s really Googlebot, Bingbot, GPTBot, ClaudeBot, Amazonbot, SemrushBot or another crawler, from the owner’s own IP lists and DNS.',
     points: [
       'A guide for each of those bots, with a check that your site lets it in and rules to block or slow it',
     ],

@@ -7,6 +7,7 @@ import { readJson } from '@seo/core/hosted'
 import {
   BOT_FAMILIES,
   type BotFamily,
+  CLOUD_OWNERS,
   CRAWLERS,
   FAMILY_OWNER,
   IP_SOURCES,
@@ -273,6 +274,8 @@ export type IpCheck = {
     owner: string | null
     covers: string | null
     family: BotFamily | null
+    // The owner doesn't publish these host names, so a match isn't proof.
+    unpublished: boolean
     // The host name resolves back to the same address.
     confirmed: boolean
     state: 'done' | 'no-name' | 'failed'
@@ -294,7 +297,7 @@ function verdictFor(
   ]
   const listed = check.lists[0]
   const registered = check.network
-    ? ` The network is registered to ${check.network}.`
+    ? ` The network is registered to ${check.network.replace(/\.$/, '')}.`
     : ''
   if (check.claimed) {
     const expected = FAMILY_OWNER[check.claimed]
@@ -312,10 +315,15 @@ function verdictFor(
       }
     }
     if (check.dns.confirmed && check.dns.family === check.claimed) {
-      return {
-        verdict: 'real',
-        sentence: `Yes. ${check.ip} resolves to ${check.dns.host}, which resolves back to the same address, and ${expected} says ${bot} uses that domain.`,
-      }
+      return check.dns.unpublished
+        ? {
+            verdict: 'unknown',
+            sentence: `Probably. ${check.ip} resolves to ${check.dns.host}, which resolves back to the same address, and only ${expected} can create those names. ${expected} publishes no complete IP list or host names for its bots, so no check can prove it.`,
+          }
+        : {
+            verdict: 'real',
+            sentence: `Yes. ${check.ip} resolves to ${check.dns.host}, which resolves back to the same address, and ${expected} says ${bot} uses that domain.`,
+          }
     }
     const sibling =
       check.lists.find((match) => match.owner === expected)?.covers ??
@@ -336,6 +344,7 @@ function verdictFor(
     }
     if (
       !namesHosts &&
+      !CLOUD_OWNERS.has(expected) &&
       check.network?.toLowerCase().includes(expected.toLowerCase())
     ) {
       return {
@@ -349,9 +358,20 @@ function verdictFor(
         sentence: `${possessive(expected)} IP list couldn’t be read just now, so this check isn’t complete. Try again in a minute.`,
       }
     }
+    if (!IP_SOURCES.some((source) => source.owner === expected)) {
+      return {
+        verdict: 'not-real',
+        sentence: `Probably not. ${check.ip} doesn’t resolve to a ${expected} host name and back${check.dns.host ? ` (its name is ${check.dns.host})` : ''}. ${expected} publishes no complete IP list, so no check can prove it either way.${registered}`,
+      }
+    }
+    const rented =
+      CLOUD_OWNERS.has(expected) &&
+      check.network?.toLowerCase().includes(expected.toLowerCase())
+        ? ` Anyone can rent addresses on ${possessive(expected)} cloud.`
+        : ''
     return {
       verdict: 'not-real',
-      sentence: `No. ${check.ip} isn’t in any address list ${expected} publishes${check.dns.host ? `, and its host name, ${check.dns.host}, isn’t one ${expected} uses for its crawlers` : ''}. A request from it that claims to be ${bot} is fake.${registered}`,
+      sentence: `No. ${check.ip} isn’t in any address list ${expected} publishes${namesHosts && check.dns.host ? `, and its host name, ${check.dns.host}, isn’t one ${expected} uses for its crawlers` : ''}. A request from it that claims to be ${bot} is fake.${registered}${rented}`,
     }
   }
   if (listed) {
@@ -361,10 +381,15 @@ function verdictFor(
     }
   }
   if (check.dns.confirmed && check.dns.owner) {
-    return {
-      verdict: 'real',
-      sentence: `${check.ip} resolves to ${check.dns.host} and back, a host name ${check.dns.owner} uses for ${check.dns.covers}.`,
-    }
+    return check.dns.unpublished
+      ? {
+          verdict: 'unknown',
+          sentence: `${check.ip} resolves to ${check.dns.host} and back, a name only ${check.dns.owner} can create. ${check.dns.owner} publishes no complete IP list or host names for its bots, so this is a strong sign it’s ${possessive(check.dns.owner)}, not proof.`,
+        }
+      : {
+          verdict: 'real',
+          sentence: `${check.ip} resolves to ${check.dns.host} and back, a host name ${check.dns.owner} uses for ${check.dns.covers}.`,
+        }
   }
   if (check.unread.length) {
     return {
@@ -440,6 +465,7 @@ export async function checkBotIp(
       owner: known?.owner ?? null,
       covers: known?.covers ?? null,
       family: known?.family ?? null,
+      unpublished: known?.unpublished === true,
       confirmed,
       state: names === undefined ? 'failed' : host ? 'done' : 'no-name',
     },

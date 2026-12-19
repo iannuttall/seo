@@ -40,7 +40,7 @@ type Props = {
   statsCaption: string
   rulesHeading: Heading
   delayNote: string
-  ignoresDelay?: boolean
+  ignoresDelay?: { robots: string; note: string; emergency?: boolean }
   // The rule builder's first choice.
   action?: 'block' | 'fakes'
   fakesHeading: Heading

@@ -25,6 +25,10 @@ const guide: Record<string, string> = {
   'ChatGPT-User': '/bots/gptbot',
   AhrefsBot: '/bots/ahrefsbot',
   AhrefsSiteAudit: '/bots/ahrefsbot',
+  Bingbot: '/bots/bingbot',
+  Amazonbot: '/bots/amazonbot',
+  'Amzn-SearchBot': '/bots/amazonbot',
+  'Semrush bots': '/bots/semrushbot',
 }
 const rows = Object.entries(log).map(([bot, row]) => ({
   bot,
@@ -55,11 +59,26 @@ const findings = [
     text: `All ${n(log.AhrefsBot.requests)} requests came from Ahrefs’ ranges, spread over ${n(log.AhrefsBot.ips)} addresses.`,
     href: '/bots/ahrefsbot',
   },
+  {
+    title: 'Bingbot didn’t use its smartphone user agent all week',
+    text: `It made ${n(log.Bingbot.requests)} requests, almost four times Googlebot’s, and nearly all of the real ones sent Chrome 116 in a desktop user agent.`,
+    href: '/bots/bingbot',
+  },
+  {
+    title: 'SemrushBot came from 39 neighbouring addresses',
+    text: 'Semrush says it doesn’t use consecutive IP blocks and publishes no list for it, but its backlink crawler used two unbroken runs of addresses all week.',
+    href: '/bots/semrushbot',
+  },
+  {
+    title: 'Amazon’s bots hardly read robots.txt in Cloudflare’s sampled logs',
+    text: `Amazonbot fetched it ${log.Amazonbot.robotsFetches} times across ${log.Amazonbot.sites} sites in a week, and Amzn-SearchBot ${log['Amzn-SearchBot'].robotsFetches === 2 ? 'twice' : log['Amzn-SearchBot'].robotsFetches}. Amazon says they may use a copy up to 30 days old.`,
+    href: '/bots/amazonbot',
+  },
 ]
 
 const method = [
   { title: 'Seven days of Cloudflare logs from 71 sites', text: 'Every site on one Cloudflare account, from small tools to sites with millions of crawler requests. No site is named, and only totals are published.' },
-  { title: 'Each request checked against the owner’s IP list', text: 'Every request whose user agent claimed one of these bots was matched against the list its owner publishes. Addresses outside the list were also run through Google’s and Ahrefs’ reverse and forward DNS check.' },
+  { title: 'Each request checked against the owner’s IP list', text: 'Every request whose user agent claimed one of these bots was matched against the list its owner publishes. Addresses outside the list were also run through Google’s, Ahrefs’ and Bing’s reverse and forward DNS check. Semrush publishes neither for SemrushBot, so its requests count as real when the address resolves to a semrush.com name and back.' },
   { title: 'Counts are Cloudflare’s estimates', text: 'Cloudflare samples busy traffic in its analytics, so very large counts are estimates, and the busiest sites carry the most weight.' },
   { title: 'Wider trends come from Cloudflare Radar', text: 'Shares of AI crawler traffic and pages crawled per referred visit cover all of Cloudflare’s network, not these 71 sites.', href: 'https://radar.cloudflare.com/ai-insights' },
 ]
@@ -68,7 +87,7 @@ const task = 'Check which crawlers can reach the pages on my site that matter, G
 ---
 
 <BaseLayout
-  title="Bot guides for Googlebot, ClaudeBot, GPTBot and AhrefsBot"
+  title="Bot guides for Googlebot, Bingbot, ClaudeBot, GPTBot"
   description="Guides to the crawlers in your logs, each with a live check of whether the bot can reach your site, its IP list, and a week of real logs from 71 sites."
   canonicalPath="/bots"
   {breadcrumbs}
@@ -104,7 +123,7 @@ const task = 'Check which crawlers can reach the pages on my site that matter, G
       <SplitList
         id="findings-heading"
         title="What a week of crawler logs from 71 sites showed"
-        text="We checked every request that claimed to be one of these bots against its owner’s published addresses. Four results stood out."
+        text="We checked every request that claimed to be one of these bots against its owner’s published addresses. Seven results stood out."
         items={findings}
       />
 
@@ -125,13 +144,13 @@ const task = 'Check which crawlers can reach the pages on my site that matter, G
         />
         <CompareBars
           title="Addresses that faked each bot"
-          caption="Addresses that sent the bot’s user agent but weren’t on its owner’s list or Google’s and Ahrefs’ DNS names. Claude-User is left out, because most of its requests came from 160.79.104.0/21, a network registered to Anthropic that isn’t in Anthropic’s bots.json."
+          caption="Addresses that sent the bot’s user agent but weren’t on its owner’s list or DNS names. Claude-User is left out, because most of its requests came from 160.79.104.0/21, a network registered to Anthropic that isn’t in Anthropic’s bots.json."
           rows={rows.flatMap((row) => (row.fakes === null ? [] : [{ label: row.bot, value: row.fakes }]))}
           highlight="Googlebot"
           unit="addresses"
         />
         <p class="mt-2 max-w-2xl text-sm/6 text-foreground-muted">
-          The <a href={guide.Googlebot} class="underline underline-offset-4">Googlebot</a>, <a href={guide.ClaudeBot} class="underline underline-offset-4">ClaudeBot</a>, <a href={guide.GPTBot} class="underline underline-offset-4">GPTBot</a> and <a href={guide.AhrefsBot} class="underline underline-offset-4">AhrefsBot</a> guides each explain their own bot’s numbers.
+          The <a href={guide.Googlebot} class="underline underline-offset-4">Googlebot</a>, <a href={guide.Bingbot} class="underline underline-offset-4">Bingbot</a>, <a href={guide.ClaudeBot} class="underline underline-offset-4">ClaudeBot</a>, <a href={guide.GPTBot} class="underline underline-offset-4">GPTBot</a>, <a href={guide.Amazonbot} class="underline underline-offset-4">Amazonbot</a>, <a href={guide.AhrefsBot} class="underline underline-offset-4">AhrefsBot</a> and <a href={guide['Semrush bots']} class="underline underline-offset-4">SemrushBot</a> guides each explain their own bot’s numbers.
         </p>
       </section>
 

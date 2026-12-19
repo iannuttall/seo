@@ -12,7 +12,12 @@ type Props = { bot: BotFamily }
 const { bot } = Astro.props
 const main = CRAWLERS[BOT_FAMILIES[bot][0]]
 const tokens = BOT_FAMILIES[bot].map((id) => CRAWLERS[id].token)
-const list = tokens.length > 1 ? `${tokens.slice(0, -1).join(', ')} and ${tokens.at(-1)}` : tokens[0]
+const list =
+  tokens.length > 4
+    ? `${main.token} and ${possessive(main.owner)} ${tokens.length - 1} other bots`
+    : tokens.length > 1
+      ? `${tokens.slice(0, -1).join(', ')} and ${tokens.at(-1)}`
+      : tokens[0]
 ---
 
 <section data-bot-reach={bot} class="space-y-4">
@@ -60,6 +65,7 @@ const list = tokens.length > 1 ? `${tokens.slice(0, -1).join(', ')} and ${tokens
     group: string | null
     rule: { line: number; text: string } | null
     crawlDelay: number | null
+    note: string | null
   }
   type Fetched = { status: number | null; finalUrl: string; bytes: number | null; error: string | null }
   type Result = {
@@ -154,6 +160,7 @@ const list = tokens.length > 1 ? `${tokens.slice(0, -1).join(', ')} and ${tokens
           text.append(el('p', 'mt-1 text-sm/6 text-foreground-muted', detail))
           if (crawler.crawlDelay !== null)
             text.append(el('p', 'mt-1 text-sm/6 text-foreground-muted', `Its group sets a Crawl-delay of ${crawler.crawlDelay} seconds.`))
+          if (crawler.note) text.append(el('p', 'mt-1 text-sm/6 text-foreground-muted', crawler.note))
           const [label, tone] = BADGE[crawler.verdict]
           row.append(text, el('span', `shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${tone}`, label))
           list.append(row)

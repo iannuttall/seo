@@ -1,0 +1,186 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import VerticalBars from '@/components/blog/VerticalBars.astro'
+import BotGuide from '@/components/bots/BotGuide.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY, RADAR_AI_SHARE } from '@/content/bots/log-study'
+import { CRAWLERS } from '@/lib/bots'
+
+const DOCS = 'https://developer.amazon.com/amazonbot'
+const LIST = 'https://amzndevresources.com/amazonbot/amazonbot-ip-addresses.json'
+const PARTNERS = 'https://contentpartners.amazon.com/'
+const log = LOG_STUDY.bots
+const amazon = log.Amazonbot
+const search = log['Amzn-SearchBot']
+const n = (value: number) => value.toLocaleString('en-US')
+const share = (part: number, whole: number) => ((100 * part) / whole).toFixed(1)
+// Two decimals, and never 100% while any request was fake.
+const exact = (part: number, whole: number) => Math.min((100 * part) / whole, part < whole ? 99.99 : 100).toFixed(2)
+const growth = Math.round((100 * ((search.perDay.at(-1) ?? 0) - (search.perDay[0] ?? 0))) / (search.perDay[0] ?? 1))
+
+const facts = [
+  { label: 'Owner', value: 'Amazon' },
+  { label: 'What it does', value: 'Improves Amazon’s products and services, and may be used to train Amazon AI models', href: DOCS },
+  { label: 'User agent in Amazon’s docs', value: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1) Chrome/W.X.Y.Z Safari/537.36', code: true, href: DOCS },
+  { label: 'User agent seen from Amazon’s addresses', value: CRAWLERS.amazonbot.userAgent, code: true },
+  { label: 'robots.txt tokens', value: 'Amazonbot, Amzn-SearchBot and Amzn-User, each set on its own', href: DOCS },
+  { label: 'IP lists', value: 'One file per bot, each a list of single addresses rather than ranges', href: LIST },
+  { label: 'Reverse DNS', value: 'Amazon’s page gives only the IP lists. Its addresses sit on Amazon’s cloud, which anyone can rent', href: DOCS },
+  { label: 'Crawl-delay', value: 'Not supported', href: DOCS },
+  { label: 'robots.txt changes', value: 'About 24 hours to take effect. Its bots may use a copy of robots.txt up to 30 days old', href: DOCS },
+  { label: 'No robots.txt', value: 'If the file can’t be fetched, Amazon’s bots act as if it doesn’t exist', href: DOCS },
+  { label: 'Meta tags', value: 'noarchive keeps a page out of model training. noindex, none and rel=nofollow are also followed', href: DOCS },
+]
+
+const bots = [
+  {
+    title: 'Amazonbot may train Amazon’s AI',
+    text: 'Amazon says it improves its products and services and “may be used to train Amazon AI models.” Block it to keep your site out of that, or add noarchive to single pages.',
+    href: DOCS,
+  },
+  {
+    title: 'Amzn-SearchBot makes you eligible for Amazon search',
+    text: 'Allowing it makes your pages eligible for search in Amazon products such as Alexa, and Amazon says it doesn’t crawl for generative AI training. If robots.txt doesn’t name it, it follows the rules you give other search bots.',
+    href: DOCS,
+  },
+  {
+    title: 'Amzn-User fetches a page when a person asks',
+    text: 'It answers live questions, such as one to Alexa, and Amazon says it may not follow every robots.txt rule because a person started it. Only a firewall rule stops it for sure.',
+    href: DOCS,
+  },
+  {
+    title: 'Allowing Amazonbot can pay',
+    text: 'Amazon says sites that allow Amazonbot may be eligible for Amazon Content Partners, which adds 1% to affiliate commission on eligible sales and gives free hosting credits.',
+    href: PARTNERS,
+  },
+]
+
+const stats = [
+  { value: n(amazon.requests), label: 'Amazonbot requests in seven days', text: `On ${amazon.sites} of the 71 sites, and ${amazon.topSiteShare}% of them went to one site. ${exact(amazon.verified, amazon.requests)}% came from addresses on Amazon’s list.` },
+  { value: n(search.requests), label: 'Amzn-SearchBot requests', text: `On ${search.sites} sites, every one from Amazon’s list. It made more requests each day than the day before, ${growth}% more by the end of the week.` },
+  { value: n(amazon.robotsFetches), label: 'robots.txt fetches by Amazonbot', text: `Across ${amazon.sites} sites in a week, and ${search.robotsFetches} by Amzn-SearchBot. Amazon may use a copy up to 30 days old, so a new rule can take a while to reach it.` },
+  { value: `${amazon.status.ok}%`, label: 'Got a normal page back', text: 'Amazonbot hardly ever hit an error or a missing page. The rest were redirects.' },
+]
+
+const faq = [
+  {
+    question: 'What is Amazonbot?',
+    answer: 'Amazonbot is Amazon’s web crawler. Amazon says it improves Amazon’s products and services and may be used to train Amazon AI models. Amazon runs two more bots, Amzn-SearchBot for search in products such as Alexa and Amzn-User for live answers.',
+    links: [{ text: 'Amazon says', href: DOCS }],
+  },
+  {
+    question: 'How do I block Amazonbot?',
+    answer: 'Add a group for Amazonbot with Disallow: / to robots.txt. It doesn’t block Amzn-SearchBot or Amzn-User, which have their own tokens. Amazon says a change takes about 24 hours, and its bots may use a copy of the file up to 30 days old.',
+    links: [{ text: 'Amazon says', href: DOCS }],
+  },
+  {
+    question: 'How do I stop Amazon training AI on my site?',
+    answer: 'Block Amazonbot in robots.txt for the whole site, or add a noarchive robots meta tag to single pages. Amazon says noarchive means do not use the page for model training. Amazon says Amzn-SearchBot and Amzn-User don’t crawl for generative AI training.',
+    links: [{ text: 'noarchive', href: DOCS }],
+  },
+  {
+    question: 'Does Amazonbot follow Crawl-delay?',
+    answer: 'No. Amazon says its bots don’t support Crawl-delay. To slow Amazonbot, block the folders it doesn’t need or rate limit its user agent on your server, then watch your logs, since Amazon doesn’t say how it treats 429 answers.',
+    links: [{ text: 'Amazon says', href: DOCS }],
+  },
+  {
+    question: 'What is Amzn-SearchBot?',
+    answer: 'Amazon’s search crawler. Allowing it makes your pages eligible for search in Amazon products such as Alexa, and Amazon says it doesn’t crawl for generative AI training. Without a group of its own it follows the robots.txt rules you give other search bots.',
+    links: [{ text: 'Amazon’s search crawler', href: DOCS }],
+  },
+  {
+    question: 'How do I verify Amazonbot?',
+    answer: 'Match the address against Amazon’s list for the bot it claims to be. Amazon publishes a separate file for Amazonbot, Amzn-SearchBot and Amzn-User, and in our logs the two crawlers never shared an address. The crawler IP checker reads all three.',
+    links: [{ text: 'Amazon publishes a separate file', href: LIST }],
+  },
+  {
+    question: 'Does Amazonbot follow robots.txt?',
+    answer: 'Yes. Amazon says Amazonbot and Amzn-SearchBot follow the user-agent, allow and disallow lines, per host, so each subdomain needs its own file. If robots.txt can’t be fetched they act as if it doesn’t exist, which means crawling everything.',
+    links: [{ text: 'Amazon says', href: DOCS }],
+  },
+]
+
+const task = 'Check whether Amazonbot, Amzn-SearchBot and Amzn-User can reach the pages on my site, including robots.txt rules, noarchive tags and firewall or CDN blocks. Tell me what each can reach today and help me set the rules I choose.'
+---
+
+<BotGuide
+  bot="amazonbot"
+  title="What Amazonbot is and how to block or verify it"
+  description="Amazonbot may train Amazon’s AI. Check if it can reach your site, see its real user agent and IP lists, and block it without leaving Amazon’s search."
+  h1="Amazonbot user agent, IP lists and how to block it"
+  lead="Check whether Amazon’s three bots can reach your site, keep your pages out of Amazon’s AI training, and verify an address in your logs."
+  answer="Amazonbot is Amazon’s web crawler, and Amazon says it may be used to train Amazon AI models. Amzn-SearchBot crawls for search in products such as Alexa and doesn’t crawl for generative AI training, so you can block Amazonbot and keep Amzn-SearchBot. Amazon ignores Crawl-delay, may use a copy of your robots.txt up to 30 days old, and publishes an IP list for each bot."
+  facts={facts}
+  factsHeading={{ title: 'Amazonbot at a glance', text: 'Everything here comes from Amazon’s crawler page unless it says it was seen in our logs. W.X.Y.Z is the browser version.' }}
+  stats={stats}
+  statsHeading={{ title: 'What Amazon’s bots did on 71 sites in a week', text: 'We checked every request that claimed to be Amazonbot or Amzn-SearchBot against Amazon’s own lists. No request claimed to be Amzn-User.' }}
+  statsCaption="Seven days of Cloudflare logs from 71 sites on one account. Cloudflare samples busy traffic, so counts are its estimates."
+  rulesHeading={{ title: 'Block Amazonbot, slow it down or allow it', text: 'Pick Amazon’s bots and what to do with them. You get the robots.txt group, an nginx rule and a Cloudflare rule expression. Nothing you type leaves your browser.' }}
+  delayNote="Amazon’s bots don’t support Crawl-delay, so the rules below limit them on your server instead."
+  ignoresDelay={{
+    robots: '# Amazon doesn’t support Crawl-delay, so robots.txt cannot slow Amazonbot.\n# Block the folders it doesn’t need, or limit it on your server.',
+    note: 'Amazon doesn’t say how its bots treat 429 answers, so watch your logs after you add a limit.',
+  }}
+  fakesHeading={{ title: 'How to spot a fake Amazonbot', text: 'Amazon publishes one IP list per bot. Check the address against the list for the bot the request claims to be.' }}
+  faq={faq}
+  task={task}
+>
+  <SplitList
+    slot="costs"
+    id="costs-heading"
+    title="What blocking each Amazon bot costs you"
+    text="Amazon runs three bots with their own robots.txt tokens, so AI training and Amazon’s search are separate choices. I’d block Amazonbot if you don’t want to be in Amazon’s training data, and leave Amzn-SearchBot alone."
+    items={bots}
+  >
+    <CodeBlock label="Out of Amazon’s AI training, still in Amazon’s search" value={`User-agent: Amazonbot\nDisallow: /\n\nUser-agent: Amzn-SearchBot\nUser-agent: Amzn-User\nAllow: /`} />
+  </SplitList>
+
+  <Fragment slot="data">
+    <CompareBars
+      title="Requests from each Amazon bot in seven days"
+      caption="Every request that sent each user agent, real or fake. Seven days of Cloudflare logs from 71 sites."
+      rows={[
+        { label: 'Amazonbot', value: amazon.requests, note: `${amazon.sites} sites` },
+        { label: 'Amzn-SearchBot', value: search.requests, note: `${search.sites} sites` },
+        { label: 'Amzn-User', value: 0, note: 'No requests' },
+      ]}
+      highlight="Amazonbot"
+      unit="requests"
+      keepOrder
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Amazonbot crawled at the same pace every day of the week. Amzn-SearchBot grew every day, from {n(search.perDay[0] ?? 0)} requests on the first to {n(search.perDay.at(-1) ?? 0)} on the last.
+    </p>
+    <VerticalBars
+      title="Amzn-SearchBot requests on each day of the week"
+      caption="Every request that sent Amzn-SearchBot’s user agent, on 71 sites, seven days in a row. All came from Amazon’s list."
+      data={search.perDay.map((value, index) => ({ label: `Day ${index + 1}`, value }))}
+      unit="requests"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Across Cloudflare’s network, Radar puts Amazonbot at about one AI crawler request in twenty, with a peak in August.
+    </p>
+    <VerticalBars
+      title="Amazonbot’s share of AI crawler requests on Cloudflare"
+      caption="Cloudflare Radar, monthly average of its weekly figures, full months only."
+      data={RADAR_AI_SHARE.map((row) => ({ label: row.month, value: row.Amazonbot }))}
+      unit="%"
+    />
+  </Fragment>
+
+  <Fragment slot="fakes">
+    <div class="max-w-2xl space-y-4 text-base/7 text-foreground-muted">
+      <p>
+        Fakes were rare. {amazon.fakeRequests} of {n(amazon.requests)} Amazonbot requests came from {amazon.fakeIps} addresses outside Amazon’s list, and nobody faked Amzn-SearchBot. One address sent 98 of the fakes to a single site, along with about a hundred requests each in the names of 15 other crawlers, from Googlebot to CCBot. That’s the pattern of a tool testing how a site answers each crawler.
+      </p>
+      <p>
+        Every real Amazonbot request sent the full Chrome-style string in the table above, with a link to Amazon’s support page that Amazon’s own example leaves out. Every request that sent the short string below came from outside Amazon’s list.
+      </p>
+    </div>
+    <CodeBlock label="The short Amazonbot user agent that only fakes sent" value="Mozilla/5.0 (compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot)" wrap />
+    <p class="mt-4 max-w-2xl text-base/7 text-foreground-muted">
+      Don’t treat an Amazon cloud address as proof. One fake came from a machine on Amazon’s own cloud, and older guides that tell you to check for host names ending in crawl.amazonbot.amazon miss Amzn-SearchBot, whose addresses have ordinary AWS names. Amazon’s page now gives only the lists, so match the address against the list for the bot it claims to be.
+    </p>
+  </Fragment>
+</BotGuide>

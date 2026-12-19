@@ -98,26 +98,36 @@ export function installToolGate(): void {
   const nativeFetch = window.fetch.bind(window)
 
   // A pass lasts 15 minutes; a fresh one is fetched a minute before then.
+  // Session storage only keeps it across pages, as a best effort: when it is
+  // full or blocked, the pass stays in this page's memory.
+  type Pass = { pass: string; expiresAt: number }
+  let held: Pass | null = null
   const pass = async (): Promise<string | null> => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(PASS_KEY) ?? 'null') as {
-        pass: string
-        expiresAt: number
-      } | null
-      if (saved && saved.expiresAt - Date.now() > 60_000) return saved.pass
+      held ??= JSON.parse(
+        sessionStorage.getItem(PASS_KEY) ?? 'null',
+      ) as Pass | null
+    } catch {}
+    if (held && held.expiresAt - Date.now() > 60_000) return held.pass
+    try {
       const response = await nativeFetch('/account/tools/pass', {
         credentials: 'same-origin',
       })
       if (!response.ok) return null
-      const fresh = (await response.json()) as {
-        pass: string
-        expiresAt: number
-      }
-      sessionStorage.setItem(PASS_KEY, JSON.stringify(fresh))
-      return fresh.pass
+      held = (await response.json()) as Pass
     } catch {
       return null
     }
+    try {
+      sessionStorage.setItem(PASS_KEY, JSON.stringify(held))
+    } catch {}
+    return held.pass
+  }
+  const dropPass = () => {
+    held = null
+    try {
+      sessionStorage.removeItem(PASS_KEY)
+    } catch {}
   }
 
   // Every tool request on the page goes through the gate, so a new tool
@@ -158,7 +168,7 @@ export function installToolGate(): void {
         .catch(() => null)) as { signIn?: boolean } | null
       if (body?.signIn) {
         endFreeRun()
-        sessionStorage.removeItem(PASS_KEY)
+        dropPass()
         openToolGate(site)
       }
     }

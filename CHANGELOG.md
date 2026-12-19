@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.98.0
+
+### Added
+
+- `seo research` serp reads the searches Google shows under People also
+  search for, which Google's help calls related searches, on desktop and
+  mobile. The notes list them and the JSON has them as `relatedSearches`,
+  one entry per keyword, in page order without repeats.
+
 ## 0.97.2
 
 ### Fixed

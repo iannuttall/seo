@@ -104,7 +104,7 @@ export const tools = [
     title: 'Competitor keyword research',
     action: 'Open competitor keyword research',
     description:
-      'See the keywords a competitor ranks for, or the sites that compete with any domain.',
+      'See the searches your competitors win and you don’t, as pages to write and pages to improve.',
     kind: 'protected',
   },
   {

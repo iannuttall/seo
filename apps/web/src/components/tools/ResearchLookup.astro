@@ -7,7 +7,7 @@ import FormSelect from '@/components/FormSelect.astro'
 import TurnstileWidget from '@/components/tools/TurnstileWidget.astro'
 
 type Props = {
-  kind: 'competitors' | 'serp' | 'title-words' | 'paa'
+  kind: 'serp' | 'title-words' | 'paa'
   heading: string
   description: string
   // A real keyword the example button fills in.
@@ -15,7 +15,6 @@ type Props = {
 }
 
 const { kind, heading, description, example } = Astro.props
-const byKeyword = kind !== 'competitors'
 const markets = [
   ['us', 'United States'],
   ['gb', 'United Kingdom'],
@@ -28,39 +27,31 @@ const markets = [
   ['it', 'Italy'],
   ['nl', 'Netherlands'],
 ]
-const toggle =
-  'inline-flex h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium text-foreground-muted outline-none transition-colors hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs'
 // The first results header is drawn here so the table always has a row.
 const columns = {
   serp: ['#', 'Result', 'Domain Rating'],
-  competitors: ['Keyword', 'Position', 'Monthly searches', 'Page'],
   'title-words': ['Word', 'Titles', 'Share'],
   paa: ['Question', 'Page that answers it', 'Traffic'],
 }[kind]
 const action = {
   serp: 'serp-checker',
-  competitors: 'competitor-keywords',
   'title-words': 'title-words',
   paa: 'people-also-ask',
 }[kind]
 const endpoint = `/api/tools/${action}`
 const submitLabel = {
   serp: 'Check results',
-  competitors: 'Look up',
   'title-words': 'Count words',
   paa: 'Find questions',
 }[kind]
 const agentText = {
   serp: 'This page gives you 3 lookups a day with a free account. With SEO Skill connected, on your plan’s usage or your own DataForSEO or Ahrefs key, your agent checks the results for as many keywords as you need, next to the queries your site already gets clicks for in Search Console.',
-  competitors:
-    'This page gives you 3 lookups a day with a free account. With SEO Skill connected, on your plan’s usage or your own DataForSEO or Ahrefs key, your agent runs the same research whenever it needs to, next to the queries your site already gets clicks for in Search Console.',
   'title-words':
     'This page gives you 3 lookups a day with a free account. With SEO Skill connected, on your plan\'s usage or your own DataForSEO key, your agent reads the same results for every page you plan, counts the title words and drafts titles from them next to the queries your page already gets in Search Console.',
   paa: 'This page gives you 3 lookups a day with a free account. With SEO Skill connected, on your plan’s usage or your own DataForSEO key, your agent pulls the People Also Ask questions for every topic you plan and checks which ones your pages already answer in Search Console.',
 }[kind]
 const agentTask = {
   serp: 'Check the live Google results for my top five Search Console queries, and tell me what the pages above mine have in common.',
-  competitors: 'Which keywords does a competitor I name rank for in the top 10 that my site gets no Search Console impressions for? Group them by topic.',
   'title-words': 'Read the top 10 Google titles for the main keyword of a page I name, count the words they share, and draft three titles that use them.',
   paa: 'Find the People Also Ask questions for my top five topics, and tell me which ones my pages already get impressions for.',
 }[kind]
@@ -74,24 +65,17 @@ const agentTask = {
         <p class="text-sm leading-6 text-foreground-muted">{description}</p>
       </div>
 
-      {kind === 'competitors' ? (
-        <div data-modes role="group" aria-label="What to look up" class="inline-flex h-9 items-center gap-1 rounded-lg bg-muted p-0.5">
-          <button type="button" class={toggle} data-mode="keywords" aria-pressed="true">Keywords it ranks for</button>
-          <button type="button" class={toggle} data-mode="competitors" aria-pressed="false">Sites it competes with</button>
-        </div>
-      ) : null}
-
       <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
         <label class="block space-y-2 text-sm font-medium">
-          <span>{byKeyword ? 'Keyword' : 'Domain'}</span>
+          <span>Keyword</span>
           <FormInput
             data-target
             type="text"
-            inputmode={byKeyword ? 'text' : 'url'}
+            inputmode="text"
             autocapitalize="off"
             spellcheck="false"
-            maxlength={byKeyword ? 200 : 253}
-            placeholder={byKeyword ? 'running shoes for flat feet' : 'example.com'}
+            maxlength={200}
+            placeholder="running shoes for flat feet"
             required
           />
         </label>
@@ -187,7 +171,7 @@ const agentTask = {
     partial: boolean
   }
   type Result = {
-    action: 'ranked_keywords' | 'competitors' | 'serp'
+    action: 'serp'
     target: string
     country: string
     rows: Row[]
@@ -259,21 +243,9 @@ const agentTask = {
     if (!form || !target || !market || !submit || !error || !results || !head || !body || !title || !summary || !notes) return
     const kind = root.dataset.kind
     const label = submit.textContent ?? ''
-    let mode: 'keywords' | 'competitors' = 'keywords'
-
-    const setMode = (value: 'keywords' | 'competitors') => {
-      mode = value
-      for (const button of root.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
-        button.setAttribute('aria-pressed', String(button.dataset.mode === value))
-      }
-    }
     root.querySelector<HTMLButtonElement>('[data-example]')?.addEventListener('click', (event) => {
       target.value = (event.currentTarget as HTMLButtonElement).dataset.example ?? ''
       target.focus()
-    })
-    root.querySelector('[data-modes]')?.addEventListener('click', (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-mode]')
-      if (button) setMode(button.dataset.mode === 'competitors' ? 'competitors' : 'keywords')
     })
 
     const header = (columns: string[]) => {
@@ -392,62 +364,7 @@ const agentTask = {
       const rows = result.rows
       body.replaceChildren()
       const parts: (string | Node)[] = []
-      if (result.action === 'ranked_keywords') {
-        title.textContent = `Keywords ${result.target} ranks for`
-        summary.textContent = rows.length
-          ? `Its ${rows.length} keywords with the most estimated traffic in ${where}.`
-          : `DataForSEO has no ranking keywords for ${result.target} in ${where}.`
-        header(['Keyword', 'Position', 'Monthly searches', 'Page'])
-        for (const row of rows) {
-          const tr = document.createElement('tr')
-          tr.className = 'border-t border-border'
-          let path = ''
-          try {
-            path = new URL(String(row.url ?? '')).pathname
-          } catch {}
-          tr.append(
-            cell(String(row.keyword ?? ''), 'py-2 pr-3 text-foreground'),
-            cell(count(row.position)),
-            cell(count(row.search_volume)),
-            cell(path, 'max-w-[14rem] truncate py-2 pr-3 font-mono text-xs text-foreground-muted'),
-          )
-          body.append(tr)
-        }
-        parts.push(`Positions and searches are DataForSEO estimates for ${where}, not Search Console data.`)
-      } else if (result.action === 'competitors') {
-        title.textContent = `Sites that compete with ${result.target}`
-        summary.textContent = rows.length
-          ? `Domains that rank for the most of the same keywords in ${where}. Choose one to see its keywords.`
-          : `DataForSEO found no competing domains for ${result.target} in ${where}.`
-        header(['Domain', 'Domain Rating', 'Shared keywords', 'Ranking keywords', ''])
-        for (const row of rows) {
-          const tr = document.createElement('tr')
-          tr.className = 'border-t border-border'
-          const action = document.createElement('td')
-          action.className = 'py-1.5 text-right'
-          const button = document.createElement('button')
-          button.type = 'button'
-          button.className = 'rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong'
-          button.textContent = 'Its keywords'
-          button.addEventListener('click', () => {
-            target.value = String(row.domain ?? '')
-            setMode('keywords')
-            form.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            submit.focus({ preventScroll: true })
-          })
-          action.append(button)
-          tr.append(
-            cell(String(row.domain ?? ''), 'py-2 pr-3 text-foreground'),
-            cell(row.domain_rating === undefined || row.domain_rating === null ? 'n/a' : String(row.domain_rating)),
-            cell(count(row.shared_keywords)),
-            cell(count(row.organic_keywords)),
-            action,
-          )
-          body.append(tr)
-        }
-        parts.push(`Keyword counts are DataForSEO estimates for ${where}. `, ahrefsNote())
-        if (result.leftOut) parts.push(result.leftOut)
-      } else {
+      {
         const mine = highlight ? bare(highlight.value) : ''
         const found = mine
           ? rows.find((row) => {
@@ -496,7 +413,7 @@ const agentTask = {
       error.hidden = true
       const value = target.value.trim()
       if (!value) {
-        error.textContent = kind === 'competitors' ? 'Enter a domain.' : 'Enter a keyword.'
+        error.textContent = 'Enter a keyword.'
         error.hidden = false
         target.focus()
         return
@@ -513,11 +430,7 @@ const agentTask = {
         const response = await fetch(root.dataset.endpoint ?? '', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(
-            kind !== 'competitors'
-              ? { target: value, country: market.value, turnstileToken: token }
-              : { target: bare(value), country: market.value, mode, turnstileToken: token },
-          ),
+          body: JSON.stringify({ target: value, country: market.value, turnstileToken: token }),
         })
         if (!response.headers.get('content-type')?.includes('application/json')) {
           throw new Error('The lookup could not be completed.')

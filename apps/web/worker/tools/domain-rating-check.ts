@@ -68,6 +68,42 @@ export type DomainRatingResult = {
   }
 }
 
+// The three sites that share the most Google searches with the target in
+// one market, without generic platforms. None when DataForSEO fails.
+export async function suggestCompetitors(
+  post: (url: string, task: Record<string, unknown>) => Promise<unknown>,
+  taskOf: (value: unknown) => Record<string, unknown>,
+  target: string,
+  locationCode: number,
+  languageCode: string,
+): Promise<string[]> {
+  try {
+    const result = taskOf(
+      await post(ENDPOINTS.competitors, {
+        target,
+        location_code: locationCode,
+        language_code: languageCode,
+        limit: DOMAIN_RATING_LIMITS.suggestions,
+      }),
+    )
+    const items = Array.isArray(result.items)
+      ? result.items.filter(isRecord)
+      : []
+    const rows = items
+      .map((item) => ({
+        domain: typeof item.domain === 'string' ? item.domain : '',
+        shared: nonNegativeInteger(item.intersections) ?? 0,
+      }))
+      .filter((row) => row.domain)
+      .sort((a, b) => b.shared - a.shared || a.domain.localeCompare(b.domain))
+    return realCompetitors(rows, target)
+      .rows.map((row) => String(row.domain))
+      .slice(0, DOMAIN_RATING_LIMITS.competitors)
+  } catch {
+    return []
+  }
+}
+
 export async function checkDomainRating(
   input: DomainRatingInput,
   dependencies: ProviderAdapterDependencies = {},
@@ -106,33 +142,8 @@ export async function checkDomainRating(
   let competitors = typed
   let competitorsFrom: DomainRatingResult['competitorsFrom'] = 'typed'
   if (!typed.length) {
-    competitorsFrom = 'suggested'
-    try {
-      const result = taskOf(
-        await post(ENDPOINTS.competitors, {
-          target,
-          location_code: 2840,
-          language_code: 'en',
-          limit: DOMAIN_RATING_LIMITS.suggestions,
-        }),
-      )
-      const items = Array.isArray(result.items)
-        ? result.items.filter(isRecord)
-        : []
-      const rows = items
-        .map((item) => ({
-          domain: typeof item.domain === 'string' ? item.domain : '',
-          shared: nonNegativeInteger(item.intersections) ?? 0,
-        }))
-        .filter((row) => row.domain)
-        .sort((a, b) => b.shared - a.shared || a.domain.localeCompare(b.domain))
-      competitors = realCompetitors(rows, target)
-        .rows.map((row) => String(row.domain))
-        .slice(0, DOMAIN_RATING_LIMITS.competitors)
-    } catch {
-      competitors = []
-    }
-    if (!competitors.length) competitorsFrom = 'none'
+    competitors = await suggestCompetitors(post, taskOf, target, 2840, 'en')
+    competitorsFrom = competitors.length ? 'suggested' : 'none'
   }
 
   const domains = [target, ...competitors]

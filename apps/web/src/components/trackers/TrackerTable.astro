@@ -1,0 +1,224 @@
+---
+// Every tool from ai-visibility-trackers.ts as a table on wide screens and
+// a card each on phones, with filters for kind, engines, budget and a free
+// option. The filters only hide rows; every row is in the HTML, so the
+// page's Markdown copy and search engines read all of them.
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import { Checkbox } from '@/components/ui/checkbox'
+import { budgetOf, budgets, engines, kinds, trackers, type Tracker } from '@/content/ai-visibility-trackers'
+
+const kindLabel = Object.fromEntries(kinds.map((kind) => [kind.id, kind.label.replace(/s$/, '')]))
+const covered = (tracker: Tracker) => engines.filter((engine) => tracker.engines[engine.id])
+const attrs = (tracker: Tracker) => ({
+  'data-tracker-row': tracker.id,
+  'data-kind': tracker.kind,
+  'data-engines': covered(tracker).map((engine) => engine.id).join(' '),
+  'data-budget': budgetOf(tracker),
+  'data-free': tracker.free ? 'yes' : 'no',
+})
+const group = 'flex flex-wrap gap-1 rounded-lg bg-background p-1'
+const item = 'min-h-8 px-2.5 py-1'
+---
+
+<div data-tracker-table>
+  <div class="space-y-4 rounded-lg bg-muted p-4 sm:p-6" data-agent-markdown="exclude">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div>
+        <p class="text-sm font-medium text-foreground" id="filter-kind">Kind of tool</p>
+        <div role="group" aria-labelledby="filter-kind" class:list={['mt-2', group]} data-filter="kind">
+          <ToggleGroupItem value="all" data-state="on" aria-pressed="true" class={item}>All</ToggleGroupItem>
+          {kinds.map((kind) => <ToggleGroupItem value={kind.id} class={item}>{kind.label}</ToggleGroupItem>)}
+        </div>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-foreground" id="filter-budget">Entry price a month</p>
+        <div role="group" aria-labelledby="filter-budget" class:list={['mt-2', group]} data-filter="budget">
+          <ToggleGroupItem value="all" data-state="on" aria-pressed="true" class={item}>Any</ToggleGroupItem>
+          {budgets.map((budget) => <ToggleGroupItem value={budget.id} class={item}>{budget.label}</ToggleGroupItem>)}
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="text-sm font-medium text-foreground" id="filter-engines">Must track every engine I pick</p>
+      <div role="group" aria-labelledby="filter-engines" class:list={['mt-2', group]} data-filter="engines">
+        {engines.map((engine) => <ToggleGroupItem value={engine.id} class={item}>{engine.label}</ToggleGroupItem>)}
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <label class="flex items-center gap-2 text-sm text-foreground">
+        <Checkbox data-filter-free />
+        Has a free plan or trial
+      </label>
+      <p class="text-sm text-foreground-muted" aria-live="polite" data-filter-count>{trackers.length} of {trackers.length} tools</p>
+    </div>
+  </div>
+
+  <p hidden class="mt-6 rounded-lg bg-muted p-5 text-sm/6 text-foreground-muted" data-filter-none>
+    No tool here matches every filter. Drop an engine or widen the price.
+  </p>
+
+  <div class="tracker-table mt-6 lg:overflow-x-auto lg:rounded-lg lg:bg-muted lg:p-2">
+    <table class="w-full text-left text-sm/6">
+      <thead>
+        <tr class="text-foreground">
+          <th class="w-48">Tool</th>
+          <th>What it measures</th>
+          <th class="w-52">Engines</th>
+          <th class="w-40">How often</th>
+          <th class="w-52">Cheapest plan</th>
+          <th class="w-52">Pick it if</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          trackers.map((tracker) => (
+            <tr {...attrs(tracker)}>
+              <td class="name">
+                <span class="block text-base font-medium text-foreground lg:text-sm">
+                  {tracker.href ? <a href={tracker.href} class="underline underline-offset-4">{tracker.name}</a> : tracker.name}
+                </span>{' '}
+                <span class="block text-xs">{kindLabel[tracker.kind]}</span>
+              </td>
+              <td data-label="Measures">{tracker.measures}</td>
+              <td data-label="Engines">{tracker.engineNote}</td>
+              <td data-label="How often">{tracker.cadence}</td>
+              <td data-label="Cheapest plan">
+                {tracker.price}{' '}
+                <span class="mt-1 block text-xs">{tracker.free ?? 'No free plan or trial stated.'} {tracker.api}</span>
+              </td>
+              <td class="pick">Pick {tracker.name} if {tracker.pickIf}.</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style is:global>
+  /* One table for every width. Below lg each row is a card, with the pick
+     line under the name and each cell labelled, so phones get the same
+     facts without a second copy of the markup. */
+  .tracker-table th {
+    padding: 0.75rem;
+    font-weight: 500;
+  }
+  .tracker-table td {
+    padding: 0.75rem;
+    vertical-align: top;
+    color: var(--color-foreground-muted);
+    border-top: 1px solid var(--color-background);
+  }
+  .tracker-table td.pick {
+    color: var(--color-foreground);
+  }
+  .tracker-table table {
+    min-width: 64rem;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  @media (max-width: 63.999rem) {
+    .tracker-table table {
+      min-width: 0;
+    }
+    .tracker-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .tracker-table tbody {
+      display: grid;
+      gap: 0.5rem;
+    }
+    .tracker-table tr {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      border-radius: var(--radius-lg);
+      background: var(--color-muted);
+      padding: 1.25rem;
+    }
+    .tracker-table tr[hidden] {
+      display: none;
+    }
+    .tracker-table td {
+      padding: 0;
+      border: 0;
+    }
+    .tracker-table td.pick {
+      order: -1;
+      margin-top: -0.5rem;
+    }
+    .tracker-table td.name {
+      order: -2;
+    }
+    .tracker-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-weight: 500;
+      color: var(--color-foreground);
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.999rem) {
+    .tracker-table tbody {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tracker-table]')
+  if (root) {
+    const state = { kind: 'all', budget: 'all', engines: new Set<string>(), free: false }
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-tracker-row]')]
+    const total = new Set(rows.map((row) => row.dataset.trackerRow)).size
+
+    const press = (button: HTMLButtonElement, on: boolean) => {
+      button.dataset.state = on ? 'on' : 'off'
+      button.setAttribute('aria-pressed', String(on))
+    }
+
+    const apply = () => {
+      const shown = new Set<string>()
+      for (const row of rows) {
+        const has = new Set((row.dataset.engines ?? '').split(' '))
+        const match =
+          (state.kind === 'all' || row.dataset.kind === state.kind) &&
+          (state.budget === 'all' || row.dataset.budget === state.budget) &&
+          [...state.engines].every((engine) => has.has(engine)) &&
+          (!state.free || row.dataset.free === 'yes')
+        row.hidden = !match
+        if (match) shown.add(row.dataset.trackerRow!)
+      }
+      root.querySelector('[data-filter-count]')!.textContent = `${shown.size} of ${total} tools`
+      root.querySelector<HTMLElement>('[data-filter-none]')!.hidden = shown.size > 0
+    }
+
+    for (const name of ['kind', 'budget'] as const) {
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>(`[data-filter="${name}"] [data-toggle-item]`)]
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          state[name] = button.dataset.toggleItem!
+          for (const other of buttons) press(other, other === button)
+          apply()
+        })
+      }
+    }
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-filter="engines"] [data-toggle-item]')) {
+      button.addEventListener('click', () => {
+        const engine = button.dataset.toggleItem!
+        const on = !state.engines.has(engine)
+        if (on) state.engines.add(engine)
+        else state.engines.delete(engine)
+        press(button, on)
+        apply()
+      })
+    }
+    root.querySelector<HTMLInputElement>('[data-filter-free]')!.addEventListener('change', (event) => {
+      state.free = (event.currentTarget as HTMLInputElement).checked
+      apply()
+    })
+  }
+</script>

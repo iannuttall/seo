@@ -4,7 +4,9 @@ name: Scheduled posts
 # at merge time. Each morning this checks whether a post went live in the
 # last three hours and, only then, asks Cloudflare Workers Builds to rebuild
 # main through its deploy hook. The three runs cover GMT and BST and a late
-# GitHub schedule; a second rebuild on the same morning is harmless.
+# GitHub schedule; a second rebuild on the same morning is harmless. On
+# 1 January (UTC) it rebuilds anyway, so titles that take the year from the
+# build date show the new year.
 
 on:
   schedule:
@@ -31,8 +33,10 @@ jobs:
           import { publishedBlogPaths } from './apps/web/src/content/blog-posts.mjs'
           const before = publishedBlogPaths(new Date(Date.now() - 3 * 3600e3))
           const due = publishedBlogPaths().filter((path) => !before.includes(path))
-          if (due.length === 0) { console.log('No post went live.'); process.exit(0) }
-          console.log('Went live:', due.join(', '))
+          const now = new Date()
+          const newYear = now.getUTCMonth() === 0 && now.getUTCDate() === 1
+          if (due.length === 0 && !newYear) { console.log('No post went live.'); process.exit(0) }
+          console.log(due.length ? 'Went live: ' + due.join(', ') : 'New year: rebuilding so titles show the new year.')
           if (!process.env.WEB_DEPLOY_HOOK) throw new Error('The WEB_DEPLOY_HOOK secret is not set.')
           const response = await fetch(process.env.WEB_DEPLOY_HOOK, { method: 'POST', signal: AbortSignal.timeout(30000) })
           if (!response.ok) throw new Error('Deploy hook returned ' + response.status)

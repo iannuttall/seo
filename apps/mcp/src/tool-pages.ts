@@ -59,6 +59,11 @@ export async function toolRoute(
       failed: found.failed,
     })
   }
+  if (path === '/account/tools/pass') {
+    if (!userId) return json({ error: 'not_signed_in' }, 401)
+    if (!env.TOOL_PASS_KEY) return json({ error: 'unavailable' }, 503)
+    return json(await toolPass(env.TOOL_PASS_KEY, userId))
+  }
   if (!userId) return json({ error: 'not_signed_in' }, 401)
   const property = new URL(request.url).searchParams.get('property') ?? ''
   if (!property || property.length > 300) {
@@ -135,6 +140,41 @@ export async function toolRoute(
     }
   }
   return json({ error: 'not_found' }, 404)
+}
+
+// The site's free tools stop after one free run a month for signed-out
+// visitors. The site Worker cannot read this server's cookie, so a signed-in
+// page asks here for a pass it sends with each tool request: the account id
+// and an expiry, signed with TOOL_PASS_KEY, which the site Worker shares
+// (apps/web/worker/tools/tool-gate.ts).
+const PASS_TTL_SECONDS = 15 * 60
+
+async function toolPass(
+  key: string,
+  userId: string,
+): Promise<{ pass: string; expiresAt: number }> {
+  const expiry = Math.floor(Date.now() / 1000) + PASS_TTL_SECONDS
+  const encoder = new TextEncoder()
+  const hmac = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(key),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  )
+  const signature = await crypto.subtle.sign(
+    'HMAC',
+    hmac,
+    encoder.encode(`tool-pass:v1\n${userId}\n${expiry}`),
+  )
+  const hex = Array.from(new Uint8Array(signature), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+  const account = btoa(userId)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '')
+  return { pass: `${account}.${expiry}.${hex}`, expiresAt: expiry * 1000 }
 }
 
 // The AI traffic checker's breakdown, kept a few minutes per person and

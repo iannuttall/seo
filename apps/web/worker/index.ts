@@ -53,6 +53,7 @@ import { handleSitemapImport } from './tools/sitemap.ts'
 import { handleSitemapExtraction } from './tools/sitemap-extractor.ts'
 import { handleSitemapValidation } from './tools/sitemap-validator.ts'
 import { handleSpamSite } from './tools/spam-site.ts'
+import { applyToolGate } from './tools/tool-gate.ts'
 import { applyToolRateLimit } from './tools/tool-rate-limit.ts'
 
 export { PaidToolGuard } from './tools/paid-tool-guard.ts'
@@ -927,6 +928,8 @@ export const app = new Hono<{ Bindings: Env }>()
 app.use('/api/tools/*', async (context, next) => {
   const limited = await applyToolRateLimit(context.req.raw, context.env)
   if (limited) return limited
+  const gated = await applyToolGate(context.req.raw, context.env)
+  if (gated) return gated
   const dailyLimited = await applyDailyToolQuota(context.req.raw, context.env)
   if (dailyLimited) return dailyLimited
   await next()

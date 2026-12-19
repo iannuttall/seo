@@ -2,6 +2,7 @@ import {
   decidePaidToolQuota,
   decideToolIdentityQuota,
   FREE_TOOL_DAILY_LIMIT,
+  isGateId,
   isPaidToolId,
   isPaidToolIdentityHash,
   isPublicWorkerToolId,
@@ -14,6 +15,8 @@ import {
   paidToolCost,
   paidToolIdentityLimit,
   paidToolQuotaCleanupAt,
+  SIGNED_OUT_RUN_MS,
+  signedOutCleanupAt,
   validateProviderDailyLimit,
 } from './paid-tool-guard-core.ts'
 
@@ -43,6 +46,19 @@ export type ToolIdentityReservation = ReturnType<
   day: string
   tool: PublicWorkerToolId
   resetAt: number
+}
+
+export type SignedOutRunInput = {
+  kind: 'signed-out'
+  month: string
+  identityHash: string
+  gate: string
+}
+
+export type SignedOutRun = {
+  allowed: boolean
+  month: string
+  gate: string
 }
 
 type IdentityUsageRow = {
@@ -190,6 +206,15 @@ export class PaidToolGuard {
             daily_limit >= 1 AND daily_limit <= ${MAX_PROVIDER_DAILY_LIMIT}
           )
         ) WITHOUT ROWID;
+
+        -- Monthly objects only (tool-gate:<month>): when each signed-out
+        -- visitor started their free run of each tool.
+        CREATE TABLE IF NOT EXISTS signed_out_runs (
+          identity_hash TEXT NOT NULL CHECK (length(identity_hash) = 64),
+          gate TEXT NOT NULL CHECK (length(gate) > 0 AND length(gate) <= 64),
+          first_at INTEGER NOT NULL,
+          PRIMARY KEY (identity_hash, gate)
+        ) WITHOUT ROWID;
       `)
 
       const hasOpenSchema = this.ctx.storage.sql
@@ -265,12 +290,16 @@ export class PaidToolGuard {
 
     try {
       const body = JSON.parse(await readBoundedRequestText(request)) as unknown
+      const kind =
+        body && typeof body === 'object'
+          ? (body as Record<string, unknown>).kind
+          : undefined
       const reservation =
-        body &&
-        typeof body === 'object' &&
-        (body as Record<string, unknown>).kind === 'identity'
-          ? await this.reserveIdentity(body)
-          : await this.reserve(body)
+        kind === 'signed-out'
+          ? await this.startSignedOutRun(body)
+          : kind === 'identity'
+            ? await this.reserveIdentity(body)
+            : await this.reserve(body)
       return Response.json(reservation, {
         headers: { 'cache-control': 'no-store' },
       })
@@ -280,6 +309,64 @@ export class PaidToolGuard {
         { status: 400, headers: { 'cache-control': 'no-store' } },
       )
     }
+  }
+
+  // One free run of a tool a month for a signed-out visitor: allowed when
+  // they have not used the tool this month, or started its run less than
+  // SIGNED_OUT_RUN_MS ago.
+  private async startSignedOutRun(input: unknown): Promise<SignedOutRun> {
+    const parsed = input as Record<string, unknown>
+    if (
+      !isPaidToolIdentityHash(parsed.identityHash) ||
+      !isGateId(parsed.gate) ||
+      typeof parsed.month !== 'string'
+    ) {
+      throw new Error('Invalid signed-out run.')
+    }
+    const { identityHash, gate, month } = parsed as SignedOutRunInput
+    const cleanupAt = signedOutCleanupAt(month)
+    const alarm = await this.ctx.storage.getAlarm()
+    if (alarm === null || alarm > cleanupAt) {
+      await this.ctx.storage.setAlarm(cleanupAt)
+    }
+    const now = Date.now()
+    const allowed = this.ctx.storage.transactionSync(() => {
+      const sql = this.ctx.storage.sql
+      const storedMonth = sql
+        .exec<StoredDayRow>(
+          "SELECT value FROM guard_meta WHERE key = 'gate_month' LIMIT 1",
+        )
+        .toArray()[0]?.value
+      if (storedMonth && storedMonth !== month) {
+        throw new Error('Gate object month mismatch.')
+      }
+      if (!storedMonth) {
+        sql.exec(
+          "INSERT INTO guard_meta (key, value) VALUES ('gate_month', ?)",
+          month,
+        )
+      }
+      const firstAt = sql
+        .exec<{ first_at: number }>(
+          `SELECT first_at FROM signed_out_runs
+           WHERE identity_hash = ? AND gate = ? LIMIT 1`,
+          identityHash,
+          gate,
+        )
+        .toArray()[0]?.first_at
+      if (firstAt === undefined) {
+        sql.exec(
+          `INSERT INTO signed_out_runs (identity_hash, gate, first_at)
+           VALUES (?, ?, ?)`,
+          identityHash,
+          gate,
+          now,
+        )
+        return true
+      }
+      return now - firstAt < SIGNED_OUT_RUN_MS
+    })
+    return { allowed, month, gate }
   }
 
   private async reserveIdentity(

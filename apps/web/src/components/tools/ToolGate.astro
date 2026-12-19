@@ -1,0 +1,43 @@
+---
+// The free tools' sign-in gate (lib/tool-gate.ts): one dialog on every tool
+// page, opened when a signed-out visitor's free run of the tool this month
+// has ended. The sign-up form carries the site they typed, so a new account
+// starts its setup with it.
+import SignupForm from '@/components/SignupForm.astro'
+import { getButtonClasses } from '@/components/ui/button'
+
+type Props = { name: string }
+
+const { name } = Astro.props
+// "Domain age checker" reads "the domain age checker" in a sentence. Names
+// such as "SEO checker", "Domain Rating checker" and "Google index checker"
+// keep their capitals.
+const tool =
+  /^[A-Z][a-z]+(?: [^A-Z]|$)/.test(name) && !name.startsWith('Google')
+    ? name[0]?.toLowerCase() + name.slice(1)
+    : name
+---
+
+<dialog
+  aria-labelledby="tool-gate-title"
+  class="m-auto w-[min(34rem,calc(100%-2rem))] rounded-xl border-0 bg-card p-6 text-foreground shadow-xl outline-none backdrop:bg-overlay-scrim sm:p-8"
+  data-tool-gate
+  data-tool-name={tool}
+  data-agent-markdown="exclude"
+>
+  <h2 id="tool-gate-title" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground sm:text-3xl sm:-tracking-[0.6px]">Sign in to keep using the {tool}</h2>
+  <p class="mt-3 text-pretty text-sm/6 text-foreground-muted">
+    You've had this month's free run. Sign in free with Google to keep using it.
+  </p>
+  <SignupForm cta="tool-gate" next={Astro.url.pathname} class="mt-6" />
+  <p class="mt-3 text-pretty text-sm/6 text-foreground-muted">Already have an account? The same button signs you in.</p>
+  <form method="dialog" class="mt-4">
+    <button type="submit" class={getButtonClasses('ghost', 'default')}>Not now</button>
+  </form>
+</dialog>
+
+<script>
+  import { installToolGate } from '@/lib/tool-gate'
+
+  installToolGate()
+</script>

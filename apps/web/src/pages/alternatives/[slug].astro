@@ -107,7 +107,7 @@ const glance = [
   { label: 'Free use', ours: 'Every on-demand tool with no usage cap', theirs: item.freeShort },
   { label: 'Paid', ours: 'From $10 a month, with unlimited sites', theirs: item.priceFrom },
   { label: 'Works in web chat', ours: seoSkill.webChat, theirs: item.webChat },
-  { label: suite || agency ? 'Get started' : 'Connect', ours: suite || agency ? 'Free web tools with no account, or one URL in your AI agent' : 'One URL and a Google sign-in', theirs: item.kind === 'self-hosted' ? 'Run it on your own machine' : item.kind === 'skill' ? 'Install it in your agent' : suite ? 'Create an account' : agency ? 'Get in touch, then give the team access to your site and data' : 'Through its own account' },
+  { label: suite || agency ? 'Get started' : 'Connect', ours: suite || agency ? 'Free web tools to try without an account, or one URL in your AI agent' : 'One URL and a Google sign-in', theirs: item.kind === 'self-hosted' ? 'Run it on your own machine' : item.kind === 'skill' ? 'Install it in your agent' : suite ? 'Create an account' : agency ? 'Get in touch, then give the team access to your site and data' : 'Through its own account' },
 ]
 
 const switchSteps = [
@@ -283,7 +283,7 @@ const faq = [
             <SectionHeading
               id="free-tools-heading"
               title={`Which free tools do the jobs you use ${item.short} for?`}
-              text="These four, with no account and no key. Each one opens in your browser."
+              text="These four, free to try without an account or a key. Each one opens in your browser."
             />
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {freeTools.map((tool) => (

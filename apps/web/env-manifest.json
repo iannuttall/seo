@@ -2,6 +2,7 @@
   "requiredRemote": [
     "TURNSTILE_SECRET_KEY",
     "TOOL_QUOTA_HASH_KEY",
+    "TOOL_PASS_KEY",
     "AHREFS_API_KEY",
     "DATAFORSEO_LOGIN",
     "DATAFORSEO_PASSWORD",

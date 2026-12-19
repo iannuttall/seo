@@ -188,6 +188,37 @@ export function paidToolQuotaCleanupAt(day: string): number {
   )
 }
 
+// A signed-out visitor's free run of a tool: once a calendar month (UTC),
+// lasting this long from the first request so a run that takes several
+// requests, or a retry after a typo, still counts as one.
+export const SIGNED_OUT_RUN_MS = 30 * 60_000
+const MONTH_PATTERN = /^\d{4}-\d{2}$/
+const GATE_PATTERN = /^[a-z0-9-]{1,64}$/
+
+export function utcMonth(now: Date | number = new Date()): string {
+  return utcDay(now).slice(0, 7)
+}
+
+export function isGateId(value: unknown): value is string {
+  return typeof value === 'string' && GATE_PATTERN.test(value)
+}
+
+export function signedOutObjectName(month: string): string {
+  if (!MONTH_PATTERN.test(month)) throw new Error('Invalid UTC month.')
+  return `tool-gate:${month}`
+}
+
+// Two days after the month ends, as the daily objects keep two days.
+export function signedOutCleanupAt(month: string): number {
+  if (!MONTH_PATTERN.test(month)) throw new Error('Invalid UTC month.')
+  const [year, monthNumber] = month.split('-').map(Number) as [number, number]
+  const end = Date.UTC(year, monthNumber, 1)
+  if (!Number.isFinite(end) || utcMonth(end - 1) !== month) {
+    throw new Error('Invalid UTC month.')
+  }
+  return end + PAID_TOOL_GUARD_RETENTION_DAYS * 86_400_000
+}
+
 export function isPaidToolId(value: unknown): value is PaidToolId {
   return typeof value === 'string' && value in PAID_TOOL_PROVIDERS
 }
@@ -323,7 +354,14 @@ export async function derivePaidToolIdentityHash(
   if (!normalizedIp) throw new Error('Invalid connecting IP.')
   if (!validUtcDay(day)) throw new Error('Invalid UTC day.')
   if (secret.length < 32) throw new Error('Identity secret is too short.')
+  return hmacHex(secret, `paid-tool:v1\n${day}\n${normalizedIp}`, subtle)
+}
 
+export async function hmacHex(
+  secret: string,
+  text: string,
+  subtle: SubtleCrypto = crypto.subtle,
+): Promise<string> {
   const encoder = new TextEncoder()
   const key = await subtle.importKey(
     'raw',
@@ -332,19 +370,25 @@ export async function derivePaidToolIdentityHash(
     false,
     ['sign'],
   )
-  const signature = await subtle.sign(
-    'HMAC',
-    key,
-    encoder.encode(`paid-tool:v1\n${day}\n${normalizedIp}`),
-  )
-  return bytesToHex(signature)
+  return bytesToHex(await subtle.sign('HMAC', key, encoder.encode(text)))
 }
+
+// The account behind a request that carried a valid sign-in pass, set by the
+// sign-in gate (tool-gate.ts) before any tool runs. A signed-in person's
+// daily limits count per account instead of per IP address.
+export const signedInAccount = new WeakMap<Request, string>()
 
 export async function derivePaidToolIdentityFromRequest(
   request: Request,
   day: string,
   secret: string,
 ): Promise<string | undefined> {
+  const account = signedInAccount.get(request)
+  if (account) {
+    if (!validUtcDay(day)) throw new Error('Invalid UTC day.')
+    if (secret.length < 32) throw new Error('Identity secret is too short.')
+    return hmacHex(secret, `paid-tool:v1\n${day}\naccount:${account}`)
+  }
   const ip = normalizeConnectingIp(request.headers.get('cf-connecting-ip'))
   if (!ip) return undefined
   return derivePaidToolIdentityHash(ip, day, secret)

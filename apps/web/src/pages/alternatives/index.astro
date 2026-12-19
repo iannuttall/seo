@@ -16,7 +16,7 @@ import type { SchemaBreadcrumb } from '@/lib/schema'
 const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Alternatives' }]
 
 const why = [
-  { title: 'Free SEO tools, no account', text: 'Backlinks, Domain Rating, competitor keywords, SERPs, traffic estimates and site checks in your browser.', href: '/tools' },
+  { title: 'Free SEO tools to try without an account', text: 'Backlinks, Domain Rating, competitor keywords, SERPs, traffic estimates and site checks in your browser.', href: '/tools' },
   { title: 'Free in your AI agent, with no usage cap', text: 'Every tool your agent calls on demand costs nothing, with no trial and no daily limit.' },
   { title: 'A Google Search Console MCP with one sign-in', text: 'Search Console, Google Analytics and URL Inspection with read-only access. No Google Cloud project, no API key.', href: '/features/search-console' },
   { title: 'Works in every client', text: 'Claude, ChatGPT and Le Chat on the web, plus Claude Code, Codex, Cursor, VS Code and Gemini CLI.' },
@@ -37,7 +37,7 @@ const searchConsole = competitors.filter((item) => rankedGroups[0].slugs.include
 const webChat = searchConsole.filter((item) => item.webChat === 'Yes')
 const openSource = searchConsole.filter((item) => item.kind === 'self-hosted')
 const faqs = [
-  { question: 'What is the best free alternative to Ahrefs or Semrush?', answer: 'For the everyday lookups, SEO Skill\'s free web tools check backlinks, Domain Rating, competitor keywords, SERPs and traffic estimates with no account. For your own site, its free MCP server gives your AI agent your real Search Console and Google Analytics data, which no index estimate can match.' },
+  { question: 'What is the best free alternative to Ahrefs or Semrush?', answer: 'For the everyday lookups, SEO Skill\'s free web tools check backlinks, Domain Rating, competitor keywords, SERPs and traffic estimates, and you can try each one without an account. For your own site, its free MCP server gives your AI agent your real Search Console and Google Analytics data, which no index estimate can match.' },
   { question: 'Which SEO tools are compared here?', answer: `${names(suites)}, plus ${competitors.length - suites.length} MCP servers, skills and connectors that give an AI agent SEO data.` },
   { question: 'What is the best free Google Search Console MCP server?', answer: `SEO Skill is free for every on-demand tool with no usage cap, and it runs hosted, so there is nothing to install. The free open source servers (${names(openSource)}) run on your own machine with your own Google Cloud project.` },
   { question: 'Which Search Console MCP servers work in claude.ai and ChatGPT?', answer: `SEO Skill does, and so do ${names(webChat)}, according to their own pages.` },
@@ -99,7 +99,7 @@ const faqs = [
                 {group.kind === 'seo suite' && items.length % 2 ? (
                   <HomeCard
                     title="All free SEO tools"
-                    text="Every free tool on SEO Skill in one place, with no account and no key."
+                    text="Every free tool on SEO Skill in one place. Try each one without an account or a key."
                     icon={group.icon}
                     href="/tools"
                     link="Browse the free tools"

@@ -2,6 +2,9 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 # 32 random bytes, base64: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 SEAL_KEY=
+# Signs the site's free tools sign-in pass (/account/tools/pass). The same
+# value as the site Worker's TOOL_PASS_KEY (apps/web). Same format as SEAL_KEY.
+TOOL_PASS_KEY=
 # Optional. Ahrefs key used only for the free Domain Rating endpoint.
 AHREFS_DR_KEY=
 # Bing Webmaster OAuth client, from Bing Webmaster Tools Settings > API access.

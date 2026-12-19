@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.96.0
+
+### Added
+
+- `GENERIC_PLATFORMS` and `realCompetitors` are exported from the core
+  commands, so the seoskill.dev Domain Rating checker filters suggested
+  competitors the same way competitor research does.
+
 ## 0.95.0
 
 ### Added

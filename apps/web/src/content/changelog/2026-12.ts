@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
+    kind: 'Fixed',
+    title: 'The writing check catches reframes split over two sentences',
+    text: 'Lines like "It isn\'t a list of links. It\'s the pages AI answers cite." and "Google doesn\'t rank pages. It ranks answers." are now errors, however long the first sentence runs, and in lower case posts too.',
+    link: {
+      href: '/docs/lint#catch-reframes-split-over-two-sentences',
+      label: 'Catch reframes split over two sentences',
+    },
+  },
+  {
+    date: '2026-12-19',
     kind: 'New',
     title: 'New page briefs include the questions people ask Bing',
     text: 'With Bing connected, the brief for each new page you approve lists the questions people ask Bing about its search, with Bing impressions, so your agent can answer them on the page. It costs nothing from your plan or keys.',

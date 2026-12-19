@@ -3186,6 +3186,66 @@
       "id": "control-558",
       "text": "I think most sites skip it because it does nothing for Google.",
       "expect": null
+    },
+    {
+      "id": "tell-355",
+      "text": "the best outreach list for AI search isn't a list of high DR sites. it's the pages AI answers already cite for your buyers' questions.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "tell-356",
+      "text": "A good llms.txt file isn't a sitemap for every robot that visits your site. It's a short guide to the pages that sell.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "tell-357",
+      "text": "The fastest way into AI answers is no longer a listicle. It's a page that answers one question well.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "tell-358",
+      "text": "Your competitor research isn't a keyword export any more. Now it's the AI answers your buyers read.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "tell-359",
+      "text": "Search traffic isn't going away. Instead, it's moving to fewer and better pages.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "tell-360",
+      "text": "Google doesn't rank pages. It ranks answers.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "tell-361",
+      "text": "You don't need more content. You need better pages.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "tell-362",
+      "text": "Most teams don't measure AI visibility at all. They measure vibes.",
+      "expect": ["negative-parallelism"]
+    },
+    {
+      "id": "control-559",
+      "text": "The page isn't in the index. It was blocked by robots.txt until Tuesday.",
+      "expect": null
+    },
+    {
+      "id": "control-560",
+      "text": "Google doesn't index the page. It needs an internal link from a page that ranks.",
+      "expect": null
+    },
+    {
+      "id": "control-561",
+      "text": "The export isn't complete. It stops at 1,000 rows, so filter by page first.",
+      "expect": null
+    },
+    {
+      "id": "control-562",
+      "text": "We don't crawl staging sites. We crawl the production domain you added.",
+      "expect": null
     }
   ]
 }

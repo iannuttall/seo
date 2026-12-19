@@ -116,6 +116,17 @@ Your agent can also list every rule with its id, category, level and what it loo
 
 One AI word on its own, such as a single "delve", is a warning. Two or more in a piece are errors, because the pile-up is the signal.
 
+## Catch reframes split over two sentences
+
+An "isn't X, it's Y" reframe still reads as AI when a full stop splits it, so the check treats both halves as one line. These are all errors:
+
+- "The best outreach list isn't a list of high DR sites. It's the pages AI answers already cite."
+- "The fastest way into AI answers is no longer a listicle. It's a page that answers one question well."
+- "Search traffic isn't going away. Instead, it's moving to fewer and better pages."
+- "Google doesn't rank pages. It ranks answers."
+
+Lower case sentence starts count too, so a social post written in lower case is checked the same way. A plain correction stays a warning: one that explains ("The page isn't in the index. It was blocked by robots.txt"), names a real alternative ("The checker doesn't ask Perplexity. It asks ChatGPT search") or states a policy in the first person ("We don't crawl staging sites. We crawl the production domain"). A second sentence with a different verb ("It doesn't write copy. It lists the lines to check") isn't flagged.
+
 ## Catch lines that point at an idea instead of saying it
 
 AI-written posts and comments often spotlight a point instead of making it: "Internal linking is the thing nobody is talking about", or "The result blocks change is the one I would watch first". The reader learns that something matters, but not what it is or why.

@@ -29,10 +29,20 @@ export const CONTRAST_RULES: Record<string, RuleInfo> = {
 
 const NEG =
   "(?:\\b(?:is|are|was|were)(?:n't|\\s+not)\\b|\\b(?:it|this|that|they|we|you)(?:'s|'re)\\s+not\\b)"
+// Across two sentences "no longer" reframes too: "The fastest way in is no
+// longer a listicle. It's a page that answers one question."
+const NEG_SPLIT = `(?:${NEG}|\\b(?:is|are|was|were|(?:it|this|that|they)(?:'s|'re))\\s+no\\s+longer\\b)`
 const BODY = '[^,;:.!?\\n]{1,80}?'
 const JOIN = '(?:\\s*[,;:]|\\s*[\\u2014\\u2013]|\\s+--)\\s*(?:but\\s+|and\\s+)?'
 const RESTATE = "(?:it|this|that|they)(?:'s|'re|\\s+(?:is|are|was|were))\\b"
 const MINIMIZER = '(?:just|merely|simply|only)'
+// "...isn't X. Now it's Y", "...isn't X. Instead, it's Y".
+const TURN = '(?:(?:instead|now|today|these\\s+days)\\s*,?\\s+)?'
+// What a restated "it's ..." opens with when it names the replacement: "It's
+// the pages", "It's about answers", "It's what", "It's your". "It was blocked
+// by robots.txt" explains, so it stays a warning.
+const NAMES =
+  /^\s*(?:just\s+|only\s+|really\s+)?(?:an?|the|your|our|their|its|my|his|her|this|that|these|those|what|how|where|who|why|when|about|one|every|each|some|any|\d)\b/i
 
 const PARALLEL = [
   {
@@ -49,7 +59,18 @@ const PARALLEL = [
   {
     kind: 'split',
     re: new RegExp(
-      `${NEG}\\s+(?:${MINIMIZER}\\s+)?${BODY}[.!]\\s+${RESTATE}`,
+      `${NEG_SPLIT}\\s+(?:${MINIMIZER}\\s+)?${BODY}[.!]\\s+${TURN}${RESTATE}`,
+      'gi',
+    ),
+  },
+  // The same verb denied then restated: "Google doesn't rank pages. It
+  // ranks answers.", "You don't need more content. You need better pages."
+  // A different verb ("It doesn't write copy. It lists the lines") is an
+  // ordinary correction.
+  {
+    kind: 'verb',
+    re: new RegExp(
+      `\\b(?:do|does|did)(?:n't|\\s+not)\\s+([a-z]+)\\b[^,;:.!?\\n]{0,80}?[.!]\\s+${TURN}(?:it|they|we|you|i|he|she|this|that)\\s+(?:just\\s+|only\\s+)?([a-z]+)\\b`,
       'gi',
     ),
   },
@@ -82,6 +103,11 @@ export function negativeParallelism(ctx: Context) {
         const start = found.index ?? 0
         const end = start + found[0].length
         if (taken.some(([a, b]) => start < b && end > a)) continue
+        if (kind === 'verb') {
+          const denied = (found[1] ?? '').toLowerCase()
+          const said = (found[2] ?? '').toLowerCase()
+          if (![denied, `${denied}s`, `${denied}es`].includes(said)) continue
+        }
         taken.push([start, end])
         if (insideQuotes(block.norm, start, end)) continue
         const sentence = sentenceAt(sentences, start)
@@ -91,11 +117,34 @@ export function negativeParallelism(ctx: Context) {
         )
         const firstWords = words(block.norm.slice(sentence.start, end)).length
         let level: 'error' | 'warning' = 'warning'
-        if (kind === 'reveal' || kind === 'about' || kind === 'repeated') {
+        if (
+          kind === 'reveal' ||
+          kind === 'about' ||
+          kind === 'repeated' ||
+          // "We don't store pages. We store a hash." states a policy, so a
+          // first-person subject stays a warning.
+          (kind === 'verb' && !/[.!]\s+(?:we|i)\s/i.test(found[0])) ||
+          // Split over two sentences, however long the first one runs: "The
+          // best outreach list isn't a list of high DR sites. It's the pages
+          // AI answers cite."
+          (kind === 'split' &&
+            (NAMES.test(block.norm.slice(end)) ||
+              /[.!]\s+(?:instead|now|today|these\s+days)\b/i.test(found[0])))
+        ) {
           level = 'error'
         } else if (FRAMING.test(subject)) level = 'error'
         else if (pronoun && (kind === 'joined' || firstWords <= 10)) {
           level = 'error'
+        }
+        // A named alternative is often a correction the reader needs: "The
+        // checker doesn't ask Perplexity. It asks ChatGPT search."
+        if (
+          (kind === 'verb' || kind === 'split') &&
+          /(?:n't|\snot|\sno\s+longer)\s+(?:[a-z]+\s+)?[A-Z][a-z]/.test(
+            found[0],
+          )
+        ) {
+          level = 'warning'
         }
         // What it is, said once: the restated half on its own.
         const after = sentenceAt(sentences, end - 1)
@@ -106,7 +155,7 @@ export function negativeParallelism(ctx: Context) {
         const from = restate ? end - restate[0].length : end
         const second = block.text.slice(from, after.end).trim()
         const fix =
-          kind === 'repeated'
+          kind === 'repeated' || kind === 'verb'
             ? `Drop the "isn't" sentence and keep the claim: "${block.text.slice(after.start, after.end).trim()}"`
             : second
               ? `Drop the "isn't" half and state the claim: "${second.charAt(0).toUpperCase()}${second.slice(1)}"`

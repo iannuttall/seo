@@ -85,11 +85,26 @@ export function openToolGate(site = ''): void {
   if (!dialog.open) dialog.showModal()
 }
 
-const signInResponse = () =>
-  Response.json(
-    { error: 'Sign in free to keep using this tool.', signIn: true },
-    { status: 401 },
-  )
+// A gated tool request opens the dialog and never settles, so the tool
+// behind it shows no error card. Closing the dialog reloads the page, which
+// puts the tool back as it was before the click.
+function gate(site: string): Promise<Response> {
+  const dialog = document.querySelector<HTMLDialogElement>('[data-tool-gate]')
+  if (!dialog) {
+    return Promise.resolve(
+      Response.json(
+        { error: 'Sign in free to keep using this tool.', signIn: true },
+        { status: 401 },
+      ),
+    )
+  }
+  if (!dialog.dataset.reloadOnClose) {
+    dialog.dataset.reloadOnClose = 'true'
+    dialog.addEventListener('close', () => location.reload(), { once: true })
+  }
+  openToolGate(site)
+  return new Promise(() => {})
+}
 
 export function installToolGate(): void {
   const page = window as unknown as { toolGate?: boolean }
@@ -155,8 +170,7 @@ export function installToolGate(): void {
       const value = await pass()
       if (value) headers.set(PASS_HEADER, value)
     } else if (!freeRun()) {
-      openToolGate(site)
-      return signInResponse()
+      return gate(site)
     }
     // A successful response, such as a streamed result, is returned as it
     // came; only a 401 is read.
@@ -169,7 +183,7 @@ export function installToolGate(): void {
       if (body?.signIn) {
         endFreeRun()
         dropPass()
-        openToolGate(site)
+        return gate(site)
       }
     }
     return response

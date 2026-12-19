@@ -119,3 +119,46 @@ test('a preannounced update is announced, not rolling out, until Google releases
   assert.equal(live?.status, 'rolling-out')
   assert.equal(live?.start, '2026-12-15T16:00:00+00:00')
 })
+
+test('a release posted late starts on the date Google gives, not the day it posted', () => {
+  // Google posted on 16 December that it had released the December 2026 core
+  // update on 2 December, so a drop on 3 December found no update.
+  const [update] = searchUpdatesFromIncidents([
+    {
+      id: 'AXrqxXXdtSjj3672ux7X',
+      begin: '2026-11-24T15:02:00+00:00',
+      end: '2026-12-18T10:10:00+00:00',
+      external_desc: 'December 2026 core update',
+      service_name: 'Ranking',
+      status_impact: 'SERVICE_INFORMATION',
+      severity: 'low',
+      uri: 'incidents/AXrqxXXdtSjj3672ux7X',
+      updates: [
+        {
+          when: '2026-12-18T10:09:53+00:00',
+          text: 'The rollout was complete as of December 18, 2026.',
+        },
+        {
+          when: '2026-12-16T16:35:47+00:00',
+          text: 'Released the December 2026 core update on December 2, 2026. The rollout may take up to 3 weeks to complete.',
+        },
+        {
+          when: '2026-11-24T15:03:11+00:00',
+          text: 'Preannounced the December 2026 core update. This update is scheduled to be released in December 2026.',
+        },
+      ],
+    },
+  ])
+  // Midnight on 2 December in US/Pacific, where Google's dates are.
+  assert.equal(update?.start, '2026-12-02T08:00:00+00:00')
+  assert.equal(update?.status, 'complete')
+  assert.deepEqual(
+    findOverlappingSearchUpdates({
+      updates: update ? [update] : [],
+      startDate: '2026-12-03',
+      endDate: '2026-12-03',
+      paddingDays: 0,
+    }).map((found) => found.name),
+    ['December 2026 core update'],
+  )
+})

@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
+    kind: 'Fixed',
+    title: 'The December 2026 core update starts on 2 December',
+    text: 'Google released the December 2026 core update on 2 December but only said so on 16 December. The update checker, Google update alerts and your agent’s traffic drop check now start it on 2 December, so a drop in early December finds it.',
+    link: {
+      href: '/tools/google-algorithm-update-checker#source-heading',
+      label: 'Where the update dates come from',
+    },
+  },
+  {
+    date: '2026-12-19',
     kind: 'Improved',
     title: 'See the searches your competitors win and you don’t',
     text: 'The free competitor keyword research tool now compares your site with up to three competitors, which you name or it finds, and turns the searches they win into pages to write.',

@@ -68,6 +68,7 @@ const paths = [
   ...featurePaths,
   ...guidePaths,
   ...publishedBlogPaths(),
+  '/glossary',
   '/tools',
   '/examples',
   ...toolPaths,

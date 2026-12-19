@@ -1,0 +1,49 @@
+---
+// Under the grounding entry: pick what you want Google's AI to do with your
+// pages and get the controls Google's own table gives for it. Runs in the
+// browser and sends nothing anywhere.
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import { GROUNDING_GOALS } from '@/content/glossary'
+
+const first = GROUNDING_GOALS[0]
+---
+
+<figure class="min-w-0" data-grounding-picker data-goals={JSON.stringify(GROUNDING_GOALS)}>
+  <div class="rounded-lg bg-muted p-4 sm:p-6">
+    <p class="text-sm font-medium text-foreground">What should Google’s AI do with your pages?</p>
+    <ToggleGroup size="sm" variant="outline" class="mt-3 h-auto flex-wrap justify-start gap-1">
+      {GROUNDING_GOALS.map((goal, index) => (
+        <ToggleGroupItem value={goal.id} data-state={index === 0 ? 'on' : 'off'} aria-pressed={index === 0 ? 'true' : 'false'}>{goal.label}</ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+    <div class="mt-5 rounded-md bg-background p-4" aria-live="polite">
+      <p class="text-sm/6 text-foreground-muted" data-goal>{first.goal}</p>
+      <p class="mt-2 text-sm/6 text-foreground" data-how>{first.how}</p>
+    </div>
+  </div>
+  <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">From the goals table on Google’s generative AI controls page. A noindex rule keeps a page out of Search, AI Overviews and AI Mode completely.</figcaption>
+</figure>
+
+<script>
+  type Goal = { id: string; goal: string; how: string }
+  for (const root of document.querySelectorAll<HTMLElement>('[data-grounding-picker]')) {
+    const goals = JSON.parse(root.dataset.goals ?? '[]') as Goal[]
+    const goalOut = root.querySelector<HTMLElement>('[data-goal]')
+    const howOut = root.querySelector<HTMLElement>('[data-how]')
+    const items = [...root.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')]
+    for (const item of items) {
+      item.addEventListener('click', () => {
+        for (const other of items) {
+          const on = other === item
+          other.dataset.state = on ? 'on' : 'off'
+          other.setAttribute('aria-pressed', on ? 'true' : 'false')
+        }
+        const goal = goals.find((entry) => entry.id === item.dataset.toggleItem)
+        if (!goal) return
+        if (goalOut) goalOut.textContent = goal.goal
+        if (howOut) howOut.textContent = goal.how
+      })
+    }
+  }
+</script>

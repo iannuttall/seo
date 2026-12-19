@@ -71,7 +71,7 @@ These are the switches that keep a page out without anyone noticing:
 
 - **The Search generative AI control.** In Search Console, under Settings > Search generative AI, your site has to be [included](https://support.google.com/webmasters/answer/16908024). Include is the default, so check nobody changed it.
 - **`nosnippet` and `max-snippet`.** Google's [controls for AI features](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) say these can stop your content being used "as a direct input for AI Overviews and AI Mode". To keep one passage out instead of the whole page, use `data-nosnippet` on that part.
-- **Googlebot in robots.txt.** Googlebot's rules are the control for AI features in Search. Blocking Google-Extended limits training and grounding in some of Google's other AI products, such as the Gemini app, and doesn't take you out of AI Overviews.
+- **Googlebot in robots.txt.** Googlebot's rules are the control for AI features in Search. Blocking Google-Extended limits training and [grounding](/glossary#grounding) in some of Google's other AI products, such as the Gemini app, and doesn't take you out of AI Overviews.
 
 If you remove a preview control, Google has to recrawl the page before anything changes. Google says crawling "can take anywhere from several days to several months".
 

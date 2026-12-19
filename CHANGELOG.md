@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.97.1
+
+### Fixed
+
+- `seo lint` catches "isn't X, it's Y" reframes split over two sentences,
+  such as "It isn't a list of links. It's the pages AI answers cite.",
+  "no longer X. It's Y", "Instead, it's Y" and same-verb denials like
+  "Google doesn't rank pages. It ranks answers.", in lower case posts too.
+
 ## 0.97.0
 
 ### Changed

@@ -14,6 +14,9 @@ const { tools } = await import(
   resolve(appRoot, 'src/content/tools/manifest.mjs')
 )
 const { docsPaths } = await import(resolve(appRoot, 'src/content/docs-nav.mjs'))
+const { botPaths } = await import(
+  resolve(appRoot, 'src/content/bots/manifest.mjs')
+)
 const { integrationPaths } = await import(
   resolve(appRoot, 'src/content/integrations.ts')
 )
@@ -77,6 +80,7 @@ const expectedPages = new Map([
   ]),
   ...[
     ...docsPaths,
+    ...botPaths,
     ...guidePaths,
     ...integrationPaths,
     ...cmsPaths,
@@ -372,6 +376,7 @@ test('sitemap is exact and contains only indexable canonical pages', () => {
         path.startsWith('tools/') ||
         path.startsWith('integrations/') ||
         path.startsWith('alternatives/') ||
+        path.startsWith('bots/') ||
         path === 'services/index.html' ||
         path === 'services/aeo-agency/index.html' ||
         path === 'services/seo-audit/index.html' ||

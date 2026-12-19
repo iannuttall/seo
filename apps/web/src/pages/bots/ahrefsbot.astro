@@ -1,0 +1,148 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import BotGuide from '@/components/bots/BotGuide.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY } from '@/content/bots/log-study'
+import { CRAWLERS } from '@/lib/bots'
+
+const ROBOT = 'https://ahrefs.com/robot'
+const RANGES = 'https://api.ahrefs.com/v3/public/crawler-ip-ranges'
+const STUDY = 'https://ahrefs.com/blog/seo-bot-block-rates/'
+const log = LOG_STUDY.bots
+const n = (value: number) => value.toLocaleString('en-US')
+
+const facts = [
+  { label: 'Owner', value: 'Ahrefs' },
+  { label: 'What it does', value: 'Builds the database behind Ahrefs’ SEO tools and Yep, Ahrefs’ search engine', href: ROBOT },
+  { label: 'User agent', value: CRAWLERS.ahrefsbot.userAgent, code: true, href: ROBOT },
+  { label: 'robots.txt token', value: 'AhrefsBot', code: true, href: ROBOT },
+  { label: 'Site Audit crawler', value: 'AhrefsSiteAudit, with its own token and a desktop and a mobile user agent. It runs when an Ahrefs user audits a site', href: ROBOT },
+  { label: 'IP list', value: 'crawler-ip-ranges, or crawler-ips for single addresses', href: RANGES },
+  { label: 'Reverse DNS', value: 'Always ends in ahrefs.com or ahrefs.net', href: ROBOT },
+  { label: 'Crawl-delay', value: 'Followed for HTML pages. Not when it renders a page, since it loads the page’s files together', href: ROBOT },
+  { label: 'robots.txt changes', value: 'Picked up before the next scheduled crawl. If the file has errors it keeps crawling as before', href: ROBOT },
+  { label: 'Errors slow it down', value: 'It crawls more slowly when your site answers with 4xx or 5xx codes', href: ROBOT },
+]
+
+const costs = [
+  {
+    title: 'You drop out of Yep and its search API',
+    text: 'AhrefsBot also crawls for Yep, Ahrefs’ search engine. Ahrefs says blocking it keeps your pages out of the results AI agents and apps get from the Yep Search API.',
+    href: STUDY,
+  },
+  {
+    title: 'Your own Ahrefs data gets thinner',
+    text: 'If you use Ahrefs on your own site, it can’t see your internal links or record page history. Links to you live on other people’s sites, so blocking it on yours doesn’t hide your backlinks.',
+    href: STUDY,
+  },
+  {
+    title: 'Slowing it keeps both',
+    text: 'AhrefsBot follows Crawl-delay for HTML pages, and backs off by itself when your server returns errors. For most sites a delay of a few seconds solves the load problem.',
+    href: ROBOT,
+  },
+  {
+    title: 'About 6% of sites block it',
+    text: 'In Ahrefs’ study of about 140 million sites, 6.31% blocked AhrefsBot in robots.txt, and 0.97% named it in a rule of its own.',
+    href: STUDY,
+  },
+]
+
+const stats = [
+  { value: n(log.AhrefsBot.requests), label: 'AhrefsBot requests in seven days', text: `On ${log.AhrefsBot.sites} of the 71 sites. Every one of them came from Ahrefs’ published ranges. Not a single fake.` },
+  { value: n(log.AhrefsBot.ips), label: 'Different Ahrefs addresses', text: 'About 80% of the 10,350 single addresses Ahrefs lists. That’s why blocking AhrefsBot by IP needs the whole list, not a handful of addresses.' },
+  { value: `${log.AhrefsBot.status.ok}%`, label: 'Got a normal page back', text: `The rest were redirects. It fetched robots.txt ${n(log.AhrefsBot.robotsFetches)} times, and almost never hit an error.` },
+  { value: n(log.AhrefsSiteAudit.requests), label: 'AhrefsSiteAudit requests', text: `On ${log.AhrefsSiteAudit.sites} sites, when someone ran an Ahrefs Site Audit on them. Far smaller than AhrefsBot, and capped by Ahrefs at 30 pages a minute.` },
+]
+
+const faq = [
+  {
+    question: 'What is AhrefsBot?',
+    answer: 'AhrefsBot is the crawler Ahrefs uses to build the link and page data behind its SEO tools and Yep, its search engine. It follows robots.txt and Crawl-delay, and Cloudflare lists it as a verified bot.',
+    links: [{ text: 'AhrefsBot', href: ROBOT }],
+  },
+  {
+    question: 'How do I block AhrefsBot?',
+    answer: 'Add a group for AhrefsBot with Disallow: / to robots.txt, and one for AhrefsSiteAudit if you also want to stop other people’s Ahrefs audits of your site. Ahrefs picks up the change before its next scheduled crawl. The rule builder above writes the group and matching firewall rules.',
+    links: [{ text: 'Ahrefs picks up the change', href: ROBOT }],
+  },
+  {
+    question: 'Is AhrefsBot safe?',
+    answer: 'The real AhrefsBot is a well-behaved crawler that follows robots.txt and slows down when your server struggles. In our logs every request that claimed to be AhrefsBot came from Ahrefs’ own addresses. Check an unusual address with the crawler IP checker before you assume it’s Ahrefs.',
+    links: [{ text: 'crawler IP checker', href: '/tools/crawler-ip-checker' }],
+  },
+  {
+    question: 'Does blocking AhrefsBot hide my backlinks?',
+    answer: 'No. Your backlinks are links on other people’s pages, which AhrefsBot finds by crawling those sites. Blocking it on your own site stops Ahrefs reading your pages and the links on them, not the links pointing at you.',
+  },
+  {
+    question: 'How do I slow AhrefsBot down?',
+    answer: 'Add a Crawl-delay line in seconds to an AhrefsBot group. Ahrefs follows it for HTML pages. For an outage or maintenance, Ahrefs says returning 4xx or 5xx codes makes it back off by itself.',
+    links: [{ text: 'Ahrefs says', href: ROBOT }],
+  },
+  {
+    question: 'What is AhrefsSiteAudit?',
+    answer: 'The crawler behind Ahrefs’ Site Audit tool, which runs when an Ahrefs user audits a site. It follows robots.txt and Crawl-delay by default and crawls at most 30 URLs a minute, though a verified owner can tell it to skip both on their own site.',
+    links: [{ text: 'Ahrefs’ Site Audit tool', href: ROBOT }],
+  },
+  {
+    question: 'How do I verify AhrefsBot?',
+    answer: 'Match the address against Ahrefs’ crawler-ip-ranges list, or check its reverse DNS name ends in ahrefs.com or ahrefs.net and resolves back to the same address. Ahrefs’ robot page also has its own status check for your site.',
+    links: [{ text: 'crawler-ip-ranges', href: RANGES }],
+  },
+]
+
+const task = 'Check whether AhrefsBot and AhrefsSiteAudit can reach the pages on my site: robots.txt rules, Crawl-delay, firewall or CDN blocks. Tell me what they can crawl today and help me set the rules I choose.'
+---
+
+<BotGuide
+  bot="ahrefsbot"
+  title="What AhrefsBot is and how to block or slow it"
+  description="AhrefsBot crawls for Ahrefs and the Yep search engine. Check if it can reach your site, see its user agent and IPs, and block it, slow it or leave it."
+  h1="AhrefsBot, the crawler behind Ahrefs"
+  lead="Check whether AhrefsBot can reach your site, see what it feeds, and decide whether to block it, slow it or leave it alone."
+  answer="AhrefsBot is the crawler Ahrefs uses to build the data behind its SEO tools and Yep, its search engine. It follows robots.txt and Crawl-delay and crawls from published Ahrefs addresses whose host names end in ahrefs.com or ahrefs.net. Blocking it takes you out of Yep and Yep’s search API, so if load is the problem, slow it with Crawl-delay instead."
+  facts={facts}
+  factsHeading={{ title: 'AhrefsBot at a glance', text: 'Everything here comes from Ahrefs’ robot page unless it links somewhere else.' }}
+  stats={stats}
+  statsHeading={{ title: 'What AhrefsBot did on 71 sites in a week', text: 'We checked every request that claimed to be AhrefsBot against Ahrefs’ published ranges. Nobody faked it, and nobody faked AhrefsSiteAudit either.' }}
+  statsCaption="Seven days of Cloudflare logs from 71 sites on one account. Cloudflare samples busy traffic, so counts are its estimates."
+  rulesHeading={{ title: 'Block AhrefsBot, slow it down or allow it', text: 'Pick the crawlers and what to do with them. You get the robots.txt group, an nginx rule and a Cloudflare rule expression. Nothing you type leaves your browser.' }}
+  delayNote="Ahrefs follows Crawl-delay for HTML pages. Pages it renders load their files together, so those can come faster."
+  fakesHeading={{ title: 'How to spot a fake AhrefsBot', text: 'Ahrefs publishes both an IP list and the host names its addresses use, so you can check either way.' }}
+  faq={faq}
+  task={task}
+>
+  <SplitList
+    slot="costs"
+    id="costs-heading"
+    title="Block AhrefsBot, slow it or leave it"
+    text="AhrefsBot doesn’t crawl for Google, ChatGPT or Claude, so blocking it is a smaller decision than blocking Googlebot or OAI-SearchBot. It still costs you something."
+    items={costs}
+  />
+
+  <Fragment slot="data">
+    <CompareBars
+      title="Requests from each crawler in seven days"
+      caption="Every request that sent each user agent, real or fake. Seven days of Cloudflare logs from 71 sites."
+      rows={[
+        { label: 'OAI-SearchBot', value: log['OAI-SearchBot'].requests },
+        { label: 'AhrefsBot', value: log.AhrefsBot.requests },
+        { label: 'GPTBot', value: log.GPTBot.requests },
+        { label: 'Googlebot', value: log.Googlebot.requests },
+      ]}
+      highlight="AhrefsBot"
+      unit="requests"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      AhrefsBot made more requests than Googlebot across the 71 sites, and spread them over more addresses than any other crawler. Across Cloudflare’s whole network, <a class="underline underline-offset-4" href="https://radar.cloudflare.com/bots" target="_blank" rel="noreferrer">Radar</a> puts it at about 1.8% of verified bot traffic over 28 days.
+    </p>
+  </Fragment>
+
+  <Fragment slot="fakes">
+    <div class="max-w-2xl space-y-4 text-base/7 text-foreground-muted">
+      <p>
+        None of the {n(log.AhrefsBot.requests)} requests that claimed to be AhrefsBot in our logs came from outside Ahrefs’ ranges, so fakes aren’t common. They’re easy to rule out when you see one. A real address is in crawler-ip-ranges, and its reverse DNS name, such as proxy-fr005-cip2.ahrefs.net, resolves back to the same address.
+      </p>
+    </div>
+  </Fragment>
+</BotGuide>

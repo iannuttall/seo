@@ -47,6 +47,7 @@ export const toolIcons = {
   'aeo-readiness-checker': AiSearchIcon,
   'agent-readiness-checker': Robot01Icon,
   'googlebot-tester': ViewIcon,
+  'crawler-ip-checker': SecurityCheckIcon,
   'ai-overview-traffic-checker': ChartLineData01Icon,
   'google-algorithm-update-checker': Calendar03Icon,
   'competitor-keyword-research': UserGroupIcon,

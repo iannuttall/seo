@@ -1,0 +1,185 @@
+---
+// One bot guide at /bots/<name>: the "can it reach my site" check under the
+// title, the bot's facts from its owner, what the log study saw it do, the
+// rule builder, the fake check with the crawler IP checker, the FAQ and the
+// setup box. Each page passes its own words; the named slots hold the
+// sections only that bot needs.
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import BotIpCheck from '@/components/bots/BotIpCheck.astro'
+import BotReachCheck from '@/components/bots/BotReachCheck.astro'
+import FactTable from '@/components/bots/FactTable.astro'
+import RuleBuilder from '@/components/bots/RuleBuilder.astro'
+import StatGrid from '@/components/bots/StatGrid.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import { bots } from '@/content/bots/manifest.mjs'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { type BotFamily, CRAWLERS, BOT_FAMILIES } from '@/lib/bots'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+type Fact = { label: string; value: string; code?: boolean; href?: string }
+type Stat = { value: string; label: string; text: string }
+type Faq = { question: string; answer: string; links?: { text: string; href: string }[] }
+type Heading = { title: string; text: string }
+
+type Props = {
+  bot: BotFamily
+  title: string
+  description: string
+  h1: string
+  lead: string
+  answer: string
+  facts: Fact[]
+  factsHeading: Heading
+  stats: Stat[]
+  statsHeading: Heading
+  statsCaption: string
+  rulesHeading: Heading
+  delayNote: string
+  ignoresDelay?: boolean
+  // The rule builder's first choice.
+  action?: 'block' | 'fakes'
+  fakesHeading: Heading
+  faq: Faq[]
+  task: string
+}
+
+const {
+  bot,
+  title,
+  description,
+  h1,
+  lead,
+  answer,
+  facts,
+  factsHeading,
+  stats,
+  statsHeading,
+  statsCaption,
+  rulesHeading,
+  delayNote,
+  ignoresDelay,
+  action,
+  fakesHeading,
+  faq,
+  task,
+} = Astro.props
+const name = CRAWLERS[BOT_FAMILIES[bot][0]].token
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Bots', href: '/bots' },
+  { label: name },
+]
+const others = bots.filter((item) => item.id !== bot)
+const SITE = 'my site'
+---
+
+<BaseLayout {title} {description} canonicalPath={`/bots/${bot}`} {breadcrumbs} framed={false} toolGate={`${name} checks`}>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-balance text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">{h1}</h1>
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">{lead}</p>
+      </div>
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <BotReachCheck bot={bot}>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">Check every page on your site with your agent</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent for free. It crawls your site, tests your robots.txt as each AI crawler and Googlebot, finds the pages a firewall or noindex keeps from them, and helps you change the rules.
+            </p>
+            <SetupPrompts id={`${bot}-result`} task={task} site={SITE} siteFrom="[data-site]" />
+          </div>
+        </BotReachCheck>
+      </div>
+      <div class="site-frame mt-12 sm:mt-16">
+        <ShortAnswer text={answer} />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="facts-heading">
+        <SectionHeading id="facts-heading" title={factsHeading.title} text={factsHeading.text} />
+        <FactTable rows={facts} />
+      </section>
+
+      <slot name="costs" />
+
+      <section class="site-frame" aria-labelledby="data-heading">
+        <SectionHeading id="data-heading" title={statsHeading.title} text={statsHeading.text} />
+        <StatGrid stats={stats} caption={statsCaption} />
+        <slot name="data" />
+      </section>
+
+      <section class="site-frame" aria-labelledby="rules-heading">
+        <SectionHeading id="rules-heading" title={rulesHeading.title} text={rulesHeading.text} />
+        <RuleBuilder bot={bot} delayNote={delayNote} ignoresDelay={ignoresDelay} action={action} />
+        <p class="mt-4 max-w-2xl text-sm/6 text-foreground-muted">
+          Test the whole file before you publish it with the <a href="/tools/robots-txt-validator" class="underline underline-offset-4">robots.txt tester</a>. The <a href="/blog/ai-crawlers-firewall" class="underline underline-offset-4">guide to AI crawlers and Cloudflare</a> covers the bot settings that can block a crawler you meant to allow.
+        </p>
+      </section>
+
+      <section class="site-frame" aria-labelledby="fakes-heading">
+        <SectionHeading id="fakes-heading" title={fakesHeading.title} text={fakesHeading.text} />
+        <slot name="fakes" />
+        <div class="mt-8 rounded-lg bg-muted p-5 sm:p-8">
+          <p class="text-center text-base font-medium text-foreground">Is this IP really {name}?</p>
+          <p class="mx-auto mt-1 mb-5 max-w-xl text-center text-sm/6 text-foreground-muted">Paste an address from your logs. It’s checked against the crawler IP lists Google, Anthropic, OpenAI, Ahrefs, Microsoft, Apple, Perplexity and Amazon publish, then with reverse and forward DNS.</p>
+          <BotIpCheck bot={bot} id={`${bot}-guide`} />
+        </div>
+        <p class="mt-4 max-w-2xl text-sm/6 text-foreground-muted">
+          The same check is the free <a href="/tools/crawler-ip-checker" class="underline underline-offset-4">crawler IP checker</a>. To find every fake in a log file, drop it into the <a href="/tools/server-log-analyzer" class="underline underline-offset-4">server log analyzer</a>.
+        </p>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">{name} questions</h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id={`${bot}-faq`} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="guides-heading">
+        <SectionHeading id="guides-heading" title="More bot guides" text="Each guide has the facts, checks and log data for another crawler you’ll find in your logs." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            others.map((item) => (
+              <a href={item.path} class="group flex flex-col rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
+                <p class="text-base font-medium text-foreground">{item.name}</p>
+                <p class="mt-1 flex-1 text-sm/6 text-foreground-muted">{item.description}</p>
+                <p class="mt-4 flex items-center gap-1.5 text-sm/6 font-medium text-foreground">
+                  Read the {item.name} guide
+                  <HugeIcon icon={ArrowRight01Icon} class="size-4 transition-transform group-hover:translate-x-0.5" />
+                </p>
+              </a>
+            ))
+          }
+          <a href="/blog/ai-crawler-user-agents" class="group flex flex-col rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
+            <p class="text-base font-medium text-foreground">Every other AI crawler</p>
+            <p class="mt-1 flex-1 text-sm/6 text-foreground-muted">PerplexityBot, Google-Extended, Applebot-Extended, Meta-ExternalAgent, CCBot and more, with each one’s user agent and IP list.</p>
+            <p class="mt-4 flex items-center gap-1.5 text-sm/6 font-medium text-foreground">
+              Read the AI crawler list
+              <HugeIcon icon={ArrowRight01Icon} class="size-4 transition-transform group-hover:translate-x-0.5" />
+            </p>
+          </a>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title={`Check ${name} across your whole site`}
+          text={`Add SEO Skill to your agent and ask it whether ${name} can reach every page that matters. It crawls your site, reads your robots.txt and checks what your server sends each crawler, then helps you fix the rules.`}
+        />
+        <SetupPrompts id={`${bot}-setup`} task={task} site={SITE} siteFrom="[data-site]" inline />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

@@ -130,6 +130,7 @@
   <url><loc>https://seoskill.dev/tools/google-index-checker</loc></url>
   <url><loc>https://seoskill.dev/tools/agent-readiness-checker</loc></url>
   <url><loc>https://seoskill.dev/tools/googlebot-tester</loc></url>
+  <url><loc>https://seoskill.dev/tools/crawler-ip-checker</loc></url>
   <url><loc>https://seoskill.dev/tools/aeo-readiness-checker</loc></url>
   <url><loc>https://seoskill.dev/tools/ai-overview-traffic-checker</loc></url>
   <url><loc>https://seoskill.dev/tools/google-algorithm-update-checker</loc></url>
@@ -169,6 +170,11 @@
   <url><loc>https://seoskill.dev/tools/canonical-checker</loc></url>
   <url><loc>https://seoskill.dev/tools/seo-roi-calculator</loc></url>
   <url><loc>https://seoskill.dev/tools/seo-cost-calculator</loc></url>
+  <url><loc>https://seoskill.dev/bots</loc></url>
+  <url><loc>https://seoskill.dev/bots/googlebot</loc></url>
+  <url><loc>https://seoskill.dev/bots/claudebot</loc></url>
+  <url><loc>https://seoskill.dev/bots/gptbot</loc></url>
+  <url><loc>https://seoskill.dev/bots/ahrefsbot</loc></url>
   <url><loc>https://seoskill.dev/docs</loc></url>
   <url><loc>https://seoskill.dev/docs/getting-started</loc></url>
   <url><loc>https://seoskill.dev/docs/mcp</loc></url>

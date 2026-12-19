@@ -1,6 +1,7 @@
 import { publishedBlogPaths } from './src/content/blog-posts.mjs'
 import { docsSections } from './src/content/docs-nav.mjs'
 import { tools } from './src/content/tools/manifest.mjs'
+import { botPaths } from './src/content/bots/manifest.mjs'
 
 const docsSection = (title) =>
   docsSections
@@ -66,6 +67,10 @@ export const llmsTxt = {
         { path: '/tools' },
         ...tools.map((tool) => ({ path: tool.path })),
       ],
+    },
+    {
+      heading: 'Bot guides',
+      items: botPaths.map((path) => ({ path })),
     },
     {
       heading: 'Data and privacy',

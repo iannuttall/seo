@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.94.0
+
+### Changed
+
+- When `seo_next` suggests a free tool for a site, and in the Tool content
+  type, the agent plans the tool so the first run is free without an
+  account, more runs need sign-in, and the usual rate limits apply after
+  that.
+
 ## 0.93.0
 
 ### Changed

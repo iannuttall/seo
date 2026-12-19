@@ -8,7 +8,8 @@ export const PAID_TOOL_GUARD_RETENTION_DAYS = 2
 
 export const PAID_TOOL_PROVIDERS = {
   'spam-score': 'dataforseo-spam',
-  'domain-rating': 'ahrefs',
+  // Ahrefs' free Domain Rating, with DataForSEO's linking domains.
+  'domain-rating': 'dataforseo-rating',
   'website-traffic': 'dataforseo-traffic',
   'competitor-keywords': 'dataforseo-research',
   'serp-checker': 'dataforseo-research',

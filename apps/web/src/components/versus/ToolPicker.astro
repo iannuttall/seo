@@ -1,0 +1,116 @@
+---
+// A short picker: a few questions, each answer adding to one tool's score,
+// and a result that names the pick with the reasons the answers gave. An
+// answer can also end it early with its own result, such as "use Search
+// Console" for your own site. Every reason comes from facts on the page.
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+
+export type PickerAnswer = { label: string; ahrefs?: number; semrush?: number; reason?: string; final?: { pick: string; text: string } }
+export type PickerQuestion = { question: string; answers: PickerAnswer[] }
+
+type Props = { questions: PickerQuestion[]; tie: string }
+const { questions, tie } = Astro.props
+
+// The result for the first answer to each question, so the page shows a
+// pick before any script runs. The script works it out the same way.
+const firstPick = (() => {
+  let ahrefs = 0
+  let semrush = 0
+  const why: string[] = []
+  for (const question of questions) {
+    const answer = question.answers[0]
+    if (answer.final) return { pick: answer.final.pick, reasons: [answer.final.text] }
+    ahrefs += answer.ahrefs ?? 0
+    semrush += answer.semrush ?? 0
+    if (answer.reason) why.push(answer.reason)
+  }
+  const pick = ahrefs > semrush ? 'Ahrefs' : semrush > ahrefs ? 'Semrush' : 'Either one'
+  return { pick, reasons: pick === 'Either one' ? [...why, tie] : why }
+})()
+---
+
+<div class="grid gap-6 rounded-lg bg-muted p-6 sm:p-8 lg:grid-cols-2" data-tool-picker data-questions={JSON.stringify(questions)} data-tie={tie}>
+  <ol class="flex flex-col gap-6">
+    {
+      questions.map((question, index) => (
+        <li data-question={String(index)}>
+          <p class="mb-3 text-base font-medium text-foreground" id={`picker-q${index}`}>
+            {question.question}
+          </p>
+          <ToggleGroup size="sm" variant="outline" class="h-auto flex-wrap justify-start gap-1 [&_[data-toggle-item]]:h-auto [&_[data-toggle-item]]:min-h-7 [&_[data-toggle-item]]:py-1 [&_[data-toggle-item]]:text-left">
+            {question.answers.map((answer, choice) => (
+              <ToggleGroupItem value={String(choice)} data-state={choice === 0 ? 'on' : 'off'} aria-pressed={choice === 0 ? 'true' : 'false'}>
+                {answer.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="rounded-lg bg-background p-6" aria-live="polite">
+    <p class="text-sm text-foreground-muted">Our pick for you</p>
+    <p class="mt-1 text-2xl font-medium -tracking-[0.4px] text-foreground" data-pick>{firstPick.pick}</p>
+    <ul class="mt-4 flex flex-col gap-2 text-base leading-7 text-foreground-muted" data-reasons>
+      {firstPick.reasons.map((reason) => <li>{reason}</li>)}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import type { PickerQuestion } from './ToolPicker.astro'
+
+  for (const picker of document.querySelectorAll<HTMLElement>('[data-tool-picker]')) {
+    const questions = JSON.parse(picker.dataset.questions ?? '[]') as PickerQuestion[]
+    const chosen = questions.map(() => 0)
+    const pick = picker.querySelector<HTMLElement>('[data-pick]')
+    const reasons = picker.querySelector<HTMLElement>('[data-reasons]')
+    const items = [...picker.querySelectorAll<HTMLElement>('[data-question]')]
+
+    const render = () => {
+      let ahrefs = 0
+      let semrush = 0
+      const why: string[] = []
+      let final: { pick: string; text: string } | undefined
+      items.forEach((item, index) => {
+        const answer = questions[index].answers[chosen[index]]
+        const skipped = final !== undefined
+        item.style.opacity = skipped ? '0.4' : ''
+        for (const button of item.querySelectorAll('button')) button.disabled = skipped
+        if (skipped) return
+        if (answer.final) final = answer.final
+        ahrefs += answer.ahrefs ?? 0
+        semrush += answer.semrush ?? 0
+        if (answer.reason) why.push(answer.reason)
+      })
+      if (!pick || !reasons) return
+      const lines = final ? [final.text] : why.length ? why : [picker.dataset.tie ?? '']
+      pick.textContent = final ? final.pick : ahrefs > semrush ? 'Ahrefs' : semrush > ahrefs ? 'Semrush' : 'Either one'
+      if (!final && ahrefs === semrush && why.length) lines.push(picker.dataset.tie ?? '')
+      reasons.replaceChildren(
+        ...lines.map((line) => {
+          const li = document.createElement('li')
+          li.textContent = line
+          return li
+        }),
+      )
+    }
+
+    items.forEach((item, index) => {
+      const buttons = [...item.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')]
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          chosen[index] = Number(button.dataset.toggleItem)
+          for (const other of buttons) {
+            const on = other === button
+            other.dataset.state = on ? 'on' : 'off'
+            other.setAttribute('aria-pressed', String(on))
+          }
+          render()
+        })
+      }
+    })
+    render()
+  }
+</script>

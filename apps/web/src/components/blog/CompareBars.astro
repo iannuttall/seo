@@ -28,7 +28,9 @@ const { rows, highlight = [], unit = '', prefix = '', keepOrder = false, title, 
 const picked = new Set(Array.isArray(highlight) ? highlight : [highlight])
 const ordered = keepOrder ? rows : [...rows].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
 const largest = Math.max(1, ...ordered.map((row) => row.value))
-const withUnit = (value: number) => `${prefix}${formatNumber(value)}${unit ? ` ${unit}` : ''}`
+// A percent sign sits on the number. Other units, such as "a year", get a space.
+const gap = unit && unit !== '%' ? ' ' : ''
+const withUnit = (value: number) => `${prefix}${formatNumber(value)}${gap}${unit}`
 ---
 
 <Exhibit title={title} caption={caption}>
@@ -51,8 +53,8 @@ const withUnit = (value: number) => `${prefix}${formatNumber(value)}${unit ? ` $
               </span>
               <span class="sr-only">, </span>
               <span class:list={['shrink-0 tabular-nums', on ? 'font-medium text-foreground' : 'text-foreground-muted']}>
-                {prefix}{formatNumber(row.value)}{unit ? ' ' : null}
-                {unit ? <span class="text-foreground-soft">{unit}</span> : null}
+                {prefix}{formatNumber(row.value)}{gap ? ' ' : unit}
+                {gap ? <span class="text-foreground-soft">{unit}</span> : null}
               </span>
             </div>
             <div class="mt-1.5 h-2.5 rounded-full bg-background" aria-hidden="true">

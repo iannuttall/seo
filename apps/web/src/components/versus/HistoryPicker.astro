@@ -1,0 +1,182 @@
+---
+// Twelve months of real clicks next to each tool's monthly estimate, one
+// test site at a time, picked from a select. Every site's lines sit in one
+// SVG and only the picked site shows. Hover or tap the chart to read a
+// month; the legend shows the latest month until then. The numbers come
+// from the data module in the script, so the page carries no copy of them.
+import FormSelect from '@/components/FormSelect.astro'
+import Exhibit from '@/components/blog/Exhibit.astro'
+import { compactNumber, formatNumber, niceTop } from '@/components/blog/chart'
+import { historyMonths, historySites } from '@/content/ahrefs-vs-semrush-test'
+
+type Props = { caption?: string }
+const { caption } = Astro.props
+
+const lines = [
+  { key: 'real' as const, name: 'Search Console', colour: 'var(--foreground)' },
+  { key: 'ahrefs' as const, name: 'Ahrefs', colour: 'var(--primary)' },
+  { key: 'semrush' as const, name: 'Semrush', colour: 'var(--warning)' },
+]
+const month = (value: string) =>
+  new Date(`${value}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })
+const last = historyMonths.length - 1
+const xAt = (index: number) => (index / last) * 100
+const tops = historySites.map((site) =>
+  niceTop(Math.max(1, ...lines.flatMap((line) => site[line.key].map((value) => value ?? 0)))),
+)
+// A path per line that breaks where a month has no figure.
+const path = (values: (number | null)[], top: number) =>
+  values
+    .map((value, index) => {
+      if (value === null) return ''
+      const move = index === 0 || values[index - 1] === null ? 'M' : 'L'
+      return `${move}${xAt(index).toFixed(2)},${(100 - (value / top) * 100).toFixed(2)}`
+    })
+    .join('')
+const first = (values: (number | null)[]) => values.find((value) => value !== null) ?? null
+const final = (values: (number | null)[]) => [...values].reverse().find((value) => value !== null) ?? null
+const summary = (site: (typeof historySites)[number]) =>
+  `${site.label}. ${lines
+    .map((line) => {
+      const from = first(site[line.key])
+      const to = final(site[line.key])
+      return from === null || to === null ? `${line.name} had no figures` : `${line.name} ${formatNumber(from)} at the start and ${formatNumber(to)} at the end`
+    })
+    .join(', ')}, over 12 months.`
+---
+
+<Exhibit caption={caption}>
+  <div data-history-picker>
+    <label class="mb-4 block max-w-sm text-sm font-medium text-foreground">
+      <span class="mb-2 block">Site</span>
+      <FormSelect data-history-select>
+        {historySites.map((site, index) => <option value={String(index)}>{site.label}</option>)}
+      </FormSelect>
+    </label>
+    <div class="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2" aria-hidden="true">
+      <span class="text-sm text-foreground-muted" data-history-month>{month(historyMonths[last])}</span>
+      {
+        lines.map((line) => (
+          <span class="inline-flex items-baseline gap-1.5 text-sm text-foreground-muted">
+            <span class="inline-block size-2.5 shrink-0 self-center rounded-full" style={`background:${line.colour}`} />{' '}
+            {line.name}{' '}
+            <span class="text-base font-medium text-foreground tabular-nums" data-history-value={line.key}>
+              {(() => {
+                const value = historySites[0][line.key][last]
+                return value === null ? 'No data' : formatNumber(value)
+              })()}
+            </span>
+          </span>
+        ))
+      }
+    </div>
+    <div class="flex gap-2">
+      <div class="relative h-52 w-10 shrink-0 text-right text-xs text-foreground-soft sm:h-64" aria-hidden="true">
+        {
+          tops.map((top, index) => (
+            <div data-history-site={String(index)} hidden={index !== 0}>
+              {[1, 0.5, 0].map((share) => (
+                <span class="absolute right-0 -translate-y-1/2" style={`top:${100 - share * 100}%`}>
+                  {compactNumber(top * share)}
+                </span>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+      <div class="relative h-52 min-w-0 flex-1 touch-pan-y sm:h-64" data-history-plot>
+        {[0, 50, 100].map((top) => <div class="absolute inset-x-0 h-px bg-foreground/[0.07]" style={`top:${top}%`} aria-hidden="true" />)}
+        <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {
+            historySites.map((site, index) => (
+              <g data-history-site={String(index)} visibility={index === 0 ? 'visible' : 'hidden'}>
+                {[...lines].reverse().map((line) => (
+                  <path
+                    d={path(site[line.key], tops[index])}
+                    stroke={line.colour}
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    vector-effect="non-scaling-stroke"
+                    fill="none"
+                  />
+                ))}
+              </g>
+            ))
+          }
+        </svg>
+        <div class="pointer-events-none absolute inset-y-0 hidden w-px bg-foreground-soft" aria-hidden="true" data-history-cursor></div>
+        {
+          historySites.map((site, index) => (
+            <p class="sr-only" data-history-site={String(index)} hidden={index !== 0}>
+              {summary(site)}
+            </p>
+          ))
+        }
+      </div>
+    </div>
+    <div class="relative ml-12 mt-2 h-4 text-xs text-foreground-soft" aria-hidden="true">
+      {
+        [0, Math.round(last / 2), last].map((index) => (
+          <span class:list={['absolute whitespace-nowrap', index === 0 ? '' : index === last ? '-translate-x-full' : '-translate-x-1/2']} style={`left:${xAt(index)}%`}>
+            {month(historyMonths[index])}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</Exhibit>
+
+<script>
+  import { historyMonths, historySites } from '@/content/ahrefs-vs-semrush-test'
+
+  const keys = ['real', 'ahrefs', 'semrush'] as const
+  const last = historyMonths.length - 1
+  const label = (value: string) =>
+    new Date(`${value}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })
+
+  for (const picker of document.querySelectorAll<HTMLElement>('[data-history-picker]')) {
+    const select = picker.querySelector<HTMLSelectElement>('[data-history-select]')
+    const plot = picker.querySelector<HTMLElement>('[data-history-plot]')
+    const cursor = picker.querySelector<HTMLElement>('[data-history-cursor]')
+    const monthLabel = picker.querySelector<HTMLElement>('[data-history-month]')
+    const values = [...picker.querySelectorAll<HTMLElement>('[data-history-value]')]
+    let site = 0
+
+    const read = (index: number) => {
+      if (monthLabel) monthLabel.textContent = label(historyMonths[index])
+      for (const item of values) {
+        const value = historySites[site][item.dataset.historyValue as (typeof keys)[number]][index]
+        item.textContent = value === null ? 'No data' : value.toLocaleString('en-US')
+      }
+    }
+    const reset = () => {
+      cursor?.classList.add('hidden')
+      read(last)
+    }
+
+    select?.addEventListener('change', () => {
+      site = Number(select.value)
+      for (const item of picker.querySelectorAll<Element>('[data-history-site]')) {
+        const on = item.getAttribute('data-history-site') === select.value
+        if (item instanceof SVGElement) item.setAttribute('visibility', on ? 'visible' : 'hidden')
+        else (item as HTMLElement).hidden = !on
+      }
+      reset()
+    })
+
+    const move = (event: PointerEvent) => {
+      if (!plot || !cursor) return
+      const box = plot.getBoundingClientRect()
+      const index = Math.round(Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) * last)
+      cursor.style.left = `${(index / last) * 100}%`
+      cursor.classList.remove('hidden')
+      read(index)
+    }
+    plot?.addEventListener('pointermove', move)
+    plot?.addEventListener('pointerdown', move)
+    plot?.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') reset()
+    })
+  }
+</script>

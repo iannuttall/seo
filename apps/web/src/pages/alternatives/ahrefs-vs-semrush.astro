@@ -1,6 +1,577 @@
 ---
-import VersusPage from '@/components/VersusPage.astro'
+// Ahrefs vs Semrush, built on our own accuracy test: each tool's traffic,
+// keyword and ranking estimates against Search Console for our own sites
+// (src/content/ahrefs-vs-semrush-test.ts), then depth from each company's
+// own pages and the price facts from src/content/comparisons.ts. Every
+// number in the copy is worked out from that data at build time. The title
+// has no year, since the test isn't re-run each year.
+import { DatabaseIcon, MoneyBag02Icon, WebDesign01Icon } from '@hugeicons/core-free-icons'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import LandingHero from '@/components/LandingHero.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import EstimateDumbbell from '@/components/versus/EstimateDumbbell.astro'
+import EstimateScatter from '@/components/versus/EstimateScatter.astro'
+import HistoryPicker from '@/components/versus/HistoryPicker.astro'
+import ToolPicker, { type PickerQuestion } from '@/components/versus/ToolPicker.astro'
+import {
+  clicksCompared,
+  closerCount,
+  historyMonths,
+  historySites,
+  keywordRatio,
+  keywordShare,
+  missFactor,
+  positionCheck,
+  sitesTested,
+  type Tool,
+  testPairs,
+  toolNames,
+  trafficAccuracy,
+  trendMatches,
+} from '@/content/ahrefs-vs-semrush-test'
 import { comparisons } from '@/content/comparisons'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const page = comparisons['ahrefs-vs-semrush']
+const year = new Date().getFullYear()
+const n = (value: number) => value.toLocaleString('en-US')
+const pct = (part: number, whole: number) => Math.round((part / whole) * 100)
+
+const ahrefs = trafficAccuracy('ahrefs')
+const semrush = trafficAccuracy('semrush')
+const dataforseo = trafficAccuracy('dataforseo')
+const pairs = testPairs.length
+const closer = closerCount('ahrefs', 'semrush')
+const ahrefsKeywords = keywordShare('ahrefs')
+const semrushKeywords = keywordShare('semrush')
+const keywordTimes = Math.round(keywordRatio())
+const per100 = (value: number) => Math.round(value * 100)
+const ahrefsTrend = trendMatches('ahrefs')
+const semrushTrend = trendMatches('semrush')
+const pos = positionCheck
+const share = (value: number) => `${Math.round(value * 100)}%`
+const times = (value: number) => (value >= 1 ? `${value.toFixed(1)} times` : `${Math.round(value * 100)}%`)
+
+// Within 2x by the size of the site, for both tools.
+const bands = ['under 1,000', '1,000 to 10,000', 'over 10,000']
+const byBand = Object.fromEntries(
+  bands.map((band) => {
+    const group = testPairs.filter((pair) => pair.band === band)
+    const close = (tool: Tool) => group.filter((pair) => missFactor(pair[tool], pair.real) <= 2).length
+    return [band, { sites: group.length, ahrefs: close('ahrefs'), semrush: close('semrush') }]
+  }),
+)
+const bandRows = bands.flatMap((band) => {
+  const group = testPairs.filter((pair) => pair.band === band)
+  return (['ahrefs', 'semrush'] as Tool[]).map((tool) => {
+    const close = group.filter((pair) => missFactor(pair[tool], pair.real) <= 2).length
+    return { label: `${toolNames[tool]}, ${band} clicks`, value: pct(close, group.length), note: `${close} of ${group.length} pairs` }
+  })
+})
+
+const bandNames: Record<string, string> = { top3: 'Top 3', '4-10': '4 to 10', '11-20': '11 to 20', '21+': '21 and below' }
+const positionRows = pos.ahrefs.bands.flatMap((band, index) => {
+  const other = pos.semrush.bands[index]
+  return [
+    { label: `Ahrefs, ${bandNames[band.band]}`, value: pct(band.within3, band.compared), note: `${band.within3} of ${band.compared} keywords` },
+    { label: `Semrush, ${bandNames[other.band]}`, value: pct(other.within3, other.compared), note: `${other.within3} of ${other.compared} keywords` },
+  ]
+})
+const semrushBandWins = pos.semrush.bands.filter((band, index) => {
+  const other = pos.ahrefs.bands[index]
+  return band.within3 / band.compared > other.within3 / other.compared
+}).length
+const small = byBand['under 1,000']
+
+const answer = `Neither tool tells you how much search traffic a small site really gets. Against Search Console, Ahrefs came within 2x for ${ahrefs.within2x} of ${pairs} site and country pairs and mostly guessed low, and Semrush came within 2x for ${semrush.within2x} and mostly guessed high. Both got top rankings right and moved with real clicks in about 4 of 5 big monthly swings, so pick Semrush for about ${keywordTimes} times as many keywords per site and longer history, and Ahrefs for an AI agent on its $129 plan. For your own site, use Search Console, which SEO Skill reads for your AI agent.`
+
+const title = 'Ahrefs vs Semrush tested against Search Console'
+const description = `We checked Ahrefs and Semrush traffic, keyword and ranking estimates against Search Console for ${sitesTested} sites. Here’s what each gets right and which to pick.`
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Alternatives', href: '/alternatives' },
+  { label: page.h1 },
+]
+const icon = (href: string) => (href.endsWith('-pricing') ? MoneyBag02Icon : href === '/alternatives' ? DatabaseIcon : WebDesign01Icon)
+const link = 'underline underline-offset-4'
+const external = { target: '_blank', rel: 'noreferrer' }
+
+const depth = [
+  {
+    label: 'Keyword research database',
+    values: ['29 billion keywords, 2.7 billion in the US and 1.4 billion in the UK', '29.6 billion keywords, 4.1 billion in the US and 1.9 billion in the UK'],
+  },
+  {
+    label: 'Keywords behind traffic estimates',
+    values: ['549 million, 140 million in the US and 23 million in the UK', '543 million desktop and 80.1 million mobile, with 161 million in the US and 24.3 million in the UK on desktop'],
+  },
+  {
+    label: 'Backlinks',
+    values: ['35 trillion external backlinks in its history, 494 billion pages in its index', '43 trillion backlinks from 390 million referring domains'],
+  },
+  {
+    label: 'Crawling',
+    values: ['5 million pages a minute, with the index updated every 15 to 30 minutes', '10 billion URLs a day'],
+  },
+  {
+    label: 'AI answers tracked',
+    values: ['625 million prompts a month across AI Overviews, AI Mode, ChatGPT, Gemini and Perplexity', '317 million prompts and 2.43 billion AI answers seen'],
+  },
+]
+
+const studies = [
+  {
+    name: 'Ahrefs',
+    href: 'https://ahrefs.com/blog/traffic-estimations-accuracy/',
+    sample: '1,635 US sites against Search Console',
+    finding: 'Median miss of 49.52% for Ahrefs and 68.36% for Semrush, run by Ahrefs',
+  },
+  {
+    name: 'SparkToro',
+    href: 'https://sparktoro.com/blog/which-3rd-party-traffic-estimate-best-matches-google-analytics/',
+    sample: '641 sites against Google Analytics users',
+    finding: 'Semrush’s all-traffic visits tracked Google Analytics users best. Ahrefs, which counts search only, was usually low except on sites under 5,000 users',
+  },
+  {
+    name: 'Promodo',
+    href: 'https://promodo.com/blog/data-accuracy-at-similarweb-ahrefs-and-semrush',
+    sample: '184 sites against Search Console',
+    finding: 'Average error about 49% for Ahrefs and 62% for Semrush, which over-counted 112 sites',
+  },
+  {
+    name: 'This test',
+    href: '#method-heading',
+    sample: `${sitesTested} sites, ${pairs} site and country pairs, against Search Console`,
+    finding: 'Traffic, keyword lists, rankings and monthly trends for both tools on the same sites',
+  },
+]
+
+const questions: PickerQuestion[] = [
+  {
+    question: 'Whose site do you want numbers for?',
+    answers: [
+      { label: 'Competitors’ sites' },
+      {
+        label: 'My own site',
+        final: {
+          pick: 'Search Console',
+          text: 'Neither tool is close enough to replace your own numbers. Search Console has your real clicks, searches and rankings, free.',
+        },
+      },
+    ],
+  },
+  {
+    question: 'What do you need to know most?',
+    answers: [
+      { label: 'Which competitor is bigger', reason: `Both put sites in roughly the right size order, ${ahrefs.rankCorrelation.toFixed(2)} for Ahrefs and ${semrush.rankCorrelation.toFixed(2)} for Semrush, too close to call on ${pairs} pairs.` },
+      { label: 'Every search a competitor ranks for', semrush: 2, reason: `Semrush listed about ${keywordTimes} times as many keywords per site as Ahrefs, though more of its top keywords were searches Google never showed the site for.` },
+      { label: 'Where a competitor ranks', reason: `Both were about as close. Ahrefs had ${pct(pos.ahrefs.within3, pos.ahrefs.compared)}% of rankings within 3 places of Search Console and Semrush ${pct(pos.semrush.within3, pos.semrush.compared)}%, and Semrush did better in ${semrushBandWins} of ${pos.semrush.bands.length} position bands.` },
+      { label: 'Whether a competitor is growing', reason: `Both moved the same way as real clicks in most big monthly swings, Ahrefs ${ahrefsTrend.matched} of ${ahrefsTrend.moves} and Semrush ${semrushTrend.matched} of ${semrushTrend.moves}.` },
+    ],
+  },
+  {
+    question: 'How far back do you need to look?',
+    answers: [
+      { label: 'A year or two' },
+      { label: 'Five years or more', semrush: 1, reason: `Semrush keeps more than ${year - 2012} years of history on Pro+ at $299 a month, and Ahrefs keeps 5 years on Advanced at $449.` },
+    ],
+  },
+  {
+    question: 'Will an AI agent read the data?',
+    answers: [
+      { label: 'No' },
+      { label: 'Yes', ahrefs: 1, reason: 'Ahrefs includes its MCP server from Lite at $129 a month, and Semrush from Starter at $199.' },
+    ],
+  },
+]
+const worst = [...testPairs].sort((a, b) => b.semrush / b.real - a.semrush / a.real)[0]
+const tie = 'Both are close for this, so pick on price. Ahrefs Lite is $129 a month and Semrush SEO is $139.'
+
+const faq = [
+  {
+    question: 'Is Ahrefs or Semrush more accurate?',
+    answer: `Neither is accurate on traffic for small sites. In our test against Search Console, each came within 2x of real clicks for ${ahrefs.within2x} of ${pairs} site and country pairs. Ahrefs usually guessed low, at a median ${share(ahrefs.medianShare)} of real clicks, and Semrush usually guessed high, at a median ${times(semrush.medianShare)}. They were about as close as each other on rankings, and Semrush listed about ${keywordTimes} times as many keywords per site.`,
+  },
+  {
+    question: 'Does Ahrefs underestimate traffic?',
+    answer: `For most of our sites it did. Ahrefs gave less than half the real clicks for ${ahrefs.under} of ${pairs} site and country pairs. It counts only the keywords in its own database, and for the median pair it listed about ${per100(ahrefsKeywords.median)} keyword for every 100 searches Search Console showed.`,
+  },
+  {
+    question: 'Does Semrush overestimate traffic?',
+    answer: `For most of our sites it did. Semrush gave more than double the real clicks for ${semrush.over} of ${pairs} site and country pairs. The furthest miss was a site with ${n(worst.real)} real clicks that Semrush put at ${n(worst.semrush)}.`,
+  },
+  ...page.faq,
+]
 ---
 
-<VersusPage page={comparisons['ahrefs-vs-semrush']} />
+<BaseLayout {title} {description} canonicalPath={`/alternatives/${page.slug}`} {breadcrumbs} dateModified={page.checked} framed={false}>
+  <main data-agent-content>
+    <LandingHero title={page.h1} lead={page.lead} answer={answer} setupId="versus-setup" author />
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <section class="site-frame" aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="sr-only">The test in four numbers</h2>
+        <dl class="grid grid-cols-2 gap-2">
+          {
+            [
+              { value: n(sitesTested), label: `sites, in ${pairs} site and country pairs` },
+              { value: n(clicksCompared), label: 'real clicks from Search Console' },
+              { value: `${ahrefs.within2x} of ${pairs}`, label: 'where Ahrefs came within 2x' },
+              { value: `${semrush.within2x} of ${pairs}`, label: 'where Semrush came within 2x' },
+            ].map((stat) => (
+              <div class="rounded-lg bg-muted p-5 sm:p-6">
+                <dt class="sr-only">{stat.label}</dt>
+                <dd class="text-3xl font-medium -tracking-[0.6px] text-foreground tabular-nums sm:text-4xl">{stat.value}</dd>
+                <dd class="mt-1 text-sm text-foreground-muted">{stat.label}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="site-frame" aria-labelledby="traffic-heading">
+        <SectionHeading
+          id="traffic-heading"
+          title="Neither tool gets most of our sites within 2x of their real traffic"
+          text={`Ahrefs and Semrush each came within 2x of Search Console for ${ahrefs.within2x} of ${pairs} site and country pairs. They miss in opposite directions.`}
+        />
+        <div class="max-w-3xl space-y-4 text-base leading-7 text-foreground-muted">
+          <p>
+            Ahrefs usually guesses low. Its estimate was less than half the real clicks for {ahrefs.under} of {pairs} pairs, and the median pair got {share(ahrefs.medianShare)} of its real number.
+          </p>
+          <p>
+            Semrush usually guesses high. Its estimate was more than double the real clicks for {semrush.over} of {pairs} pairs, and the median pair got {times(semrush.medianShare)} its real number.
+          </p>
+          <p>
+            DataForSEO, a data provider that also works out traffic from search volumes and click rates, came within 2x for {dataforseo.within2x} of {pairs}, so it missed most pairs too. Most of the pairs are small. {small.sites} of the {pairs} have under 1,000 real clicks a month, so these results describe small sites best.
+          </p>
+        </div>
+        <div class="mt-8 max-w-4xl">
+          <EstimateScatter
+            tools={['ahrefs', 'semrush', 'dataforseo']}
+            caption={`${sitesTested} sites in the US and UK, ${pairs} site and country pairs. Search Console clicks for the 30 days before the test, against each tool’s monthly organic traffic estimate for the same country, read in the same week. Sites aren’t named.`}
+          />
+        </div>
+        <p class="mt-8 max-w-3xl text-base leading-7 text-foreground-muted">
+          Small sites fare worst. Ahrefs came within 2x for {small.ahrefs} and Semrush for {small.semrush} of the {small.sites} pairs with under 1,000 real clicks a month. Semrush got {byBand['over 10,000'].semrush} of the {byBand['over 10,000'].sites} pairs over 10,000 within 2x, but {byBand['over 10,000'].sites} pairs are too few to lean on.
+        </p>
+        <div class="mt-6 max-w-3xl">
+          <CompareBars rows={bandRows} unit="%" keepOrder highlight={bandRows.filter((row) => row.label.startsWith('Ahrefs')).map((row) => row.label)} title="Share of pairs within 2x of real clicks, by real monthly clicks" caption="Same test as above, grouped by each pair’s real clicks in Search Console." />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="sites-heading">
+        <SectionHeading
+          id="sites-heading"
+          title="Which tool came closer on each site"
+          text={`Semrush was the closer of the two for ${closer.semrush} pairs and Ahrefs for ${closer.ahrefs}. The gap between them is often bigger than the gap to the real number.`}
+        />
+        <div class="max-w-4xl">
+          <EstimateDumbbell
+            title="Real clicks against each tool’s estimate, biggest site first"
+            caption="Log scale, so each step is ten times the last. Hover, tap or tab to a row for the numbers."
+          />
+        </div>
+        <p class="mt-8 max-w-3xl text-base leading-7 text-foreground-muted">
+          Both put the sites in roughly the right size order. Ahrefs’ estimates had a rank correlation of {ahrefs.rankCorrelation.toFixed(2)} with real clicks and Semrush’s {semrush.rankCorrelation.toFixed(2)}, where 1 would be perfect, but {pairs} pairs are too few to call a winner. The bigger studies further down split on it too. If you only compare sites against each other inside one tool, each tool’s habit of guessing low or high hurts less.
+        </p>
+      </section>
+
+      <section class="site-frame" aria-labelledby="keywords-heading">
+        <SectionHeading
+          id="keywords-heading"
+          title={`Semrush lists about ${keywordTimes} times as many keywords per site`}
+          text={`For the median pair, Semrush listed about ${per100(semrushKeywords.median)} keywords for every 100 searches Search Console showed in 28 days, and Ahrefs about ${per100(ahrefsKeywords.median)}.`}
+        />
+        <div class="max-w-3xl space-y-4 text-base leading-7 text-foreground-muted">
+          <p>
+            Most of the searches that bring a small site clicks are rare ones that neither tool lists. Semrush lists more keywords per site and gives each one the clicks it expects a page at that position to get, which is a likely reason its estimates run high.
+          </p>
+          <p>
+            More keywords aren’t all real ones. Of each tool’s top 100 keywords by its own traffic estimate, {pct(pos.ahrefs.inSearchConsole, pos.ahrefs.keywords)}% of Ahrefs’ showed up in Search Console at all, against {pct(pos.semrush.inSearchConsole, pos.semrush.keywords)}% of Semrush’s. So Semrush credits sites with more searches Google never showed them for.
+          </p>
+        </div>
+        <div class="mt-8 max-w-3xl">
+          <CompareBars
+            rows={[
+              { label: 'Semrush', value: per100(semrushKeywords.median), note: `Median of ${semrushKeywords.pairs} pairs` },
+              { label: 'Ahrefs', value: per100(ahrefsKeywords.median), note: `Median of ${ahrefsKeywords.pairs} pairs` },
+            ]}
+            keepOrder
+            highlight="Ahrefs"
+            title="Keywords each tool lists for every 100 searches Search Console showed"
+            caption="Search Console’s searches are the queries it showed for each site in 28 days. This compares counts, not which keywords match."
+          />
+        </div>
+        <div class="mt-2 max-w-3xl">
+          <CompareBars
+            rows={[
+              { label: 'Ahrefs', value: pct(pos.ahrefs.inSearchConsole, pos.ahrefs.keywords), note: `${pos.ahrefs.inSearchConsole} of ${pos.ahrefs.keywords} keywords` },
+              { label: 'Semrush', value: pct(pos.semrush.inSearchConsole, pos.semrush.keywords), note: `${pos.semrush.inSearchConsole} of ${pos.semrush.keywords} keywords` },
+            ]}
+            unit="%"
+            keepOrder
+            highlight="Ahrefs"
+            title="Top keywords that Search Console showed the site for"
+            caption={`Each tool’s 100 biggest keywords by its own estimate, for ${pos.ahrefs.sites} sites.`}
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="positions-heading">
+        <SectionHeading
+          id="positions-heading"
+          title="Both tools get top 3 rankings right and drift from page two"
+          text={`Ahrefs had ${pct(pos.ahrefs.within3, pos.ahrefs.compared)}% of rankings within 3 places of Search Console and Semrush ${pct(pos.semrush.within3, pos.semrush.compared)}%, but Semrush did better in ${semrushBandWins} of ${pos.semrush.bands.length} position bands. Call it even. Near the top, both were almost always right.`}
+        />
+        <div class="max-w-3xl space-y-4 text-base leading-7 text-foreground-muted">
+          <p>
+            A ranking is the one number both tools measure directly, by checking Google’s results, and it held up better than traffic in this test. The misses grow further down the results. Search Console’s position there is an average across many searches and devices, and each tool records one check.
+          </p>
+        </div>
+        <div class="mt-8 max-w-3xl">
+          <CompareBars
+            rows={positionRows}
+            unit="%"
+            keepOrder
+            highlight={positionRows.filter((row) => row.label.startsWith('Ahrefs')).map((row) => row.label)}
+            title="Rankings within 3 places of Search Console, by real position"
+            caption={`Each tool’s top 100 keywords for ${pos.ahrefs.sites} sites, compared where Search Console had at least 10 impressions for the search in 28 days. Search Console’s position is an average across devices, and Semrush’s is its desktop result.`}
+          />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="trends-heading">
+        <SectionHeading
+          id="trends-heading"
+          title="Both tools usually move the same way as real clicks"
+          text={`When a site’s real clicks rose or fell by a quarter or more in a month, Ahrefs moved the same way ${ahrefsTrend.matched} times out of ${ahrefsTrend.moves} and Semrush ${semrushTrend.matched} out of ${semrushTrend.moves}, across ${historySites.length} sites.`}
+        />
+        <div class="max-w-3xl space-y-4 text-base leading-7 text-foreground-muted">
+          <p>
+            That makes both more useful for watching which way a competitor is heading than for quoting its traffic as a visit count. The count has a blind spot. Some estimates jumped in a month when real clicks barely moved, and it only starts from months where real clicks moved. Pick a site below to see a year of real clicks next to both estimates.
+          </p>
+        </div>
+        <div class="mt-8 max-w-4xl">
+          <HistoryPicker caption="Monthly Search Console clicks for the site’s main country, against each tool’s monthly estimate for the same country. A gap means the tool had no figure for that month." />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="depth-heading">
+        <SectionHeading
+          id="depth-heading"
+          title="How big each database is, by its own count"
+          text="Both companies publish huge numbers, and they count them differently. Read them as a sense of scale."
+        />
+        <div class="rounded-lg bg-muted px-6">
+          <div class="hidden gap-6 border-b border-border py-4 text-sm font-medium text-foreground sm:grid sm:grid-cols-[11rem_1fr_1fr]">
+            <span />
+            <span>Ahrefs</span>
+            <span>Semrush</span>
+          </div>
+          {
+            depth.map((row) => (
+              <div class="grid gap-2 border-b border-border py-4 last:border-b-0 sm:grid-cols-[11rem_1fr_1fr] sm:gap-6">
+                <span class="text-sm leading-6 font-medium text-foreground">{row.label}</span>
+                {row.values.map((value, index) => (
+                  <div class="text-sm leading-6 text-foreground-muted">
+                    <div class="font-medium text-foreground sm:hidden">{index === 0 ? 'Ahrefs' : 'Semrush'}</div>
+                    <p>{value}</p>
+                  </div>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+        <div class="mt-6 max-w-3xl space-y-4 text-base leading-7 text-foreground-muted">
+          <p>
+            The row that matters for traffic estimates is the second one. Both research databases hold billions of keywords, but only the few hundred million each company checks rankings for go into a site’s traffic estimate. In the US, Semrush checks about 161 million desktop keywords and Ahrefs about 140 million. That gap is far smaller than the gap in keywords each listed per site, so database size doesn’t explain it.
+          </p>
+          <p>
+            The figures come from <a class={link} href="https://ahrefs.com/big-data" {...external}>Ahrefs’ big data page</a> and <a class={link} href="https://www.semrush.com/stats/" {...external}>Semrush’s stats page</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="method-tools-heading">
+        <SectionHeading
+          id="method-tools-heading"
+          title="How each tool works out its numbers"
+          text="Both use the same recipe for traffic, from each company’s own help pages. The differences are in what goes into it."
+        />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div class="rounded-lg bg-muted p-6">
+            <h3 class="text-base font-medium text-foreground">Ahrefs</h3>
+            <ul class="mt-4 divide-y divide-border text-base leading-7 text-foreground-muted">
+              <li class="py-3">Traffic is each ranking keyword’s search volume times its expected click rate, added up. <a class={link} href="https://help.ahrefs.com/en/articles/1863206-what-is-organic-traffic-in-ahrefs-and-how-do-we-calculate-it" {...external}>Ahrefs’ help page</a> calls it an estimate that works best for comparing sites.</li>
+              <li class="py-3">It counts only keywords in its own database, so searches it doesn’t track add nothing to a site’s traffic.</li>
+              <li class="py-3">Backlinks come from its own crawler, with new data every 15 to 30 minutes.</li>
+            </ul>
+          </div>
+          <div class="rounded-lg bg-muted p-6">
+            <h3 class="text-base font-medium text-foreground">Semrush</h3>
+            <ul class="mt-4 divide-y divide-border text-base leading-7 text-foreground-muted">
+              <li class="py-3">Traffic is the same sum of volume times click rate. Its newer <a class={link} href="https://www.semrush.com/knowledge-base/en/articles/18624226-organic-traffic" {...external}>Organic Rankings 2.0 model</a> also allows for intent, branded searches and AI Overviews, and Semrush says reports such as Domain Overview can show different estimates.</li>
+              <li class="py-3">It tracks the keywords with the most searches and drops rare ones to make room, which is how its <a class={link} href="https://www.semrush.com/kb/719-us-database-how-does-it-work" {...external}>US database</a> works.</li>
+              <li class="py-3">The separate Traffic & Market Toolkit estimates all of a site’s visits from clickstream data, apart from the organic estimate tested here.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {
+        page.matchups.map((matchup) => (
+          <section class="site-frame" aria-labelledby={`${matchup.id}-heading`}>
+            <SectionHeading id={`${matchup.id}-heading`} title={matchup.title} text={matchup.text} />
+            <div class="rounded-lg bg-muted px-6">
+              <div class="hidden gap-6 border-b border-border py-4 text-sm font-medium text-foreground sm:grid sm:grid-cols-[11rem_1fr_1fr]">
+                <span />
+                {matchup.tools.map((tool) => (
+                  <span>{tool.name}</span>
+                ))}
+              </div>
+              {matchup.rows.map((row) => (
+                <div class="grid gap-2 border-b border-border py-4 last:border-b-0 sm:grid-cols-[11rem_1fr_1fr] sm:gap-6">
+                  <span class="text-sm leading-6 font-medium text-foreground">{row.label}</span>
+                  {row.values.map((value, index) => (
+                    <div class="text-sm leading-6 text-foreground-muted">
+                      <div class="font-medium text-foreground sm:hidden">{matchup.tools[index].name}</div>
+                      <p>{value}</p>
+                      {row.ahead === index ? (
+                        <span class="mt-2 inline-flex rounded-md bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">{matchup.tools[index].name} ahead</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p class="mt-6 text-base leading-7 text-foreground-muted">
+              The <a class={link} href="/alternatives/ahrefs-pricing">Ahrefs pricing</a> and <a class={link} href="/alternatives/semrush-pricing">Semrush pricing</a> guides list every plan and limit.
+            </p>
+          </section>
+        ))
+      }
+
+      <section class="site-frame" aria-labelledby="cost-heading">
+        <SectionHeading
+          id="cost-heading"
+          title="What a year costs for one person"
+          text="The plan one person would pick on each, paid monthly. SEO Skill is on the chart too, because it’s the cheaper way to do part of the job."
+        />
+        <div class="max-w-3xl">
+          <CompareBars rows={page.yearCost} prefix="$" unit="a year" keepOrder highlight="One person on SEO Skill" title="A year for one person, paid monthly" caption={page.yearCaption} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="pick-heading">
+        <SectionHeading
+          id="pick-heading"
+          title="Pick Ahrefs or Semrush for the job you do most"
+          text="Answer four questions and the picker names a tool, with the reasons from this test and both price lists."
+        />
+        <ToolPicker {questions} {tie} />
+        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {
+            page.picks.map((side) => (
+              <div class="rounded-lg bg-muted p-6">
+                <h3 class="text-base font-medium text-foreground">{side.lead}</h3>
+                <ul class="mt-4 divide-y divide-border">
+                  {side.reasons.map((reason) => (
+                    <li class="py-3 text-base leading-7 text-foreground-muted">{reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="studies-heading">
+        <SectionHeading
+          id="studies-heading"
+          title="How this test compares with earlier studies"
+          text="Earlier studies of bigger sites found both tools off by about half to two thirds on a typical site. Our misses were bigger, on mostly small sites."
+        />
+        <div class="rounded-lg bg-muted px-6">
+          {
+            studies.map((study) => (
+              <div class="grid gap-2 border-b border-border py-4 last:border-b-0 sm:grid-cols-[11rem_1fr_1fr] sm:gap-6">
+                <a class:list={['text-sm leading-6 font-medium text-foreground', link]} href={study.href} {...(study.href.startsWith('http') ? external : {})}>
+                  {study.name}
+                </a>
+                <p class="text-sm leading-6 text-foreground-muted">{study.sample}</p>
+                <p class="text-sm leading-6 text-foreground-muted">{study.finding}</p>
+              </div>
+            ))
+          }
+        </div>
+        <p class="mt-6 max-w-3xl text-base leading-7 text-foreground-muted">
+          Those studies looked at traffic alone. This one also checks each tool’s keyword lists, rankings and monthly trends on the same sites, which is where the two tools differ most.
+        </p>
+      </section>
+
+      <section class="site-frame" aria-labelledby="method-heading">
+        <SectionHeading
+          id="method-heading"
+          title="How we ran the test"
+          text={`${sitesTested} sites we run or have Search Console access to, each checked in the US, the UK or both.`}
+        />
+        <ul class="max-w-3xl divide-y divide-border text-base leading-7 text-foreground-muted">
+          <li class="py-3">The sites are reference sites, local services sites, data lookup sites, directories, tide and weather sites, a pay data site and software sites. Three of them are client sites, included with no details. None is named.</li>
+          <li class="py-3">Each site and country pair needed at least 50 real clicks in the 30 days before the test, so a few clicks either way can’t make a huge miss. That left {pairs} pairs from {n(Math.min(...testPairs.map((pair) => pair.real)))} to {n(Math.max(...testPairs.map((pair) => pair.real)))} clicks.</li>
+          <li class="py-3">Real clicks come from Search Console’s web search results, final data only, for the whole domain in that country. Ahrefs’ estimates use the whole domain with subdomains. Semrush’s come from its Domain Overview for the root domain on the desktop database, with its older traffic model, while Search Console counts clicks from every device. DataForSEO’s use the domain in that country. All three were read in the same week.</li>
+          <li class="py-3">Search Console leaves out anonymized queries for privacy, so a site’s real number of searches is higher than the query counts used for keyword coverage.</li>
+          <li class="py-3">Monthly trends use {historyMonths.length} months for {historySites.length} sites in their main country. Ahrefs had no monthly history for one site’s main country, so that site is left out of Ahrefs’ count.</li>
+        </ul>
+      </section>
+
+      <section class="site-frame" aria-labelledby="ours-heading">
+        <div class="max-w-3xl rounded-lg bg-muted p-6 sm:p-8">
+          <h2 id="ours-heading" class="text-xl font-medium -tracking-[0.2px] text-foreground">Where SEO Skill fits</h2>
+          <p class="mt-2 text-base leading-7 text-foreground">
+            For your own site you don’t need an estimate. Search Console has your real clicks, searches and rankings, and SEO Skill lets your AI agent read them free and tells you what to fix next.
+          </p>
+          <p class="mt-4 text-base leading-7 text-foreground-muted">
+            For competitors, SEO Skill’s research runs on DataForSEO, the third estimator in this test, by the request from a $10 a month plan. It can also use your own Ahrefs API key. The <a class={link} href="/tools/website-traffic-checker">free website traffic checker</a> shows the estimate for any site, so you can see how far it is from your own numbers.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+            <a class={link} href="#versus-setup">Set up SEO Skill free</a>{' '}
+            <a class={link} href="/docs/keys">Use your own Ahrefs key</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">
+            Questions about Ahrefs vs Semrush
+          </h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion id="versus-faq" items={faq} />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="more-heading">
+        <SectionHeading id="more-heading" title="More SEO tool comparisons" text="Each tool’s plans and starting price, next to SEO Skill." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {page.related.map((item) => <HomeCard title={item.title} text={item.text} icon={icon(item.href)} href={item.href} link={item.link} />)}
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Try SEO Skill on your own site"
+          text="Add SEO Skill to your agent, sign in with Google and ask for your site’s quick wins. It reads your Search Console live, so you can keep your other tools while you decide."
+        />
+        <SetupPrompts id="versus-setup-end" />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

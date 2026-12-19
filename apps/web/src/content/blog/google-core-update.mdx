@@ -1,0 +1,167 @@
+---
+title: What a Google core update is and how to check your site
+description: How long Google core updates take, how often they run and how to tell whether one hit your site, from Google's own dates and a study of my sites.
+heading: Google core updates and how to check your site
+lead: Most Google core updates finish in about two weeks, and on my own sites a core update usually moved traffic no more than an ordinary quiet week does. Here's what Google says about them, every rollout it has published, and how to check whether one hit your site.
+date: '2026-12-19'
+topic: search-console
+draft: false
+cover:
+  alt: "A lighthouse keeper at a desk by a tall window compares a long paper strip chart with a wall calendar, while the beam sweeps across a calm sea outside."
+  title: left
+---
+
+import GoogleUpdateChecker from '@/components/tools/GoogleUpdateChecker.astro'
+import LatestCoreUpdate from '@/components/blog/LatestCoreUpdate.astro'
+import { coreStats, coreUpdates } from '@/lib/core-updates'
+
+export const short = (name) => name.replace(' core update', '').replace(/^(\w{3})\w* \d{2}(\d{2})$/, '$1 ’$2')
+export const rolloutBars = coreUpdates.map((update) => ({ label: short(update.name), value: update.days, note: `${update.started} to ${update.finished}` }))
+export const longestLabel = coreStats.longest ? short(coreStats.longest.name) : ''
+
+A Google core update is a broad change to how Google ranks every page in Search. Google runs several a year, posts each one on its [Search Status Dashboard](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history) and doesn't say what changed.
+
+That leaves site owners asking the same three questions every time. Is there one rolling out, when will it finish, and did it hit my site? The card below answers the first two from Google's own feed, and the rest of this page covers the third.
+
+<LatestCoreUpdate />
+
+## What a Google core update is
+
+Google describes core updates as "significant, broad changes to our search algorithms and systems" that it makes several times a year ([Google Search Central](https://developers.google.com/search/docs/appearance/core-updates)). They "don't target specific sites or individual web pages". Google reassesses how its systems judge content in general, and some pages move up while others move down.
+
+Google's own comparison is a list of your 20 favourite restaurants that you update years later. New places open and you rate some old ones differently. A restaurant that moves down isn't necessarily "bad", in Google's words. There are just other restaurants that make the top 20.
+
+Google also says that "most sites don't need to worry about core updates and may not even realize one has happened". My own data agrees with that, as the study further down shows.
+
+Google makes smaller changes between the announced ones too. Its guidance mentions "smaller core updates" that it doesn't announce "because they aren't widely noticeable", so a site can move between announced updates without any entry on the dashboard.
+
+## How long a Google core update takes to roll out
+
+Google's core updates took a median of {coreStats.median} days from release to finish. That covers all {coreStats.count} core updates on the dashboard, from the {coreStats.first?.name} to the {coreStats.latest?.name}. {coreStats.withinThreeWeeks} of the {coreStats.count} finished within three weeks.
+
+<VerticalBars
+  title="Days each Google core update took to roll out"
+  unit="days"
+  data={rolloutBars}
+  highlight={[longestLabel]}
+  caption="Google's Search Status Dashboard, from each update's release to the end Google posted. Hover or tap a bar for the dates."
+/>
+
+The {coreStats.shortest?.name} was the quickest at {coreStats.shortest?.days} days. The {coreStats.longest?.name} was the slowest at {coreStats.longest?.days} days. Google called that one "more complex" than usual because it changed several core systems, including how they judge helpful content, and warned that the rollout "may take up to a month" ([Google Search Central](https://developers.google.com/search/blog/2024/03/core-update-spam-policies)).
+
+Google's release posts usually give an upper limit, such as "The rollout may take up to 2 weeks to complete". Take that as an estimate, and wait for the post that says the rollout is complete.
+
+## How often Google runs core updates
+
+Google ran between {coreStats.fewestPerYear} and {coreStats.mostPerYear} core updates in each full calendar year since its dashboard started listing them. There's no fixed schedule. Some years had two updates back to back within a month.
+
+## Why some trackers show different core update dates
+
+Google sometimes announces a core update before it starts. The dashboard entry then begins on the day of the announcement, and anything that reads that start date counts the wait as part of the rollout.
+
+The December 2026 core update shows how far apart the dates can be. Google preannounced it on 24 November 2026, posted on 16 December that it had "Released the December 2026 core update on December 2, 2026", and finished it on 18 December. The rollout took 16 days. A tool that reads the dashboard's start date counts 24 days, and one that uses the day Google posted the release counts about 2.
+
+| What Google posted | Date |
+| --- | --- |
+| Preannounced the update | 24 November 2026 |
+| Released the update (posted 16 December) | 2 December 2026 |
+| The rollout was complete | 18 December 2026 |
+
+When you line up your traffic with an update, use the release date Google gives in its post. The [update checker](/tools/google-algorithm-update-checker) does that for you.
+
+## How a core update differs from a spam update
+
+A spam update is a notable improvement to Google's automated spam detection, such as its AI system SpamBrain, which looks for sites that break Google's [spam policies](https://developers.google.com/search/docs/essentials/spam-policies). A core update changes how Google ranks pages in general. Google posts both on the same dashboard, so check which kind ran before you decide what to look at.
+
+After a spam update, Google says sites "should review our spam policies to ensure they are complying with those" ([Google Search Central](https://developers.google.com/search/docs/ranking/spam-updates)). Improvements can help "over a period of months". The exception is a link spam update. Once Google stops counting spammy links, any benefit they gave "cannot be regained".
+
+Neither one is a manual action. A manual action is a penalty a Google reviewer applies to a site, and it shows in Search Console's [Manual actions report](https://support.google.com/webmasters/answer/9044175). If that report is empty, no person at Google has penalised your site.
+
+## How to check whether a core update hit your site
+
+Google's own steps are to wait until the rollout has finished, wait at least a full week more, then compare that week in Search Console with the week before the update started ([Google Search Central](https://developers.google.com/search/docs/appearance/core-updates)). Then look at your top pages and queries, and check web, image, video and news search separately.
+
+Google draws a line between small and large drops. A fall from position 2 to 4 doesn't need "drastic action", and Google advises against changing content that already performs well. A fall from position 4 to 29 calls for a deeper look at whether the site is helpful and reliable as a whole.
+
+The checker below draws every Google update over your own clicks. Sign in with Google and pick a property, or drop a Search Console export on it. It finds the day your traffic moved to a new level and lists any update within three days of it.
+
+<div data-agent-markdown="exclude">
+  <GoogleUpdateChecker />
+</div>
+
+A match tells you the timing lines up, not that the update caused it. The next section shows how often something else turns out to be the reason.
+
+## What my own sites did after four core updates
+
+For most of my sites, a core update moved clicks no more than an ordinary quiet week did. I pulled the daily Search Console clicks for every site I can see and compared them across the four core updates with a full week of data on both sides. I used Google's method, the week after each rollout finished against the week before it started.
+
+To see what normal looks like, I ran the same comparison on 21 quiet stretches with no announced Google update anywhere in them. Each was a week, a 14-day gap and another week. Across 159 of those site-weeks, clicks moved more than 10% either way 70% of the time, with no announced update at all.
+
+<CompareBars
+  title="Sites whose clicks moved more than 10% either way"
+  unit="%"
+  keepOrder
+  highlight="Quiet weeks, no update"
+  rows={[
+    { label: 'Quiet weeks, no update', value: 70, note: '111 of 159 site-weeks' },
+    { label: 'December 2025 core update', value: 86, note: '6 of 7 sites' },
+    { label: 'March 2026 core update', value: 62, note: '5 of 8 sites' },
+    { label: 'May 2026 core update', value: 60, note: '6 of 10 sites' },
+    { label: 'November 2026 core update', value: 78, note: '14 of 18 sites' },
+  ]}
+  caption="My Search Console properties with at least 100 clicks in the week before. The week after each rollout finished against the week before it started. Quiet weeks are the same comparison with no announced Google update in the window."
+/>
+
+A 10% swing on a small site is normal, so it tells you almost nothing on its own. The better question is whether a site moved further than it usually does. Seven of my sites had enough history to answer that. For each one I took the range of its quiet-week changes, 17 to 21 of them per site, and checked whether its change across each update fell outside it.
+
+Of the 27 site and update pairs, 21 stayed inside the site's normal range. The six that fell outside had these explanations.
+
+| Site, update and change | What else happened |
+| --- | --- |
+| A weather site, December 2025, up 147% | The week after was New Year, when its clicks doubled and then fell back |
+| The same weather site, May 2026, up 72% | Its clicks climbed from mid-May into July |
+| A second weather site, May 2026, up 90% | Its clicks climbed from mid-May into July |
+| A data site, May 2026, up 40% | Its clicks had been climbing since mid-April and kept climbing after |
+| The first weather site again, November 2026, down 73% | Its clicks had been falling since mid-September |
+| A reference site, November 2026, down 68% | Nothing changed on the site |
+
+The reference site is the one drop I can't explain any other way. The timing fits the update, which doesn't prove the update caused it. Its clicks held at about 800 a day until 12 November, then fell over the next two days to about 250, five days into the rollout, and stayed there.
+
+<VerticalBars
+  title="Daily Google clicks for a reference site around the November 2026 core update"
+  unit="clicks"
+  data={[
+    { label: '27 Oct', value: 1377 }, { label: '28 Oct', value: 1327 }, { label: '29 Oct', value: 1401 }, { label: '30 Oct', value: 873 }, { label: '31 Oct', value: 557 }, { label: '1 Nov', value: 763 }, { label: '2 Nov', value: 829 }, { label: '3 Nov', value: 826 }, { label: '4 Nov', value: 859 }, { label: '5 Nov', value: 866 }, { label: '6 Nov', value: 736 }, { label: '7 Nov', value: 534 }, { label: '8 Nov', value: 716 }, { label: '9 Nov', value: 1046 }, { label: '10 Nov', value: 919 }, { label: '11 Nov', value: 839 }, { label: '12 Nov', value: 922 }, { label: '13 Nov', value: 553 }, { label: '14 Nov', value: 213 }, { label: '15 Nov', value: 251 }, { label: '16 Nov', value: 379 }, { label: '17 Nov', value: 381 }, { label: '18 Nov', value: 308 }, { label: '19 Nov', value: 265 }, { label: '20 Nov', value: 244 }, { label: '21 Nov', value: 210 }, { label: '22 Nov', value: 240 }, { label: '23 Nov', value: 316 }, { label: '24 Nov', value: 455 }, { label: '25 Nov', value: 381 }, { label: '26 Nov', value: 277 }, { label: '27 Nov', value: 180 }, { label: '28 Nov', value: 170 }, { label: '29 Nov', value: 213 }, { label: '30 Nov', value: 277 }, { label: '1 Dec', value: 303 },
+  ]}
+  highlight={['10 Nov', '11 Nov', '12 Nov', '13 Nov', '14 Nov', '15 Nov', '16 Nov', '17 Nov', '18 Nov', '19 Nov', '20 Nov', '21 Nov', '22 Nov', '23 Nov', '24 Nov']}
+  markers={[{ at: '10 Nov', text: 'The November 2026 core update starts' }, { at: '24 Nov', text: 'The rollout is complete' }]}
+  caption="Search Console, web search, daily clicks on the Pacific calendar."
+/>
+
+The chart also shows why the choice of "the week before" matters. The same site ran at about 1,400 clicks a day in late October, then dropped by itself on 30 October, eleven days before the update started. Measured from a late October week instead of the week before the update, the same fall reads 79% instead of 68%.
+
+So when your traffic moves during a core update, rule out the ordinary reasons first. Look for a release, a migration or a redirect on your own site, a tracking change, a season or a holiday. If none of those fits and the drop holds after the rollout, then look at the update.
+
+## How to recover from a Google core update
+
+Google's advice for a large, lasting drop is to reassess the whole site, not just the pages that fell, using its [questions on helpful, reliable content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content). It suggests asking someone unconnected to the site to answer them too.
+
+Google warns against "quick fix" changes, such as removing a page element because you heard it was bad for SEO. It calls deleting content "a last resort", and says that wanting to delete whole sections is "likely a sign those sections were created for search engines first".
+
+Recovery takes time. Google says some changes "can take effect in a few days", but its systems may need "several months" to confirm the site as a whole has improved. If nothing has changed after a few months, that "could mean waiting until the next core update". The smaller unannounced updates can lift a site in between, and Google makes no promise that any change will.
+
+If you think an update got your site wrong, Google takes [feedback on its ranking updates](https://developers.google.com/search/docs/ranking/submit-feedback). It reviews feedback in aggregate, and feedback doesn't lead to manual ranking changes for individual URLs.
+
+## Ask your agent which pages a core update moved
+
+The checker shows when your traffic moved. To see which pages and queries moved, SEO Skill lines up equal periods before and after a date from your Search Console, with the Google updates in between ([compare docs](/docs/compare)).
+
+<AgentStep setup prompt="Did the last Google core update hit my site? Compare the week after it finished with the week before it started, and list the pages and queries that lost and gained the most." />
+
+Sites in the weekly site audit also get an email when a Google update starts and when it finishes, then a summary of what moved once Search Console catches up ([Google update alerts](/docs/alerts)). To see whether a competitor moved in the same month, the [website traffic checker](/tools/website-traffic-checker) shows twelve months of estimated Google traffic for any domain.
+
+## How this was checked
+
+Update dates come from Google's Search Status Dashboard and its incident feed. A rollout counts from the release date Google gives to the time Google posted it complete. An update Google announced but hasn't started is left out of the counts.
+
+The study uses daily web search clicks from every Search Console property I can see. That's 37 sites, and some of them are too new or too small to count for every update. Two sites that moved between domains in the period are left out. Search Console keeps 16 months of data, so four core updates had a full week of data on both sides. A site counted for an update when it had at least 100 clicks in the week before. Quiet stretches were a week, a 14-day gap and a week, with no Google ranking update touching any day. Only seven sites had enough quiet stretches to set a range of their own, and that range is the smallest to the largest quiet-week change. Sites are described only by type, and a small set of sites can't show what a core update does across the web.

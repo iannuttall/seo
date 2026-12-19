@@ -51,7 +51,7 @@ const stats = [
   { value: n(log.ClaudeBot.requests), label: 'ClaudeBot requests in seven days', text: `On ${log.ClaudeBot.sites} of the 71 sites. All but ${log.ClaudeBot.fakeRequests} came from Anthropic’s published addresses.` },
   { value: '99.4%', label: 'Of them went to one site', text: 'About 6.47 million fetches of roughly 560 URLs, so the typical URL was fetched about 7,100 times in a week. Googlebot made about 40,800 requests to the same site.' },
   { value: n(log['Claude-SearchBot'].requests), label: 'Claude-SearchBot requests', text: `On ${log['Claude-SearchBot'].sites} sites. ${log['Claude-SearchBot'].status.redirect}% of them got a redirect, more than any other bot here.` },
-  { value: `${n(51_717)} of ${n(log['Claude-User'].requests)}`, label: 'Claude-User requests from outside bots.json', text: 'They came from 160.79.104.0/21, a network registered to Anthropic, PBC, that isn’t in bots.json. Another 2,646 sent a Claude Code user agent, from many different addresses.' },
+  { value: `${n(51_717)} of ${n(log['Claude-User'].requests)}`, label: 'Claude-User requests from outside bots.json', text: 'They came from 160.79.104.0/21, a network registered to Anthropic, PBC. It isn’t one of the crawler ranges Anthropic publishes in bots.json. Another 2,646 sent a Claude Code user agent, from many different addresses.' },
 ]
 
 const faq = [
@@ -94,7 +94,7 @@ const faq = [
   },
   {
     question: 'Why do I see Claude-User from addresses that aren’t in bots.json?',
-    answer: 'In our logs most of them came from 160.79.104.0/21, registered to Anthropic, PBC, and sent the bare user agent Claude-User. Claude Code also sends Claude-User in its user agent, and those requests came from many different addresses. An allow rule built only from bots.json would block both.',
+    answer: 'In our logs most of them came from 160.79.104.0/21, a network registered to Anthropic, PBC that isn’t in Anthropic’s bots.json. Those requests sent the bare user agent Claude-User. Claude Code also sends Claude-User in its user agent, and those requests came from many different addresses. An allow rule built only from bots.json would block both.',
   },
 ]
 
@@ -107,7 +107,7 @@ const task = 'Check whether ClaudeBot, Claude-SearchBot and Claude-User can reac
   description="ClaudeBot is Anthropic’s training crawler. Check if it can reach your site, see its user agent and IP list, and how it differs from Anthropic’s other bots."
   h1="ClaudeBot, Anthropic’s training crawler"
   lead="Check whether ClaudeBot and Anthropic’s two other bots can reach your site, then see what each one does and what blocking it costs you."
-  answer="ClaudeBot is the crawler Anthropic uses to collect pages that could train its Claude models. Blocking it in robots.txt keeps your future pages out of that training without taking you out of Claude’s answers, which come from Claude-SearchBot and Claude-User. Anthropic lists its crawler addresses in bots.json, though most Claude-User requests in our logs came from an Anthropic network it doesn’t list. ClaudeBot isn’t Clawdbot, the AI agent now called OpenClaw."
+  answer="ClaudeBot is the crawler Anthropic uses to collect pages that could train its Claude models. Blocking it in robots.txt keeps your future pages out of that training without taking you out of Claude’s answers, which come from Claude-SearchBot and Claude-User. Anthropic lists its crawler addresses in bots.json, though most Claude-User requests in our logs came from 160.79.104.0/21, a network registered to Anthropic that isn’t in bots.json. ClaudeBot isn’t Clawdbot, the AI agent now called OpenClaw."
   facts={facts}
   factsHeading={{ title: 'ClaudeBot at a glance', text: 'Everything here comes from Anthropic’s crawler page unless it links somewhere else. The user agent is the one seen from Anthropic’s own addresses, since Anthropic’s page gives only the token.' }}
   stats={stats}

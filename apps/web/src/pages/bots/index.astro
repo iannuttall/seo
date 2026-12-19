@@ -112,7 +112,7 @@ const task = 'Check which crawlers can reach the pages on my site that matter, G
         <SectionHeading id="table-heading" title="Every bot in the study, side by side" text="Requests counts every request that sent the bot’s user agent. Fake addresses sent it without being on the owner’s list. Robots.txt fetches count the real bot only." />
         <KeywordTable
           title="Crawler requests on 71 sites in seven days"
-          caption="Cloudflare logs from 71 sites on one account. Counts are Cloudflare’s sampled estimates. Claude-User has no fake count, because most of its requests came from an Anthropic network bots.json doesn’t list."
+          caption="Cloudflare logs from 71 sites on one account. Counts are Cloudflare’s sampled estimates. Claude-User has no fake count, because most of its requests came from 160.79.104.0/21, a network registered to Anthropic that isn’t in Anthropic’s bots.json."
           sortBy="requests"
           columns={[
             { key: 'bot', label: 'Bot', format: 'text' },
@@ -125,7 +125,7 @@ const task = 'Check which crawlers can reach the pages on my site that matter, G
         />
         <CompareBars
           title="Addresses that faked each bot"
-          caption="Addresses that sent the bot’s user agent but weren’t on its owner’s list or Google’s and Ahrefs’ DNS names. Claude-User is left out, because most of its requests came from an Anthropic network that bots.json doesn’t list."
+          caption="Addresses that sent the bot’s user agent but weren’t on its owner’s list or Google’s and Ahrefs’ DNS names. Claude-User is left out, because most of its requests came from 160.79.104.0/21, a network registered to Anthropic that isn’t in Anthropic’s bots.json."
           rows={rows.flatMap((row) => (row.fakes === null ? [] : [{ label: row.bot, value: row.fakes }]))}
           highlight="Googlebot"
           unit="addresses"

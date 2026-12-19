@@ -460,7 +460,7 @@ function speedIssue(speed: SiteSpeed): SiteIssue | null {
     whyItMatters:
       'Google uses Core Web Vitals as one of its page experience signals. A slow page also loses visitors before it loads.',
     howToFix:
-      'Start with the largest element above the fold: serve it in the HTML, size and compress it, and load it first. Then cut the JavaScript that runs before the page responds to a tap.',
+      'Start with the largest element above the fold. Serve it in the HTML, size and compress it, and load it first. Then cut the JavaScript that runs before the page responds to a tap.',
     urls: [],
     pagesAffected: 1,
     points: slow,
@@ -478,7 +478,7 @@ function aiIssue(ai: SiteAi | null): SiteIssue | null {
       'AI search tools such as ChatGPT search and Claude only cite pages their crawler may read. A block keeps the site out of their answers.',
     howToFix: `Remove the Disallow for ${ai.searchBlocked.join(', ')} in robots.txt, unless keeping out of AI answers is a choice you made.`,
     urls: [
-      { url: ai.robotsUrl, detail: `Blocked: ${ai.searchBlocked.join(', ')}` },
+      { url: ai.robotsUrl, detail: `Blocks ${ai.searchBlocked.join(', ')}` },
     ],
     pagesAffected: 1,
     points: 8,
@@ -509,7 +509,7 @@ const midSentence = (title: string) =>
 function sentenceOf(result: SeoSiteResult): string {
   const page = result.page
   if (page && page.verdict !== 'indexable') {
-    return `Google can’t index ${page.finalUrl}: ${page.headline.replace(/\.$/u, '').toLowerCase()}.`
+    return `Google can’t index ${page.finalUrl}. ${page.headline.replace(/\.$/u, '')}.`
   }
   const fixes = result.issues.filter((issue) => !issue.review)
   const top = fixes[0] ?? result.issues[0]

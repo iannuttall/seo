@@ -312,7 +312,7 @@ import { getButtonClasses } from '@/components/ui/button'
           )
           const more = el('div', 'mt-3 space-y-2 pl-15 text-sm/6')
           if (issue.whyItMatters) more.append(el('p', 'text-foreground-muted', issue.whyItMatters))
-          if (issue.howToFix) more.append(el('p', 'text-foreground', `Fix: ${issue.howToFix}`))
+          if (issue.howToFix) more.append(el('p', 'text-foreground', issue.howToFix))
           if (issue.urls.length) {
             const list = el('ul', 'space-y-1 font-mono text-xs')
             list.append(
@@ -431,7 +431,7 @@ import { getButtonClasses } from '@/components/ui/button'
             const level = PAGE_LEVELS[check.level]
             const body = el('div', 'min-w-0 space-y-1')
             body.append(el('p', 'break-words leading-6 text-foreground [overflow-wrap:anywhere]', check.message))
-            if (check.fix) body.append(el('p', 'break-words leading-6 text-foreground-muted', `Fix: ${check.fix}`))
+            if (check.fix) body.append(el('p', 'break-words leading-6 text-foreground-muted', check.fix))
             row.append(el('span', `mt-0.5 inline-flex w-12 shrink-0 justify-center rounded px-1.5 py-0.5 text-xs font-medium ${level.className}`, level.label), body)
             return row
           }),
@@ -468,7 +468,7 @@ import { getButtonClasses } from '@/components/ui/button'
       if (!r.issues.length) return null
       const block = (issue: Issue) => [
         `### ${issue.title}`,
-        issue.howToFix ? `Fix: ${issue.howToFix}` : '',
+        issue.howToFix ?? '',
         ...issue.urls.map((entry) => `- ${entry.url}${entry.detail ? ` (${entry.detail})` : ''}`),
         issue.pagesAffected > issue.urls.length && issue.urls.length ? `- and ${issue.pagesAffected - issue.urls.length} more pages` : '',
       ].filter(Boolean)
@@ -582,8 +582,8 @@ import { getButtonClasses } from '@/components/ui/button'
     $<HTMLButtonElement>('[data-copy]').addEventListener('click', async () => {
       if (!current) return
       const lines = [
-        `SEO check for ${current.host}: ${current.sentence}`,
-        ...current.issues.map((issue) => `${issue.review ? 'Check' : 'Fix'} (−${issue.points}): ${issue.title}, on ${issue.pagesAffected} of ${pages(current?.pagesChecked ?? 0)}`),
+        `SEO check for ${current.host}. ${current.sentence}`,
+        ...current.issues.map((issue) => `${issue.review ? 'Check' : 'Fix'} (−${issue.points}) ${issue.title}, on ${issue.pagesAffected} of ${pages(current?.pagesChecked ?? 0)}`),
       ]
       try {
         await navigator.clipboard.writeText(lines.join('\n'))

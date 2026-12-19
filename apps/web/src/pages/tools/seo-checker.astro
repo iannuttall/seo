@@ -38,7 +38,7 @@ const parts = [
   {
     title: 'Access',
     icon: LockKeyIcon,
-    text: 'For the page you enter: the status code, every redirect, whether robots.txt lets Googlebot in, and noindex in the robots meta tag, googlebot tag or X-Robots-Tag header.',
+    text: 'The status code of the page you enter, every redirect, whether robots.txt lets Googlebot in, and noindex in the robots meta tag, googlebot tag or X-Robots-Tag header.',
   },
   {
     title: 'Up to 25 pages',
@@ -73,7 +73,7 @@ const parts = [
 ]
 
 const score = [
-  { title: 'Start at 100', text: 'Each problem costs points by how much it matters: up to 12 for a problem that keeps pages out of Google or breaks them, 5 for one that weakens a page, 2 for a small one.' },
+  { title: 'Start at 100', text: 'Each problem costs points by how much it matters. A problem that keeps pages out of Google or breaks them costs up to 12, one that weakens a page costs 5 and a small one costs 2.' },
   { title: 'Spread counts', text: 'A problem on one page costs half its points. On every page checked, it costs all of them.' },
   { title: 'Checks cost half', text: 'Something that depends on what you meant, such as a short title or a missing description, costs half what a fix does.' },
   { title: 'Capped at 40', text: 'When Google can\u2019t index the page you entered, the score stops at 40, however well the rest does.' },
@@ -83,7 +83,7 @@ const sample = [
   { title: 'Problems live in templates', text: 'A missing H1 or a repeated title usually comes from a layout, so it shows up on every page built from it. One page can\u2019t tell you that.' },
   { title: 'Duplicates need two pages', text: 'Two pages with the same title or the same text only show up when both are read.' },
   { title: 'Broken links point elsewhere', text: 'A dead link is on one page and the missing page is another. The checker follows the links to find both.' },
-  { title: 'Every page with your agent', text: 'It reads 25 pages spread across the site\u2019s sections. A full crawl with SEO Skill reads every page.' },
+  { title: 'Every page with your agent', text: 'The free checker reads 25 pages spread across the site\u2019s sections. A full crawl with SEO Skill reads every page.' },
 ]
 
 const audit = [
@@ -117,7 +117,7 @@ const faq = [
   {
     question: 'How is the SEO score worked out?',
     answer:
-      'It starts at 100 and each problem costs points by how much it matters and how many pages it is on, so a noindex costs far more than a missing Open Graph image. Every problem shows the points it cost. When Google can\u2019t index the page you entered, the score stops at 40.',
+      'The SEO score starts at 100 and each problem costs points by how much it matters and how many pages it is on, so a noindex costs far more than a missing Open Graph image. Every problem shows the points it cost. When Google can\u2019t index the page you entered, the score stops at 40.',
   },
   {
     question: 'Does a site that scores 100 rank?',
@@ -127,7 +127,7 @@ const faq = [
   {
     question: 'Does it check pages built with JavaScript?',
     answer:
-      'It reads the HTML the server sends, before any JavaScript runs. That is what Google sees first and what most AI crawlers see at all. If the word count is low on a page that looks full in the browser, the text arrives through JavaScript.',
+      'The SEO checker reads the HTML the server sends, before any JavaScript runs. That is what Google sees first and what most AI crawlers see at all. If the word count is low on a page that looks full in the browser, the text arrives through JavaScript.',
   },
   {
     question: 'Is a noindex or a canonical to another page a mistake?',
@@ -148,8 +148,8 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Free SEO checker: score your site in 30 seconds"
-  description="Check 25 pages of your site free: indexing, titles, broken links, schema, Core Web Vitals and AI crawlers, with a score and a fix for each problem."
+  title="Free SEO checker that scores your site in 30 seconds"
+  description="Check 25 pages of your site free for indexing, titles, broken links, schema, Core Web Vitals and AI crawlers, with a score and a fix for each problem."
   canonicalPath="/tools/seo-checker"
   {breadcrumbs}
   framed={false}
@@ -178,7 +178,7 @@ const faq = [
         </SeoChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="Enter your site and the SEO checker reads up to 25 of its pages: whether Google can index them, their titles, descriptions, headings and structured data, the links between them, Core Web Vitals and whether AI search crawlers may visit. It scores the site out of 100 and lists each problem with the points it cost and how to fix it. A high score means nothing on those pages stops Google reading them, not that they will rank." />
+        <ShortAnswer text="Enter your site and the SEO checker reads up to 25 of its pages. It checks whether Google can index them, their titles, descriptions, headings and structured data, the links between them, Core Web Vitals and whether AI search crawlers may visit. It scores the site out of 100 and lists each problem with the points it cost and how to fix it. A high score means nothing on those pages stops Google reading them, not that they will rank." />
       </div>
     </section>
 
@@ -203,7 +203,7 @@ const faq = [
 
       <SplitList
         id="sample-heading"
-        title="Why check 25 pages, not one?"
+        title="Why check 25 pages?"
         text="Because most SEO problems aren't about one page. The checker reads the page you enter in full, then 24 more from your sitemap and links."
         items={sample}
       />

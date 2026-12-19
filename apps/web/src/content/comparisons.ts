@@ -368,7 +368,7 @@ export const comparisons: Record<string, Comparison> = {
             label: 'Extra users',
             values: [
               '$15 a month on Basic, $30 on other plans. Team/Agency includes 5',
-              '$40 to $100 a month each by plan. Starter can’t add users',
+              '$40 to $80 a month each by plan. Starter can’t add users',
             ],
             ahead: 0,
           },

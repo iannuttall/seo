@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.95.0
+
+### Added
+
+- When a page under "Pages to build" waits, the `seo_next` brief lists the
+  questions Bing's keyword research relates to its search, with Bing
+  impressions for the last 90 days in the site's top Search Console
+  country. It is free with the connected Bing account. When Bing is not
+  connected, finds no questions or fails, the brief says so.
+
 ## 0.94.0
 
 ### Changed

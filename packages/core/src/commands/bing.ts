@@ -712,7 +712,10 @@ const words = (text: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length > 2 && !SHARED_SKIP.has(word))
 
-// The site's country with the most Search Console clicks, as Bing's code.
+// The site's country with the most Search Console impressions, as Bing's
+// code. Impressions, not clicks: clicks can come mostly from a country the
+// business does not sell to, such as visitors to a free tool. Every country
+// is read, since Search Console orders rows by clicks.
 async function topCountry(
   deps: CommandDeps,
   site: string,
@@ -723,14 +726,14 @@ async function topCountry(
     dimensions: ['country'],
     type: 'web',
     dataState: 'final',
-    maxRows: 10,
+    maxRows: 300,
   })
   const top = rows
     .filter((row) => row.keys[0])
     .sort(
       (a, b) =>
-        b.clicks - a.clicks ||
         b.impressions - a.impressions ||
+        b.clicks - a.clicks ||
         (a.keys[0] ?? '').localeCompare(b.keys[0] ?? '', 'en'),
     )[0]
   return top ? bingCountry(top.keys[0] ?? '') : null
@@ -740,6 +743,9 @@ export async function bingQuestions(
   deps: CommandDeps,
   site: string,
   search: string,
+  // The first country of the first group under "## Markets" in the
+  // business context, a three-letter code, when there is one.
+  market: string | null,
 ): Promise<string | null> {
   if (!deps.bing) return null
   const about = `Bing's questions for "${search}"`
@@ -749,10 +755,15 @@ export async function bingQuestions(
       return `${about}: not included, because Bing is not connected. Connected, Bing's keyword research adds the questions people ask about this search to the brief for free. ${deps.bingConnect ?? ''}`.trim()
     }
     const range = dateWindow({}, QUESTION_DAYS)
-    // A site with no clicks yet gets the US, as research does.
-    const found = await topCountry(deps, site, range).catch(() => null)
-    const country = found ?? 'us'
-    const where = `${country.toUpperCase()}${found ? ", the site's top Search Console country" : ''}, ${range.startDate} to ${range.endDate}`
+    // The person's own market first, then where the site is seen most. A
+    // site with no impressions yet gets the US, as research does.
+    const listed = market ? bingCountry(market) : null
+    const found = listed
+      ? null
+      : await topCountry(deps, site, range).catch(() => null)
+    const country = listed ?? found ?? 'us'
+    const why = `${listed ? ', the first country under "## Markets" in the business context' : found ? ", the site's country with the most Search Console impressions" : ''}${market && !listed ? `, because Bing has no code for ${market}, the first country under "## Markets"` : ''}`
+    const where = `${country.toUpperCase()}${why}, ${range.startDate} to ${range.endDate}`
     const { rows, invalidRows } = await bingRelatedKeywords(
       call,
       search,
@@ -777,7 +788,7 @@ export async function bingQuestions(
       return `${about} (${where}): none. ${rows.length ? `Bing relates ${rows.length} searches to it, and none of them is a question that shares a word with it.` : 'Bing lists no searches related to it.'}${unread}`
     }
     const shown = questions.slice(0, QUESTIONS_SHOWN)
-    return `${about} (${where}), free from Bing Webmaster keyword research, ${shown.length === questions.length ? `all ${shown.length}` : `top ${shown.length} of ${questions.length}`} by Bing impressions: ${shown.map((row) => `"${row.query}" (${row.impressions.toLocaleString('en')})`).join(', ')}. Add the ones this page's buyer would ask to the questions to answer, as sections or an FAQ on the page, beside the People Also Ask questions. Bing impressions count searches on Bing only, so they compare these questions with each other and are not Google search volume. A question here is a related search that starts with a question word and shares a word with the search, which is a heuristic, so leave out any that ask about something else.${unread}`
+    return `${about} (${where}), free from Bing Webmaster keyword research, ${shown.length === questions.length ? `all ${shown.length}` : `top ${shown.length} of ${questions.length}`} by Bing impressions: ${shown.map((row) => `"${row.query}" (${row.impressions.toLocaleString('en')})`).join(', ')}. Add the ones this page's buyer would ask to the questions to answer, as sections or an FAQ on the page, beside the People Also Ask questions. Bing impressions count searches on Bing only, so they compare these questions with each other and are not Google search volume. A question here is a related search that starts with a question word and shares a word with the search, which is a heuristic, so leave out any that ask about something else. To ask Bing about another country, list it first under "## Markets" in the business context.${unread}`
   } catch (error) {
     return `${about}: unknown, because ${error instanceof Error ? error.message : String(error)}`
   }

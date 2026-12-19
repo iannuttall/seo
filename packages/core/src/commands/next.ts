@@ -50,6 +50,7 @@ import {
   SUGGESTION_KIND,
   searchConsoleDate,
 } from './issues.js'
+import { marketGroups } from './markets.js'
 import { OUTLINE_TOP } from './page-outline.js'
 import { profileNext } from './profile-next.js'
 import { contextDefinition, PROGRESS_SECTION, recordWeek } from './progress.js'
@@ -320,7 +321,12 @@ export async function runNext(
     .replace(/[\s:,;\-\u2013\u2014]+$/, '')
     .trim()
   const questions = nextSearch
-    ? await bingQuestions(deps, site, nextSearch)
+    ? await bingQuestions(
+        deps,
+        site,
+        nextSearch,
+        marketGroups(context.text)[0]?.countries[0] ?? null,
+      )
     : null
   // A pruned page is gone or redirected, so it has nothing to measure.
   const fixed = list.issues.filter(

@@ -1,0 +1,118 @@
+---
+// Real People also search for lists from the study in the post, two looks
+// at each search about three minutes apart, on desktop and mobile. Pick a
+// search, a device and a look; searches that weren't there on the other
+// look of the same device are marked. Runs in the browser and fetches
+// nothing.
+import FormSelect from '@/components/FormSelect.astro'
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import study from '@/lib/related-searches-study.json'
+import Exhibit from './Exhibit.astro'
+
+type Props = { title?: string; caption?: string }
+const { title, caption } = Astro.props
+const first = study[0]
+const later = new Set(first?.desktop[1] ?? [])
+---
+
+<Exhibit title={title} caption={caption}>
+  <div data-related-explorer data-study={JSON.stringify(study)}>
+    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div class="sm:w-56">
+        <FormSelect data-search aria-label="Search">
+          {study.map((row) => <option value={row.search}>{row.search}</option>)}
+        </FormSelect>
+      </div>
+      <div data-group="device">
+        <ToggleGroup size="sm" variant="outline">
+          <ToggleGroupItem value="desktop" data-state="on" aria-pressed="true">Desktop</ToggleGroupItem>
+          <ToggleGroupItem value="mobile">Mobile</ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <div data-group="look">
+        <ToggleGroup size="sm" variant="outline">
+          <ToggleGroupItem value="0" data-state="on" aria-pressed="true">First look</ToggleGroupItem>
+          <ToggleGroupItem value="1">Second look</ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+    </div>
+    <div class="mt-5 rounded-lg bg-background p-4 sm:p-5">
+      <p class="text-base font-medium text-foreground">People also search for</p>
+      <ul data-list class="mt-3 grid gap-2 sm:grid-cols-2">
+        {(first?.desktop[0] ?? []).map((search) => (
+          <li class="flex items-center gap-2 rounded-full bg-muted px-3.5 py-2 text-sm text-foreground">
+            <span class:list={['size-1.5 shrink-0 rounded-full', later.has(search) ? 'bg-foreground-soft' : 'bg-primary']} />
+            <span class="min-w-0 [overflow-wrap:anywhere]">{search}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p data-readout class="mt-4 text-sm/6 text-foreground-muted" aria-live="polite"></p>
+  </div>
+</Exhibit>
+
+<template data-item-template>
+  <li class="flex items-center gap-2 rounded-full bg-muted px-3.5 py-2 text-sm text-foreground">
+    <span class="size-1.5 shrink-0 rounded-full" data-dot></span>
+    <span class="min-w-0 [overflow-wrap:anywhere]" data-text></span>
+  </li>
+</template>
+
+<script>
+  type Row = { search: string; desktop: [string[], string[]]; mobile: [string[], string[]] }
+
+  const template = document.querySelector<HTMLTemplateElement>('[data-item-template]')
+  for (const root of document.querySelectorAll<HTMLElement>('[data-related-explorer]')) {
+    const study = JSON.parse(root.dataset.study ?? '[]') as Row[]
+    const select = root.querySelector<HTMLSelectElement>('[data-search]')
+    const list = root.querySelector<HTMLElement>('[data-list]')
+    const readout = root.querySelector<HTMLElement>('[data-readout]')
+    if (!select || !list || !readout || !template) continue
+    const state = { device: 'desktop' as 'desktop' | 'mobile', look: 0 }
+
+    const render = () => {
+      const row = study.find((entry) => entry.search === select.value) ?? study[0]
+      if (!row) return
+      const shown = row[state.device][state.look] ?? []
+      const other = new Set(row[state.device][1 - state.look] ?? [])
+      const changed = shown.filter((search) => !other.has(search)).length
+      list.replaceChildren(
+        ...shown.map((search) => {
+          const item = template.content.firstElementChild?.cloneNode(true) as HTMLElement
+          const text = item.querySelector<HTMLElement>('[data-text]')
+          const dot = item.querySelector<HTMLElement>('[data-dot]')
+          if (text) text.textContent = search
+          if (dot) dot.classList.add(other.has(search) ? 'bg-foreground-soft' : 'bg-primary')
+          return item
+        }),
+      )
+      const device = state.device === 'desktop' ? 'desktop' : 'mobile'
+      const look = state.look ? 'first' : 'second'
+      readout.textContent =
+        changed === shown.length
+          ? `None of these ${shown.length} searches were in the ${look} look on ${device}.`
+          : changed
+            ? `${changed} of these ${shown.length} searches weren't in the ${look} look on ${device}. They have a blue dot.`
+            : `All ${shown.length} searches were also in the ${look} look on ${device}.`
+    }
+
+    for (const group of root.querySelectorAll<HTMLElement>('[data-group]')) {
+      const items = [...group.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')]
+      for (const item of items) {
+        item.addEventListener('click', () => {
+          for (const each of items) {
+            const on = each === item
+            each.dataset.state = on ? 'on' : 'off'
+            each.setAttribute('aria-pressed', on ? 'true' : 'false')
+          }
+          if (group.dataset.group === 'device') state.device = item.dataset.toggleItem === 'mobile' ? 'mobile' : 'desktop'
+          else state.look = Number(item.dataset.toggleItem)
+          render()
+        })
+      }
+    }
+    select.addEventListener('change', render)
+    render()
+  }
+</script>

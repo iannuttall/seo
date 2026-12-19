@@ -13,7 +13,7 @@
 
 1. Size the search and its variants with keyword_metrics.
 2. Decide one page or several with serp_overlap. Variants that share most of their top 10 results belong on one page. With 11 to 1,000 keywords it groups them into clusters, one page each.
-3. Read the results page with serp for the intent, the People Also Ask questions and the sources the AI Overview cites.
+3. Read the results page with serp for the intent, the People Also Ask questions, the People also search for list and the sources the AI Overview cites.
 4. Get the headings and word count of the top pages with outlines.
 5. Ask the buyer's question with ai_answers and samples 3 to see what ChatGPT searches for and which pages the answers cite.
 6. Find a free annotated example of the page type with `seo_lint` and example.

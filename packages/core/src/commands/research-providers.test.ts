@@ -567,6 +567,33 @@ test('serp_overlap matches redirect results by their breadcrumb', async () => {
   assert.deepEqual(out.noData, ['grinder deals'])
 })
 
+// Mobile results split People also search for into two people_also_search
+// blocks that repeat searches; desktop sends one related_searches block.
+test('serp reads People also search for from desktop and mobile blocks', () => {
+  const mobile = dataForSeoSerp('flu symptoms', [
+    { type: 'people_also_search', items: ['Flu medicine', 'Flu test near me'] },
+    {
+      type: 'organic',
+      rank_group: 1,
+      rank_absolute: 4,
+      url: 'https://example.com/flu',
+    },
+    {
+      type: 'people_also_search',
+      items: ['flu medicine', 'Flu symptoms in kids'],
+    },
+  ])
+  assert.deepEqual(mobile.related, {
+    keyword: 'flu symptoms',
+    searches: ['Flu medicine', 'Flu test near me', 'Flu symptoms in kids'],
+  })
+  const desktop = dataForSeoSerp('flu symptoms', [
+    { type: 'related_searches', items: ['Flu treatment'] },
+  ])
+  assert.deepEqual(desktop.related?.searches, ['Flu treatment'])
+  assert.equal(dataForSeoSerp('credit score', []).related, null)
+})
+
 // A video result behind a redirect link has a breadcrumb of views and age,
 // so serp rows came back with no domain. Google names the platform in
 // website_name.

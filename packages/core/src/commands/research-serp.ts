@@ -36,6 +36,16 @@ export type PeopleAlsoAsk = {
   }[]
 }
 
+// The searches Google lists under "People also search for" on a results
+// page, in page order without repeats. Google's help calls them related
+// searches. DataForSEO names the box related_searches on desktop and
+// people_also_search on mobile, where a name search can also show a list
+// of other names; both are kept.
+export type RelatedSearches = {
+  keyword: string
+  searches: string[]
+}
+
 // The map pack on a results page: the businesses Google lists beside its
 // map for a local search, in page order, with their Google rating. Each
 // business is one local_pack item. cid is Google's own business ID, which
@@ -64,6 +74,7 @@ export function serpBlocksText(
   result: {
     aiOverviews?: AiOverview[]
     peopleAlsoAsk?: PeopleAlsoAsk[]
+    relatedSearches?: RelatedSearches[]
     localPacks?: LocalPack[]
   },
 ): string {
@@ -73,6 +84,7 @@ export function serpBlocksText(
   return `\n\n${JSON.stringify({
     aiOverviews: result.aiOverviews ?? [],
     peopleAlsoAsk: result.peopleAlsoAsk ?? [],
+    relatedSearches: result.relatedSearches ?? [],
     localPacks: result.localPacks ?? [],
   })}`
 }
@@ -205,6 +217,7 @@ export function dataForSeoSerp(
   rows: Row[]
   overview: AiOverview | null
   questions: PeopleAlsoAsk | null
+  related: RelatedSearches | null
   localPack: LocalPack | null
 } {
   const asked = new Map<string, PeopleAlsoAsk['questions'][number]>()
@@ -235,6 +248,22 @@ export function dataForSeoSerp(
   }
   const questions = asked.size
     ? { keyword, questions: [...asked.values()].slice(0, 20) }
+    : null
+  const searches = new Map<string, string>()
+  for (const block of items) {
+    if (
+      block.type !== 'related_searches' &&
+      block.type !== 'people_also_search'
+    )
+      continue
+    for (const element of (block.items as unknown[]) ?? []) {
+      const search = text(element)?.trim()
+      if (search && !searches.has(search.toLowerCase()))
+        searches.set(search.toLowerCase(), search)
+    }
+  }
+  const related = searches.size
+    ? { keyword, searches: [...searches.values()].slice(0, 20) }
     : null
   const found = items.find((item) => item.type === 'ai_overview')
   const overview = found
@@ -302,7 +331,7 @@ export function dataForSeoSerp(
       }
     })
   const localPack = places.length ? { keyword, places } : null
-  return { rows, overview, questions, localPack }
+  return { rows, overview, questions, related, localPack }
 }
 
 // Results whose page is unknown because the provider returned a Google
@@ -328,6 +357,36 @@ export function peopleAlsoAskNote(
       `${block.keyword}: ${block.questions.map((item) => item.question).join(' | ')}`,
   )
   return `People Also Ask shown for ${asked.length} of ${keywords} keyword${keywords === 1 ? '' : 's'}. ${each.join('; ')}. Google answers most of these with its own AI text, not a page; the answering page, when there is one, is in the JSON as peopleAlsoAsk.`
+}
+
+// The notes for the People Also Ask and People also search for boxes the
+// results pages showed.
+export function searchBoxNotes(
+  result: {
+    peopleAlsoAsk?: PeopleAlsoAsk[]
+    relatedSearches?: RelatedSearches[]
+  },
+  keywords: number,
+): string[] {
+  return [
+    ...(result.peopleAlsoAsk?.length
+      ? [peopleAlsoAskNote(result.peopleAlsoAsk, keywords)]
+      : []),
+    ...(result.relatedSearches?.length
+      ? [relatedSearchesNote(result.relatedSearches, keywords)]
+      : []),
+  ]
+}
+
+// The searches Google lists under "People also search for".
+function relatedSearchesNote(
+  related: RelatedSearches[],
+  keywords: number,
+): string {
+  const each = related.map(
+    (block) => `${block.keyword}: ${block.searches.join(' | ')}`,
+  )
+  return `People also search for (Google's related searches) shown for ${related.length} of ${keywords} keyword${keywords === 1 ? '' : 's'}. ${each.join('; ')}. Google changes this list between searches, so one look is a sample.`
 }
 
 // The businesses in each keyword's local pack, by position.

@@ -39,6 +39,7 @@ import {
   type LocalPack,
   overlapKey,
   type PeopleAlsoAsk,
+  type RelatedSearches,
 } from './research-serp.js'
 import { CommandError } from './types.js'
 
@@ -305,6 +306,9 @@ export type ResearchRows = {
   // serp from DataForSEO: each keyword whose page showed People Also Ask,
   // with its questions.
   peopleAlsoAsk?: PeopleAlsoAsk[]
+  // serp from DataForSEO: each keyword whose page showed People also
+  // search for, with its searches.
+  relatedSearches?: RelatedSearches[]
   // serp from DataForSEO: each keyword whose page showed a map pack.
   localPacks?: LocalPack[]
   // serp from an installed provider package: its own quality warnings.
@@ -372,6 +376,9 @@ async function dataForSeo(
     ...(spent.siteTotal ? { siteTotal: spent.siteTotal } : {}),
     ...(spent.aiOverviews ? { aiOverviews: spent.aiOverviews } : {}),
     ...(spent.peopleAlsoAsk ? { peopleAlsoAsk: spent.peopleAlsoAsk } : {}),
+    ...(spent.relatedSearches
+      ? { relatedSearches: spent.relatedSearches }
+      : {}),
     ...(spent.localPacks ? { localPacks: spent.localPacks } : {}),
     ...(spent.fromWeb ? { fromWeb: spent.fromWeb } : {}),
     ...(spent.rankFailed ? { rankFailed: true } : {}),
@@ -438,6 +445,7 @@ type Spent = {
   rankFailed?: boolean
   aiOverviews?: AiOverview[]
   peopleAlsoAsk?: PeopleAlsoAsk[]
+  relatedSearches?: RelatedSearches[]
   localPacks?: LocalPack[]
   fromWeb?: string[]
   waiting?: string[]
@@ -620,6 +628,7 @@ async function dataForSeoRows(
     // finished first.
     const overviews = new Map<string, AiOverview>()
     const asked = new Map<string, PeopleAlsoAsk>()
+    const related = new Map<string, RelatedSearches>()
     const packs = new Map<string, LocalPack>()
     const task = (keyword: string) => ({
       keyword,
@@ -659,6 +668,7 @@ async function dataForSeoRows(
         const found = dataForSeoSerp(keyword, items)
         if (found.overview) overviews.set(keyword, found.overview)
         if (found.questions) asked.set(keyword, found.questions)
+        if (found.related) related.set(keyword, found.related)
         if (found.localPack) packs.set(keyword, found.localPack)
         // In finishing order; research sorts them by keyword.
         if (fromWeb(items)) spent.fromWeb = [...(spent.fromWeb ?? []), keyword]
@@ -670,6 +680,7 @@ async function dataForSeoRows(
       found.size ? keywords.flatMap((k) => found.get(k) ?? []) : undefined
     spent.aiOverviews = inOrder(overviews)
     spent.peopleAlsoAsk = inOrder(asked)
+    spent.relatedSearches = inOrder(related)
     spent.localPacks = inOrder(packs)
     return input.noRank ? rows : withDomainRank(keys, rows, spent)
   }

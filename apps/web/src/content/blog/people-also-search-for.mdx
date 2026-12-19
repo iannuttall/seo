@@ -1,0 +1,153 @@
+---
+title: What People Also Search For means and how to use it
+description: How Google's People also search for box works, how often it shows and how much it changes between looks, from a study of 400 results pages.
+heading: People also search for and how to use it
+lead: People also search for is the box Google's help calls related searches. It showed for about two in three of my searches, and the list often changed between two looks three minutes apart. Here's what Google says it is, what 400 results pages show, and how to use it without reading too much into one look.
+date: '2026-12-19'
+topic: search-console
+draft: false
+cover:
+  alt: "A woman at a café table looks up from her phone at a large signpost whose arrows point down several winding paths, each ending in a small lit doorway."
+  title: left
+---
+
+import AgentStep from '@/components/blog/AgentStep.astro'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import RelatedSearchesExplorer from '@/components/blog/RelatedSearchesExplorer.astro'
+import ResearchLookup from '@/components/tools/ResearchLookup.astro'
+
+People also search for is a list of other searches Google shows on a results page, usually near the bottom. Click one and Google runs that search instead.
+
+Google's help pages call the same box "related searches". I read 13 raw desktop pages for 12 of the searches in my study. On all 12 pages that showed the box, Google's heading over it was "People also search for", and the words "Related searches" didn't appear on any of the 13. The two names describe one box. On some pages Google also uses the same heading over a row of related brands or places, which this post doesn't cover.
+
+## What Google says People also search for is
+
+Google says it builds the box itself, from how people search. Its Search Help says related searches "are automatically generated based on what our systems understand about how people search" ([Google Search Help](https://support.google.com/websearch/answer/2466433)).
+
+Google's gallery of results page features calls the box a "related searches group", generated "based on the initial query and other things people have searched for" ([Google Search Central](https://developers.google.com/search/docs/appearance/visual-elements-gallery)). Of its exploration features, which include this box and People Also Ask, Google says "While you can't control what shows up here, it can be helpful to pay attention to the related search queries when you're thinking about topics you could write about for your site."
+
+Google files the box with autocomplete as a predictive feature. In its post on [how it keeps Search relevant and useful](https://blog.google/products/search/how-we-keep-google-search-relevant-and-useful), Google says the box "is designed to help you navigate to related topics if you didn't find what you were looking for, or to explore a different dimension of a topic".
+
+The same rules as autocomplete apply, because nobody asked to see these searches. Google says it avoids predictions "that might be shocking or offensive", and that a missing search may break its policies or "may not be particularly popular".
+
+## What changes after you click a result and come back
+
+Many guides say the box appears under a result after you click it and come back. Google's own help is narrower. After you click a result and return, "you may find more related results added to what was originally generated", and they "are related to the web result that you clicked on" ([Google Search Help](https://support.google.com/websearch/answer/2466433)).
+
+Google calls those related results and doesn't say they're searches. My study read each results page without clicking anything, so everything below is the box Google shows on a fresh search.
+
+## How People also search for differs from People Also Ask
+
+People Also Ask lists questions that open into answers, and People also search for lists searches that open a new results page. Autocomplete is the third predictive feature, and it suggests searches while you type.
+
+| Feature | What it lists | Where it shows | What a click does |
+| --- | --- | --- | --- |
+| People Also Ask | Questions | Near the top of the results | Opens an answer, which Google now writes with AI for most questions |
+| People also search for | Searches | Near the bottom on desktop, in one or two blocks on mobile | Runs that search |
+| Autocomplete | Predicted searches | Under the search box as you type | Runs that search |
+
+People also search for and autocomplete overlap less than you might expect. On desktop, only 96 of 419 People also search for suggestions (23%) were also among Google's autocomplete suggestions for the same search. The [People Also Ask guide](/blog/people-also-ask) covers the questions box.
+
+## How often Google shows People also search for
+
+Google showed People also search for on about two in three of my 100 searches, and People Also Ask on about nine in ten. On the first look the box showed for 64 of 100 searches on desktop and 62 of 100 on mobile.
+
+<CompareBars
+  title="Searches whose results page showed each box, first look"
+  unit="%"
+  max={100}
+  keepOrder
+  highlight={['People also search for, desktop', 'People also search for, mobile']}
+  rows={[
+    { label: 'People Also Ask, desktop', value: 93, note: '93 of 100 searches' },
+    { label: 'People Also Ask, mobile', value: 90, note: '90 of 100 searches' },
+    { label: 'People also search for, desktop', value: 64, note: '64 of 100 searches' },
+    { label: 'People also search for, mobile', value: 62, note: '62 of 100 searches' },
+  ]}
+  caption="100 searches across 10 topics, US English, first page of Google, read through DataForSEO without signing in."
+/>
+
+The desktop box held 8 searches on 44 of 64 pages, and as few as 2 on the rest. The mobile box held between 2 and 12, with a median of 6, and 23 of the 62 mobile pages split it into two blocks.
+
+Thirteen searches showed no box in any of the four looks, two looks on each device. They range from "credit score" to "how to screenshot on windows" and "best headphones", with no topic in common. Google doesn't say why one search gets the box and another doesn't.
+
+## People also search for changes between looks
+
+The box isn't a fixed list. I looked at the same 100 searches twice, about three minutes apart with the same US settings, and the box often changed.
+
+- 22 of 100 desktop searches gained or lost the box between the two looks, and 30 of 100 on mobile.
+- Where the box showed both times, the list was identical for 17 of 48 desktop searches and 23 of 47 mobile searches.
+- 178 of 298 desktop suggestions (60%) came back on the second look, and 212 of 301 on mobile (70%).
+- Desktop and mobile disagreed too. Where both showed the box on the first look, 150 of 319 desktop suggestions (47%) were also on mobile.
+
+<CompareBars
+  title="Suggestions that showed up again"
+  unit="%"
+  max={100}
+  keepOrder
+  rows={[
+    { label: 'Mobile, second look', value: 70, note: '212 of 301 suggestions' },
+    { label: 'Desktop, second look', value: 60, note: '178 of 298 suggestions' },
+    { label: 'Desktop suggestions also on mobile', value: 47, note: '150 of 319 suggestions' },
+    { label: 'Desktop suggestions also in autocomplete', value: 23, note: '96 of 419 suggestions' },
+  ]}
+  caption="Searches where the box showed on both looks being compared. Suggestions matched without regard to capitals. Second looks were about three minutes after the first."
+/>
+
+Some lists swapped their whole angle. On the first desktop look, "back pain" listed searches for medicine, tablets and a doctor near me. On the second it listed causes, types and exercises, with only "back pain medicine" in both. On mobile, "flu symptoms" went from medicine and home test kits to the symptoms themselves. Pick a search below to compare the two looks yourself.
+
+<RelatedSearchesExplorer
+  title="People also search for, two looks at the same search"
+  caption="Real lists from the study, US English, read through DataForSEO about three minutes apart. A blue dot marks a search that wasn't in the other look on the same device."
+/>
+
+Read one look at the box as a sample. A search that comes back on both devices and on a second look is the safer one to plan around.
+
+## Most People also search for suggestions are real searches with volume
+
+Most suggestions had real search volume. Of the 655 different suggestions on the first look, 588 (90%) had a Google Ads volume and 515 (79%) had at least 100 US searches a month. Google Ads groups close variants under one number, so a figure can belong to a group of similar searches. The figures in this section all come from the first look.
+
+Most suggestions narrow the search you made. 331 of 419 desktop suggestions (79%) contained every main word of the search, not counting words such as "how" and "best". On mobile it was 270 of 397 (68%).
+
+The ones that share no word with the search are often the next thing people buy or visit. "Couch to 5k" led to running shoes and a treadmill, and "how to fall asleep fast" led to sleeping pills and a white noise machine. On mobile, a search for a landmark such as "eiffel tower" listed other landmarks nearby. 27 of 419 desktop suggestions (6%) shared no word with the search, and 48 of 397 on mobile (12%).
+
+## How to use People also search for for keyword research
+
+Use the box to find the wording people use and the next thing they want, then cover it on the page that already ranks. You can't put your site in the box, because the box lists searches.
+
+1. Look more than once. Check desktop and mobile, and look again another day. Keep the searches that come back.
+2. Sort each search by what the searcher wants. A narrower search such as "flu symptoms in kids" belongs as a section on the page about flu symptoms. A search for a product or a place usually wants a page of its own.
+3. Check whether Google treats two searches as one topic. The [keyword clustering tool](/tools/keyword-clustering-tool) groups searches by the pages Google ranks for them, and searches that share their top results belong on one page.
+4. Check your own Search Console for which of these searches already show your pages. A search that already brings impressions at a low position is often a quick win.
+
+Don't write a page for every suggestion. Cover related searches as sections of the page that covers the topic. Google's [guide to generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) says that making separate content "for every possible variation of how people might search" violates its scaled content abuse policy when it's done "primarily to manipulate rankings".
+
+## Find People also search for and People Also Ask for any keyword
+
+The free [People Also Ask tool](/tools/people-also-ask-tool) reads one live Google results page and lists both boxes. You get the questions with the page that answers each one, and under them the searches Google showed under People also search for. Pick one of those searches to put it in the keyword box and look it up next.
+
+<ResearchLookup
+  kind="paa"
+  heading="Find People Also Ask and People also search for"
+  description="Enter a keyword and pick a country."
+  example="couch to 5k"
+/>
+
+Each lookup is one look, so run your main keywords more than once before you plan pages from them.
+
+## Ask your agent for People also search for
+
+With SEO Skill connected, your agent reads the box with every Google results page it checks, on desktop or mobile, and can compare it with the searches your site already gets.
+
+<AgentStep setup prompt="Check the Google results for my three main topics on desktop and mobile, list what people also search for on each, and tell me which of those searches my pages already get impressions for." />
+
+The summary lists the People also search for searches for each keyword, and the full result has them as `relatedSearches`. The [research docs](/docs/research#see-the-people-also-search-for-box-on-a-results-page) cover the rest of what a results page check returns.
+
+## How this was checked
+
+- 100 searches I chose across 10 everyday topics, mixing questions, product searches, local searches and brand names. The topics were money, health, food, insurance, learning, running, software, local services, travel and tech, with 10 searches each.
+- Each search was read through DataForSEO's live Google results, US English, first page, on desktop and on mobile, without signing in. That's 200 results pages, read twice about three minutes apart, so 400 in all.
+- Autocomplete suggestions for each search came from DataForSEO's Google autocomplete, US English. Search volumes came from Google Ads through DataForSEO.
+- The headings come from 13 raw desktop pages for 12 of the study's searches. The box showed on 12 of the pages.
+- Suggestions were compared without regard to capitals. Main words leave out small words such as "how", "to", "best" and "near me".
+- Results change by location, device and time. These numbers describe US English results seen without signing in, and a signed-in person can see a different list.

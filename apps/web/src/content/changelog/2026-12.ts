@@ -16,6 +16,16 @@ export const entries: ChangelogEntry[] = [
     },
   },
   {
+    date: '2026-12-19',
+    kind: 'Improved',
+    title: 'Free tools your agent plans turn visitors into sign-ups',
+    text: 'When your agent suggests a free tool to build, it plans one free run without an account, then a sign-in for more runs, with the usual rate limits. Visitors who come back become leads, and bots can’t run up the bill for paid data.',
+    link: {
+      href: '/docs/next#find-a-free-tool-worth-building',
+      label: 'Find a free tool worth building',
+    },
+  },
+  {
     date: '2026-12-18',
     kind: 'New',
     title: 'Find the comparison pages buyers are already looking for',

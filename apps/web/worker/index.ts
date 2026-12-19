@@ -19,6 +19,8 @@ import { handleAgentReadiness } from './tools/agent-readiness.ts'
 import { handleAiOverview } from './tools/ai-overview.ts'
 import { handleAiVisibility } from './tools/ai-visibility.ts'
 import { handleAiVisibilityQuestions } from './tools/ai-visibility-questions.ts'
+import { handleBotAccess } from './tools/bot-access.ts'
+import { handleBotIp } from './tools/bot-ip.ts'
 import {
   handleContentBrief,
   handleContentBriefOutlines,
@@ -989,6 +991,8 @@ app.all('/api/tools/googlebot-tester', (context) =>
     context.executionCtx.waitUntil(promise),
   ),
 )
+app.all('/api/tools/bot-access', (context) => handleBotAccess(context.req.raw))
+app.all('/api/tools/bot-ip', (context) => handleBotIp(context.req.raw))
 app.all('/api/tools/internal-links', (context) =>
   handleInternalLinks(context.req.raw, fetch, context.env),
 )

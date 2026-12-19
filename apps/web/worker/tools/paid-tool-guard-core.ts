@@ -82,6 +82,8 @@ export const PUBLIC_WORKER_TOOLS = [
   'agent-readiness',
   'googlebot-tester',
   'ai-visibility-questions',
+  'bot-access',
+  'bot-ip',
 ] as const
 
 export type PaidToolId = keyof typeof PAID_TOOL_PROVIDERS

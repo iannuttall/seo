@@ -45,6 +45,8 @@ const GATE_BY_PATH = new Map<string, string>([
   ['/api/tools/internal-links', 'internal-links'],
   ['/api/tools/agent-readiness', 'agent-readiness'],
   ['/api/tools/googlebot-tester', 'googlebot-tester'],
+  ['/api/tools/bot-access', 'bot-access'],
+  ['/api/tools/bot-ip', 'bot-ip'],
   ['/api/tools/ai-visibility/questions', 'ai-visibility'],
   ['/api/tools/ai-visibility', 'ai-visibility'],
   ['/api/tools/spam-site', 'spam-score'],

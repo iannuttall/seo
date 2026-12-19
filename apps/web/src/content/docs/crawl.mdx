@@ -150,6 +150,14 @@ Each finding quotes the text and says where it sits, so you can find it in the p
 
 Tabs, accordions and screen-reader labels are normal, and Google's policy says so too. The crawl only reports hidden text that reads as an instruction to an AI. It doesn't evaluate your stylesheets, so text hidden with a CSS class other than a screen-reader one, or with white text on a white background, isn't found.
 
+### Check 25 pages of your site in your browser
+
+For a quick SEO check without installing anything, open the free [SEO checker](/tools/seo-checker) and enter your site or one of its pages. It reads that page in full, then up to 24 more from your sitemap and its links, spread across the site's sections, and runs the same checks this crawl does on each. It also follows up to 60 internal links to find the ones that end at an error, reads Core Web Vitals from [PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/about) and checks whether robots.txt lets AI search crawlers in. It takes about 30 seconds.
+
+The result opens with a score out of 100 and one sentence on the biggest fix. Below it, each problem shows the points it cost, the pages it was found on and how to fix it. A problem that keeps pages out of Google costs up to 12 points, a smaller one 5 or 2, and it costs half when it's on one page rather than all of them. When Google can't index the page you entered, the score stops at 40. To hand the fixes over, copy the prompt under the result into your agent.
+
+Checks that need every page, such as pages nothing links to, are left out, because a page that looks unlinked in 25 is usually linked from one outside them. To check every page, ask your agent to crawl the site.
+
 ### Check one site in your browser
 
 To see whether an AI agent can use one site for a person, without installing anything, open the free [agent readiness checker](/tools/agent-readiness-checker) and enter the site. It follows an agent in seven steps, from getting in to paying, and loads your home page in real Chrome from a data centre, the way personal agents such as Muse arrive. It takes up to two minutes.

@@ -2,6 +2,20 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-19',
+    kind: 'Improved',
+    title: 'Score 25 pages of your site with the free SEO checker',
+    text: 'The free SEO checker now reads up to 25 pages of your site, follows their links and scores the site out of 100, with the points each problem cost and the fix for it.',
+    points: [
+      'Core Web Vitals from real Chrome users, and whether AI search crawlers can get in',
+      'A prompt that hands every fix to your agent',
+    ],
+    link: {
+      href: '/docs/crawl#check-25-pages-of-your-site-in-your-browser',
+      label: 'How the SEO checker works',
+    },
+  },
+  {
     date: '2026-12-18',
     kind: 'New',
     title: 'Find the comparison pages buyers are already looking for',

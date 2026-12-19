@@ -1,0 +1,171 @@
+---
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY } from '@/content/bots/log-study'
+import { bots } from '@/content/bots/manifest.mjs'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Bots' }]
+const log = LOG_STUDY.bots
+const n = (value: number) => value.toLocaleString('en-US')
+const guide: Record<string, string> = {
+  Googlebot: '/bots/googlebot',
+  ClaudeBot: '/bots/claudebot',
+  'Claude-SearchBot': '/bots/claudebot',
+  'Claude-User': '/bots/claudebot',
+  GPTBot: '/bots/gptbot',
+  'OAI-SearchBot': '/bots/gptbot',
+  'ChatGPT-User': '/bots/gptbot',
+  AhrefsBot: '/bots/ahrefsbot',
+  AhrefsSiteAudit: '/bots/ahrefsbot',
+}
+const rows = Object.entries(log).map(([bot, row]) => ({
+  bot,
+  requests: row.requests,
+  sites: row.sites,
+  fakes: bot === 'Claude-User' ? null : row.fakeIps,
+  robots: row.robotsFetches,
+}))
+
+const findings = [
+  {
+    title: 'ClaudeBot crawled hardest, almost all of it on one site',
+    text: `${n(log.ClaudeBot.requests)} requests in seven days, ${log.ClaudeBot.topSiteShare}% of them to one site of about 560 URLs. Googlebot made about 40,800 requests to the same site.`,
+    href: '/bots/claudebot',
+  },
+  {
+    title: 'Googlebot was the most faked',
+    text: `${n(log.Googlebot.fakeIps)} addresses sent Googlebot’s user agent without being Google. Four of them would pass step 2 of Google’s written DNS check.`,
+    href: '/bots/googlebot',
+  },
+  {
+    title: 'GPTBot didn’t fetch robots.txt',
+    text: `None from OpenAI’s addresses in Cloudflare’s sampled logs for the week, while OAI-SearchBot fetched it ${n(log['OAI-SearchBot'].robotsFetches)} times. OpenAI says it may use one crawl for both.`,
+    href: '/bots/gptbot',
+  },
+  {
+    title: 'Nobody faked AhrefsBot',
+    text: `All ${n(log.AhrefsBot.requests)} requests came from Ahrefs’ ranges, spread over ${n(log.AhrefsBot.ips)} addresses.`,
+    href: '/bots/ahrefsbot',
+  },
+]
+
+const method = [
+  { title: 'Seven days of Cloudflare logs from 71 sites', text: 'Every site on one Cloudflare account, from small tools to sites with millions of crawler requests. No site is named, and only totals are published.' },
+  { title: 'Each request checked against the owner’s IP list', text: 'Every request whose user agent claimed one of these bots was matched against the list its owner publishes. Addresses outside the list were also run through Google’s and Ahrefs’ reverse and forward DNS check.' },
+  { title: 'Counts are Cloudflare’s estimates', text: 'Cloudflare samples busy traffic in its analytics, so very large counts are estimates, and the busiest sites carry the most weight.' },
+  { title: 'Wider trends come from Cloudflare Radar', text: 'Shares of AI crawler traffic and pages crawled per referred visit cover all of Cloudflare’s network, not these 71 sites.', href: 'https://radar.cloudflare.com/ai-insights' },
+]
+
+const task = 'Check which crawlers can reach the pages on my site that matter, Googlebot and the AI crawlers included: robots.txt rules, firewall or CDN blocks, and noindex. Tell me what blocks each one today and help me set the rules I choose.'
+---
+
+<BaseLayout
+  title="Bot guides for Googlebot, ClaudeBot, GPTBot and AhrefsBot"
+  description="Guides to the crawlers in your logs, each with a live check of whether the bot can reach your site, its IP list, and a week of real logs from 71 sites."
+  canonicalPath="/bots"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-balance text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">Bot guides</h1>
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          Check whether a crawler can reach your site, prove an address is really that crawler, and see what each one did in a week of real logs from 71 sites.
+        </p>
+      </div>
+      <div class="site-frame mt-10 grid grid-cols-1 gap-2 sm:mt-12 sm:grid-cols-2">
+        {
+          bots.map((item) => (
+            <a href={item.path} class="group flex flex-col rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
+              <p class="text-sm/6 text-foreground-muted">{item.owner} · {item.job}</p>
+              <p class="mt-1 text-base font-medium text-foreground">{item.name}</p>
+              <p class="mt-1 flex-1 text-sm/6 text-foreground-muted">{item.description}</p>
+              <p class="mt-4 flex items-center gap-1.5 text-sm/6 font-medium text-foreground">
+                Read the {item.name} guide
+                <HugeIcon icon={ArrowRight01Icon} class="size-4 transition-transform group-hover:translate-x-0.5" />
+              </p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="findings-heading"
+        title="What a week of crawler logs from 71 sites showed"
+        text="We checked every request that claimed to be one of these bots against its owner’s published addresses. Four results stood out."
+        items={findings}
+      />
+
+      <section class="site-frame" aria-labelledby="table-heading">
+        <SectionHeading id="table-heading" title="Every bot in the study, side by side" text="Requests counts every request that sent the bot’s user agent. Fake addresses sent it without being on the owner’s list. Robots.txt fetches count the real bot only." />
+        <KeywordTable
+          title="Crawler requests on 71 sites in seven days"
+          caption="Cloudflare logs from 71 sites on one account. Counts are Cloudflare’s sampled estimates. Claude-User has no fake count, because most of its requests came from 160.79.104.0/21, a network registered to Anthropic that isn’t in Anthropic’s bots.json."
+          sortBy="requests"
+          columns={[
+            { key: 'bot', label: 'Bot', format: 'text' },
+            { key: 'requests', label: 'Requests', format: 'number' },
+            { key: 'sites', label: 'Sites', format: 'number' },
+            { key: 'fakes', label: 'Fake addresses', format: 'number', short: 'Fakes' },
+            { key: 'robots', label: 'robots.txt fetches', format: 'number', short: 'Robots' },
+          ]}
+          rows={rows}
+        />
+        <CompareBars
+          title="Addresses that faked each bot"
+          caption="Addresses that sent the bot’s user agent but weren’t on its owner’s list or Google’s and Ahrefs’ DNS names. Claude-User is left out, because most of its requests came from 160.79.104.0/21, a network registered to Anthropic that isn’t in Anthropic’s bots.json."
+          rows={rows.flatMap((row) => (row.fakes === null ? [] : [{ label: row.bot, value: row.fakes }]))}
+          highlight="Googlebot"
+          unit="addresses"
+        />
+        <p class="mt-2 max-w-2xl text-sm/6 text-foreground-muted">
+          The <a href={guide.Googlebot} class="underline underline-offset-4">Googlebot</a>, <a href={guide.ClaudeBot} class="underline underline-offset-4">ClaudeBot</a>, <a href={guide.GPTBot} class="underline underline-offset-4">GPTBot</a> and <a href={guide.AhrefsBot} class="underline underline-offset-4">AhrefsBot</a> guides each explain their own bot’s numbers.
+        </p>
+      </section>
+
+      <SplitList
+        id="method-heading"
+        title="How the log study works"
+        text="The same method runs for every guide, so the numbers compare across bots."
+        items={method}
+      />
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading id="tools-heading" title="Check any crawler’s IP address" text="The crawler IP checker covers Google, OpenAI, Anthropic, Ahrefs, Bing, Apple, Perplexity and Amazon. The AI crawler list covers every AI bot’s user agent." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <a href="/tools/crawler-ip-checker" class="group flex flex-col rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
+            <p class="text-base font-medium text-foreground">Crawler IP checker</p>
+            <p class="mt-1 flex-1 text-sm/6 text-foreground-muted">Paste an address from your logs and see whether it’s really the crawler it claims to be.</p>
+            <p class="mt-4 flex items-center gap-1.5 text-sm/6 font-medium text-foreground">Check an IP<HugeIcon icon={ArrowRight01Icon} class="size-4 transition-transform group-hover:translate-x-0.5" /></p>
+          </a>
+          <a href="/blog/ai-crawler-user-agents" class="group flex flex-col rounded-lg bg-muted p-6 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
+            <p class="text-base font-medium text-foreground">AI crawler user agents</p>
+            <p class="mt-1 flex-1 text-sm/6 text-foreground-muted">PerplexityBot, Google-Extended, Applebot-Extended, Meta-ExternalAgent, CCBot and more, with each one’s job and IP list.</p>
+            <p class="mt-4 flex items-center gap-1.5 text-sm/6 font-medium text-foreground">Read the AI crawler list<HugeIcon icon={ArrowRight01Icon} class="size-4 transition-transform group-hover:translate-x-0.5" /></p>
+          </a>
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Check every crawler on your whole site"
+          text="Add SEO Skill to your agent and ask which crawlers can reach the pages that matter. It crawls your site, reads your robots.txt as each AI crawler and Googlebot, and helps you change the rules."
+        />
+        <SetupPrompts id="bots-setup" task={task} site="my site" inline />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

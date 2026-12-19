@@ -1,0 +1,214 @@
+---
+// "Can this bot reach my site" on each bot guide: the site box, then the
+// Worker's answer (worker/tools/bot-access.ts) for each of the owner's
+// crawlers. The free-tool gate (lib/tool-gate.ts) wraps the request.
+import SiteBox from '@/components/SiteBox.astro'
+import { BOT_FAMILIES, type BotFamily, CRAWLERS, possessive } from '@/lib/bots'
+import { cn } from '@/lib/cn'
+import { buttonBaseStyles, buttonVariants } from '../ui/button'
+
+type Props = { bot: BotFamily }
+
+const { bot } = Astro.props
+const main = CRAWLERS[BOT_FAMILIES[bot][0]]
+const tokens = BOT_FAMILIES[bot].map((id) => CRAWLERS[id].token)
+const list = tokens.length > 1 ? `${tokens.slice(0, -1).join(', ')} and ${tokens.at(-1)}` : tokens[0]
+---
+
+<section data-bot-reach={bot} class="space-y-4">
+  <form data-form class="mx-auto w-full max-w-xl" novalidate>
+    <SiteBox id={`${bot}-reach-url`} label="Page URL" data-site name="url" placeholder="yoursite.com" button={{ 'data-submit': '' }}>
+      Check access
+    </SiteBox>
+    <p class="mt-3 text-center text-sm/6 text-foreground-muted">
+      Tests your robots.txt as {list}, then asks for the page as {main.token} and as Chrome. Free to try without an account.
+    </p>
+    <p data-error hidden class="mt-3 text-center text-sm/6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
+
+  <div data-result hidden class="space-y-2 text-left" aria-live="polite">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <p data-page class="text-sm/6 text-foreground-muted [overflow-wrap:anywhere]"></p>
+      <div class="mt-1 flex items-start gap-3">
+        <span data-dot class="mt-3 size-2.5 shrink-0 rounded-full bg-foreground-soft"></span>
+        <p data-sentence class="text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground"></p>
+      </div>
+      <dl data-fetches class="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-border pt-4 text-sm/6 sm:grid-cols-2"></dl>
+    </div>
+    <ul data-crawlers class="divide-y divide-border overflow-hidden rounded-lg bg-muted px-5 sm:px-6"></ul>
+    <div data-meta hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <p class="text-base font-medium text-foreground">Robots meta tags and headers on the page</p>
+      <ul data-meta-list class="mt-2 space-y-1 text-sm/6 text-foreground-muted"></ul>
+    </div>
+    <p class="px-1 text-sm/6 text-foreground-muted">
+      The requests come from Cloudflare’s network, not {possessive(main.owner)} addresses. A firewall that checks {possessive(main.owner)} IP list can turn us away and still let the real {main.token} in.
+    </p>
+    <div data-join hidden class="rounded-lg bg-muted p-5 sm:p-6">
+      <slot name="join" />
+    </div>
+    <div class="pt-1">
+      <button data-again type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Check another page</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Crawler = {
+    token: string
+    purpose: string
+    verdict: 'allowed' | 'blocked' | 'unknown'
+    group: string | null
+    rule: { line: number; text: string } | null
+    crawlDelay: number | null
+  }
+  type Fetched = { status: number | null; finalUrl: string; bytes: number | null; error: string | null }
+  type Result = {
+    url: string
+    robots: { url: string; status: number | null; state: string }
+    crawlers: Crawler[]
+    bot: Fetched
+    browser: Fetched
+    meta: Array<{ source: 'meta' | 'header'; name: string; value: string }>
+    verdict: 'allowed' | 'robots' | 'server' | 'unknown'
+    sentence: string
+  }
+
+  const DOT: Record<Result['verdict'], string> = {
+    allowed: 'bg-success',
+    robots: 'bg-destructive',
+    server: 'bg-destructive',
+    unknown: 'bg-warning',
+  }
+  const BADGE: Record<Crawler['verdict'], [string, string]> = {
+    allowed: ['Allowed', 'bg-success-soft text-foreground'],
+    blocked: ['Blocked', 'bg-destructive-soft text-destructive'],
+    unknown: ['Unknown', 'bg-warning-soft text-foreground'],
+  }
+
+  const size = (bytes: number | null) =>
+    bytes === null ? '' : bytes < 1_024 ? `, ${bytes} bytes` : `, ${Math.round(bytes / 1_024).toLocaleString('en-US')} KB`
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag)
+    node.className = className
+    node.textContent = text
+    return node
+  }
+
+  function groupText(crawler: Crawler): string {
+    if (crawler.group === null) return 'No group in robots.txt applies, so nothing blocks it.'
+    if (crawler.group === '*') return 'No group names it, so it follows the group for all crawlers (*).'
+    return `Follows the ${crawler.group} group.`
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bot-reach]')) {
+    const bot = root.dataset.botReach
+    const form = root.querySelector<HTMLFormElement>('[data-form]')
+    const input = root.querySelector<HTMLInputElement>('[data-site]')
+    const submit = root.querySelector<HTMLButtonElement>('[data-submit]')
+    const error = root.querySelector<HTMLElement>('[data-error]')
+    const result = root.querySelector<HTMLElement>('[data-result]')
+    if (!form || !input || !submit || !error || !result) continue
+    const pick = <T extends HTMLElement>(selector: string) => result.querySelector<T>(selector)
+
+    const show = (data: Result) => {
+      const page = pick('[data-page]')
+      const sentence = pick('[data-sentence]')
+      const dot = pick('[data-dot]')
+      if (page) page.textContent = data.url
+      if (sentence) sentence.textContent = data.sentence
+      if (dot) dot.className = `mt-3 size-2.5 shrink-0 rounded-full ${DOT[data.verdict]}`
+
+      const fetches = pick('[data-fetches]')
+      if (fetches) {
+        fetches.replaceChildren()
+        const main = data.crawlers[0]?.token ?? 'the bot'
+        for (const [label, value] of [
+          [`As ${main}`, data.bot],
+          ['As Chrome', data.browser],
+        ] as const) {
+          const box = el('div', 'min-w-0')
+          box.append(
+            el('dt', 'text-foreground-muted', label),
+            el(
+              'dd',
+              'font-medium text-foreground [overflow-wrap:anywhere]',
+              value.status === null ? (value.error ?? 'No answer') : `HTTP ${value.status}${size(value.bytes)}`,
+            ),
+          )
+          fetches.append(box)
+        }
+      }
+
+      const list = pick('[data-crawlers]')
+      if (list) {
+        list.replaceChildren()
+        for (const crawler of data.crawlers) {
+          const row = el('li', 'flex items-start justify-between gap-4 py-4')
+          const text = el('div', 'min-w-0')
+          text.append(el('p', 'text-base font-medium text-foreground', crawler.token))
+          text.append(el('p', 'mt-0.5 text-sm/6 text-foreground-muted', crawler.purpose))
+          const detail = crawler.rule
+            ? `Line ${crawler.rule.line} (${crawler.rule.text}). ${groupText(crawler)}`
+            : groupText(crawler)
+          text.append(el('p', 'mt-1 text-sm/6 text-foreground-muted', detail))
+          if (crawler.crawlDelay !== null)
+            text.append(el('p', 'mt-1 text-sm/6 text-foreground-muted', `Its group sets a Crawl-delay of ${crawler.crawlDelay} seconds.`))
+          const [label, tone] = BADGE[crawler.verdict]
+          row.append(text, el('span', `shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${tone}`, label))
+          list.append(row)
+        }
+      }
+
+      const meta = pick('[data-meta]')
+      const metaList = pick('[data-meta-list]')
+      if (meta && metaList) {
+        metaList.replaceChildren(
+          ...data.meta.map((rule) =>
+            el('li', '[overflow-wrap:anywhere]', `${rule.source === 'meta' ? 'Meta tag' : 'X-Robots-Tag'} for ${rule.name}: ${rule.value}`),
+          ),
+        )
+        meta.hidden = data.meta.length === 0
+      }
+      const join = pick('[data-join]')
+      if (join) join.hidden = false
+      result.hidden = false
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const url = input.value.trim()
+      error.hidden = true
+      if (!url) {
+        error.textContent = 'Enter a page URL, such as yoursite.com.'
+        error.hidden = false
+        return
+      }
+      submit.disabled = true
+      const label = submit.textContent
+      submit.textContent = 'Checking…'
+      try {
+        const response = await fetch('/api/tools/bot-access', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url, bot }),
+        })
+        const body = (await response.json().catch(() => null)) as { result?: Result; error?: string } | null
+        if (!response.ok || !body?.result) throw new Error(body?.error ?? 'The check failed. Try again in a minute.')
+        show(body.result)
+      } catch (failure) {
+        error.textContent = failure instanceof Error ? failure.message : 'The check failed. Try again in a minute.'
+        error.hidden = false
+      } finally {
+        submit.disabled = false
+        submit.textContent = label
+      }
+    })
+
+    pick<HTMLButtonElement>('[data-again]')?.addEventListener('click', () => {
+      result.hidden = true
+      input.value = ''
+      input.focus()
+    })
+  }
+</script>

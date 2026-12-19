@@ -1,0 +1,157 @@
+---
+import { AiSearchIcon, FileValidationIcon, ServerStack01Icon, ViewIcon } from '@hugeicons/core-free-icons'
+import BotIpCheck from '@/components/bots/BotIpCheck.astro'
+import FaqAccordion from '@/components/FaqAccordion.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import HomeCard from '@/components/HomeCard.astro'
+import KeywordTable from '@/components/blog/KeywordTable.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import ShortAnswer from '@/components/ShortAnswer.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY } from '@/content/bots/log-study'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { IP_SOURCES } from '@/lib/bots'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const breadcrumbs: SchemaBreadcrumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'Crawler IP checker' },
+]
+const log = LOG_STUDY.bots
+const n = (value: number) => value.toLocaleString('en-US')
+
+const steps = [
+  { title: 'The owner’s published IP lists', text: 'The address is matched against every list Google, OpenAI, Anthropic, Ahrefs, Microsoft, Apple, Perplexity and Amazon publish, read live from their sites and kept for an hour.' },
+  { title: 'Reverse and forward DNS', text: 'The address’s host name is looked up, checked against the exact names Google, Ahrefs, Bing, Apple and Semrush give for their crawlers, then looked up again to make sure it points back to the same address.', href: 'https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests' },
+  { title: 'Who holds the network', text: 'The regional internet registry’s record says which organisation the address is registered to, such as a hosting company or a cloud provider.' },
+  { title: 'A plain answer', text: 'Pick the bot the request claimed to be and you get a yes or no for that bot. Leave it on any crawler to see whose crawler it is.' },
+]
+
+const sources = IP_SOURCES.map((source) => ({ owner: source.owner, covers: source.covers, list: source.url.replace(/^https:\/\//, '') }))
+
+const faq = [
+  {
+    question: 'How do I check if an IP is really Googlebot?',
+    answer: 'Paste it above with Googlebot picked. Google says to match the address against its common-crawlers.json list, or run a reverse DNS lookup, check the name fits crawl-***.googlebot.com or geo-crawl-***.geo.googlebot.com, and look that name up again to see it gives the same address. The checker does both.',
+    links: [{ text: 'Google says', href: 'https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests' }],
+  },
+  {
+    question: 'Why isn’t checking the user agent enough?',
+    answer: `Anyone can send any user agent. In a week of Cloudflare logs from 71 sites, ${n(log.Googlebot.fakeIps)} different addresses sent Googlebot’s user agent without being Google. Only the address shows who really sent the request.`,
+  },
+  {
+    question: 'Why does a google.com host name not prove it’s Google’s crawler?',
+    answer: 'Google’s cache servers inside other companies’ networks use cache.google.com names, and every Google Cloud customer’s machine gets a googleusercontent.com name that resolves back to it. Only the host names on Google’s verification page count, which is why the checker matches them exactly.',
+    links: [{ text: 'Google’s verification page', href: 'https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests' }],
+  },
+  {
+    question: 'How do I check ClaudeBot or GPTBot?',
+    answer: 'Anthropic and OpenAI publish IP lists but no host names, so the list is the only check. Anthropic’s bots.json covers all three of its bots. OpenAI publishes a separate list for GPTBot, OAI-SearchBot, ChatGPT-User and OAI-AdsBot.',
+    links: [{ text: 'bots.json', href: 'https://claude.com/crawling/bots.json' }],
+  },
+  {
+    question: 'What about crawlers that publish no IP list?',
+    answer: 'Semrush publishes no list and says it doesn’t use consecutive blocks, so the checker uses the reverse DNS check instead. Meta publishes neither. A request that claims to be a crawler with no published list can’t be proved either way from its address.',
+    links: [{ text: 'Semrush publishes no list', href: 'https://www.semrush.com/bot/' }],
+  },
+  {
+    question: 'Is my IP address stored?',
+    answer: 'The checker asks Cloudflare’s DNS and the internet registries about the address, then answers. It doesn’t save the answer. Cloudflare keeps the registry’s reply for up to a day so repeat checks are faster.',
+  },
+]
+
+const task = 'Check whether the crawlers that matter can reach the pages on my site, Googlebot and the AI crawlers included: robots.txt rules, firewall or CDN blocks, and noindex. Tell me what blocks each one and help me set rules that stop fake crawlers without blocking real ones.'
+---
+
+<BaseLayout
+  title="Crawler IP checker to verify Googlebot, GPTBot and more"
+  description="Free crawler IP checker. Paste an IP from your logs and see if it’s really Googlebot, GPTBot, ClaudeBot, Bingbot or another crawler, from the owners’ lists."
+  canonicalPath="/tools/crawler-ip-checker"
+  {breadcrumbs}
+  framed={false}
+>
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 data-og-title="Is this IP really Googlebot?" class="mt-4 max-w-3xl text-balance text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">
+          Crawler IP checker for Googlebot, GPTBot and more
+        </h1>
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          Paste an IP address from your logs and see whether it’s really the crawler it claims to be, from the owners’ own IP lists and DNS.
+        </p>
+      </div>
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <BotIpCheck id="tool" />
+      </div>
+      <div class="site-frame mt-12 sm:mt-16">
+        <ShortAnswer text="Enter an IP address and the checker matches it against the crawler IP lists Google, OpenAI, Anthropic, Ahrefs, Microsoft, Apple, Perplexity and Amazon publish. It then runs the reverse and forward DNS check that Google, Ahrefs, Bing and Apple document, using their exact host names. You get a yes or no for the bot the request claimed to be, the list or host name that proves it, and who the network is registered to." />
+      </div>
+    </section>
+
+    <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="steps-heading"
+        title="How the crawler IP checker decides"
+        text="Each check is the one the crawler’s owner documents. A match on a published list or on the owner’s exact host names is proof. Anything else is not."
+        items={steps}
+      />
+
+      <section class="site-frame" aria-labelledby="fakes-heading">
+        <SectionHeading
+          id="fakes-heading"
+          title="Fake crawlers are common, and Googlebot is faked most"
+          text={`In a week of Cloudflare logs from 71 sites, ${n(log.Googlebot.fakeIps)} addresses sent Googlebot’s user agent without being Google, against ${log.GPTBot.fakeIps} for GPTBot and ${log.ClaudeBot.fakeIps} for ClaudeBot. Nobody faked AhrefsBot.`}
+        />
+        <p class="max-w-2xl text-base/7 text-foreground-muted">
+          The <a href="/bots" class="underline underline-offset-4">bot guides</a> have the full numbers for each crawler, with what blocking it costs and the robots.txt and firewall rules to copy.
+        </p>
+      </section>
+
+      <section class="site-frame" aria-labelledby="sources-heading">
+        <SectionHeading id="sources-heading" title="Every IP list the checker reads" text="Each list comes straight from the crawler’s owner. The checker reads them live, so a range the owner adds today counts within the hour." />
+        <KeywordTable
+          title="Crawler IP lists"
+          caption="Each owner’s own file, as linked from its crawler documentation."
+          sortBy="owner"
+          columns={[
+            { key: 'owner', label: 'Owner', format: 'text' },
+            { key: 'covers', label: 'Covers', format: 'text' },
+            { key: 'list', label: 'List', format: 'text' },
+          ]}
+          rows={sources}
+        />
+      </section>
+
+      <section class="site-frame" aria-labelledby="tools-heading">
+        <SectionHeading id="tools-heading" title="More free crawler checks" text="The IP checker proves who sent a request. These show what crawlers can read once they arrive." />
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <HomeCard title="Bot guides" text="Googlebot, ClaudeBot, GPTBot and AhrefsBot, each with a live check of whether it can reach your site." href="/bots" icon={AiSearchIcon} link="Read the bot guides" />
+          <HomeCard title="Server log analyzer" text="Drop in a log file and see which crawlers visited, what they fetched and what they got back." href="/tools/server-log-analyzer" icon={ServerStack01Icon} link="Analyze a log file" />
+          <HomeCard title="robots.txt tester" text="Every rule in your robots.txt, any URL tested against any crawler." href="/tools/robots-txt-validator" icon={FileValidationIcon} link="Test robots.txt" />
+          <HomeCard title="Googlebot tester" text="See any page as Googlebot does, before and after JavaScript runs." href="/tools/googlebot-tester" icon={ViewIcon} link="Test a page" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="faq-heading">
+        <div class="max-w-2xl">
+          <h2 id="faq-heading" class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">Crawler IP questions</h2>
+        </div>
+        <div class="mt-10">
+          <FaqAccordion items={faq} id="crawler-ip-faq" />
+        </div>
+      </section>
+
+      <section class="site-frame" aria-labelledby="start-heading">
+        <SectionHeading
+          id="start-heading"
+          title="Check every crawler on your whole site"
+          text="Add SEO Skill to your agent and ask which crawlers can reach the pages that matter. It crawls your site, reads your robots.txt as each AI crawler and Googlebot, and helps you set rules that stop fakes without blocking real crawlers."
+        />
+        <SetupPrompts id="crawler-ip-setup" task={task} site="my site" inline />
+      </section>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+// A bot's identity at a glance on its guide: one muted panel of ruled rows,
+// the label on the left and the fact on the right (stacked on phones).
+// `code` sets the value in mono for strings a reader copies, and `href`
+// links the value to the owner's page that says it.
+type Row = { label: string; value: string; code?: boolean; href?: string }
+type Props = { rows: Row[]; caption?: string }
+
+const { rows, caption } = Astro.props
+---
+
+<figure class="min-w-0">
+  <dl class="divide-y divide-border overflow-hidden rounded-lg bg-muted px-5 sm:px-6">
+    {
+      rows.map((row) => (
+        <div class="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+          <dt class="text-sm/6 text-foreground-muted">{row.label}</dt>
+          <dd class:list={['min-w-0 text-sm/6 text-foreground [overflow-wrap:anywhere]', row.code && 'font-mono text-[13px]/6']}>
+            {row.href ? (
+              <a href={row.href} target="_blank" rel="noreferrer" class="underline decoration-foreground-soft underline-offset-4 hover:decoration-foreground">
+                {row.value}
+              </a>
+            ) : (
+              row.value
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  {caption ? <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">{caption}</figcaption> : null}
+</figure>

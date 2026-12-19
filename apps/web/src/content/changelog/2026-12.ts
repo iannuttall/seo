@@ -38,6 +38,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
     kind: 'New',
+    title: 'Check whether a crawler’s IP address is real',
+    text: 'Paste an address from your logs into the free crawler IP checker and see whether it’s really Googlebot, GPTBot, ClaudeBot or another crawler, from the owner’s own IP lists and DNS.',
+    points: [
+      'A guide for each of those bots, with a check that your site lets it in and rules to block or slow it',
+    ],
+    link: { href: '/tools/crawler-ip-checker', label: 'Crawler IP checker' },
+  },
+  {
+    date: '2026-12-19',
+    kind: 'New',
     title: 'New page briefs include the questions people ask Bing',
     text: 'With Bing connected, the brief for each new page you approve lists the questions people ask Bing about its search, with Bing impressions, so your agent can answer them on the page. It costs nothing from your plan or keys.',
     link: {

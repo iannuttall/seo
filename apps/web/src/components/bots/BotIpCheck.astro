@@ -1,0 +1,168 @@
+---
+// "Is this IP really the bot": the crawler IP checker, on its own tool page
+// and on each bot guide. The Worker (worker/tools/bot-ip.ts) matches the
+// address against every owner's published list and runs the DNS check. The
+// free-tool gate (lib/tool-gate.ts) wraps the request.
+import FormSelect from '@/components/FormSelect.astro'
+import SiteBox from '@/components/SiteBox.astro'
+import type { BotFamily } from '@/lib/bots'
+import { cn } from '@/lib/cn'
+import { buttonBaseStyles, buttonVariants } from '../ui/button'
+
+type Props = { bot?: BotFamily; id: string }
+
+const { bot, id } = Astro.props
+const options: Array<[BotFamily | '', string]> = [
+  ['', 'Any crawler'],
+  ['googlebot', 'Googlebot'],
+  ['claudebot', 'ClaudeBot, Claude-SearchBot or Claude-User'],
+  ['gptbot', 'GPTBot, OAI-SearchBot or ChatGPT-User'],
+  ['ahrefsbot', 'AhrefsBot or AhrefsSiteAudit'],
+]
+---
+
+<section data-bot-ip class="space-y-4">
+  <form data-form class="mx-auto w-full max-w-xl" novalidate>
+    <SiteBox id={`${id}-ip`} label="IP address" data-ip name="ip" inputmode="text" autocomplete="off" placeholder="66.249.66.1" button={{ 'data-submit': '' }}>
+      Check IP
+    </SiteBox>
+    <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-foreground-muted">
+      <label for={`${id}-bot`}>It claims to be</label>
+      <div class="w-72 max-w-full">
+        <FormSelect id={`${id}-bot`} name="bot" data-bot>
+          {options.map(([value, label]) => <option value={value} selected={value === (bot ?? '')}>{label}</option>)}
+        </FormSelect>
+      </div>
+    </div>
+    <p data-error hidden class="mt-3 text-center text-sm/6 text-red-700 dark:text-red-400" role="alert"></p>
+  </form>
+
+  <div data-result hidden class="space-y-2 text-left" aria-live="polite">
+    <div class="rounded-lg bg-muted p-5 sm:p-6">
+      <div class="flex items-start gap-3">
+        <span data-dot class="mt-3 size-2.5 shrink-0 rounded-full bg-foreground-soft"></span>
+        <p data-sentence class="text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground [overflow-wrap:anywhere]"></p>
+      </div>
+      <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border pt-4 text-sm/6 sm:grid-cols-2">
+        <div class="min-w-0">
+          <dt class="text-foreground-muted">Published IP lists</dt>
+          <dd data-lists class="font-medium text-foreground [overflow-wrap:anywhere]"></dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-foreground-muted">Reverse and forward DNS</dt>
+          <dd data-dns class="font-medium text-foreground [overflow-wrap:anywhere]"></dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-foreground-muted">Network registered to</dt>
+          <dd data-network class="font-medium text-foreground [overflow-wrap:anywhere]"></dd>
+        </div>
+      </dl>
+    </div>
+    <div class="pt-1">
+      <button data-again type="button" class={cn(buttonBaseStyles, buttonVariants.variant.outline, 'h-9 px-4 text-xs')}>Check another IP</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { possessive } from '@/lib/bots'
+  type Result = {
+    ip: string
+    lists: Array<{ owner: string; covers: string; url: string; prefix: string }>
+    unread: string[]
+    network: string | null
+    dns: { host: string | null; owner: string | null; confirmed: boolean; state: 'done' | 'no-name' | 'failed' }
+    verdict: 'real' | 'not-real' | 'other-owner' | 'unknown'
+    sentence: string
+  }
+  const DOT: Record<Result['verdict'], string> = {
+    real: 'bg-success',
+    'not-real': 'bg-destructive',
+    'other-owner': 'bg-destructive',
+    unknown: 'bg-warning',
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bot-ip]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-form]')
+    const input = root.querySelector<HTMLInputElement>('[data-ip]')
+    const select = root.querySelector<HTMLSelectElement>('[data-bot]')
+    const submit = root.querySelector<HTMLButtonElement>('[data-submit]')
+    const error = root.querySelector<HTMLElement>('[data-error]')
+    const result = root.querySelector<HTMLElement>('[data-result]')
+    if (!form || !input || !select || !submit || !error || !result) continue
+    const set = (selector: string, value: string | Node[]) => {
+      const node = result.querySelector<HTMLElement>(selector)
+      if (!node) return
+      if (typeof value === 'string') node.textContent = value
+      else node.replaceChildren(...value)
+    }
+
+    const show = (data: Result) => {
+      set('[data-sentence]', data.sentence)
+      const dot = result.querySelector<HTMLElement>('[data-dot]')
+      if (dot) dot.className = `mt-3 size-2.5 shrink-0 rounded-full ${DOT[data.verdict]}`
+      set(
+        '[data-lists]',
+        data.lists.length
+          ? data.lists.flatMap((match, index) => {
+              const link = document.createElement('a')
+              link.href = match.url
+              link.target = '_blank'
+              link.rel = 'noreferrer'
+              link.className = 'underline underline-offset-4'
+              link.textContent = `${possessive(match.owner)} list for ${match.covers}`
+              return [...(index ? [document.createElement('br')] : []), link, document.createTextNode(` (${match.prefix})`)]
+            })
+          : `In none of them${data.unread.length ? `. ${data.unread.join(' and ')} couldn’t be read just now` : ''}`,
+      )
+      set(
+        '[data-dns]',
+        data.dns.state === 'failed'
+          ? 'The lookup failed'
+          : !data.dns.host
+            ? 'No host name'
+            : data.dns.owner
+              ? `${data.dns.host}, ${data.dns.confirmed ? 'which resolves back to this IP' : 'which doesn’t resolve back to this IP'}`
+              : `${data.dns.host}, not a crawler owner’s domain`,
+      )
+      set('[data-network]', data.network ?? 'Not given')
+      result.hidden = false
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const ip = input.value.trim()
+      error.hidden = true
+      if (!ip) {
+        error.textContent = 'Enter an IP address from your logs, such as 66.249.66.1.'
+        error.hidden = false
+        return
+      }
+      submit.disabled = true
+      const label = submit.textContent
+      submit.textContent = 'Checking…'
+      try {
+        const response = await fetch('/api/tools/bot-ip', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ip, bot: select.value }),
+        })
+        const body = (await response.json().catch(() => null)) as { result?: Result; error?: string } | null
+        if (!response.ok || !body?.result) throw new Error(body?.error ?? 'The check failed. Try again in a minute.')
+        show(body.result)
+      } catch (failure) {
+        error.textContent = failure instanceof Error ? failure.message : 'The check failed. Try again in a minute.'
+        error.hidden = false
+      } finally {
+        submit.disabled = false
+        submit.textContent = label
+      }
+    })
+
+    result.querySelector<HTMLButtonElement>('[data-again]')?.addEventListener('click', () => {
+      result.hidden = true
+      input.value = ''
+      input.focus()
+    })
+  }
+</script>

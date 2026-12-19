@@ -1,0 +1,175 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import VerticalBars from '@/components/blog/VerticalBars.astro'
+import BotGuide from '@/components/bots/BotGuide.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY, RADAR_AI_SHARE, RADAR_CRAWLS_PER_REFERRAL } from '@/content/bots/log-study'
+import { CRAWLERS } from '@/lib/bots'
+
+const DOCS = 'https://platform.openai.com/docs/bots'
+const LIST = 'https://openai.com/gptbot.json'
+const log = LOG_STUDY.bots
+const n = (value: number) => value.toLocaleString('en-US')
+
+const facts = [
+  { label: 'Owner', value: 'OpenAI' },
+  { label: 'What it does', value: 'Crawls content that may be used to train OpenAI’s generative AI foundation models', href: DOCS },
+  { label: 'User agent in OpenAI’s docs', value: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.4; +https://openai.com/gptbot', code: true, href: DOCS },
+  { label: 'User agent seen from OpenAI’s addresses', value: CRAWLERS.gptbot.userAgent, code: true },
+  { label: 'robots.txt token', value: 'GPTBot', code: true, href: DOCS },
+  { label: 'IP list', value: 'openai.com/gptbot.json, separate from OpenAI’s other bots', href: LIST },
+  { label: 'Reverse DNS', value: 'OpenAI doesn’t publish a host name to check, so use the IP list' },
+  { label: 'Crawl-delay', value: 'OpenAI’s crawler page doesn’t mention it', href: DOCS },
+  { label: 'robots.txt marker', value: 'May add robots.txt to its user agent when it fetches the file, so you can spot those requests in logs without paths', href: DOCS },
+  { label: 'Runs JavaScript', value: 'No, in Vercel’s crawler study. It reads the HTML your server sends', href: 'https://vercel.com/blog/the-rise-of-the-ai-crawler' },
+]
+
+const agents = [
+  {
+    title: 'GPTBot collects pages for training',
+    text: 'Disallowing it “indicates a site’s content should not be used in training generative AI foundation models.” It has nothing to do with ChatGPT search.',
+    href: DOCS,
+  },
+  {
+    title: 'OAI-SearchBot decides if you’re in ChatGPT search',
+    text: 'OpenAI says sites opted out of it “will not be shown in ChatGPT search answers, though can still appear as navigational links.” Keep it allowed, and allow its addresses in your firewall too.',
+    href: DOCS,
+  },
+  {
+    title: 'ChatGPT-User opens a page when a person asks',
+    text: 'It isn’t used to decide what appears in search, and because a person started the request, OpenAI says robots.txt rules “may not apply.” Your firewall is what lets it in or keeps it out.',
+    href: DOCS,
+  },
+  {
+    title: 'OAI-AdsBot only visits ad landing pages',
+    text: 'It checks pages submitted as ads on ChatGPT, and OpenAI says what it collects isn’t used to train its models.',
+    href: DOCS,
+  },
+]
+
+const stats = [
+  { value: n(log.GPTBot.requests), label: 'GPTBot requests in seven days', text: `On ${log.GPTBot.sites} of the 71 sites. ${log.GPTBot.topSiteShare}% went to one site, and 155,232 came on a single day, so GPTBot crawls in bursts.` },
+  { value: '0', label: 'robots.txt fetches by GPTBot', text: `None from OpenAI’s addresses in Cloudflare’s sampled logs for the week. OAI-SearchBot fetched the file ${n(log['OAI-SearchBot'].robotsFetches)} times on ${log['OAI-SearchBot'].sites} sites. OpenAI says it may use one crawl for both bots.` },
+  { value: '99.9%', label: 'Of GPTBot requests didn’t match OpenAI’s example', text: 'The live user agent closes its bracket after the link, not after Gecko. A firewall rule that matches OpenAI’s documented string exactly would miss nearly all of them.' },
+  { value: `${Math.round((8_270 / log['ChatGPT-User'].verified) * 100)}%`, label: 'Of ChatGPT-User requests were refused', text: `8,270 of ${n(log['ChatGPT-User'].verified)} real ChatGPT-User requests got a 403, across the ${log['ChatGPT-User'].sites} sites it visited. When a site refuses it, ChatGPT can’t read the page for the person who asked.` },
+]
+
+const faq = [
+  {
+    question: 'What is GPTBot used for?',
+    answer: 'GPTBot crawls content that may be used to train OpenAI’s generative AI foundation models. Disallowing it in robots.txt tells OpenAI not to use your content for that training. It plays no part in ChatGPT search.',
+    links: [{ text: 'GPTBot crawls', href: DOCS }],
+  },
+  {
+    question: 'Does blocking GPTBot remove my site from ChatGPT?',
+    answer: 'No. ChatGPT search finds pages with OAI-SearchBot, and OpenAI says each robots.txt setting is independent. Block GPTBot and allow OAI-SearchBot to stay out of training and stay in ChatGPT search answers.',
+    links: [{ text: 'OpenAI says', href: DOCS }],
+  },
+  {
+    question: 'What is OAI-SearchBot?',
+    answer: 'OAI-SearchBot is the crawler that surfaces websites in ChatGPT’s search features. Sites that block it won’t be shown in ChatGPT search answers, though they can still appear as navigational links. Its addresses are in searchbot.json.',
+    links: [{ text: 'searchbot.json', href: 'https://openai.com/searchbot.json' }],
+  },
+  {
+    question: 'Does ChatGPT-User follow robots.txt?',
+    answer: 'Not always. OpenAI says that because a person starts these requests, robots.txt rules may not apply. To keep ChatGPT-User out, block it in your firewall. To let it in, allow the addresses in chatgpt-user.json.',
+    links: [{ text: 'chatgpt-user.json', href: 'https://openai.com/chatgpt-user.json' }],
+  },
+  {
+    question: 'How long does a robots.txt change take to work for OpenAI?',
+    answer: 'OpenAI says ChatGPT search takes about 24 hours to adjust after you change robots.txt. It doesn’t give a time for GPTBot.',
+    links: [{ text: 'OpenAI says', href: DOCS }],
+  },
+  {
+    question: 'Why doesn’t GPTBot match the user agent in OpenAI’s docs?',
+    answer: 'OpenAI calls its strings examples and says the version number may change. In our logs the live GPTBot closed its bracket after the link instead of after Gecko. Match the GPTBot token, and check the address against gptbot.json, instead of the whole string.',
+  },
+  {
+    question: 'Does GPTBot follow Crawl-delay?',
+    answer: 'OpenAI’s crawler page doesn’t say. If GPTBot is too busy for your server, slow it at the server with a rate limit for its user agent, which the rule builder above writes for nginx and Cloudflare.',
+  },
+  {
+    question: 'Does GPTBot run JavaScript?',
+    answer: 'No. Vercel’s crawler study found OpenAI’s crawlers fetch the HTML without running scripts, so ChatGPT never sees content that only JavaScript draws. The Googlebot tester shows how much of a page is in its HTML.',
+    links: [
+      { text: 'Vercel’s crawler study', href: 'https://vercel.com/blog/the-rise-of-the-ai-crawler' },
+      { text: 'Googlebot tester', href: '/tools/googlebot-tester' },
+    ],
+  },
+]
+
+const task = 'Check whether GPTBot, OAI-SearchBot and ChatGPT-User can reach the pages on my site that matter, including robots.txt rules, firewall or CDN blocks, and noindex. Then tell me how to stay in ChatGPT search while keeping my content out of OpenAI’s training, and help me change the rules.'
+---
+
+<BotGuide
+  bot="gptbot"
+  title="GPTBot user agent, IP list and robots.txt rules"
+  description="GPTBot is OpenAI’s training crawler. Check if it can reach your site, see its user agent and IPs, and block training while staying in ChatGPT search."
+  h1="GPTBot, OpenAI’s training crawler"
+  lead="Check whether GPTBot, OAI-SearchBot and ChatGPT-User can reach your site, then keep your pages out of training without leaving ChatGPT search."
+  answer="GPTBot is the crawler OpenAI uses to collect content that may train its models. Blocking it in robots.txt doesn’t take you out of ChatGPT, because ChatGPT search uses OAI-SearchBot and pages a person asks about are opened by ChatGPT-User. Each has its own token and IP list. To stay out of training but in ChatGPT’s answers, block GPTBot and allow the other two."
+  facts={facts}
+  factsHeading={{ title: 'GPTBot at a glance', text: 'Everything here comes from OpenAI’s crawler page unless it links somewhere else. The live user agent differs from OpenAI’s example, so both are below.' }}
+  stats={stats}
+  statsHeading={{ title: 'What OpenAI’s bots did on 71 sites in a week', text: 'We checked every request that claimed to be one of OpenAI’s bots against its own IP list. OAI-SearchBot was busier than GPTBot and reached far more of the sites.' }}
+  statsCaption="Seven days of Cloudflare logs from 71 sites on one account. Cloudflare samples busy traffic, so counts are its estimates."
+  rulesHeading={{ title: 'Block GPTBot and keep ChatGPT search', text: 'Pick the bots and what to do with them. You get the robots.txt group, an nginx rule and a Cloudflare rule expression. Nothing you type leaves your browser.' }}
+  delayNote="OpenAI’s crawler page doesn’t say whether its bots read Crawl-delay, so the nginx rule is the safer way to slow them."
+  fakesHeading={{ title: 'How to spot a fake GPTBot', text: 'OpenAI publishes a separate IP list for each bot and no host name, so the address is the only proof.' }}
+  faq={faq}
+  task={task}
+>
+  <SplitList
+    slot="costs"
+    id="costs-heading"
+    title="What blocking each OpenAI bot costs you"
+    text="OpenAI gives training, ChatGPT search and pages opened for a person separate tokens, so you can say no to one and yes to the others. I’d block GPTBot only if training is the worry, and keep OAI-SearchBot allowed."
+    items={agents}
+  >
+    <CodeBlock label="Out of training, still in ChatGPT search" value={`User-agent: GPTBot\nDisallow: /\n\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nAllow: /`} />
+  </SplitList>
+
+  <Fragment slot="data">
+    <CompareBars
+      title="Requests from each OpenAI bot in seven days"
+      caption="Every request that sent each user agent, real or fake. Seven days of Cloudflare logs from 71 sites."
+      rows={[
+        { label: 'OAI-SearchBot', value: log['OAI-SearchBot'].requests, note: `${log['OAI-SearchBot'].sites} sites` },
+        { label: 'GPTBot', value: log.GPTBot.requests, note: `${log.GPTBot.sites} sites` },
+        { label: 'ChatGPT-User', value: log['ChatGPT-User'].requests, note: `${log['ChatGPT-User'].sites} sites` },
+      ]}
+      highlight="GPTBot"
+      unit="requests"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Across Cloudflare’s network, GPTBot’s share of AI crawler requests fell from 12.7% in January to 5.5% in October before rising again. OAI-SearchBot’s share rose from 1.8% to 4.4% over the same months, and to 5.7% in November.
+    </p>
+    <VerticalBars
+      title="GPTBot’s share of AI crawler requests on Cloudflare"
+      caption="Cloudflare Radar, monthly average of its weekly figures, full months only."
+      data={RADAR_AI_SHARE.map((row) => ({ label: row.month, value: row.GPTBot }))}
+      unit="%"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      OpenAI crawled about 825 pages for every visit its products sent back over 28 days, in Radar’s count, which takes all of OpenAI’s bots together.
+    </p>
+    <CompareBars
+      title="Pages crawled for each visit referred back"
+      caption="Cloudflare Radar figures for the last 28 days. Crawls by each company’s bots divided by visits its products referred."
+      rows={RADAR_CRAWLS_PER_REFERRAL.map((row) => ({ label: row.label, value: row.value }))}
+      highlight="OpenAI"
+    />
+  </Fragment>
+
+  <Fragment slot="fakes">
+    <div class="max-w-2xl space-y-4 text-base/7 text-foreground-muted">
+      <p>
+        Fake GPTBots were rare in our logs. {log.GPTBot.fakeRequests} of {n(log.GPTBot.requests)} requests came from {log.GPTBot.fakeIps} addresses outside gptbot.json, and most of those came from one address on a hosting network that also claimed to be ClaudeBot, Googlebot and ChatGPT-User. ChatGPT-User was faked more often, by {log['ChatGPT-User'].fakeIps} addresses.
+      </p>
+      <p>
+        Check each bot against its own list. An address in chatgpt-user.json that claims to be GPTBot is OpenAI’s, but it isn’t GPTBot, and robots.txt rules for GPTBot don’t describe what it does.
+      </p>
+    </div>
+  </Fragment>
+</BotGuide>

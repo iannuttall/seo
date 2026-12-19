@@ -1,0 +1,219 @@
+---
+// The rule builder on each bot guide: pick the crawlers and what to do with
+// them, and get the robots.txt group, an nginx rule and a Cloudflare rule
+// expression to paste. It runs in the browser and sends nothing anywhere.
+import CodeBlock from '@/components/CodeBlock.astro'
+import FormInput from '@/components/FormInput.astro'
+import Checkbox from '@/components/ui/checkbox.astro'
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import { BOT_FAMILIES, type BotFamily, CRAWLERS } from '@/lib/bots'
+
+type Props = {
+  bot: BotFamily
+  // What the main crawler does with Crawl-delay, from its owner's docs.
+  delayNote: string
+  // The main crawler ignores Crawl-delay, so robots.txt can't slow it.
+  ignoresDelay?: boolean
+  // The choice the builder opens on.
+  action?: 'block' | 'fakes'
+}
+
+const { bot, delayNote, ignoresDelay = false, action = 'block' } = Astro.props
+const tokens = BOT_FAMILIES[bot]
+  .map((id) => CRAWLERS[id])
+  .map((crawler, index) => ({
+    token: crawler.token,
+    purpose: crawler.purpose,
+    checked: index === 0,
+    // Google-Extended is only a robots.txt token. It sends no requests, so
+    // server and firewall rules leave it out.
+    sends: crawler.userAgent !== '',
+  }))
+const actions = [
+  ['block', 'Block'],
+  ['folders', 'Block folders'],
+  ['slow', 'Slow down'],
+  ['fakes', 'Block fakes'],
+  ['allow', 'Allow'],
+] as const
+// The first crawler blocked, as the script draws it, so the page has the
+// rules before any script runs.
+const first = tokens[0]?.token ?? ''
+const initial =
+  action === 'fakes'
+    ? {
+        robots: '# Robots.txt cannot stop fake crawlers. They ignore it.\n# Use the Cloudflare rule, or match the owner’s IP list on your server.',
+        nginx: '# nginx cannot verify a crawler from its user agent alone.\n# Allow the owner’s published IP ranges for these user agents\n# and deny the rest, or verify in your app with reverse DNS.',
+        cloudflare: `lower(http.user_agent) contains "${first.toLowerCase()}" and not cf.client.bot\n\n# Action: Block`,
+      }
+    : {
+        robots: `User-agent: ${first}\nDisallow: /`,
+        nginx: `# In the server block\nif ($http_user_agent ~* "(${first.replace(/-/g, '\\-')})") {\n    return 403;\n}`,
+        cloudflare: `lower(http.user_agent) contains "${first.toLowerCase()}"\n\n# Action: Block`,
+      }
+---
+
+<div data-rule-builder data-action={action} data-ignores-delay={ignoresDelay ? 'true' : undefined} class="space-y-5 rounded-lg bg-muted p-5 sm:p-6">
+  <fieldset>
+    <legend class="text-base font-medium text-foreground">Crawlers</legend>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      {
+        tokens.map((item) => (
+          <label class="flex cursor-pointer items-start gap-3 rounded-lg bg-background p-3">
+            <Checkbox class="mt-1" value={item.token} checked={item.checked} data-token data-sends={item.sends ? 'true' : undefined} />
+            <span class="min-w-0">
+              <span class="block text-base font-medium text-foreground">{item.token}</span>
+              <span class="block text-sm/6 text-foreground-muted">{item.purpose}</span>
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div>
+    <p id={`${bot}-rule-action`} class="text-base font-medium text-foreground">What to do</p>
+    <div class="mt-3 max-w-full overflow-x-auto">
+      <ToggleGroup size="sm" class="bg-background" aria-labelledby={`${bot}-rule-action`}>
+        {
+          actions.map(([value, label]) => (
+            <ToggleGroupItem value={value} type="button" data-state={value === action ? 'on' : 'off'} aria-pressed={value === action ? 'true' : 'false'}>
+              {label}
+            </ToggleGroupItem>
+          ))
+        }
+      </ToggleGroup>
+    </div>
+  </div>
+
+  <div data-when-action="folders" hidden>
+    <label for={`${bot}-rule-folders`} class="text-sm/6 text-foreground-muted">Folders or paths to block, separated by commas</label>
+    <FormInput id={`${bot}-rule-folders`} class="mt-1.5" value="/private/, /search" data-folders autocomplete="off" />
+  </div>
+  <div data-when-action="slow" hidden>
+    {
+      !ignoresDelay && (
+        <>
+          <label for={`${bot}-rule-delay`} class="text-sm/6 text-foreground-muted">Seconds between requests</label>
+          <FormInput id={`${bot}-rule-delay`} class="mt-1.5 w-32" type="number" min="1" max="60" value="10" data-delay inputmode="numeric" />
+        </>
+      )
+    }
+    <p class:list={['text-sm/6 text-foreground-muted', !ignoresDelay && 'mt-2']}>{delayNote}</p>
+  </div>
+
+  <p data-note class="text-sm/6 text-foreground-muted"></p>
+
+  <div data-out="robots"><CodeBlock label="robots.txt" value={initial.robots} /></div>
+  <div data-out="nginx"><CodeBlock label="nginx" value={initial.nginx} /></div>
+  <div data-out="cloudflare"><CodeBlock label="Cloudflare rule expression" value={initial.cloudflare} wrap /></div>
+</div>
+
+<script>
+  type Action = 'block' | 'folders' | 'slow' | 'fakes' | 'allow'
+
+  const quote = (value: string) => value.replace(/["\\]/g, '\\$&')
+  const regex = (tokens: string[]) => tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|')
+
+  function paths(raw: string): string[] {
+    return raw
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => (part.startsWith('/') ? part : `/${part}`))
+      .slice(0, 10)
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-rule-builder]')) {
+    const ignoresDelay = root.dataset.ignoresDelay === 'true'
+    let action = (root.dataset.action as Action | undefined) ?? 'block'
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-token]')]
+    const folders = root.querySelector<HTMLInputElement>('[data-folders]')
+    const delay = root.querySelector<HTMLInputElement>('[data-delay]')
+    const note = root.querySelector<HTMLElement>('[data-note]')
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"] pre code`)
+
+    const render = () => {
+      const tokens = boxes.filter((box) => box.checked).map((box) => box.value)
+      for (const panel of root.querySelectorAll<HTMLElement>('[data-when-action]')) panel.hidden = panel.dataset.whenAction !== action
+      const robots = out('robots')
+      const nginx = out('nginx')
+      const cloudflare = out('cloudflare')
+      if (!robots || !nginx || !cloudflare || !note) return
+      if (!tokens.length) {
+        robots.textContent = nginx.textContent = cloudflare.textContent = '# Pick at least one crawler.'
+        note.textContent = ''
+        return
+      }
+      const agents = tokens.map((token) => `User-agent: ${token}`).join('\n')
+      const sending = boxes.filter((box) => box.checked && box.dataset.sends === 'true').map((box) => box.value)
+      const ua = sending.map((token) => `lower(http.user_agent) contains "${quote(token.toLowerCase())}"`).join(' or ')
+      const uaExpression = sending.length > 1 ? `(${ua})` : ua
+      const match = `"(${regex(sending)})"`
+      const tokenOnly = '# These are robots.txt tokens only. They send no requests\n# of their own, so a server or firewall rule can’t match them.'
+      const list = paths(folders?.value ?? '')
+      const seconds = Math.min(60, Math.max(1, Math.round(Number(delay?.value) || 10)))
+      const copyStar = `# A group that names a crawler replaces your User-agent: * group\n# for it, so copy any Disallow lines you need from that group here.\n`
+
+      if (action === 'block') {
+        robots.textContent = `${agents}\nDisallow: /`
+        nginx.textContent = sending.length ? `# In the server block\nif ($http_user_agent ~* ${match}) {\n    return 403;\n}` : tokenOnly
+        cloudflare.textContent = sending.length ? `${uaExpression}\n\n# Action: Block` : tokenOnly
+        note.textContent = 'Robots.txt asks the real crawler to stay away. The firewall rules stop anything that sends the user agent, real or fake, and stop the crawler reading your robots.txt too, so use one or the other.'
+      } else if (action === 'folders') {
+        const shown = list.length ? list : ['/private/']
+        robots.textContent = `${copyStar}${agents}\n${shown.map((path) => `Disallow: ${path}`).join('\n')}`
+        nginx.textContent = !sending.length ? tokenOnly : `# In the server block\nset $bot_block "";\nif ($http_user_agent ~* ${match}) {\n    set $bot_block "1";\n}\nif ($request_uri ~ "^(${shown.map((path) => path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})") {\n    set $bot_block "\${bot_block}1";\n}\nif ($bot_block = "11") {\n    return 403;\n}`
+        cloudflare.textContent = !sending.length ? tokenOnly : `${uaExpression} and (${shown.map((path) => `starts_with(http.request.uri.path, "${quote(path)}")`).join(' or ')})\n\n# Action: Block`
+        note.textContent = 'Robots.txt paths match from the start of the URL, so /search also covers /search-results. End a folder with a slash to keep it to that folder.'
+      } else if (action === 'slow') {
+        const perMinute = Math.max(1, Math.round(60 / seconds))
+        if (ignoresDelay) {
+          // Google ignores Crawl-delay and asks for 500, 503 or 429 answers
+          // only in an emergency, for a day or two at most.
+          robots.textContent = '# Google ignores Crawl-delay, so robots.txt cannot slow Googlebot.\n# For a lasting change, file a special request in Search Console.'
+          nginx.textContent = sending.length
+            ? `# For an emergency only. Remove it within a day or two.\n# In the server block\nif ($http_user_agent ~* ${match}) {\n    return 503;\n}`
+            : tokenOnly
+          cloudflare.textContent = sending.length
+            ? `${uaExpression} and cf.client.bot\n\n# Use this in a rate limiting rule, for a day or two at most.`
+            : tokenOnly
+          note.textContent = 'Google asks for 500, 503 or 429 answers only to slow it urgently, for a few hours or a day or two. If the same URLs keep failing for several days, Google may drop them from its index.'
+        } else {
+          robots.textContent = `${copyStar}${agents}\nCrawl-delay: ${seconds}`
+          // Each crawler gets one key, so the limit covers all its addresses.
+          nginx.textContent = sending.length
+            ? `# In the http block\nmap $http_user_agent $bot_limit {\n    default "";\n${sending.map((token) => `    ~*${regex([token])} "${token}";`).join('\n')}\n}\nlimit_req_zone $bot_limit zone=bots:10m rate=${perMinute}r/m;\n\n# In the server block\nlimit_req zone=bots burst=5;\nlimit_req_status 429;`
+            : tokenOnly
+          cloudflare.textContent = sending.length ? `${uaExpression}\n\n# Use this in a rate limiting rule, with the rate you want.` : tokenOnly
+          note.textContent = 'The nginx rule counts each crawler across all its addresses and answers extra requests with 429 Too Many Requests. Requests from other visitors are not limited.'
+        }
+      } else if (action === 'fakes') {
+        robots.textContent = '# Robots.txt cannot stop fake crawlers. They ignore it.\n# Use the Cloudflare rule, or match the owner’s IP list on your server.'
+        nginx.textContent = !sending.length ? tokenOnly : '# nginx cannot verify a crawler from its user agent alone.\n# Allow the owner’s published IP ranges for these user agents\n# and deny the rest, or verify in your app with reverse DNS.'
+        cloudflare.textContent = sending.length ? `${uaExpression} and not cf.client.bot\n\n# Action: Block` : tokenOnly
+        note.textContent = 'Cloudflare’s known bots field is true only for crawlers it has verified, so this blocks requests that send the user agent from anywhere else. Check your logs first, because a crawler Cloudflare hasn’t verified is blocked too.'
+      } else {
+        robots.textContent = `${copyStar}${agents}\nAllow: /`
+        nginx.textContent = '# Nothing to add. Check no other rule in your config\n# returns 403 or 429 for these user agents.'
+        cloudflare.textContent = !sending.length ? tokenOnly : `${uaExpression} and cf.client.bot\n\n# Action: Skip, for the bot and firewall rules that would block it`
+        note.textContent = 'Allow is the default, so you only need the group when a rule for all crawlers (*) blocks these pages. The Cloudflare skip rule lets only the verified crawler past your other rules.'
+      }
+    }
+
+    for (const item of root.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')) {
+      item.addEventListener('click', () => {
+        action = (item.dataset.toggleItem as Action) ?? 'block'
+        for (const other of root.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')) {
+          const on = other === item
+          other.dataset.state = on ? 'on' : 'off'
+          other.setAttribute('aria-pressed', on ? 'true' : 'false')
+        }
+        render()
+      })
+    }
+    for (const input of [...boxes, folders, delay]) input?.addEventListener('input', render)
+    render()
+  }
+</script>

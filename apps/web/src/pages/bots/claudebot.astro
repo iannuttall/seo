@@ -1,0 +1,178 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import VerticalBars from '@/components/blog/VerticalBars.astro'
+import BotGuide from '@/components/bots/BotGuide.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY, RADAR_AI_SHARE, RADAR_CRAWLS_PER_REFERRAL } from '@/content/bots/log-study'
+import { CRAWLERS } from '@/lib/bots'
+
+const HELP = 'https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler'
+const LIST = 'https://claude.com/crawling/bots.json'
+const log = LOG_STUDY.bots
+const n = (value: number) => value.toLocaleString('en-US')
+
+const facts = [
+  { label: 'Owner', value: 'Anthropic' },
+  { label: 'What it does', value: 'Collects pages that could be used to train Anthropic’s Claude models', href: HELP },
+  { label: 'User agent', value: CRAWLERS.claudebot.userAgent, code: true },
+  { label: 'robots.txt token', value: 'ClaudeBot', code: true, href: HELP },
+  { label: 'IP list', value: 'claude.com/crawling/bots.json, the IPv4 ranges Anthropic’s bots crawl from', href: LIST },
+  { label: 'Reverse DNS', value: 'Anthropic doesn’t publish a host name to check, so use the IP list' },
+  { label: 'Crawl-delay', value: 'Supported. Anthropic’s own example asks for one second between requests', href: HELP },
+  { label: 'Runs JavaScript', value: 'No, in Vercel’s crawler study. It reads the HTML your server sends', href: 'https://vercel.com/blog/the-rise-of-the-ai-crawler' },
+  { label: 'Contact', value: 'claudebot@anthropic.com, from an email that includes the domain you’re asking about', href: HELP },
+]
+
+const bots = [
+  {
+    title: 'ClaudeBot collects pages for training',
+    text: 'Anthropic says blocking it “signals that the site’s future materials should be excluded from our AI model training datasets.” Pages it already has are not covered, and blocking it doesn’t take you out of Claude’s answers.',
+    href: HELP,
+  },
+  {
+    title: 'Claude-SearchBot builds Claude’s search index',
+    text: 'Blocking it “may reduce your site’s visibility and accuracy in user search results,” in Anthropic’s words. This is the one to keep if you want Claude to find and cite your pages.',
+    href: HELP,
+  },
+  {
+    title: 'Claude-User opens a page when a person asks',
+    text: 'Unlike ChatGPT-User, it follows robots.txt. Blocking it stops Claude reading your page for someone who asked about it, which “may reduce your site’s visibility for user-directed web search.”',
+    href: HELP,
+  },
+  {
+    title: 'Claude-Agent is a browser, not one of the three bots',
+    text: 'Claude’s hosted browser adds Claude-Agent to a normal browser user agent and comes from its own addresses. Anthropic controls it separately from the three robots.',
+    href: 'https://support.claude.com/en/articles/18234133',
+  },
+]
+
+const stats = [
+  { value: n(log.ClaudeBot.requests), label: 'ClaudeBot requests in seven days', text: `On ${log.ClaudeBot.sites} of the 71 sites. All but ${log.ClaudeBot.fakeRequests} came from Anthropic’s published addresses.` },
+  { value: '99.4%', label: 'Of them went to one site', text: 'About 6.47 million fetches of roughly 560 URLs, so the typical URL was fetched about 7,100 times in a week. Googlebot made about 40,800 requests to the same site.' },
+  { value: n(log['Claude-SearchBot'].requests), label: 'Claude-SearchBot requests', text: `On ${log['Claude-SearchBot'].sites} sites. ${log['Claude-SearchBot'].status.redirect}% of them got a redirect, more than any other bot here.` },
+  { value: `${n(51_717)} of ${n(log['Claude-User'].requests)}`, label: 'Claude-User requests from outside bots.json', text: 'They came from 160.79.104.0/21, a network registered to Anthropic, PBC. It isn’t one of the crawler ranges Anthropic publishes in bots.json. Another 2,646 sent a Claude Code user agent, from many different addresses.' },
+]
+
+const faq = [
+  {
+    question: 'Is ClaudeBot the same as Clawdbot?',
+    answer: 'No. ClaudeBot is Anthropic’s web crawler. Clawdbot was the first name of OpenClaw, an open-source AI agent that runs on your own computer and can use Claude as its model. OpenClaw doesn’t crawl the web for Anthropic, and Anthropic’s robots.txt tokens don’t control it.',
+    links: [{ text: 'OpenClaw', href: 'https://openclaw.ai/blog/introducing-openclaw' }],
+  },
+  {
+    question: 'Does blocking ClaudeBot remove my site from Claude?',
+    answer: 'No. ClaudeBot only collects pages for training. Claude finds pages for its answers with Claude-SearchBot and opens them for a person with Claude-User, and each has its own robots.txt token. Block ClaudeBot and allow the other two to stay out of training and stay in Claude’s answers.',
+  },
+  {
+    question: 'Does ClaudeBot respect robots.txt?',
+    answer: 'Anthropic says all three of its bots honour robots.txt and won’t try to get past a CAPTCHA. In our logs, ClaudeBot fetched robots.txt 1,320 times across 33 sites in seven days, from Anthropic’s own addresses.',
+    links: [{ text: 'Anthropic says', href: HELP }],
+  },
+  {
+    question: 'How do I slow ClaudeBot down?',
+    answer: 'Add a Crawl-delay line to a ClaudeBot group in robots.txt. Anthropic supports it, and its own example asks for one second between requests. A group that names ClaudeBot replaces your rules for all crawlers (the * group) for it, so copy any Disallow lines it still needs.',
+    links: [{ text: 'Anthropic supports it', href: HELP }],
+  },
+  {
+    question: 'Should I block ClaudeBot by IP address?',
+    answer: 'Anthropic says blocking its addresses instead of using robots.txt “may not work correctly or persistently guarantee an opt-out,” because it stops Anthropic reading your robots.txt. Use robots.txt for the real ClaudeBot, and a firewall rule for fakes that use its name from other addresses.',
+    links: [{ text: 'Anthropic says', href: HELP }],
+  },
+  {
+    question: 'How does the “no AI training” signal work with ClaudeBot?',
+    answer: 'Anthropic began recognising a machine-readable “no AI training” preference, based on an IETF draft, in late October and is rolling it out over time. A robots.txt rule that names ClaudeBot wins over it for that path. Without one, Anthropic follows the general signal.',
+    links: [{ text: 'an IETF draft', href: 'https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal' }],
+  },
+  {
+    question: 'Does ClaudeBot run JavaScript?',
+    answer: 'No. Vercel’s crawler study found ClaudeBot fetches the HTML your server sends without running scripts, so content that only JavaScript draws is invisible to them. The Googlebot tester shows how much of a page is in the HTML before scripts run.',
+    links: [
+      { text: 'Vercel’s crawler study', href: 'https://vercel.com/blog/the-rise-of-the-ai-crawler' },
+      { text: 'Googlebot tester', href: '/tools/googlebot-tester' },
+    ],
+  },
+  {
+    question: 'Why do I see Claude-User from addresses that aren’t in bots.json?',
+    answer: 'In our logs most of them came from 160.79.104.0/21, a network registered to Anthropic, PBC that isn’t in Anthropic’s bots.json. Those requests sent the bare user agent Claude-User. Claude Code also sends Claude-User in its user agent, and those requests came from many different addresses. An allow rule built only from bots.json would block both.',
+  },
+]
+
+const task = 'Check whether ClaudeBot, Claude-SearchBot and Claude-User can reach the pages on my site that matter, including robots.txt rules, firewall or CDN blocks, and noindex. Then tell me which ones to allow or block if I want to stay in Claude’s answers but out of its training, and help me change the rules.'
+---
+
+<BotGuide
+  bot="claudebot"
+  title="ClaudeBot user agent, IP list and how to block it"
+  description="ClaudeBot is Anthropic’s training crawler. Check if it can reach your site, see its user agent and IP list, and how it differs from Anthropic’s other bots."
+  h1="ClaudeBot, Anthropic’s training crawler"
+  lead="Check whether ClaudeBot and Anthropic’s two other bots can reach your site, then see what each one does and what blocking it costs you."
+  answer="ClaudeBot is the crawler Anthropic uses to collect pages that could train its Claude models. Blocking it in robots.txt keeps your future pages out of that training without taking you out of Claude’s answers, which come from Claude-SearchBot and Claude-User. Anthropic lists its crawler addresses in bots.json, though most Claude-User requests in our logs came from 160.79.104.0/21, a network registered to Anthropic that isn’t in bots.json. ClaudeBot isn’t Clawdbot, the AI agent now called OpenClaw."
+  facts={facts}
+  factsHeading={{ title: 'ClaudeBot at a glance', text: 'Everything here comes from Anthropic’s crawler page unless it links somewhere else. The user agent is the one seen from Anthropic’s own addresses, since Anthropic’s page gives only the token.' }}
+  stats={stats}
+  statsHeading={{ title: 'What ClaudeBot did on 71 sites in a week', text: 'We checked every request that claimed to be one of Anthropic’s bots against bots.json. ClaudeBot was the busiest crawler in the logs by far, almost all of it on one site.' }}
+  statsCaption="Seven days of Cloudflare logs from 71 sites on one account. Cloudflare samples busy traffic, so counts are its estimates. Shares of status codes cover requests from Anthropic’s addresses only."
+  rulesHeading={{ title: 'Block ClaudeBot, slow it down or allow it', text: 'Pick the bots and what to do with them. You get the robots.txt group, an nginx rule and a Cloudflare rule expression. Nothing you type leaves your browser.' }}
+  delayNote="Anthropic supports Crawl-delay and says it respects it where appropriate."
+  fakesHeading={{ title: 'How to spot a fake ClaudeBot', text: 'Anyone can send ClaudeBot’s user agent. Anthropic publishes no host name to check, so the address is the only proof.' }}
+  faq={faq}
+  task={task}
+>
+  <SplitList
+    slot="costs"
+    id="costs-heading"
+    title="What blocking each Anthropic bot costs you"
+    text="Anthropic runs three robots and gives each its own robots.txt token, so training and Claude’s answers are separate choices. I’d block ClaudeBot if you don’t want to be in training data, and leave the other two alone."
+    items={bots}
+  >
+    <CodeBlock label="Out of training, still in Claude’s answers" value={`User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nAllow: /`} />
+  </SplitList>
+
+  <Fragment slot="data">
+    <CompareBars
+      title="Requests from each Anthropic bot in seven days"
+      caption="Every request that sent each user agent, real or fake. Seven days of Cloudflare logs from 71 sites."
+      rows={[
+        { label: 'ClaudeBot', value: log.ClaudeBot.requests, note: `${log.ClaudeBot.sites} sites` },
+        { label: 'Claude-SearchBot', value: log['Claude-SearchBot'].requests, note: `${log['Claude-SearchBot'].sites} sites` },
+        { label: 'Claude-User', value: log['Claude-User'].requests, note: `${log['Claude-User'].sites} sites` },
+      ]}
+      highlight="ClaudeBot"
+      unit="requests"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Across all of Cloudflare’s network, ClaudeBot took a larger share of AI crawler requests than GPTBot in eight of the last eleven full months. Its share of AI crawler requests has held at about one in nine for most of the year, with a jump in June and July.
+    </p>
+    <VerticalBars
+      title="ClaudeBot’s share of AI crawler requests on Cloudflare"
+      caption="Cloudflare Radar, monthly average of its weekly figures, full months only."
+      data={RADAR_AI_SHARE.map((row) => ({ label: row.month, value: row.ClaudeBot }))}
+      unit="%"
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Radar also counts how many pages each company crawls for every visit its products send back. Anthropic crawled about 455 pages per referred visit over 28 days, against about 3.5 for Google.
+    </p>
+    <CompareBars
+      title="Pages crawled for each visit referred back"
+      caption="Cloudflare Radar figures for the last 28 days. Crawls by each company’s bots divided by visits its products referred."
+      rows={RADAR_CRAWLS_PER_REFERRAL.map((row) => ({ label: row.label, value: row.value }))}
+      highlight="Anthropic"
+    />
+  </Fragment>
+
+  <Fragment slot="fakes">
+    <div class="max-w-2xl space-y-4 text-base/7 text-foreground-muted">
+      <p>
+        Fakes were rare in our logs. {log.ClaudeBot.fakeRequests} of {n(log.ClaudeBot.requests)} ClaudeBot requests came from {log.ClaudeBot.fakeIps} addresses outside bots.json. No request from Anthropic’s addresses used IPv6, and bots.json lists none.
+      </p>
+      <p>
+        The most common fake gave itself away in its user agent. It sent this string 93 times from one address on a hosting network, which also claimed to be Googlebot, GPTBot and ChatGPT-User.
+      </p>
+    </div>
+    <CodeBlock label="Fake ClaudeBot user agent" value="Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ClaudeBot/1.0; +mailto:support@anthropic.com" wrap />
+    <p class="mt-4 max-w-2xl text-base/7 text-foreground-muted">
+      The real one ends <code>+claudebot@anthropic.com</code> and has no bracket after Gecko. Don’t rely on spotting that, though. A careful fake copies the string exactly, and only the address tells them apart.
+    </p>
+  </Fragment>
+</BotGuide>

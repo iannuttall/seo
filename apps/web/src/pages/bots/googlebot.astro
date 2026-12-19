@@ -1,0 +1,174 @@
+---
+import CompareBars from '@/components/blog/CompareBars.astro'
+import VerticalBars from '@/components/blog/VerticalBars.astro'
+import BotGuide from '@/components/bots/BotGuide.astro'
+import CodeBlock from '@/components/CodeBlock.astro'
+import SplitList from '@/components/SplitList.astro'
+import { LOG_STUDY, RADAR_AI_SHARE } from '@/content/bots/log-study'
+
+const GOOGLEBOT = 'https://developers.google.com/search/docs/crawling-indexing/googlebot'
+const COMMON = 'https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers'
+const VERIFY = 'https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests'
+const LIST = 'https://developers.google.com/static/crawling/ipranges/common-crawlers.json'
+const SPEC = 'https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec'
+const SLOW = 'https://developers.google.com/crawling/docs/crawlers-fetchers/reduce-crawl-rate'
+const log = LOG_STUDY.bots.Googlebot
+const n = (value: number) => value.toLocaleString('en-US')
+
+const facts = [
+  { label: 'Owner', value: 'Google' },
+  { label: 'What it does', value: 'Crawls pages for Google Search, including Discover, Images, Video mode and Google News', href: COMMON },
+  { label: 'Smartphone user agent', value: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/W.X.Y.Z Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', code: true, href: COMMON },
+  { label: 'Desktop user agent', value: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/W.X.Y.Z Safari/537.36', code: true, href: COMMON },
+  { label: 'robots.txt token', value: 'Googlebot, shared by the smartphone and desktop crawlers', href: GOOGLEBOT },
+  { label: 'IP list', value: 'common-crawlers.json, IPv4 and IPv6 prefixes', href: LIST },
+  { label: 'Reverse DNS', value: 'crawl-***-***-***-***.googlebot.com or geo-crawl-***-***-***-***.geo.googlebot.com', code: true, href: VERIFY },
+  { label: 'Crawl-delay', value: 'Ignored. Google supports only user-agent, allow, disallow and sitemap', href: SPEC },
+  { label: 'robots.txt cache', value: 'Usually up to 24 hours, longer when the file returns errors', href: SPEC },
+  { label: 'How much it reads', value: 'Up to 2MB of each HTML page or other supported file and up to 64MB of each PDF, counted before compression', href: GOOGLEBOT },
+  { label: 'Runs JavaScript', value: 'Yes, with a recent Chrome, after it has crawled the HTML', href: 'https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics' },
+]
+
+const costs = [
+  {
+    title: 'Blocking Googlebot blocks all of Google Search',
+    text: 'Google says blocking it affects Google Search, Discover and every Search feature, plus Google Images, Video and News. There is no robots.txt rule that blocks only the desktop crawler or only the smartphone one.',
+    href: GOOGLEBOT,
+  },
+  {
+    title: 'A URL blocked in robots.txt can still be indexed',
+    text: 'Google can still show it in results, without its content, when other pages link to it. To keep a page out of Google, let Googlebot crawl it and add noindex.',
+    href: GOOGLEBOT,
+  },
+  {
+    title: 'Google-Extended is the training switch',
+    text: 'Gemini training and grounding is controlled by the Google-Extended token, which sends no requests of its own. Google says it has no effect on Search or rankings. Blocking it can keep your pages out of the answers Gemini grounds in Google Search, so most sites leave it alone.',
+    href: COMMON,
+  },
+  {
+    title: 'Slow it with status codes, for a day or two',
+    text: 'Google’s fix for an emergency is to answer with 500, 503 or 429 for a couple of hours or days. It cuts the crawl rate for the whole host name, and Google warns that URLs serving errors for days can drop out of the index.',
+    href: SLOW,
+  },
+]
+
+const stats = [
+  { value: n(log.requests), label: 'Requests that said they were Googlebot', text: `On ${log.sites} of the 71 sites in seven days. ${n(log.verified)} came from Google’s published addresses.` },
+  { value: n(log.fakeIps), label: 'Addresses faking Googlebot', text: `They sent ${n(log.fakeRequests)} requests, ${((100 * log.fakeRequests) / log.requests).toFixed(1)}% of the total. Real Googlebot used ${n(log.ips)} addresses, so fakes came from almost as many places as Google did.` },
+  { value: '90%', label: 'Sent the smartphone user agent', text: 'The rest were desktop and the rare short user agents Google lists. Google says most of its crawling uses the smartphone crawler.' },
+  { value: n(log.robotsFetches), label: 'robots.txt fetches by the real Googlebot', text: 'Across 44 sites in seven days, about 27 a site a day on average. Google caches the file for up to 24 hours.' },
+]
+
+const faq = [
+  {
+    question: 'What is Googlebot used for?',
+    answer: 'Googlebot crawls pages for Google Search. Google uses what it fetches for Search, Discover and every Search feature, and for Google Images, Video mode and Google News. Other Google crawlers, such as AdsBot and GoogleOther, have their own tokens.',
+    links: [{ text: 'Google uses', href: COMMON }],
+  },
+  {
+    question: 'Can you block Googlebot?',
+    answer: 'Yes, with a Googlebot group in robots.txt, but it takes your pages out of Google Search crawling. Block single folders, not the whole site, and use noindex for pages you want out of the results, since a blocked URL can still be indexed from links.',
+    links: [{ text: 'noindex', href: 'https://developers.google.com/search/docs/crawling-indexing/block-indexing' }],
+  },
+  {
+    question: 'How often does Googlebot crawl a site?',
+    answer: 'Google says that for most sites Googlebot shouldn’t fetch more than once every few seconds on average. How often it comes back to a page depends on the site, and Search Console’s Crawl Stats report shows the real numbers for yours.',
+    links: [{ text: 'Google says', href: GOOGLEBOT }, { text: 'Crawl Stats report', href: 'https://support.google.com/webmasters/answer/9679690' }],
+  },
+  {
+    question: 'How does Googlebot see my website?',
+    answer: 'Googlebot fetches the HTML with the smartphone user agent, then renders it with a recent Chrome and runs its JavaScript. The Googlebot tester shows any page before and after scripts run, and URL Inspection in Search Console shows how Google rendered your own pages.',
+    links: [{ text: 'Googlebot tester', href: '/tools/googlebot-tester' }],
+  },
+  {
+    question: 'How do I verify Googlebot?',
+    answer: 'Match the address against Google’s common-crawlers.json, or run a reverse DNS lookup and check the name fits crawl-***.googlebot.com or geo-crawl-***.geo.googlebot.com, then look the name up and check it gives back the same address. The crawler IP checker does both.',
+    links: [{ text: 'crawler IP checker', href: '/tools/crawler-ip-checker' }],
+  },
+  {
+    question: 'Where are Googlebot’s IP ranges?',
+    answer: 'In common-crawlers.json under developers.google.com/crawling/ipranges. Google moved its crawler IP files there from /search/apis/ipranges/, and the old googlebot.json address now redirects to the new file. Special-case crawlers and user-triggered fetchers have files of their own.',
+    links: [{ text: 'common-crawlers.json', href: LIST }],
+  },
+  {
+    question: 'Does Googlebot follow Crawl-delay?',
+    answer: 'No. Google reads only user-agent, allow, disallow and sitemap lines in robots.txt. To slow Googlebot in an emergency, answer with 500, 503 or 429 for a short time, or file a special request through Search Console.',
+    links: [{ text: 'file a special request', href: 'https://search.google.com/search-console/googlebot-report' }],
+  },
+  {
+    question: 'Does blocking Google-Extended affect Googlebot?',
+    answer: 'No. Google-Extended is a robots.txt token with no crawler of its own. It controls whether pages Googlebot already fetched can train Gemini and ground its answers, and Google says it doesn’t affect Search inclusion or ranking.',
+    links: [{ text: 'Google says', href: COMMON }],
+  },
+]
+
+const task = 'Check whether Googlebot can crawl and index the pages on my site that matter, including robots.txt rules, firewall or CDN blocks, noindex and canonicals. Tell me what blocks Googlebot today and help me fix it.'
+---
+
+<BotGuide
+  bot="googlebot"
+  title="Googlebot IP ranges, user agent and how to verify it"
+  description="Check if Googlebot can reach your site, get its user agents and IP ranges, and verify an IP is really Googlebot. With how often it gets faked in real logs."
+  h1="Googlebot user agent, IP ranges and verification"
+  lead="Check whether Googlebot can reach your pages, verify that an address in your logs is really Google, and see how often Googlebot gets faked."
+  answer="Googlebot is the crawler that fetches pages for Google Search, with a smartphone and a desktop user agent that share one robots.txt token. Anyone can copy its user agent, so check the address against Google’s common-crawlers.json or with Google’s reverse and forward DNS check. In our logs, 440 addresses faked Googlebot in a single week. Google ignores Crawl-delay, so slow it with status codes or Search Console, never robots.txt."
+  facts={facts}
+  factsHeading={{ title: 'Googlebot at a glance', text: 'Everything here comes from Google’s own crawler documentation. W.X.Y.Z is the Chrome version, which Google keeps up to date.' }}
+  stats={stats}
+  statsHeading={{ title: 'What Googlebot did on 71 sites in a week', text: 'We checked every request that claimed to be Googlebot against common-crawlers.json and Google’s DNS check. Googlebot was the most faked crawler in the logs.' }}
+  statsCaption="Seven days of Cloudflare logs from 71 sites on one account. Cloudflare samples busy traffic, so counts are its estimates."
+  rulesHeading={{ title: 'Block Googlebot from folders, or block the fakes', text: 'Pick what to do and copy the rules. Blocking the fakes is the one most sites want, since it stops scrapers without touching Google.' }}
+  action="fakes"
+  delayNote="Google ignores Crawl-delay. To slow it in an emergency, Google asks for 503 or 429 answers for a day or two at most."
+  ignoresDelay
+  fakesHeading={{ title: 'How to spot a fake Googlebot', text: 'Step 2 of Google’s DNS check accepts any googlebot.com, google.com or googleusercontent.com name. Only the names in Google’s own table prove which crawler it is, and Googlebot’s end in googlebot.com.' }}
+  faq={faq}
+  task={task}
+>
+  <SplitList
+    slot="costs"
+    id="costs-heading"
+    title="What blocking Googlebot costs you"
+    text="Googlebot is the one crawler almost every site needs. Before you block or slow it, know what each choice takes away."
+    items={costs}
+  />
+
+  <Fragment slot="data">
+    <CompareBars
+      title="Where the requests that said Googlebot came from"
+      caption="Seven days of Cloudflare logs from 71 sites. Checked against common-crawlers.json and Google’s exact reverse DNS names."
+      rows={[
+        { label: 'Google’s addresses', value: log.verified },
+        { label: 'Fakes', value: log.fakeRequests, note: `${n(log.fakeIps)} addresses` },
+      ]}
+      highlight="Fakes"
+      unit="requests"
+      keepOrder
+    />
+    <p class="max-w-2xl text-base/7 text-foreground-muted">
+      Cloudflare Radar counts Googlebot in its AI crawler category, and it makes more of those requests than any other bot. Its share fell from January to August and has climbed since.
+    </p>
+    <VerticalBars
+      title="Googlebot’s share of AI crawler requests on Cloudflare"
+      caption="Cloudflare Radar, monthly average of its weekly figures, full months only. Radar counts Googlebot in its AI crawler category."
+      data={RADAR_AI_SHARE.map((row) => ({ label: row.month, value: row.Googlebot }))}
+      unit="%"
+    />
+  </Fragment>
+
+  <Fragment slot="fakes">
+    <div class="max-w-2xl space-y-4 text-base/7 text-foreground-muted">
+      <p>
+        Most fakes were small. 302 of the {log.fakeIps} addresses sent a single request, the busiest sent about 200, and 39 were on Cloudflare’s own network.
+      </p>
+      <p>
+        43 of the fake addresses had host names ending in google.com or googleusercontent.com, mostly cache.google.com names on other companies’ networks. Four of them were Google Cloud machines whose names resolve back to the same address, so they pass step 2 of Google’s written check. None matches the names Google gives for Googlebot.
+      </p>
+    </div>
+    <CodeBlock label="Real Googlebot, from Google’s own example" value={`host 66.249.66.1\n1.66.249.66.in-addr.arpa domain name pointer crawl-66-249-66-1.googlebot.com.\n\nhost crawl-66-249-66-1.googlebot.com\ncrawl-66-249-66-1.googlebot.com has address 66.249.66.1`} />
+    <CodeBlock label="Fake, from a Google Cloud machine in our logs" value={`host 34.127.58.210\n210.58.127.34.in-addr.arpa domain name pointer 210.58.127.34.bc.googleusercontent.com.`} />
+    <p class="mt-4 max-w-2xl text-base/7 text-foreground-muted">
+      Googlebot’s names end in googlebot.com. Names under google.com and googleusercontent.com belong to Google’s other crawlers and fetchers only when they fit the masks on <a href={VERIFY} target="_blank" rel="noreferrer" class="underline underline-offset-4">Google’s verification page</a>, which the checker below follows exactly.
+    </p>
+  </Fragment>
+</BotGuide>

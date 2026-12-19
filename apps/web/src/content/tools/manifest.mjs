@@ -72,6 +72,15 @@ export const tools = [
     kind: 'worker',
   },
   {
+    id: 'crawler-ip-checker',
+    path: '/tools/crawler-ip-checker',
+    title: 'Crawler IP checker',
+    action: 'Open the crawler IP checker',
+    description:
+      'Paste an IP from your logs and see whether it’s really Googlebot, GPTBot, ClaudeBot, AhrefsBot or another crawler, from the owners’ own IP lists and DNS.',
+    kind: 'worker',
+  },
+  {
     id: 'aeo-readiness-checker',
     path: '/tools/aeo-readiness-checker',
     title: 'AEO readiness checker',

@@ -25,6 +25,9 @@ type Props = {
   breadcrumbs?: readonly SchemaBreadcrumb[]
   dateModified?: string
   datePublished?: string
+  // A page outside /tools that runs a free tool, such as a bot guide's
+  // checks, names the tool for the sign-in gate.
+  toolGate?: string
 }
 
 const {
@@ -39,6 +42,7 @@ const {
   breadcrumbs,
   dateModified,
   datePublished,
+  toolGate,
 } = Astro.props
 // Titles spend their length on the page's topic. The home page leads with
 // the brand; a title under 30 characters, too short for a search result,
@@ -61,9 +65,11 @@ const showClicky =
   analytics && import.meta.env.PROD && !isLocalHost && site.clickySiteId
 // Every tool page has the free tools' sign-in gate, named by its last
 // breadcrumb.
-const toolName = /^\/tools\/[a-z0-9-]+$/.test(canonicalPath)
-  ? breadcrumbs?.at(-1)?.label
-  : undefined
+const toolName =
+  toolGate ??
+  (/^\/tools\/[a-z0-9-]+$/.test(canonicalPath)
+    ? breadcrumbs?.at(-1)?.label
+    : undefined)
 const schema = pageSchema({
   breadcrumbs,
   canonical,

@@ -1,6 +1,7 @@
 import { readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { publishedBlogPaths } from '../src/content/blog-posts.mjs'
+import { botPaths } from '../src/content/bots/manifest.mjs'
 import { changelogPaths } from '../src/content/changelog/index.ts'
 import { cmsPaths } from '../src/content/cms.ts'
 import { docsPaths } from '../src/content/docs-nav.mjs'
@@ -70,6 +71,7 @@ const paths = [
   '/tools',
   '/examples',
   ...toolPaths,
+  ...botPaths,
   ...docsPaths,
   ...integrationPaths,
   ...cmsPaths,

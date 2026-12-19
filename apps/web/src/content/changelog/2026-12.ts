@@ -14,6 +14,20 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
     kind: 'Improved',
+    title: 'See your Domain Rating beside your competitors',
+    text: 'The free Domain Rating checker now sets your site beside up to three competitors, which you name or it finds, with linking domains for each and a year of your link history.',
+    points: [
+      'A link to the backlink checker for the sites that link to them and not you',
+      'A prompt that hands the link plan to your agent',
+    ],
+    link: {
+      href: '/tools/domain-rating-checker#shows-heading',
+      label: 'What the Domain Rating checker shows',
+    },
+  },
+  {
+    date: '2026-12-19',
+    kind: 'Improved',
     title: 'Score 25 pages of your site with the free SEO checker',
     text: 'The free SEO checker now reads up to 25 pages of your site, follows their links and scores the site out of 100, with the points each problem cost and the fix for it.',
     points: [

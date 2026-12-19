@@ -13,14 +13,24 @@ import SectionHeading from '@/components/SectionHeading.astro'
 import SetupPrompts from '@/components/SetupPrompts.astro'
 import ShortAnswer from '@/components/ShortAnswer.astro'
 import SplitList from '@/components/SplitList.astro'
-import ProtectedMetricChecker from '@/components/tools/ProtectedMetricChecker.astro'
+import DomainRatingChecker from '@/components/tools/DomainRatingChecker.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
+
+const SITE = 'my site'
+const task = `Rank ${SITE} and its Google competitors by Domain Rating with SEO Skill. Then find the sites that link to the competitors ahead of me but not to me, and tell me which of my pages each of those sites would most likely link to.`
 
 const breadcrumbs: SchemaBreadcrumb[] = [
   { label: 'Home', href: '/' },
   { label: 'Tools', href: '/tools' },
   { label: 'Domain Rating checker' },
+]
+
+const shows = [
+  { title: 'Your Domain Rating beside your competitors', text: 'Up to three sites you type, or the three that share the most Google searches with yours, ranked by Domain Rating by Ahrefs.' },
+  { title: 'The links behind each score', text: 'How many domains link to each site, from the same index, so you can see how far ahead the leader is.' },
+  { title: 'A year of your links', text: 'The domains linking to your site at the end of each of the last twelve months, with how many started and stopped linking.' },
+  { title: 'Where to close the gap', text: 'A link to the sites that link to each competitor ahead of you and not to you, and a prompt that hands the link plan to your agent.' },
 ]
 
 const reading = [
@@ -97,6 +107,11 @@ const faq = [
       'Get followed links from more websites that have strong links of their own. Many links from one site count as one. Links from pages people actually read and share tend to come with the authority that moves the score. Buying links breaks Google’s spam policies, whatever it does to a third-party score.',
   },
   {
+    question: 'Which competitors does the checker compare?',
+    answer:
+      'The ones you type, up to three. Leave the box empty and it picks the three sites that share the most Google searches with yours in the US, leaving out platforms such as YouTube, Reddit and Wikipedia that share searches with almost every site.',
+  },
+  {
     question: 'Why did my Domain Rating drop?',
     answer:
       'Either you lost linking domains, or the domains that link to you lost strength, or other sites grew faster. DR is relative to the whole web, so it can fall a little while nothing about your own links changed.',
@@ -106,7 +121,7 @@ const faq = [
 
 <BaseLayout
   title="Free Domain Rating (DR) checker for any website"
-  description="Check any website's Domain Rating by Ahrefs for free. Learn what DR measures, what a good score is, and how Domain Rating differs from Moz Domain Authority."
+  description="Check any website's Domain Rating by Ahrefs free, beside up to three competitors, with their linking domains and a year of link growth."
   canonicalPath="/tools/domain-rating-checker"
   {breadcrumbs}
   framed={false}
@@ -119,19 +134,20 @@ const faq = [
           Domain Rating checker
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
-          Get the Domain Rating by Ahrefs for your website, a client site or a
-          competitor.
+          See your site's Domain Rating by Ahrefs beside your competitors',
+          with the domains that link to each and a year of your link growth.
         </p>
       </div>
-      <div class="site-frame mt-10 sm:mt-12">
-        <ProtectedMetricChecker
-          kind="domain-rating"
-          endpoint="/api/tools/domain-rating"
-          action="domain-rating"
-          heading="Check Domain Rating"
-          description="Enter a domain."
-          buttonLabel="Check Domain Rating"
-        />
+      <div class="site-frame mt-8 max-w-3xl sm:mt-10">
+        <DomainRatingChecker>
+          <div slot="join">
+            <p class="text-base font-medium text-foreground">Find the sites that link to them and not to you.</p>
+            <p class="mt-1 mb-5 text-sm/6 text-foreground-muted">
+              Add SEO Skill to your agent and it ranks every site you compete with in Google by Domain Rating, lists the sites that link to them and not to you, and tells you which of your pages each of those sites would most likely link to.
+            </p>
+            <SetupPrompts id="domain-rating-result" task={task} site={SITE} siteFrom="#dr-site" />
+          </div>
+        </DomainRatingChecker>
       </div>
       <div class="site-frame mt-12 sm:mt-16">
         <ShortAnswer text="Domain Rating, or DR, is a 0 to 100 score from Ahrefs for the strength of a website's backlink profile. It counts the unique websites that send the domain followed links, and how strong those sites are themselves. The scale is logarithmic, so each step up is harder than the last, and a good score depends on your market. Google does not use DR, and it is not the same as Moz Domain Authority, so compare sites on one score only." />
@@ -139,6 +155,13 @@ const faq = [
     </section>
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
+      <SplitList
+        id="shows-heading"
+        title="What does the Domain Rating checker show?"
+        text="Your Domain Rating next to the sites you compete with, and the linking domains that explain the difference."
+        items={shows}
+      />
+
       <SplitList
         id="read-heading"
         title="How do you read a Domain Rating?"
@@ -238,7 +261,7 @@ const faq = [
           title="Rank your competitors by Domain Rating"
           text="Add SEO Skill to your agent and ask which sites compete with yours in Google, sorted by Domain Rating."
         />
-        <SetupPrompts id="domain-rating-setup" />
+        <SetupPrompts id="domain-rating-setup" task={task} site={SITE} siteFrom="#dr-site" inline />
       </section>
     </div>
   </main>

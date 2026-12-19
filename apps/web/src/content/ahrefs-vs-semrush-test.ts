@@ -163,7 +163,7 @@ export const testPairs: TestPair[] = [
   },
   {
     site: 10,
-    label: 'UK tide and weather site',
+    label: 'UK weather site',
     band: '1,000 to 10,000',
     real: 1006,
     ahrefs: 616,
@@ -259,7 +259,7 @@ export const testPairs: TestPair[] = [
   },
   {
     site: 17,
-    label: 'US tide and weather site',
+    label: 'US weather site',
     band: 'under 1,000',
     real: 262,
     ahrefs: 352,
@@ -283,7 +283,7 @@ export const testPairs: TestPair[] = [
   },
   {
     site: 17,
-    label: 'UK tide and weather site',
+    label: 'UK weather site',
     band: 'under 1,000',
     real: 148,
     ahrefs: 55,
@@ -355,7 +355,7 @@ export const testPairs: TestPair[] = [
   },
   {
     site: 22,
-    label: 'US tide and weather site',
+    label: 'US weather site',
     band: 'under 1,000',
     real: 74,
     ahrefs: 36,
@@ -452,7 +452,7 @@ export const historySites: HistorySite[] = [
     semrush: [0, 0, 0, 1, 1, 243, 5565, 2629, 1029, 211, 143, 34115],
   },
   {
-    label: 'US tide and weather site A',
+    label: 'US weather site A',
     real: [415, 509, 658, 1049, 1193, 1425, 2425, 2096, 836, 886, 415, 196],
     ahrefs: [883, 1261, 1431, 1172, 857, 1194, 1560, 1919, 1434, 672, 367, 214],
     semrush: [
@@ -460,7 +460,7 @@ export const historySites: HistorySite[] = [
     ],
   },
   {
-    label: 'US tide and weather site B',
+    label: 'US weather site B',
     real: [28, 66, 69, 72, 96, 136, 885, 2278, 2395, 2288, 1286, 483],
     ahrefs: [17, 23, 19, 27, 27, 29, 181, 1502, 1960, 2744, 2344, 1170],
     semrush: [50, 59, 45, 74, 89, 90, 485, 1652, 4199, 5218, 4549, 3984],

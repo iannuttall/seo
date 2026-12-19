@@ -522,7 +522,7 @@ const faq = [
           text={`${sitesTested} sites we run or have Search Console access to, each checked in the US, the UK or both.`}
         />
         <ul class="max-w-3xl divide-y divide-border text-base leading-7 text-foreground-muted">
-          <li class="py-3">The sites are reference sites, local services sites, data lookup sites, directories, tide and weather sites, a pay data site and software sites. Three of them are client sites, included with no details. None is named.</li>
+          <li class="py-3">The sites are reference sites, local services sites, data lookup sites, directories, weather sites, a pay data site and software sites. Three of them are client sites, included with no details. None is named.</li>
           <li class="py-3">Each site and country pair needed at least 50 real clicks in the 30 days before the test, so a few clicks either way can’t make a huge miss. That left {pairs} pairs from {n(Math.min(...testPairs.map((pair) => pair.real)))} to {n(Math.max(...testPairs.map((pair) => pair.real)))} clicks.</li>
           <li class="py-3">Real clicks come from Search Console’s web search results, final data only, for the whole domain in that country. Ahrefs’ estimates use the whole domain with subdomains. Semrush’s come from its Domain Overview for the root domain on the desktop database, with its older traffic model, while Search Console counts clicks from every device. DataForSEO’s use the domain in that country. All three were read in the same week.</li>
           <li class="py-3">Search Console leaves out anonymized queries for privacy, so a site’s real number of searches is higher than the query counts used for keyword coverage.</li>

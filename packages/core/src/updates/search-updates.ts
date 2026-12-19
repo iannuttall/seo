@@ -42,6 +42,57 @@ export interface SearchUpdate {
   sourceUrl: string
 }
 
+const MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+]
+
+// Midnight on a US/Pacific calendar day, as an ISO time in UTC.
+function pacificMidnight(year: number, month: number, day: number) {
+  const guess = Date.UTC(year, month, day)
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles',
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+      .formatToParts(new Date(guess))
+      .map((part) => [part.type, part.value]),
+  )
+  const shown = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour),
+    Number(parts.minute),
+  )
+  return `${new Date(guess + (guess - shown)).toISOString().slice(0, 19)}+00:00`
+}
+
+// Google sometimes posts a release days after it happened: "Released the
+// December 2026 core update on December 2, 2026", posted on 16 December.
+// The date in the text wins over the time of the post.
+function releaseStart(post: { when: string; text: string }) {
+  const match = post.text.match(/\bon (\w+) (\d{1,2}), (\d{4})/)
+  const month = match ? MONTHS.indexOf(match[1]?.toLowerCase() ?? '') : -1
+  if (!match || month < 0) return post.when
+  return pacificMidnight(Number(match[3]), month, Number(match[2]))
+}
+
 // Google posts "Preannounced the ..." ahead of a release and "Released the
 // ..." when it starts.
 function released(incident: SearchStatusIncident) {
@@ -53,7 +104,10 @@ function released(incident: SearchStatusIncident) {
   const release = posts
     .filter((post) => /^released\b/i.test(post.text.trim()))
     .sort((a, b) => a.when.localeCompare(b.when))[0]
-  return { announced: preannounced.when, start: release?.when }
+  return {
+    announced: preannounced.when,
+    start: release ? releaseStart(release) : undefined,
+  }
 }
 
 function classifyUpdate(name: string, product: string): SearchUpdate['type'] {

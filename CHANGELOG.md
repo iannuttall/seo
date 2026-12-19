@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.93.0
+
+### Changed
+
+- The package, CLI help and MCP server describe SEO Skill as "Fix your SEO
+  and win customers" instead of "Autonomous SEO and AI search".
+- The MCP server's instructions start work on a site with `seo_next`, keep
+  `seo_report` for traffic questions, and mention autopilot, `seo_account`
+  and `seo_feedback`. They also say Index My Site can be paid from the
+  plan's usage.
+- `seo report --help` no longer says "Start here", which clashed with
+  `seo next`.
+
 ## 0.92.0
 
 ### Changed

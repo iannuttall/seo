@@ -64,10 +64,13 @@ const plain = (text: string) => text.replace(/`/g, '')
 
 // Each entry has its own page, such as
 // /changelog/2026-12-19-free-tools-go-up-to-100-checks-a-day-on-a-plan, from
-// its date and title. Changing a shipped entry's title changes its address.
+// its date and title, with apostrophes dropped. Changing a shipped entry's
+// title changes its address.
 export const entrySlug = (entry: ChangelogEntry) =>
   `${entry.date}-${plain(entry.title)
     .toLowerCase()
+    // "crawler's" becomes "crawlers", not "crawler-s".
+    .replace(/['’]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')}`
 

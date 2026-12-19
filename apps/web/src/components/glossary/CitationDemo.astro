@@ -1,0 +1,52 @@
+---
+// Under the AI citation entry: a made-up AI answer with one mention and one
+// citation marked, and Bing's citation share worked out from two counts.
+// Runs in the browser and sends nothing anywhere.
+import FormInput from '@/components/FormInput.astro'
+---
+
+<div class="grid min-w-0 grid-cols-1 gap-2">
+  <figure class="min-w-0">
+    <div class="h-full rounded-lg bg-muted p-4 sm:p-6">
+      <p class="text-sm/6 text-foreground-muted">An AI answer</p>
+      <p class="mt-2 rounded-md bg-background p-4 text-sm/6 text-foreground">
+        For a small shop, a hosted store builder is the quickest start. <mark class="rounded-sm bg-warning-soft px-1 text-foreground">Example Shops</mark> is often recommended for its templates. Fees vary by plan and payment method.{' '}<span class="inline-flex items-center rounded-full bg-info-soft px-2 text-xs/5 font-medium text-foreground">example.org</span>
+      </p>
+      <ul class="mt-4 space-y-1.5 text-sm/6 text-foreground-muted">
+        <li><mark class="rounded-sm bg-warning-soft px-1 text-foreground">Example Shops</mark> is a mention. The answer uses the name, with no link.</li>
+        <li><span class="rounded-full bg-info-soft px-2 text-xs/5 font-medium text-foreground">example.org</span> is a citation. It links to the page that supports the line before it.</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="min-w-0" data-citation-share>
+    <div class="h-full rounded-lg bg-muted p-4 sm:p-6">
+      <p class="text-sm font-medium text-foreground">Work out citation share</p>
+      <label class="mt-4 block text-sm/6 text-foreground-muted" for="share-yours">Citations to your site for one grounding query</label>
+      <FormInput id="share-yours" class="mt-1 max-w-40" type="number" min="0" inputmode="numeric" value="3" data-share-yours />
+      <label class="mt-3 block text-sm/6 text-foreground-muted" for="share-all">Citations to every site for that query</label>
+      <FormInput id="share-all" class="mt-1 max-w-40" type="number" min="1" inputmode="numeric" value="40" data-share-all />
+      <p class="mt-4 text-sm/6 text-foreground" aria-live="polite">Citation share <span class="text-2xl font-medium tabular-nums" data-share-out>7.5%</span></p>
+    </div>
+  </figure>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-citation-share]')) {
+    const yours = root.querySelector<HTMLInputElement>('[data-share-yours]')
+    const all = root.querySelector<HTMLInputElement>('[data-share-all]')
+    const out = root.querySelector<HTMLElement>('[data-share-out]')
+    const render = () => {
+      if (!yours || !all || !out) return
+      const mine = Number(yours.value)
+      const total = Number(all.value)
+      if (!Number.isFinite(mine) || !Number.isFinite(total) || total <= 0 || mine < 0 || mine > total) {
+        out.textContent = 'Check the counts'
+        return
+      }
+      out.textContent = `${Math.round((mine / total) * 1000) / 10}%`
+    }
+    yours?.addEventListener('input', render)
+    all?.addEventListener('input', render)
+    render()
+  }
+</script>

@@ -26,6 +26,11 @@
       "workerd": "./src/extract/agent-page.ts",
       "import": "./dist/extract/agent-page.js"
     },
+    "./crawl-audit": {
+      "types": "./src/analyze/crawler/hosted-audit.ts",
+      "workerd": "./src/analyze/crawler/hosted-audit.ts",
+      "import": "./dist/analyze/crawler/hosted-audit.js"
+    },
     "./spam-page": {
       "types": "./src/extract/spam-page.ts",
       "workerd": "./src/extract/spam-page.ts",

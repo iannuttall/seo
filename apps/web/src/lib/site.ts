@@ -4,7 +4,7 @@ export const site = {
   url: 'https://seoskill.dev',
   mcpUrl: 'https://seoskill.dev/mcp',
   description:
-    'Autonomous SEO and AI search for SaaS and B2B teams. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages.',
+    'An AI SEO tool that helps you win customers from Google and AI search, such as ChatGPT and AI Overviews, using SEO best practice.',
   repository: 'https://github.com/iannuttall/seo',
   issues: 'https://github.com/iannuttall/seo/issues',
   advisory: 'https://github.com/iannuttall/seo/security/advisories/new',

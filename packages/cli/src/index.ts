@@ -200,7 +200,7 @@ const allHelpSections: HelpSection[] = [
 function printHelpSections(sections: HelpSection[]): void {
   printHeading(
     `seo v${pkg.version}`,
-    'Autonomous SEO and AI search for SaaS and B2B teams, run by your AI agent.',
+    'Fix your SEO and win customers from Google and AI answers, with your AI agent.',
   )
   process.stdout.write('\n')
   printCatalog(
@@ -230,7 +230,7 @@ const main = defineCommand({
   meta: {
     name: 'seo',
     version: pkg.version,
-    description: 'Autonomous SEO and AI search: the seo CLI and MCP server',
+    description: 'Fix your SEO and win customers: the seo CLI and MCP server',
   },
   subCommands: {
     init: initCommand,

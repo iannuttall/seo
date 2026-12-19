@@ -11,7 +11,7 @@ const docsSection = (title) =>
 export const llmsTxt = {
   title: 'SEO Skill',
   summary:
-    "Autonomous SEO and AI search for SaaS and B2B teams. Your agent finds where Google and AI answers send buyers to competitors, then fixes your pages and builds the ones you're missing.",
+    "An AI SEO tool that helps you win customers from Google and AI search, such as ChatGPT and AI Overviews, using SEO best practice.",
   sections: [
     {
       heading: 'Start here',

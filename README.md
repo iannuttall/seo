@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-# Autonomous SEO And AI Search To Get Customers
+# Fix Your SEO And Win Customers From Google, ChatGPT And Claude
 
 [![npm](https://img.shields.io/npm/v/seo?style=flat-square)](https://www.npmjs.com/package/seo)
 [![GitHub stars](https://img.shields.io/github/stars/iannuttall/seo?style=flat-square)](https://github.com/iannuttall/seo/stargazers)

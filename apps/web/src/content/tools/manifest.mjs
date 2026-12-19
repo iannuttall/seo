@@ -149,7 +149,7 @@ export const tools = [
     title: 'People Also Ask tool',
     action: 'Open the People Also Ask tool',
     description:
-      'List the People Also Ask questions Google shows for a keyword, with the page that answers each one and its estimated traffic.',
+      'List the People Also Ask questions and related searches Google shows for a keyword, with the page that answers each question and its estimated traffic.',
     kind: 'protected',
   },
   {

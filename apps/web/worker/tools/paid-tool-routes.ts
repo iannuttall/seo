@@ -722,6 +722,8 @@ export function handlePeopleAlsoAsk(
               : null,
           }
         }),
+        // The same results page's People also search for box.
+        relatedSearches: serp.relatedSearches?.[0]?.searches ?? [],
         trafficFailed: failed,
         partial: serp.partial,
         checkedAt: new Date().toISOString(),

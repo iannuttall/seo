@@ -109,6 +109,7 @@ export {
   type LocalPack,
   overlapKey,
   type PeopleAlsoAsk,
+  type RelatedSearches,
 } from './research-serp.js'
 export * from './rows.js'
 export * from './shared.js'

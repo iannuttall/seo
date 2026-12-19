@@ -137,6 +137,15 @@ const agentTask = {
             </table>
           </div>
         </div>
+        {kind === 'paa' ? (
+          <div data-related hidden class="space-y-3 border-t border-border pt-4">
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-foreground">People also search for</p>
+              <p data-related-note class="text-xs leading-5 text-foreground-muted"></p>
+            </div>
+            <ul data-related-list class="flex flex-wrap gap-2"></ul>
+          </div>
+        ) : null}
         <p data-notes class="border-t border-border pt-3 text-xs leading-5 text-foreground-muted"></p>
       </div>
     </Card>
@@ -167,6 +176,7 @@ const agentTask = {
       title: string | null
       traffic: number | null
     }[]
+    relatedSearches?: string[]
     trafficFailed: boolean
     partial: boolean
   }
@@ -354,6 +364,32 @@ const agentTask = {
         'Google answers most of these questions with its own AI text, not a link. The page shown is the first result when the question itself is searched, unless Google linked a page in the box. ',
         `Traffic is DataForSEO's estimate of the page's monthly organic visits in ${where}, from all its keywords, not Search Console data. n/a means DataForSEO has no estimate for the page, or the page is not known.`,
       ]
+      const related = $<HTMLElement>('[data-related]')
+      const relatedList = $<HTMLElement>('[data-related-list]')
+      const relatedNote = $<HTMLElement>('[data-related-note]')
+      const searches = result.relatedSearches ?? []
+      if (related && relatedList && relatedNote) {
+        relatedNote.textContent = searches.length
+          ? 'The searches Google listed on the same results page. Pick one to look it up next.'
+          : 'Google showed no People also search for box on this results page. It comes and goes between searches, so try again later or on a broader keyword.'
+        relatedList.replaceChildren(
+          ...searches.map((search) => {
+            const item = document.createElement('li')
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.className = 'rounded-md bg-background px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:text-primary'
+            button.textContent = search
+            button.addEventListener('click', () => {
+              target.value = search
+              form.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              target.focus({ preventScroll: true })
+            })
+            item.append(button)
+            return item
+          }),
+        )
+        related.hidden = false
+      }
       if (result.trafficFailed) parts.push(' The traffic lookup failed this time, so every estimate is missing, not zero.')
       if (result.partial) parts.push(' DataForSEO could not fetch every page of results, so some questions may be missing.')
       notes.replaceChildren(...parts)

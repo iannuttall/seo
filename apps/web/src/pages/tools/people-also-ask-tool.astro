@@ -60,6 +60,12 @@ const faq = [
       "DataForSEO's estimate of the page's monthly organic visits in that country, across every keyword it ranks for. It is a model, not the site's own analytics. n/a means DataForSEO has no estimate for the page.",
   },
   {
+    question: 'What is the People also search for list?',
+    answer:
+      "The related searches Google listed on the same results page, under its People also search for heading. Google changes this list from one search to the next, so treat one look as a sample. Pick a search to put it in the keyword box and look it up next. The guide to People also search for explains the box.",
+    links: [{ text: 'guide to People also search for', href: '/blog/people-also-search-for' }],
+  },
+  {
     question: 'Is this People Also Ask tool free?',
     answer: 'Yes. You get one free lookup a month without an account, then 3 a day when you sign in free with Google. Your agent can pull questions for every topic you plan, on your plan\'s usage or your own DataForSEO key.',
   },
@@ -73,7 +79,7 @@ const faq = [
 
 <BaseLayout
   title="Free People Also Ask tool with answer pages"
-  description="Find the People Also Ask questions Google shows for any keyword for free, with the page that answers each one and that page's estimated monthly traffic."
+  description="Find the People Also Ask questions and related searches Google shows for any keyword for free, with the page that answers each question."
   canonicalPath="/tools/people-also-ask-tool"
   {breadcrumbs}
   framed={false}
@@ -87,7 +93,8 @@ const faq = [
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground-muted">
           List the questions Google shows under a keyword, the page that
-          answers each one, and how much traffic that page gets.
+          answers each one, how much traffic that page gets, and the related
+          searches Google lists beside them.
         </p>
       </div>
       <div class="site-frame mt-10 sm:mt-12">
@@ -99,7 +106,7 @@ const faq = [
         />
       </div>
       <div class="site-frame mt-12 sm:mt-16">
-        <ShortAnswer text="The People Also Ask tool lists the questions Google shows in the People Also Ask box for a keyword, in the order Google showed them, with the page that answers each one and that page's estimated monthly organic traffic. Google now answers most of these questions with its own AI text, so for those the tool shows the top result for the question instead. A question whose answer page gets steady traffic is a topic people search for." />
+        <ShortAnswer text="The People Also Ask tool lists the questions Google shows in the People Also Ask box for a keyword, in the order Google showed them, with the page that answers each one and that page's estimated monthly organic traffic. Google now answers most of these questions with its own AI text, so for those the tool shows the top result for the question instead. A question whose answer page gets steady traffic is a topic people search for. Under the table, the tool lists the searches Google showed under People also search for on the same results page." />
       </div>
     </section>
 

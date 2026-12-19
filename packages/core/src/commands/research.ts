@@ -97,8 +97,8 @@ import {
   aiOverviewNote,
   fromWebNote,
   localPackNote,
-  peopleAlsoAskNote,
   RESOLVE_INPUT,
+  searchBoxNotes,
   serpBlocksText,
   serpWaiting,
   unresolvedNote,
@@ -766,9 +766,7 @@ export async function runResearch(
           ? ['No AI Overview on these results pages.']
           : []),
       ...(fromWeb.length ? [fromWebNote(fromWeb)] : []),
-      ...(peopleAlsoAsk?.length
-        ? [peopleAlsoAskNote(peopleAlsoAsk, request.keywords.length)]
-        : []),
+      ...searchBoxNotes(result, request.keywords.length),
       ...(localPacks?.length
         ? [localPackNote(localPacks, request.keywords.length)]
         : location && input.action === 'serp' && rows.length
@@ -887,6 +885,7 @@ export async function runResearch(
         ? {
             aiOverviews: aiOverviews ?? [],
             peopleAlsoAsk: peopleAlsoAsk ?? [],
+            relatedSearches: result.relatedSearches ?? [],
             localPacks: localPacks ?? [],
             fromWeb,
           }

@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-19',
+    kind: 'Improved',
+    title: 'See what people also search for on any results page',
+    text: 'When your agent checks a Google results page, it now lists the searches Google shows under People also search for. The free People Also Ask tool lists them under the questions too.',
+    link: {
+      href: '/docs/research#see-the-people-also-search-for-box-on-a-results-page',
+      label: 'See the People also search for box',
+    },
+  },
+  {
+    date: '2026-12-19',
     kind: 'Fixed',
     title: 'The December 2026 core update starts on 2 December',
     text: 'Google released the December 2026 core update on 2 December but only said so on 16 December. The update checker, Google update alerts and your agent’s traffic drop check now start it on 2 December, so a drop in early December finds it.',

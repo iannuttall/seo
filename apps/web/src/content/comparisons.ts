@@ -70,7 +70,7 @@ const related = {
   },
   ahrefsVsSemrush: {
     title: 'Ahrefs vs Semrush',
-    text: 'The two biggest SEO suites side by side, on price, free use, history and agent access.',
+    text: 'Both tools’ traffic, keyword and ranking estimates tested against real Search Console data, plus price.',
     href: '/alternatives/ahrefs-vs-semrush',
     link: 'Compare Ahrefs and Semrush',
   },
@@ -94,17 +94,20 @@ const related = {
   },
 }
 
+// Semrush's main databases go back to January 2012.
+const semrushHistoryYears = new Date().getFullYear() - 2012
+
 export const comparisons: Record<string, Comparison> = {
   'ahrefs-vs-semrush': {
     slug: 'ahrefs-vs-semrush',
-    title: 'Ahrefs vs Semrush compared on price and free plans',
+    title: 'Ahrefs vs Semrush tested against Search Console',
     description:
-      'Ahrefs vs Semrush on price, free plans, trials, history, extra users and AI agent access, with where each one comes out ahead.',
+      'Ahrefs and Semrush traffic, keyword and ranking estimates checked against Search Console, with database size, price and which to pick.',
     h1: 'Ahrefs vs Semrush',
-    lead: 'Which of the two big SEO suites fits how you work, by price, free use, history and what your AI agent can read.',
+    lead: 'We checked both tools’ traffic, keyword and ranking estimates against Search Console for sites we run, then compared how much data each holds and what it costs.',
     answer:
-      'Pick Ahrefs if you want a backlink index from a crawler it runs itself and an AI agent that reads it on a cheaper plan, since its MCP server starts on Lite at $129 a month. Pick Semrush if you want a free plan that works on any domain, a 7-day trial, history back to 2012 or toolkits for local, ads and social. For one person their main plans cost about the same, $129 against $139 a month. If you mostly need your own site’s data and a few competitor lookups, SEO Skill does that in your AI agent from $10 a month.',
-    checked: '2026-11-03',
+      'Neither tool tells you how much search traffic a small site gets, and they miss in opposite directions, Ahrefs low and Semrush high. Both get top rankings right and usually move the same way as real clicks. Pick Semrush for many more keywords per site and longer history, and Ahrefs for an AI agent on its $129 plan.',
+    checked: '2026-12-19',
     picks: [
       {
         lead: 'Pick Ahrefs if',
@@ -120,7 +123,7 @@ export const comparisons: Record<string, Comparison> = {
         reasons: [
           'You want a free plan for researching other domains, at 10 reports a day',
           'You want to try a paid plan first, with a 7-day trial',
-          'You want monthly SEO history back to 2012, on Pro+ and up',
+          `You want ${semrushHistoryYears} years of monthly SEO history, on Pro+ and up`,
           'You also work on local listings, ads, social or traffic data, which it sells as toolkits',
         ],
       },
@@ -166,14 +169,14 @@ export const comparisons: Record<string, Comparison> = {
             label: 'History',
             values: [
               '6 months on Lite, 2 years on Standard, 5 years on Advanced',
-              'Back to January 2012 for the main databases, on Pro+ and up',
+              `About ${semrushHistoryYears} years for the main databases, on Pro+ and up`,
             ],
             ahead: 1,
           },
           {
             label: 'Extra users',
             values: [
-              '$40 to $100 a month each by plan. Lite allows 2 more',
+              '$40 to $80 a month each by plan. Lite allows 2 more',
               '$45 to $100 a month each by plan',
             ],
           },
@@ -235,7 +238,7 @@ export const comparisons: Record<string, Comparison> = {
       {
         question: 'Is Ahrefs cheaper than Semrush?',
         answer:
-          'At the bottom, yes: Ahrefs Starter is $29 a month, but it gives only 200 credits a month and no API. The main plans are close, Ahrefs Lite at $129 and Semrush SEO at $139 a month. For an AI agent the gap grows, because Ahrefs includes its MCP server on Lite and Semrush needs Starter at $199.',
+          'At the bottom it is. Ahrefs Starter is $29 a month, but it gives only 200 credits a month and no API. The main plans are close, Ahrefs Lite at $129 and Semrush SEO at $139 a month. For an AI agent the gap grows, because Ahrefs includes its MCP server on Lite and Semrush needs Starter at $199.',
       },
       {
         question: 'Which one has a free version?',
@@ -245,7 +248,7 @@ export const comparisons: Record<string, Comparison> = {
       {
         question: 'Do Ahrefs and Semrush have free trials?',
         answer:
-          'Semrush does: 7 days on SEO, Starter and Pro+, with a card, and it turns into the paid plan unless you cancel. Ahrefs says it doesn’t run free trials. The closest is a month of Starter at $29.',
+          'Semrush does. It gives 7 days on SEO, Starter and Pro+ with a card, and it turns into the paid plan unless you cancel. Ahrefs says it doesn’t run free trials. The closest is a month of Starter at $29.',
       },
       {
         question: 'Can my AI agent use Ahrefs or Semrush?',

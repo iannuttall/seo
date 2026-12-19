@@ -1,0 +1,155 @@
+---
+// Each tool's traffic estimate against real Search Console clicks, one dot
+// per test pair, on log scales. A toggle switches the tool. The shaded band
+// is everything within 2x of the real number, so a dot inside it is close.
+// The heading above the chart counts the dots in the band for the tool shown.
+import Exhibit from '@/components/blog/Exhibit.astro'
+import { compactNumber } from '@/components/blog/chart'
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+import { missFactor, type Tool, testPairs, toolNames, trafficAccuracy } from '@/content/ahrefs-vs-semrush-test'
+
+type Props = { tools: Tool[]; caption?: string }
+const { tools, caption } = Astro.props
+
+// Log axes: real clicks from 50 to 100k, estimates from 1 to 200k.
+const xMin = Math.log10(50)
+const xMax = Math.log10(100_000)
+const yMin = 0
+const yMax = Math.log10(200_000)
+const xAt = (value: number) => ((Math.log10(value) - xMin) / (xMax - xMin)) * 100
+const yAt = (value: number) => 100 - ((Math.log10(Math.max(value, 1)) - yMin) / (yMax - yMin)) * 100
+const xTicks = [100, 1_000, 10_000, 100_000]
+const yTicks = [1, 10, 100, 1_000, 10_000, 100_000]
+
+// The 2x band and the line of a perfect estimate, in the same 0 to 100 space.
+const edge = (real: number, factor: number) => `${xAt(real)},${yAt(real * factor)}`
+const lo = 50
+const hi = 100_000
+const band = `M${edge(lo, 2)} L${edge(hi, 2)} L${edge(hi, 0.5)} L${edge(lo, 0.5)} Z`
+const perfect = `M${edge(lo, 1)} L${edge(hi, 1)}`
+
+const headings = Object.fromEntries(
+  tools.map((tool) => {
+    const stats = trafficAccuracy(tool)
+    return [tool, `${toolNames[tool]} came within 2x of real clicks for ${stats.within2x} of ${stats.pairs}, over-counted ${stats.over} and under-counted ${stats.under}`]
+  }),
+)
+const first = tools[0]
+---
+
+<Exhibit caption={caption}>
+  <div data-estimate-scatter data-headings={JSON.stringify(headings)}>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <p class="max-w-xl text-pretty text-sm font-medium text-foreground" data-heading aria-live="polite">{headings[first]}</p>
+      <ToggleGroup size="sm" variant="outline">
+        {
+          tools.map((tool) => (
+            <ToggleGroupItem value={tool} data-state={tool === first ? 'on' : 'off'} aria-pressed={tool === first ? 'true' : 'false'}>
+              {toolNames[tool]}
+            </ToggleGroupItem>
+          ))
+        }
+      </ToggleGroup>
+    </div>
+    <div class="flex gap-2">
+      <div class="relative w-10 shrink-0 text-right text-xs text-foreground-soft" aria-hidden="true">
+        {yTicks.map((tick) => <span class="absolute right-0 -translate-y-1/2" style={`top: ${yAt(tick)}%`}>{compactNumber(tick)}</span>)}
+      </div>
+      <div class="relative aspect-[4/3] min-w-0 flex-1 sm:aspect-[16/9]" data-plot>
+        <p class="sr-only">Each site’s real clicks and every tool’s estimate are listed in the next chart.</p>
+        {yTicks.map((tick) => <div class="absolute inset-x-0 h-px bg-foreground/[0.07]" style={`top: ${yAt(tick)}%`} aria-hidden="true" />)}
+        {xTicks.map((tick) => <div class="absolute inset-y-0 w-px bg-foreground/[0.07]" style={`left: ${xAt(tick)}%`} aria-hidden="true" />)}
+        <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d={band} fill="var(--primary)" fill-opacity="0.08" />
+          <path d={perfect} stroke="var(--foreground-soft)" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" />
+        </svg>
+        {
+          tools.map((tool) => (
+            <ul class="absolute inset-0" data-set={tool} hidden={tool !== first} aria-hidden="true">
+              {testPairs.map((pair) => (
+                <li
+                  class:list={['es-dot', { 'es-close': missFactor(pair[tool], pair.real) <= 2 }]}
+                  style={`left:${xAt(pair.real).toFixed(2)}%;top:${yAt(pair[tool]).toFixed(2)}%`}
+                />
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+    <div class="relative ml-12 mt-2 h-4 text-xs text-foreground-soft" aria-hidden="true">
+      {xTicks.map((tick) => <span class="absolute -translate-x-1/2" style={`left: ${xAt(tick)}%`}>{compactNumber(tick)}</span>)}
+    </div>
+    <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground-muted">
+      <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-primary"></span>{' '}Within 2x of real clicks</span>
+      <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-foreground-soft"></span>{' '}Further off</span>
+      <span>Across is real clicks in Search Console, up is the tool’s estimate</span>
+    </div>
+  </div>
+</Exhibit>
+
+<style is:global>
+  .es-dot {
+    position: absolute;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    translate: -50% -50%;
+    background: var(--foreground-soft);
+    transition: scale 150ms;
+  }
+
+  .es-close {
+    background: var(--primary);
+  }
+
+  @media (hover: hover) {
+    .es-dot:hover {
+      scale: 1.4;
+    }
+  }
+</style>
+
+<script>
+  import { hideTip, showTip, showTipAt, type Tip } from '@/components/blog/tooltip'
+  import { type Tool, testPairs, toolNames } from '@/content/ahrefs-vs-semrush-test'
+
+  for (const chart of document.querySelectorAll<HTMLElement>('[data-estimate-scatter]')) {
+    const headings = JSON.parse(chart.dataset.headings ?? '{}') as Record<string, string>
+    const heading = chart.querySelector<HTMLElement>('[data-heading]')
+    const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')]
+    const sets = [...chart.querySelectorAll<HTMLElement>('[data-set]')]
+    const show = (tool: string) => {
+      for (const button of buttons) {
+        const on = button.dataset.toggleItem === tool
+        button.dataset.state = on ? 'on' : 'off'
+        button.setAttribute('aria-pressed', String(on))
+      }
+      for (const set of sets) set.hidden = set.dataset.set !== tool
+      if (heading) heading.textContent = headings[tool] ?? ''
+      hideTip()
+    }
+    for (const button of buttons) button.addEventListener('click', () => show(button.dataset.toggleItem ?? ''))
+    for (const dot of chart.querySelectorAll<HTMLElement>('.es-dot')) {
+      const tip = (): Tip => {
+        const pair = testPairs[[...(dot.parentElement?.children ?? [])].indexOf(dot)]
+        const tool = (dot.closest<HTMLElement>('[data-set]')?.dataset.set ?? 'ahrefs') as Tool
+        return {
+          title: `${pair.label}, ${pair.band} clicks`,
+          lines: [
+            { name: 'Search Console', value: pair.real.toLocaleString('en-US') },
+            { name: toolNames[tool], value: pair[tool].toLocaleString('en-US') },
+          ],
+        }
+      }
+      dot.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse') showTip(tip(), event.clientX, event.clientY)
+      })
+      dot.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse') showTipAt(tip(), dot)
+      })
+      dot.addEventListener('pointerleave', () => hideTip())
+    }
+  }
+</script>

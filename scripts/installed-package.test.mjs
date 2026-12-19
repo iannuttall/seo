@@ -252,7 +252,7 @@ test('the packed package installs and runs without the workspace', {
   )
   assert.match(
     reportHelp.stdout,
-    /Start here. No --site: last week across your audited sites/,
+    /Questions about search traffic. No --site: last week across your audited sites/,
   )
 
   const mcp = await execFileAsync(

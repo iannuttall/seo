@@ -19,15 +19,18 @@ type Props = {
   prefix?: string
   // Keep the rows in the order given instead of largest first.
   keepOrder?: boolean
+  // The value a full bar stands for, such as 100 for percentages, so bars
+  // keep their true proportions. Defaults to the largest row.
+  max?: number
   title?: string
   caption?: string
 }
 
-const { rows, highlight = [], unit = '', prefix = '', keepOrder = false, title, caption } = Astro.props
+const { rows, highlight = [], unit = '', prefix = '', keepOrder = false, max, title, caption } = Astro.props
 
 const picked = new Set(Array.isArray(highlight) ? highlight : [highlight])
 const ordered = keepOrder ? rows : [...rows].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
-const largest = Math.max(1, ...ordered.map((row) => row.value))
+const largest = max ?? Math.max(1, ...ordered.map((row) => row.value))
 // A percent sign sits on the number. Other units, such as "a year", get a space.
 const gap = unit && unit !== '%' ? ' ' : ''
 const withUnit = (value: number) => `${prefix}${formatNumber(value)}${gap}${unit}`
@@ -49,7 +52,7 @@ const withUnit = (value: number) => `${prefix}${formatNumber(value)}${gap}${unit
             <div class="flex items-baseline justify-between gap-4 text-sm">
               <span class="min-w-0">
                 <span class:list={['block truncate', on ? 'font-medium text-foreground' : 'text-foreground-muted']}>{row.label}</span>
-                {row.note ? <span class="mt-0.5 block text-xs/4 text-foreground-soft">{row.note}</span> : null}
+                {row.note ? <span class="mt-0.5 block text-xs/4 text-foreground-muted">{row.note}</span> : null}
               </span>
               <span class="sr-only">, </span>
               <span class:list={['shrink-0 tabular-nums', on ? 'font-medium text-foreground' : 'text-foreground-muted']}>

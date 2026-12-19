@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.97.0
+
+### Changed
+
+- The Bing questions in the `seo_next` page brief come from the first
+  country under "## Markets" in the business context, else the country
+  with the most Search Console impressions, instead of the one with the
+  most clicks. The brief says which rule picked the country.
+
+### Fixed
+
+- Bing's questions in the page brief no longer read "unknown, because The
+  Bing sign-in…" when Bing fails.
+
 ## 0.96.0
 
 ### Added

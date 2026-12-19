@@ -199,6 +199,19 @@ export async function accountsOf(env: Env, userId: string): Promise<Account[]> {
   )
 }
 
+// A missing access token with its last expiry still present marks a rejected
+// grant. Keep the refresh token for retries and don't clear a newer sign-in.
+export async function markBingRejected(
+  env: Env,
+  account: Account,
+): Promise<void> {
+  await env.DB.prepare(
+    "UPDATE accounts SET access = NULL WHERE provider = 'bing' AND subject = ? AND access_exp = ? AND access IS NOT NULL",
+  )
+    .bind(account.subject, account.accessExp)
+    .run()
+}
+
 export async function saveAccess(
   env: Env,
   account: Pick<Account, 'provider' | 'subject'>,

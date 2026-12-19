@@ -779,6 +779,6 @@ export async function bingQuestions(
     const shown = questions.slice(0, QUESTIONS_SHOWN)
     return `${about} (${where}), free from Bing Webmaster keyword research, ${shown.length === questions.length ? `all ${shown.length}` : `top ${shown.length} of ${questions.length}`} by Bing impressions: ${shown.map((row) => `"${row.query}" (${row.impressions.toLocaleString('en')})`).join(', ')}. Add the ones this page's buyer would ask to the questions to answer, as sections or an FAQ on the page, beside the People Also Ask questions. Bing impressions count searches on Bing only, so they compare these questions with each other and are not Google search volume. A question here is a related search that starts with a question word and shares a word with the search, which is a heuristic, so leave out any that ask about something else.${unread}`
   } catch (error) {
-    return `${about}: unknown, because ${error instanceof Error ? error.message : String(error)}`
+    return `${about}: unknown. ${error instanceof Error ? error.message : String(error)}`
   }
 }

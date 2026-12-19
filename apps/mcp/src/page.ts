@@ -99,7 +99,7 @@ export type View =
       account: {
         form: string
         google: { email: string; subject: string }[]
-        bing: { label: string; subject: string }[]
+        bing: { label: string; subject: string; reconnect: boolean }[]
         bingReady: boolean
         // When Index My Site was connected, or null; ready is whether this
         // server can connect it.

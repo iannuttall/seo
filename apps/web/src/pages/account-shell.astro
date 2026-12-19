@@ -1181,7 +1181,7 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
     account?: {
       form: string
       google: { email: string; subject: string }[]
-      bing: { label: string; subject: string }[]
+      bing: { label: string; subject: string; reconnect: boolean }[]
       bingReady: boolean
       indexmysite?: { connectedAt: number | null; ready: boolean }
       keys: string[]
@@ -1813,7 +1813,11 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
         account.google.map((item) => ({ label: item.email, subject: item.subject })),
         account.google.length > 1,
       )
-      fill(root.querySelector('[data-bing-list]'), 'bing', account.bing, true)
+      const bingRows = account.bing.map(({ label, subject, reconnect }) => ({
+        label: reconnect ? `${label} (sign in again)` : label,
+        subject,
+      }))
+      fill(root.querySelector('[data-bing-list]'), 'bing', bingRows, true)
       const bingButton = root.querySelector('[data-bing-button]')
       if (bingButton && account.bing.length) bingButton.textContent = 'Add a Bing account'
       show(root.querySelector('[data-bing-add]'), account.bingReady)
@@ -1899,7 +1903,8 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
       const listed = (items: string[], none: string) =>
         items.length === 0 ? none : items.length === 1 ? (items[0] ?? '') : `${items[0]} and ${items.length - 1} more`
       status('google', listed(account.google.map((item) => item.email), 'Not connected'), account.google.length > 0)
-      status('bing', listed(account.bing.map((item) => item.label), 'Not connected'), account.bing.length > 0)
+      const reconnectBing = account.bing.some((item) => item.reconnect)
+      status('bing', reconnectBing ? 'Sign in again' : listed(account.bing.map((item) => item.label), 'Not connected'), account.bing.length > 0 && !reconnectBing)
       const clickyCount = account.clicky?.length ?? 0
       status(
         'clicky',

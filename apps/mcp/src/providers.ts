@@ -116,12 +116,15 @@ export function bingSignInUrl(env: Env, state: string): string {
   return url.toString()
 }
 
+export class BingGrantError extends Error {}
+
 async function bingToken(
   env: Env,
   body: Record<string, string>,
 ): Promise<{ access: string; accessExp: number; refresh?: string }> {
   const response = await fetch(`${BING}/token`, {
     method: 'POST',
+    signal: AbortSignal.timeout(30_000),
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       client_id: env.BING_CLIENT_ID,
@@ -135,9 +138,15 @@ async function bingToken(
     expires_in?: unknown
     error?: unknown
   }>(response, 'Bing sign-in')
-  if (!response.ok || typeof json?.access_token !== 'string') {
-    const reason = typeof json?.error === 'string' ? ` (${json.error})` : ''
-    throw new Error(`Bing sign-in failed with ${response.status}${reason}.`)
+  if (response.status === 400 && json?.error === 'invalid_grant') {
+    throw new BingGrantError('Bing rejected the grant.')
+  }
+  if (
+    !response.ok ||
+    typeof json?.access_token !== 'string' ||
+    !json.access_token
+  ) {
+    throw new Error(`Bing sign-in failed with ${response.status}.`)
   }
   return {
     access: json.access_token,

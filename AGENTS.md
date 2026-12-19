@@ -83,10 +83,6 @@ Tests make no network calls and do not sleep.
   changes run `pnpm build:package` then `node dist/cli.js <command>`. Do not
   link or shim the global command.
 - Commits are focused conventional commits. Ship through a PR to `main`.
-- After you open a PR, comment `@codex review` on it with `gh pr comment`.
-  Codex does not review this repo automatically. The thread that opened the
-  PR fixes each finding it agrees with, or says why not, and replies to each
-  Codex comment saying what changed.
 - `docs/` and `docs/plans/` are git-ignored local notes. Never depend on
   them for product behaviour. Log each reproducible product bug in the local
   `docs/known-issues.md`.

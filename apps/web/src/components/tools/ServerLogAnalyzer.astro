@@ -95,14 +95,14 @@ import FormSelect from '@/components/FormSelect.astro'
         </dl>
 
         <div data-warnings class="hidden border-t border-border pt-5">
-          <h3 class="text-sm font-medium">Check the file coverage</h3>
+          <h3 class="text-base font-medium">Check the file coverage</h3>
           <ul data-warning-list class="mt-3 space-y-2 text-xs leading-5 text-foreground-muted"></ul>
         </div>
 
         <section class="border-t border-border pt-5" aria-labelledby="crawler-activity-heading">
           <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <h3 id="crawler-activity-heading" class="text-sm font-medium">Crawler activity</h3>
-            <p class="text-xs text-foreground-muted">Matched from user-agent strings</p>
+            <h3 id="crawler-activity-heading" class="text-base font-medium">Crawler activity</h3>
+            <p class="text-sm leading-6 text-foreground-muted">Matched from user-agent strings</p>
           </div>
           <p data-no-crawlers class="mt-3 hidden text-sm leading-6 text-foreground-muted"></p>
           <div data-crawler-table class="mt-4 overflow-x-auto">
@@ -123,8 +123,8 @@ import FormSelect from '@/components/FormSelect.astro'
 
         <section class="border-t border-border pt-5" aria-labelledby="crawler-errors-heading">
           <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <h3 id="crawler-errors-heading" class="text-sm font-medium">Crawler error paths</h3>
-            <p class="text-xs text-foreground-muted">Highest 4xx and 5xx counts first</p>
+            <h3 id="crawler-errors-heading" class="text-base font-medium">Crawler error paths</h3>
+            <p class="text-sm leading-6 text-foreground-muted">Highest 4xx and 5xx counts first</p>
           </div>
           <p data-no-errors class="mt-3 hidden text-sm leading-6 text-foreground-muted"></p>
           <div data-error-table class="mt-4 overflow-x-auto">
@@ -145,8 +145,8 @@ import FormSelect from '@/components/FormSelect.astro'
 
         <section class="border-t border-border pt-5" aria-labelledby="csv-heading">
           <div class="space-y-1">
-            <h3 id="csv-heading" class="text-sm font-medium">Download CSV files</h3>
-            <p class="text-xs leading-5 text-foreground-muted">
+            <h3 id="csv-heading" class="text-base font-medium">Download CSV files</h3>
+            <p class="text-sm leading-6 text-foreground-muted">
               Exports contain crawler aggregates. They do not include raw requests or full user-agent strings.
             </p>
           </div>

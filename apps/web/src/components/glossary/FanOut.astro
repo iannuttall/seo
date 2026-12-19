@@ -1,0 +1,22 @@
+---
+// Under the query fan-out entry: Google's own lawn example, one question
+// branching into the searches the model runs.
+const question = 'how to fix a lawn that’s full of weeds'
+const searches = ['best herbicides for lawns', 'remove weeds without chemicals', 'how to prevent weeds in lawn']
+---
+
+<figure class="min-w-0">
+  <div class="rounded-lg bg-muted p-4 sm:p-6">
+    <p class="text-sm/6 text-foreground-muted">The person asks</p>
+    <p class="mt-1 inline-block rounded-md bg-background px-3 py-2 text-sm/6 font-medium text-foreground">{question}</p>
+    <p class="mt-5 text-sm/6 text-foreground-muted">The AI also searches</p>
+    <ul class="mt-2 space-y-2 border-l-2 border-primary pl-4">
+      {searches.map((search) => (
+        <li class="relative text-sm/6 text-foreground before:absolute before:top-1/2 before:-left-4 before:h-0.5 before:w-3 before:bg-primary">
+          <span class="inline-block rounded-md bg-background px-3 py-1.5">{search}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">Google’s example from its guide to generative AI features. The answer can cite a page found by any of these searches.</figcaption>
+</figure>

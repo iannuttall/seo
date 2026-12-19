@@ -73,6 +73,10 @@ export const llmsTxt = {
       items: botPaths.map((path) => ({ path })),
     },
     {
+      heading: 'Glossary',
+      items: [{ path: '/glossary' }],
+    },
+    {
       heading: 'Data and privacy',
       items: [
         ...docsSection('Reference'),

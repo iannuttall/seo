@@ -92,6 +92,25 @@ write any site copy, metadata included.
   is advice one post gives and another post argues against. Fix each
   finding or record why it stands before publishing.
 
+## Glossary
+
+`/glossary` defines SEO and AI search terms, one anchored entry per term,
+from `src/content/glossary.ts`. It covers SEO terms only. Questions about
+SEO Skill as a company (price, refunds, security) belong on a FAQ, not here.
+
+- Each entry is a plain definition built on the source that owns the term,
+  such as Google's or Bing's own docs, the vendor's docs or the original
+  paper, with those sources linked. Claim only what they say.
+- Add an entry only when a page needs the term, not to grow the list.
+- A post or page links a term's entry (`/glossary#<id>`) on the term's
+  first use in running text, once per page. Never change an entry's id.
+- A term gets its own article once Search Console shows the glossary page
+  with at least 100 impressions in 28 days for searches that name the term.
+  Search Console doesn't report anchors, so filter by the term in the query
+  and `/glossary` as the page. The entry then keeps a short definition, its
+  id and a link to the new article, and posts move their link to the
+  article.
+
 ## Blog covers
 
 Every post's cover (`public/blog/covers/<slug>.webp`, 1200 by 630) is an

@@ -1,0 +1,209 @@
+---
+// The SEO and AI search glossary: one anchored entry per term from
+// content/glossary.ts, a sticky list of terms beside them on wide screens,
+// and an interactive part under the entries where one helps.
+import { ArrowRight01Icon, Link01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import CompareBars from '@/components/blog/CompareBars.astro'
+import FounderBadge from '@/components/FounderBadge.astro'
+import CitationDemo from '@/components/glossary/CitationDemo.astro'
+import FanOut from '@/components/glossary/FanOut.astro'
+import GroundingPicker from '@/components/glossary/GroundingPicker.astro'
+import LabelSwitch from '@/components/glossary/LabelSwitch.astro'
+import HugeIcon from '@/components/HugeIcon.astro'
+import SectionHeading from '@/components/SectionHeading.astro'
+import SetupPrompts from '@/components/SetupPrompts.astro'
+import { AI_VISIBILITY_SOURCES, BRAND_CORRELATIONS, GEO_RESULTS, GLOSSARY_ENTRIES } from '@/content/glossary'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { SchemaBreadcrumb } from '@/lib/schema'
+import { canonicalUrl } from '@/lib/urls'
+
+const title = 'SEO and AI search glossary'
+const description =
+  'Plain definitions of AEO, GEO, grounding, AI citations and AI visibility, each built on Google’s, Bing’s or the original research’s own words.'
+const breadcrumbs: SchemaBreadcrumb[] = [{ label: 'Home', href: '/' }, { label: 'Glossary' }]
+const pageUrl = canonicalUrl('/glossary')
+const short = (term: string) => term.replace(/^.*\((.+)\)$/, '$1')
+
+// The entries as a DefinedTermSet, matching what the page shows.
+const terms = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  '@id': `${pageUrl}#terms`,
+  name: title,
+  url: pageUrl,
+  hasDefinedTerm: GLOSSARY_ENTRIES.map((entry) => ({
+    '@type': 'DefinedTerm',
+    '@id': `${pageUrl}#${entry.id}`,
+    name: entry.term,
+    alternateName: entry.also,
+    description: entry.definition,
+    url: `${pageUrl}#${entry.id}`,
+    inDefinedTermSet: `${pageUrl}#terms`,
+  })),
+}
+
+const task =
+  'Check how often AI answers from ChatGPT, Gemini, AI Mode and AI Overviews mention and cite my site for the questions my buyers ask, and tell me which pages they cite instead of mine.'
+const link = 'underline decoration-foreground-soft underline-offset-4 hover:decoration-foreground'
+---
+
+<BaseLayout {title} {description} canonicalPath="/glossary" {breadcrumbs} framed={false} schemaType="CollectionPage">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(terms)} />
+  <main data-agent-content>
+    <section class="pt-4">
+      <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
+        <FounderBadge prefix="Written by AI and" ai />
+        <h1 class="mt-4 max-w-3xl text-balance text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">{title}</h1>
+        <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
+          The words people use for SEO in AI answers, defined from what Google, Bing, OpenAI and the original research say, with a link to each source.
+        </p>
+        <nav class="mt-8 flex max-w-2xl flex-wrap justify-center gap-2 lg:hidden" aria-label="Terms" data-agent-markdown="exclude">
+          {GLOSSARY_ENTRIES.map((entry) => (
+            <a href={`#${entry.id}`} class="rounded-full bg-muted px-3 py-1 text-sm/6 text-foreground no-underline hover:bg-secondary-hover">{short(entry.term)}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+
+    <div class="site-frame grid grid-cols-1 gap-12 py-16 sm:py-24 lg:grid-cols-[12rem_minmax(0,1fr)]">
+      <aside class="hidden lg:block" aria-label="On this page" data-agent-markdown="exclude">
+        <nav class="sticky top-24 text-sm/6">
+          <p class="font-medium text-foreground">On this page</p>
+          <ul class="mt-3 space-y-1.5">
+            {GLOSSARY_ENTRIES.map((entry) => (
+              <li><a href={`#${entry.id}`} class="text-foreground-muted no-underline hover:text-foreground" data-toc={entry.id}>{short(entry.term)}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="min-w-0 max-w-3xl space-y-24 sm:space-y-32">
+        {GLOSSARY_ENTRIES.map((entry) => (
+          <section id={entry.id} class="scroll-mt-24" aria-labelledby={`${entry.id}-heading`} data-entry>
+            <div class="flex items-start justify-between gap-4">
+              <h2 id={`${entry.id}-heading`} class="text-pretty text-2xl font-medium -tracking-[0.4px] text-foreground xl:text-3xl xl:-tracking-[0.6px]">{entry.term}</h2>
+              <button
+                type="button"
+                class="mt-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground-muted hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20"
+                aria-label={`Copy a link to ${short(entry.term)}`}
+                data-copy-value={`${pageUrl}#${entry.id}`}
+                data-agent-markdown="exclude"
+              >
+                <span data-copy-icon><HugeIcon icon={Link01Icon} class="size-4" /></span>
+                <span data-copy-check-icon class="hidden"><HugeIcon icon={Tick02Icon} class="size-4" /></span>
+              </button>
+            </div>
+            <p class="mt-2 text-sm/6 text-foreground-muted">Also called {entry.also.join(', ')}</p>
+            <p class="mt-6 text-pretty text-xl/8 font-medium -tracking-[0.2px] text-foreground">{entry.definition}</p>
+            {entry.more.map((paragraph) => <p class="mt-4 text-pretty text-base/7 text-foreground-muted">{paragraph}</p>)}
+
+            <div class="mt-8">
+              {entry.id === 'aeo' && <LabelSwitch />}
+              {entry.id === 'geo' && (
+                <CompareBars
+                  title="How much of the AI answer came from the page, by change"
+                  caption="Position-adjusted word count on the paper’s 1,000 test questions, from Table 1 of the GEO paper. No change, highlighted, is the page as it was. The measure weights words near the top of the answer higher, and higher means more visible."
+                  rows={GEO_RESULTS}
+                  keepOrder
+                  highlight="No change"
+                />
+              )}
+              {entry.id === 'grounding' && <GroundingPicker />}
+              {entry.id === 'query-fan-out' && <FanOut />}
+              {entry.id === 'ai-citation' && <CitationDemo />}
+              {entry.id === 'brand-mention' && (
+                <CompareBars
+                  title="What lines up with brands AI Overviews mention"
+                  caption="Spearman correlation with how often AI Overviews mention a brand, across 75,000 brands in Ahrefs’ study. Higher means a closer link. It doesn’t show cause."
+                  rows={BRAND_CORRELATIONS}
+                  keepOrder
+                  highlight="Branded web mentions"
+                />
+              )}
+              {entry.id === 'ai-visibility' && (
+                <figure class="min-w-0">
+                  <div class="divide-y divide-border rounded-lg bg-muted px-5 sm:px-6">
+                    {AI_VISIBILITY_SOURCES.map((row) => (
+                      <div class="py-4">
+                        <p class="text-base font-medium text-foreground">{row.name}</p>
+                        <dl class="mt-2 grid gap-x-6 gap-y-1 text-sm/6 sm:grid-cols-[9rem_1fr]">
+                          <dt class="text-foreground-muted">Which AI answers</dt>
+                          <dd class="mb-2 text-foreground sm:mb-0">{row.engines}</dd>
+                          <dt class="text-foreground-muted">What it counts</dt>
+                          <dd class="mb-2 text-foreground sm:mb-0">{row.counts}</dd>
+                          <dt class="text-foreground-muted">What it can’t show</dt>
+                          <dd class="text-foreground">{row.misses}</dd>
+                        </dl>
+                      </div>
+                    ))}
+                  </div>
+                  <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">From Google’s help page for the generative AI performance report and Bing’s announcement of its AI visibility insights.</figcaption>
+                </figure>
+              )}
+            </div>
+
+            <blockquote class="mt-8 border-l-4 border-primary pl-5 sm:pl-6">
+              <p class="text-pretty text-base/7 text-foreground">“{entry.quote.text}”</p>
+              <footer class="mt-2 text-sm/6 text-foreground-muted">
+                <a href={entry.quote.source.url} target="_blank" rel="noreferrer" class={link}>{entry.quote.source.label}</a>
+              </footer>
+            </blockquote>
+
+            <div class="mt-6">
+              <p class="text-sm/6 font-medium text-foreground">Sources</p>
+              <ul class="mt-1 space-y-1 text-sm/6 text-foreground-muted">
+                {entry.sources.map((source) => (
+                  <li><a href={source.url} target="_blank" rel="noreferrer" class={link}>{source.label}</a></li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {entry.related.map((item) => (
+                <a href={item.href} class="group flex flex-col rounded-lg bg-muted p-5 no-underline transition-colors hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20">
+                  <p class="text-base font-medium text-foreground">{item.title}</p>
+                  <p class="mt-1 flex-1 text-sm/6 text-foreground-muted">{item.text}</p>
+                  <p class="mt-4 flex items-center gap-1.5 text-sm/6 font-medium text-foreground">
+                    {item.link}
+                    <HugeIcon icon={ArrowRight01Icon} class="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </p>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <section class="site-frame pb-24 sm:pb-32" aria-labelledby="start-heading">
+      <SectionHeading
+        id="start-heading"
+        title="See how AI answers mention and cite your site"
+        text="Add SEO Skill to your agent and ask the questions your buyers ask. It checks ChatGPT, Gemini, AI Mode and AI Overviews, and shows which pages they cite instead of yours."
+      />
+      <SetupPrompts id="glossary-setup" task={task} site="my site" inline />
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  // Mark the term in view in the side list.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((a) => [a.dataset.toc, a]))
+  if (links.size && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (seen) => {
+        for (const item of seen) {
+          if (!item.isIntersecting) continue
+          for (const [id, a] of links) {
+            const on = id === item.target.id
+            a.classList.toggle('text-foreground', on)
+            a.classList.toggle('font-medium', on)
+            a.classList.toggle('text-foreground-muted', !on)
+          }
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    )
+    for (const section of document.querySelectorAll('[data-entry]')) observer.observe(section)
+  }
+</script>

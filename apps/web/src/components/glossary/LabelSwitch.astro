@@ -1,0 +1,56 @@
+---
+// Under the AEO entry: pick a label and the list of work stays the same,
+// which is the point. Runs in the browser and sends nothing anywhere.
+import ToggleGroup from '@/components/ui/toggle-group.astro'
+import ToggleGroupItem from '@/components/ui/toggle-group-item.astro'
+
+const labels = ['AEO', 'GEO', 'AI SEO', 'LLMO', 'SEO']
+const work = [
+  'Answer the question people ask, near the top of the page',
+  'Cover the follow-up questions on the same page',
+  'Let search crawlers reach and index the page',
+  'Get other sites, forums and videos to mention the brand next to the topic',
+  'Make it clear who the business is and what it sells',
+  'Check how often answers mention and cite you, and keep going',
+]
+---
+
+<figure class="min-w-0" data-label-switch>
+  <div class="rounded-lg bg-muted p-4 sm:p-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="text-sm font-medium text-foreground">Call it</p>
+      <ToggleGroup size="sm" variant="outline">
+        {labels.map((label, index) => (
+          <ToggleGroupItem value={label} data-state={index === 0 ? 'on' : 'off'} aria-pressed={index === 0 ? 'true' : 'false'}>{label}</ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+    <p class="mt-5 text-sm/6 text-foreground-muted">The <span class="font-medium text-foreground" data-label>AEO</span> work, in the order I’d do it</p>
+    <ol class="mt-3 space-y-2">
+      {work.map((item, index) => (
+        <li class="flex gap-3 text-sm/6 text-foreground">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-background text-xs font-medium text-foreground-muted">{index + 1}</span>
+          <span class="pt-px">{item}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figcaption class="mt-3 px-1 text-sm/6 text-foreground-muted">Every label gets the same list. Google’s guide calls AEO and GEO work SEO.</figcaption>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-label-switch]')) {
+    const out = root.querySelector<HTMLElement>('[data-label]')
+    const items = [...root.querySelectorAll<HTMLButtonElement>('[data-toggle-item]')]
+    for (const item of items) {
+      item.addEventListener('click', () => {
+        for (const other of items) {
+          const on = other === item
+          other.dataset.state = on ? 'on' : 'off'
+          other.setAttribute('aria-pressed', on ? 'true' : 'false')
+        }
+        if (out) out.textContent = item.dataset.toggleItem ?? ''
+      })
+    }
+  }
+</script>

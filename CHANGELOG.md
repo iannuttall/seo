@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.99.1
+
+### Fixed
+
+- When no Google Analytics property's web stream is on the site, the
+  report lists the closest properties with their web stream hosts and says
+  how to pick one. A `## Google Analytics property` heading in the
+  business context names the property, and the report, compare,
+  conversions, progress, `seo next` and every other Google Analytics step
+  use it.
+- `seo data` takes `--source google_analytics`,
+  `google_analytics_site_search` and `google_analytics_ai_referrals` with
+  the numeric property id as `--site`, as `seo_data` does in the MCP
+  servers.
+
 ## 0.99.0
 
 ### Changed

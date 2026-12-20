@@ -6,10 +6,25 @@ import {
   propertyOf,
 } from '../gsc/property.js'
 import { AUDIT_RULES } from './audit.js'
-import { type ConversionCount, conversionLine } from './conversions.js'
+import {
+  type ConversionCount,
+  conversionLine,
+  conversionSentence,
+} from './conversions.js'
 import type { IssueMeasure, StoredIssue } from './issues.js'
 import { isPitch, weekLinks } from './link-won.js'
 import { type CommandDeps, CommandError, type CommandResult } from './types.js'
+import { aiAnswerLines } from './week-ai-answers.js'
+import {
+  count,
+  dayLabel,
+  list,
+  pageLink,
+  plural,
+  sentence,
+} from './week-text.js'
+
+export { MAX_AI_CHANGES } from './week-ai-answers.js'
 
 // The weekly summary of the sites in the weekly site audit beta: one
 // verdict, then each site's week as facts (Google's index, the weekly crawl
@@ -244,7 +259,6 @@ export type WeekData = {
 export const MAX_DROPPED_PAGES = 5
 export const MAX_MEASURED = 5
 export const MAX_WORK = 5
-const MAX_FAN_OUTS_SHOWN = 5
 
 export type WeekGoogleUpdate = {
   name: string
@@ -306,14 +320,6 @@ export function weekLabel(start: string, end: string): string {
     : `${from.day} ${from.month} to ${to.day} ${to.month}`
 }
 
-// "3 Oct".
-const dayLabel = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-
 // "Your weekly SEO report for example.com", like Search Console's "Your
 // October Search performance for example.com". Names the site when the
 // week holds only one, as each Monday email does.
@@ -326,17 +332,6 @@ export const siteName = (property: string) =>
   isPlatformProperty(property)
     ? propertyLabel(propertyOf(property))
     : property.replace(/^sc-domain:|^https?:\/\//, '').replace(/\/$/, '')
-
-const count = (n: number) => n.toLocaleString('en-US')
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${count(n)} ${n === 1 ? one : many}`
-const list = (items: string[]) =>
-  items.length <= 1
-    ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
-
-// An error message that ends as a sentence.
-const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`)
 
 function path(url: string): string {
   try {
@@ -440,7 +435,9 @@ function siteLines(
         ? ''
         : ` ${plural(clicks.impressions, 'impression')}, ${moved(clicks.impressions, clicks.previous_impressions ?? 0)}.`
     lines.push(
-      `Google Search: ${plural(clicks.clicks, 'click')}, ${moved(clicks.clicks, clicks.previous)} the week before.${impressions}`,
+      brief
+        ? `${plural(clicks.clicks, 'click')} from Google Search, ${trend(clicks.clicks, clicks.previous)} on the week before.${clicks.impressions === undefined ? '' : ` ${plural(clicks.impressions, 'impression')}, ${trend(clicks.impressions, clicks.previous_impressions ?? 0)}.`}`
+        : `Google Search: ${plural(clicks.clicks, 'click')}, ${moved(clicks.clicks, clicks.previous)} the week before.${impressions}`,
     )
   } else {
     lines.push("Google Search: we couldn't read Search Console this week.")
@@ -448,13 +445,17 @@ function siteLines(
   const other = site.not_brand
   if (clicks && other) {
     lines.push(
-      `Unbranded searches: ${plural(other.clicks, 'click')}, ${moved(other.clicks, other.previous)} (${BRAND_BY[other.by]}).`,
+      brief
+        ? `${plural(other.clicks, 'click')} from unbranded searches, ${trend(other.clicks, other.previous)} (${BRAND_BY[other.by]}).`
+        : `Unbranded searches: ${plural(other.clicks, 'click')}, ${moved(other.clicks, other.previous)} (${BRAND_BY[other.by]}).`,
     )
   }
   const ai = site.ai_features
   if (clicks && ai) {
     lines.push(
-      `Google AI Overviews and AI Mode: ${plural(ai.clicks, 'click')}, ${moved(ai.clicks, ai.previous)}; ${plural(ai.impressions, 'impression')}, ${moved(ai.impressions, ai.previous_impressions)}.${brief ? '' : ' These count inside Google Search above.'}`,
+      brief
+        ? `${plural(ai.clicks, 'click')} from AI Overviews and AI Mode, ${trend(ai.clicks, ai.previous)}. ${plural(ai.impressions, 'impression')}, ${trend(ai.impressions, ai.previous_impressions)}.`
+        : `Google AI Overviews and AI Mode: ${plural(ai.clicks, 'click')}, ${moved(ai.clicks, ai.previous)}; ${plural(ai.impressions, 'impression')}, ${moved(ai.impressions, ai.previous_impressions)}. These count inside Google Search above.`,
     )
   }
   // A social profile has no index checks and no crawl (property.ts).
@@ -472,7 +473,9 @@ function siteLines(
       const reasons = new Set(index.dropped_pages.map((page) => page.coverage))
       const reason = reasons.size === 1 ? [...reasons][0] : null
       lines.push(
-        `Google's index: ${plural(index.dropped, 'page')} dropped out${shown ? ` (${shown})` : ''}.${reason ? ` Google's reason: "${reason}".` : ''}${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''} We checked ${plural(index.checked, 'page')}.`,
+        brief
+          ? `${plural(index.dropped, 'page')} dropped out of Google’s index${index.returned ? ` and ${count(index.returned)} got in` : ''}.`
+          : `Google's index: ${plural(index.dropped, 'page')} dropped out${shown ? ` (${shown})` : ''}.${reason ? ` Google's reason: "${reason}".` : ''}${index.returned ? ` ${plural(index.returned, 'page')} got in.` : ''} We checked ${plural(index.checked, 'page')}.`,
       )
     } else if (!brief) {
       lines.push(
@@ -480,7 +483,7 @@ function siteLines(
       )
     } else if (index.returned) {
       // The email says only what changed: no all-clear lines.
-      lines.push(`Google's index: ${plural(index.returned, 'page')} got in.`)
+      lines.push(`${plural(index.returned, 'page')} got into Google’s index.`)
     }
   }
   if (can(site.property, 'crawl')) {
@@ -491,26 +494,39 @@ function siteLines(
       crawl.finished_at < endMs
     if (crawled && crawl.status === 'failed') {
       lines.push(
-        `Site crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} You weren't charged for it, and it tries again next week.`,
+        brief
+          ? `The site crawl stopped after ${plural(crawl.pages, 'page')}.${crawl.error ? ` ${sentence(crawl.error)}` : ''} You weren't charged, and it tries again next week.`
+          : `Site crawl: stopped after ${plural(crawl.pages, 'page')}${crawl.error ? `: ${sentence(crawl.error)}` : '.'} You weren't charged for it, and it tries again next week.`,
       )
     } else if (crawled) {
       const rule = crawl.top_rule ? AUDIT_RULES[crawl.top_rule] : undefined
       if (crawl.new_issues || !brief)
         lines.push(
-          crawl.new_issues
-            ? `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found ${plural(crawl.new_issues, first ? 'issue' : 'new issue')}${rule ? `, mostly ${rule.charAt(0).toLowerCase()}${rule.slice(1)}` : ''}.`
-            : `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found no new issues.`,
+          crawl.new_issues && brief
+            ? `We crawled ${plural(crawl.pages, 'page')} and found ${plural(crawl.new_issues, first ? 'issue' : 'new issue')}${rule ? `, mostly ${rule.charAt(0).toLowerCase()}${rule.slice(1)}` : ''}.`
+            : crawl.new_issues
+              ? `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found ${plural(crawl.new_issues, first ? 'issue' : 'new issue')}${rule ? `, mostly ${rule.charAt(0).toLowerCase()}${rule.slice(1)}` : ''}.`
+              : `Site crawl: we crawled ${plural(crawl.pages, 'page')} and found no new issues.`,
         )
     } else if (site.added_at < startMs) {
       lines.push(
-        `Site crawl: none finished this week${site.start_error ? `: ${sentence(site.start_error)}` : '.'} It tries again each hour.`,
+        brief
+          ? `No site crawl finished this week.${site.start_error ? ` ${sentence(site.start_error)}` : ''} It tries again each hour.`
+          : `Site crawl: none finished this week${site.start_error ? `: ${sentence(site.start_error)}` : '.'} It tries again each hour.`,
       )
     } else if (endMs - site.added_at > DAY_MS) {
+      const days = plural(Math.floor((endMs - site.added_at) / DAY_MS), 'day')
       lines.push(
-        `Site crawl: the first crawl still hasn't finished, ${plural(Math.floor((endMs - site.added_at) / DAY_MS), 'day')} after you added the site.`,
+        brief
+          ? `The first site crawl hasn't finished, ${days} after you added the site.`
+          : `Site crawl: the first crawl still hasn't finished, ${days} after you added the site.`,
       )
     } else {
-      lines.push('Site crawl: the first crawl is still running.')
+      lines.push(
+        brief
+          ? 'The first site crawl is still running.'
+          : 'Site crawl: the first crawl is still running.',
+      )
     }
   }
   return lines
@@ -537,6 +553,14 @@ function moved(now: number, before: number): string {
     : `about the same as ${count(before)}`
 }
 
+// "up 12%", "about the same", "up from 0": moved without the number
+// before, for the email.
+function trend(now: number, before: number): string {
+  return moved(now, before).replace(/ (from|as) [\d,]+$/, (m) =>
+    m.startsWith(' from 0') ? m : '',
+  )
+}
+
 // One line per Google update: what moved on the site once the data is in,
 // else that the update is still running or the data has not caught up.
 function updateLines(site: WeekSite, brief: boolean): string[] {
@@ -546,6 +570,9 @@ function updateLines(site: WeekSite, brief: boolean): string[] {
       ? `ran from ${from} to ${dayLabel(update.end.slice(0, 10))}`
       : `has been rolling out since ${from}`
     const result = update.result
+    if (brief && !result) {
+      return `- The ${update.name} ${dates}. ${update.ready ? 'Ask your agent what it changed on your site.' : 'Its effect on your site shows once Search Console catches up.'}`
+    }
     if (!result && update.ready) {
       return `- Google update: the ${update.name} ${dates}. Ask your agent what it changed on your site.`
     }
@@ -561,6 +588,15 @@ function updateLines(site: WeekSite, brief: boolean): string[] {
     const went = diff
       ? `went ${diff > 0 ? 'up' : 'down'}${result.previous ? ` ${Math.max(Math.round((Math.abs(diff) / result.previous) * 100), 1)}%` : ''}, from ${count(result.previous)} to ${count(result.clicks)},`
       : `stayed at ${count(result.clicks)}`
+    if (brief) {
+      const pct = result.previous
+        ? ` ${Math.max(Math.round((Math.abs(diff) / result.previous) * 100), 1)}%`
+        : ''
+      const short = diff
+        ? `went ${diff > 0 ? 'up' : 'down'}${pct}`
+        : 'stayed level'
+      return `- Clicks ${short} in the ${result.days} days after the ${update.name} started, against the ${result.days} days before. ${verdict}`
+    }
     const other = result.non_brand
     const notBrand =
       other && !brief
@@ -589,10 +625,11 @@ function opportunityLines(site: WeekSite, brief: boolean): string[] {
       ? []
       : [`- Keyword ideas from competitors: none new this week${from}.${more}`]
   }
-  const names = list(found.items.map((item) => `"${item.keyword}"`))
   if (brief) {
+    const named = found.items.slice(0, 3).map((item) => `"${item.keyword}"`)
+    const n = found.items.length
     return [
-      `- Keyword ideas from competitors: ${found.items.length} new this week, ${names}.`,
+      `- ${plural(n, 'new keyword idea')} from competitors this week, ${n > named.length ? 'including ' : ''}${list(named)}.`,
     ]
   }
   const money = (n: number) => `$${n.toFixed(2)}`
@@ -609,184 +646,6 @@ function opportunityLines(site: WeekSite, brief: boolean): string[] {
   ]
 }
 
-const ENGINE_NAMES: Record<string, string> = {
-  chatgpt: 'ChatGPT search',
-  gemini: 'Gemini',
-  google_ai_mode: 'Google AI Mode',
-  google_ai_overview: 'AI Overviews',
-}
-export const MAX_AI_CHANGES = 10
-const MAX_CITED_SHOWN = 5
-const QUESTION_CHARS = 100
-
-// A question on one line, cut short when long, such as a quiz with its
-// answers pasted into Google.
-const quoted = (question: string) => {
-  const text = question.replace(/\s+/g, ' ').trim()
-  return `"${text.length > QUESTION_CHARS ? `${text.slice(0, QUESTION_CHARS - 1).trimEnd()}…` : text}"`
-}
-
-// A cited page as a Markdown link named by its path, or its host when the
-// page is the home page.
-function pageLink(url: string): string {
-  let name = url
-  try {
-    const { hostname, pathname, search } = new URL(url)
-    name =
-      pathname === '/' && !search
-        ? hostname.replace(/^www\./, '')
-        : decodeURI(pathname + search)
-  } catch {}
-  const short = name.length > 60 ? `${name.slice(0, 59)}…` : name
-  return `[${short.replace(/[[\]]/g, '')}](${url.replace(/[()\s]/g, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0')}`)})`
-}
-
-// What a changed answer now does for the site, in plain words: "cited"
-// is a link to the site, "mentioned" mentions it without one.
-const AI_CHANGE: Record<string, Record<string, string>> = {
-  cited: {
-    mentioned: 'Still mentions you but stopped linking to you',
-    neither: 'Stopped linking to you',
-    no_answer: 'No AI answer now (it linked to you before)',
-  },
-  mentioned: {
-    cited: 'Now links to you',
-    neither: 'Stopped mentioning you',
-    no_answer: 'No AI answer now (it mentioned you before)',
-  },
-  neither: {
-    cited: 'Now links to you',
-    mentioned: 'Now mentions you',
-    no_answer: 'No AI answer now',
-  },
-  no_answer: {
-    cited: 'New AI answer that links to you',
-    mentioned: 'New AI answer that mentions you',
-    neither: 'New AI answer that doesn’t mention you',
-  },
-}
-
-// The AI answer lines: how often the answers link to or name the site,
-// the answers that changed since the check before and the sites linked
-// instead. Each answer is one sample, so a change is reported as what the
-// answer said, never as a trend.
-function aiAnswerLines(site: WeekSite, brief: boolean): string[] {
-  const found = site.ai_answers
-  if (!found) return []
-  if (found.blocked) return [`- AI answers: ${sentence(found.blocked)}`]
-  if (!found.checked_at) return []
-  const day = (ms: number) => dayLabel(new Date(ms).toISOString().slice(0, 10))
-  const { counts } = found
-  const answers = Object.values(counts).reduce((sum, n) => sum + n, 0)
-  const engines = list(Object.values(ENGINE_NAMES))
-  const source = found.pinned
-    ? 'from your business context'
-    : 'people search Google with'
-  const results = [
-    `${count(counts.cited)} linked to your site`,
-    counts.mentioned
-      ? `${count(counts.mentioned)} mentioned it without a link`
-      : '',
-    `${count(counts.neither)} didn’t mention it`,
-    counts.no_answer ? `${count(counts.no_answer)} showed no AI answer` : '',
-    counts.unavailable ? `${count(counts.unavailable)} couldn’t be read` : '',
-    counts.pending ? `${count(counts.pending)} aren’t ready yet` : '',
-  ].filter(Boolean)
-  const lines = [
-    `- AI answers: on ${day(found.checked_at)} we asked ${engines} ${plural(found.questions.length, 'question')} ${source}. Of the ${plural(answers, 'answer')}, ${list(results)}.`,
-  ]
-  if (brief) {
-    // Whether each changed answer now links to or names the site more
-    // (better) or less (worse) than it did.
-    const rank = (result: string) =>
-      result === 'cited' ? 2 : result === 'mentioned' ? 1 : 0
-    const better = found.changes.filter((c) => rank(c.to) > rank(c.from))
-    const worse = found.changes.filter((c) => rank(c.to) < rank(c.from))
-    if (found.previous_checked_at && (better.length || worse.length)) {
-      lines.push(
-        `  - Since ${day(found.previous_checked_at)}, ${list(
-          [
-            better.length
-              ? `${plural(better.length, 'answer')} started linking to or mentioning you`
-              : '',
-            worse.length ? `${count(worse.length)} stopped` : '',
-          ].filter(Boolean),
-        )}.`,
-      )
-    }
-    return lines
-  }
-  if (found.previous_checked_at) {
-    const shown = found.changes.slice(0, MAX_AI_CHANGES)
-    lines.push(
-      shown.length
-        ? `  - Answers that changed since ${day(found.previous_checked_at)}:`
-        : `  - No answer changed since ${day(found.previous_checked_at)}${counts.unavailable || counts.pending ? ' among the ones we could read both weeks' : ''}.`,
-      ...shown.map(
-        (change) =>
-          `    - ${AI_CHANGE[change.from]?.[change.to] ?? `${change.from.replace('_', ' ')}, now ${change.to.replace('_', ' ')}`}: ${quoted(change.question)} in ${ENGINE_NAMES[change.engine] ?? change.engine}${change.cited_url ? ` (${change.cited_url})` : ''}.`,
-      ),
-      ...(found.changes.length > shown.length
-        ? [
-            `    - And ${plural(found.changes.length - shown.length, 'more', 'more')}.`,
-          ]
-        : []),
-    )
-  } else {
-    lines.push(
-      '  - This is the first time we asked these questions, so there’s nothing to compare yet.',
-    )
-  }
-  if (found.share_of_voice?.length) {
-    lines.push(
-      `  - How often each site comes up in the same answers, linked or named: ${found.share_of_voice
-        .map(
-          (v) =>
-            `${v.domain} in ${count(v.cited + v.mentioned)} of ${count(v.read)} (${count(v.cited)} with a link)`,
-        )
-        .join(', ')}.`,
-    )
-  }
-  if (found.cited_sites.length) {
-    const shown = found.cited_sites.slice(0, MAX_CITED_SHOWN)
-    lines.push(
-      '  - Sites the answers link to instead, with how many answers link to each:',
-      ...shown.map((item) => {
-        const urls = item.urls ?? []
-        const more = (item.pages ?? urls.length) - urls.length
-        return `    - ${item.host} (${item.answers})${urls.length ? `: ${list([...urls.map(pageLink), ...(more > 0 ? [plural(more, 'more page')] : [])])}` : ''}.`
-      }),
-      ...(found.cited_sites.length > shown.length
-        ? [
-            `    - And ${plural(found.cited_sites.length - shown.length, 'more site')}.`,
-          ]
-        : []),
-    )
-  }
-  const fan = found.fan_outs
-  if (fan?.read) {
-    const shown = fan.searches.slice(0, MAX_FAN_OUTS_SHOWN)
-    lines.push(
-      fan.searched
-        ? `  - What ChatGPT searched the web for before it answered (${fan.searched} of its ${plural(fan.read, 'answer')}${fan.checks > 1 ? ` over ${count(fan.checks)} weeks` : ''}), most repeated first:`
-        : `  - ChatGPT answered all ${plural(fan.read, 'question')} without searching the web.`,
-      ...shown.map(
-        (s) =>
-          `    - ${quoted(s.query)}: ${plural(s.answers, 'answer')}${fan.checks > 1 ? ` in ${plural(s.checks, 'week')}` : ''}.`,
-      ),
-      ...(fan.searches.length > shown.length
-        ? [
-            `    - And ${plural(fan.searches.length - shown.length, 'more', 'more')}.`,
-          ]
-        : []),
-    )
-  }
-  lines.push(
-    '  - AI answers can change each time you ask, so one week’s change isn’t a trend yet.',
-  )
-  return lines
-}
-
 // Visits from AI assistants in Google Analytics. Nothing when the site has
 // no matching property, so a missing read never reads as zero.
 function aiVisitLines(site: WeekSite, brief: boolean): string[] {
@@ -800,6 +659,11 @@ function aiVisitLines(site: WeekSite, brief: boolean): string[] {
     visits.key_events === undefined
       ? ''
       : ` Key events from those visits, such as sign-ups: ${count(visits.key_events)}, ${moved(visits.key_events, visits.previous_key_events ?? 0)} the week before.`
+  if (brief) {
+    return [
+      `- ${plural(visits.sessions, 'session')} from AI chat apps in Google Analytics, ${trend(visits.sessions, visits.previous)}${sources.length ? ` (${sources.join(', ')})` : ''}.${visits.key_events === undefined ? '' : ` They led to ${plural(visits.key_events, 'key event')}, such as sign-ups, ${trend(visits.key_events, visits.previous_key_events ?? 0)}.`}`,
+    ]
+  }
   return [
     `- Visits from AI chat apps: ${plural(visits.sessions, 'session')} in Google Analytics, ${moved(visits.sessions, visits.previous)} the week before${sources.length ? ` (${sources.join(', ')})` : ''}.${keyEvents}${brief ? '' : ' A visit only counts here when the app passes its name along, so the real number can be higher.'}`,
   ]
@@ -933,7 +797,22 @@ function workLines(site: WeekSite, brief: boolean): string[] {
         : '',
     ].filter(Boolean),
   )}.`
-  if (brief) return [head]
+  if (brief) {
+    const parts = list(
+      [
+        work.live.total
+          ? `${plural(work.live.total, 'fix', 'fixes')} went live this week`
+          : '',
+        work.waiting.total
+          ? `${plural(work.waiting.total, 'change')} ${work.waiting.total === 1 ? 'waits' : 'wait'} for your review`
+          : '',
+        won.total
+          ? `${plural(won.total, 'page')} you pitched ${won.total === 1 ? 'now links' : 'now link'} to you`
+          : '',
+      ].filter(Boolean),
+    )
+    return [`- From your agent’s work, ${parts}.`]
+  }
   const pitched = work.links?.pitched ?? 0
   return [
     head,
@@ -969,7 +848,7 @@ function measuredLines(site: WeekSite, brief: boolean): string[] {
   const dropLines = drops.length
     ? brief
       ? [
-          `- Early drop: ${drops.length === 1 ? '1 fixed page lost' : `${count(drops.length)} fixed pages lost`} a quarter or more of ${drops.length === 1 ? 'its' : 'their'} Search Console clicks or impressions in the first 7 days. Ask your agent to check ${drops.length === 1 ? 'it' : 'them'}.`,
+          `- ${drops.length === 1 ? '1 fixed page lost' : `${count(drops.length)} fixed pages lost`} a quarter or more of ${drops.length === 1 ? 'its' : 'their'} clicks or impressions in the first 7 days. Ask your agent to check ${drops.length === 1 ? 'it' : 'them'}.`,
         ]
       : [
           `- Early drop: fixed pages that lost a quarter or more of their Search Console clicks or impressions in the 7 days after the fix, against the 7 days before. It can be noise, and the 28-day result decides, but check the live page still works.`,
@@ -986,8 +865,8 @@ function measuredLines(site: WeekSite, brief: boolean): string[] {
     return [
       ...dropLines,
       clicks?.results
-        ? `- Results of earlier fixes: Search Console clicks for the ${clicks.results === 1 ? 'fix measured this week' : `${count(clicks.results)} fixes measured this week`} went from ${count(clicks.before)} to ${count(clicks.after)}, in the days after each fix against the same number of days before. This shows timing, not proof the ${clicks.results === 1 ? 'fix' : 'fixes'} caused it. Ask your agent how each one did.`
-        : `- Results of earlier fixes: ${total === 1 ? '1 fix has its numbers in' : `${count(total)} fixes have their numbers in`}. Ask your agent how they did.`,
+        ? `- Clicks on the ${clicks.results === 1 ? 'fix measured this week' : `${count(clicks.results)} fixes measured this week`} went from ${count(clicks.before)} to ${count(clicks.after)}, against the same days before each fix.`
+        : `- ${total === 1 ? '1 earlier fix has its numbers in' : `${count(total)} earlier fixes have their numbers in`}. Ask your agent how they did.`,
     ]
   }
   return [
@@ -1062,8 +941,10 @@ export function weekMarkdown(data: WeekData, brief = false): string {
       ),
       ...opportunityLines(site, brief),
       ...aiAnswerLines(site, brief),
-      ...(site.conversions ?? []).map(
-        (count) => `- Conversions: ${conversionLine(count)}`,
+      ...(site.conversions ?? []).map((count) =>
+        brief
+          ? `- ${conversionSentence(count)}`
+          : `- Conversions: ${conversionLine(count)}`,
       ),
       ...aiVisitLines(site, brief),
       ...workLines(site, brief),
@@ -1073,6 +954,24 @@ export function weekMarkdown(data: WeekData, brief = false): string {
         ? [`- [Open this site on your account](${site.link})`]
         : []),
     )
+  }
+  // The email says each caveat once, at the end.
+  if (brief) {
+    const timing = data.sites.some(
+      (site) =>
+        site.measured?.clicks?.results ||
+        site.google_updates?.some((update) => update.result),
+    )
+    const ai = data.sites.some((site) => site.ai_answers?.checked_at)
+    const notes = [
+      timing
+        ? 'Clicks that change after a fix or a Google update show timing, not proof of cause.'
+        : '',
+      ai
+        ? 'AI answers change each time you ask, so one week isn’t a trend.'
+        : '',
+    ].filter(Boolean)
+    if (notes.length) out.push('', notes.join(' '))
   }
   return out.join('\n')
 }

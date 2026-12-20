@@ -115,11 +115,14 @@ test('a noindex drop with no noindex on the page now says to resubmit, not remov
     ],
   })
   assert.ok(sent)
-  const [stale, real] = sent.markdown.split(`${noindex}:`)
-  assert.ok(real, 'the real noindex group is kept')
-  assert.ok(real.includes('[/real]') && real.includes('Remove it'))
+  // Each group is a heading that says what to do, then its pages.
+  const group = (heading: string) =>
+    sent.markdown.split('\n## ').find((part) => part.startsWith(heading)) ?? ''
+  const real = group('Remove the noindex tag')
+  const stale = group('Resubmit these pages')
+  assert.ok(real.includes('[/real]'), 'the real noindex group is kept')
   assert.ok(!real.includes('[/gone]') && !real.includes('[/stale]'))
-  assert.ok(stale?.includes('[/gone]') && stale.includes('[/stale]'))
+  assert.ok(stale.includes('[/gone]') && stale.includes('[/stale]'))
   assert.ok(stale.includes('looks out of date'))
-  assert.ok(!stale.includes('[/real]') && !stale.includes('Remove it'))
+  assert.ok(!stale.includes('[/real]'))
 })

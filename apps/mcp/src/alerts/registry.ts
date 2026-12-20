@@ -5,8 +5,6 @@ import {
   noindexGone,
   REDIRECT_REASON,
   type RedirectTarget,
-  redirectNote,
-  redirectUnindexed,
   SUBMISSION_USD,
   siteName,
   type TestimonialWin,
@@ -85,76 +83,143 @@ const NO_ACTION = new Set(['Alternate page with proper canonical tag'])
 
 // A noindex drop whose page has no noindex now. Google's report is out of
 // date, so it gets its own group that says to resubmit, not to remove a tag.
-const NOINDEX_GONE = 'Excluded by ‘noindex’ tag (no noindex on the page now)'
+const NOINDEX_GONE = 'noindex gone'
 
-// What to do about a group of dropped pages, by Google's reason. A
-// redirect gets its own line per page instead.
-const REASON_ACTIONS: Record<string, string> = {
-  'Crawled - currently not indexed':
-    'Google crawled these pages and chose not to index them. Make each one more useful than the pages that already rank for its topic and link to it from related pages. Then ask your agent to submit it to Google.',
-  'Discovered - currently not indexed':
-    'Google knows these pages exist but hasn’t crawled them yet. Link to them from pages Google already indexes, then ask your agent to submit them to Google.',
-  'URL is unknown to Google':
-    'Google has no record of these pages now. Link to them from pages Google already indexes, then ask your agent to submit them to Google.',
-  'Not found (404)':
-    'These pages return 404 now. Redirect each one to the page that replaced it, or remove the links to it if it’s gone for good.',
-  'Soft 404':
-    'Google thinks these pages are empty or missing. Give each one real content, or return a 404 if it’s gone for good.',
-  'Server error (5xx)':
-    'Google got a server error on these pages. Check they load, then ask your agent to submit them to Google.',
-  'Redirect error':
-    'Google couldn’t follow these redirects. Point each one straight at a page that loads.',
-  'Excluded by ‘noindex’ tag':
-    'These pages have a noindex tag. Remove it from any page you want in Google.',
-  [NOINDEX_GONE]:
-    'Google says these pages have a noindex tag, but they have none now, so Google’s report looks out of date. Nothing needs removing. Ask your agent to resubmit them to Google through Index My Site, which uses credits, or request indexing with URL Inspection in Search Console.',
-  'Blocked by robots.txt':
-    'Your robots.txt stops Google from crawling these pages. Remove the rule for any page you want in Google.',
-  'Duplicate without user-selected canonical':
-    'Google sees these pages as copies of another page. Add a canonical tag that points at the page you want in Google.',
-  'Duplicate, Google chose different canonical than user':
-    'Google chose another page as the main version. Make each page clearly different, or point its canonical tag at the page Google chose.',
+// What to do about a group of dropped pages, by Google's reason: the action
+// is the group's heading, and one short line says why. A redirect gets its
+// own line per page instead. resubmit marks an action that sends the page
+// to Google again, so the email says once how to do that.
+type Reason = { act: string; why: string | null; resubmit?: true }
+const REASONS: Record<string, Reason> = {
+  'Crawled - currently not indexed': {
+    act: 'Improve these pages, then resubmit them',
+    why: 'Google crawled them and chose not to index them. Make each one more useful than what ranks for its topic now.',
+    resubmit: true,
+  },
+  'Discovered - currently not indexed': {
+    act: 'Link to these pages, then resubmit them',
+    why: 'Google knows they exist but hasn’t crawled them yet.',
+    resubmit: true,
+  },
+  'URL is unknown to Google': {
+    act: 'Link to these pages, then resubmit them',
+    why: 'Google has no record of them now.',
+    resubmit: true,
+  },
+  'Not found (404)': {
+    act: 'Redirect these pages or remove links to them',
+    why: 'They return 404 now.',
+  },
+  'Soft 404': {
+    act: 'Add content to these pages or return a 404',
+    why: 'Google thinks they’re empty or missing.',
+  },
+  'Server error (5xx)': {
+    act: 'Check these pages load, then resubmit them',
+    why: 'Google got a server error on them.',
+    resubmit: true,
+  },
+  'Redirect error': {
+    act: 'Fix these redirects',
+    why: 'Google couldn’t follow them. Point each one straight at a page that loads.',
+  },
+  [NOINDEX_REASON]: {
+    act: 'Remove the noindex tag from pages you want in Google',
+    why: 'Google found a noindex tag on them.',
+  },
+  [NOINDEX_GONE]: {
+    act: 'Resubmit these pages',
+    why: 'Google says they have a noindex tag, but they have none now. Google’s report looks out of date, so there’s nothing to remove.',
+    resubmit: true,
+  },
+  'Blocked by robots.txt': {
+    act: 'Unblock pages you want in Google in robots.txt',
+    why: 'Your robots.txt stops Google crawling them.',
+  },
+  'Duplicate without user-selected canonical': {
+    act: 'Add a canonical tag to these pages',
+    why: 'Google sees them as copies of another page.',
+  },
+  'Duplicate, Google chose different canonical than user': {
+    act: 'Make these pages different or change their canonical',
+    why: 'Google picked another page as the main version.',
+  },
+  [REDIRECT_REASON]: { act: 'Check these redirects', why: null },
 }
 
-const reasonAction = (reason: string) =>
-  REASON_ACTIONS[reason] ??
+const reasonOf = (reason: string): Reason =>
+  REASONS[reason] ??
   (reason.startsWith('Blocked due to')
-    ? 'Your server turned Google away from these pages. Let Google load any page you want in search.'
-    : 'Ask your agent to find out why Google dropped these pages and fix it.')
+    ? {
+        act: 'Let Google load these pages',
+        why: `Your server turned Google away. Google’s reason is “${reason}”.`,
+      }
+    : {
+        act: 'Ask your agent why these pages dropped',
+        why: `Google’s reason is “${reason}”.`,
+      })
 
-// What to do about a "Page with redirect" drop, after the line that says
-// where it ends up: empty when that line already says what to do, and null
-// when the redirect reaches, in one hop, a live page Google indexes.
-function redirectAction(target: RedirectTarget): string | null {
-  if (redirectUnindexed(target)) {
-    return 'Ask your agent to submit that page to Google.'
+const relative = (url: string, origin: string | null) =>
+  origin && url.startsWith(origin) ? url.slice(origin.length) || '/' : url
+
+// What a "Page with redirect" drop does now and what to do, after its
+// path. null when it reaches, in one hop, a live page Google indexes, which
+// needs nothing. resubmit when the fix is to send a page to Google.
+function redirectLine(
+  target: RedirectTarget,
+  origin: string | null,
+): { text: string; resubmit: boolean } | null {
+  const line = (text: string, resubmit = false) => ({ text, resubmit })
+  if (target.outcome === 'loop') {
+    return line('redirects in a loop. Fix the redirect.')
   }
-  if (target.outcome === 'timeout' || target.outcome === 'error') {
-    return 'Ask your agent to check the redirect works.'
+  if (target.outcome === 'too_many') {
+    return line(
+      `still redirects after ${target.hops} hops. Point it at the page it should reach.`,
+    )
   }
-  if (target.outcome !== 'done' || target.hops > 1) return ''
+  if (target.outcome !== 'done') {
+    return line('has a redirect we couldn’t follow. Check it works.')
+  }
   if (!target.hops) {
     return target.status === 200
-      ? 'Ask your agent to submit it to Google.'
-      : 'Put the redirect back if the page moved.'
+      ? line('no longer redirects and loads. Resubmit it.', true)
+      : line(
+          `no longer redirects and returns ${target.status}. Put the redirect back if the page moved.`,
+        )
   }
-  if (target.status !== 200) return ''
-  return target.indexed
-    ? null
-    : 'Ask your agent to check whether Google indexes that page.'
+  const to = relative(target.to, origin)
+  const chain = target.hops > 1
+  const via = chain
+    ? `takes ${target.hops} redirects to reach ${to}`
+    : `goes to ${to}`
+  const straight = chain ? ' Point it straight there.' : ''
+  if (target.status !== 200) {
+    return line(`${via}, which returns ${target.status}. Fix one of them.`)
+  }
+  if (target.indexed === null) {
+    return line(`${via}. We have no Google result for ${to} yet.${straight}`)
+  }
+  if (!target.indexed) {
+    return line(
+      `${via}, which Google hasn’t indexed yet. Resubmit ${to}.${straight}`,
+      true,
+    )
+  }
+  return chain ? line(`${via}, which Google indexes.${straight}`) : null
 }
 
-// One site's dropped pages that need work, grouped by what Google says,
-// the biggest group first, each with what to do. Links show the path.
-// Empty when nothing needs doing. heading is the Markdown level of its
-// heading, or null for none.
+// One site's dropped pages that need work, one group per action, the
+// biggest first: the action as a heading at level, why in one line, then
+// a line per page. Empty when nothing needs doing.
 function siteChanges(
   site: IndexSiteChanges,
-  heading: string | null,
-): { lines: string[]; count: number } {
+  level: string,
+): { lines: string[]; count: number; resubmit: boolean } {
   const groups = new Map<string, string[]>()
   const listed = site.pages.filter((page) => page.change === 'dropped')
   let unfollowed = 0
+  let resubmit = false
   for (const page of listed) {
     let reason = page.coverage ?? page.verdict ?? 'No reason given'
     if (NO_ACTION.has(reason)) continue
@@ -179,44 +244,64 @@ function siteChanges(
         unfollowed++
         continue
       }
-      const action = redirectAction(page.redirect)
-      if (action === null) continue
-      note = ` ${redirectNote(page.redirect, origin)}${action ? ` ${action}` : ''}`
+      const redirect = redirectLine(page.redirect, origin)
+      if (!redirect) continue
+      note = ` ${redirect.text}`
+      resubmit ||= redirect.resubmit
+    } else {
+      resubmit ||= Boolean(reasonOf(reason).resubmit)
     }
     // A one-click site: search, because search results can lag URL
     // Inspection by days.
     const check = ` ([check Google](https://www.google.com/search?q=${encodeURIComponent(`site:${page.url}`)}))`
     groups.set(reason, [
       ...(groups.get(reason) ?? []),
-      `- [${path}](${page.url})${check}${note}`,
+      `- [${path}](${page.url})${note}${check}`,
     ])
   }
   const more = site.dropped - listed.length + unfollowed
   const count = [...groups.values()].reduce((sum, g) => sum + g.length, more)
-  if (!count) return { lines: [], count }
-  const lines = heading ? ['', `${heading} Dropped out of Google’s index`] : []
+  if (!count) return { lines: [], count, resubmit }
+  const lines: string[] = []
   const sorted = [...groups].sort(
     ([a, x], [b, y]) => y.length - x.length || a.localeCompare(b),
   )
   for (const [reason, items] of sorted) {
-    lines.push('', `${reason}:`)
-    if (reason !== REDIRECT_REASON) lines.push('', reasonAction(reason), '')
+    const { act, why } = reasonOf(reason)
+    lines.push('', `${level} ${act}`, '')
+    if (why) lines.push(why, '')
     lines.push(...items)
   }
   if (more > 0) {
     lines.push(
       '',
-      `${plural(more, 'more dropped page', 'more dropped pages')} not listed here. Ask your agent to check Google’s index on this site to see them all and what to do about each.`,
+      `${plural(more, 'more dropped page isn’t', 'more dropped pages aren’t')} listed. Ask your agent to check Google’s index on this site for all of them.`,
     )
   }
-  return { lines, count }
+  return { lines, count, resubmit }
 }
 
-// Under every index roundup.
-const INDEX_NOTE = [
-  'Google’s search results can take a few days to catch up, so a page that dropped out may still show in search for a while, and Google sometimes puts it back. Check Google shows what search has now.',
+// A prompt the person can paste into their agent, after one line that says
+// what it does.
+const agentPrompt = (intro: string, prompt: string) => [
   '',
-  'We only report a top page as dropped once a second check agrees.',
+  intro,
+  '',
+  '```',
+  prompt,
+  '```',
+]
+
+// Under every index roundup: how to resubmit, when a page needs it, then
+// why search may still show a page.
+const indexNote = (resubmit: boolean) => [
+  ...(resubmit
+    ? [
+        'To resubmit a page, ask your agent to send it to Google through Index My Site, which uses credits. You can also request indexing with URL Inspection in Search Console.',
+        '',
+      ]
+    : []),
+  'Search results can lag these checks by a few days. We report a top page only after a second check agrees.',
 ]
 
 const indexChanges: AlertType<IndexChanges> = {
@@ -256,12 +341,17 @@ const indexChanges: AlertType<IndexChanges> = {
         : `${pages} on ${names.length} sites ${need} work`,
       preview: `What to do about pages that dropped out of Google on ${names.join(', ')}.`,
       markdown: [
-        `Google’s URL Inspection checks since the last roundup found these pages on ${one ? names[0] : 'your sites'} dropped out of Google’s index. Each one says what to do.`,
+        `${count === 1 ? 'This page' : `These ${count.toLocaleString('en')} pages`} on ${one ? names[0] : 'your sites'} dropped out of Google’s index since the last email. Each heading says what to do.`,
         ...changed.flatMap((site) =>
           one ? site.lines : ['', `## ${site.name}`, ...site.lines],
         ),
         '',
-        ...INDEX_NOTE,
+        ...agentPrompt(
+          'To have your agent work through these, send it this prompt.',
+          `Use SEO Skill to go through the pages that dropped out of Google’s index on ${names.join(' and ')}. Fix what needs fixing, and show me the cost before you resubmit any page.`,
+        ),
+        '',
+        ...indexNote(changed.some((site) => site.resubmit)),
       ].join('\n'),
     }
   },
@@ -273,16 +363,16 @@ const autopilot = (account: string, site: string | null) =>
   [
     '',
     '',
-    'For the detail behind any of this, send your agent this prompt:',
+    'For the detail behind any of this, send your agent this prompt.',
     '',
     '```',
-    `Use SEO Skill to go through last week on ${site ?? 'my sites'}: what changed, what it means and what I should fix first.`,
+    `Use SEO Skill to go through last week on ${site ?? 'my sites'}. Tell me what changed, what it means and what I should fix first.`,
     '```',
     '',
     '## Let your agent handle it',
     '',
-    '- Ask your agent to put this site on autopilot with SEO Skill. It works through these jobs on a schedule and opens a pull request for each change, for you to review.',
-    `- To start your agent as soon as an alert lands, such as a page dropping out of Google, save a URL that starts it under Alerts: ${account}#alerts.`,
+    '- Ask your agent to put this site on autopilot with SEO Skill. It works through these jobs and opens a pull request for each change.',
+    `- To start your agent when an alert lands, save its URL under Alerts at ${account}#alerts.`,
   ].join('\n')
 
 // weekly-summary: one audited site's last full week, Monday to Sunday,
@@ -322,16 +412,14 @@ function submissionLines(week: WeekSubmissions): string {
     '',
     [
       week.indexed
-        ? `${plural(week.indexed, 'page', 'pages')} got indexed`
+        ? `${plural(week.indexed, 'page', 'pages')} got indexed.`
         : '',
       week.not_indexed
-        ? `${plural(week.not_indexed, 'page was', 'pages were')} not indexed by the final check, each $${SUBMISSION_USD.toFixed(2)} back to your plan’s usage`
+        ? `${plural(week.not_indexed, 'page wasn’t', 'pages weren’t')} indexed by the final check, so $${SUBMISSION_USD.toFixed(2)} ${week.not_indexed === 1 ? 'went' : 'each went'} back to your plan’s usage.`
         : '',
     ]
       .filter(Boolean)
-      .join(', ')
-      .replace(/^./, (c) => c.toUpperCase())
-      .concat('.'),
+      .join(' '),
     '',
     ...week.pages.map(
       (page) =>
@@ -340,7 +428,7 @@ function submissionLines(week: WeekSubmissions): string {
     ...(more > 0
       ? [
           '',
-          `${plural(more, 'more page', 'more pages')} not listed. Ask your agent for your Google submission jobs to see them all.`,
+          `${plural(more, 'more page isn’t', 'more pages aren’t')} listed. Ask your agent for your Google submission jobs.`,
         ]
       : []),
   ].join('\n')
@@ -354,12 +442,15 @@ const weeklySummary: AlertType<WeeklySummary> = {
   email(data) {
     // A summary of one site, as each is now, needs no heading per site.
     const one = data.sites.length === 1
-    const roundup = (data.index_changes ?? []).flatMap((site) => {
-      const { lines } = siteChanges(site, null)
-      return one || !lines.length
-        ? lines
-        : ['', `### ${siteName(site.property)}`, ...lines]
-    })
+    const sites = (data.index_changes ?? []).map((site) => ({
+      name: siteName(site.property),
+      ...siteChanges(site, one ? '###' : '####'),
+    }))
+    const roundup = sites.flatMap((site) =>
+      one || !site.lines.length
+        ? site.lines
+        : ['', `### ${site.name}`, ...site.lines],
+    )
     const index = roundup.length
       ? [
           '',
@@ -367,11 +458,11 @@ const weeklySummary: AlertType<WeeklySummary> = {
           '## Pages that dropped out of Google’s index since the last index email',
           ...roundup,
           '',
-          ...INDEX_NOTE,
+          ...indexNote(sites.some((site) => site.resubmit)),
         ].join('\n')
       : ''
     const first = data.first
-      ? '\n\nThis first report covers the 7 days to today, so you see your results straight away. From now on it comes every Monday morning, for the week before.'
+      ? '\n\nThis first report covers the 7 days to today. From now on it comes every Monday morning for the week before.'
       : ''
     const sent = data.submission_results
       ? submissionLines(data.submission_results)
@@ -452,7 +543,7 @@ const googleUpdate: AlertType<GoogleUpdateAlert> = {
         subject: `What moved during the ${update.name}`,
         preview: `${summary}.`,
         markdown: [
-          `Search Console’s final data now covers the ${update.name}. ${summary}, judged against each site’s own movement in the weeks before (a heuristic).`,
+          `Search Console’s data now covers the ${update.name}. ${summary}.`,
           ...sorted.flatMap((impact) => [
             '',
             `## ${siteName(impact.site)}`,
@@ -462,26 +553,30 @@ const googleUpdate: AlertType<GoogleUpdateAlert> = {
           ...(unread?.length
             ? [
                 '',
-                `Search Console could not be read for ${unread.map(siteName).join(', ')}. Ask your agent for seo_report with section google-updates on ${unread.length === 1 ? 'it' : 'them'}.`,
+                `We couldn’t read Search Console for ${unread.map(siteName).join(', ')}. Ask your agent what the update changed there.`,
               ]
             : []),
+          ...agentPrompt(
+            'For what to do about it, send your agent this prompt.',
+            `Use SEO Skill to look at what the ${update.name} changed on ${names.length ? names.join(', ') : 'my sites'}. Tell me which pages and searches lost the most and what I should do about them.`,
+          ),
+          '',
+          '“More than usual” compares each site with its own movement in the weeks before, so it’s a heuristic. It shows timing, not proof the update caused it.',
         ].join('\n'),
       }
     }
-    const yours = names.length
-      ? `Your audited ${names.length === 1 ? 'site' : 'sites'}: ${names.join(', ')}.`
-      : ''
+    const yours = names.length ? names.join(', ') : 'your sites'
     const notice = `[Google’s notice](${update.url})`
     if (update.phase === 'started' || !update.end) {
       return {
         subject: `Google started the ${update.name}`,
         preview: `It began rolling out on ${dayOf(update.start)}.`,
         markdown: [
-          `Google’s Search Status Dashboard says the ${update.name} began rolling out on ${dayOf(update.start)} (UTC). ${notice}`,
+          `Google started rolling out the ${update.name} on ${dayOf(update.start)}. ${notice}`,
           '',
-          `Rankings can move while an update rolls out, so a change in your Search Console clicks in these days may line up with it. Lining up is timing only: it does not show the update caused the change. ${yours}`,
+          `Rankings can move on ${yours} while it rolls out. A change in clicks these days lines up with it in time, which doesn’t show it caused the change.`,
           '',
-          'You get one more email when Google says it has finished.',
+          'We’ll email again when Google says it has finished.',
         ].join('\n'),
       }
     }
@@ -492,9 +587,13 @@ const googleUpdate: AlertType<GoogleUpdateAlert> = {
       subject: `Google finished the ${update.name}`,
       preview: `It ran from ${dayOf(update.start)} to ${dayOf(update.end)}.`,
       markdown: [
-        `Google’s Search Status Dashboard says the ${update.name} finished rolling out on ${dayOf(update.end)}, ${days} ${days === 1 ? 'day' : 'days'} after it began on ${dayOf(update.start)} (UTC). ${notice}`,
+        `Google finished the ${update.name} on ${dayOf(update.end)}, ${days} ${days === 1 ? 'day' : 'days'} after it began. ${notice}`,
         '',
-        `Search Console’s final data runs a few days behind. Once it covers the update, you get one more email with what moved on each audited site. Your agent can ask sooner with seo_report and section google-updates. A change that lines up with the update is timing only, not proof it caused it. ${yours}`,
+        `Search Console’s data runs a few days behind. Once it covers the update, we’ll email what moved on ${yours}.`,
+        ...agentPrompt(
+          'To check sooner, send your agent this prompt.',
+          `Use SEO Skill to check what the ${update.name} changed on ${yours}.`,
+        ),
       ].join('\n'),
     }
   },
@@ -562,19 +661,19 @@ const submissionResults: AlertType<SubmissionResults> = {
       subject: `Google submissions: ${summary}`,
       preview: `New results for ${plural(data.jobs.length, 'job', 'jobs')} you sent to Google with SEO Skill.`,
       markdown: [
-        'Index My Site’s checks since the last email found these results for pages you sent to Google with SEO Skill on your plan.',
+        'New results for pages you sent to Google on your plan.',
         ...data.jobs.flatMap((job) => {
           const lines = [
             '',
             `## ${job.name || `Job ${job.job_id}`}`,
             '',
-            `Sent ${dayOf(job.sent_at)}, ${plural(job.urls, 'URL', 'URLs')}${job.name ? ` (job ${job.job_id})` : ''}. ${job.checking ? `${plural(job.checking, 'page is', 'pages are')} still being checked.` : 'Every page has its final result.'}`,
+            `Sent ${dayOf(job.sent_at)} with ${plural(job.urls, 'URL', 'URLs')}. ${job.checking ? `${plural(job.checking, 'page is', 'pages are')} still being checked.` : 'Every page has its final result.'}`,
           ]
           const sections = [
             ['indexed', `Indexed (${job.indexed.toLocaleString('en')})`],
             [
               'not_indexed',
-              `Not indexed by the final check (${job.not_indexed.toLocaleString('en')}), ${back} each back to your plan’s usage`,
+              `Not indexed (${job.not_indexed.toLocaleString('en')}), ${back} each back to your plan`,
             ],
           ] as const
           for (const [result, heading] of sections) {
@@ -590,12 +689,12 @@ const submissionResults: AlertType<SubmissionResults> = {
         ...(more > 0
           ? [
               '',
-              `${plural(more, 'more result', 'more results')} not listed here. Ask your agent for the job’s status with seo_submit to see every page.`,
+              `${plural(more, 'more result isn’t', 'more results aren’t')} listed. Ask your agent for the job’s status.`,
             ]
           : []),
         '',
         open
-          ? `${plural(open, 'job is', 'jobs are')} still being checked. Index My Site checks each page after 24 hours and again until about 14 days after it’s sent, and new results come in a later email.`
+          ? `${plural(open, 'job is', 'jobs are')} still being checked. Their results come in a later email.`
           : 'Every job you sent has its final results.',
       ].join('\n'),
     }

@@ -348,6 +348,23 @@ const VISITS = {
   all_visits: 'from every visit',
 }
 
+// The same as a sentence, for the email, such as "12 key events from
+// Organic Search in Google Analytics, was 8."
+export function conversionSentence(count: ConversionCount): string {
+  const tool = CONVERSION_TOOLS[count.tool]
+  if (count.count === null) {
+    return `${tool} couldn’t count ${count.counted} ${VISITS[count.visits]}.${count.note ? ` ${count.note}` : ''}`
+  }
+  const was =
+    count.previous === undefined || count.previous === null
+      ? ''
+      : `, was ${count.previous.toLocaleString('en-US')}`
+  const missing = count.missing?.length
+    ? ` None of ${count.missing.map((m) => `"${m}"`).join(', ')} happened in these dates, so check the name.`
+    : ''
+  return `${count.count.toLocaleString('en-US')} ${count.counted} ${VISITS[count.visits]} in ${tool}${was}${count.note ? ` (${count.note})` : ''}.${missing}`
+}
+
 // One line per tool, such as "Google Analytics, key events from Organic
 // Search: 12 (was 8)".
 export function conversionLine(count: ConversionCount): string {

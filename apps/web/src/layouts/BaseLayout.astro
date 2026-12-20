@@ -2,6 +2,7 @@
 import { ogImageUrl } from '@/lib/og-image-format'
 import Footer from '@/components/Footer.astro'
 import Header from '@/components/Header.astro'
+import LintIgnore from '@/components/LintIgnore.astro'
 import ToolGate from '@/components/tools/ToolGate.astro'
 import { site } from '@/lib/site'
 import {
@@ -28,6 +29,9 @@ type Props = {
   // A page outside /tools that runs a free tool, such as a bot guide's
   // checks, names the tool for the sign-in gate.
   toolGate?: string
+  // seo lint rules to skip for the title, such as a changelog entry's
+  // title-length, since the entry's title also sets its address.
+  lintIgnore?: string
 }
 
 const {
@@ -43,6 +47,7 @@ const {
   dateModified,
   datePublished,
   toolGate,
+  lintIgnore,
 } = Astro.props
 // Titles spend their length on the page's topic. The home page leads with
 // the brand; a title under 30 characters, too short for a search result,
@@ -166,7 +171,7 @@ const schema = pageSchema({
         </>
       ) : null
     }
-    <title>{pageTitle}</title>
+    {lintIgnore ? <LintIgnore rules={lintIgnore}><title>{pageTitle}</title></LintIgnore> : <title>{pageTitle}</title>}
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
     {toolName ? <ToolGate name={toolName} /> : null}

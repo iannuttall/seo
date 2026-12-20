@@ -15,6 +15,7 @@ cover:
 ---
 
 import { taskPrompt } from '@/content/setup-prompts'
+import LintIgnore from '@/components/LintIgnore.astro'
 
 export const beforeRedirect = `<pre>GET https://dub.sh/pm33group   (a link that no longer exists)
   307 Temporary Redirect
@@ -205,6 +206,8 @@ The crawl (`seo crawl`, 600 pages each on dub.co and partners.dub.co) found plen
 
 Any unknown address at the top level of dub.co shows "404 Page not found" with a 200 status, so to Google each one is a working copy of a near-empty page. The blog, help and docs sections already return a real 404.
 
+<LintIgnore rules="dash">
+
 <BrowserFrame
   url="https://dub.co/this-page-does-not-exist"
   tab="Dub - The Modern Link Attribution Platform"
@@ -215,6 +218,8 @@ Any unknown address at the top level of dub.co shows "404 Page not found" with a
   <p class="text-lg font-medium">404</p>
   <p class="text-foreground-muted">Page not found. Go back home.</p>
 </BrowserFrame>
+
+</LintIgnore>
 
 The tools index at dub.co/tools does the same. It's linked and its 17 tools are in the sitemap, but the index itself is that 404 page with a 200. The same catch-all serves llms-full.txt, pricing.md and partners.md as HTML.
 

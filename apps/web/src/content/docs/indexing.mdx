@@ -12,7 +12,7 @@ Search Console emails you about indexing reasons such as "Page with redirect" or
 
 ## What comes back
 
-Search Console's Page indexing report has no API, so the indexing check asks Google about pages one at a time. It always works through the pages it knows in the same order: pages that lost clicks, then pages with Search Console clicks and impressions (most clicks first), then pages in your sitemap, then the rest. It checks the first 100 on each run, so it answers quickly. It always says how many it checked out of how many it knows, and whether it stopped at 100 or at Google's daily limit. A page it did not check has no result, so a short run is never an all-clear.
+Search Console's Page indexing report has no API, so the indexing check asks Google about pages one at a time. It always works through the pages it knows in the same order. Pages that lost clicks come first, then pages with Search Console clicks and impressions (most clicks first), then pages in your sitemap, then the rest. It checks the first 100 on each run, so it answers quickly. It always says how many it checked out of how many it knows, and whether it stopped at 100 or at Google's daily limit. A page it did not check has no result, so a short run is never an all-clear.
 
 <Callout title="Checking more than 100 pages runs on your machine">
 The hosted MCP checks 100 each run. In a terminal or the local MCP server you can ask for more, up to the quota Google has left for the site today (2,000 a day per property).
@@ -20,7 +20,7 @@ The hosted MCP checks 100 each run. In a terminal or the local MCP server you ca
 
 In a terminal or the local MCP server, each answer from Google is saved on your machine for 7 days. Paging through the rows, asking for the full result, or asking for more pages reuses those answers instead of asking Google again, and the result says how many came from saved answers and how old the oldest is. The live check of each page still runs every time.
 
-For each page you get Google's reason, word for word, then what the page does now: its status, where it redirects and whether that redirect is permanent, the canonical the page declares and the one Google chose, the pages Google saw linking to it, whether your sitemap lists it, and when Google last crawled it.
+For each page you get Google's reason, word for word, then what the page does now. That covers its status, where it redirects and whether that redirect is permanent, the canonical the page declares and the one Google chose, the pages Google saw linking to it, whether your sitemap lists it, and when Google last crawled it.
 
 Each page also gets one of four labels, with the reason for it:
 
@@ -45,11 +45,11 @@ Google [can index a page it isn't allowed to crawl](https://developers.google.co
 Which pages on example.com does Google index though robots.txt blocks them?
 ```
 
-Each one gets check, or fix when your sitemap lists it, even when Google counts it as indexed. The reason says Google indexed it without reading the page. If the page should rank, allow it in robots.txt. If it should stay out of Google, allow it and add noindex: Google [never sees a noindex behind a robots.txt block](https://developers.google.com/search/docs/crawling-indexing/block-indexing). When Google also chose a different canonical, the reason says that too.
+Each one gets check, or fix when your sitemap lists it, even when Google counts it as indexed. The reason says Google indexed it without reading the page. If the page should rank, allow it in robots.txt. If it should stay out of Google, allow it and add noindex, because Google [never sees a noindex behind a robots.txt block](https://developers.google.com/search/docs/crawling-indexing/block-indexing). When Google also chose a different canonical, the reason says that too.
 
 ## Ask for a crawl of pages Google hasn't indexed
 
-When pages return 200 with no redirect but Google hasn't indexed them (`Crawled - currently not indexed`, `Discovered - currently not indexed` or `URL is unknown to Google`), the result ends with a line about [submitting pages](/docs/submit). It can ask Bing and others to crawl them for free with IndexNow, or send them to Google for $0.10 per URL sent from your paid plan's usage. If you've connected your own Index My Site account, submissions use its credits instead. Fix the pages labelled fix first: submitting a redirect or a noindex page doesn't help.
+When pages return 200 with no redirect but Google hasn't indexed them (`Crawled - currently not indexed`, `Discovered - currently not indexed` or `URL is unknown to Google`), the result ends with a line about [submitting pages](/docs/submit). It can ask Bing and others to crawl them for free with IndexNow, or send them to Google for $0.10 per URL sent from your paid plan's usage. If you've connected your own Index My Site account, submissions use its credits instead. Fix the pages labelled fix first, because submitting a redirect or a noindex page doesn't help.
 
 ## Run it each week
 

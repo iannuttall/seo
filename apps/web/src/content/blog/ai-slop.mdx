@@ -11,6 +11,7 @@ cover:
 ---
 
 import { taskPrompt } from '@/content/setup-prompts'
+import LintIgnore from '@/components/LintIgnore.astro'
 
 <SlopDemo />
 
@@ -32,6 +33,8 @@ Readers spot slop fast because models repeat the same habits. This post covers t
 
 These are the patterns [`seo lint`](/docs/lint) checks for, with the name of the rule it reports. Each one is common in AI drafts and much rarer in careful human writing. <Fix rule="pithy-fragment" slop="Simple, but powerful." />
 
+<LintIgnore rules="exclamation">
+
 | Pattern | Example | Rule |
 | --- | --- | --- |
 | "Not X, it's Y" reframes | "It's not a tool, it's a teammate." | `negative-parallelism` |
@@ -45,6 +48,8 @@ These are the patterns [`seo lint`](/docs/lint) checks for, with the name of the
 | Questions answered at once | "The result? Faster pages." | `self-answered-question` |
 | Openers and closers that fit any article | "In today's fast-paced world", "In conclusion" | `stock-opener`, `generic-closer` |
 | Chatbot leftovers | "I hope this helps!", "[Your Name]" | `chatbot-residue` |
+
+</LintIgnore>
 
 ### "It isn't X, it's Y"
 

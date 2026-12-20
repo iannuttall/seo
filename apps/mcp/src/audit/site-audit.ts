@@ -34,7 +34,7 @@ import { extractPage, resolveUrl } from './extract.ts'
 import { conversionOf, fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
 import * as orders from './order.ts'
-import { withRedirects } from './redirects.ts'
+import { withLiveChecks } from './redirects.ts'
 import { type RenderState, renderForRun, saveRendering } from './render.ts'
 import { analyse, htmlOk, type RunSummary } from './rules.ts'
 import {
@@ -298,7 +298,7 @@ export class SiteAudit extends DurableObject<Env> {
       findings,
       index_changes: {
         ...changes,
-        rows: await withRedirects(this.env, meter, site, changes.rows),
+        rows: await withLiveChecks(this.env, meter, site, changes.rows),
       },
       history,
     }
@@ -923,7 +923,7 @@ export class SiteAudit extends DurableObject<Env> {
     const site = meter.one<Site>('SELECT * FROM site')
     if (!site) return null
     const view = checksView(meter, site, offset, Math.min(limit, 50))
-    view.rows = await withRedirects(this.env, meter, site, view.rows)
+    view.rows = await withLiveChecks(this.env, meter, site, view.rows)
     return view
   }
 
@@ -1023,7 +1023,7 @@ export class SiteAudit extends DurableObject<Env> {
     const site = meter.one<Site>('SELECT * FROM site')
     if (!site) return null
     const changes = unalertedChanges(meter, limit)
-    changes.pages = await withRedirects(this.env, meter, site, changes.pages)
+    changes.pages = await withLiveChecks(this.env, meter, site, changes.pages)
     return changes
   }
 

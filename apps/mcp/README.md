@@ -365,7 +365,13 @@ are Google's own words. A dropped page whose `coverage` is "Page with
 redirect" has a `redirect`, for up to 10 a roundup: where the redirect ends
 now (`to`, `hops`, `status`, and `outcome`, which is `done`, `loop`,
 `too_many`, `timeout` or `error`) and whether Google indexes that page
-(`indexed`, `null` when there is no result yet, and its `coverage`).
+(`indexed`, `null` when there is no result yet, and its `coverage`). A
+dropped page whose `coverage` is "Excluded by ‘noindex’ tag" has a
+`noindex`, for up to 10 a roundup: the live fetch's HTTP `status` (`null`
+when it got no answer), whether that fetch found a noindex for Google in
+the robots or googlebot meta tags or the X-Robots-Tag header (`live`,
+`null` unless it returned 200), and whether the last weekly crawl did
+(`crawl`, `null` when it has not seen the page).
 
 `weekly-summary` goes out on Monday morning (07:17 UTC in summer, 08:17 in
 winter, once the Pacific Sunday is over) for the week from the

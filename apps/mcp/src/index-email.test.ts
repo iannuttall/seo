@@ -90,3 +90,36 @@ test('an index email lists only the drops that need work', () => {
     assert.ok(!sent.markdown.includes(hidden), hidden)
   }
 })
+
+test('a noindex drop with no noindex on the page now says to resubmit, not remove a tag', () => {
+  const noindex = 'Excluded by ‘noindex’ tag'
+  const sent = email({
+    property: 'sc-domain:example.com',
+    dropped: 3,
+    returned: 0,
+    pages: [
+      // Live fetch finds none, though the last crawl did.
+      {
+        ...page('https://example.com/gone', 'dropped', noindex),
+        noindex: { status: 200, live: false, crawl: true },
+      },
+      // Live fetch failed, and the last crawl found none.
+      {
+        ...page('https://example.com/stale', 'dropped', noindex),
+        noindex: { status: null, live: null, crawl: false },
+      },
+      {
+        ...page('https://example.com/real', 'dropped', noindex),
+        noindex: { status: 200, live: true, crawl: false },
+      },
+    ],
+  })
+  assert.ok(sent)
+  const [stale, real] = sent.markdown.split(`${noindex}:`)
+  assert.ok(real, 'the real noindex group is kept')
+  assert.ok(real.includes('[/real]') && real.includes('Remove it'))
+  assert.ok(!real.includes('[/gone]') && !real.includes('[/stale]'))
+  assert.ok(stale?.includes('[/gone]') && stale.includes('[/stale]'))
+  assert.ok(stale.includes('looks out of date'))
+  assert.ok(!stale.includes('[/real]') && !stale.includes('Remove it'))
+})

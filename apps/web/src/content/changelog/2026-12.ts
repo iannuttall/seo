@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-20',
+    kind: 'Fixed',
+    title: 'Noindex drops say when Google’s report is out of date',
+    text: 'When Google says a page dropped out for a noindex tag, we check the page first. If it has none now, the index email and your agent say Google’s report looks out of date and suggest sending the page to Google again.',
+    link: {
+      href: '/docs/alerts#pages-google-says-have-noindex',
+      label: 'Pages Google says have noindex',
+    },
+  },
+  {
     date: '2026-12-19',
     kind: 'Improved',
     title: 'See what people also search for on any results page',

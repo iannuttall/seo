@@ -77,6 +77,21 @@ Where do the pages that dropped out of Google with a redirect on example.com end
 
 We follow up to 10 redirected pages each time. Each new page is checked against the Google results we already keep for your site. A page we've never checked gets one Google check, and the answer is saved for next time.
 
+### Pages Google says have noindex
+
+Google's reason "Excluded by 'noindex' tag" comes from the last time Google crawled the page. [Google's own help](https://developers.google.com/search/docs/crawling-indexing/block-indexing) says it drops a page once it crawls it and reads the noindex, that it can take months to crawl a page again, and that you can ask for a new crawl with URL Inspection. So before the email tells you to remove a tag, we load the page again and look for a noindex in its robots and googlebot meta tags and its X-Robots-Tag header. We also look at what our last weekly crawl found.
+
+- When the page still has a noindex, the email says to remove it from any page you want in Google.
+- When the page has none now, Google's report looks out of date and there's nothing to remove. The email lists it in its own group and suggests sending it to Google again. Your agent can do that through [Index My Site](/docs/submit#send-pages-to-google-with-index-my-site), which uses credits and shows the cost first. You can also ask for indexing yourself with URL Inspection in Search Console.
+
+Your agent sees the same check in the [indexing check](/docs/indexing#sites-in-the-weekly-site-audit), the weekly audit in the SEO report and its next jobs. Ask it:
+
+```prompt
+Do the pages Google says have noindex on example.com still have one?
+```
+
+We check up to 10 of these pages each time.
+
 ## Google submission results
 
 If you submit pages to Google for indexing on your plan ([Index My Site on a plan](/docs/submit#send-pages-to-google-with-index-my-site)), you can see which of them Google indexed. Index My Site checks each page for about 14 days after it's sent. Each page Google still hasn't indexed by then gives $0.10 back to your plan's usage. Ask your agent about a job to see its results at any time. Each audited site's Monday summary also lists that week's results for pages on the site.

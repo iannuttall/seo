@@ -281,6 +281,17 @@ function siteChanges(
   return { lines, count, resubmit }
 }
 
+// A prompt the person can paste into their agent, after one line that says
+// what it does.
+const agentPrompt = (intro: string, prompt: string) => [
+  '',
+  intro,
+  '',
+  '```',
+  prompt,
+  '```',
+]
+
 // Under every index roundup: how to resubmit, when a page needs it, then
 // why search may still show a page.
 const indexNote = (resubmit: boolean) => [
@@ -335,6 +346,11 @@ const indexChanges: AlertType<IndexChanges> = {
           one ? site.lines : ['', `## ${site.name}`, ...site.lines],
         ),
         '',
+        ...agentPrompt(
+          'To have your agent work through these, send it this prompt.',
+          `Use SEO Skill to go through the pages that dropped out of Google’s index on ${names.join(' and ')}. Fix what needs fixing, and show me the cost before you resubmit any page.`,
+        ),
+        '',
         ...indexNote(changed.some((site) => site.resubmit)),
       ].join('\n'),
     }
@@ -350,7 +366,7 @@ const autopilot = (account: string, site: string | null) =>
     'For the detail behind any of this, send your agent this prompt.',
     '',
     '```',
-    `Use SEO Skill to go through last week on ${site ?? 'my sites'}: what changed, what it means and what I should fix first.`,
+    `Use SEO Skill to go through last week on ${site ?? 'my sites'}. Tell me what changed, what it means and what I should fix first.`,
     '```',
     '',
     '## Let your agent handle it',
@@ -540,6 +556,10 @@ const googleUpdate: AlertType<GoogleUpdateAlert> = {
                 `We couldn’t read Search Console for ${unread.map(siteName).join(', ')}. Ask your agent what the update changed there.`,
               ]
             : []),
+          ...agentPrompt(
+            'For what to do about it, send your agent this prompt.',
+            `Use SEO Skill to look at what the ${update.name} changed on ${names.length ? names.join(', ') : 'my sites'}. Tell me which pages and searches lost the most and what I should do about them.`,
+          ),
           '',
           '“More than usual” compares each site with its own movement in the weeks before, so it’s a heuristic. It shows timing, not proof the update caused it.',
         ].join('\n'),
@@ -569,7 +589,11 @@ const googleUpdate: AlertType<GoogleUpdateAlert> = {
       markdown: [
         `Google finished the ${update.name} on ${dayOf(update.end)}, ${days} ${days === 1 ? 'day' : 'days'} after it began. ${notice}`,
         '',
-        `Search Console’s data runs a few days behind. Once it covers the update, we’ll email what moved on ${yours}. Your agent can check sooner.`,
+        `Search Console’s data runs a few days behind. Once it covers the update, we’ll email what moved on ${yours}.`,
+        ...agentPrompt(
+          'To check sooner, send your agent this prompt.',
+          `Use SEO Skill to check what the ${update.name} changed on ${yours}.`,
+        ),
       ].join('\n'),
     }
   },

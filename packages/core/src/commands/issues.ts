@@ -5,7 +5,7 @@ import {
   shiftIsoDate,
 } from '../gsc/dates.js'
 import type { AuditSnapshot } from './audit.js'
-import { redirectNote } from './audit-checks.js'
+import { noindexNote, redirectNote } from './audit-checks.js'
 import { checkPitches, linksWonText } from './link-won.js'
 import type { Detail } from './present.js'
 import {
@@ -430,7 +430,7 @@ function auditRuns(snapshot: AuditSnapshot | null | undefined): CheckRun[] {
         kind: INDEX_KIND,
         issue: {
           subject: row.url,
-          evidence: `dropped out ${new Date(row.at).toISOString().slice(0, 10)}${row.coverage ? `, ${row.coverage}` : ''}${row.top ? ', top page' : ''}${row.redirect ? `. ${redirectNote(row.redirect, snapshot.origin)}` : ''}`,
+          evidence: `dropped out ${new Date(row.at).toISOString().slice(0, 10)}${row.coverage ? `, ${row.coverage}` : ''}${row.top ? ', top page' : ''}${row.redirect ? `. ${redirectNote(row.redirect, snapshot.origin)}` : ''}${row.noindex ? `. ${noindexNote(row.noindex)}` : ''}`,
         },
       })),
       // The daily checks show only the last 7 days, so a URL missing from

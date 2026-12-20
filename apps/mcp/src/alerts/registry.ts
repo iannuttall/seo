@@ -1,5 +1,8 @@
 import {
   impactLines,
+  NOINDEX_REASON,
+  type NoindexCheck,
+  noindexGone,
   REDIRECT_REASON,
   type RedirectTarget,
   redirectNote,
@@ -54,6 +57,9 @@ type IndexPage = {
   // For a "Page with redirect" drop, up to 10 a roundup: where the
   // redirect ends now and whether Google indexes that page.
   redirect?: RedirectTarget
+  // For an "Excluded by 'noindex' tag" drop, up to 10 a roundup: whether
+  // the page has noindex now and at the last crawl.
+  noindex?: NoindexCheck
 }
 
 export type IndexSiteChanges = {
@@ -77,6 +83,10 @@ const plural = (n: number, one: string, many: string) =>
 // The webhook keeps every page.
 const NO_ACTION = new Set(['Alternate page with proper canonical tag'])
 
+// A noindex drop whose page has no noindex now. Google's report is out of
+// date, so it gets its own group that says to resubmit, not to remove a tag.
+const NOINDEX_GONE = 'Excluded by ‘noindex’ tag (no noindex on the page now)'
+
 // What to do about a group of dropped pages, by Google's reason. A
 // redirect gets its own line per page instead.
 const REASON_ACTIONS: Record<string, string> = {
@@ -96,6 +106,8 @@ const REASON_ACTIONS: Record<string, string> = {
     'Google couldn’t follow these redirects. Point each one straight at a page that loads.',
   'Excluded by ‘noindex’ tag':
     'These pages have a noindex tag. Remove it from any page you want in Google.',
+  [NOINDEX_GONE]:
+    'Google says these pages have a noindex tag, but they have none now, so Google’s report looks out of date. Nothing needs removing. Ask your agent to resubmit them to Google through Index My Site, which uses credits, or request indexing with URL Inspection in Search Console.',
   'Blocked by robots.txt':
     'Your robots.txt stops Google from crawling these pages. Remove the rule for any page you want in Google.',
   'Duplicate without user-selected canonical':
@@ -144,8 +156,15 @@ function siteChanges(
   const listed = site.pages.filter((page) => page.change === 'dropped')
   let unfollowed = 0
   for (const page of listed) {
-    const reason = page.coverage ?? page.verdict ?? 'No reason given'
+    let reason = page.coverage ?? page.verdict ?? 'No reason given'
     if (NO_ACTION.has(reason)) continue
+    if (
+      reason === NOINDEX_REASON &&
+      page.noindex &&
+      noindexGone(page.noindex)
+    ) {
+      reason = NOINDEX_GONE
+    }
     let path = page.url
     let origin: string | null = null
     try {

@@ -1,15 +1,21 @@
 import {
+  NOINDEX_REASON,
+  type NoindexCheck,
   REDIRECT_REASON,
   type RedirectTarget,
   traceRedirects,
 } from '@seo/core/commands'
+import { hasXRobotsDirective } from '@seo/core/hosted'
 import { directory } from '../google.ts'
 import { accountsOf } from '../store.ts'
 import { flushUnmetered } from '../usage.ts'
 import { type Google, inspectThrough } from './checks.ts'
+import { extractPage } from './extract.ts'
 import type { Meter } from './meter.ts'
+import { USER_AGENT } from './site-audit.ts'
 
-// Where the pages Google reports as "Page with redirect" end up now, for
+// Where the pages Google reports as "Page with redirect" end up now, and
+// whether the pages it reports as excluded by noindex still have one, for
 // the index email, the weekly summary, the report's weekly audit, seo next
 // and seo_index.
 
@@ -115,23 +121,92 @@ export async function followRedirects(
   return out
 }
 
-// The rows, each "Page with redirect" one with where it ends up now.
-// Inspections it makes are added to the account's usage.
-export async function withRedirects<
+// Each page Google reports as excluded by noindex, for the first
+// MAX_FOLLOWED, read again: a live fetch of its meta robots and googlebot
+// tags and X-Robots-Tag header, and the noindex the last weekly crawl saw
+// (the end of the checks row's live facts). Google's report can lag the
+// page by weeks, so a page without noindex now is not told to remove one.
+export async function checkNoindex(
+  meter: Meter,
+  site: Site,
+  rows: { url: string; coverage: string | null }[],
+): Promise<Map<string, NoindexCheck>> {
+  const urls = [
+    ...new Set(
+      rows
+        .filter((row) => row.coverage === NOINDEX_REASON)
+        .map((row) => row.url),
+    ),
+  ].slice(0, MAX_FOLLOWED)
+  const checks = await Promise.all(
+    urls.map(async (url): Promise<[string, NoindexCheck]> => {
+      const facts = meter.one<{ live: string | null }>(
+        'SELECT live FROM checks WHERE url = ?',
+        url,
+      )?.live
+      const crawl = facts ? facts.split('|').at(-1) === '1' : null
+      try {
+        const response = await fetch(url, {
+          redirect: 'manual',
+          headers: { 'user-agent': USER_AGENT },
+          signal: AbortSignal.timeout(HOP_TIMEOUT_MS),
+        })
+        if (response.status !== 200) {
+          await response.body?.cancel()
+          return [url, { status: response.status, live: null, crawl }]
+        }
+        // Only the header can noindex a file that is not HTML, such as a PDF.
+        const header = hasXRobotsDirective(
+          response.headers.get('x-robots-tag') ?? undefined,
+          'noindex',
+        )
+        const html = /^\s*text\/html/i.test(
+          response.headers.get('content-type') ?? '',
+        )
+        if (!html || header) {
+          await response.body?.cancel()
+          return [url, { status: 200, live: header, crawl }]
+        }
+        const page = await extractPage(
+          response,
+          url,
+          site.origin ?? new URL(url).origin,
+        )
+        return [url, { status: 200, live: page.google_noindex, crawl }]
+      } catch {
+        return [url, { status: null, live: null, crawl }]
+      }
+    }),
+  )
+  return new Map(checks)
+}
+
+// The rows, each "Page with redirect" one with where it ends up now and
+// each noindex one read again. Inspections it makes are added to the
+// account's usage.
+export async function withLiveChecks<
   R extends { url: string; coverage: string | null },
 >(
   env: Env,
   meter: Meter,
   site: Site,
   rows: R[],
-): Promise<(R & { redirect?: RedirectTarget })[]> {
+): Promise<(R & { redirect?: RedirectTarget; noindex?: NoindexCheck })[]> {
   // The person's Google accounts, read only when an end page needs a check.
   const google = async () => directory(env, await accountsOf(env, site.user_id))
-  const targets = await followRedirects(meter, site, google, rows).finally(() =>
-    flushUnmetered(env, meter, site.user_id),
-  )
+  const [targets, noindex] = await Promise.all([
+    followRedirects(meter, site, google, rows).finally(() =>
+      flushUnmetered(env, meter, site.user_id),
+    ),
+    checkNoindex(meter, site, rows),
+  ])
   return rows.map((row) => {
     const redirect = targets.get(row.url)
-    return redirect ? { ...row, redirect } : row
+    const check = noindex.get(row.url)
+    return {
+      ...row,
+      ...(redirect ? { redirect } : {}),
+      ...(check ? { noindex: check } : {}),
+    }
   })
 }

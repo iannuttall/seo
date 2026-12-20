@@ -1,5 +1,8 @@
 import {
   type AuditChecks,
+  type NoindexCheck,
+  noindexNote,
+  noindexStaleText,
   type RedirectTarget,
   redirectNote,
   redirectSubmitText,
@@ -102,6 +105,8 @@ export type AuditSnapshot = {
       top: boolean
       // Where a "Page with redirect" drop ends up now, for up to 10.
       redirect?: RedirectTarget
+      // A noindex drop read again, for up to 10.
+      noindex?: NoindexCheck
     }[]
   }
   // Newest first.
@@ -368,7 +373,7 @@ export function runAuditReport(
     index && (index.dropped || index.returned)
       ? [
           `Google's index in the last 7 days, from the daily checks: ${index.dropped} ${index.dropped === 1 ? 'URL' : 'URLs'} dropped out, ${index.returned} came back.`,
-          'change | url | date | reason now | top page | redirect now',
+          'change | url | date | reason now | top page | page now',
           ...index.rows.map((row) =>
             [
               row.change === 'dropped' ? 'dropped out' : 'back in',
@@ -376,13 +381,18 @@ export function runAuditReport(
               day(row.at),
               row.coverage ?? '',
               row.top ? 'yes' : 'no',
-              row.redirect ? redirectNote(row.redirect, origin) : '',
+              row.redirect
+                ? redirectNote(row.redirect, origin)
+                : row.noindex
+                  ? noindexNote(row.noindex)
+                  : '',
             ].join(' | '),
           ),
           redirectSubmitText(
             index.rows.map((row) => row.redirect),
             call,
           ),
+          noindexStaleText(index.rows, call),
           index.rows.length < index.dropped + index.returned
             ? `More: ${call('index', { site })}.`
             : null,

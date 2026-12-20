@@ -1,6 +1,6 @@
 {
   "name": "seo",
-  "version": "0.99.0",
+  "version": "0.99.1",
   "mcpName": "dev.seoskill/seo",
   "description": "Fix your SEO and win customers from Google and AI answers. Your agent finds where Google and ChatGPT send your buyers to competitors, then fixes your pages to win them back and builds the ones you're missing. An SEO and AEO skill, CLI and Google Search Console MCP server.",
   "type": "module",

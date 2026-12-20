@@ -8,6 +8,7 @@ import {
   conversionNames,
   LINK_CHECKS_PER_RUN,
   MEASURES_PER_RUN,
+  mcpCall,
   measureFixed,
   notBrand,
   previousWeek,
@@ -59,16 +60,18 @@ export async function weekData(
   const issues = siteIssues(env, userId)
   // A failed account read leaves out AI visits, never the summary.
   const google = directory(env, await accountsOf(env, userId).catch(() => []))
+  const contexts = siteContext(env, userId)
   const analytics = {
     accounts: async () => google.accounts(),
     signIn: signInHint(env),
+    call: mcpCall,
+    context: contexts,
   }
   // Read once for the account: Clicky and Simple Analytics keys.
   const keys = keysOf(env, userId).then(
     (saved) => new Headers(saved),
     () => new Headers(),
   )
-  const contexts = siteContext(env, userId)
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
   const range = { startDate: week.start, endDate: week.end }
   const before = {

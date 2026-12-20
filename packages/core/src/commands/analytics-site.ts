@@ -5,18 +5,32 @@ import {
   listAnalyticsDataStreams,
   runAnalyticsReport,
 } from '../google/api.js'
+import { type ContextStore, headingLines, PROPERTY_HEADING } from './context.js'
 import { pct } from './shared.js'
 import type { GoogleAccount } from './sites.js'
-import type { DateRange } from './types.js'
+import type { Caller, DateRange } from './types.js'
 
 // Google Analytics beside Search Console: the property whose web stream
 // matches the site, and its sessions for the same dates. The property is
-// found from the site, never asked for, and the output names it.
+// found from the site, unless the business context names it, and the
+// output names it.
 
 // How a surface reaches Google Analytics.
 export type AnalyticsAccess = {
   accounts: () => Promise<GoogleAccount[]>
   signIn: string
+  // How a message names a step on this surface.
+  call: Caller
+  // The business contexts, where "## Google Analytics property" names the
+  // site's property when the web stream search misses it.
+  context?: ContextStore
+}
+
+// The numeric property id under "## Google Analytics property", such as
+// 123456789 or properties/123456789, with a name after it if written.
+export function pinnedProperty(text: string): string | undefined {
+  const line = headingLines(text, PROPERTY_HEADING.toLowerCase())[0] ?? ''
+  return /^(?:properties\/)?(\d+)\b/.exec(line.replace(/[`*]/g, ''))?.[1]
 }
 
 // Properties whose web streams are read before giving up, at most this
@@ -26,6 +40,8 @@ const AT_ONCE = 5
 // Properties whose web streams match equally well and are read; the one
 // with the most sessions is shown.
 const TIED = 3
+// The closest properties a failed search lists to pick from.
+const CLOSEST = 5
 
 type Candidate = {
   account: string
@@ -37,8 +53,11 @@ type Candidate = {
 export type Found = {
   property: string
   name: string
+  // The matching web stream's URL; empty when the business context names
+  // the property.
   stream: string
   google: GoogleFetch
+  pinned?: true
 }
 
 const hostOf = (site: string) => {
@@ -52,14 +71,23 @@ const hostOf = (site: string) => {
 
 const plain = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
 
-// Properties named after the site first, then by property id.
-function ranked(site: string, candidates: Candidate[]): Candidate[] {
+// The words of the site's host that a property or stream named after it
+// contains: the host without www, and its first label.
+function siteWords(site: string): string[] {
   const host = hostOf(site).replace(/^www\./, '')
-  const words = [plain(host), plain(host.split('.')[0] ?? '')].filter(
+  return [plain(host), plain(host.split('.')[0] ?? '')].filter(
     (word) => word.length >= 3,
   )
+}
+
+const namesSite = (words: string[], name: string) =>
+  words.some((word) => plain(name).includes(word))
+
+// Properties named after the site first, then by property id.
+function ranked(site: string, candidates: Candidate[]): Candidate[] {
+  const words = siteWords(site)
   const named = (candidate: Candidate) =>
-    words.some((word) => plain(candidate.propertyName).includes(word)) ? 0 : 1
+    namesSite(words, candidate.propertyName) ? 0 : 1
   return [...candidates].sort(
     (a, b) =>
       named(a) - named(b) ||
@@ -80,33 +108,43 @@ function best(site: string, matches: Ga4WebStreamMatch[]): Ga4WebStreamMatch[] {
   )
 }
 
-// One lookup per surface and site for a few minutes, so the overview line
-// and the page sections' key events in one report share it, and a long
-// running local server still sees a property added later.
+// One lookup per surface, site and pinned property for a few minutes, so
+// the overview line and the page sections' key events in one report share
+// it, and a long running local server still sees a property added later or
+// a pin saved since.
 const LOOKUP_MS = 5 * 60_000
 const lookups = new WeakMap<
   AnalyticsAccess,
   Map<string, { at: number; found: Promise<Found[] | string> }>
 >()
 
-export function findProperty(
+export async function findProperty(
   access: AnalyticsAccess,
   site: string,
 ): Promise<Found[] | string> {
+  const context = await access.context?.read(site).catch(() => null)
+  const pin = context ? pinnedProperty(context.text) : undefined
+  const key = `${site} ${pin ?? ''}`
   const bySite = lookups.get(access) ?? new Map()
   lookups.set(access, bySite)
-  const kept = bySite.get(site)
+  const kept = bySite.get(key)
   if (kept && Date.now() - kept.at < LOOKUP_MS) return kept.found
-  const found = lookProperty(access, site)
-  bySite.set(site, { at: Date.now(), found })
+  const found = lookProperty(access, site, pin)
+  bySite.set(key, { at: Date.now(), found })
   // A failure is not kept, so the next call tries again.
-  found.catch(() => bySite.delete(site))
+  found.catch(() => bySite.delete(key))
   return found
+}
+
+// How the agent saves or reads a property it picks.
+function pickText(access: AnalyticsAccess, site: string): string {
+  return `When one of them is this site, ask the person if unsure, then add "## ${PROPERTY_HEADING}" with its id on the next line, such as 123456789, to the business context and save it with ${access.call('next', { site, context: '<the whole context with that heading>' })}; every report then uses that property. To read one now, ${access.call('data', { source: 'google_analytics', site: '<property id>' })}.`
 }
 
 async function lookProperty(
   access: AnalyticsAccess,
   site: string,
+  pin: string | undefined,
 ): Promise<Found[] | string> {
   const accounts = await access.accounts()
   const listed = await Promise.all(
@@ -142,8 +180,26 @@ async function lookProperty(
       ? `could not be read. ${failed.message}`
       : 'the connected Google accounts cannot read any property.'
   }
+  if (pin) {
+    const named = candidates.find((candidate) => candidate.property === pin)
+    if (named) {
+      return [
+        {
+          property: pin,
+          name: named.propertyName,
+          stream: '',
+          google: named.google,
+          pinned: true,
+        },
+      ]
+    }
+    return `the business context names property ${pin} under "## ${PROPERTY_HEADING}", but none of the connected Google accounts can read it. Correct the id, or take that heading out to find the property from its web stream or list the closest ones, and save the context with ${access.call('next', { site, context: '<the whole context>' })}.`
+  }
   const order = ranked(site, candidates).slice(0, STREAM_CHECKS)
   let failures = 0
+  // Each property read so far and its web streams' hosts, or null when
+  // its streams could not be read, to list the closest when none match.
+  const read: { candidate: Candidate; hosts: string[] | null }[] = []
   for (let start = 0; start < order.length; start += AT_ONCE) {
     const batch = order.slice(start, start + AT_ONCE)
     const streams = await Promise.all(
@@ -152,10 +208,17 @@ async function lookProperty(
           signIn: access.signIn,
         }).catch(() => {
           failures += 1
-          return []
+          return null
         }),
       ),
     )
+    batch.forEach((candidate, index) => {
+      const hosts = streams[index]?.flatMap((stream) => {
+        const uri = stream.webStreamData?.defaultUri
+        return uri ? [hostOf(uri)] : []
+      })
+      read.push({ candidate, hosts: hosts ?? null })
+    })
     const matches = best(
       site,
       batch.flatMap((candidate, index) =>
@@ -182,7 +245,40 @@ async function lookProperty(
     order.length < candidates.length
       ? `the first ${order.length} of ${candidates.length} properties, those named like the site first`
       : `${candidates.length} ${candidates.length === 1 ? 'property' : 'properties'}`
-  return `none of the properties you can read is set up for ${hostOf(site)} (checked ${checked}${failures ? `, ${failures} could not be read` : ''}).`
+  const closest = nearest(site, read)
+    .slice(0, CLOSEST)
+    .map(
+      ({ candidate, hosts }) =>
+        `${candidate.propertyName} (${candidate.property}): ${hosts === null ? 'web streams could not be read' : hosts.length ? `web stream ${hosts.join(', ')}` : 'no web stream'}`,
+    )
+  return `none of the properties you can read has a web stream on ${hostOf(site)} (checked ${checked}${failures ? `, ${failures} could not be read` : ''}). The closest: ${closest.join('; ')}. ${pickText(access, site)}`
+}
+
+// The properties read, closest to the site first: a web stream on the
+// site's host with or without www, then one on another host with the
+// site's name in it, such as an old domain, then a property named like the
+// site, then any with a web stream. Ties keep the order they were read in.
+function nearest(
+  site: string,
+  read: { candidate: Candidate; hosts: string[] | null }[],
+) {
+  const words = siteWords(site)
+  const bare = (host: string) => host.replace(/^www\./, '')
+  const host = bare(hostOf(site))
+  const score = ({ candidate, hosts }: (typeof read)[number]) =>
+    hosts?.some((item) => bare(item) === host)
+      ? 0
+      : hosts?.some((item) => namesSite(words, item))
+        ? 1
+        : namesSite(words, candidate.propertyName)
+          ? 2
+          : hosts?.length
+            ? 3
+            : 4
+  return read
+    .map((entry, index) => ({ entry, index, score: score(entry) }))
+    .sort((a, b) => a.score - b.score || a.index - b.index)
+    .map(({ entry }) => entry)
 }
 
 type Totals = { sessions: number; keyEvents: number }
@@ -410,7 +506,8 @@ async function totals(
   return {
     property: found.property,
     propertyName: found.name,
-    webStream: found.stream,
+    // null when the business context names the property.
+    webStream: found.pinned ? null : found.stream,
     ...(pages ? { landingPageContains: pages } : {}),
     organicSearchFromGoogle: {
       sessions: periods.now.google.sessions,
@@ -624,7 +721,8 @@ export async function organicPages(
     return {
       property: best.item.property,
       propertyName: best.item.name,
-      host: hostOf(best.item.stream).replace(/^www\./, ''),
+      // The site's own host when the business context names the property.
+      host: hostOf(best.item.stream || site).replace(/^www\./, ''),
       pages: best.pages,
       capped: best.capped,
     }
@@ -759,13 +857,13 @@ export async function analyticsBeside(
         : ''
     return {
       text: [
-        `Google Analytics, property ${data.propertyName} (${data.property}), matched by its web stream ${data.webStream}${pages ? `, landing pages whose path contains "${pages}"` : ''}: Organic Search sessions from Google ${google.sessions} (was ${google.previousSessions}, ${change(google.sessionsChangePct)}), from every search engine ${organic.sessions} (was ${organic.previousSessions}, ${change(organic.sessionsChangePct)})${keyEvents}, sessions from all channels ${all.sessions} (was ${all.previousSessions}, ${change(all.sessionsChangePct)}).`,
+        `Google Analytics, property ${data.propertyName} (${data.property}), ${data.webStream ? `matched by its web stream ${data.webStream}` : `named under "## ${PROPERTY_HEADING}" in the business context`}${pages ? `, landing pages whose path contains "${pages}"` : ''}: Organic Search sessions from Google ${google.sessions} (was ${google.previousSessions}, ${change(google.sessionsChangePct)}), from every search engine ${organic.sessions} (was ${organic.previousSessions}, ${change(organic.sessionsChangePct)})${keyEvents}, sessions from all channels ${all.sessions} (was ${all.previousSessions}, ${change(all.sessionsChangePct)}).`,
         engineText(data.organicSearchByEngine),
         'Sessions are Google Analytics’ own count, not Search Console clicks.',
         ...data.notes,
         ...(others.length
           ? [
-              `Other properties with a matching web stream, with fewer sessions: ${others.join(', ')}.`,
+              `Other properties with a matching web stream, with fewer sessions: ${others.join(', ')}. To use one of them instead, name its id under "## ${PROPERTY_HEADING}" in the business context.`,
             ]
           : []),
       ]

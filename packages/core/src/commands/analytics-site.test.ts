@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { type OrganicPages, weighByKeyEvents } from './analytics-site.js'
+import {
+  findProperty,
+  type OrganicPages,
+  weighByKeyEvents,
+} from './analytics-site.js'
+import { mcpCall } from './tools.js'
 
 const ga = (capped: boolean): OrganicPages => ({
   property: '123',
@@ -59,4 +64,69 @@ test('pages that converted come first, and a page Google Analytics did not list 
     /^Not ranked/,
   )
   assert.deepEqual(failed.items, items())
+})
+
+// Properties as the Admin API lists them: id, name, web stream URL.
+const PROPERTIES: [string, string, string | null][] = [
+  ['111', 'Old site', 'https://www.example.org'],
+  ['222', 'Main', 'https://www.example.com'],
+  ['333', 'Blog', null],
+]
+
+const json = (body: unknown) => new Response(JSON.stringify(body))
+
+async function google(url: string): Promise<Response> {
+  if (url.includes('/accountSummaries')) {
+    return json({
+      accountSummaries: [
+        {
+          account: 'accounts/1',
+          propertySummaries: PROPERTIES.map(([id, name]) => ({
+            property: `properties/${id}`,
+            displayName: name,
+          })),
+        },
+      ],
+    })
+  }
+  const id = /properties\/(\d+)\/dataStreams/.exec(url)?.[1]
+  const uri = PROPERTIES.find(([property]) => property === id)?.[2]
+  return json({
+    dataStreams: uri
+      ? [{ name: 'stream', webStreamData: { defaultUri: uri } }]
+      : [],
+  })
+}
+
+const access = (context: string | null) => ({
+  accounts: async () => [{ email: 'person@example.com', google }],
+  signIn: 'Sign in again.',
+  call: mcpCall,
+  context: {
+    read: async () =>
+      context === null ? null : { text: context, updated_at: '' },
+    write: async () => undefined,
+    versions: async () => [],
+  },
+})
+
+test('a site whose web stream is on www lists that property first to pick', async () => {
+  const found = await findProperty(access(null), 'https://example.com/')
+  assert.equal(typeof found, 'string')
+  assert.match(
+    String(found),
+    /The closest: Main \(222\): web stream www\.example\.com; Old site \(111\): web stream www\.example\.org; Blog \(333\): no web stream\./,
+  )
+})
+
+test('the business context names the property the search misses', async () => {
+  const found = await findProperty(
+    access('## Goals\nMore trials\n## Google Analytics property\n- `222` Main'),
+    'https://example.com/',
+  )
+  assert.ok(Array.isArray(found))
+  assert.deepEqual(
+    found.map(({ property, name, pinned }) => ({ property, name, pinned })),
+    [{ property: '222', name: 'Main', pinned: true }],
+  )
 })

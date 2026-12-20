@@ -1,5 +1,7 @@
 import {
   inspectUrl,
+  LOCAL_SIGN_IN,
+  localAccounts,
   localError,
   localRefreshClicky,
   localResearchKeys,
@@ -8,15 +10,18 @@ import {
 } from '@seo/core'
 import {
   AI_DATA_FROM,
+  analyticsSignIn,
   BRAND_CLASSES,
   BRAND_DATA_FROM,
   type BrandClass,
+  DATA_SOURCES,
   DEVICES,
   type Device,
   DIMENSIONS,
   type Dimension,
   dateWindow,
   rowTextFilters,
+  runAnalyticsRows,
   runBingRows,
   runClickyRows,
   runRows,
@@ -238,7 +243,7 @@ export const dataCommand = defineCommand({
   meta: {
     name: 'data',
     description:
-      'Raw Search Console or Bing rows beside the previous period, or Clicky or Simple Analytics landing pages',
+      'Raw Search Console or Bing rows beside the previous period, or Google Analytics, Clicky or Simple Analytics landing pages',
   },
   args: {
     site: {
@@ -248,7 +253,7 @@ export const dataCommand = defineCommand({
     source: {
       type: 'string',
       description:
-        'search_console (default), bing, clicky or simple_analytics. Bing takes the first dimension, query or page. Clicky takes the site or its Clicky site ID. Simple Analytics takes the site.',
+        'search_console (default), google_analytics, google_analytics_site_search, google_analytics_ai_referrals, bing, clicky or simple_analytics. The Google Analytics sources take the numeric property id as --site, from `seo analytics google properties`: landing pages for visits from search, the terms people searched for on the site, or visits from AI assistants. Bing takes the first dimension, query or page. Clicky takes the site or its Clicky site ID. Simple Analytics takes the site.',
     },
     dimensions: {
       type: 'string',
@@ -324,13 +329,53 @@ export const dataCommand = defineCommand({
       )
     }
     const source = stringArg(args.source) ?? 'search_console'
-    if (
-      !['search_console', 'bing', 'clicky', 'simple_analytics'].includes(source)
-    ) {
+    if (!DATA_SOURCES.includes(source as (typeof DATA_SOURCES)[number])) {
       throw new SeoError(
         'INVALID_INPUT',
-        '--source is search_console, bing, clicky or simple_analytics.',
+        `--source is ${DATA_SOURCES.join(', ')}.`,
       )
+    }
+    // The same Google Analytics rows as seo_data in the MCP servers.
+    if (
+      source === 'google_analytics' ||
+      source === 'google_analytics_site_search' ||
+      source === 'google_analytics_ai_referrals'
+    ) {
+      const property = stringArg(args.site)
+      if (!property || !/^\d+$/.test(property)) {
+        throw new SeoError(
+          'INVALID_INPUT',
+          `--source ${source} takes the numeric Google Analytics property id as --site. Run \`seo analytics google properties\` to list them.`,
+        )
+      }
+      await run(args, async () =>
+        runAnalyticsRows(
+          {
+            source,
+            property,
+            startDate: stringArg(args['start-date']),
+            endDate: stringArg(args['end-date']),
+            detail: detailArg(args),
+            offset: numberArg(args.offset),
+          },
+          await analyticsSignIn(
+            await localAccounts(),
+            property,
+            LOCAL_SIGN_IN.signIn,
+          ),
+          {
+            signIn: LOCAL_SIGN_IN.signIn,
+            call: (offset) =>
+              cliCall('data', {
+                source,
+                site: property,
+                detail: 'rows',
+                offset,
+              }),
+          },
+        ),
+      )
+      return
     }
     if (source === 'simple_analytics') {
       const site = requireSite(stringArg(args.site))

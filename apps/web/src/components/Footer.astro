@@ -1,29 +1,37 @@
 ---
 import Logo from './Logo.astro'
-import { getBlogPosts } from '@/lib/blog'
 import { site } from '@/lib/site'
 
-// The blog link appears once a post is published.
-const hasBlogPosts = (await getBlogPosts()).length > 0
-const links = [
+// Docs, Tools and Blog are in the header. Pricing stays because the phone
+// header hides it. The footer keeps the hub pages few other pages link to,
+// so they stay one click from every page. Integrations is left out because
+// every setup box links it. About, Privacy and Terms sit under the byline.
+const groups = [
+  {
+    label: 'Product',
+    links: [
+      { label: 'Features', href: '/features' },
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'Services', href: '/services' },
+      { label: 'Alternatives', href: '/alternatives' },
+      { label: 'Changelog', href: '/changelog' },
+    ],
+  },
+  {
+    label: 'Resources',
+    links: [
+      { label: 'Guides', href: '/guides' },
+      { label: 'Glossary', href: '/glossary' },
+      { label: 'Page examples', href: '/examples' },
+      { label: 'Results', href: '/results' },
+      { label: 'Stats', href: '/stats' },
+    ],
+  },
+]
+const smallLinks = [
   { label: 'About', href: '/about' },
-  { label: 'Features', href: '/features' },
-  { label: 'Docs', href: '/docs' },
-  { label: 'Guides', href: '/guides' },
-  { label: 'Glossary', href: '/glossary' },
-  ...(hasBlogPosts ? [{ label: 'Blog', href: '/blog' }] : []),
-  { label: 'Tools', href: '/tools' },
-  { label: 'Page examples', href: '/examples' },
-  { label: 'Services', href: '/services' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'Integrations', href: '/integrations' },
-  { label: 'Alternatives', href: '/alternatives' },
-  { label: 'Results', href: '/results' },
-  { label: 'Stats', href: '/stats' },
-  { label: 'Changelog', href: '/changelog' },
   { label: 'Privacy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },
-  { label: 'GitHub', href: site.repository },
 ]
 
 const linkClass =
@@ -57,31 +65,44 @@ const longestThing = projectThings.reduce((a, b) => (b.length > a.length ? b : a
       <Logo class="size-9" />
     </a>
 
-    <nav aria-label="Footer">
-      <ul class="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-16 text-left sm:gap-x-24">
+      {
+        groups.map((group) => (
+          <div>
+            <p class="text-sm/6 font-medium text-foreground">{group.label}</p>
+            <ul class="mt-2 flex flex-col gap-1.5">
+              {group.links.map((link) => (
+                <li>
+                  <a class={linkClass} href={link.href}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+
+    <div class="flex flex-col items-center gap-2 text-sm/6 text-foreground-soft">
+      <p>
+        &copy; {year} {site.name}, an{' '}
+        <a class="underline-offset-4 hover:text-foreground hover:underline" href="https://ian.is" target="_blank" rel="noreferrer">Ian Nuttall</a>{' '}
+        <span class="project-thing" data-project-things={JSON.stringify(projectThings)} data-longest={longestThing}><span
+            class="project-thing-word">{projectThings[0]}</span></span>
+      </p>
+      <ul class="flex items-center gap-x-5">
         {
-          links.map((link) => (
+          smallLinks.map((link) => (
             <li>
-              <a
-                class={linkClass}
-                href={link.href}
-                target={link.href.startsWith('http') ? '_blank' : undefined}
-                rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-              >
+              <a class="underline-offset-4 hover:text-foreground hover:underline" href={link.href}>
                 {link.label}
               </a>
             </li>
           ))
         }
       </ul>
-    </nav>
-
-    <p class="text-sm/6 text-foreground-soft">
-      &copy; {year} {site.name}, an{' '}
-      <a class="underline-offset-4 hover:text-foreground hover:underline" href="https://ian.is" target="_blank" rel="noreferrer">Ian Nuttall</a>{' '}
-      <span class="project-thing" data-project-things={JSON.stringify(projectThings)} data-longest={longestThing}><span
-          class="project-thing-word">{projectThings[0]}</span></span>
-    </p>
+    </div>
   </div>
 </footer>
 

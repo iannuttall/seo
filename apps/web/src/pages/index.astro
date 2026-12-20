@@ -23,6 +23,7 @@ import { features } from '@/content/features'
 import { toolIcon } from '@/content/tool-icons'
 import { tools } from '@/content/tools/manifest.mjs'
 import BaseLayout from '@/layouts/BaseLayout.astro'
+import { setupMarker } from '@/lib/setup-markdown'
 
 // The jobs a team's agent does with it, each with the page that shows how.
 const jobs = [
@@ -175,6 +176,12 @@ const surfaces = [
     href: '/docs/cli',
   },
   {
+    title: 'Integrations',
+    text: 'Step-by-step setup for Claude, ChatGPT, Codex, Cursor and other agents, and for Search Console, Google Analytics, DataForSEO and Ahrefs.',
+    code: null,
+    href: '/integrations',
+  },
+  {
     title: 'Your research key',
     text: 'If you already pay for Ahrefs or DataForSEO, add your key to get keyword volumes, competitors and backlinks.',
     code: null,
@@ -253,8 +260,11 @@ const faqs = [
         {/* Two lines of about the same length at every width; the engine
             marks show from the small breakpoint up. */}
         <h1 data-og-title="Fix your SEO and win customers from Google, ChatGPT and Claude" class="max-w-4xl text-[clamp(1.5rem,7vw,3rem)]/tight font-medium -tracking-[0.03em]">
-          <span class="block whitespace-nowrap">Fix your SEO and win</span>
-          <span class="block whitespace-nowrap">customers from <EngineSwap /></span>
+          <span data-agent-markdown="exclude">
+            <span class="block whitespace-nowrap">Fix your SEO and win</span>
+            <span class="block whitespace-nowrap">customers from <EngineSwap /></span>
+          </span>
+          <span hidden data-agent-markdown="only">Fix your SEO and win customers from Google, ChatGPT and Claude</span>
         </h1>
         <p class="mt-4 max-w-xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
           Your AI agent finds where Google and ChatGPT send your buyers to
@@ -266,9 +276,11 @@ const faqs = [
           <SignupForm cta="home-site" class="mt-8" />
           <p class="mt-3 text-sm/6 text-foreground-muted">Free to start with your Google account.</p>
         </div>
-        <div class="mt-8" data-when="in">
+        <div class="mt-8" data-when="in" data-agent-markdown="exclude">
           <a href="/account" class={getButtonClasses('default', 'lg')}>Go to your account</a>
         </div>
+        {/* Agents get the setup prompt here instead (lib/setup-markdown.ts). */}
+        <p hidden data-agent-markdown="only">{setupMarker({})}</p>
       </div>
     </section>
 
@@ -389,7 +401,8 @@ const faqs = [
                   ) : (
                     <span aria-hidden="true" class="text-foreground-soft group-hover:text-foreground">&rarr;</span>
                   )}
-                </span>{' '}
+                </span>
+                <br hidden data-agent-markdown="only" />
                 <span class="block text-base leading-7 text-foreground-muted">{item.text}</span>
               </a>
               </li>
@@ -410,6 +423,7 @@ const faqs = [
               <li class="border-b border-border last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
                 <a class="group -mx-3 block rounded-md px-3 py-4 no-underline transition-colors hover:bg-secondary-hover" href={item.path}>
                   <span class="block text-base leading-7 font-medium text-foreground">{item.title}</span>
+                  <br hidden data-agent-markdown="only" />
                   <span class="block text-sm leading-6 text-foreground-muted">{item.text}</span>
                 </a>
               </li>

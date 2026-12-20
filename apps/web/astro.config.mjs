@@ -30,8 +30,14 @@ export default defineConfig({
       // /account-shell, whose canonical is /account.
       // /examples/v1 holds the page example files and iframe previews.
       excludePaths: ['/account', '/examples/v1/*'],
+      // Hidden parts fill in after an action, such as a tool's empty result,
+      // and mean nothing in Markdown. Tab panels and reports a reader opens
+      // with a button hold real text, so they stay.
+      excludeSelectors: [
+        '[hidden]:not([data-agent-markdown]):not([role="tabpanel"]):not([data-re-rest]):not([data-history-site]):not([data-currency-panel])',
+      ],
     }),
-    // After agentMarkdown: ends every page's Markdown with the setup prompt.
+    // After agentMarkdown: puts the setup prompt in every page's Markdown.
     setupPromptMarkdown(),
   ],
   vite: {

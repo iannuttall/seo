@@ -115,7 +115,7 @@ const faq = [
       <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
         <FounderBadge prefix="Written by AI and" ai />
         <h1 data-og-title="Does AI recommend your business?" class="mt-4 max-w-4xl text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">
-          <span class="block">AI visibility checker</span>
+          <span class="block">AI visibility checker</span>{' '}
           <span class="block">for <EngineSwap names={engines} /></span>
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
@@ -308,7 +308,7 @@ const faq = [
           title="Check your AI visibility with your agent"
           text="Add SEO Skill to your agent and ask it which AI answers cite you for the questions your customers ask."
         />
-        <SetupPrompts id="ai-visibility-setup" task={task} site={SITE} siteFrom="[data-site]" inline />
+        <SetupPrompts id="ai-visibility-setup" task={task} site={SITE} siteFrom="[data-site]" />
       </section>
     </div>
   </main>

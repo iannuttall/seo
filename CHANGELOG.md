@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.98.1
+
+### Fixed
+
+- A page Google reports as "Excluded by 'noindex' tag" is checked again
+  before anyone is told to remove a tag. The page is fetched live for its
+  robots and googlebot meta tags and X-Robots-Tag header, and the last
+  weekly crawl's result is read too. When it has no noindex now, `seo
+  index`, the report's weekly audit and `seo next` say Google's report
+  looks out of date and suggest resubmitting the page through Index My
+  Site or URL Inspection.
+
 ## 0.98.0
 
 ### Added

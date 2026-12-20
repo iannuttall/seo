@@ -7,6 +7,7 @@ import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
 import Button from '@/components/Button.astro'
 import HugeIcon from '@/components/HugeIcon.astro'
 import LandingHero from '@/components/LandingHero.astro'
+import LintIgnore from '@/components/LintIgnore.astro'
 import { type ChangelogEntry, changelogEntries, entryPath, entrySlug } from '@/content/changelog'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import type { SchemaBreadcrumb } from '@/lib/schema'
@@ -47,8 +48,10 @@ const neighbours = [
 ].filter((item) => item !== null)
 ---
 
-<BaseLayout title={plain(entry.title)} description={describe(entry.text)} canonicalPath={entryPath(entry)} {breadcrumbs} dateModified={entry.date} framed={false}>
+<BaseLayout title={plain(entry.title)} lintIgnore="title-length" description={describe(entry.text)} canonicalPath={entryPath(entry)} {breadcrumbs} dateModified={entry.date} framed={false}>
   <main data-agent-content>
+    {/* An entry's title is also its address, so it keeps its length. */}
+    <LintIgnore rules="hero-length">
     <LandingHero title={plain(entry.title)} lead={plain(entry.text)} setupId="changelog-entry-setup">
       <p slot="note" class="mt-4 text-sm/6 text-foreground-muted">
         <span class:list={['font-medium', kindColour[entry.kind]]}>{entry.kind}</span>
@@ -56,6 +59,7 @@ const neighbours = [
         <time datetime={entry.date}>{day}</time>
       </p>
     </LandingHero>
+    </LintIgnore>
 
     <div class="space-y-16 py-16 sm:space-y-24 sm:py-24">
       {

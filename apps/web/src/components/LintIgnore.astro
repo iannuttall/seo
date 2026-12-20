@@ -1,0 +1,11 @@
+---
+// Tells seo lint to skip these rules for text the site quotes, such as a
+// competitor's name or page title, or an example of AI writing. An ignore
+// comment covers only the line after it, so the comment and the quoted text
+// each get a line of their own in the built page.
+type Props = { rules: string }
+
+const { rules } = Astro.props
+---
+
+<Fragment set:html={`\n<!-- seo-lint-ignore ${rules} -->\n`} /><slot /><Fragment set:html={'\n'} />

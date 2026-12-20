@@ -49,15 +49,18 @@ function crumb(url: string) {
   return [`${parsed.protocol}//${parsed.host}`, ...path].join(' › ')
 }
 
-function html(result: Result) {
+// `quoted` is today's result on someone else's site: seo lint skips its
+// title and description, which are their words, not ours.
+function html(result: Result, quoted = false) {
+  const skip = quoted ? '<!-- seo-lint-ignore -->\n  ' : ''
   const counts = `The title has ${result.title.length} characters and the description has ${result.description.length}.`
   return `<div class="serp-result">
   <div class="serp-site">
     <span class="serp-icon" aria-hidden="true">${escape(result.site.slice(0, 1))}</span>
     <span><span class="serp-name">${escape(result.site)}</span> <span class="serp-crumb">${escape(crumb(result.url))}</span></span>
   </div>
-  <p class="serp-title">${escape(result.title)}</p>
-  <p class="serp-description">${escape(result.description)}</p>
+  ${skip}<p class="serp-title">${escape(result.title)}</p>
+  ${skip}<p class="serp-description">${escape(result.description)}</p>
 </div>
 <p class="serp-counts">${escape(result.note ? `${counts} ${result.note}` : counts)}</p>`
 }
@@ -67,7 +70,7 @@ const pageSides = pages?.map((page) => ({
   html: `<div class="serp-pair">
   <div class="serp-pair-item">
     <p class="serp-pair-label">${escape(page.before.label ?? 'Today')}</p>
-    ${html(page.before)}
+    ${html(page.before, true)}
   </div>
   <div class="serp-pair-item serp-pair-after">
     <p class="serp-pair-label serp-pair-label-after">${escape(page.after.label ?? 'After the fix')}</p>
@@ -85,7 +88,7 @@ const pageSides = pages?.map((page) => ({
     <BeforeAfter
       title={title}
       caption={caption}
-      before={{ label: before.label ?? 'Today', html: html(before) }}
+      before={{ label: before.label ?? 'Today', html: html(before, true) }}
       after={{ label: after.label ?? 'After the fix', html: html(after) }}
     />
   ) : before ? (

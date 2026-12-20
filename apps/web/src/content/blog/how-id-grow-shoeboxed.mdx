@@ -15,6 +15,7 @@ cover:
 ---
 
 import { taskPrompt } from '@/content/setup-prompts'
+import LintIgnore from '@/components/LintIgnore.astro'
 
 export const beforeFaq = `<pre>&lt;script type="application/ld+json"&gt;
 {
@@ -207,6 +208,8 @@ Shoeboxed's mileage tracker page leads with "The Mileage Tracking App That Does 
 
 Shoeboxed has 12 pages that each explain one Schedule C expense line, such as "Office Expenses on Schedule C (Line 18 List, 2026)" and "Contract Labor on Schedule C (Line 11 Rules, 2026)". They're in the sitemap. The page they'd all sit under isn't:
 
+<LintIgnore rules="dash">
+
 <BrowserFrame
   url="https://www.shoeboxed.com/schedule-c"
   tab="404 - Page Not Found"
@@ -217,6 +220,8 @@ Shoeboxed has 12 pages that each explain one Schedule C expense line, such as "O
   <p class="text-lg font-medium">404</p>
   <p class="text-foreground-muted">Page Not Found. The 12 Schedule C pages have no index page.</p>
 </BrowserFrame>
+
+</LintIgnore>
 
 That missing page is the one with the demand. "schedule c" gets 66,000 US searches a month at a difficulty of 14. The IRS holds the top spots, then TurboTax, Block Advisors (Domain Rating 61), FreeTaxUSA (66), Wolters Kluwer and NerdWallet.
 

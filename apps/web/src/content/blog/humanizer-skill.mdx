@@ -10,6 +10,8 @@ cover:
   title: left
 ---
 
+import LintIgnore from '@/components/LintIgnore.astro'
+
 I use a humanizer skill to make the idea and the message in a piece as clear and direct as they can be for the person reading it. Getting past an AI detector was never the goal, and neither was sounding human.
 
 I still do the human part myself. That means the plan, the angle, the idea and the story behind a piece, and the taste to know when it's right. When an agent writes 10 times faster than I can, I see no reason to type the words by hand, any more than I'd hand-code software or design a UI by hand.
@@ -55,10 +57,14 @@ Each section below shows real lines from the drafts, why each one gets in the re
 
 A forced triad is three items or three clauses where the meaning needs fewer. Models reach for three because it sounds complete, so the third item is often filler.
 
+<LintIgnore rules="triad">
+
 | In the draft | After the rewrite |
 | --- | --- |
 | It is cheap, it is reversible, and it produces evidence rather than opinions. | It is cheap and reversible, and it produces evidence rather than opinions. |
 | Porto is compact, friendly, and deeply atmospheric. | Porto is compact and friendly. |
+
+</LintIgnore>
 
 **Check:** three parallel clauses in a row, three adjectives after "is", three items that open with the same word, or three abstract nouns.
 
@@ -70,11 +76,15 @@ The plain list rule is why this check flags far fewer triads than the judge coun
 
 The pattern sets up a claim nobody made so the real one can knock it down: "It isn't X, it's Y", or a ", not X" tail for drama. One in a piece reads as emphasis. Models use it in every second paragraph.
 
+<LintIgnore rules="negative-parallelism contrast-reframe">
+
 | In the draft | After the rewrite |
 | --- | --- |
 | Four Days Is Not a Perk. It's a Strategy. | The Four-Day Week Is a Strategy |
 | Every pixel should serve a person, not just a screen. | Every pixel should serve a person. |
 | This is one step, not the finish line. | (cut) |
+
+</LintIgnore>
 
 **Check:** "isn't X, it's Y" and "not just X, it's Y" across one or two sentences, and sentences that end on ", not X" or "rather than X".
 
@@ -97,6 +107,8 @@ A list where every item opens with a bolded phrase and a full stop or colon is t
 
 These are the short lines, such as a slogan fragment, a sign-off or a sales question, that end a paragraph or a post with a flourish. They restate the point instead of adding to it.
 
+<LintIgnore rules="pithy-fragment cta-question">
+
 | In the draft | After the rewrite |
 | --- | --- |
 | Books closed within 48 hours of month end. Every month. No exceptions. | Books close within 48 hours of the end of every month. |
@@ -104,18 +116,28 @@ These are the short lines, such as a slogan fragment, a sign-off or a sales ques
 | At the end, output had risen 9%. Not held steady. Not "only dipped slightly." Risen. | At the end, output had risen 9%, a clear gain. |
 | Ready to Simplify Your Practice Finances? | Start Your Free Trial |
 
+</LintIgnore>
+
 **Check:** verbless fragments of a few words, two or more short sentences in a row that start with "No", a heading or last line that asks "Ready to...?", and stock sign-offs such as "See you there.", "Here's to what's next." and "Let's build something extraordinary."
 
 **Rewrite rule:** fold the fact in the fragment into the sentence before it, or cut the line. A closing line has to add something the paragraph didn't say.
 
 ## Comment tails ending in -ing: 14 tells in 10 drafts
 
+<LintIgnore rules="participle-tail">
+
 A comment tail is a clause such as ", allowing...", ", ensuring..." or ", highlighting..." added to the end of a fact. [Reinhart and colleagues](https://www.pnas.org/doi/10.1073/pnas.2422455122) found instruction-tuned models use these present participle clauses at 2 to 5 times the rate of human writers.
+
+</LintIgnore>
+
+<LintIgnore rules="banned-word cliche participle-tail">
 
 | In the draft | After the rewrite |
 | --- | --- |
 | Chair utilization improved dramatically, allowing the practice to serve 15% more patients without extending hours. | Chair use improved dramatically. The practice now serves 15% more patients without extending hours. |
 | We're thrilled to announce that shared budgets are coming to Ledgerly on March 3, giving small teams a powerful new way to plan, track, and manage finances together. | Shared budgets come to Ledgerly on March 3. Small teams can plan, track, and manage finances together. |
+
+</LintIgnore>
 
 **Check:** a sentence that ends on a comma and a word ending in -ing that comments on the sentence before it.
 
@@ -123,12 +145,20 @@ A comment tail is a clause such as ", allowing...", ", ensuring..." or ", highli
 
 ## Inflated significance: 12 tells in 9 drafts
 
+<LintIgnore rules="significance-inflation">
+
 Models tell the reader something matters instead of showing it: "a major milestone", "a testament to", "the implications are profound". The claim is bigger than anything in the draft supports.
+
+</LintIgnore>
+
+<LintIgnore rules="significance-inflation">
 
 | In the draft | After the rewrite |
 | --- | --- |
 | I haven't experienced any hot spots or blisters across all those miles, a testament to the thoughtful design. | I haven't experienced any hot spots or blisters across all those miles, which says the design works. |
 | Overall, heat pumps represent mature, proven technology that delivers both comfort and efficiency for most homeowners. | Overall, heat pumps are mature, proven technology that delivers both comfort and efficiency for most homeowners. |
+
+</LintIgnore>
 
 **Check:** a list of puffery phrases ("plays a crucial role", "marks a pivotal moment", "a testament to", "serves as") plus a warning when two or more overused AI words share a paragraph.
 
@@ -136,13 +166,21 @@ Models tell the reader something matters instead of showing it: "a major milesto
 
 ## Sales words and arguing with no one: 18 tells in 9 drafts
 
+<LintIgnore rules="ai-vocabulary negative-parallelism strawman">
+
 Sales words such as "stunning", "magical" and "nestled" made up 9 tells, almost all of them in the two travel posts. Arguing with no one, which means answering an objection nobody raised, made up 8.7.
+
+</LintIgnore>
+
+<LintIgnore rules="ai-vocabulary negative-parallelism strawman">
 
 | In the draft | After the rewrite |
 | --- | --- |
 | Fiddle-leaf figs are stunning houseplants that require periodic repotting. | Fiddle-leaf figs are popular houseplants that require periodic repotting. |
 | This isn't magic. It's what happens when companies recognize that exhausted employees aren't productive employees. | It's what happens when companies recognize that exhausted employees aren't productive employees. |
 | It isn't perfect. The tongue is slightly thin and can shift if you don't lace carefully. | A "Downsides" heading over the same points |
+
+</LintIgnore>
 
 **Check:** a word list for travel and product copy, and short denials such as "It isn't perfect.", "This isn't about..." and "None of this means...".
 

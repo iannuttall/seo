@@ -15,6 +15,7 @@ cover:
 ---
 
 import { taskPrompt } from '@/content/setup-prompts'
+import LintIgnore from '@/components/LintIgnore.astro'
 
 export const beforeCert = `<pre>&lt;p&gt;Creating a lot of certificates and need to
 automate the process? Look into our API or
@@ -208,6 +209,8 @@ GPTBot, OAI-SearchBot, ClaudeBot and PerplexityBot user agents get the same full
 
 Jon's founder posts earn more links than Bannerbear's product pages. "Journey to $10k MRR" has links from 58 sites, more than the Image API page (13) and the PDF API page (8) put together, even counting the 24 sites that link to the old Image API address, which redirects.
 
+<LintIgnore rules="ai-vocabulary-cluster">
+
 <CompareBars
   caption="Sites linking to each bannerbear.com page (DataForSEO backlinks, 14 November 2026). Founder posts in blue; the two product pages for comparison."
   unit="sites"
@@ -222,6 +225,8 @@ Jon's founder posts earn more links than Bannerbear's product pages. "Journey to
     { label: "PDF API page", value: 8 },
   ]}
 />
+
+</LintIgnore>
 
 Jon is posting the same kind of thing on X right now, and it isn't reaching the site. In early November, [his post about a daily marketing loop](https://x.com/yongfook/status/2117555432525099013) (an agent that reads his analytics, Search Console, Ahrefs and competitors, then proposes site changes he approves) had 30,753 views and 547 bookmarks. [His post on starting a productized service run with AI instead of a SaaS](https://x.com/yongfook/status/2118143216944124094) had 37,500 views and 618 bookmarks.
 

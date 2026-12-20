@@ -101,6 +101,8 @@ export function deps(
     analytics: {
       accounts: async () => directory.accounts(),
       signIn: signInHint(env),
+      call: mcpCall,
+      context: siteContext(env, userId),
     },
     // What is left of the account's paid usage, once research can run on
     // it. Best effort: the free credit is settled first.

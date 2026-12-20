@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-20',
     kind: 'Fixed',
+    title: 'Tell your agent which Google Analytics property is your site',
+    text: 'When the report can’t find your Google Analytics property, it now lists the closest ones with their web streams. Tell your agent which is your site and every report, comparison and next step uses it from then on.',
+    link: {
+      href: '/docs/report#when-the-report-cant-find-your-google-analytics-property',
+      label: 'When the report can’t find your property',
+    },
+  },
+  {
+    date: '2026-12-20',
+    kind: 'Fixed',
     title: 'Noindex drops say when Google’s report is out of date',
     text: 'When Google says a page dropped out for a noindex tag, we check the page first. If it has none now, the index email and your agent say Google’s report looks out of date and suggest sending the page to Google again.',
     link: {

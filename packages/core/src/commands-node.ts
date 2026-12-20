@@ -123,7 +123,12 @@ export function nodeCommandDeps(options: {
       undefined,
     bing: localBing,
     bingConnect: LOCAL_BING_CONNECT,
-    analytics: { accounts: localAccounts, signIn: LOCAL_SIGN_IN.signIn },
+    analytics: {
+      accounts: localAccounts,
+      signIn: LOCAL_SIGN_IN.signIn,
+      call: options.call,
+      context: cloudLinked() ? linkedContext : localContext,
+    },
     analyticsKeys: localResearchKeys,
     ...(cloudLinked()
       ? { issues: linkedIssues, context: linkedContext }

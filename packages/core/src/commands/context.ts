@@ -36,6 +36,9 @@ export type ContextFile = {
 }
 
 export const CONTEXT_MAX = 8_000
+// The heading that names the site's Google Analytics property
+// (analytics-site.ts).
+export const PROPERTY_HEADING = 'Google Analytics property'
 // Earlier versions of each site's context kept.
 export const CONTEXT_VERSIONS = 20
 
@@ -466,6 +469,8 @@ export function contextGuide(site: string, call: Caller): string {
       WHY_CHOOSE_GUIDE,
       '## What counts as a conversion',
       'One line per analytics tool the site uses, naming the events or goals that count, such as "google_analytics: sign_up, trial_started", "clicky: Signed up" or "simple_analytics: signup_completed". Progress and the weekly summary count them, each in its own tool\'s terms. Without a google_analytics line, every Google Analytics key event counts; without a clicky line, every Clicky goal. Simple Analytics counts only the events named here. Check each name against the tool, because one that matches nothing shows as missing, not as a conversion.',
+      `## ${PROPERTY_HEADING}`,
+      "Optional. The numeric id of the site's Google Analytics property, such as 123456789, only when the report says no property has a web stream on the site or picks the wrong one. Without it, the property whose web stream is on the site is found on its own. Every report, the conversion counts and the next steps use the property named here.",
       '## Goals',
       'What the business wants from search, in its own numbers: the outcome, such as demo requests, trials or sales, and how many a month; roughly what one customer is worth, such as the average order or a year of the main plan; and the products, services or customers to grow first, such as one with spare capacity or the best margin. New pages are ordered by these before search volume or CPC. Write "not given" for any the person does not answer, and never guess a number.',
       '## Conversion pages',

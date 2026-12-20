@@ -12,10 +12,12 @@ import {
   aiSearchQuestions,
   analyticsBeside,
   CommandError,
+  type ContextStore,
   checkPages,
   dateWindow,
   earlierRange,
   indexStatusFrom,
+  mcpCall,
   type PageFacts,
   pageReadiness,
   readPageText,
@@ -26,6 +28,7 @@ import { postEmail, takeEmailPlace } from './alerts/deliver.ts'
 import { renderEmail } from './alerts/email.ts'
 import { startOf } from './audit/scope.ts'
 import { betaFlags, hasWeeklyAudit } from './beta.ts'
+import { siteContext } from './context.ts'
 import { settleCredit } from './credit.ts'
 import { accountUrl, directory, signInHint } from './google.ts'
 import { includedOn } from './included.ts'
@@ -120,7 +123,7 @@ async function readFree(
     aiSearchQuestions(read, property, range).catch(() => []),
     aiCrawlerAccess(home),
     aiBotFetch(home),
-    referralsOf(linked, property, range, before),
+    referralsOf(linked, siteContext(env, userId), property, range, before),
   ])
   // The pages that matter most in AI search: the ones the AI numbers flag,
   // then the ones with the most AI clicks, then the pages Google showed
@@ -197,12 +200,18 @@ async function readinessOf(
 
 async function referralsOf(
   linked: ReturnType<typeof directory>,
+  context: ContextStore,
   property: string,
   range: { startDate: string; endDate: string },
   before: { startDate: string; endDate: string },
 ): Promise<AiReferrals | null> {
   const found = await analyticsBeside(
-    { accounts: async () => linked.accounts(), signIn: signInHint() },
+    {
+      accounts: async () => linked.accounts(),
+      signIn: signInHint(),
+      call: mcpCall,
+      context,
+    },
     property,
     range,
     before,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.99.0
+
+### Changed
+
+- The weekly summary from `seo report` with no site, in its short email
+  form, reads as short sentences. Percentages replace the week before's
+  number, keyword ideas name three, and the timing and AI answer caveats
+  appear once at the end. The detailed text is unchanged.
+
 ## 0.98.1
 
 ### Fixed

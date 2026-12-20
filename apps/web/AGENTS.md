@@ -50,9 +50,15 @@ write any site copy, metadata included.
   "researched on 30 November 2026", "as of November 2026" or "data from
   this week". A dated page looks out of date the next month. Post and
   changelog dates and month labels in a chart's data are fine.
-- Setup boxes give the person a prompt for their agent
-  (`src/content/setup-prompts.ts`): it installs the CLI, adds the hosted MCP,
-  signs them in and works through the MCP. Docs still teach `npm i -g seo`
+- People who aren't signed in get the sign-up box (`SetupPrompts` without
+  `inline`): their site, then "Start free with Google". Signed-in visitors
+  and agents get the prompt instead. Agents read it in the page's Markdown,
+  where the box sits (`src/lib/setup-markdown.ts`). Use `inline`, the prompt
+  for everyone, only where people come to set up or the prompt is the
+  page's output: docs, integrations, agent guides, sample prompts, prompt
+  builders and the account page's first run.
+- The prompt (`src/content/setup-prompts.ts`) installs the CLI, adds the
+  hosted MCP, signs them in and works through the MCP. Docs still teach `npm i -g seo`
   then `seo start` for people who run it themselves. Keep hosted facts in
   step with `apps/mcp/README.md`. Credit Domain Rating as
   Domain Rating by Ahrefs with a link.

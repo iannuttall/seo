@@ -96,8 +96,11 @@ const task = `Crawl ${SITE} with SEO Skill and check what stops AI agents that b
       <div class="site-frame flex flex-col items-center pt-14 text-center sm:pt-20">
         <FounderBadge prefix="Written by AI and" ai />
         <h1 data-og-title="Is your website ready for AI agents?" class="mt-4 max-w-4xl text-[clamp(1.75rem,7vw,3.25rem)]/tight font-medium -tracking-[0.03em]">
-          <span class="block">Is your website</span>
-          <span class="block whitespace-nowrap">ready for <EngineSwap names={agents} />?</span>
+          <span data-agent-markdown="exclude">
+            <span class="block">Is your website</span>
+            <span class="block whitespace-nowrap">ready for <EngineSwap names={agents} />?</span>
+          </span>
+          <span hidden data-agent-markdown="only">Is your website ready for AI agents?</span>
         </h1>
         <p class="mt-4 max-w-2xl text-pretty text-lg/7 font-medium -tracking-[0.2px] text-foreground-muted sm:text-xl/8">
           Personal agents now open websites, fill forms and buy for people.
@@ -165,7 +168,7 @@ const task = `Crawl ${SITE} with SEO Skill and check what stops AI agents that b
           title="Check every page with your agent"
           text="Add SEO Skill to your agent and ask it to crawl your site for what stops AI agents. It can fix what it finds in your code."
         />
-        <SetupPrompts id="agent-readiness-setup" task={task} site={SITE} siteFrom="[data-site]" inline />
+        <SetupPrompts id="agent-readiness-setup" task={task} site={SITE} siteFrom="[data-site]" />
       </section>
     </div>
   </main>

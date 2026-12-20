@@ -1,9 +1,9 @@
 ---
 // The setup box. On marketing pages: the sign-up form, the site's main call
 // to action, which turns into the setup prompt once the visitor is signed
-// in. With `inline`: the prompt per agent in place, for docs, integration and
-// tool pages and the account page's first run. The client switch is the ilo
-// toggle group.
+// in. With `inline`: the prompt per agent in place for everyone, for docs,
+// integration pages, agent guides, sample prompts and the account page's
+// first run. The client switch is the ilo toggle group.
 // On a client's own pages, pass client to open on its tab (added first when
 // it is not one of the four), and extraSteps for what that page sets up too.
 import { ArrowRight01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
@@ -11,6 +11,7 @@ import HugeIcon from './HugeIcon.astro'
 import SignupForm from './SignupForm.astro'
 import { getButtonClasses } from './ui/button'
 import { freeCreditLine, promptText, setupPromptFor, setupPrompts, taskSetupText } from '@/content/setup-prompts'
+import { setupMarker } from '@/lib/setup-markdown'
 
 // `clients` replaces the tabs with those prompts only, such as the autopilot
 // guides' own agents. `task` turns each prompt into that task, with the
@@ -53,8 +54,11 @@ const summary = (client: { agent: string; summary?: string }) =>
   (task
     ? `Paste it into ${client.agent}. It sets up SEO Skill first if it isn't there yet.`
     : `Paste it into ${client.agent} and it sets everything up, including your Google sign-in.`)
+const marker = setupMarker({ client: clients?.[0] ?? clientId, task, steps: extraSteps.length ? extraSteps : undefined, site: siteFrom ? site : undefined })
 ---
 
+{/* Where the box sits, the Markdown copy gets the prompt (lib/setup-markdown.ts). */}
+<p hidden data-agent-markdown="only">{marker}</p>
 <div
   class:list={['@container w-full text-left', className]}
   data-setup-prompts

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.104.0
+
+### Added
+
+- `seo report` takes `--live-on` (and `live_on` on the MCP tools) with
+  `--mark fixed` or `--mark started`: the day the change went live. The
+  issue keeps it beside the mark, its 7, 28 and 56 day measures count from
+  it, and a change marked started with it keeps it when marked fixed.
+  `--fixed-on` still works as its old name.
+- `seo report --published <URLs>` and `--redirects "<old> -> <new>"`
+  record pages the agent published and redirects it set up, with
+  `--live-on`, after checking each live. `--section history` lists them
+  with the published dates pages state and the pages and redirects the
+  weekly site audit found for the first time. Kept with the account, so
+  the CLI needs `seo login`.
+
 ## 0.103.0
 
 ### Added

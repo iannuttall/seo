@@ -17,6 +17,7 @@ export type {
 export { can, PLATFORM_PREFIX } from '../gsc/property.js'
 export * from '../indexing/indexmysite.js'
 export * from '../indexing/indexnow.js'
+export * from '../js-only-content.js'
 export * from '../lint/index.js'
 export * from '../robots-directives.js'
 export * from '../simple-analytics/api.js'

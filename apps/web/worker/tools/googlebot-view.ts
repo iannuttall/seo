@@ -2,6 +2,7 @@
 // tags Google reads in the head, the words, headings, links and structured
 // data in the body. The tester reads the HTML before JavaScript runs and
 // after, and lists what only the second one has.
+import type { JsOnlyContent } from '@seo/core/commands'
 import { load } from 'cheerio'
 
 const MAX_HEADINGS = 60
@@ -157,6 +158,9 @@ export type ViewDifference = {
     before: string | null
     after: string | null
   }>
+  // Text of the rendered page that is not in the HTML before JavaScript,
+  // when it matters (@seo/core's jsOnlyContent). Set by the tester.
+  textAfter?: JsOnlyContent | null
 }
 
 export function compareViews(

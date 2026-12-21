@@ -47,6 +47,9 @@ CREATE TABLE IF NOT EXISTS run (
   -- JSON: the key pages asked for as AI agents when the crawl ended
   -- (agents.ts), or null before then.
   agents TEXT,
+  -- JSON: the same key pages loaded raw and in Browser Run, with the text
+  -- only the rendered page has (js-only.ts), or null before then.
+  js_only TEXT,
   crawl_delay_ms INTEGER NOT NULL DEFAULT 0,
   pause_until INTEGER NOT NULL DEFAULT 0,
   -- URLs claimed by a wake that has not finished; retried, then given up.
@@ -302,6 +305,7 @@ export const RUN_ADDED: [string, string][] = [
   ['max_pages', `INTEGER NOT NULL DEFAULT ${DEFAULT_CRAWL_PAGES}`],
   ['weekly', 'INTEGER NOT NULL DEFAULT 1'],
   ['agents', 'TEXT'],
+  ['js_only', 'TEXT'],
 ]
 
 export const PAGES_ADDED: [string, string][] = [

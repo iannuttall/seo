@@ -160,6 +160,7 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
       internalAfter: number
       internalTotal: number
       schemaAfter: string[]
+      textAfter?: { missingWords: number; sections: Array<{ heading: string | null; words: number; quote: string }>; more: number } | null
     } | null
     html: { raw: string | null; rendered: string | null; truncated: boolean }
     crawlers: Array<{ agent: string; product: string; robots: 'allowed' | 'blocked' | 'unknown' }>
@@ -208,6 +209,9 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
     const difference = snapshot.difference
     if (difference?.headingsAfter.length) {
       lines.push('', '## Headings that only appear after JavaScript', '', ...difference.headingsAfter.slice(0, 20).map((heading) => `- H${heading.level}: ${heading.text}`))
+    }
+    if (difference?.textAfter?.sections.length) {
+      lines.push('', '## Text that only appears after JavaScript', '', ...difference.textAfter.sections.map((section) => `- ${section.heading ? `${section.heading}: ` : ''}"${section.quote}" (${section.words} words)`))
     }
     const internal = difference?.linksAfter.filter((link) => link.internal) ?? []
     if (internal.length) {
@@ -268,7 +272,8 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
       const difference = snapshot.difference
       const headings = difference?.headingsAfter ?? []
       const links = difference?.linksAfter.filter((link) => link.internal) ?? []
-      box.hidden = !snapshot.done || (!headings.length && !links.length && !difference?.schemaAfter.length)
+      const text = difference?.textAfter
+      box.hidden = !snapshot.done || (!text && !headings.length && !links.length && !difference?.schemaAfter.length)
       if (box.hidden || !difference) return
       const list = (title: string, items: string[], more: number) => {
         const block = el('div', 'min-w-0')
@@ -280,6 +285,7 @@ import { buttonBaseStyles, buttonVariants, getButtonClasses } from '../ui/button
         return block
       }
       const blocks: HTMLElement[] = []
+      if (text) blocks.push(list(`${number.format(text.missingWords)} words of text`, text.sections.map((section) => `${section.heading ? `${section.heading} · ` : ''}"${section.quote}"`), text.more))
       if (headings.length) blocks.push(list(`${headings.length} ${headings.length === 1 ? 'heading' : 'headings'}`, headings.slice(0, 12).map((heading) => `H${heading.level} · ${heading.text}`), headings.length - 12))
       if (links.length) blocks.push(list(`${links.length} ${links.length === 1 ? 'link' : 'links'} to your pages`, links.slice(0, 12).map((link) => `${new URL(link.url).pathname}${new URL(link.url).search}${link.text ? ` · ${link.text.length > 40 ? `${link.text.slice(0, 40)}…` : link.text}` : ''}`), links.length - 12))
       if (difference.schemaAfter.length) blocks.push(list('Structured data', difference.schemaAfter, 0))

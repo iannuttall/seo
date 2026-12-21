@@ -359,6 +359,19 @@ export function looksLikeSpa(html: string): boolean {
   )
 }
 
+// A meta refresh with no delay: a browser leaves the page before it can be
+// read, so rendering it would report the target page under this URL.
+export function refreshesAtOnce(html: string): boolean {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    if (
+      /http-equiv\s*=\s*["']?refresh/i.test(tag) &&
+      /content\s*=\s*["']?\s*0+(?:\.0*)?(?![\d.])/i.test(tag)
+    )
+      return true
+  }
+  return false
+}
+
 /** @deprecated Prefer a shared renderer created with createPageRenderer. */
 export async function fetchWithPlaywright(
   url: string,

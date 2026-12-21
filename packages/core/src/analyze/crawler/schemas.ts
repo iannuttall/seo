@@ -4,6 +4,7 @@ import { BING_AI_CONTROLS } from '../../robots-directives.js'
 import { listRules } from '../../rules.js'
 import { analyticsConnectionSchema } from '../../types.js'
 import { CRAWL_SKIP_REASONS } from './crawl-skip-reasons.js'
+import { jsOnlyContentSchema } from './js-only-schema.js'
 import { crawlSiteChecksSchema } from './site-checks-schema.js'
 import { crawlAiSignalsSchema } from './site-crawl-ai-schema.js'
 
@@ -316,6 +317,7 @@ export const crawlPageSnapshotSchema = z.object({
             })
             .optional(),
           documentDifference: renderingDocumentDifferenceSchema.optional(),
+          jsOnlyContent: jsOnlyContentSchema.optional(),
           browser: z
             .object({
               source: z.enum([

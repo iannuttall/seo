@@ -1,3 +1,4 @@
+import { jsOnlyContent, pageText } from '../js-only-content.js'
 import type { PageFetchResult } from '../types.js'
 import { fetchPlain } from './page-fetcher/plain.js'
 import {
@@ -8,6 +9,7 @@ import {
   createPageRenderer,
   JavaScriptRenderingError,
   looksLikeSpa,
+  refreshesAtOnce,
 } from './page-fetcher/rendered.js'
 import { renderingDocumentDifference } from './page-fetcher/rendering-difference.js'
 
@@ -39,6 +41,12 @@ export function normalizeJavaScriptRenderingMode(
   if (input === true) return 'on'
   if (input === false) return 'off'
   return input ?? 'auto'
+}
+
+// The rendered page's text that is not in the raw HTML, when it matters.
+function jsOnlyOf(raw: string, rendered: string) {
+  const content = jsOnlyContent(pageText(raw), pageText(rendered))
+  return content ? { jsOnlyContent: content } : {}
 }
 
 function rawObservation(result: PageFetchResult) {
@@ -120,6 +128,7 @@ export async function fetchPage(
     )
     const shouldRetryJs =
       !first.diagnostics.accessBlock &&
+      !refreshesAtOnce(first.html) &&
       (renderingMode === 'on' ||
         (renderingMode === 'auto' && looksLikeSpa(first.html)))
 
@@ -156,6 +165,7 @@ export async function fetchPage(
             status: 'rendered',
             raw: rawObservation(first),
             documentDifference: renderingDocumentDifference(first, rendered),
+            ...jsOnlyOf(first.html, rendered.html),
           },
         },
         warnings: [...first.warnings, ...rendered.warnings],

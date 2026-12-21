@@ -7,6 +7,7 @@
 // The browser runs on Cloudflare's network, not Google's, and Cloudflare
 // marks it as a bot whatever user agent it sends. A site that blocks it may
 // still let the real Googlebot in, so a blocked load is reported as ours.
+import { type JsOnlyContent, jsOnlyContent, pageText } from '@seo/core/commands'
 import {
   parseRobotsTxt,
   testRobotsUrl,
@@ -523,6 +524,19 @@ function sameStep(evidence: Evidence, raw: PageView | null): Step {
   )
 }
 
+// The largest sections of text missing before JavaScript, by heading.
+function missingSections(text: JsOnlyContent): string {
+  const { sections, more } = text
+  return `${sections
+    .slice(0, 3)
+    .map((section) =>
+      section.heading
+        ? `"${section.heading}" (${plural(section.words, 'word')})`
+        : `"${section.quote}"`,
+    )
+    .join(', ')}${sections.length > 3 || more ? ' and more' : ''}`
+}
+
 function jsStep(
   render: RenderResult | null,
   raw: PageView | null,
@@ -559,13 +573,13 @@ function jsStep(
     checks.push({
       level: 'fail',
       title: `${Math.round((missing / wordsAfter) * 100)}% of the text only appears after JavaScript`,
-      detail: `${plural(wordsBefore, 'word')} before JavaScript, ${plural(wordsAfter, 'word')} after. Google renders JavaScript, but later than it reads the HTML, and crawlers that don't run JavaScript see almost nothing. Render the main content on the server.`,
+      detail: `${plural(wordsBefore, 'word')} before JavaScript, ${plural(wordsAfter, 'word')} after.${difference.textAfter ? ` Missing before: ${missingSections(difference.textAfter)}.` : ''} Google renders JavaScript, but later than it reads the HTML, and crawlers that don't run JavaScript see almost nothing. Render the main content on the server.`,
     })
-  } else if (missing >= 100 && wordsBefore < wordsAfter * 0.85) {
+  } else if (difference.textAfter) {
     checks.push({
       level: 'warn',
-      title: `${plural(missing, 'word')} only appear after JavaScript`,
-      detail: `${plural(wordsBefore, 'word')} before JavaScript, ${plural(wordsAfter, 'word')} after. Check that what's missing isn't content you want found.`,
+      title: `${plural(difference.textAfter.missingWords, 'word')} only appear after JavaScript`,
+      detail: `${missingSections(difference.textAfter)}. Crawlers that skip JavaScript can't read or quote it. Check that it isn't content you want found, or put it in the HTML your server sends.`,
     })
   } else {
     checks.push({
@@ -760,7 +774,12 @@ function sentenceOf(
   if (js?.state === 'no' || js?.state === 'partly') {
     const parts: string[] = []
     const missing = difference.wordsAfter - difference.wordsBefore
-    if (missing > 0 && difference.wordsBefore < difference.wordsAfter * 0.85)
+    if (difference.textAfter)
+      parts.push(plural(difference.textAfter.missingWords, 'word'))
+    else if (
+      missing > 0 &&
+      difference.wordsBefore < difference.wordsAfter * 0.85
+    )
       parts.push(plural(missing, 'word'))
     if (difference.headingsAfter.length)
       parts.push(plural(difference.headingsAfter.length, 'heading'))
@@ -802,7 +821,16 @@ export function snapshotOf(
     render?.state === 'done' && render.html
       ? readPageView(render.html, render.finalUrl)
       : null
-  const difference = raw && rendered ? compareViews(raw, rendered) : null
+  const difference =
+    raw && rendered && evidence.googlebot.html && render?.state === 'done'
+      ? {
+          ...compareViews(raw, rendered),
+          textAfter: jsOnlyContent(
+            pageText(evidence.googlebot.html),
+            pageText(render.html),
+          ),
+        }
+      : null
   const steps = [
     reachStep(evidence),
     sameStep(evidence, raw),

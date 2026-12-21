@@ -9,6 +9,8 @@ import type { SignupSource } from './signup.ts'
 export type Provider = 'google' | 'bing'
 
 export type Account = {
+  // The person the account is linked to.
+  userId: string
   provider: Provider
   subject: string
   label: string
@@ -144,7 +146,7 @@ export async function createUser(
 export async function linkAccount(
   env: Env,
   userId: string,
-  account: Omit<Account, 'access' | 'accessExp'> & {
+  account: Omit<Account, 'userId' | 'access' | 'accessExp'> & {
     access?: string
     accessExp?: number
   },
@@ -189,6 +191,7 @@ export async function accountsOf(env: Env, userId: string): Promise<Account[]> {
     .all<AccountRow>()
   return Promise.all(
     results.map(async (row) => ({
+      userId,
       provider: row.provider,
       subject: row.subject,
       label: row.label,

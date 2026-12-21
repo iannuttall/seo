@@ -118,6 +118,17 @@ export function bingSignInUrl(env: Env, state: string): string {
 
 export class BingGrantError extends Error {}
 
+// Why Bing's token endpoint failed, from a fixed set: "HTTP 503", "HTTP 400
+// invalid_request", "no response" or "no token". OAuth error codes come
+// from a fixed list and name no site, so the reason can go in a report.
+export class BingTokenError extends Error {
+  readonly why: string
+  constructor(why: string) {
+    super(`Bing sign-in failed: ${why}.`)
+    this.why = why
+  }
+}
+
 async function bingToken(
   env: Env,
   body: Record<string, string>,
@@ -131,6 +142,8 @@ async function bingToken(
       client_secret: env.BING_CLIENT_SECRET,
       ...body,
     }),
+  }).catch(() => {
+    throw new BingTokenError('no response')
   })
   const json = await readJsonOrUndefined<{
     access_token?: unknown
@@ -141,12 +154,18 @@ async function bingToken(
   if (response.status === 400 && json?.error === 'invalid_grant') {
     throw new BingGrantError('Bing rejected the grant.')
   }
-  if (
-    !response.ok ||
-    typeof json?.access_token !== 'string' ||
-    !json.access_token
-  ) {
-    throw new Error(`Bing sign-in failed with ${response.status}.`)
+  if (!response.ok) {
+    // The code says what was wrong with the request; a 5xx is Bing's own.
+    const code =
+      response.status < 500 &&
+      typeof json?.error === 'string' &&
+      /^[a-z_]{1,40}$/.test(json.error)
+        ? ` ${json.error}`
+        : ''
+    throw new BingTokenError(`HTTP ${response.status}${code}`)
+  }
+  if (typeof json?.access_token !== 'string' || !json.access_token) {
+    throw new BingTokenError('no token')
   }
   return {
     access: json.access_token,

@@ -9,6 +9,11 @@
   target's domain, so the spend can be split by client in DataForSEO.
   Without a label the tasks carry `ss:own`.
 
+### Changed
+
+- The `seo` skill's description calls SEO Skill a free SEO and Google
+  Search Console MCP server and CLI.
+
 ## 0.99.2
 
 ### Fixed

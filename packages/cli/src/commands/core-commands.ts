@@ -17,6 +17,7 @@ import {
   type CommandResult,
   htmlReference,
   INSPECT_LIMIT,
+  LABEL_HELP,
   LINT_CATEGORIES,
   LINT_FORMATS,
   LINT_MAX_CHARS,
@@ -54,6 +55,7 @@ import {
   savedBrandNames,
   savedCompetitors,
   TEARDOWN_SECTION,
+  tagKeys,
   teardownBrief,
   tracksProgress,
   UPDATES_SECTION,
@@ -533,6 +535,7 @@ export const researchCommand = defineCommand({
       description: `${RESEARCH_SCOPES.join(', ')}. Default: from the target. A domain is the whole site, a path ending in / is every URL under it (example.com/blog/), any other path is one page.`,
     },
     keywords: { type: 'string', description: 'Comma-separated keywords.' },
+    label: { type: 'string', description: LABEL_HELP },
     tasks: {
       type: 'string',
       description:
@@ -678,7 +681,7 @@ export const researchCommand = defineCommand({
         `The action is one of ${RESEARCH_ACTIONS.join(', ')}.`,
       )
     }
-    const keys = await localResearchKeys()
+    const keys = tagKeys(await localResearchKeys(), args.label, args.target)
     // Any other id is an installed provider package, for serp.
     const provider = stringArg(args.provider)
     const scope = stringArg(args.scope) as ResearchScope | undefined

@@ -3,7 +3,8 @@
 // the DataForSEO balance, saves the first reading of each UTC day, and
 // alerts once a day when the balance is low or the Cloudflare estimate is
 // high. The Monday cron sends the weekly report: totals only, never a row
-// for one person.
+// for one person. Own-key research on SEO Skill's own login is split by
+// label: that login is Ian's, so the labels are his own and client work.
 
 import { dataForSeoList } from '@seo/core/commands'
 import { ACTIVE_SQL, PRICE_PER_SITE_USD } from './billing.ts'
@@ -23,6 +24,7 @@ const usd = (value: number) =>
   `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const count = (value: number) => value.toLocaleString('en-GB')
 const accounts = (n: number) => `${count(n)} account${n === 1 ? '' : 's'}`
+const calls = (n: number) => `${count(n)} call${n === 1 ? '' : 's'}`
 const utcDay = (at: number) => new Date(at).toISOString().slice(0, 10)
 const utcTime = (at: number) =>
   `${new Date(at).toISOString().slice(0, 16).replace('T', ' ')} UTC`
@@ -201,6 +203,54 @@ async function dataForSeoLines(env: Env, now: number): Promise<string[]> {
   ]
 }
 
+type OwnRow = {
+  shared: number
+  label: string
+  microusd: number
+  calls: number
+  accounts: number
+}
+
+// seo_research on saved own DataForSEO keys, at DataForSEO's cost and never
+// charged (migrations/0052): on SEO Skill's own login, which is Ian's own
+// and client work, by the label the agent passed; on anyone else's key, a
+// total only.
+async function ownKeyLines(
+  env: Env,
+  from: string,
+  to: string,
+): Promise<string[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT shared, CASE WHEN shared = 1 THEN label ELSE '' END AS label,
+       SUM(microusd) AS microusd, SUM(calls) AS calls,
+       COUNT(DISTINCT user_id) AS accounts
+     FROM own_research_costs WHERE day >= ?1 AND day < ?2
+     GROUP BY 1, 2 ORDER BY shared DESC, microusd DESC, label`,
+  )
+    .bind(from, to)
+    .all<OwnRow>()
+  const shared = results.filter((row) => row.shared === 1)
+  const others = results.find((row) => row.shared === 0)
+  const lines: string[] = []
+  if (shared.length) {
+    const total = shared.reduce((sum, row) => sum + row.microusd, 0)
+    lines.push(
+      `- seo_research on SEO Skill's DataForSEO login saved as an own key (DataForSEO's cost, not charged): ${usd(total / 1e6)}. By label: ${shared
+        .map(
+          (row) =>
+            `${row.label || 'no label'} ${usd(row.microusd / 1e6)} (${calls(row.calls)})`,
+        )
+        .join(', ')}`,
+    )
+  }
+  if (others) {
+    lines.push(
+      `- seo_research on people's own DataForSEO keys (their cost): ${usd(others.microusd / 1e6)}, ${calls(others.calls)}, ${accounts(others.accounts)}`,
+    )
+  }
+  return lines
+}
+
 type PlanRow = { plan: number; accounts: number; past_due: number }
 type CreditRow = { state: string; accounts: number; week: number }
 
@@ -261,7 +311,7 @@ export async function costReport(env: Env, now: Date): Promise<string> {
   const at = now.getTime()
   const to = utcDay(at)
   const from = utcDay(at - DAYS * DAY_MS)
-  const [dataforseo, cloudflare, usage, paid, plans] = await Promise.all([
+  const [dataforseo, cloudflare, usage, paid, plans, own] = await Promise.all([
     dataForSeoLines(env, at),
     cloudflareUsage(env, at),
     env.DB.prepare(
@@ -276,12 +326,16 @@ export async function costReport(env: Env, now: Date): Promise<string> {
        FROM billing WHERE status IN ${ACTIVE_SQL} AND plan IS NULL`,
     ).first<{ accounts: number; sites: number; past_due: number }>(),
     planLines(env, at),
+    ownKeyLines(env, from, to),
   ])
   const byKind = new Map(usage.results.map((row) => [row.kind, row]))
-  const used = USAGE_LINES.flatMap(([kind, line]) => {
-    const row = byKind.get(kind)
-    return row ? [`- ${line(row)}`] : []
-  })
+  const used = [
+    ...USAGE_LINES.flatMap(([kind, line]) => {
+      const row = byKind.get(kind)
+      return row ? [`- ${line(row)}`] : []
+    }),
+    ...own,
+  ]
   const paidAccounts = paid?.accounts ?? 0
   const sites = paid?.sites ?? 0
   return [

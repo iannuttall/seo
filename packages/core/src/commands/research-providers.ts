@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   DATAFORSEO_NO_RESULTS,
+  DATAFORSEO_TAG_HEADER,
   type DataForSeoQueued,
   dataForSeoTask,
 } from './dataforseo-api.js'
@@ -151,7 +152,9 @@ function need(headers: Headers, provider: ResearchProvider): string[] {
         : 'No Ahrefs key. Save it at https://seoskill.dev/account#keys (the CLI and local MCP then need `seo login`), or run `seo providers ahrefs connect` to keep it on this machine only.',
     )
   }
-  return values as string[]
+  // DataForSEO's third key is the tag its tasks carry (dataforseo-api.ts).
+  const tag = provider === 'dataforseo' && headers.get(DATAFORSEO_TAG_HEADER)
+  return tag ? [...(values as string[]), tag] : (values as string[])
 }
 
 // Actions that take keywords instead of a target.
@@ -353,7 +356,8 @@ export async function research(
 
 // DataForSEO
 
-// The DataForSEO login and password, or a NO_KEY error.
+// The DataForSEO login and password, and the tag every task carries when
+// the surface set one (dataforseo-api.ts), or a NO_KEY error.
 export function dataForSeoKeys(headers: Headers): string[] {
   return need(headers, 'dataforseo')
 }

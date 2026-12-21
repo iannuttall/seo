@@ -1,14 +1,17 @@
 import {
+  accountTag,
   type CeilingInput,
   CommandError,
   type CommandResult,
   clusterRunCovers,
+  DATAFORSEO_TAG_HEADER,
   fitResearch,
   INCLUDED_HEADER,
   mapsGridRunKept,
   OVERLAP_KEYWORDS,
   outlineRunKept,
   READBACK_HEADER,
+  RESEARCH_LABEL,
   researchCeilingUsd,
   saveClusterAlias,
   usageLimitMessage,
@@ -62,6 +65,40 @@ export function usesDataForSeo(input: unknown, headers: Headers): boolean {
   return (
     DATAFORSEO_ONLY.has(String(action)) ||
     (pages === true && (action === 'backlinks' || action === 'link_gap'))
+  )
+}
+
+// The label the agent passed for research on its own key, when it fits.
+const ownLabel = (input: unknown): string => {
+  const label = (input as { label?: unknown } | null)?.label
+  return typeof label === 'string' && RESEARCH_LABEL.test(label) ? label : ''
+}
+
+// Own-key research cost by account, label and UTC day
+// (migrations/0052_own_research_costs.sql). shared marks a key with SEO
+// Skill's own DataForSEO login, which is Ian's: the weekly cost report
+// splits only those by label.
+function recordOwnCost(context: ToolContext, label: string, usd: number) {
+  if (!usd) return
+  const { env, headers, userId } = context
+  const shared = headers.get('x-dataforseo-login') === env.DATAFORSEO_LOGIN
+  context.waitUntil(
+    env.DB.prepare(
+      `INSERT INTO own_research_costs (user_id, day, label, shared, microusd, calls)
+       VALUES (?1, ?2, ?3, ?4, ?5, 1)
+       ON CONFLICT (user_id, day, label) DO UPDATE SET
+         microusd = microusd + excluded.microusd, calls = calls + 1,
+         shared = excluded.shared`,
+    )
+      .bind(
+        userId,
+        new Date().toISOString().slice(0, 10),
+        label,
+        shared ? 1 : 0,
+        Math.round(usd * 1_000_000),
+      )
+      .run()
+      .catch(() => undefined),
   )
 }
 
@@ -181,7 +218,20 @@ export async function runResearch(
 ): Promise<{ result: CommandResult; included: boolean }> {
   const { env, headers } = context
   if (!includedOn(env) || ownKey(headers) || !usesDataForSeo(input, headers)) {
-    return { result: await run(headers, input), included: false }
+    if (!ownKey(headers) || !usesDataForSeo(input, headers)) {
+      return { result: await run(headers, input), included: false }
+    }
+    // On the person's own DataForSEO key: what DataForSEO says it cost is
+    // recorded by label, never charged.
+    const label = ownLabel(input)
+    try {
+      const result = await run(headers, input)
+      recordOwnCost(context, label, costOf(result.data))
+      return { result, included: false }
+    } catch (error) {
+      recordOwnCost(context, label, costOf(error))
+      throw error
+    }
   }
   // The tool checks the input itself; this only reads the keywords right.
   const raw = input as CeilingInput & { country?: unknown; device?: unknown }
@@ -196,6 +246,7 @@ export async function runResearch(
   keys.set('x-dataforseo-login', env.DATAFORSEO_LOGIN)
   keys.set('x-dataforseo-password', env.DATAFORSEO_PASSWORD)
   keys.set(INCLUDED_HEADER, '1')
+  keys.set(DATAFORSEO_TAG_HEADER, await accountTag('research', context.userId))
   await settle(context)
   // Clustering a list an earlier call already queued reads it back at no
   // cost, even with no usage left.

@@ -311,6 +311,9 @@ export async function deleteUser(env: Env, userId: string): Promise<void> {
     env.DB.prepare('DELETE FROM alerts WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM alert_settings WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM usage WHERE user_id = ?').bind(userId),
+    env.DB.prepare('DELETE FROM own_research_costs WHERE user_id = ?').bind(
+      userId,
+    ),
     env.DB.prepare('DELETE FROM tool_runs WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM failed_runs WHERE user_id = ?').bind(userId),
     env.DB.prepare('DELETE FROM billing WHERE user_id = ?').bind(userId),

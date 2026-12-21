@@ -27,6 +27,8 @@ export type DataForSeoTrafficInput = {
   target: string
   login: string
   password: string
+  // ss:tool:<tool>, the tag on every DataForSEO task (core's dataforseo-api.ts).
+  tag: string
   locationCode: number
   languageCode: string
 }
@@ -130,6 +132,7 @@ export async function checkDataForSeoWebsiteTraffic(
     language_code: languageCode,
     ignore_synonyms: false,
     include_clickstream_data: false,
+    tag: input.tag,
   }
   const historyPayload = await fetchProviderJson(
     HISTORY_ENDPOINT,
@@ -351,7 +354,12 @@ export async function checkDataForSeoCompetitorTraffic(
       'content-type': 'application/json; charset=utf-8',
     },
     body: JSON.stringify([
-      { location_code: locationCode, language_code: languageCode, ...body },
+      {
+        location_code: locationCode,
+        language_code: languageCode,
+        ...body,
+        tag: input.tag,
+      },
     ]),
   })
   const [overviewSettled, pagesSettled, gapSettled] = await Promise.allSettled([

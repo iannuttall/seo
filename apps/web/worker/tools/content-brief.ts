@@ -9,12 +9,14 @@
 // It returns the evidence a brief is built from; the person or their agent
 // writes the brief and the page.
 import {
+  DATAFORSEO_TAG_HEADER,
   outlinesFromTask,
   queueOutlines,
   readTasks,
   research,
   type SerpOutline,
   titleWords,
+  toolTag,
   workersResearchStore,
 } from '@seo/core/commands'
 import {
@@ -39,6 +41,7 @@ const headers = (env: Cloudflare.Env) =>
   new Headers({
     'x-dataforseo-login': env.DATAFORSEO_LOGIN,
     'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+    [DATAFORSEO_TAG_HEADER]: toolTag('content-brief'),
   })
 
 const num = (value: unknown) => (typeof value === 'number' ? value : null)
@@ -147,7 +150,11 @@ export async function contentBrief(
   keyword: string,
   country: string,
 ) {
-  const keys = [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD]
+  const keys = [
+    env.DATAFORSEO_LOGIN,
+    env.DATAFORSEO_PASSWORD,
+    toolTag('content-brief'),
+  ]
   const [serp, ideas, queued] = await Promise.all([
     research('dataforseo', headers(env), {
       action: 'serp',

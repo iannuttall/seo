@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { DecisionModel } from '../decision-model.js'
 import type { SearchAnalyticsQuery } from '../gsc/client/types.js'
 import { AI_ANSWER_MAX_QUESTIONS, AI_ANSWER_QUESTIONS } from './ai-answers.js'
+import { LABEL_HELP, RESEARCH_LABEL } from './dataforseo-api.js'
 import type { QueueInbox } from './dataforseo-queue.js'
 import {
   bareDomain,
@@ -195,6 +196,7 @@ const VOLUMES_DIFFER =
 
 // seo_research's options beyond the action, target and keywords.
 export const SERP_INPUTS = {
+  label: z.string().regex(RESEARCH_LABEL).optional().describe(LABEL_HELP),
   ...RANKED_INPUTS,
   ...ANCHORS_INPUT,
   ...COUNTS_INPUT,

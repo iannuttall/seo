@@ -3,7 +3,11 @@
 // seo research index_check, on the site's DataForSEO account) and runs the
 // noindex checker on it, so a page that is not found comes with what may
 // keep it out. A failed search or fetch is unknown, never "not indexed".
-import { runIndexCheck } from '@seo/core/commands'
+import {
+  DATAFORSEO_TAG_HEADER,
+  runIndexCheck,
+  toolTag,
+} from '@seo/core/commands'
 import { record } from './http.ts'
 import { checkNoindex, type NoindexResult } from './noindex-checker.ts'
 import { parsePublicUrl, readPageSignals } from './page-signals.ts'
@@ -225,6 +229,7 @@ async function searchGoogle(
       new Headers({
         'x-dataforseo-login': env.DATAFORSEO_LOGIN,
         'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+        [DATAFORSEO_TAG_HEADER]: toolTag('index-checker'),
       }),
     )
     const result = data as {

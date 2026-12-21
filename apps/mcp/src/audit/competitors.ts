@@ -1,4 +1,5 @@
 import {
+  accountTag,
   bareDomain,
   brandNames,
   CHECKED_SERP,
@@ -538,7 +539,11 @@ export async function runGapCheck(
     saveState(meter, { next_at: now + DAY_MS, blocked: NO_USAGE })
     return now + DAY_MS
   }
-  const keys = [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD]
+  const keys = [
+    env.DATAFORSEO_LOGIN,
+    env.DATAFORSEO_PASSWORD,
+    await accountTag('audit', site.user_id),
+  ]
   // One DataForSEO task, only when its worst case fits the budget. The
   // spend is saved with the call, so an eviction never forgets it.
   const paid = async (

@@ -54,6 +54,8 @@ export type KeywordGapInput = {
   languageCode: string
   login: string
   password: string
+  // ss:tool:<tool>, the tag on every DataForSEO task (core's dataforseo-api.ts).
+  tag: string
 }
 
 export type GapKeyword = {
@@ -131,7 +133,7 @@ export async function checkKeywordGap(
           accept: 'application/json',
           'content-type': 'application/json; charset=utf-8',
         },
-        body: JSON.stringify([task]),
+        body: JSON.stringify([{ ...task, tag: input.tag }]),
       },
       dependencies,
     )

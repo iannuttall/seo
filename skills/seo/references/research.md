@@ -53,3 +53,5 @@ index_check searches Google for one URL and exact phrases from it and labels it 
 ## Costs
 
 Each call uses the plan's usage or the person's own provider account. Results the tool says it is still waiting for can be read again with the same call at no cost. Tell the person before a call the tool gives a price for, and read `references/account.md` when a tool mentions usage or a limit.
+
+On the person's own DataForSEO key, pass `label` with each call when they do the work for a client, such as `acme-uk`: it tags the DataForSEO tasks so they can split the spend by client. Use the label their notes or instructions give for that client, the same one every time, and never make one up.

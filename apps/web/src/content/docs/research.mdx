@@ -296,6 +296,14 @@ A research result is kept for a day. The next page, and the same rows in full, a
 
 A DataForSEO request that matches one from the last hour, such as the same search results, index check, keyword lookup or backlinks call, gets that answer again at no cost instead of paying twice, and so does a request sent while the same one is still running. An empty, partial or failed answer is never reused, so asking again after one of those pays for a fresh answer. AI answer checks have their own rules, [below](#check-whether-ai-answers-cite-your-site). The free tools on this site reuse a result for the same input for an hour too.
 
+## Split your DataForSEO spend by client
+
+When research runs on your own DataForSEO key, your agent can label each request with who the work is for, such as a client's name. Ask it to "use the label acme-uk for this client's research", or put that in the client's project notes so every request carries it.
+
+Every DataForSEO task SEO Skill sends is tagged. Research on your own key carries `ss:own`. With a label it carries the label too, then the target's domain when there is one, such as `ss:own:acme-uk:example.com`. A label is up to 40 lowercase letters, digits, `-` and `_`. DataForSEO [returns the tag](https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/) with each task's details and cost, so each task you paid for can be matched to a label. Use the same label every time for a client: a different spelling becomes a separate total.
+
+On your plan's usage the label isn't used, since those requests run on our DataForSEO account, and other accounts never see your labels.
+
 ## Read search volumes in the provider's own terms
 
 DataForSEO's search volume is Google Ads' monthly average over the last 12 months. Ahrefs estimates its own volumes. The two can differ two to eight times for the same keyword, so compare keywords within one provider. A keyword with no volume is listed as no data, because its volume is unknown, not zero.
@@ -352,6 +360,12 @@ seo providers ahrefs connect
 ```sh
 seo research keyword_metrics --keywords "seo audit,seo report" --country us
 seo research ranked_keywords --provider ahrefs --target example.org --country gb
+```
+
+`--label` tags the DataForSEO tasks for [one client](#split-your-dataforseo-spend-by-client):
+
+```sh
+seo research ranked_keywords --target example.com --label acme-uk
 ```
 
 The target's shape sets what gets read. To read it another way, add `--scope domain`, `--scope prefix` or `--scope exact`:

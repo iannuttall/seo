@@ -24,7 +24,13 @@ import type { SpamCheck } from './spam-site.ts'
 
 const API = 'https://api.dataforseo.com/v3'
 
-export type SpamLinksInput = { target: string; login: string; password: string }
+export type SpamLinksInput = {
+  target: string
+  login: string
+  password: string
+  // ss:tool:<tool>, the tag on every DataForSEO task (core's dataforseo-api.ts).
+  tag: string
+}
 
 export type SpamLinksResult = {
   schema: 1
@@ -101,7 +107,7 @@ async function call(
         accept: 'application/json',
         'content-type': 'application/json; charset=utf-8',
       },
-      body: JSON.stringify([task]),
+      body: JSON.stringify([{ ...task, tag: input.tag }]),
     },
     { timeoutMs: 15_000, responseByteLimit: 1_048_576, ...dependencies },
   )

@@ -752,7 +752,8 @@ export async function runAiAnswers(
   const runKey = questions.length
     ? await researchKey([
         'ai_answers',
-        keys,
+        // The login and password, not the tag, so a tag keeps the key.
+        keys.slice(0, 2),
         input.country,
         questions.map((question) => question.query).sort(),
         // One sample keeps the earlier key.

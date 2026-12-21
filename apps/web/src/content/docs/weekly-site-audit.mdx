@@ -67,6 +67,12 @@ When the crawl ends, the audit asks for your home page and up to five conversion
 
 A page that answers an agent with an error or a bot check becomes a finding, with each agent and what it got. That usually means a firewall or CDN rule, such as Cloudflare's AI crawler setting. The requests come from our address, not the agents' own, so check that rule or your server logs before you change anything. A rate limit isn't counted. The finding closes once a later week asks for the page and every agent gets it.
 
+### Key pages whose text needs JavaScript
+
+On the same key pages, the audit compares the HTML your server sends with the page after scripts run in a real browser. A page becomes a finding when at least 50 words, and at least a tenth of its text, only appear after JavaScript. The finding lists each section with its heading, word count and opening words. Menus, footers, cookie banners and chat widgets don't count.
+
+[Vercel's crawler study](https://vercel.com/blog/the-rise-of-the-ai-crawler) found the crawlers from OpenAI, Anthropic and Perplexity don't run JavaScript, so they can't quote text that isn't in the HTML. Google renders JavaScript, so the finding says nothing about your Google rankings. It closes once a later week checks the page and the text is in the HTML.
+
 ### Crawl a bigger site
 
 The weekly crawl reads up to 5,000 pages, which uses $0.10 of your plan's usage a week. A bigger site can be crawled up to 20,000 pages, at $0.02 for each 1,000 pages, so $0.40 a week for 20,000. When your agent adds a site, it tells you the crawl size and its cost, and asks before it picks a bigger one. You can change it later:

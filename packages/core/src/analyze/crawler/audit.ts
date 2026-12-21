@@ -1,3 +1,4 @@
+import { isBuyerPath } from '../../ai-bots.js'
 import {
   SHORT_DESCRIPTION_CHARACTERS,
   SHORT_TITLE_CHARACTERS,
@@ -457,6 +458,18 @@ export function auditCrawlPages(
           renderedContent,
         ),
       )
+    }
+    const jsOnly = page.fetchDiagnostics?.rendering?.jsOnlyContent
+    if (jsOnly && !renderedContent) {
+      const found = issue(
+        'js_only_content',
+        page,
+        `${jsOnly.missingWords} of ${jsOnly.wordsAfter} words only appear after JavaScript runs, in ${jsOnly.sections.length + jsOnly.more} ${jsOnly.sections.length + jsOnly.more === 1 ? 'section' : 'sections'}${jsOnly.sections[0] ? `, such as "${jsOnly.sections[0].heading ?? jsOnly.sections[0].quote}"` : ''}.`,
+        { ...jsOnly },
+      )
+      const path = new URL(page.url).pathname
+      if (path === '/' || isBuyerPath(path)) found.severity = 'high'
+      issues.push(found)
     }
     if (
       !renderedContent &&

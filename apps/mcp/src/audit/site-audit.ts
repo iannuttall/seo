@@ -31,6 +31,7 @@ import {
 } from './checks.ts'
 import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
+import { checkJsOnly } from './js-only.ts'
 import { conversionOf, fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
 import * as orders from './order.ts'
@@ -898,11 +899,15 @@ export class SiteAudit extends DurableObject<Env> {
     await recordBrokenCrawl(this.env, site.user_id, run, summary)
   }
 
-  // Once a run, after the crawl: the key pages asked for as AI agents. A
-  // retried finish reads the saved answer instead of asking again.
+  // Once a run, after the crawl: the key pages asked for as AI agents, then
+  // loaded raw and in Browser Run for text only JavaScript adds. A retried
+  // finish reads the saved answers instead of asking again.
   private async askAgents(meter: Meter, run: Run, site: Site): Promise<void> {
-    if (meter.one<{ agents: string | null }>('SELECT agents FROM run')?.agents)
-      return
+    const saved = meter.one<{
+      agents: string | null
+      js_only: string | null
+    }>('SELECT agents, js_only FROM run')
+    if (saved?.agents && saved.js_only) return
     const origin = site.origin as string
     const start = site.scope === '/' ? `${origin}/` : `${origin}${site.scope}`
     const pages = agentPages(
@@ -911,10 +916,16 @@ export class SiteAudit extends DurableObject<Env> {
       await conversionOf(this.env, site),
       htmlOk(run.render),
     )
-    const robots = robotsParser(`${origin}/robots.txt`, run.robots_txt ?? '')
-    await fetchAgents(meter, pages, robots, async () => {
+    const gap = async () => {
       await sleep(Math.max(run.crawl_delay_ms, 1000 / MAX_RPS))
-    })
+    }
+    if (!saved?.agents) {
+      const robots = robotsParser(`${origin}/robots.txt`, run.robots_txt ?? '')
+      await fetchAgents(meter, pages, robots, gap)
+    }
+    if (!saved?.js_only) {
+      await checkJsOnly(meter, this.env.BROWSER, pages, USER_AGENT, gap)
+    }
   }
 
   // seo_index: coverage, the queue and the time left, from the store.

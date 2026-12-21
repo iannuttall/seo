@@ -53,6 +53,22 @@ export async function renderPage(
   origin: string,
   userAgent: string,
 ): Promise<Rendered> {
+  const rendered = await renderHtml(browser, url, userAgent)
+  if (rendered.kind !== 'rendered') return rendered
+  const facts = await extractPage(new Response(rendered.html), url, origin)
+  return { kind: 'rendered', facts, browserMs: rendered.browserMs }
+}
+
+export type RenderedHtml =
+  | { kind: 'rendered'; html: string; browserMs: number }
+  | Exclude<Rendered, { kind: 'rendered' }>
+
+// The page's HTML after its scripts ran, from Browser Run.
+export async function renderHtml(
+  browser: BrowserRun | undefined,
+  url: string,
+  userAgent: string,
+): Promise<RenderedHtml> {
   if (!browser) {
     return { kind: 'failed', error: 'Browser Run is not set up', browserMs: 0 }
   }
@@ -126,8 +142,7 @@ export async function renderPage(
       browserMs,
     }
   }
-  const facts = await extractPage(new Response(body.result), url, origin)
-  return { kind: 'rendered', facts, browserMs }
+  return { kind: 'rendered', html: body.result, browserMs }
 }
 
 // What the raw HTML said where rendering changed it: the raw value of each

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.103.0
+
+### Added
+
+- `seo crawl` in auto rendering mode also renders the start page and up to
+  five buyer pages (pricing, docs, sign-up, contact and similar). A page
+  where at least 50 words, and at least a tenth of its text, only appear
+  after JavaScript gets the new `js_only_content` issue, listing up to 10
+  sections with their heading, word count and opening words. It is high on
+  the home page and buyer pages and medium elsewhere. Menus, headers,
+  footers, dialogs and text that only moved don't count.
+
+### Fixed
+
+- Rendering skips a page whose raw HTML is an immediate meta refresh, so
+  the target page is no longer reported under the redirecting URL.
+
 ## 0.102.0
 
 ### Changed

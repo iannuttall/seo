@@ -8,6 +8,7 @@ import type {
   SiteContext,
 } from './commands/context.js'
 import type { FeedbackReport } from './commands/feedback.js'
+import type { HistoryRecord, HistoryStore } from './commands/history.js'
 import type { IssueStore, StoredIssue } from './commands/issues.js'
 import { bingRouter, LinkedAccounts } from './commands/linked.js'
 import type { ProgressPoint, ProgressStore } from './commands/progress.js'
@@ -182,13 +183,17 @@ export async function cloudUsage(): Promise<Usage | null | undefined> {
 // A request to the account's issues list or business context store, with
 // the same answers to an unlinked or failing account as the other calls.
 async function storeCall<T>(
-  kind: 'issues' | 'context' | 'progress',
-  init: RequestInit & { property?: string; versions?: boolean } = {},
+  kind: 'issues' | 'context' | 'progress' | 'history',
+  init: RequestInit & {
+    property?: string
+    versions?: boolean
+    offset?: number
+  } = {},
 ): Promise<T> {
   const token = cloudToken()
   if (!token) throw new SeoError('AUTH_REQUIRED', notSignedIn())
   const query = init.property
-    ? `?property=${encodeURIComponent(init.property)}${init.versions ? '&versions=1' : ''}`
+    ? `?property=${encodeURIComponent(init.property)}${init.versions ? '&versions=1' : ''}${init.offset ? `&offset=${init.offset}` : ''}`
     : ''
   const result = await call<T & { message?: string }>(
     `/account/cli/${kind}${query}`,
@@ -273,6 +278,24 @@ export const cloudProgress: ProgressStore = {
   saveRun: async (site, run) => {
     await addProgress({ property: site, run })
   },
+}
+
+// Each site's published pages and redirects with their days, kept with the
+// linked account (seo report section history). The server keeps 50 rows a
+// page; the agent's own records go up after this machine checked them live.
+export const cloudHistory: HistoryStore = {
+  read: async (site, offset) =>
+    storeCall<{ records: HistoryRecord[]; total: number }>('history', {
+      property: site,
+      offset,
+    }),
+  add: async (site, records) =>
+    (
+      await storeCall<{ left?: number }>('history', {
+        method: 'POST',
+        body: JSON.stringify({ property: site, records }),
+      })
+    ).left ?? 0,
 }
 
 // What to tell someone with no sign-in on this machine.

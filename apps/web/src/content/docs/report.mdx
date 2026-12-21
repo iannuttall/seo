@@ -275,9 +275,19 @@ I fixed the title on /pricing. Mark that issue fixed for example.com.
 
 Dismissed means you won't do it, and superseded means you did it another way. Both need a reason, and [the SEO loop](/docs/next#say-no-to-a-suggestion) never suggests them again for the site. An idea with no id, such as a new page from research, is marked by its search or URL.
 
-When a change waits for review, your agent marks its issues started with the pull request's link. [The SEO loop](/docs/next) then leaves them out of its jobs and lists them until they're marked fixed, or open again if the change was dropped. If the change went live before today, tell your agent the day it did, so the results count from then.
+When a change waits for review, your agent marks its issues started with the pull request's link. [The SEO loop](/docs/next) then leaves them out of its jobs and lists them until they're marked fixed, or open again if the change was dropped.
 
-"Fixed" is your word for it. The list still says when a later check finds the issue again. For a fixed page, or a query on a page, the list adds its Search Console clicks and impressions for the 7, 28 and 56 days after the day you marked it against the same days before, once final data covers them. The 7 days are an early warning; judge the change at 28. With an earlier day, they count from that day instead.
+"Fixed" is your word for it. The list still says when a later check finds the issue again. For a fixed page, or a query on a page, the list adds its Search Console clicks and impressions for the 7, 28 and 56 days after the change went live against the same days before, once final data covers them. The 7 days are an early warning; judge the change at 28.
+
+### Measure from the day a change went live
+
+A change often goes live days before anyone marks it fixed. When your agent marks an issue fixed, it passes the day the change went live, such as the day it deployed, and the list keeps that day beside the mark. The results then count from it. Without a day, they count from the day it was marked fixed, and the list shows which it was.
+
+```prompt
+The new /pricing title went live on 2 December. Mark that issue fixed for example.com.
+```
+
+A change marked started can carry the day it went live too. When it's marked fixed later, it keeps that day.
 
 ### When a fix has too little traffic to judge
 
@@ -288,6 +298,26 @@ These numbers show what changed after the fix. On their own, they don't show tha
 </Callout>
 
 The hosted MCP keeps the list with your account, for any site, until you delete your account. So does the CLI, or the local MCP server, once you link it to your account with `seo login`, so every machine and agent works from the same list. Without an account, the CLI keeps the list on your machine. [The SEO loop](/docs/next) reads the same list to pick its jobs.
+
+## Record when pages and redirects go live
+
+The `history` section keeps the day each page of the site was published and each redirect went live, so later checks can compare clicks before and after. Ask your agent for it:
+
+```prompt
+Show me the history for example.com
+```
+
+Each row has its day and where that day came from:
+
+- **agent** is the day your agent said it went live. When it publishes a page or sets up a redirect, it records it. Each is checked live first: a page has to load, and a redirect has to send the old address to the new one.
+- **page** is the published date the page states itself, in its structured data or its `article:published_time` tag. The [weekly site audit](/docs/weekly-site-audit) reads it from every page it crawls.
+- **crawl** is the day the weekly site audit first found a page or a redirect. The complete crawl before it, shown as after, didn't, so it went live between those two days. A crawl that didn't finish isn't compared, so nothing it missed counts as new.
+
+```prompt
+I just moved /old-guide to /guide on example.com with a 301. Record the redirect.
+```
+
+For a redirect, compare the old address's clicks before its day with the new address's clicks after, with the [compare report](/docs/compare). The hosted MCP keeps the history with your account, for any site, until you delete your account; so does the CLI once you link it with `seo login`. Without an account, nothing is recorded.
 
 ## Dates
 
@@ -387,12 +417,20 @@ The first answer is a summary. Add `--detail rows` for the next page of rows, wi
 seo report --site example.com --start-date 2026-09-01 --end-date 2026-09-28
 ```
 
-The issues list and its marks. Dismissed and superseded need the reason in `--note`, started takes the pull request, `--fixed-on` sets the day a fix went live, and `--suggestion` marks an idea with no id by its search or URL. `done` works for `fixed`, and `ignored` for `dismissed`:
+The issues list and its marks. Dismissed and superseded need the reason in `--note`, started takes the pull request, `--live-on` sets the day a change went live, and `--suggestion` marks an idea with no id by its search or URL. `done` works for `fixed`, and `ignored` for `dismissed`:
 
 ```sh
 seo report --site example.com --section issues
 seo report --site example.com --mark fixed --issues <id>,<id>
 seo report --site example.com --mark dismissed --issues <id> --note "Not a product we sell"
 seo report --site example.com --mark started --issues <id> --note https://github.com/example/site/pull/7
-seo report --site example.com --mark fixed --issues <id> --fixed-on 2026-11-20
+seo report --site example.com --mark fixed --issues <id> --live-on 2026-11-20
+```
+
+Pages you publish and redirects you set up, for the history section, once the CLI is linked with `seo login`:
+
+```sh
+seo report --site example.com --published https://example.com/new-guide --live-on 2026-11-20
+seo report --site example.com --redirects "https://example.com/old -> https://example.com/new"
+seo report --site example.com --section history
 ```

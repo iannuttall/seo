@@ -27,6 +27,7 @@ import { reviewLogin } from './demo.ts'
 import { failureReport } from './failure-report.ts'
 import { cliFeedback, reportProblem, sendWeeklyReport } from './feedback.ts'
 import { directory } from './google.ts'
+import { cliHistory } from './history.ts'
 import { indexMySiteHandOff } from './indexmysite.ts'
 import { serveMcp, serverCard, TOOLS } from './mcp.ts'
 import {
@@ -206,6 +207,9 @@ async function route(
   }
   if (pathname === '/account/cli/progress') {
     return cliProgress(request, env)
+  }
+  if (pathname === '/account/cli/history') {
+    return cliHistory(request, env)
   }
   if (pathname === '/account/cli/account' && method === 'POST') {
     return cliAccount(

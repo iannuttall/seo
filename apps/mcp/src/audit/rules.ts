@@ -4,6 +4,7 @@ import {
   SHORT_TITLE_CHARACTERS,
 } from '@seo/core/commands'
 import { type AgentFetches, agentsTurnedAway } from './agents.ts'
+import { recordCrawlHistory } from './history.ts'
 import { type JsOnlyPage, jsOnlyFindings } from './js-only.ts'
 import { conversionOf, type Llms, llmsMissing } from './llms.ts'
 import type { Meter } from './meter.ts'
@@ -672,6 +673,8 @@ export async function analyse(
     }
   })
 
+  // Pages, redirects and published dates new to the account's history.
+  await recordCrawlHistory(env, meter, site, run.id, status, now)
   const open =
     meter.one<{ n: number }>(
       "SELECT count(*) AS n FROM findings WHERE state = 'open'",

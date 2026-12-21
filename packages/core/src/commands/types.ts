@@ -8,6 +8,7 @@ import type { AnalyticsAccess } from './analytics-site.js'
 import type { AuditAccess } from './audit.js'
 import type { ContextStore } from './context.js'
 import type { FeedbackSend } from './feedback.js'
+import type { HistoryStore } from './history.js'
 import type { IssueStore } from './issues.js'
 import type { LiveCheck } from './page-facts.js'
 import type { ProgressStore } from './progress.js'
@@ -270,6 +271,9 @@ export type CommandDeps = {
   // Each site's list of issues and what the person marked them: a file on
   // this machine, or the hosted account.
   issues?: IssueStore
+  // Each site's published pages and redirects with their dates: the hosted
+  // account, or through it on a linked machine (history.ts).
+  history?: HistoryStore
   // Each site's business context: a file on this machine, or the hosted
   // account.
   context?: ContextStore

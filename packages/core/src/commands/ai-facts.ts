@@ -5,7 +5,8 @@ import {
   AI_ANSWER_QUESTION_USD,
 } from './ai-answers.js'
 import { brandNames } from './context.js'
-import { nextCheck, type StoredIssue, SUGGESTION_KIND } from './issues.js'
+import { type StoredIssue, SUGGESTION_KIND } from './issues.js'
+import { nextCheck } from './issues-mark.js'
 import type { Caller } from './types.js'
 
 // The monthly seo_next step on what AI answers say about the business, and

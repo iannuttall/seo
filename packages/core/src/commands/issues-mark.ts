@@ -1,10 +1,10 @@
+import { shiftIsoDate } from '../gsc/dates.js'
 import {
   asFile,
   clip,
   DECIDED_MARKS,
   EARLIER_MARKS,
   ISSUES_SECTION,
-  type IssueMark,
   issueId,
   issueMark,
   issuesSaveText,
@@ -25,6 +25,28 @@ import { type CommandDeps, CommandError, type CommandResult } from './types.js'
 // Marking the issues list: what the person decided about issues, or about
 // a suggestion of the agent's own, kept with the list in issues.ts.
 
+// When a check kept as suggestions under prefix is next due: days after
+// its newest mark, or today when it has none.
+export function nextCheck(
+  issues: StoredIssue[],
+  prefix: string,
+  days: number,
+  now: Date,
+): { due: boolean; nextOn: string } {
+  const last = issues
+    .filter(
+      (issue) =>
+        issue.kind === SUGGESTION_KIND && issue.subject.startsWith(prefix),
+    )
+    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
+    .filter(Boolean)
+    .sort()
+    .at(-1)
+  const today = now.toISOString().slice(0, 10)
+  const nextOn = last ? shiftIsoDate(last, days) : today
+  return { due: nextOn <= today, nextOn }
+}
+
 // Earlier marks shown with the call that puts each back; data has all.
 const REPLACED_SHOWN = 10
 
@@ -39,9 +61,8 @@ export async function markIssues(
     // link target, kept by its text.
     suggestion?: string
     note?: string
-    // With fixed: the day the change went live, YYYY-MM-DD, when it was
-    // before today.
-    fixedOn?: string
+    // With fixed or started: the day the change went live, YYYY-MM-DD.
+    liveOn?: string
     saved?: string
   },
   deps: CommandDeps,
@@ -80,7 +101,14 @@ export async function markIssues(
       `This server is not storing the issues list for ${site}, so mark needs the list saved from the issues section, passed as saved. Nothing was marked.`,
     )
   }
-  const now = markedAt(input.fixedOn, mark, (deps.now ?? (() => new Date()))())
+  const clock = (deps.now ?? (() => new Date()))()
+  if (input.liveOn !== undefined && mark !== 'fixed' && mark !== 'started') {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'live_on goes with mark fixed or started only. Nothing was marked.',
+    )
+  }
+  const given = input.liveOn === undefined ? null : liveDay(input.liveOn, clock)
   let issues = start.issues
   if (suggestion) {
     const id = issueId(SUGGESTION_KIND, suggestion.toLowerCase())
@@ -109,7 +137,7 @@ export async function markIssues(
         mark: 'open',
         marked_at: null,
         note: null,
-        first_found: now,
+        first_found: clock.toISOString(),
         last_found: null,
         seen: 'not-checked',
         checked_at: null,
@@ -140,20 +168,34 @@ export async function markIssues(
       mark: issue.mark,
       marked_at: issue.marked_at,
       note: issue.note,
+      live_on: issue.live_on ?? null,
     }))
   for (const id of ids) {
     const issue = byId.get(id)
     if (!issue) continue
+    // A change marked started with its live day keeps that day when it is
+    // marked fixed without one.
+    const live =
+      given ??
+      (mark === 'fixed' && issue.mark === 'started' ? issue.live_on : null) ??
+      null
     // A decided mark is kept as an earlier one before the new mark replaces it.
     if (issue.mark !== 'open') {
       issue.earlier = [
-        { mark: issue.mark, marked_at: issue.marked_at, note: issue.note },
+        {
+          mark: issue.mark,
+          marked_at: issue.marked_at,
+          note: issue.note,
+          ...(issue.live_on ? { live_on: issue.live_on } : {}),
+        },
         ...(issue.earlier ?? []),
       ].slice(0, EARLIER_MARKS)
     }
     issue.mark = mark
-    issue.marked_at = mark === 'open' ? null : now
+    issue.marked_at = mark === 'open' ? null : markedAt(live, clock)
     issue.note = mark === 'open' ? null : note
+    if (live) issue.live_on = live
+    else delete issue.live_on
     // A new mark starts a new before and after.
     delete issue.measures
   }
@@ -176,7 +218,7 @@ export async function markIssues(
             .slice(0, REPLACED_SHOWN)
             .map(
               (issue) =>
-                `- ${issue.id} was ${issue.mark}${issue.marked_at ? ` on ${issue.marked_at.slice(0, 10)}` : ''}${issue.note ? ` (${issue.note})` : ''}. To put it back: ${deps.call(
+                `- ${issue.id} was ${issue.mark}${issue.marked_at ? ` on ${issue.marked_at.slice(0, 10)}` : ''}${issue.live_on ? `, live ${issue.live_on}` : ''}${issue.note ? ` (${issue.note})` : ''}. To put it back: ${deps.call(
                   'report',
                   {
                     site,
@@ -185,10 +227,11 @@ export async function markIssues(
                       ? { suggestion: issue.subject }
                       : { issues: issue.id }),
                     note: issue.note ?? undefined,
-                    fixed_on:
-                      issue.mark === 'fixed' && issue.marked_at
+                    live_on:
+                      issue.live_on ??
+                      (issue.mark === 'fixed' && issue.marked_at
                         ? issue.marked_at.slice(0, 10)
-                        : undefined,
+                        : undefined),
                   },
                 )}`,
             )
@@ -213,37 +256,35 @@ export async function markIssues(
   }
 }
 
-// When the mark counts from: now, or for fixed with fixedOn, noon UTC on that
-// day, which is the same Search Console day. The measures count their 7, 28
-// and 56 days from it.
-function markedAt(
-  fixedOn: string | undefined,
-  mark: IssueMark,
-  now: Date,
-): string {
-  if (fixedOn === undefined) return now.toISOString()
-  const at = new Date(`${fixedOn}T12:00:00.000Z`)
-  if (mark !== 'fixed') {
-    throw new CommandError(
-      'INVALID_INPUT',
-      'fixed_on goes with mark fixed only. Nothing was marked.',
-    )
-  }
+// The day a change went live, YYYY-MM-DD and not after today, or today
+// (UTC) when none was given.
+export function liveDay(value: string | undefined, now: Date): string {
+  const today = now.toISOString().slice(0, 10)
+  if (value === undefined) return today
+  const at = new Date(`${value}T12:00:00.000Z`)
   if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(fixedOn) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
     Number.isNaN(at.getTime()) ||
-    at.toISOString().slice(0, 10) !== fixedOn
+    at.toISOString().slice(0, 10) !== value
   ) {
     throw new CommandError(
       'INVALID_INPUT',
-      `fixed_on is a day as YYYY-MM-DD, not ${fixedOn}. Nothing was marked.`,
+      `live_on is a day as YYYY-MM-DD, not ${value}. Nothing was changed.`,
     )
   }
-  if (fixedOn > now.toISOString().slice(0, 10)) {
+  if (value > today) {
     throw new CommandError(
       'INVALID_INPUT',
-      `fixed_on ${fixedOn} is after today. Nothing was marked.`,
+      `live_on ${value} is after today. Nothing was changed.`,
     )
   }
+  return value
+}
+
+// When the mark counts from: now, or with a live day, noon UTC on that day
+// (or now, when that is earlier), which is the same Search Console day.
+function markedAt(liveOn: string | null, now: Date): string {
+  if (liveOn === null) return now.toISOString()
+  const at = new Date(`${liveOn}T12:00:00.000Z`)
   return at < now ? at.toISOString() : now.toISOString()
 }

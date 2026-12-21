@@ -8,12 +8,8 @@ import type { GscRow } from '../types.js'
 import { landingPage, organicPages } from './analytics-site.js'
 import { bingFor } from './bing.js'
 import { conversionPaths, onConversionPage } from './context.js'
-import {
-  ISSUES_SECTION,
-  nextCheck,
-  type StoredIssue,
-  SUGGESTION_KIND,
-} from './issues.js'
+import { ISSUES_SECTION, type StoredIssue, SUGGESTION_KIND } from './issues.js'
+import { nextCheck } from './issues-mark.js'
 import { boundedText } from './page-facts.js'
 import { inParallel, LIVE_PARALLEL } from './parallel.js'
 import type { Detail } from './present.js'
@@ -920,7 +916,7 @@ export function pruneSection(
   included: boolean,
 ): string | null {
   const waiting = prune.waiting
-    ? `${prune.waiting} approved ${prune.waiting === 1 ? 'page waits' : 'pages wait'} to go live; ${call('report', { site, section: ISSUES_SECTION })} lists ${prune.waiting === 1 ? 'it' : 'them'}. When one is live, run ${call('report', { site, mark: 'fixed', suggestion: `${PRUNE_PREFIX}<page URL> -> <action> <target URL, or none>`, fixed_on: '<the day it went live>' })}.`
+    ? `${prune.waiting} approved ${prune.waiting === 1 ? 'page waits' : 'pages wait'} to go live; ${call('report', { site, section: ISSUES_SECTION })} lists ${prune.waiting === 1 ? 'it' : 'them'}. When one is live, run ${call('report', { site, mark: 'fixed', suggestion: `${PRUNE_PREFIX}<page URL> -> <action> <target URL, or none>`, live_on: '<the day it went live>' })}. For a merge or redirect, also record the redirect with ${call('report', { site, redirects: '<page URL> -> <target URL>', live_on: '<the day it went live>' })}, so the old page's clicks before can be compared with the target's after.`
     : null
   if (!prune.due) return waiting && `## Prune\n${waiting}`
   return [

@@ -61,8 +61,14 @@ encrypted before they are written.
   seoskill.dev until the maintainer approves it. Kept until you delete
   your account.
 - **Issues lists.** For any site you ask about, the issues the checks
-  found, with what you marked each one and the before and after Search
-  Console numbers for fixed ones. Kept until you delete your account.
+  found, with what you marked each one, the day a change went live when
+  your agent gives it, and the before and after Search Console numbers for
+  fixed ones. Kept until you delete your account.
+- **Site history.** For any site, the pages your agent says it published
+  and the redirects it set up, with the day each went live. For an audited
+  site, also the published date each page states and the pages and
+  redirects the weekly crawl found for the first time, with their days.
+  Kept until you delete your account.
 - **Business context.** The notes your agent saves for a site with
   `seo next`: what the business sells, who buys it, its conversion pages and
   competitors, and when they were saved. Kept for any site, audited or

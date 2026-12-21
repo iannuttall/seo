@@ -28,13 +28,16 @@ The business context is one Markdown document per site that every step reads. It
 - Started can carry the pull request URL as note. A page URL suggestion marked started is a page the person pitched for a link, and each check reads it about once a week to see whether it links to the site.
 - Dismissed and superseded need the reason as note. The list does not suggest them again for that site.
 - Fixed is the person's word. The list still says when the check finds the problem.
-- A fixed page gets its Search Console clicks and impressions for the 7, 28 and 56 days after the fix against the same days before. Treat 7 days as an early warning and judge the change at 28 days.
+- When you mark fixed (or started, once it is live), pass live_on with the day the change went live, such as the day it deployed (`--live-on <day>`). A change marked started with live_on keeps it when you later mark it fixed.
+- A fixed page gets its Search Console clicks and impressions for the 7, 28 and 56 days after the day it went live, or after the day it was marked fixed when no live_on was given, against the same days before. Treat 7 days as an early warning and judge the change at 28 days.
 - The hosted server, and a CLI linked with `seo login`, keep the list with the account for every site. An unlinked CLI keeps it on this machine.
 - If the person has a list saved from before, such as .seo/issues.json, pass its contents once as saved to carry its marks over.
 
 ## Changes made outside the loop
 
-Record a change that went live outside the loop with `seo_report`, mark fixed, suggestion set to the page URL and fixed_on set to the day it went live (`--mark fixed --suggestion <page URL> --fixed-on <day>`). SEO Skill then judges it after 28 days like any other change.
+Record a change that went live outside the loop with `seo_report`, mark fixed, suggestion set to the page URL and live_on set to the day it went live (`--mark fixed --suggestion <page URL> --live-on <day>`). SEO Skill then judges it after 28 days like any other change.
+
+When you publish a page, record it with `seo_report`, the site, published set to its URL and live_on set to the day it went live (`--published <URL> --live-on <day>`). When you set up a redirect, pass redirects as `<old URL> -> <new URL>` instead. Each is checked live first. Section history lists them, with the published dates pages state and the pages and redirects the weekly site audit found for the first time. This needs the account: the hosted server, or a CLI linked with `seo login`.
 
 ## Progress since the baseline
 

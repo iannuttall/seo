@@ -120,6 +120,21 @@ the first time the account has none for a site, the points saved on that
 machine move to the account and leave the machine. An unlinked CLI keeps them
 in `progress.json` on the machine.
 
+Each site's history (`src/history.ts`, D1's `site_history`, `seo_report`
+section `history`) keeps the day each page was published and each redirect
+went live, so later checks can measure from those days. The agent records
+what it ships with `seo_report` `published` or `redirects` and `live_on`,
+each checked live first. After each weekly crawl (`src/audit/history.ts`),
+the site object adds the published date each page states
+(`article:published_time` or a top-level JSON-LD `datePublished`), and,
+when the crawl before was complete, the pages and redirects it found for the
+first time, with that crawl's day as `after`. At most 1,000 a crawl and
+20,000 a site; the object's `history_sent` table keeps what D1 has taken so
+each is sent once. A linked CLI reads and adds the agent's own through
+`/account/cli/history`; an unlinked CLI keeps none. The day a fix went live
+is kept on its issue in `site_issues` (`live_on`), and its 7, 28 and 56 day
+measures count from it. Deleted with the account.
+
 ## Paid plan
 
 Usage plans (`src/meter.ts`, `src/billing.ts`, `src/credit.ts`) are $10,
@@ -573,6 +588,9 @@ A small Cloudflare D1 database (`migrations/`) keeps only:
   until they are replaced or the account is deleted,
 - each site's result for each Google ranking update (`update_results`),
   until the account is deleted,
+- each site's published pages and redirects with their days
+  (`site_history`), from the agent and the weekly crawl, until the account
+  is deleted,
 - machines linked with `seo login` (a name from the host name and the date
   last used).
 - a plan gifted to the account, its start and end (`gifts`), written only

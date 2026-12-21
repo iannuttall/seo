@@ -5,6 +5,7 @@ import {
   TABLES as AI_TABLES,
 } from './ai-answers.ts'
 import { GAP_STATE_ADDED, TABLES as GAP_TABLES } from './competitors.ts'
+import { HISTORY_TABLE } from './history.ts'
 
 // Pages a crawl reads when no size was chosen, such as a one-off order.
 export const DEFAULT_CRAWL_PAGES: number = CRAWL_PAGES.default
@@ -241,6 +242,8 @@ CREATE TABLE IF NOT EXISTS pages (
   bing_ai TEXT,
   -- application/ld+json blocks whose JSON does not parse.
   jsonld_invalid INTEGER,
+  -- The day the page says it was published (extract.ts), YYYY-MM-DD.
+  published TEXT,
   words INTEGER,
   bytes INTEGER,
   ms INTEGER,
@@ -312,6 +315,7 @@ export const PAGES_ADDED: [string, string][] = [
   ['google_noindex', 'INTEGER'],
   ['jsonld_invalid', 'INTEGER'],
   ['bing_ai', 'TEXT'],
+  ['published', 'TEXT'],
 ]
 
 export const CHECK_STATE_ADDED: [string, string][] = [
@@ -336,6 +340,7 @@ export function migrate(sql: SqlStorage): void {
   sql.exec(KEPT)
   sql.exec(GAP_TABLES)
   sql.exec(AI_TABLES)
+  sql.exec(HISTORY_TABLE)
   sql.exec(DISPOSABLE)
   const columns = (table: string) =>
     new Set(

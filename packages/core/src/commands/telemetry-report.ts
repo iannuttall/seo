@@ -25,6 +25,7 @@ const SECTION_REPORTS: Record<string, string> = {
   progress: 'seo-progress',
   'cited-pages': 'cited-pages',
   prune: 'content-pruning',
+  history: 'site-history',
   teardown: 'teardown',
   'weekly-audit': 'weekly-audit',
 }

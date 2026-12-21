@@ -811,7 +811,7 @@ export class SiteAudit extends DurableObject<Env> {
       meter.run(
         `UPDATE pages SET state = 'fetched', status = ?, location = ?, content_type = ?,
            x_robots = ?, title = ?, description = ?, h1 = ?, canonical = ?, robots = ?,
-           google_noindex = ?, bing_ai = ?, jsonld_invalid = ?, words = ?, bytes = ?, ms = ?,
+           google_noindex = ?, bing_ai = ?, jsonld_invalid = ?, published = ?, words = ?, bytes = ?, ms = ?,
            links = ?, external = ?, render = ?, render_error = ?, raw = ? WHERE url = ?`,
         response.status,
         target?.href ?? location,
@@ -825,6 +825,7 @@ export class SiteAudit extends DurableObject<Env> {
         Number(facts?.google_noindex || noindex),
         bingAi,
         facts?.jsonld_invalid ?? null,
+        rawFacts?.published ?? facts?.published ?? null,
         facts?.words ?? null,
         facts?.bytes ?? null,
         ms,

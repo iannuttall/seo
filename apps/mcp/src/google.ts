@@ -125,13 +125,16 @@ export async function bingLabel(
 // Cloudflare's network again. The report overview catches Bing errors, so
 // a failed tool run alone would miss most of them. Sign-in and access
 // errors are the person's setup and are not reported. A 5xx or no answer
-// after the retry, or from the token refresh, is usually a passing blip, so
-// it is sent only on the BING_BLIPS-th of a day; fewer are counted for the
-// weekly message. userId names the account in the report.
+// after the retry, or from the token refresh, is usually a passing blip, as
+// is Bing's per-user or per-host throttle, which lifts within minutes. These
+// are sent only on the BING_BLIPS-th of a day; fewer are counted for the
+// weekly message. ThrottleIP is not a blip. userId names the account in the
+// report.
 const BING_BLIPS = 3
 export const isBingBlip = (reason: string | undefined): boolean =>
   Boolean(
-    reason && /^Bing (?:refresh )?(?:HTTP 5\d\d|no response)$/.test(reason),
+    reason &&
+      /^Bing (?:refresh )?(?:HTTP 5\d\d|no response|throttled)$/.test(reason),
   )
 
 export function hostedBing(

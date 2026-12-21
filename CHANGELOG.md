@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.100.0
+
+### Added
+
+- `seo research --label` and the `label` input on `seo_research` tag
+  every DataForSEO task on your own key with `ss:own:<label>`, plus the
+  target's domain, so the spend can be split by client in DataForSEO.
+  Without a label the tasks carry `ss:own`.
+
 ## 0.99.2
 
 ### Fixed

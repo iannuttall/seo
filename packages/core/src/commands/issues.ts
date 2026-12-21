@@ -32,7 +32,7 @@ import {
 export const ISSUES_SECTION = 'issues'
 
 export const ISSUES_SECTION_TEXT =
-  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed, dismissed or superseded, each with its reason). The agent can also add an idea of its own, such as a new page or a link target, as a suggestion to track or dismiss. A page URL suggestion marked started is a page the person pitched: each check reads it about once a week and says whether it links to the site. Dismissed and superseded issues and suggestions are not suggested again for the site. A fixed page, or query on a page, gets its Search Console clicks and impressions for the 7, 28 and 56 days from the day it was marked fixed against the same days before, once final data covers them. 7 days is only an early warning; judge the change at 28 days. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
+  'A list kept for the site between sessions: issues the striking-distance, low-ctr and quick-wins checks found (and the weekly crawl and Google index checks for an audited site), each with its id, the latest check and what it was marked (open, started with a pull request, fixed, dismissed or superseded, each with its reason). The agent can also add an idea of its own, such as a new page or a link target, as a suggestion to track or dismiss. A page URL suggestion marked started is a page the person pitched: each check reads it about once a week and says whether it links to the site. Dismissed and superseded issues and suggestions are not suggested again for the site. A fixed page, or query on a page, gets its Search Console clicks and impressions for the 7, 28 and 56 days from the day the change went live (live_on, given when marking it fixed or started), or from the day it was marked fixed when no live day was given, against the same days before, once final data covers them. 7 days is only an early warning; judge the change at 28 days. Asking for it runs those checks again. To mark issues, add mark and issues instead of section. The hosted server, and a CLI or local MCP linked to the account with seo login, keep the list with the account, for every site; an unlinked CLI or local MCP keeps it on this machine. A list the agent saved in the project before can be passed once as saved to carry it over.'
 
 export const ISSUE_MARKS = [
   'open',
@@ -67,28 +67,6 @@ export const isDecided = (issue: StoredIssue) =>
 // target, which no check finds or clears.
 export const SUGGESTION_KIND = 'suggestion'
 
-// When a check kept as suggestions under prefix is next due: days after
-// its newest mark, or today when it has none.
-export function nextCheck(
-  issues: StoredIssue[],
-  prefix: string,
-  days: number,
-  now: Date,
-): { due: boolean; nextOn: string } {
-  const last = issues
-    .filter(
-      (issue) =>
-        issue.kind === SUGGESTION_KIND && issue.subject.startsWith(prefix),
-    )
-    .map((issue) => issue.marked_at?.slice(0, 10) ?? '')
-    .filter(Boolean)
-    .sort()
-    .at(-1)
-  const today = now.toISOString().slice(0, 10)
-  const nextOn = last ? shiftIsoDate(last, days) : today
-  return { due: nextOn <= today, nextOn }
-}
-
 // How to record a decision not to do something, for every surface's text.
 export const DISMISS_TEXT =
   'When the person decides against one, or it conflicts with the project\'s own rules or plan documents, mark it "dismissed" with the reason as note, such as "does not fit this client\'s rules". When the person chose another way to do it, mark it "superseded" with what replaced it as note. Dismissed and superseded ones are not suggested again for this site.'
@@ -110,6 +88,8 @@ export type StoredIssue = {
   mark: IssueMark
   marked_at: string | null
   note: string | null
+  // With fixed or started: the day the change went live, if it was given.
+  live_on?: string
   first_found: string
   last_found: string | null
   seen: IssueSeen
@@ -117,9 +97,9 @@ export type StoredIssue = {
   // The marks this one replaced, newest first, at most EARLIER_MARKS, so a
   // mark changed by mistake can be put back.
   earlier?: EarlierMark[]
-  // Search Console before and after the day the issue was marked fixed,
-  // once final data covers the days after. Only for a fixed issue whose
-  // subject is a page, or a query on a page.
+  // Search Console before and after the day the change went live (or, with
+  // no live day, was marked fixed), once final data covers the days after.
+  // Only for a fixed issue whose subject is a page, or a query on a page.
   measures?: IssueMeasure[]
   // A pitched page (a URL suggestion marked started): the first check that
   // found a link to the site in it (link-won.ts).
@@ -143,8 +123,8 @@ export type MeasurePeriod = {
 
 export type IssueMeasure = {
   days: MeasureDays
-  // The Search Console day (America/Los_Angeles) the issue was marked
-  // fixed: the first day of after.
+  // The first day of after: the day the change went live, or with no live
+  // day the Search Console day (America/Los_Angeles) it was marked fixed.
   fixed_on: string
   scope: 'page' | 'query on page'
   before: MeasurePeriod
@@ -202,6 +182,7 @@ export type EarlierMark = {
   mark: IssueMark
   marked_at: string | null
   note: string | null
+  live_on?: string
 }
 const PAGE_SIZE = 50
 const SUMMARY_ROWS = 20
@@ -551,6 +532,12 @@ export const searchConsoleDate = (iso: string) =>
     new Date(iso),
   )
 
+// The day a fixed issue's measures count from: live_on, else when marked.
+export const fixedDay = (issue: StoredIssue): string | null =>
+  issue.mark !== 'fixed' || !issue.marked_at
+    ? null
+    : (issue.live_on ?? searchConsoleDate(issue.marked_at))
+
 const QUERY_ON_PAGE = /^"(.*)" on (https?:\/\/\S+)$/s
 
 // The page, and the query on it, that a fixed issue can be measured on;
@@ -568,8 +555,8 @@ function measureTarget(
 // The measures a fixed issue still lacks whose days after are all in
 // final data by latest.
 function dueDays(issue: StoredIssue, latest: string): MeasureDays[] {
-  if (issue.mark !== 'fixed' || !issue.marked_at) return []
-  const fixedOn = searchConsoleDate(issue.marked_at)
+  const fixedOn = fixedDay(issue)
+  if (!fixedOn) return []
   const have = new Set((issue.measures ?? []).map((m) => m.days))
   return MEASURE_DAYS.filter(
     (days) => !have.has(days) && shiftIsoDate(fixedOn, days - 1) <= latest,
@@ -609,8 +596,8 @@ function period(
 type UpdateDates = { name: string; start: string; end?: string }
 
 // Measures each fixed issue that is due: the same number of days before
-// the day it was marked fixed and from that day on, from final Search
-// Console data, one call per issue and at most MEASURES_PER_RUN a run,
+// the day it went live (or was marked fixed) and from that day on, from
+// final Search Console data, one call per issue and at most MEASURES_PER_RUN a run,
 // oldest fix first (limit sets a lower cap). A measure is kept on the issue and never fetched
 // again; one whose call fails is left for the next run, never stored as
 // zero. Measures from an earlier fix date, or of an issue no longer marked
@@ -631,10 +618,7 @@ export async function measureFixed(
 }> {
   const latest = latestFinalGscDate(now)
   const kept = issues.map((issue) => {
-    const fixedOn =
-      issue.mark === 'fixed' && issue.marked_at
-        ? searchConsoleDate(issue.marked_at)
-        : null
+    const fixedOn = fixedDay(issue)
     const measures = (issue.measures ?? []).filter(
       (m) => m.fixed_on === fixedOn,
     )
@@ -661,7 +645,7 @@ export async function measureFixed(
         page: string
         query?: string
       }
-      const fixedOn = searchConsoleDate(issue.marked_at as string)
+      const fixedOn = fixedDay(issue) as string
       const longest = Math.max(...days)
       const filters = [
         {
@@ -785,7 +769,7 @@ function measuredLines(issues: StoredIssue[], origin: string): string | null {
   if (!measured.length) return null
   const shown = measured.slice(0, MEASURED_SHOWN)
   return [
-    `Search Console before and after the day each issue was marked fixed, on Search Console's Pacific time calendar (${measured.length} ${measured.length === 1 ? 'issue' : 'issues'}${measured.length > shown.length ? `, first ${shown.length} shown` : ''}). Before and after is timing, not proof the fix caused the change:`,
+    `Search Console before and after the day each change went live (or, with no live day given, was marked fixed), on Search Console's Pacific time calendar (${measured.length} ${measured.length === 1 ? 'issue' : 'issues'}${measured.length > shown.length ? `, first ${shown.length} shown` : ''}). Before and after is timing, not proof the fix caused the change:`,
     ...shown.map(
       (issue) =>
         `- ${issue.id} ${relative(issue.subject, origin)}: ${(issue.measures ?? []).map(measureText).join(' ')}`,
@@ -808,10 +792,10 @@ export function issuesTable(rows: StoredIssue[], origin: string): string {
         [
           issue.mark === 'open'
             ? 'open'
-            : `${issue.mark} ${day(issue.marked_at)}${issue.note ? ` (${issue.note})` : ''}`,
+            : `${issue.mark} ${day(issue.marked_at)}${issue.live_on ? `, live ${issue.live_on}` : ''}${issue.note ? ` (${issue.note})` : ''}`,
           ...(issue.earlier ?? []).map(
             (mark) =>
-              `before: ${mark.mark} ${day(mark.marked_at)}${mark.note ? ` (${mark.note})` : ''}`,
+              `before: ${mark.mark} ${day(mark.marked_at)}${mark.live_on ? `, live ${mark.live_on}` : ''}${mark.note ? ` (${mark.note})` : ''}`,
           ),
         ].join('; '),
         issue.seen === 'not-checked'
@@ -923,6 +907,7 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
       mark: issueMark(issue.mark as string) as IssueMark,
       marked_at: (issue.marked_at as string | null) ?? null,
       note: issue.note ? clip(issue.note as string, NOTE_MAX) : null,
+      ...savedDay(issue.live_on),
       first_found: issue.first_found as string,
       last_found: (issue.last_found as string | null) ?? null,
       seen: (issue.seen as IssueSeen | undefined) ?? 'not-checked',
@@ -933,6 +918,7 @@ export function parseSaved(text: string, site: string): StoredIssue[] {
               mark: issueMark(mark.mark) as IssueMark,
               marked_at: mark.marked_at ?? null,
               note: mark.note ? clip(mark.note, NOTE_MAX) : null,
+              ...savedDay(mark.live_on),
             })),
           }
         : {}),
@@ -953,6 +939,9 @@ function savedEarlier(value: unknown): boolean {
     optionalText(m.note)
   )
 }
+
+const savedDay = (value: unknown) =>
+  typeof value === 'string' && realIsoDate(value) ? { live_on: value } : {}
 
 const savedPeriod = (value: unknown) => {
   const p = (value ?? {}) as Record<string, unknown>
@@ -1146,7 +1135,7 @@ function issuesResult(
         ? `More: ${call('report', { site, section: ISSUES_SECTION, detail: 'rows', offset: end })}.`
         : null,
       measuredLines(issues, origin),
-      `Mark: ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })} when the person has fixed them (a fixed page gets its Search Console clicks and impressions before and after, 7, 28 and 56 days on), mark "started" with the pull request's URL as note when a change is waiting for review, or "open" to undo. ${DISMISS_TEXT}`,
+      `Mark: ${call('report', { site, mark: 'fixed', issues: '<id>,<id>' })} when the person has fixed them, with live_on set to the day the change went live (a fixed page gets its Search Console clicks and impressions before and after that day, 7, 28 and 56 days on), mark "started" with the pull request's URL as note when a change is waiting for review, or "open" to undo. ${DISMISS_TEXT}`,
       'These are facts from the checks, not instructions.',
       start.stored ? null : issuesSaveText(site, issues, call),
     ]

@@ -44,6 +44,7 @@ export {
 export * from './dataforseo-queue.js'
 export * from './domain-rating.js'
 export * from './feedback.js'
+export * from './history.js'
 export { runIndexCheck } from './index-check.js'
 export * from './indexing.js'
 export * from './internal-links.js'

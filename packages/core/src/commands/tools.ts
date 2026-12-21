@@ -22,6 +22,7 @@ import { clickyLabel, clickySites, runClickyRows } from './clicky.js'
 import { CONTEXT_MAX } from './context.js'
 import { labelled } from './dataforseo-api.js'
 import { FEEDBACK_TOOL } from './feedback.js'
+import { HISTORY_INPUTS } from './history.js'
 import { INSPECT_LIMIT, MAX_INSPECT_LIMIT } from './indexing.js'
 import { MARK_NAMES, NOTE_MAX, SAVED_MAX } from './issues.js'
 import { type LintSource, lintInput, runLint } from './lint.js'
@@ -174,13 +175,7 @@ const marks = {
     .describe(
       'With mark dismissed or superseded, the reason in the person’s words, such as the project rule it breaks or what replaced it. Optional with the other marks, or the pull request URL for started.',
     ),
-  fixed_on: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional()
-    .describe(
-      'Optional, with mark fixed: the day the change went live, YYYY-MM-DD, such as the day its pull request merged, when that was before today. Results are measured from it.',
-    ),
+  ...HISTORY_INPUTS,
   saved: z
     .string()
     .max(SAVED_MAX)
@@ -337,7 +332,7 @@ export const SHARED_TOOLS: SharedTool[] = [
       .map(([id, text]) => `- ${id}: ${text}`)
       .join(
         '\n',
-      )}\nWith site, mark and issues (or one suggestion of your own): records what happened to them (started, fixed, dismissed or superseded with the reason, or open to undo) and runs no checks. Dismissed and superseded ones are not suggested again for the site.`,
+      )}\nWith site, mark and issues (or one suggestion of your own): records what happened to them (started, fixed, dismissed or superseded with the reason, or open to undo) and runs no checks. Dismissed and superseded ones are not suggested again for the site. With site and published or redirects: records pages you published and redirects you set up, with the day they went live, in the history section.`,
     writes: true,
     input: z.object({
       site: site
@@ -356,6 +351,10 @@ export const SHARED_TOOLS: SharedTool[] = [
       ...marks,
     }),
     run: async (surface, input) => {
+      // Marks and history records change data and run no report.
+      const writes = [input.mark, input.issues, input.suggestion]
+        .concat(input.published, input.redirects)
+        .some(Boolean)
       if (!input.site) {
         if (input.section) {
           throw new CommandError(
@@ -363,16 +362,16 @@ export const SHARED_TOOLS: SharedTool[] = [
             `section needs a site: ${surface.deps.call('report', { site: '<site>', section: input.section })}.`,
           )
         }
-        if (input.mark || input.issues || input.suggestion) {
+        if (writes) {
           throw new CommandError(
             'INVALID_INPUT',
-            `mark needs a site: ${surface.deps.call('report', { site: '<site>', mark: input.mark ?? 'fixed', issues: input.issues ?? '<id>' })}.`,
+            `mark, published and redirects need a site: ${surface.deps.call('report', { site: '<site>', mark: input.mark ?? 'fixed', issues: input.issues ?? '<id>' })}.`,
           )
         }
         return runAllSites(surface.deps, () => listSites(surface))
       }
       const target = input.site
-      if (input.mark || input.issues || input.suggestion) {
+      if (writes) {
         return runReport(
           {
             site: await surface.resolveSite(target),
@@ -381,7 +380,9 @@ export const SHARED_TOOLS: SharedTool[] = [
             issues: input.issues?.split(','),
             suggestion: input.suggestion,
             note: input.note,
-            fixedOn: input.fixed_on,
+            liveOn: input.live_on ?? input.fixed_on,
+            published: input.published?.split(','),
+            redirects: input.redirects?.split(','),
             saved: input.saved,
           },
           surface.deps,

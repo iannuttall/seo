@@ -68,6 +68,7 @@ import { createProgressReporter } from '../progress.js'
 import { requireSite, resolveProperty } from '../selection.js'
 import { printJson } from '../utils.js'
 import { exampleArgs, exampleOptions } from './example-options.js'
+import { markArgs } from './report-marks.js'
 
 // The shared commands: the same core code and text as the hosted MCP, with
 // this machine's Google sign-in. Each takes a target, optional dates and
@@ -87,7 +88,9 @@ const FLAGS: Record<string, string> = {
   issues: '--issues',
   suggestion: '--suggestion',
   note: '--note',
-  fixed_on: '--fixed-on',
+  live_on: '--live-on',
+  published: '--published',
+  redirects: '--redirects',
   start_date: '--start-date',
   end_date: '--end-date',
   search_type: '--search-type',
@@ -260,30 +263,7 @@ export const reportCommand = defineCommand({
       type: 'string',
       description: `Optional, needs --site. One of ${REPORT_SECTIONS.join(', ')}. issues keeps a list of what was found for the site, on this machine. ${UPDATES_SECTION} lays the latest Google ranking update (or the latest that started by --end-date) over the site. ${TEARDOWN_SECTION} returns the brief and the data for your agent to write a full teardown of the site, for any domain.`,
     },
-    mark: {
-      type: 'string',
-      description: `With --site and --issues or --suggestion: ${MARK_NAMES.join(', ')}. Records what happened to them; runs no checks. dismissed and superseded need --note and are not suggested again for the site.`,
-    },
-    issues: {
-      type: 'string',
-      description:
-        'With --mark: issue ids from --section issues, comma-separated.',
-    },
-    suggestion: {
-      type: 'string',
-      description:
-        'With --mark instead of --issues: an idea of your own with no issue id, such as a search for a new page, to track or dismiss for this site.',
-    },
-    note: {
-      type: 'string',
-      description:
-        'With --mark dismissed or superseded: the reason. Optional with the other marks, or the pull request URL for started.',
-    },
-    'fixed-on': {
-      type: 'string',
-      description:
-        'Optional, with --mark fixed: the day the change went live, YYYY-MM-DD.',
-    },
+    ...markArgs,
     ...dates,
     ...detail,
     ...common,
@@ -300,7 +280,9 @@ export const reportCommand = defineCommand({
     const mark = stringArg(args.mark)
     const issues = stringArg(args.issues)
     const suggestion = stringArg(args.suggestion)
-    if (mark || issues || suggestion) {
+    const published = stringArg(args.published)
+    const redirects = stringArg(args.redirects)
+    if (mark || issues || suggestion || published || redirects) {
       if (mark && !MARK_NAMES.includes(mark as MarkName)) {
         throw new SeoError(
           'INVALID_INPUT',
@@ -317,7 +299,9 @@ export const reportCommand = defineCommand({
             issues: issues?.split(','),
             suggestion,
             note: stringArg(args.note),
-            fixedOn: stringArg(args['fixed-on']),
+            liveOn: stringArg(args['live-on']),
+            published: published?.split(','),
+            redirects: redirects?.split(','),
           },
           deps,
         ),

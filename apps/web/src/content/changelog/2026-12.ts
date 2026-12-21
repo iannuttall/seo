@@ -3,6 +3,20 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-21',
+    kind: 'New',
+    title: 'Record when pages and redirects go live',
+    text: 'SEO Skill now keeps the day each page was published and each redirect went live, so later checks can compare clicks before and after. Ask your agent for the site’s history to see them.',
+    points: [
+      'Your agent records the pages it publishes and the redirects it sets up, and the weekly site audit adds the dates pages state and what it finds for the first time.',
+      'Fix results count from the day the change went live, when your agent gives it, instead of the day it was marked fixed.',
+    ],
+    link: {
+      href: '/docs/report#record-when-pages-and-redirects-go-live',
+      label: 'Record when pages and redirects go live',
+    },
+  },
+  {
+    date: '2026-12-21',
     kind: 'Improved',
     title: 'Progress shows the searches Google hides',
     text: 'Ask how far your site has come and brand and not brand now sit beside a hidden searches line, so the three add up to all your clicks. When Google sorts brand searches itself, its not brand figure comes first, since it counts the hidden ones.',

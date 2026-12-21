@@ -31,6 +31,7 @@ import {
 } from './checks.ts'
 import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
+import { recordCrawlHistory } from './history.ts'
 import { conversionOf, fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
 import * as orders from './order.ts'
@@ -107,6 +108,8 @@ export type Run = {
   consecutive_errors: number
   summary: string | null
   summary_pushed_at: number | null
+  // 1 for a weekly start, 0 for a one-off order's crawl.
+  weekly: number
 } & RenderState
 
 type Site = {
@@ -810,7 +813,7 @@ export class SiteAudit extends DurableObject<Env> {
       meter.run(
         `UPDATE pages SET state = 'fetched', status = ?, location = ?, content_type = ?,
            x_robots = ?, title = ?, description = ?, h1 = ?, canonical = ?, robots = ?,
-           google_noindex = ?, bing_ai = ?, jsonld_invalid = ?, words = ?, bytes = ?, ms = ?,
+           google_noindex = ?, bing_ai = ?, jsonld_invalid = ?, published = ?, words = ?, bytes = ?, ms = ?,
            links = ?, external = ?, render = ?, render_error = ?, raw = ? WHERE url = ?`,
         response.status,
         target?.href ?? location,
@@ -824,6 +827,7 @@ export class SiteAudit extends DurableObject<Env> {
         Number(facts?.google_noindex || noindex),
         bingAi,
         facts?.jsonld_invalid ?? null,
+        rawFacts?.published ?? facts?.published ?? null,
         facts?.words ?? null,
         facts?.bytes ?? null,
         ms,
@@ -888,6 +892,11 @@ export class SiteAudit extends DurableObject<Env> {
         now - RESOLVED_KEPT_MS,
       )
     })
+    // A weekly crawl's new pages, redirects and stated published dates go
+    // to the account's history; a one-off order's do not.
+    if (status === 'done' && run.weekly === 1) {
+      await recordCrawlHistory(this.env, meter, site, run.id, now)
+    }
     meter.run(
       'UPDATE run SET rows_written = rows_written + ?, rows_read = rows_read + ?',
       meter.rowsWritten + 1,

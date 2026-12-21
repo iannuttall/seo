@@ -43,6 +43,12 @@ import {
   runCitedPages,
 } from './cited-pages.js'
 import { brandNames } from './context.js'
+import {
+  HISTORY_SECTION,
+  HISTORY_SECTION_TEXT,
+  recordHistory,
+  runHistory,
+} from './history.js'
 import { imageChecksText, imageSearchReport } from './image-search.js'
 import {
   ISSUES_SECTION,
@@ -138,6 +144,7 @@ export const REPORT_SECTIONS = [
   PROGRESS_SECTION,
   CITED_PAGES_SECTION,
   PRUNE_SECTION,
+  HISTORY_SECTION,
   TEARDOWN_SECTION,
 ] as const
 
@@ -152,6 +159,7 @@ export const REPORT_SECTION_TEXTS: Record<
   [PROGRESS_SECTION]: PROGRESS_SECTION_TEXT,
   [CITED_PAGES_SECTION]: CITED_PAGES_SECTION_TEXT,
   [PRUNE_SECTION]: PRUNE_SECTION_TEXT,
+  [HISTORY_SECTION]: HISTORY_SECTION_TEXT,
   [TEARDOWN_SECTION]: TEARDOWN_SECTION_TEXT,
 }
 
@@ -473,8 +481,13 @@ export type ReportInput = DateInput & {
   issues?: string[]
   suggestion?: string
   note?: string
-  // With mark fixed: the day the change went live.
-  fixedOn?: string
+  // With mark fixed or started, published or redirects: the day the change
+  // went live.
+  liveOn?: string
+  // Pages published and "<old URL> -> <new URL>" redirects to record
+  // instead of running a report.
+  published?: string[]
+  redirects?: string[]
   // The issues list the agent saved, where the server keeps none.
   saved?: string
 }
@@ -626,6 +639,7 @@ async function allSections(
     ...(profile ? [] : [ISSUES_SECTION]),
     UPDATES_SECTION,
     ...(profile ? [] : [PRUNE_SECTION]),
+    ...(deps.history ? [HISTORY_SECTION] : []),
     ...(deps.siteProgress ? [PROGRESS_SECTION, CITED_PAGES_SECTION] : []),
   ]
   parts.push(
@@ -806,6 +820,23 @@ export function runReport(
   allDeps: CommandDeps,
 ): Promise<CommandResult> {
   const deps = depsFor(input.site, allDeps)
+  if (input.published?.length || input.redirects?.length) {
+    if (input.mark || input.issues?.length || input.suggestion) {
+      throw new CommandError(
+        'INVALID_INPUT',
+        'published and redirects go without mark: record them in one call and mark issues in another. Nothing was recorded.',
+      )
+    }
+    return recordHistory(
+      {
+        site: input.site,
+        published: input.published,
+        redirects: input.redirects,
+        liveOn: input.liveOn,
+      },
+      deps,
+    )
+  }
   if (input.mark || input.issues?.length || input.suggestion) {
     if (!input.mark || !(input.issues?.length || input.suggestion)) {
       throw new CommandError(
@@ -826,7 +857,7 @@ export function runReport(
         ids: input.issues,
         suggestion: input.suggestion,
         note: input.note,
-        fixedOn: input.fixedOn,
+        liveOn: input.liveOn,
         saved: input.saved,
       },
       deps,
@@ -872,6 +903,7 @@ export function runReport(
     )
   }
   if (input.section === PROGRESS_SECTION) return runProgress(input, deps)
+  if (input.section === HISTORY_SECTION) return runHistory(input, deps)
   if (input.section === CITED_PAGES_SECTION) return runCitedPages(input, deps)
   if (input.section === PRUNE_SECTION) return runPrune(input, deps)
   if (input.section === AUDIT_SECTION) {

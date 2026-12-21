@@ -106,6 +106,7 @@ export const commandRunIds = {
   'seo-progress': 'report',
   'cited-pages': 'report',
   'content-pruning': 'report',
+  'site-history': 'report',
   teardown: 'report',
   'weekly-audit': 'report',
   'link-gap': 'research',

@@ -26,6 +26,7 @@ import { siteContext } from '../context.ts'
 import { settleCredit } from '../credit.ts'
 import { hostedFeedback } from '../feedback.ts'
 import { connectHint, signInHint } from '../google.ts'
+import { siteHistory } from '../history.ts'
 import { addCharged, includedOn, ownKey } from '../included.ts'
 import { hostedSubmitAccess } from '../indexmysite.ts'
 import { usageOf } from '../meter.ts'
@@ -84,6 +85,7 @@ export function deps(
     issues: siteIssues(env, userId),
     context: siteContext(env, userId),
     siteProgress: siteProgress(env, userId),
+    history: siteHistory(env, userId),
     updateLog: updateLog(env, userId),
     // What Google submissions on a plan charge counts in the call's
     // failed-run record, like research.

@@ -10,6 +10,7 @@ import {
   cloudFeedback,
   cloudGoogleEmails,
   cloudGoogleToken,
+  cloudHistory,
   cloudKeys,
   cloudLinked,
   cloudProgress,
@@ -135,6 +136,9 @@ export function nodeCommandDeps(options: {
       : { issues: localIssues, context: localContext }),
     // A linked CLI keeps progress with the account; an unlinked one here.
     siteProgress: cloudLinked() ? linkedProgress(cloudProgress) : localProgress,
+    // Published pages and redirects need the account: an unlinked machine
+    // keeps none.
+    ...(cloudLinked() ? { history: cloudHistory } : {}),
     submit: localSubmitAccess(),
     feedback: cloudFeedback,
     ...(cloudLinked()

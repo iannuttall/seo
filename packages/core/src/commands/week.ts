@@ -875,7 +875,11 @@ function measuredLines(site: WeekSite, brief: boolean): string[] {
     ...results.map((item) => {
       const subject = path(item.subject)
       const change = item.after.clicks - item.before.clicks
-      return `  - ${subject}, ${item.days} days from ${dayLabel(item.fixed_on)}: ${plural(item.after.clicks, 'click')} (${change > 0 ? 'up' : change < 0 ? 'down' : 'level'}${change ? ` ${count(Math.abs(change))}` : ''} on ${count(item.before.clicks)}), ${plural(item.after.impressions, 'impression')} (from ${count(item.before.impressions)}).${item.updates?.length ? ` Google updates in these dates: ${list(item.updates)}.` : ''}`
+      const clicks =
+        item.before.clicks || item.after.clicks
+          ? `${plural(item.after.clicks, 'click')} (${change > 0 ? 'up' : change < 0 ? 'down' : 'level'}${change ? ` ${count(Math.abs(change))}` : ''} on ${count(item.before.clicks)})`
+          : 'no clicks before or after, too little traffic to judge'
+      return `  - ${subject}, ${item.days} days from ${dayLabel(item.fixed_on)}: ${clicks}, ${plural(item.after.impressions, 'impression')} (from ${count(item.before.impressions)}).${item.updates?.length ? ` Google updates in these dates: ${list(item.updates)}.` : ''}`
     }),
     ...(more > 0
       ? [`  - And ${plural(more, 'more', 'more')} in the issues list.`]

@@ -3,6 +3,26 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-21',
+    kind: 'Improved',
+    title: 'Progress shows the searches Google hides',
+    text: 'Ask how far your site has come and brand and not brand now sit beside a hidden searches line, so the three add up to all your clicks. When Google sorts brand searches itself, its not brand figure comes first, since it counts the hidden ones.',
+    link: {
+      href: '/docs/report#see-hidden-searches-beside-brand-and-not-brand',
+      label: 'See hidden searches beside brand and not brand',
+    },
+  },
+  {
+    date: '2026-12-21',
+    kind: 'Improved',
+    title: 'Fix results say when there’s too little traffic to judge',
+    text: 'When a fixed page had no clicks before the fix and none after, its result now says there’s too little traffic to judge, instead of reading as no change.',
+    link: {
+      href: '/docs/report#when-a-fix-has-too-little-traffic-to-judge',
+      label: 'When a fix has too little traffic to judge',
+    },
+  },
+  {
+    date: '2026-12-21',
     kind: 'New',
     title: 'See the text AI crawlers miss on your key pages',
     text: 'Crawls and the weekly audit now load your home page and buyer pages with and without JavaScript, and list the sections, such as plans or FAQs, that only appear after scripts run, so ChatGPT, Claude and Perplexity can’t read them.',

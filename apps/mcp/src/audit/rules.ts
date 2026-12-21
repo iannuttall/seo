@@ -4,6 +4,7 @@ import {
   SHORT_TITLE_CHARACTERS,
 } from '@seo/core/commands'
 import { type AgentFetches, agentsTurnedAway } from './agents.ts'
+import { type JsOnlyPage, jsOnlyFindings } from './js-only.ts'
 import { conversionOf, type Llms, llmsMissing } from './llms.ts'
 import type { Meter } from './meter.ts'
 import type { Run } from './site-audit.ts'
@@ -534,6 +535,14 @@ export async function analyse(
       rule: 'ai_agent_turned_away',
       rows: agentsTurnedAway(agents),
     })
+  const jsOnlyRow = meter.one<{ js_only: string | null }>(
+    'SELECT js_only FROM run',
+  )
+  const jsOnly = jsOnlyRow?.js_only
+    ? (JSON.parse(jsOnlyRow.js_only) as JsOnlyPage[])
+    : null
+  if (jsOnly && !skipFindings)
+    listed.push({ rule: 'js_only_content', rows: jsOnlyFindings(jsOnly) })
   if (!skipFindings) listed.push(...linkRules(meter))
   for (const { rule, sql, bindings } of skipFindings
     ? []
@@ -633,6 +642,15 @@ export async function analyse(
       if (
         before.rule === 'ai_agent_turned_away' &&
         !agents?.some((page) => page.url === before.subject)
+      )
+        continue
+      // The same for text only JavaScript adds: the page must have been
+      // loaded both ways this run.
+      if (
+        before.rule === 'js_only_content' &&
+        !jsOnly?.some(
+          (page) => page.url === before.subject && 'content' in page,
+        )
       )
         continue
       // A finding resolves only after a complete crawl, or when this run

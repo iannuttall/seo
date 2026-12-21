@@ -24,6 +24,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-21',
     kind: 'New',
+    title: 'See the text AI crawlers miss on your key pages',
+    text: 'Crawls and the weekly audit now load your home page and buyer pages with and without JavaScript, and list the sections, such as plans or FAQs, that only appear after scripts run, so ChatGPT, Claude and Perplexity can’t read them.',
+    link: {
+      href: '/docs/crawl#text-that-only-appears-after-javascript',
+      label: 'Text that only appears after JavaScript',
+    },
+  },
+  {
+    date: '2026-12-21',
+    kind: 'New',
     title: 'Split your DataForSEO spend by client',
     text: 'On your own DataForSEO key, your agent can label research with who it’s for, such as a client. Each DataForSEO task then carries that label and the site’s domain, so you can match what you spent to each client.',
     link: {

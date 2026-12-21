@@ -425,6 +425,32 @@ const RULE_DEFINITIONS = [
     },
   },
   {
+    id: 'js_only_content',
+    title: 'Text that only appears after JavaScript runs',
+    category: 'agents',
+    defaultSeverity: 'medium',
+    whyItMatters:
+      'Part of the page, such as a pricing table, an FAQ or reviews, is not in the HTML the server sends. Crawlers and agents that read that HTML without running scripts cannot read or quote it. Google renders JavaScript, so this is about other crawlers. It is high on the home page and buyer pages, such as pricing, docs and sign-up.',
+    howToFix:
+      'Put the listed sections in the HTML the server sends, with server-side rendering or static generation. Text hidden in tabs or accordions is fine when it is in the HTML.',
+    impactIfIgnored:
+      'Crawlers that skip JavaScript describe the page without the missing sections.',
+    howToVerify:
+      'Re-run the crawl and confirm the page no longer lists text that only appears after JavaScript.',
+    review: {
+      question:
+        'Is the listed text content people search for or buy on, rather than something personal such as a signed-in name?',
+      changeOnlyIf:
+        'The listed sections are content you want AI answers and search engines to read.',
+      ifNotNeeded:
+        'Leave it when the text is personal, live data such as stock levels, or only shown after a person acts.',
+    },
+    agentHints: {
+      evidenceFields: ['page.fetchDiagnostics.rendering.jsOnlyContent'],
+      suggestedCommands: ['seo crawl <url> --json'],
+    },
+  },
+  {
     id: 'client_rendered_content',
     title: 'Important content requires JavaScript rendering',
     category: 'response',
@@ -1719,6 +1745,7 @@ const RULE_RECOMMENDATIONS: Partial<Record<RuleId, RuleRecommendation>> = {
   crawler_access_blocked: 'review',
   soft_authentication_gate: 'review',
   client_rendered_content: 'review',
+  js_only_content: 'review',
   near_empty_content: 'review',
   orphan_page: 'review',
   redirected_url: 'review',

@@ -1,3 +1,4 @@
+import { isBuyerPath } from '../../ai-bots.js'
 import { SeoError } from '../../errors.js'
 import { SEO_CRAWLER_USER_AGENT } from '../../fetch/crawler-identity.js'
 import { createRobotsSession } from '../../fetch/page-fetcher/robots.js'
@@ -36,6 +37,7 @@ import {
 import { observationFromPage } from './request-evidence.js'
 import { collectCrawlSiteChecks } from './site-checks.js'
 import {
+  AGENT_FETCH_PAGE_LIMIT,
   checkCrawledPages,
   collectCrawlAiSignals,
 } from './site-crawl-ai-signals.js'
@@ -397,13 +399,27 @@ export async function crawlSite(
       return undefined
     }
 
+    // In auto mode the start page and buyer pages are rendered even when
+    // they don't look built by scripts, up to the pages the AI agent check
+    // asks for, so the crawl can list text that only appears after
+    // JavaScript runs on the pages buyers read.
+    let keyRenders = 0
+    const renderingFor = (url: string) => {
+      if (config.js !== 'auto' || keyRenders >= AGENT_FETCH_PAGE_LIMIT)
+        return config.js
+      const key = url === config.url || isBuyerPath(new URL(url).pathname)
+      if (!key) return config.js
+      keyRenders += 1
+      return 'on' as const
+    }
+
     const startTask = (item: CrawlUrlQueueItem): void => {
       let task: CrawlTask
       const fetcher = healthStrategy ? deps.fetchStatusPage : deps.fetchPage
       task = {
         ...item,
         promise: fetcher(item.url, {
-          js: config.js,
+          js: healthStrategy ? config.js : renderingFor(item.url),
           refresh: config.refresh,
           timeoutMs: config.timeoutMs,
           rate: rateLimit.rate,

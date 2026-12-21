@@ -174,6 +174,8 @@ export const AUDIT_RULES: Record<string, string> = {
     'Pages whose raw HTML has another title, canonical or robots tag than the page after JavaScript runs',
   ai_agent_turned_away:
     'Key pages that turn AI agents away with an error or a bot check',
+  js_only_content:
+    'Key pages with text that only appears after JavaScript runs, so crawlers that skip JavaScript miss it',
   llms_txt_missing: 'No /llms.txt file',
   llms_txt_broken_link: 'Links in llms.txt to a page that returns an error',
   llms_txt_conversion_page_missing:

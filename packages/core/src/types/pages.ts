@@ -1,3 +1,4 @@
+import type { JsOnlyContent } from '../js-only-content.js'
 export interface GscRow {
   keys: string[]
   clicks: number
@@ -116,6 +117,8 @@ export interface PageFetchDiagnostics {
       status: number
     }
     documentDifference?: RenderingDocumentDifference
+    // Text of the rendered page missing from the raw HTML, when it matters.
+    jsOnlyContent?: JsOnlyContent
     browser?: {
       source:
         | 'environment'

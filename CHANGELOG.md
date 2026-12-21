@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.101.0
+
+### Added
+
+- On a machine with no sign-in, `seo crawl` ends with what it couldn't
+  see (the searches each page shows for, clicks and impressions, Google's
+  index reason) and the `seo login` step that adds them. `--json` has it
+  as `signIn`, and the local MCP crawl tool includes it.
+- `seo page --url` works without sign-in: it returns the live page and
+  Core Web Vitals and says how to add Google's index status.
+- `seo_account` `found` takes `used_without_account`, for an agent that
+  used SEO Skill without an account before suggesting sign-up.
+
+### Changed
+
+- The "Not signed in" error says what a free account adds and that
+  `seo login` creates it.
+
 ## 0.100.0
 
 ### Added

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.100.0
+
+### Added
+
+- `seo research --label` and the `label` input on `seo_research` tag
+  every DataForSEO task on your own key with `ss:own:<label>`, plus the
+  target's domain, so the spend can be split by client in DataForSEO.
+  Without a label the tasks carry `ss:own`.
+
+### Changed
+
+- The `seo` skill's description calls SEO Skill a free SEO and Google
+  Search Console MCP server and CLI.
+
 ## 0.99.2
 
 ### Fixed

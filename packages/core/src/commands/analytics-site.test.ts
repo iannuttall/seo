@@ -68,8 +68,8 @@ test('pages that converted come first, and a page Google Analytics did not list 
 
 // Properties as the Admin API lists them: id, name, web stream URL.
 const PROPERTIES: [string, string, string | null][] = [
-  ['111', 'Old site', 'https://www.example.org'],
-  ['222', 'Main', 'https://www.example.com'],
+  ['111', 'Old site', 'https://www.old.test'],
+  ['222', 'Main', 'https://app.example.com'],
   ['333', 'Blog', null],
 ]
 
@@ -110,12 +110,12 @@ const access = (context: string | null) => ({
   },
 })
 
-test('a site whose web stream is on www lists that property first to pick', async () => {
+test('a web stream on another host with the site name lists that property first to pick', async () => {
   const found = await findProperty(access(null), 'https://example.com/')
   assert.equal(typeof found, 'string')
   assert.match(
     String(found),
-    /The closest: Main \(222\): web stream www\.example\.com; Old site \(111\): web stream www\.example\.org; Blog \(333\): no web stream\./,
+    /The closest: Main \(222\): web stream app\.example\.com; Old site \(111\): web stream www\.old\.test; Blog \(333\): no web stream\./,
   )
 })
 

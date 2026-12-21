@@ -1,4 +1,8 @@
-import { runAiAnswers } from '@seo/core/commands'
+import {
+  DATAFORSEO_TAG_HEADER,
+  runAiAnswers,
+  toolTag,
+} from '@seo/core/commands'
 import { record } from './http.ts'
 import {
   allowLocalTurnstileTest,
@@ -242,6 +246,7 @@ export async function queryFanOut(
     new Headers({
       'x-dataforseo-login': env.DATAFORSEO_LOGIN,
       'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+      [DATAFORSEO_TAG_HEADER]: toolTag('query-fan-out'),
     }),
     {
       searchAnalytics: refuse,

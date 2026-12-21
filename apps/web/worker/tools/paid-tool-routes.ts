@@ -1,5 +1,6 @@
 import {
   CHECKED_SERP,
+  DATAFORSEO_TAG_HEADER,
   dataForSeoLanguage,
   dataForSeoMarket,
   dataForSeoSerp,
@@ -8,6 +9,7 @@ import {
   research,
   runResearch,
   titleWords,
+  toolTag,
 } from '@seo/core/commands'
 import { checkDataForSeoBacklinks } from './dataforseo-backlinks.ts'
 import {
@@ -140,6 +142,7 @@ export function handleSpamScore(
         target,
         login: env.DATAFORSEO_LOGIN,
         password: env.DATAFORSEO_PASSWORD,
+        tag: toolTag('spam-score'),
       }),
   })
 }
@@ -190,6 +193,7 @@ export function handleBacklinks(
         competitor,
         login: env.DATAFORSEO_LOGIN,
         password: env.DATAFORSEO_PASSWORD,
+        tag: toolTag('backlinks'),
       }),
   })
 }
@@ -242,6 +246,7 @@ export function handleDomainRating(
         competitors,
         login: env.DATAFORSEO_LOGIN,
         password: env.DATAFORSEO_PASSWORD,
+        tag: toolTag('domain-rating'),
         ahrefsKey: env.AHREFS_API_KEY,
       }),
   })
@@ -261,6 +266,7 @@ export function handleWebsiteTraffic(
         target,
         login: env.DATAFORSEO_LOGIN,
         password: env.DATAFORSEO_PASSWORD,
+        tag: toolTag('website-traffic'),
         locationCode,
         languageCode,
       }
@@ -347,6 +353,7 @@ async function researchRows(
     new Headers({
       'x-dataforseo-login': env.DATAFORSEO_LOGIN,
       'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+      [DATAFORSEO_TAG_HEADER]: toolTag('serp-checker'),
     }),
     // The free tools show live results, so nothing is read from a saved run.
     { drKey: env.AHREFS_API_KEY, call: () => '', store: null },
@@ -382,6 +389,7 @@ export function handleCompetitorKeywords(
           ...input,
           login: env.DATAFORSEO_LOGIN,
           password: env.DATAFORSEO_PASSWORD,
+          tag: toolTag('competitor-keywords'),
         },
         env,
       ),
@@ -414,12 +422,13 @@ export function handleSerpChecker(
 // domain rank lookup neither page shows.
 const TITLE_DEPTH = 50
 
-function serpKeys(env: Cloudflare.Env): string[] {
-  return [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD]
+function serpKeys(env: Cloudflare.Env, tool: string): string[] {
+  return [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD, toolTag(tool)]
 }
 
 async function liveSerp(
   env: Cloudflare.Env,
+  tool: string,
   input: {
     keyword: string
     country: string
@@ -432,6 +441,7 @@ async function liveSerp(
     new Headers({
       'x-dataforseo-login': env.DATAFORSEO_LOGIN,
       'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+      [DATAFORSEO_TAG_HEADER]: toolTag(tool),
     }),
     {
       action: 'serp',
@@ -458,7 +468,7 @@ export function handleTitleWords(
     allowLocalhostTurnstileForTests: allowLocalTurnstileTest(request),
     parse: parseSerp,
     provider: async ({ keyword, country }) => {
-      const serp = await liveSerp(env, {
+      const serp = await liveSerp(env, 'title-words', {
         keyword,
         country,
         depth: TITLE_DEPTH,
@@ -501,11 +511,11 @@ async function answeringPage(
 }> {
   try {
     const done = await dataForSeoTask(
-      serpKeys(env),
+      serpKeys(env, 'people-also-ask'),
       'v3/serp/google/organic/live/advanced',
       {
         ...(await dataForSeoMarket(
-          serpKeys(env),
+          serpKeys(env, 'people-also-ask'),
           country,
           dataForSeoLanguage(country),
         )),
@@ -546,11 +556,11 @@ async function pageTraffic(
   if (!urls.length) return { traffic, failed: false }
   try {
     const done = await dataForSeoTask(
-      serpKeys(env),
+      serpKeys(env, 'people-also-ask'),
       'v3/dataforseo_labs/google/bulk_traffic_estimation/live',
       {
         ...(await dataForSeoMarket(
-          serpKeys(env),
+          serpKeys(env, 'people-also-ask'),
           country,
           dataForSeoLanguage(country),
         )),
@@ -624,11 +634,11 @@ export function handleSeoRoi(
     parse: parseRoi,
     provider: async ({ keywords, country }) => {
       const done = await dataForSeoTask(
-        serpKeys(env),
+        serpKeys(env, 'seo-roi'),
         'v3/dataforseo_labs/google/keyword_overview/live',
         {
           ...(await dataForSeoMarket(
-            serpKeys(env),
+            serpKeys(env, 'seo-roi'),
             country,
             dataForSeoLanguage(country),
           )),
@@ -688,7 +698,12 @@ export function handlePeopleAlsoAsk(
       // Opening the first questions makes Google show a few more.
       // No link resolving here: a question whose page is behind a Google
       // redirect is looked up again below, where DataForSEO resolves it.
-      const serp = await liveSerp(env, { keyword, country, depth: 10, paa: 1 })
+      const serp = await liveSerp(env, 'people-also-ask', {
+        keyword,
+        country,
+        depth: 10,
+        paa: 1,
+      })
       const asked = (serp.peopleAlsoAsk?.[0]?.questions ?? []).slice(
         0,
         PAA_QUESTIONS,

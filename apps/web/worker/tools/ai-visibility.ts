@@ -1,4 +1,8 @@
-import { runAiAnswers } from '@seo/core/commands'
+import {
+  DATAFORSEO_TAG_HEADER,
+  runAiAnswers,
+  toolTag,
+} from '@seo/core/commands'
 import { exactFields, record } from './http.ts'
 import {
   allowLocalTurnstileTest,
@@ -181,6 +185,7 @@ const keysOf = (env: Cloudflare.Env) =>
   new Headers({
     'x-dataforseo-login': env.DATAFORSEO_LOGIN,
     'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+    [DATAFORSEO_TAG_HEADER]: toolTag('ai-visibility'),
   })
 
 type AiVisibilityResult = ReturnType<typeof shape>

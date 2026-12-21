@@ -47,6 +47,8 @@ export type DataForSeoBacklinksInput = {
   competitor?: string
   login: string
   password: string
+  // ss:tool:<tool>, the tag on every DataForSEO task (core's dataforseo-api.ts).
+  tag: string
 }
 
 type Count = { name: string; count: number }
@@ -197,7 +199,9 @@ export async function checkDataForSeoBacklinks(
           accept: 'application/json',
           'content-type': 'application/json; charset=utf-8',
         },
-        body: JSON.stringify([{ target, rank_scale: 'one_hundred', ...task }]),
+        body: JSON.stringify([
+          { target, rank_scale: 'one_hundred', ...task, tag: input.tag },
+        ]),
       },
       dependencies,
     )

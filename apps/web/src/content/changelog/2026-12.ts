@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-21',
+    kind: 'New',
+    title: 'Split your DataForSEO spend by client',
+    text: 'On your own DataForSEO key, your agent can label research with who it’s for, such as a client. Each DataForSEO task then carries that label and the site’s domain, so you can match what you spent to each client.',
+    link: {
+      href: '/docs/research#split-your-dataforseo-spend-by-client',
+      label: 'Split your DataForSEO spend by client',
+    },
+  },
+  {
+    date: '2026-12-21',
     kind: 'Fixed',
     title: 'Google Analytics finds your property with or without www',
     text: 'When Search Console has your site without www and your Google Analytics web stream has it with www, or the other way round, the report now matches them as one site, so you no longer need to name the property yourself.',

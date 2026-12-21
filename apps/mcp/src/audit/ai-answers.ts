@@ -3,9 +3,11 @@ import {
   AI_ANSWER_QUESTION_USD,
   AI_ANSWER_QUESTIONS,
   type AnswersData,
+  accountTag,
   answerRun,
   bareDomain,
   contextDefinition,
+  DATAFORSEO_TAG_HEADER,
   fanOuts,
   type ProgressRun,
   recentAnswerRun,
@@ -269,6 +271,7 @@ export async function runAiCheck(
   const headers = new Headers({
     'x-dataforseo-login': env.DATAFORSEO_LOGIN,
     'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+    [DATAFORSEO_TAG_HEADER]: await accountTag('audit', site.user_id),
   })
   const search = google.searchAnalytics()
   // The business context's pinned questions and competitors, if any.

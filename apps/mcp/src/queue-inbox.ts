@@ -10,7 +10,8 @@ import { seal, unseal } from './seal.ts'
 
 // The hosted server's inbox for DataForSEO's queue (core's
 // dataforseo-queue.ts). Each task set on SEO Skill's account carries a
-// postback URL on this Worker and a sealed tag naming the account, so
+// postback URL on this Worker and a sealed tag naming the account, after
+// the spend tag core adds (ss:research:<account>, dataforseo-api.ts), so
 // DataForSEO posts the finished task here and it is kept in D1
 // (migrations/0028) for that account. A later call reads it back from D1
 // at no cost; the agent never polls DataForSEO.
@@ -107,10 +108,14 @@ export async function postback(request: Request, env: Env): Promise<Response> {
   const queue = url.searchParams.get('queue') ?? ''
   const id = url.searchParams.get('id') ?? ''
   const ref = `${queue}:${id}`
+  // DataForSEO sends the whole tag: the spend tag core puts first, such as
+  // ss:research:<account>, then a colon and the sealed tag, which has no
+  // colon. A tag from before the spend tags is the sealed tag alone.
   const tag = url.searchParams.get('tag') ?? ''
+  const sealed = tag.slice(tag.lastIndexOf(':') + 1)
   const parsed = parseRef(ref)
   const owner = parsed
-    ? await unseal(env.SEAL_KEY, tag, 'postback').catch(() => null)
+    ? await unseal(env.SEAL_KEY, sealed, 'postback').catch(() => null)
     : null
   if (!owner || owner.exp < Date.now()) {
     return new Response('Unknown task', { status: 404 })

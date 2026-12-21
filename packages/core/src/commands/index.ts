@@ -33,6 +33,14 @@ export * from './brand-split.js'
 export * from './clicky.js'
 export * from './context.js'
 export * from './conversions.js'
+export {
+  accountTag,
+  DATAFORSEO_TAG_HEADER,
+  LABEL_HELP,
+  RESEARCH_LABEL,
+  tagKeys,
+  toolTag,
+} from './dataforseo-api.js'
 export * from './dataforseo-queue.js'
 export * from './domain-rating.js'
 export * from './feedback.js'

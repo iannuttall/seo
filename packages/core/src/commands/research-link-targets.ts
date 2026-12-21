@@ -372,7 +372,8 @@ export async function runLinkPages(
   const store = input.store === undefined ? workersResearchStore() : input.store
   const key = await researchKey([
     'link_pages',
-    keys,
+    // The login and password, not the tag, so a tag keeps the key.
+    keys.slice(0, 2),
     input.action,
     target,
     rivals,

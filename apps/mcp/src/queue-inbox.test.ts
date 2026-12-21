@@ -66,7 +66,8 @@ const env = {
   SEAL_KEY: Buffer.alloc(32, 7).toString('base64'),
   PUBLIC_URL: 'https://seoskill.example',
 } as unknown as Env
-const keys = ['login', 'password']
+// With the spend tag core puts before the sealed one (dataforseo-api.ts).
+const keys = ['login', 'password', 'ss:research:0a1b2c3d4e5f']
 
 test('queued tasks come back through the postback, for the account that queued them only', async () => {
   const realFetch = globalThis.fetch
@@ -136,6 +137,7 @@ test('queued tasks come back through the postback, for the account that queued t
     }
     const [first, second] = done.refs as string[]
     const tag = String(sent[0]?.tag)
+    assert.match(tag, /^ss:research:0a1b2c3d4e5f:sk1\.[\w-]+$/)
     assert.equal((await deliver(first as string, tag)).status, 200)
     // Another account's tag can't fill this account's task.
     const other = String((await queueInbox(env, 'u2').postback('organic')).tag)

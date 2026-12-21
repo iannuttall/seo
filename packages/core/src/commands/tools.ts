@@ -20,6 +20,7 @@ import {
 import { runBingRows } from './bing.js'
 import { clickyLabel, clickySites, runClickyRows } from './clicky.js'
 import { CONTEXT_MAX } from './context.js'
+import { labelled } from './dataforseo-api.js'
 import { FEEDBACK_TOOL } from './feedback.js'
 import { INSPECT_LIMIT, MAX_INSPECT_LIMIT } from './indexing.js'
 import { MARK_NAMES, NOTE_MAX, SAVED_MAX } from './issues.js'
@@ -674,7 +675,8 @@ export const SHARED_TOOLS: SharedTool[] = [
       ...SERP_INPUTS,
       ...detail,
     }),
-    run: async (surface, input) => {
+    run: async (untagged, input) => {
+      const surface = labelled(untagged, input)
       const more = (offset: number) =>
         `seo_research with the same input, detail "rows", offset ${offset}`
       const tracked = await researchProgress(input, surface, more)

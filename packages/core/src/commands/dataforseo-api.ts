@@ -17,6 +17,122 @@ const RETRY_DELAY_MS = 250
 
 const retryStatus = (status: number) => status === 429 || status >= 500
 
+// Every paid DataForSEO task carries a tag, so the spend on one login can
+// be split by product, account and client in DataForSEO's task history.
+// The tag travels with the keys under this header; dataForSeoKeys puts it
+// third, after the login and password. Free GET lists take no tag.
+//   ss:research:<account>   research on SEO Skill's login, by account
+//   ss:audit:<account>      the weekly audit on SEO Skill's login
+//   ss:tool:<tool>          a free tool on seoskill.dev
+//   ss:own[:<label>[:<domain>]]  research on the person's own key
+// <account> is a short hash of the account id (accountTag), never an email.
+export const DATAFORSEO_TAG_HEADER = 'x-dataforseo-tag'
+const TAG = /^[A-Za-z0-9_:.-]{1,255}$/
+const TAG_MAX = 255
+
+// What a research label may be: lowercase letters, digits, - and _, such
+// as a client's name, so it fits a tag as it is.
+export const RESEARCH_LABEL = /^[a-z0-9][a-z0-9_-]{0,39}$/
+
+// ss:research or ss:audit and the first 12 hex digits of the account id's
+// SHA-256, which maps back by hashing the ids in D1.
+export async function accountTag(
+  kind: 'research' | 'audit',
+  userId: string,
+): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(userId),
+  )
+  const hex = [...new Uint8Array(digest).slice(0, 6)]
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+  return `ss:${kind}:${hex}`
+}
+
+// A free tool on seoskill.dev, by the slug its page and quota use.
+export const toolTag = (tool: string): string => `ss:tool:${tool}`
+
+// ss:own, with the label when the agent passed one, and the target's
+// domain after it when there is one and it fits.
+export function ownKeyTag(label?: string, target?: string): string {
+  if (!label || !RESEARCH_LABEL.test(label)) return 'ss:own'
+  const base = `ss:own:${label}`
+  const domain = targetDomain(target)
+  const full = domain ? `${base}:${domain}` : base
+  return TAG.test(full) ? full : base
+}
+
+function targetDomain(target?: string): string | null {
+  if (!target || target.startsWith('cid:') || target.startsWith('place_id:')) {
+    return null
+  }
+  const site = target.replace(/^sc-domain:/, '')
+  try {
+    const host = new URL(
+      /^[a-z][a-z0-9+.-]*:\/\//i.test(site) ? site : `https://${site}`,
+    ).hostname
+    const domain = host.replace(/^www\./, '')
+    return domain.includes('.') ? domain : null
+  } catch {
+    return null
+  }
+}
+
+export const LABEL_HELP =
+  "Optional, on the person's own DataForSEO key: a short name for whose work this is, such as a client, in lowercase letters, digits, - and _ (acme-uk). It tags each DataForSEO task so the spend can be split by label in DataForSEO's history. Use the same label every time for that client. Not used on SEO Skill's plan usage."
+
+// Research keys with ss:own and the label, unless they carry a tag
+// already (included usage sets its own).
+export function tagKeys(
+  keys: Headers,
+  label: unknown,
+  target: unknown,
+): Headers {
+  if (label && (typeof label !== 'string' || !RESEARCH_LABEL.test(label))) {
+    throw new CommandError(
+      'INVALID_INPUT',
+      'label is up to 40 lowercase letters, digits, - and _, such as acme-uk.',
+    )
+  }
+  if (keys.get(DATAFORSEO_TAG_HEADER)) return keys
+  const tagged = new Headers(keys)
+  tagged.set(
+    DATAFORSEO_TAG_HEADER,
+    ownKeyTag(
+      label as string | undefined,
+      typeof target === 'string' ? target : undefined,
+    ),
+  )
+  return tagged
+}
+
+// A surface whose research keys carry ss:own and the call's label
+// (tagKeys).
+export const labelled = <S extends { keys: () => Promise<Headers> }>(
+  surface: S,
+  input: { label?: string; target?: string },
+): S => ({
+  ...surface,
+  keys: async () => tagKeys(await surface.keys(), input.label, input.target),
+})
+
+// The tag to send: the keys' tag before one the task already has (the
+// queue's sealed postback tag), joined by a colon while both fit, so the
+// part after the last colon is still the task's own tag.
+export function joinTag(spend: string | undefined, own?: unknown): string {
+  const mine = typeof own === 'string' && own ? own : ''
+  const lead = spend && TAG.test(spend) ? spend : ''
+  if (!mine) return lead
+  if (!lead || lead.length + 1 + mine.length > TAG_MAX) return mine
+  return `${lead}:${mine}`
+}
+
+const tagged = (task: Record<string, unknown>, keys: string[]) => {
+  const tag = joinTag(keys[2], task.tag)
+  return tag ? { ...task, tag } : task
+}
+
 // One provider request with a timeout, tried twice when that is safe. A
 // read (GET) is retried after a timeout, a network failure, a 429 or a 5xx.
 // A DataForSEO task (POST) is charged once the provider takes it, so it is
@@ -162,10 +278,11 @@ async function dataForSeoTaskTries(
 }
 
 async function dataForSeoTaskOnce(
-  [login, password]: string[],
+  keys: string[],
   path: string,
   task: Record<string, unknown>,
 ): Promise<TaskDone> {
+  const [login, password] = keys
   const response = await call(
     'dataforseo',
     new Request(`https://api.dataforseo.com/${path}`, {
@@ -174,7 +291,7 @@ async function dataForSeoTaskOnce(
         authorization: `Basic ${btoa(`${login}:${password}`)}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify([task]),
+      body: JSON.stringify([tagged(task, keys)]),
     }),
     task.resolve_goto_urls ? GOTO_TIMEOUT_MS : TASK_TIMEOUT_MS,
   )
@@ -253,10 +370,11 @@ export const queued = (task: Record<string, unknown>): DataForSeoQueued => ({
 // Each task is charged when it is queued; its result is read later with
 // dataForSeoGet, for free, for 30 days.
 export async function dataForSeoPost(
-  [login, password]: string[],
+  keys: string[],
   path: string,
   tasks: Record<string, unknown>[],
 ): Promise<DataForSeoQueued[]> {
+  const [login, password] = keys
   const response = await call(
     'dataforseo',
     new Request(`https://api.dataforseo.com/${path}`, {
@@ -265,7 +383,7 @@ export async function dataForSeoPost(
         authorization: `Basic ${btoa(`${login}:${password}`)}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify(tasks),
+      body: JSON.stringify(tasks.map((task) => tagged(task, keys))),
     }),
   )
   const data = (await readJson(response, 'DataForSEO')) as {

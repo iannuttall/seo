@@ -5,6 +5,7 @@ import {
   dataForSeoSerp,
   dataForSeoTask,
   overlapKey,
+  toolTag,
 } from '@seo/core/commands'
 import { record } from './http.ts'
 import {
@@ -268,7 +269,7 @@ async function liveSerps(
   const pages = await Promise.all(
     input.keywords.map((keyword) =>
       dataForSeoTask(
-        [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD],
+        [env.DATAFORSEO_LOGIN, env.DATAFORSEO_PASSWORD, toolTag('ai-overview')],
         'v3/serp/google/organic/live/advanced',
         {
           ...market,

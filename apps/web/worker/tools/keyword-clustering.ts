@@ -1,4 +1,9 @@
-import { overlapKey, research } from '@seo/core/commands'
+import {
+  DATAFORSEO_TAG_HEADER,
+  overlapKey,
+  research,
+  toolTag,
+} from '@seo/core/commands'
 import { exactFields, record } from './http.ts'
 import {
   allowLocalTurnstileTest,
@@ -255,6 +260,7 @@ export function handleKeywordClustering(
         new Headers({
           'x-dataforseo-login': env.DATAFORSEO_LOGIN,
           'x-dataforseo-password': env.DATAFORSEO_PASSWORD,
+          [DATAFORSEO_TAG_HEADER]: toolTag('keyword-clustering'),
         }),
         input,
       ),

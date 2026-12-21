@@ -212,7 +212,17 @@ The `progress` section shows how far the site has come since its baseline. The b
 How far has example.com come since its baseline?
 ```
 
-Each point has Search Console clicks for brand searches, searches not about the brand and category searches, read the way the business context defines them, plus the Google index status of your conversion pages. Your tracked searches show their Google positions, and your AI questions show how often each engine cites or mentions you, first check against the latest. The section also lists the searches where a competitor ranks and you don't. Brand, not brand and category only count the searches Search Console shows, so they add up to less than all your clicks. To compare up to an earlier day, give an end date. The [guide to tracking SEO progress](/guides/how-to-track-seo-progress) explains how to read the trend.
+Each point has Search Console clicks for brand searches, searches not about the brand and category searches, read the way the business context defines them, plus the Google index status of your conversion pages. Your tracked searches show their Google positions, and your AI questions show how often each engine cites or mentions you, first check against the latest. The section also lists the searches where a competitor ranks and you don't. To compare up to an earlier day, give an end date. The [guide to tracking SEO progress](/guides/how-to-track-seo-progress) explains how to read the trend.
+
+### See hidden searches beside brand and not brand
+
+Search Console hides the words of rare searches, so the brand names in your business context can only sort the searches it shows. Progress gives the rest a line of its own, hidden searches: all clicks minus brand minus not brand. Brand, not brand and hidden add up to all your clicks, and the hidden line says what share of them it holds. On many sites it's more than half.
+
+```prompt
+How much of example.com's search traffic is not about the brand?
+```
+
+When Google classifies brand searches for your site, its own not brand figure comes first, because Google counts hidden searches in it. Use that one as your non-brand total. Without it, read not brand as the floor and hidden as the searches that could go either way. Google [says](https://support.google.com/webmasters/answer/17010575) a query filter leaves out anonymized searches, so the searches that match a filter and the ones that don't can add up to less than all searches. A site with no brand names in its business context gets no split at all.
 
 ### Count sign-ups from each analytics tool
 
@@ -268,6 +278,10 @@ Dismissed means you won't do it, and superseded means you did it another way. Bo
 When a change waits for review, your agent marks its issues started with the pull request's link. [The SEO loop](/docs/next) then leaves them out of its jobs and lists them until they're marked fixed, or open again if the change was dropped. If the change went live before today, tell your agent the day it did, so the results count from then.
 
 "Fixed" is your word for it. The list still says when a later check finds the issue again. For a fixed page, or a query on a page, the list adds its Search Console clicks and impressions for the 7, 28 and 56 days after the day you marked it against the same days before, once final data covers them. The 7 days are an early warning; judge the change at 28. With an earlier day, they count from that day instead.
+
+### When a fix has too little traffic to judge
+
+A page or search with no clicks in the days before the fix and none after can't show a change in clicks, however good the fix was. Its result says there's too little traffic to judge yet, rather than reading as unchanged. Impressions can still move, and the 28 and 56 days may have clicks to compare. A page that still has no clicks at 56 days says it had too little traffic to judge.
 
 <Callout title="Change is not cause">
 These numbers show what changed after the fix. On their own, they don't show that the fix caused it.

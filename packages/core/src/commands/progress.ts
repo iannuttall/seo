@@ -21,7 +21,6 @@ import {
   mondayOf,
   type ProgressDefinition,
   readWeeks,
-  SEGMENTS,
   type Segment,
   type Snapshot,
   takeSnapshot,
@@ -204,10 +203,50 @@ const pos = (value: number | null) =>
 const SEGMENT_NAMES: Record<Segment, string> = {
   all: 'All searches',
   brand: 'Brand',
-  non_brand: 'Not brand',
+  non_brand: 'Not brand, named searches only',
   category: 'Category',
   google_brand: 'Brand, by Google',
-  google_non_brand: 'Not brand, by Google',
+  google_non_brand: 'Not brand, by Google (includes hidden searches)',
+}
+// Google's split first, as it is the non-brand figure that counts hidden
+// searches; hidden comes after brand and not brand, which it completes.
+const SEGMENT_ORDER: Segment[] = [
+  'all',
+  'google_non_brand',
+  'google_brand',
+  'brand',
+  'non_brand',
+  'category',
+]
+
+type Totals = Partial<Record<Segment, Metrics>>
+
+// All searches minus brand minus not brand: the searches Google hides,
+// which no regex can sort. Undefined without all three, so a missing side
+// never reads as zero hidden searches.
+function hidden(totals: Totals | undefined) {
+  const { all, brand, non_brand } = totals ?? {}
+  if (!all || !brand || !non_brand) return undefined
+  return {
+    all: all.clicks,
+    clicks: Math.max(0, all.clicks - brand.clicks - non_brand.clicks),
+    impressions: Math.max(
+      0,
+      all.impressions - brand.impressions - non_brand.impressions,
+    ),
+  }
+}
+
+function hiddenRow(before: Totals | undefined, now: Totals): string | null {
+  const b = hidden(now)
+  if (!b) return null
+  const a = hidden(before)
+  const label = 'Hidden searches (all minus brand minus not brand)'
+  const share = (h: { all: number; clicks: number }) =>
+    h.all ? `${Math.round((h.clicks / h.all) * 100)}%` : 'none'
+  return a
+    ? `- ${label}: clicks ${n(a.clicks)} → ${n(b.clicks)}, ${change(b.clicks, a.clicks)}; impressions ${n(a.impressions)} → ${n(b.impressions)}, ${change(b.impressions, a.impressions)}; share of all clicks ${share(a)} → ${share(b)}`
+    : `- ${label}: not in the baseline; now ${n(b.clicks)} clicks, ${n(b.impressions)} impressions, ${share(b)} of all clicks`
 }
 
 // The host a page was read on, when it is not the one the others were.
@@ -224,10 +263,13 @@ function definitionText(definition: ProgressDefinition): string {
     definition.category_regex
       ? `Category: searches matching ${definition.category_regex}${definition.brand_regex ? ' and not the brand regex' : ''}.`
       : 'The business context has no "## Category searches" regex.',
-    definition.brand_regex || definition.category_regex
-      ? 'Brand, not brand and category count only the searches Search Console shows, so they leave out anonymized searches and add up to less than all searches.'
+    definition.brand_regex
+      ? 'Brand and not brand count only the searches Search Console shows by name. Hidden searches are the rest of all searches: ones Google anonymizes, which no regex can sort into brand or not brand. Brand, not brand and hidden add up to all searches, so not brand alone is not the non-brand total.'
       : null,
-    `"By Google" is Google's own brand classification, read only for top-level properties with enough searches and dates from ${BRAND_DATA_FROM}; a point without it was not classified, not zero.`,
+    definition.category_regex
+      ? 'Category also counts only named searches.'
+      : null,
+    `"By Google" is Google's own brand classification, read only for top-level properties with enough searches and dates from ${BRAND_DATA_FROM}; a point without it was not classified, not zero. Where it is there, Google counts hidden searches in its split, so "Not brand, by Google" is the non-brand total.`,
   ]
     .filter(Boolean)
     .join(' ')
@@ -364,9 +406,13 @@ export async function runProgress(
       '',
       `Last ${period.days} days, ${old.startDate} to ${old.endDate} → ${period.startDate} to ${period.endDate}:`,
     )
-    for (const segment of SEGMENTS) {
+    for (const segment of SEGMENT_ORDER) {
       const b = period.totals[segment]
       if (b) lines.push(row(SEGMENT_NAMES[segment], old.totals[segment], b))
+      if (segment === 'non_brand') {
+        const line = hiddenRow(old.totals, period.totals)
+        if (line) lines.push(line)
+      }
     }
   }
   if (snapshot.conversions?.length) {

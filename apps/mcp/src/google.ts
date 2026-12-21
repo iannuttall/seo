@@ -9,7 +9,12 @@ import {
 } from '@seo/core/commands'
 import { DEMO_SUBJECT, demoGoogleFetch } from './demo.ts'
 import { reportProblem } from './feedback.ts'
-import { BingGrantError, refreshBing, refreshGoogle } from './providers.ts'
+import {
+  BingGrantError,
+  BingTokenError,
+  refreshBing,
+  refreshGoogle,
+} from './providers.ts'
 import { type Account, markBingRejected, saveAccess } from './store.ts'
 
 // One person's linked accounts for one request. Access tokens refresh here
@@ -56,13 +61,12 @@ export async function freshAccess(
   if (account.access && account.accessExp > Date.now()) {
     return { token: account.access, expiresAt: account.accessExp }
   }
+  let fresh: { access: string; accessExp: number; refresh?: string }
   try {
-    const fresh =
+    fresh =
       account.provider === 'google'
         ? await refreshGoogle(env, account.refresh)
         : await refreshBing(env, account.refresh)
-    await saveAccess(env, account, fresh.access, fresh.accessExp, fresh.refresh)
-    return { token: fresh.access, expiresAt: fresh.accessExp }
   } catch (error) {
     console.error(`${account.provider} refresh failed`, String(error))
     if (account.provider === 'bing') {
@@ -70,7 +74,9 @@ export async function freshAccess(
         throw new CommandError(
           'PROVIDER_ERROR',
           'SEO Skill could not refresh Bing access. Try again later.',
-          'Bing refresh failed',
+          error instanceof BingTokenError
+            ? `Bing refresh ${error.why}`
+            : 'Bing refresh failed',
         )
       }
       await markBingRejected(env, account)
@@ -84,6 +90,8 @@ export async function freshAccess(
       `The Google sign-in for ${account.label} expired or was removed. ${signInHint(env)}`,
     )
   }
+  await saveAccess(env, account, fresh.access, fresh.accessExp, fresh.refresh)
+  return { token: fresh.access, expiresAt: fresh.accessExp }
 }
 
 function tokenFor(env: Env, account: Account): () => Promise<string> {
@@ -117,15 +125,19 @@ export async function bingLabel(
 // Cloudflare's network again. The report overview catches Bing errors, so
 // a failed tool run alone would miss most of them. Sign-in and access
 // errors are the person's setup and are not reported. A 5xx or no answer
-// after the retry is usually a passing blip, so it is sent only on the
-// BING_BLIPS-th of a day; fewer are counted for the weekly message.
+// after the retry, or from the token refresh, is usually a passing blip, so
+// it is sent only on the BING_BLIPS-th of a day; fewer are counted for the
+// weekly message. userId names the account in the report.
 const BING_BLIPS = 3
 export const isBingBlip = (reason: string | undefined): boolean =>
-  Boolean(reason && /^Bing (?:HTTP 5\d\d|no response)$/.test(reason))
+  Boolean(
+    reason && /^Bing (?:refresh )?(?:HTTP 5\d\d|no response)$/.test(reason),
+  )
 
 export function hostedBing(
   env: Env,
   token: () => Promise<string> | string,
+  userId?: string,
 ): BingCall {
   const call = bingCall({ accessToken: token }, { signIn: bingSignInHint(env) })
   return async (method, params) => {
@@ -145,6 +157,7 @@ export function hostedBing(
             error.reason,
           ),
           after: isBingBlip(error.reason) ? BING_BLIPS : 1,
+          userId,
         })
       }
       // The core message says to use the CLI; an agent here also needs
@@ -174,7 +187,9 @@ export function directory(env: Env, accounts: Account[]): LinkedAccounts {
         ),
       bing: accounts
         .filter((account) => account.provider === 'bing')
-        .map((account) => hostedBing(env, tokenFor(env, account))),
+        .map((account) =>
+          hostedBing(env, tokenFor(env, account), account.userId),
+        ),
     },
     {
       signIn: signInHint(env),

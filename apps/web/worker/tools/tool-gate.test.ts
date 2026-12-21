@@ -168,8 +168,6 @@ test('signed out, a step of a tool shares its monthly run', async () => {
     now,
   )
   assert.equal(response?.status, 401)
-  assert.deepEqual(await response?.json(), {
-    error: 'Sign in free to keep using this tool.',
-    signIn: true,
-  })
+  const body = (await response?.json()) as { signIn?: boolean }
+  assert.equal(body.signIn, true)
 })

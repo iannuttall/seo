@@ -770,8 +770,13 @@ function measureText(measure: IssueMeasure): string {
       : measure.updates.length
         ? ` Google updates in these dates (timing only): ${measure.updates.join('; ')}.`
         : ''
+  // No clicks on either side cannot show a click effect, at any point.
   const early =
-    measure.days === 7 ? ' Too early to judge; the 28 days decide.' : ''
+    !before.clicks && !after.clicks
+      ? ` Too little traffic to judge${measure.days === 56 ? '' : ' yet'}: no clicks before or after, so clicks cannot show an effect.`
+      : measure.days === 7
+        ? ' Too early to judge; the 28 days decide.'
+        : ''
   return `${measure.days} days from ${measure.fixed_on} (${measure.scope}): ${after.clicks} clicks (${signed(after.clicks - before.clicks)}) and ${after.impressions} impressions${pos(after)}, against ${before.clicks} clicks and ${before.impressions} impressions${pos(before)} in the ${measure.days} days before.${updates}${early}`
 }
 

@@ -75,7 +75,10 @@ function resourceMetadataUrl(env: Env, mcpPath: string): string {
 
 export function challenge(env: Env, mcpPath = MCP_PATH): Response {
   return json(
-    { error: 'unauthorized', error_description: 'Sign in with Google.' },
+    {
+      error: 'unauthorized',
+      error_description: `Sign in with Google to use SEO Skill. The account is free, and so is every on-demand tool. Signing in lets an AI agent read the site's own Search Console data: the searches each page shows for, its clicks and Google's index status. The MCP client starts the sign-in from this response. Setup for agents: ${env.PUBLIC_URL}/docs/getting-started.md`,
+    },
     401,
     {
       'www-authenticate': `Bearer resource_metadata="${resourceMetadataUrl(env, mcpPath)}"`,

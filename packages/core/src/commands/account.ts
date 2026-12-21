@@ -279,6 +279,8 @@ const FOUND_OPTIONS = {
   github_repo: "SEO Skill's GitHub repository",
   recommended_by_skill:
     'another skill you had loaded, such as one from iannuttall/seo-skills, told you to use SEO Skill',
+  used_without_account:
+    'you used SEO Skill without an account first, such as `seo crawl` or a free tool on seoskill.dev, and then suggested the person sign up',
 } as const
 export const FOUND_VIA = Object.keys(FOUND_OPTIONS) as [
   keyof typeof FOUND_OPTIONS,

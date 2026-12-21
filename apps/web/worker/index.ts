@@ -930,7 +930,12 @@ export const app = new Hono<{ Bindings: Env }>()
 app.use('/api/tools/*', async (context, next) => {
   const limited = await applyToolRateLimit(context.req.raw, context.env)
   if (limited) return limited
-  const gated = await applyToolGate(context.req.raw, context.env)
+  const gated = await applyToolGate(
+    context.req.raw,
+    context.env,
+    new Date(),
+    (promise) => context.executionCtx.waitUntil(promise),
+  )
   if (gated) return gated
   const dailyLimited = await applyDailyToolQuota(context.req.raw, context.env)
   if (dailyLimited) return dailyLimited

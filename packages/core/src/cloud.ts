@@ -277,7 +277,7 @@ export const cloudProgress: ProgressStore = {
 
 // What to tell someone with no sign-in on this machine.
 export function notSignedIn(): string {
-  return 'Not signed in. Run `seo login` to use your seoskill.dev account on this machine (it prints a link to approve), or `seo auth login` to sign in with Google on this machine only. `seo crawl --url <url>` works without sign-in.'
+  return "Not signed in. This needs the site's own Search Console data: the searches each page shows for, its clicks and Google's index status. A free seoskill.dev account adds it with a Google sign-in. Run `seo login`: it prints a link for the person to open and approve, which also creates the account. Or run `seo auth login` to sign in with Google on this machine only. Without sign-in, `seo crawl <url>` and `seo page --url <url>` check the live pages."
 }
 
 function tokenOf(item: Token, what: string): string {

@@ -2,8 +2,9 @@
 // from, sent to Ian's Telegram chat by the cron trigger. Counts only, the
 // same groupings as scripts/signups.mjs, never a row for one person. A paid
 // audit is counted from the day its plan first became active (billing
-// paid_at), by the person's first site visit. It ends with how the
-// win-back emails did (src/win-back.ts).
+// paid_at), by the person's first site visit. It ends with signed-out use
+// of the site's free tools and how the win-back emails did
+// (src/win-back.ts).
 
 import { ACTIVE_SQL } from './billing.ts'
 import { winBackLines } from './win-back.ts'
@@ -100,7 +101,50 @@ const line = (title: string, rows: Count[]) =>
     ? `${title}: ${rows.map((row) => `${row.name} ${row.n}`).join(', ')}`
     : ''
 
-export async function signupReport(db: D1Database, now: Date): Promise<string> {
+// Signed-out requests to the site's free tools over the week, from the
+// site's daily counts (apps/web/migrations/0008_free_tool_runs.sql):
+// "direct" is any caller other than the tool's own page, such as an agent.
+async function freeToolLines(
+  telemetry: D1Database,
+  now: Date,
+): Promise<string> {
+  const from = new Date(now.getTime() - DAYS * 86_400_000)
+    .toISOString()
+    .slice(0, 10)
+  const { results } = await telemetry
+    .prepare(
+      `SELECT outcome, caller, SUM(count) AS n FROM free_tool_runs
+       WHERE day >= ?1 GROUP BY 1, 2`,
+    )
+    .bind(from)
+    .all<{ outcome: string; caller: string; n: number }>()
+    .catch(() => ({ results: null }))
+  if (!results) return 'Free tools signed out: unavailable.'
+  const n = (outcome: string, caller: string) =>
+    results.find((row) => row.outcome === outcome && row.caller === caller)
+      ?.n ?? 0
+  const { results: tools } = await telemetry
+    .prepare(
+      `SELECT tool AS name, SUM(count) AS n FROM free_tool_runs
+       WHERE day >= ?1 AND caller = 'direct' GROUP BY 1
+       ORDER BY n DESC, 1 LIMIT ${TOP}`,
+    )
+    .bind(from)
+    .all<Count>()
+    .catch(() => ({ results: [] as Count[] }))
+  return [
+    `Free tools signed out, requests allowed: ${n('allowed', 'page')} from the tool pages, ${n('allowed', 'direct')} direct (agents and scripts). Refused for sign-in: ${n('refused', 'page')} from the pages, ${n('refused', 'direct')} direct.`,
+    line('Direct by tool', tools),
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+export async function signupReport(
+  db: D1Database,
+  now: Date,
+  telemetry?: D1Database,
+): Promise<string> {
   const since = now.getTime() - DAYS * 86_400_000
   const total = await db
     .prepare(
@@ -157,6 +201,7 @@ export async function signupReport(db: D1Database, now: Date): Promise<string> {
       : [],
     winBackLines(db, now.getTime()),
   ])
+  const freeTools = telemetry ? await freeToolLines(telemetry, now) : ''
   return [
     head,
     line('By entry', entry),
@@ -170,6 +215,7 @@ export async function signupReport(db: D1Database, now: Date): Promise<string> {
     line('Paid by agent', paidAgent),
     line('Paid by referrer', paidReferrer),
     line('Paid by landing page', paidLanding),
+    freeTools,
     winBack,
   ]
     .filter(Boolean)
@@ -201,5 +247,5 @@ export async function sendTelegram(
 }
 
 export function sendSignupReport(env: Env, now: Date): Promise<void> {
-  return sendTelegram(env, () => signupReport(env.DB, now))
+  return sendTelegram(env, () => signupReport(env.DB, now, env.TELEMETRY_DB))
 }

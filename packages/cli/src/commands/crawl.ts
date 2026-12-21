@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import {
   type CrawlOutputFormat,
+  crawlSignInStep,
   crawlSite,
   renderCrawlCsv,
   renderCrawlHtml,
@@ -262,11 +263,13 @@ export const crawlCommand = defineCommand({
       : false
     const failedRun = report.status === 'failed'
 
+    const signIn = await crawlSignInStep(report)
     const payload = {
       ...report,
       topFixes: rankedFixes,
       reviewObservations: reviewObservations(report, { severity }),
       ...(failOn ? { failOn, failedThreshold } : {}),
+      ...(signIn ? { signIn } : {}),
     }
 
     if (format === 'json') {
@@ -316,6 +319,7 @@ export const crawlCommand = defineCommand({
       process.stdout.write('\nRun metadata\n')
       printKeyValue([['Fail threshold', failOn]])
     }
+    if (signIn) process.stdout.write(`\nNext\n${signIn}\n`)
     if (failedRun || failedThreshold) {
       process.exitCode = 1
     }

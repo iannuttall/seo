@@ -42,6 +42,10 @@ Separate several patterns with commas. A URL matches when it contains the text, 
 
 The crawl fetches your pages and lists what it finds, such as pages that return errors, redirects, missing or duplicate titles and descriptions, canonical and robots tags, and broken internal links. To trace one redirect hop by hop, use the [redirect checker](/tools/redirect-checker). Nothing is saved. The result comes back in full, and your agent keeps what it needs (or writes it to a file when you ask).
 
+### What a crawl can't see without sign-in
+
+A crawl reads your live pages, so it can't tell which searches each page shows for, how many clicks it gets or why Google left it out of the index. Those come from your Search Console. When the machine isn't signed in, the crawl ends by saying how many pages it read and how many need a fix, and how your agent adds that data: you sign in free with Google, then the agent crawls again with your site named. With Search Console, the fixes are ranked by the clicks and impressions of the pages they affect, so the agent starts with the pages that bring visits. To see why Google left one page out, [check the page](/docs/page).
+
 [Googlebot reads only the first 2 MB](https://developers.google.com/search/docs/crawling-indexing/googlebot) of a page's HTML and indexes it as if the file ended there. For a page over that size, the crawl shows where the main content starts (the first `<h1>` or `<main>`) and how much of the page sits past the cut. It flags the page as high priority when the main content starts after the cut or just before it, or when most of the visible text comes after it.
 
 A `noindex` tag or a canonical pointing elsewhere is reported as what the page says. It is only a problem if you did not mean it.

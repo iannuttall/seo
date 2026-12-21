@@ -7,6 +7,7 @@ import {
   localResearchKeys,
   localResearchStore,
   nodeCommandDeps,
+  pageProperty,
   readLintFiles,
   SeoError,
 } from '@seo/core'
@@ -403,16 +404,14 @@ export const pageCommand = defineCommand({
     if (!/^https?:\/\/\S+$/.test(url)) {
       throw new SeoError('INVALID_INPUT', '--url must be a full http(s) URL.')
     }
-    // A URL outside this login's Search Console still gets its live page.
-    const site = await property(args, url).catch((error: unknown) =>
-      error instanceof SeoError && error.code === 'PROPERTY_NOT_FOUND'
-        ? null
-        : Promise.reject(error),
-    )
+    // A URL outside this login's Search Console, or on a machine with no
+    // sign-in, still gets its live page.
+    const { site, signedOut } = await pageProperty(() => property(args, url))
     await run(args, (deps) =>
       runPage(
         {
           site,
+          signedOut,
           url,
           startDate: stringArg(args['start-date']),
           endDate: stringArg(args['end-date']),

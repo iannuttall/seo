@@ -88,7 +88,7 @@ test('start JSON does not silently skip missing authentication', async () => {
       error: {
         code: 'AUTH_REQUIRED',
         message:
-          'Not signed in. Run `seo login` to use your seoskill.dev account on this machine (it prints a link to approve), or `seo auth login` to sign in with Google on this machine only. `seo crawl --url <url>` works without sign-in.',
+          "Not signed in. This needs the site's own Search Console data: the searches each page shows for, its clicks and Google's index status. A free seoskill.dev account adds it with a Google sign-in. Run `seo login`: it prints a link for the person to open and approve, which also creates the account. Or run `seo auth login` to sign in with Google on this machine only. Without sign-in, `seo crawl <url>` and `seo page --url <url>` check the live pages.",
         retryable: false,
       },
     })
@@ -310,7 +310,7 @@ test('report JSON fails clearly when Google auth is missing', async () => {
       ok: false,
       error: {
         code: 'AUTH_REQUIRED',
-        message: 'Not signed in. Run `seo login` to use your seoskill.dev account on this machine (it prints a link to approve), or `seo auth login` to sign in with Google on this machine only. `seo crawl --url <url>` works without sign-in.',
+        message: "Not signed in. This needs the site's own Search Console data: the searches each page shows for, its clicks and Google's index status. A free seoskill.dev account adds it with a Google sign-in. Run `seo login`: it prints a link for the person to open and approve, which also creates the account. Or run `seo auth login` to sign in with Google on this machine only. Without sign-in, `seo crawl <url>` and `seo page --url <url>` check the live pages.",
         retryable: false,
       },
     })

@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import {
   countLabel,
   crawlerRuleCategorySchema,
+  crawlSignInStep,
   crawlSite,
   explainRule,
   listRules,
@@ -117,8 +118,9 @@ export function registerCrawlerTools(server: McpServer): void {
           respectRobots,
           js: Boolean(js),
         })
+        const signIn = await crawlSignInStep(report)
         return toolSuccess(
-          `${health ? 'Sitemap health pass' : 'Crawl'} complete for ${crawlUrl}. Found ${report.issues.length} issues across ${report.summary.totalPages} pages.`,
+          `${health ? 'Sitemap health pass' : 'Crawl'} complete for ${crawlUrl}. Found ${report.issues.length} issues across ${report.summary.totalPages} pages.${signIn ? `\n\n${signIn}` : ''}`,
           compactCrawlResult(report, { includePages, includeIssues }),
         )
       } catch (error) {

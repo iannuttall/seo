@@ -20,6 +20,31 @@ type ToolGateEnv = {
   PAID_TOOL_GUARD: ProtectedToolGuardNamespace
   TOOL_QUOTA_HASH_KEY: string
   TOOL_PASS_KEY: string
+  TELEMETRY_DB?: D1Database
+}
+
+// Adds one to the day's count of a tool's signed-out requests, allowed or
+// refused (migrations/0008_free_tool_runs.sql). A tool's own page fetches from
+// seoskill.dev itself; anything else, such as an agent, is direct.
+async function countSignedOut(
+  db: D1Database | undefined,
+  request: Request,
+  gate: string,
+  outcome: 'allowed' | 'refused',
+  now: Date,
+): Promise<void> {
+  if (!db) return
+  const caller =
+    request.headers.get('sec-fetch-site') === 'same-origin' ? 'page' : 'direct'
+  await db
+    .prepare(
+      `INSERT INTO free_tool_runs (day, tool, outcome, caller, count)
+       VALUES (?1, ?2, ?3, ?4, 1)
+       ON CONFLICT (day, tool, outcome, caller) DO UPDATE SET count = count + 1`,
+    )
+    .bind(now.toISOString().slice(0, 10), gate, outcome, caller)
+    .run()
+    .catch(() => {})
 }
 
 export const TOOL_PASS_HEADER = 'x-seo-tool-pass'
@@ -125,6 +150,7 @@ export async function applyToolGate(
   request: Request,
   env: ToolGateEnv,
   now = new Date(),
+  waitUntil: (promise: Promise<unknown>) => void = () => {},
 ): Promise<Response | undefined> {
   if (request.method !== 'POST') return undefined
   const gate = GATE_BY_PATH.get(new URL(request.url).pathname)
@@ -160,12 +186,23 @@ export async function applyToolGate(
     if (!response.ok || text.length > 1_024) return unavailable()
     const run = JSON.parse(text) as SignedOutRun
     if (run.month !== month || run.gate !== gate) return unavailable()
-    if (run.allowed) return undefined
+    if (run.allowed) {
+      waitUntil(countSignedOut(env.TELEMETRY_DB, request, gate, 'allowed', now))
+      return undefined
+    }
   } catch {
     return unavailable()
   }
+  waitUntil(countSignedOut(env.TELEMETRY_DB, request, gate, 'refused', now))
+  // Agents call these endpoints too, so the refusal says what signing in
+  // gives and where, for the agent to pass on to its person.
+  const signInUrl = new URL('/account', request.url).toString()
   return jsonResponse(
-    { error: 'Sign in free to keep using this tool.', signIn: true },
+    {
+      error: `This tool's free run for the month is used. Sign in free with Google at ${signInUrl} to keep using it every day. The same free account lets an AI agent read the site's own Search Console data: the searches each page shows for, its clicks and Google's index status. Setup for agents: ${new URL('/docs/getting-started.md', request.url)}`,
+      signIn: true,
+      signInUrl,
+    },
     401,
   )
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.102.0
+
+### Changed
+
+- The `progress` report section puts Google's own not brand split first
+  when it exists, since it counts anonymized searches, labels the regex
+  split "Not brand, named searches only", and adds a hidden searches line
+  (all minus brand minus not brand) so the parts add up to all searches.
+- A fix result with no clicks before or after, at 7, 28 or 56 days, says
+  there is too little traffic to judge instead of reading as unchanged, in
+  the issues list and the weekly summary.
+
 ## 0.101.0
 
 ### Added

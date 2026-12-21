@@ -7,8 +7,8 @@ import {
 import { siteHistory } from '../history.ts'
 import type { Meter } from './meter.ts'
 
-// After a weekly crawl: what it adds to the account's history for the site
-// (../history.ts). The published date each page states, and, when the
+// After a weekly crawl that finished: what it adds to the account's history
+// for the site (../history.ts); a one-off order's crawl adds nothing. The published date each page states, and, when the
 // crawl before was complete, pages and redirects this crawl found for the
 // first time. At most HISTORY_PER_CRAWL a crawl, new finds first, because
 // next week's crawl can no longer tell they are new. Each one is sent once:
@@ -31,8 +31,11 @@ export async function recordCrawlHistory(
   meter: Meter,
   site: { user_id: string; property: string },
   runId: string,
+  status: 'done' | 'failed',
   now: number,
 ): Promise<void> {
+  const weekly = meter.one<{ weekly: number }>('SELECT weekly FROM run')
+  if (status !== 'done' || weekly?.weekly !== 1) return
   const sent =
     meter.one<{ n: number }>('SELECT count(*) AS n FROM history_sent')?.n ?? 0
   let room = Math.min(HISTORY_PER_CRAWL, HISTORY_MAX - sent)

@@ -31,7 +31,6 @@ import {
 } from './checks.ts'
 import { gapWake, recordBrokenCrawl } from './competitors.ts'
 import { extractPage, resolveUrl } from './extract.ts'
-import { recordCrawlHistory } from './history.ts'
 import { checkJsOnly } from './js-only.ts'
 import { conversionOf, fetchLlms } from './llms.ts'
 import { Meter } from './meter.ts'
@@ -109,8 +108,6 @@ export type Run = {
   consecutive_errors: number
   summary: string | null
   summary_pushed_at: number | null
-  // 1 for a weekly start, 0 for a one-off order's crawl.
-  weekly: number
 } & RenderState
 
 type Site = {
@@ -893,11 +890,6 @@ export class SiteAudit extends DurableObject<Env> {
         now - RESOLVED_KEPT_MS,
       )
     })
-    // A weekly crawl's new pages, redirects and stated published dates go
-    // to the account's history; a one-off order's do not.
-    if (status === 'done' && run.weekly === 1) {
-      await recordCrawlHistory(this.env, meter, site, run.id, now)
-    }
     meter.run(
       'UPDATE run SET rows_written = rows_written + ?, rows_read = rows_read + ?',
       meter.rowsWritten + 1,

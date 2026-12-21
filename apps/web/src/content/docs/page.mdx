@@ -44,6 +44,16 @@ Check https://example.org/pricing with SEO Skill
 
 You get the live page, with its status, any redirect, the title, meta description, H1, canonical and robots tags, and Core Web Vitals where there's field data. Google's index status and the page's queries need the owner's Search Console, so the result says they weren't checked rather than leaving them blank.
 
+### Check a page before you sign in
+
+The CLI checks any page's live facts with no account, so your agent can look at a page before you've signed in:
+
+```sh
+seo page --url https://example.com/pricing
+```
+
+You get the same live page facts and Core Web Vitals. The result says Google's index status and the page's queries weren't checked because the machine isn't signed in, and how your agent adds them: sign in free with Google with `seo login`, then check the page again.
+
 ### Redirects that point back
 
 When the URL redirects, the check follows each hop. If a hop leads back to the URL, or the page it lands on names the URL as its canonical, the result opens with that as the first thing to fix. Ask for it like this.

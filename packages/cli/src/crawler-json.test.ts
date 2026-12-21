@@ -21,6 +21,8 @@ async function runSeo(args: string[]): Promise<string> {
       ...process.env,
       CI: '1',
       NO_UPDATE_NOTIFIER: '1',
+      // A linked machine, so the signed-out sign-in step stays out.
+      SEO_TOKEN: 'test-token',
     },
     maxBuffer: 1024 * 1024,
     timeout: 30_000,

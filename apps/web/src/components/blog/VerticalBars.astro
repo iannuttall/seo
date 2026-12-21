@@ -26,7 +26,8 @@ type Props = {
 const { data, highlight = [], markers = [], unit = '', title, caption } = Astro.props
 
 const top = niceTop(Math.max(1, ...data.map((column) => column.value)))
-const withUnit = (value: number) => (unit ? `${formatNumber(value)} ${unit}` : formatNumber(value))
+const withUnit = (value: number) =>
+  unit ? `${formatNumber(value)}${unit.startsWith('%') ? '' : ' '}${unit}` : formatNumber(value)
 const picked = new Set(highlight)
 // With few columns each gets its value printed on top, and the axis goes.
 const labelled = data.length <= 8

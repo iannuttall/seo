@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.99.2
+
+### Fixed
+
+- A URL-prefix Search Console property, such as `https://example.com/`,
+  matches a Google Analytics web stream on the same host with or without
+  www, as a domain property already did. A web stream URL saved without
+  a scheme is read as https.
+
 ## 0.99.1
 
 ### Fixed

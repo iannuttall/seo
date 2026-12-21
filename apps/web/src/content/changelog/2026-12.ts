@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-21',
+    kind: 'Fixed',
+    title: 'Google Analytics finds your property with or without www',
+    text: 'When Search Console has your site without www and your Google Analytics web stream has it with www, or the other way round, the report now matches them as one site, so you no longer need to name the property yourself.',
+    link: {
+      href: '/docs/report#when-the-report-cant-find-your-google-analytics-property',
+      label: 'When the report can’t find your property',
+    },
+  },
+  {
     date: '2026-12-20',
     kind: 'Fixed',
     title: 'Tell your agent which Google Analytics property is your site',

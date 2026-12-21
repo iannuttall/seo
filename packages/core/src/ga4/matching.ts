@@ -13,9 +13,14 @@ export type Ga4WebStreamMatch = Ga4WebStreamCandidate & {
   match: 'domain' | 'hostname'
 }
 
+// A URL's hostname. A stream URL saved without a scheme, such as
+// example.com, is read as https.
 function hostnameFromUrl(value: string): string | undefined {
   try {
-    const url = new URL(value)
+    const trimmed = value.trim()
+    const url = new URL(
+      /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`,
+    )
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined
     return url.hostname.toLowerCase().replace(/\.$/, '') || undefined
   } catch {
@@ -41,7 +46,12 @@ function matchForSite(
       : undefined
   }
 
-  return hostnameFromUrl(site) === streamHostname ? 'hostname' : undefined
+  // A URL-prefix property: the host alone decides, so http or https and a
+  // path such as /blog/ don't matter, and www.example.com and example.com
+  // are one site.
+  const bare = (host: string | undefined) => host?.replace(/^www\./, '')
+  const host = bare(hostnameFromUrl(site))
+  return host && host === bare(streamHostname) ? 'hostname' : undefined
 }
 
 export function matchGa4WebStreams(

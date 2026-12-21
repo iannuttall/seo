@@ -45,10 +45,24 @@ test('keeps several matching streams ambiguous', () => {
   )
 })
 
+test('a URL-prefix property matches its host with or without www, on http or https, at any path', () => {
+  const matches = matchGa4WebStreams('http://example.com/blog/', [
+    candidate('100', 'https://www.example.com'),
+    candidate('200', 'example.com'),
+    candidate('300', 'https://shop.example.com'),
+    candidate('400', 'https://www.example.org'),
+  ])
+
+  assert.deepEqual(
+    matches.map((match) => match.property),
+    ['100', '200'],
+  )
+})
+
 test('does not match unrelated, malformed, or non-web streams', () => {
   const matches = matchGa4WebStreams('https://www.example.com/', [
-    candidate('100', 'https://example.com'),
-    candidate('200', 'not a URL'),
+    candidate('100', 'https://www.example.org'),
+    candidate('200', 'http://'),
     candidate('300'),
   ])
 

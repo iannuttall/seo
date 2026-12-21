@@ -71,7 +71,7 @@ Sessions are Google Analytics' own count, so they never equal clicks. If no web 
 
 ### When the report can't find your Google Analytics property
 
-The report looks for a property whose web stream is on the site's own host. A stream set up for www when Search Console has the site without it, or one still on an old domain, doesn't match. Neither does a property it doesn't reach: with more than 30 properties, it reads the streams of the 30 whose names look most like the site.
+The report looks for a property whose web stream is on the site's own host. For a domain property in Search Console, that's the domain or any subdomain of it. For a URL-prefix property, it's the same host with or without www, on http or https, whatever path the property starts at. A stream still on an old domain or another subdomain doesn't match. Neither does a property the report doesn't reach: with more than 30 properties, it reads the streams of the 30 whose names look most like the site.
 
 When nothing matches, the report lists the closest properties with their web stream hosts. Tell your agent which one is the site:
 

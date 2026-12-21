@@ -254,27 +254,23 @@ async function lookProperty(
   return `none of the properties you can read has a web stream on ${hostOf(site)} (checked ${checked}${failures ? `, ${failures} could not be read` : ''}). The closest: ${closest.join('; ')}. ${pickText(access, site)}`
 }
 
-// The properties read, closest to the site first: a web stream on the
-// site's host with or without www, then one on another host with the
-// site's name in it, such as an old domain, then a property named like the
-// site, then any with a web stream. Ties keep the order they were read in.
+// The properties read, closest to the site first: a web stream on another
+// host with the site's name in it, such as an old domain or a subdomain,
+// then a property named like the site, then any with a web stream. Ties
+// keep the order they were read in.
 function nearest(
   site: string,
   read: { candidate: Candidate; hosts: string[] | null }[],
 ) {
   const words = siteWords(site)
-  const bare = (host: string) => host.replace(/^www\./, '')
-  const host = bare(hostOf(site))
   const score = ({ candidate, hosts }: (typeof read)[number]) =>
-    hosts?.some((item) => bare(item) === host)
+    hosts?.some((item) => namesSite(words, item))
       ? 0
-      : hosts?.some((item) => namesSite(words, item))
+      : namesSite(words, candidate.propertyName)
         ? 1
-        : namesSite(words, candidate.propertyName)
+        : hosts?.length
           ? 2
-          : hosts?.length
-            ? 3
-            : 4
+          : 3
   return read
     .map((entry, index) => ({ entry, index, score: score(entry) }))
     .sort((a, b) => a.score - b.score || a.index - b.index)

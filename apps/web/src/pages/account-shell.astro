@@ -264,14 +264,38 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
             <div data-step="agent" hidden>
               <h2 class="text-xl font-medium tracking-tight text-foreground">Connect your agent</h2>
               <div data-agent-prompt>
-                <p class={note}>Copy this prompt into your agent. It installs SEO Skill and signs in to this account. This page notices when it connects.</p>
+                <p class={note}>SEO Skill works through the AI agent you already use. Give it this prompt and it does the setup, which usually takes a few minutes.</p>
                 <SetupPrompts id="onboarding-setup" class="mt-6" inline />
+                {/* What the prompt does, ticked off as the server sees it. */}
+                <h3 class="mt-6 text-sm font-medium text-foreground">What happens after you paste it</h3>
+                <ol class="mt-3 flex flex-col gap-3 text-sm/6">
+                  {
+                    [
+                      { id: 'installed', title: 'Your agent installs SEO Skill', text: 'It may ask you to approve a few commands. You type none of them.' },
+                      { id: 'signed-in', title: 'You sign in with Google', text: 'Use the same Google account you used here.' },
+                      { id: 'linked', title: 'You choose Link this machine', text: 'Your agent gives you a link and a code, so site crawls can run on your computer.' },
+                      { title: 'You restart your agent and send it a first message', text: 'The message appears here once your agent has signed in.' },
+                    ].map((item, index) => (
+                      <li class="flex items-start gap-3">
+                        <span class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium text-foreground" data-agent-mark={item.id}>{index + 1}</span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block font-medium text-foreground">{item.title}</span>
+                          <span class="block text-foreground-muted">{item.text}</span>
+                        </span>
+                      </li>
+                    ))
+                  }
+                </ol>
               </div>
               {/* ChatGPT adds connectors in its own settings, so it gets the
                   same steps as its integration page instead of a prompt. */}
               <div data-agent-chatgpt hidden>
                 <p class={note}>Add SEO Skill to ChatGPT as a custom MCP server and sign in with the same Google account. This page notices when it connects.</p>
                 <div class="mt-6"><ClientSteps steps={chatgpt?.steps ?? []} note={chatgpt?.note} /></div>
+                <p class="mt-4 text-sm/6 text-foreground-muted">
+                  Can't add a custom server on your plan?{' '}
+                  <button type="button" class="cursor-pointer font-medium text-foreground underline-offset-4 hover:underline" data-agent-use-prompt>Set up Codex or another agent instead</button>
+                </p>
               </div>
               <p class="mt-4 flex items-center gap-2 text-sm text-foreground-muted" data-agent-waiting>
                 <span class="size-2 shrink-0 animate-pulse rounded-full bg-foreground-soft"></span>
@@ -327,12 +351,19 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
       <div class:list={[panel, 'mb-6']} data-checklist hidden>
         <h2 class={heading}>Finish setting up</h2>
         <ul class="mt-3 flex flex-col gap-2 text-sm/6" data-checklist-list></ul>
+        {/* Reopens the first run at the agent step. */}
+        <form method="post" data-action="/account/onboarding" id="reopen-agent-step" hidden>
+          <input type="hidden" name="form" />
+          <input type="hidden" name="step" value="agent" />
+          <input type="hidden" name="status" value="pending" />
+        </form>
       </div>
       <template data-checklist-item>
         <li class="flex items-center gap-3">
           <span class="inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-background" data-checklist-mark></span>
           <span class="min-w-0 flex-1 text-foreground" data-checklist-label></span>
           <a class="shrink-0 font-medium text-foreground underline-offset-4 hover:underline" data-checklist-link></a>
+          <button type="submit" form="reopen-agent-step" class="shrink-0 cursor-pointer font-medium text-foreground underline-offset-4 hover:underline" data-checklist-reopen hidden></button>
         </li>
       </template>
       <div class:list={[panel, 'mb-6']} data-login hidden>
@@ -1292,6 +1323,8 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
         site: string | null
         property: string | null
         agentConnected: boolean
+        agentSignedIn: boolean
+        machineLinked: boolean
       }
       // The setup checklist after the first run ends.
       checklist?: { site: boolean; agent: boolean; plan: boolean }
@@ -2470,25 +2503,70 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
         if (firstText) firstText.textContent = first
         const firstButton = root.querySelector<HTMLElement>('[data-first-prompt]')
         if (firstButton) firstButton.dataset.copyValue = first
+        root.querySelector('[data-agent-use-prompt]')?.addEventListener('click', () => {
+          show(root.querySelector('[data-agent-chatgpt]'), false)
+          show(root.querySelector('[data-agent-prompt]'))
+          root.querySelector<HTMLButtonElement>('[data-setup-tab="codex"]')?.click()
+          root.querySelector<HTMLButtonElement>('[data-setup-tab="codex"]')?.focus()
+        })
+        const tick = (id: string) => {
+          const mark = root.querySelector(`[data-agent-mark="${id}"]`)
+          if (!mark) return
+          mark.className = 'mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-xs text-background'
+          mark.textContent = '✓'
+          mark.setAttribute('aria-label', 'Done')
+          mark.setAttribute('role', 'img')
+        }
+        type AgentStatus = { agentConnected?: boolean; agentSignedIn?: boolean; machineLinked?: boolean }
+        const update = (status: AgentStatus) => {
+          // Either sign-in runs after the install.
+          if (status.agentSignedIn || status.machineLinked) tick('installed')
+          if (status.agentSignedIn) tick('signed-in')
+          if (status.machineLinked) tick('linked')
+          connected(Boolean(status.agentConnected))
+        }
+        const mainButton = next?.className ?? ''
         const connected = (on: boolean) => {
           show(root.querySelector('[data-agent-waiting]'), !on)
           show(root.querySelector('[data-agent-done]'), on)
-          if (next) next.textContent = on ? 'Go to your account' : 'Finish later'
+          if (!next) return
+          next.textContent = on ? 'Go to your account' : 'Finish later'
+          // Until it connects, Copy prompt is the one main button.
+          next.className = on ? mainButton : (back?.className ?? mainButton)
         }
-        connected(onboarding.agentConnected)
+        update(onboarding)
+        // ChatGPT has no machine to link, so signing in finishes it.
+        const done = (status: AgentStatus) => Boolean(status.agentSignedIn && (status.machineLinked || chatgpt))
         let checks = 0
+        let timer = 0
+        let finished = done(onboarding)
         const check = () => {
-          // Bounded: about ten minutes, then the page stops asking.
-          if (checks++ > 150) return
+          timer = 0
+          // Bounded: about ten minutes, then the page waits for the person
+          // to come back to it.
+          if (finished || checks++ > 150) return
           fetch(`${base}/account/onboarding/status`, { credentials: 'same-origin' })
             .then((response) => (response.ok ? response.json() : null))
-            .then((status: { agentConnected?: boolean } | null) => {
-              if (status?.agentConnected) connected(true)
-              else window.setTimeout(check, 4000)
+            .then((status: AgentStatus | null) => {
+              if (status) update(status)
+              finished = Boolean(status && done(status))
             })
-            .catch(() => window.setTimeout(check, 4000))
+            .catch(() => {})
+            .finally(() => {
+              if (!finished && !timer) timer = window.setTimeout(check, 4000)
+            })
         }
-        if (!onboarding.agentConnected) check()
+        check()
+        // Setup can take longer than the checks run, so coming back to the
+        // page starts them again.
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) return
+          const stopped = checks > 150
+          checks = 0
+          if (!stopped) return
+          window.clearTimeout(timer)
+          check()
+        })
       }
     }
 
@@ -2499,8 +2577,9 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
       const list = root.querySelector('[data-checklist-list]')
       const items: [boolean, string, string, string][] = [
         [checklist.site, 'Pick your Search Console site', 'Pick a site', '#sites'],
+        // No link: its button reopens the first run at the agent step.
+        [checklist.agent, 'Connect your agent, so it can work on your site', 'Connect it', ''],
         ...(state.account?.plans ? [[checklist.plan, 'Pick a plan for the weekly audit and research', 'See plans', '#plan'] as [boolean, string, string, string]] : []),
-        [checklist.agent, 'Connect your agent', 'Get the prompt', '/integrations'],
       ]
       for (const [done, label, action, href] of items) {
         const copy = template?.content.cloneNode(true) as DocumentFragment
@@ -2515,7 +2594,12 @@ const chatgpt = clients.find((client) => client.id === 'chatgpt')
           if (done) text.className = 'min-w-0 flex-1 text-foreground-muted line-through'
         }
         const link = copy.querySelector<HTMLAnchorElement>('[data-checklist-link]')
-        if (link && !done) {
+        const reopen = copy.querySelector('[data-checklist-reopen]')
+        if (reopen && !done && !href) {
+          reopen.textContent = action
+          show(reopen)
+        } else reopen?.remove()
+        if (link && !done && href) {
           link.textContent = action
           link.href = href
         } else link?.remove()

@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-22',
+    kind: 'Improved',
+    title: 'Connecting your agent is easier to follow',
+    text: 'The last step of sign-up now lists what happens after you paste the prompt and ticks off each sign-in as it goes through. Leave halfway and your account page takes you back to the same step.',
+    link: {
+      href: '/docs/getting-started#start-on-seoskilldev',
+      label: 'Start on seoskill.dev',
+    },
+  },
+  {
+    date: '2026-12-22',
     kind: 'Fixed',
     title: 'One very long search no longer stops competitor keywords',
     text: 'When your site has no competitors saved, the weekly audit suggests them from your searches. A very long search, or one made only of symbols, could stop that check. It now skips those and uses the rest.',

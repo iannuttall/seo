@@ -32,6 +32,10 @@ export type Onboarding = {
   site: string | null
   property: string | null
   agentConnected: boolean
+  // The two parts of connecting the page ticks off: an agent signed in to
+  // the hosted MCP, and `seo login` linked a machine.
+  agentSignedIn: boolean
+  machineLinked: boolean
 }
 
 type Row = {
@@ -151,6 +155,8 @@ export async function onboardingOf(
     site: row.site,
     property: row.property,
     agentConnected: Boolean(row.agent_at || row.linked || row.ran),
+    agentSignedIn: Boolean(row.agent_at || row.ran),
+    machineLinked: Boolean(row.linked),
   }
 }
 
@@ -203,6 +209,8 @@ export async function onboardingStatus(
   return Response.json(
     {
       agentConnected: Boolean(state?.agentConnected),
+      agentSignedIn: Boolean(state?.agentSignedIn),
+      machineLinked: Boolean(state?.machineLinked),
       ...(found
         ? {
             choices: found.choices.map((item) => item.property),
@@ -215,7 +223,8 @@ export async function onboardingStatus(
 }
 
 // POST /account/onboarding: the step's answers or picked property, then the
-// next step or the end. A property is kept only when the person's Google
+// next step or the end. The setup checklist posts pending to reopen the
+// agent step. A property is kept only when the person's Google
 // accounts can read it.
 export async function onboardingSave(
   env: Env,
@@ -238,7 +247,10 @@ export async function onboardingSave(
     : []
   await saveOnboarding(env, userId, {
     step: STEPS.includes(step as Step) ? (step as Step) : undefined,
-    status: status === 'skipped' || status === 'completed' ? status : undefined,
+    status:
+      status === 'pending' || status === 'skipped' || status === 'completed'
+        ? status
+        : undefined,
     answers,
     property: choices.includes(property) ? property : undefined,
   })

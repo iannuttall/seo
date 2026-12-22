@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.104.1
+
+### Fixed
+
+- `seo next --autopilot` no longer sends an agent on a connector-based
+  schedule, such as a Claude cloud scheduled task, to make an account
+  token. It says to keep the seoskill connector on the scheduled run, and
+  that only the CLI on a machine with no browser needs `SEO_TOKEN`, made
+  under CLI machines and cloud agents on the account page.
+- `seo doctor`'s fix for a failing `SEO_TOKEN` links that section of the
+  account page.
+
 ## 0.104.0
 
 ### Added

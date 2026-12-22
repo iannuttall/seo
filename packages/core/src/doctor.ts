@@ -207,7 +207,7 @@ async function accountCheck(): Promise<DoctorCheck> {
       detail: `Linked to a ${CLOUD_URL} account through ${via}, but the account could not be read: ${error instanceof Error ? error.message : String(error)}`,
       fix:
         via === 'SEO_TOKEN'
-          ? `Make a new token at ${CLOUD_URL}/account and set SEO_TOKEN again.`
+          ? `Make a new token at ${CLOUD_URL}/account#machines and set SEO_TOKEN again.`
           : 'Run `seo login` again.',
     }
   }

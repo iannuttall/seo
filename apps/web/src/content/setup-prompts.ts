@@ -307,7 +307,7 @@ export const autopilotSetupPrompts: SetupPrompt[] = [
     steps: [
       `Check whether a seoskill plugin is installed and enabled for my account. If it is not, ask me to open Plugins in ChatGPT, choose +, then Add custom MCP server, name it seoskill, enter ${mcpUrl}, choose OAuth, confirm and choose Create as a plugin, then sign in with Google, which creates my free seoskill.dev account. Wait until I say it is done.`,
       'Check that you can call the seoskill tools. If you cannot, tell me, and we use the CLI in a Codex cloud environment instead (the next step), with `seo` commands in place of the seoskill tools.',
-      `Check that I have a Codex cloud environment for my site's repository. If I do not, walk me through creating one, with \`npm i -g seo\` in its setup script, an SEO_TOKEN environment variable made under Linked machines on https://seoskill.dev/account (never in this chat), and agent internet access that allows seoskill.dev and googleapis.com.`,
+      `Check that I have a Codex cloud environment for my site's repository. If I do not, walk me through creating one, with \`npm i -g seo\` in its setup script, an SEO_TOKEN environment variable made under CLI machines and cloud agents on https://seoskill.dev/account#machines (never in this chat), and agent internet access that allows seoskill.dev and googleapis.com.`,
       sitesMcp,
     ],
     end: autopilotEnd(

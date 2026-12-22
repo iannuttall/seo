@@ -117,6 +117,14 @@ async function forward(
 // the account: never the error message, the site or anything typed in,
 // since provider errors can name a site. The server keeps no logs; each
 // failed run is also kept in failed_runs (runs.ts).
+//
+// A research provider that did not answer in time (call in
+// dataforseo-api.ts) is usually a passing blip, so it is counted apart and
+// sent on the PROVIDER_BLIPS-th of a day, like Bing's (google.ts).
+const PROVIDER_BLIPS = 3
+const isProviderTimeout = (reason: string | undefined): boolean =>
+  Boolean(reason && /^(?:dataforseo|ahrefs) did not answer within/.test(reason))
+
 export async function reportFailure(
   env: Env,
   headers: Headers,
@@ -134,22 +142,25 @@ export async function reportFailure(
   },
 ): Promise<void> {
   const today = day()
+  const blip = isProviderTimeout(input.reason)
   const [first] = await env.DB.batch<{ n: number }>([
     env.DB.prepare(
       `INSERT INTO feedback_counts (day, sender, n) VALUES (?1, ?2, 1)
        ON CONFLICT (day, sender) DO UPDATE SET n = n + 1 RETURNING n`,
     ).bind(
       today,
-      await hash(`auto:${input.tool}:${input.code}:${SEO_VERSION}:${today}`),
+      await hash(
+        `auto:${input.tool}:${input.code}${blip ? ':timeout' : ''}:${SEO_VERSION}:${today}`,
+      ),
     ),
     env.DB.prepare('DELETE FROM feedback_counts WHERE day < ?1').bind(today),
   ])
-  if (first?.results[0]?.n !== 1) return
+  if (first?.results[0]?.n !== (blip ? PROVIDER_BLIPS : 1)) return
   await forward(
     env,
     {
       summary: `Automatic report: ${input.tool} failed with ${input.code}`,
-      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} Asked for: ${input.shape || 'no input'}. The account pays: ${await payingOf(env, input.userId)}. Charged: ${input.charged ? `$${(input.charged / 1_000_000).toFixed(4)}` : 'nothing'}. ${input.repeat ? 'It timed out again when the agent retried a timeout from the last 15 minutes; first timeouts are not reported. ' : ''}This is the first automatic report of ${input.tool} with ${input.code} on this version today, from any account; later ones today are counted but not sent, and the weekly message lists every account it hit.`,
+      details: `The hosted server reported this itself when ${input.tool} failed with ${input.code} on ${SEO_VERSION}. ${input.reason ? `Reason: ${input.reason}.` : 'No reason was recorded.'} Asked for: ${input.shape || 'no input'}. The account pays: ${await payingOf(env, input.userId)}. Charged: ${input.charged ? `$${(input.charged / 1_000_000).toFixed(4)}` : 'nothing'}. ${input.repeat ? 'It timed out again when the agent retried a timeout from the last 15 minutes; first timeouts are not reported. ' : ''}${blip ? `This is timeout number ${PROVIDER_BLIPS} of ${input.tool} today on this version, so it is more than a passing blip; fewer in a day are counted, not sent. ` : ''}This is the first automatic report of ${input.tool} with ${input.code} on this version today, from any account; later ones today are counted but not sent, and the weekly message lists every account it hit.`,
       tool: input.tool,
     },
     {

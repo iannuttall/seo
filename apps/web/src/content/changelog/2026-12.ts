@@ -2,6 +2,16 @@ import type { ChangelogEntry } from './index.ts'
 
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-22',
+    kind: 'Fixed',
+    title: 'Scheduled runs in Claude no longer ask for a token',
+    text: 'When you put a site on autopilot in a Claude scheduled task, your agent now keeps the seoskill connector on the task instead of asking you to make an account token, which only the CLI on a machine with no browser needs.',
+    link: {
+      href: '/docs/next#put-it-on-autopilot',
+      label: 'Put it on autopilot',
+    },
+  },
+  {
     date: '2026-12-21',
     kind: 'New',
     title: 'Record when pages and redirects go live',

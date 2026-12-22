@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-22',
     kind: 'Fixed',
+    title: 'One very long search no longer stops competitor keywords',
+    text: 'When your site has no competitors saved, the weekly audit suggests them from your searches. A very long search, or one made only of symbols, could stop that check. It now skips those and uses the rest.',
+    link: {
+      href: '/docs/weekly-site-audit#competitor-keywords',
+      label: 'Competitor keywords',
+    },
+  },
+  {
+    date: '2026-12-22',
+    kind: 'Fixed',
     title: 'Scheduled runs in Claude no longer ask for a token',
     text: 'When you put a site on autopilot in a Claude scheduled task, your agent now keeps the seoskill connector on the task instead of asking you to make an account token, which only the CLI on a machine with no browser needs.',
     link: {

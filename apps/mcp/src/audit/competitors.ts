@@ -64,6 +64,9 @@ const KEEP_MS = 90 * DAY_MS
 const JUDGED_MS = 28 * DAY_MS
 const GAP_ROWS = 500
 const SUGGESTED = 5
+// DataForSEO's longest keyword for serp_competitors, found by testing: its
+// docs give no limit.
+const MAX_SEARCH_CHARACTERS = 250
 // Keywords named a week. Candidates are judged until the run budget runs
 // out, up to MAX_JUDGED, which bounds a run's Search Console calls; the
 // ones left wait for next week's run.
@@ -240,7 +243,9 @@ export function shortlist(
 // brand named after an ordinary word, such as monologue.example, most of
 // those searches mean the word, and the sites that rank for them (theatres,
 // drama schools) are not competitors. One-word searches are left out too:
-// too broad to show who competes, and often the brand misspelt.
+// too broad to show who competes, and often the brand misspelt. A search
+// DataForSEO refuses is left out as well, since one of them fails the whole
+// call (40501): over 250 characters, or with no letter or number.
 export function suggestionSearches(
   tracked: string[],
   queries: string[],
@@ -250,7 +255,10 @@ export function suggestionSearches(
   for (const search of [...tracked, ...queries]) {
     const words = search.toLowerCase().trim().split(/\s+/)
     if (words.length < 2 || isBrandQuery(search, brandTerms)) continue
-    found.add(words.join(' '))
+    const keyword = words.join(' ')
+    if (keyword.length > MAX_SEARCH_CHARACTERS) continue
+    if (!/[\p{L}\p{N}]/u.test(keyword)) continue
+    found.add(keyword)
     if (found.size >= COMPETITOR_KEYWORDS) break
   }
   return [...found]

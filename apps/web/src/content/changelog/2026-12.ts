@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-22',
+    kind: 'Improved',
+    title: 'Connecting your agent is easier to follow',
+    text: 'The last step of sign-up now lists what happens after you paste the prompt and ticks off each sign-in as it goes through. Leave halfway and your account page takes you back to the same step.',
+    link: {
+      href: '/docs/getting-started#start-on-seoskilldev',
+      label: 'Start on seoskill.dev',
+    },
+  },
+  {
+    date: '2026-12-22',
     kind: 'Fixed',
     title: 'Scheduled runs in Claude no longer ask for a token',
     text: 'When you put a site on autopilot in a Claude scheduled task, your agent now keeps the seoskill connector on the task instead of asking you to make an account token, which only the CLI on a machine with no browser needs.',

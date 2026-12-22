@@ -1,0 +1,490 @@
+---
+title: How I'd grow Simple Analytics with SEO
+description: AI answers mention Plausible far more often than Simple Analytics on analytics buying questions. How I'd win those answers and send buyers to pages that sell.
+heading: How I'd grow Simple Analytics
+lead: Simple Analytics already ranks first on Google for "Plausible alternative" and shows GOV.UK and the Bank of England on its homepage, yet AI answers mention Plausible far more often on buying questions. This is how I'd win those answers and send them to pages that convert.
+date: '2026-12-22'
+topic: teardowns
+company: Simple Analytics
+x:
+  company: SimpleAnalytic
+draft: true
+cover:
+  alt: A tidy Dutch canal house shop with Simple Analytics' coral-red sign glows at dusk, while a signpost of blue arrows on the corner sends shoppers down the lane past it.
+  title: left
+---
+
+import { taskPrompt } from '@/content/setup-prompts'
+
+<SummaryStats
+  items={[
+    {
+      topic: 'ChatGPT recommendations',
+      category: 'chatgpt',
+      value: '8',
+      unit: 'of 30',
+      label: 'Buying questions where ChatGPT brings up Simple Analytics',
+      visual: {
+        kind: 'bars',
+        max: 30,
+        rows: [
+          { label: 'Plausible', value: 28, text: '28' },
+          { label: 'Matomo', value: 23, text: '23' },
+          { label: 'Fathom', value: 18, text: '18' },
+          { label: 'Umami', value: 16, text: '16' },
+          { label: 'Simple Analytics', value: 8, text: '8', highlight: true },
+        ],
+      },
+      detail: 'Plausible comes up more often on all four AI engines.',
+    },
+    {
+      topic: 'Key buyer questions',
+      category: 'answers',
+      value: '0',
+      unit: 'links',
+      label: 'Across four questions, three tries on each engine',
+      visual: {
+        kind: 'matrix',
+        columns: ['GPT', 'Gem', 'Mode', 'AIO'],
+        rows: [
+          { label: 'GA alternative', cells: ['1/3', '0/3', '0/3', '3/3'] },
+          { label: 'Agencies', cells: ['1/3', '0/3', '0/3', 'none'] },
+          { label: 'Public sector', cells: ['1/3', '0/3', '0/3', '0/1'] },
+          { label: 'Analytics MCP', cells: ['0/3', '0/3', '0/3', '0/2'] },
+        ],
+        footnote: 'Mentions out of tries · none means no AI Overview shown',
+      },
+      detail: 'Plausible gets a link at least once on every one of them.',
+    },
+    {
+      topic: 'Pages that sell',
+      category: 'search',
+      value: '7',
+      unit: 'visits/mo',
+      label: 'Estimated Google visits to product and comparison pages',
+      visual: {
+        kind: 'bars',
+        rows: [
+          { label: 'Plausible', value: 396, text: '396' },
+          { label: 'Fathom', value: 33, text: '33' },
+          { label: 'Simple Analytics', value: 7, text: '7', highlight: true },
+        ],
+      },
+      detail: 'DataForSEO US estimates for pricing, product and comparison pages.',
+    },
+    {
+      topic: 'AI Overview citations',
+      category: 'ai',
+      value: '96',
+      unit: 'searches',
+      label: 'Where Google AI Overviews already cite the site',
+      visual: {
+        kind: 'bars',
+        rows: [
+          { label: 'Homepage', value: 43, text: '43' },
+          { label: 'Blog posts', value: 35, text: '35' },
+          { label: 'Docs, tools, guides', value: 12, text: '12' },
+          { label: 'Comparison pages', value: 6, text: '6', highlight: true },
+        ],
+      },
+      detail: 'Google already quotes the domain, mostly the homepage and privacy posts.',
+    },
+  ]}
+/>
+
+<ShortAnswer
+  class="my-8"
+  text="Across 30 buying questions that don't mention it, ChatGPT brings up Simple Analytics in 8 answers and Plausible in 28, and Plausible leads on all four AI engines. Its comparison pages rank near the top for small rival-name searches, but the homepage title is only the brand name and the product and comparison pages bring about 7 estimated Google visits a month. Start by retitling five pages around what buyers search for, and build pages for the public sector and AI traffic, where Simple Analytics already has the customers and the product. Then publish its consent-gap data and get onto the lists AI answers cite that leave it out."
+/>
+
+## Where AI answers leave Simple Analytics out
+
+I asked ChatGPT, Gemini, Google AI Mode and Google AI Overviews 30 questions people ask when choosing a web analytics tool, without mentioning Simple Analytics. Plausible came up more often than Simple Analytics on all four engines, and Fathom did on three. On 12 of the 30 questions, none of the engines that answered mentioned Simple Analytics at all, including the Google Analytics alternative for WordPress, Umami alternatives and analytics for a SaaS site.
+
+These misses come where Simple Analytics already has the product or the customers.
+
+<PromptCard
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="What is the best Google Analytics alternative?"
+  left={{
+    label: 'Simple Analytics today',
+    body: 'No engine linked to it in 12 tries. AI Overviews mentioned it in all 3, ChatGPT in 1 of 3, and Gemini and AI Mode in none.',
+    verdict: 'Mentioned at most, never linked',
+    tone: 'warn',
+  }}
+  right={{
+    label: 'Who AI cites today',
+    body: 'Plausible is linked in every try on ChatGPT, AI Mode and AI Overviews, and Fathom in every ChatGPT try. Builder.io\'s and Product Explained\'s lists, Search Engine Land\'s guide and Reddit threads also come up.',
+    verdict: 'Plausible and Fathom take the links',
+    tone: 'accent',
+  }}
+/>
+
+<PromptCard
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="Which web analytics tool can I query from Claude or ChatGPT with MCP?"
+  left={{
+    label: 'Simple Analytics today',
+    body: 'Its MCP server page uses a question about visitors from ChatGPT as its example, yet it came up in none of the 3 tries on ChatGPT, Gemini and AI Mode, or the 2 AI Overviews shown.',
+    verdict: 'Missing on all four engines',
+    tone: 'warn',
+  }}
+  right={{
+    label: 'Who AI cites today',
+    body: 'PostHog\'s and Mixpanel\'s MCP docs and Google\'s own Analytics MCP, plus Plausible\'s MCP page in one AI Overview and roundups from Quattr and Trackingplan.',
+    verdict: 'Rivals\' MCP pages take the links',
+    tone: 'accent',
+  }}
+/>
+
+<PromptCard
+  engine="ChatGPT, Gemini, AI Mode and AI Overviews, 3 tries each"
+  question="Which privacy-compliant analytics should government and public sector websites use?"
+  left={{
+    label: 'Simple Analytics today',
+    body: 'GOV.UK and the Bank of England sit on its homepage, yet ChatGPT mentioned it in 1 of 3 tries, Gemini and AI Mode in none, and the one AI Overview shown left it out.',
+    verdict: 'Missed where its customers are the proof',
+    tone: 'warn',
+  }}
+  right={{
+    label: 'Who AI cites today',
+    body: 'Plausible is linked in every try on ChatGPT and Gemini, and Gemini links its public sector page each time. Piwik PRO\'s government page and the US Digital Analytics Program also come up.',
+    verdict: 'Plausible\'s public sector page wins it',
+    tone: 'accent',
+  }}
+/>
+
+White label analytics for agencies shows the same pattern. ChatGPT mentioned Simple Analytics in 1 of 3 tries, Gemini and AI Mode never did, and AI Overviews showed no answer, while Plausible's white label page was linked in 2 of 3 tries on ChatGPT and AI Mode.
+
+<CompareBars
+  title="Buying questions where ChatGPT brings up each brand"
+  caption="30 buying questions asked without mentioning Simple Analytics (DataForSEO, US). Plausible comes up more often on all four engines. Fathom comes up more often on ChatGPT, Gemini and AI Mode, and the two are about even in AI Overviews."
+  highlight="Simple Analytics"
+  unit="of 30"
+  rows={[
+    { label: 'Plausible', value: 28, note: 'Linked in 26, mentioned in 2 more' },
+    { label: 'Matomo', value: 23, note: 'Linked in 21, mentioned in 2 more' },
+    { label: 'Fathom', value: 18, note: 'Linked in 16, mentioned in 2 more' },
+    { label: 'Umami', value: 16, note: 'Linked in 14, mentioned in 2 more' },
+    { label: 'Simple Analytics', value: 8, note: 'Linked in 7, mentioned in 1 more' },
+  ]}
+/>
+
+<Callout title="Product-fact check (separate from visibility)">
+Separately, I asked five direct questions about Simple Analytics to see whether AI gets its facts right; they don't count toward the numbers above. All four engines get the free plan for hobby sites (1 user, 5 websites, 30 days of history, a badge), the 14-day trial and hosting in the Netherlands right. Prices are where they slip. Every engine says paid plans start at $20, while the live price table starts at $15 for 20,000 pageviews, and ChatGPT and AI Overviews put the $120 tier at 2.5 million pageviews when the table puts it at 5 million. Both cite directories such as All Things Compared and DevHunt next to the pricing page, whose text shows only the slider's $20 default. Google's AI Overview for "What is Simple Analytics?" also cites simplyanalytics.com, a different company.
+</Callout>
+
+## Where Simple Analytics' search traffic lands
+
+DataForSEO estimates about 1,720 monthly US Google visits to Simple Analytics' top 100 pages, and 1,570 of them land on the homepage. Most of the non-brand share in that estimate rests on one search, "analytics", where the database still puts the homepage third. Google's live results show it outside the top 20, and without it the non-brand estimate falls from about 1,590 to about 540.
+
+<TrafficMap
+  caption="Where simpleanalytics.com's 1,720 estimated monthly Google visits land (DataForSEO, US). Blue pages sell something."
+  items={[
+    { label: 'Homepage', value: 1570, tone: 'other', note: 'Mostly "analytics", credited at #3, plus brand searches' },
+    { label: 'Blog and guides', value: 93, tone: 'other', note: 'Led by "Does Google sell your data?"' },
+    { label: 'Docs', value: 26, tone: 'other' },
+    { label: 'Free tools', value: 24, tone: 'other', note: 'UTM builder and timezone checker' },
+    { label: 'Product and comparison pages', value: 7, tone: 'sells' },
+  ]}
+/>
+
+The same estimate was about 7,770 in January 2025, and the searches where it ranks in the top three fell from 125 to 43. Plausible's product and comparison pages bring an estimated 396 visits a month, led by its open source analytics page, and Fathom's bring 33.
+
+<CompareBars
+  title="Estimated Google visits to product, pricing and comparison pages"
+  caption="Estimates come from DataForSEO's US top pages, leaving out homepages, blogs, docs and free tools."
+  highlight="Simple Analytics"
+  unit="visits/mo"
+  rows={[
+    { label: 'Plausible', value: 396, note: 'Open source analytics (277), Cloudflare comparison, cookieless, self-hosted' },
+    { label: 'Fathom', value: 33, note: 'Pricing (12), API docs (11), Cloudflare comparison (8)' },
+    { label: 'Simple Analytics', value: 7, note: 'Piwik PRO alternative (4); the rest are near zero' },
+  ]}
+/>
+
+Outside data can't see sign-ups. Simple Analytics' own analytics should judge every change below, by sign-ups by landing page and by visits referred from ChatGPT, Perplexity and the other assistants.
+
+## 1. Retitle five pages that sell, and build two more
+
+Simple Analytics' comparison pages rank first for "plausible alternative", third for "fathom analytics alternative" and fourth for "matomo alternative", but those searches are small. The bigger buying searches go to Plausible and Fathom.
+
+<KeywordTable
+  caption="DataForSEO US volumes and live Google results. Brand searches left out."
+  sortBy="volume"
+  columns={[{ key: 'keyword', label: 'Search', format: 'text' }, { key: 'volume', label: 'US searches', short: 'US', format: 'number' }, { key: 'who', label: 'Direct rivals in top 10', short: 'Rivals', format: 'text' }, { key: 'sa', label: 'Simple Analytics', short: 'SA', format: 'text' }]}
+  rows={[
+    { keyword: 'google analytics alternative', volume: 590, who: 'Plausible #1', sa: 'Not in top 20' },
+    { keyword: 'google analytics alternatives', volume: 590, who: 'Piwik PRO, Mixpanel', sa: 'Not in top 20' },
+    { keyword: 'cloudflare web analytics', volume: 480, who: 'Plausible #4, Fathom #5', sa: 'Not in top 20' },
+    { keyword: 'privacy focused analytics', volume: 70, who: 'Plausible #1', sa: '#6' },
+    { keyword: 'ga4 alternative', volume: 70, who: 'PostHog #1, Plausible #4', sa: 'Not in top 20' },
+    { keyword: 'plausible alternative', volume: 50, who: 'Plausible #3', sa: '#1' },
+    { keyword: 'cookieless analytics', volume: 40, who: 'Fathom #1, Plausible #2', sa: '#20' },
+    { keyword: 'white label web analytics', volume: 10, who: 'Plausible #1', sa: 'Not in top 20' },
+  ]}
+/>
+
+The homepage carries almost all the search traffic and the most AI Overview citations of any page, yet its title tag is only "Simple Analytics", the same as the privacy policy. The site also runs two pages for one search, a Google Analytics alternative page and a Google Analytics alternatives page, and neither reaches the top 20. Keep the first as the product page and turn the second into the honest alternatives page in section 2.
+
+<SearchResult
+  title="Five titles and descriptions to rewrite"
+  caption="Switch tabs for each page. None need a new URL."
+  pages={[
+    {
+      label: 'Homepage',
+      before: {
+        url: 'https://www.simpleanalytics.com/',
+        site: 'Simple Analytics',
+        title: 'Simple Analytics',
+        description: 'Run Simple Analytics alongside GA4 to compare observed website traffic. Book a demo to plan a free 30-day proof of concept.',
+      },
+      after: {
+        url: 'https://www.simpleanalytics.com/',
+        site: 'Simple Analytics',
+        title: 'Cookieless Web Analytics, With or Without GA4 | Simple Analytics',
+        description: 'EU-hosted web analytics with no cookies and no personal data. Run it next to GA4 to see the traffic consent banners hide, or replace GA4. Free plan.',
+      },
+      note: 'Speaks to teams keeping GA4 and to teams leaving it, the two buyers the site sells to.',
+    },
+    {
+      label: 'GA alternative',
+      before: {
+        url: 'https://www.simpleanalytics.com/google-analytics-alternative',
+        site: 'Simple Analytics',
+        title: 'Google Analytics Alternative | Simple Analytics',
+        description: 'Looking for a simpler Google Analytics alternative? Explore website traffic, sources, events, and goals in one dashboard. Start your free trial.',
+      },
+      after: {
+        url: 'https://www.simpleanalytics.com/google-analytics-alternative',
+        site: 'Simple Analytics',
+        title: 'Google Analytics Alternative Without Cookies | Simple Analytics',
+        description: 'Replace GA4 with cookieless, EU-hosted analytics showing pageviews, referrers, campaigns, events and goals on one page. Free plan, paid from $15 a month.',
+      },
+      note: 'Add sections on importing Google Analytics history and exporting raw data. AI answers left Simple Analytics out on the first and linked it on every engine for the second.',
+    },
+    {
+      label: 'Agencies',
+      before: {
+        url: 'https://www.simpleanalytics.com/use-cases/agencies',
+        site: 'Simple Analytics',
+        title: 'Agencies - Simple Analytics',
+        description: 'Understand how consent banners and ad blockers create reporting gaps in GA4, and how a cookieless baseline next to it shows the difference.',
+      },
+      after: {
+        url: 'https://www.simpleanalytics.com/use-cases/agencies',
+        site: 'Simple Analytics',
+        title: 'White Label Web Analytics for Agencies | Simple Analytics',
+        description: 'Report every client\'s traffic with cookieless, EU-hosted analytics under your own brand, and show clients what GA4 misses behind consent banners.',
+      },
+      note: 'Links the white label page from here, the search Plausible\'s white label page wins today.',
+    },
+    {
+      label: 'MCP',
+      before: {
+        url: 'https://www.simpleanalytics.com/features/mcp',
+        site: 'Simple Analytics',
+        // seo-lint-ignore dash
+        title: 'MCP server - Simple Analytics',
+        description: 'Connect Claude, ChatGPT, Claude Code, Codex and other AI agents to Simple Analytics. Ask about your stats and let them set up events, goals and more.',
+      },
+      after: {
+        url: 'https://www.simpleanalytics.com/features/mcp',
+        site: 'Simple Analytics',
+        title: 'Analytics MCP for Claude, ChatGPT and Codex | Simple Analytics',
+        description: 'Ask Claude or ChatGPT about your website traffic, including visits from ChatGPT itself, and let agents add events and goals. Cookieless and EU-hosted.',
+      },
+      note: 'Adds a section comparing it with Google\'s Analytics MCP, the page AI answers cite for this question.',
+    },
+    {
+      label: 'Pricing',
+      before: {
+        url: 'https://www.simpleanalytics.com/pricing',
+        site: 'Simple Analytics',
+        // seo-lint-ignore dash
+        title: 'Pricing - Simple Analytics',
+        description: 'Explore self-serve pricing or book a demo to plan a free 30-day proof of concept alongside GA4.',
+      },
+      after: {
+        url: 'https://www.simpleanalytics.com/pricing',
+        site: 'Simple Analytics',
+        title: 'Simple Analytics Pricing, Free Plan and Plans From $15',
+        description: 'Free for hobby sites with 5 websites and 30 days of history. Paid plans from $15 a month for 20k pageviews, with every tier listed.',
+      },
+      note: 'Put the full price table in the page text, as the pricing Markdown copy already does, so AI answers can quote prices, including the $15 tier, from the pricing page itself.',
+    },
+  ]}
+/>
+
+Two new pages would answer buying questions where Simple Analytics already has the proof:
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: 'Analytics for government and public sector sites',
+      metric: 'Mentioned once in 10 answers, never linked',
+      body: 'Lead with the government and central bank customers on its homepage, then cover where data is stored, what is collected, accessibility of the dashboard and procurement. Plausible\'s public sector page is the one AI answers link today.',
+      outcome: 'Gives AI answers a page to cite for a question its customers already answer.',
+    },
+    {
+      title: 'See visits from ChatGPT and other AI assistants',
+      metric: 'Missed on all four engines',
+      body: 'Show how the referrer report counts visits from ChatGPT, Perplexity, Gemini and Claude without cookies, with a dashboard screenshot and a link to the MCP page.',
+      outcome: 'Targets "ai traffic analytics" (40 US/mo), where Matomo ranks fourth, and the AI traffic buying question.',
+    },
+  ]}
+/>
+
+## 2. Publish honest comparisons where AI looks
+
+Simple Analytics' comparison pages each argue its case against one rival. The questions AI answers handle are wider, such as which of several tools to pick and who each one suits.
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: 'Google Analytics alternatives, ranked by who each suits',
+      metric: '590 US/mo, low difficulty',
+      body: 'Rebuild the alternatives page to rank Plausible, Fathom, Matomo, Umami, PostHog and Cloudflare Web Analytics by fit, with Simple Analytics in a separate "Where Simple Analytics fits" panel outside the ranking.',
+      outcome: 'Competes with Reddit, Amplitude and Piwik PRO for a search that sits at difficulty 4.',
+    },
+    {
+      title: 'Plausible vs Fathom vs Simple Analytics',
+      metric: 'Missed on all four engines',
+      body: 'Test all three on the same site and compare visitor identifiers, where data lives, price at 100k and 1M pageviews, script size and consent. Say plainly where each wins.',
+      outcome: 'Puts Simple Analytics into the comparison AI answers build from rival and review pages today.',
+    },
+    {
+      title: 'Simple Analytics vs Cloudflare Web Analytics',
+      metric: '480 US/mo, Plausible #4',
+      body: 'Plausible and Fathom both rank on page one with a Cloudflare comparison. Compare free tiers, data kept, events, and where each stores data.',
+      outcome: 'Targets the one rival-name search where Plausible and Fathom already win.',
+    },
+    {
+      title: 'Umami alternatives',
+      metric: 'Missed on all four engines',
+      body: 'Rank hosted and self-hosted options by fit for people leaving Umami, with Simple Analytics in its own panel.',
+      outcome: 'Today Reddit, Peel and Pulsetic hold the search.',
+    },
+  ]}
+/>
+
+## 3. Turn the consent gap into data people quote
+
+Simple Analytics' enterprise pitch is that it counts the traffic GA4 misses when visitors reject consent, and every proof of concept runs it next to GA4 for 30 days. Its consent gap page already explains the method. Adding aggregated figures from those runs, anonymised and shared with customer permission, gives journalists and AI answers a number to quote.
+
+<ActionCards
+  columns={2}
+  items={[
+    {
+      title: 'Consent gap figures',
+      metric: 'Original data',
+      body: 'Add to the consent gap page how much traffic GA4 reported against Simple Analytics by country, industry and consent banner setup, with one headline figure a reporter can lift.',
+      outcome: 'Links and AI citations to a page built on data only Simple Analytics holds.',
+    },
+    {
+      title: 'UTM builder as a full landing page',
+      metric: '12,100 US/mo for "utm builder"',
+      body: 'DataForSEO credits Fathom\'s builder with about 184 visits a month, though it isn\'t in Google\'s live top 20. Explain each parameter, show real examples and link to campaign reports in the product.',
+      outcome: 'Tool-intent traffic that lands one click from a campaign dashboard.',
+    },
+  ]}
+/>
+
+With the five rewrites, two new pages, four comparisons and these two plays, the next wave takes Simple Analytics to about 20 pages. Each pairs something the team knows first-hand with a search buyers already make.
+
+<KeywordTable
+  title="Next 8 pages: buying gaps and expert guides"
+  caption="DataForSEO US volumes and live Google results."
+  sortBy="volume"
+  columns={[
+    { key: 'idea', label: 'Page idea', format: 'text' },
+    { key: 'kind', label: 'Type', format: 'text' },
+    { key: 'volume', label: 'US searches', short: 'US', format: 'number' },
+    { key: 'who', label: 'Who ranks', format: 'text' },
+  ]}
+  rows={[
+    { idea: 'Shopify analytics without cookies', kind: 'Guide', volume: 1000, who: 'Shopify, Plausible #4' },
+    { idea: 'Google Analytics MCP and the alternatives', kind: 'Guide', volume: 880, who: 'Google, Windsor.ai' },
+    { idea: 'Server-side tracking vs cookieless analytics', kind: 'Guide', volume: 320, who: 'Google, Stape' },
+    { idea: 'WordPress analytics plugin page', kind: 'Product', volume: 170, who: 'Plausible #7' },
+    { idea: 'What GA4 consent mode models, and what it misses', kind: 'Guide', volume: 70, who: 'Google, Simo Ahava' },
+    { idea: 'GDPR analytics page', kind: 'Product', volume: 40, who: 'Plausible #1, Matomo' },
+    { idea: 'Retitle "analytics without consent" for cookieless analytics', kind: 'Product', volume: 40, who: 'Fathom #1, Plausible #2' },
+    { idea: 'HIPAA compliant analytics', kind: 'Guide', volume: 40, who: 'Piwik PRO, PostHog' },
+  ]}
+/>
+
+## 4. Get onto the lists AI answers cite
+
+The pages below either link Plausible, Fathom or Matomo without Simple Analytics, or are cited in the AI answers above and leave it out or barely mention it. Read each one first, then send the author the consent gap figures or a test account they can use to compare the tools.
+
+<UrlMap
+  title="Six live pages to pitch"
+  caption="All return 200. Counts are visible mentions on the page. Domain Rating by Ahrefs."
+  rows={[
+    { url: 'leadfeeder.com/blog/marketing-analytics/website-analytics-tools/', action: 'DR 82', tone: 'change', note: 'Plausible (23), Fathom (25) and Matomo (22), no Simple Analytics. Cited in three of the AI answers above.' },
+    { url: 'builder.io/blog/best-google-analytics-alternatives', action: 'DR 81', tone: 'change', note: 'Plausible (30), Fathom (27), Matomo (29); Simple Analytics only in an "also worth a look" line. ChatGPT and Gemini cite it for the best Google Analytics alternative.' },
+    { url: 'trackingplan.com/guides/analytics-mcp-servers', action: 'DR 57', tone: 'change', note: 'Analytics MCP roundup led by PostHog, no Simple Analytics. ChatGPT cites it on the MCP question.' },
+    { url: 'quattr.com/ai-visibility/mcp/best-mcps/ga4-web-analytics', action: 'DR 55', tone: 'change', note: 'Best analytics MCPs list, no Simple Analytics. Gemini cites it on the MCP question.' },
+    { url: 'kukie.io/blog/plausible-vs-fathom-vs-matomo', action: 'DR 42', tone: 'change', note: 'This three-way comparison leaves out Simple Analytics and is cited twice in the AI answers above.' },
+    { url: 'glukhov.org/post/2025/07/matomo-plausible-google-web-analytics/', action: 'DR 41', tone: 'change', note: 'Links Plausible and Matomo in a comparison of GA4 alternatives, no Simple Analytics.' },
+  ]}
+/>
+
+The directories AI answers quote for pricing, such as All Things Compared, Elsop, DevHunt and Can I Vibe Code It, should carry the same free plan, tiers and trial as the pricing page. Fix those listings in the same pass.
+
+## 5. What agents can read, and the fixes
+
+Simple Analytics already passes most of the checks for what agents can read. An `llms.txt` file and Markdown copies help agents read a site cleanly; they don't win AI citations. The fixes are about giving agents the same facts on every page.
+
+<UrlMap
+  title="AI crawler, Markdown and crawl checklist"
+  caption="Checked live with seo crawl (285 pages) and curl."
+  rows={[
+    { url: 'robots.txt', action: 'Pass', tone: 'keep', note: 'Allows every AI search and training crawler, including Google-Extended, which also covers Gemini answers.' },
+    { url: 'AI crawler access', action: 'Pass', tone: 'keep', note: 'OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, GPTBot and ClaudeBot get the same full HTML as a browser.' },
+    { url: '/llms.txt', action: 'Pass', tone: 'keep', note: '17 KB, with a "When to use Simple Analytics" section; 20 of 20 checked links work.' },
+    { url: '/pricing.md', action: 'Pass', tone: 'keep', note: 'Full price table in Markdown.' },
+    { url: '/index.md and product pages', action: 'Fix', tone: 'change', note: 'The homepage, comparison pages, MCP page and agencies page return 404 at .md, and asking /pricing for Markdown through the Accept header still returns HTML.' },
+    { url: '/pricing price tiers', action: 'Fix', tone: 'change', note: 'The page text shows only $20 for 100k pageviews; list every tier, from $15, in the HTML as the Markdown copy does.' },
+    { url: 'docs.simpleanalytics.com/llms.txt', action: 'Fix', tone: 'change', note: 'Returns 404. Agents installing the script read the docs, so give them an index.' },
+    { url: '/privacy-policy title', action: 'Fix', tone: 'change', note: 'Shares the title "Simple Analytics" with the homepage. Retitle it "Privacy policy".' },
+  ]}
+/>
+
+## What I'd change to win AI answers and sign-ups
+
+<PlanSteps
+  steps={[{"title": "Retitle five pages", "body": "Homepage, Google Analytics alternative, agencies, MCP and pricing, with the price table in page text."}, {"title": "Build two pages", "body": "Public sector analytics, and visits from ChatGPT and other AI assistants."}, {"title": "Publish four honest comparisons", "body": "Google Analytics alternatives ranked by fit, Plausible vs Fathom vs Simple Analytics, Cloudflare Web Analytics, and Umami alternatives."}, {"title": "Publish consent gap figures", "body": "Anonymised and aggregated from the 30-day proofs of concept, with customer permission."}, {"title": "Ship the next wave", "body": "The UTM builder page and the eight pages in the table above."}, {"title": "Pitch the six pages and fix the directories", "body": "Send each author the consent gap figures or a test account, and update the pricing directories AI answers quote."}, {"title": "Ship the agent fixes", "body": "Markdown copies of key pages, a docs llms.txt and a distinct privacy policy title."}]}
+/>
+
+Then check the results:
+
+<PlanSteps
+  steps={[{"marker": "Day 0", "title": "Ask for a recrawl", "body": "Submit every changed and new URL to Index My Site, and to Bing through IndexNow."}, {"marker": "Day 3", "title": "Check indexing", "body": "Confirm the new pages are indexed and the homepage shows its new title in Google."}, {"marker": "Day 7", "title": "First impressions", "body": "In Search Console, look for \"google analytics alternative\", \"cloudflare web analytics\" and \"white label web analytics\" on the right pages."}, {"marker": "Day 14", "title": "Sign-ups by page", "body": "In Simple Analytics, compare sign-ups and demo bookings from product and comparison pages with the two weeks before, and count visits from AI assistants."}, {"marker": "Day 30", "title": "Ask the same 30 questions", "body": "Ask the same buying questions again. Count a gain only when a new page gets cited or Simple Analytics moves clearly ahead, and recheck whether AI quotes pricing from the pricing page."}]}
+/>
+
+## Get the changes seen quickly
+
+Product pages that rarely change can wait weeks for Google to recrawl them. Submit every retitled and new URL to [Index My Site](https://indexmysite.app/) as it ships, plus IndexNow for Bing and Copilot.
+
+## How I ran this
+
+Everything above came from SEO Skill, run by an agent. New accounts get $1 of free research credit once Search Console is connected, or you can save a DataForSEO or Ahrefs key on your [account page](/account), never in the chat.
+
+<CodeBlock prompt value={taskPrompt(`Audit my site and how AI answers talk about us.
+Write 30 buying questions first, without naming our brand
+(best for the job, rival alternatives and comparisons, and
+use cases). Ask them in ChatGPT, Gemini, AI Mode and AI
+Overviews for us and our top competitors, then ask five
+direct questions about our product separately to check
+whether AI gets our facts right. Crawl the site, check what
+AI crawlers can read, and find the searches our buyers make
+that our product pages miss. Rank every fix by how close it
+sits to sign-ups.`, 'research', true)} />
+
+On your own site, SEO Skill adds Search Console clicks (including AI Overviews and AI Mode), sign-ups by page type, AI referral conversions, weekly AI share-of-voice tracking and monthly fact checks. Try the free [AEO readiness checker](/tools/aeo-readiness-checker) or [reverse-engineer tool](/tools/reverse-engineer-seo) first.
+
+If you're at Simple Analytics, I'm happy to talk any of this through.

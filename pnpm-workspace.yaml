@@ -9,7 +9,7 @@ overrides:
   devalue: 5.9.3
   esbuild: 0.28.1
   fast-uri: 3.1.9
-  "hono@<4.13.16": 4.13.17
+  "hono@<4.13.28": 4.13.28
   "body-parser@<2.4.0": 2.4.0
   "fast-copy@<4.1.0": 4.1.0
   "http-cache-semantics@<4.2.1": 4.3.0
@@ -62,3 +62,4 @@ minimumReleaseAgeExclude:
   - undici@7.29.0 || 8.9.0
   - fast-uri@3.1.5
   - hono@4.12.34
+  - hono@4.13.28

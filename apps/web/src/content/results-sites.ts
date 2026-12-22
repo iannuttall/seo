@@ -540,7 +540,7 @@ export const ownSites: ResultSite[] = [
           { date: '2026-09-21', text: 'Daily SEO checks and fixes started.' },
         ],
         context:
-          'The share was already rising before the daily checks started, from 5% in early July to 14% in the week of 21 September (1,355 of 9,640). Google counts these clicks inside web search, so they are part of the clicks below, not added to them. The last weeks overlap seasonal demand and Google’s November (10 to 24 November) and December (24 November to about 18 December) core updates.',
+          'The share was already rising before the daily checks started, from 5% in early July to 14% in the week of 21 September (1,355 of 9,640). Google counts these clicks inside web search, so they are part of the clicks below, not added to them. The last weeks overlap seasonal demand and Google’s November (10 to 24 November) and December (2 to 18 December) core updates.',
       },
       {
         kind: 'weekly',
@@ -563,7 +563,7 @@ export const ownSites: ResultSite[] = [
           { date: '2026-09-21', text: 'Daily SEO checks and fixes started.' },
         ],
         context:
-          'Clicks were already rising before the checks started: from about 5,000 to 9,500 a week in the 10 weeks before, then from 9,402 to 20,244 in the 11 weeks after, with a one-week spike to 19,107 in the week of 31 August. Almost all of them come from searches that don’t mention the site (20,053 in the week of 7 December). The last weeks overlap seasonal demand and Google’s November (10 to 24 November) and December (24 November to about 18 December) core updates, so this chart can’t separate the checks from those.',
+          'Clicks were already rising before the checks started: from about 5,000 to 9,500 a week in the 10 weeks before, then from 9,402 to 20,244 in the 11 weeks after, with a one-week spike to 19,107 in the week of 31 August. Almost all of them come from searches that don’t mention the site (20,053 in the week of 7 December). The last weeks overlap seasonal demand and Google’s November (10 to 24 November) and December (2 to 18 December) core updates, so this chart can’t separate the checks from those.',
       },
     ],
   },
@@ -598,7 +598,7 @@ export const ownSites: ResultSite[] = [
           },
         ],
         context:
-          'Clicks were about 60 to 100 a day before the change and settled at about 180 a day after it. Only about two weeks of data follow the change, a weekend spike on 6 and 7 December (398 and 379 clicks) carries part of the 1,663, and Google’s December core update ran from 24 November to about 18 December. Search Console has no data for 14 September, so the first column covers six days.',
+          'Clicks were about 60 to 100 a day before the change and settled at about 180 a day after it. Only about two weeks of data follow the change, a weekend spike on 6 and 7 December (398 and 379 clicks) carries part of the 1,663, and Google’s December core update ran from 2 to 18 December, starting the same day the pages went live, so it was running for the whole rise. Search Console has no data for 14 September, so the first column covers six days.',
       },
       {
         kind: 'weekly',

@@ -445,8 +445,12 @@ test('suggested audit competitors come from the business context, else from non-
     .bind(site.property)
     .run()
   // The site's searches: the brand word in its theatre sense, a misspelling,
-  // and the buying searches that show who it competes with.
+  // two searches DataForSEO refuses the whole call for, and the buying
+  // searches that show who it competes with. 250 characters is allowed.
+  const longest = `dictation ${'x'.repeat(240)}`
   const queries = [
+    `${longest}x`,
+    '+ +',
     'monologue',
     'monologue app',
     'comedic monologue for women',
@@ -454,6 +458,7 @@ test('suggested audit competitors come from the business context, else from non-
     'wispr flow apple watch',
     'granola vs wispr flow',
     'best speech to text',
+    longest,
   ]
   const google = {
     searchAnalytics: () => async (_: string, body: { dimensions: string[] }) =>
@@ -506,6 +511,7 @@ test('suggested audit competitors come from the business context, else from non-
       'wispr flow apple watch',
       'granola vs wispr flow',
       'best speech to text',
+      longest,
     ])
     assert.ok(!asked.some((a) => a.path.includes('competitors_domain')))
     assert.deepEqual(await saved(), [

@@ -20,7 +20,7 @@ import { sendTelegram } from './signup-report.ts'
 // sites, network blocks and card fingerprints are kept.
 
 const DAY_MS = 86_400_000
-export const DAILY_CAP = 50
+export const DAILY_CAP = 100
 export const IP_WEEKLY_LIMIT = 3
 const IP_KEEP_MS = 30 * DAY_MS
 const IMPRESSION_DAYS = 90

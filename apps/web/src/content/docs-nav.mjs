@@ -49,7 +49,7 @@ export const docsSections = [
         path: '/docs/cli',
         label: 'CLI',
         description:
-          'Install the open source seo command and run the same reports on your machine.',
+          'Install the free seo command and run the same reports on your machine.',
       },
       {
         path: '/docs/cloud-agents',

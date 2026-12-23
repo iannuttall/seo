@@ -161,9 +161,9 @@ export const sources: Source[] = [
           'No. You add one URL to your agent and sign in with Google. Open source servers usually ask you to create your own Google Cloud project and OAuth client first.',
       },
       {
-        question: 'Is there a GitHub version I can run myself?',
+        question: 'Is there a version I can run on my own machine?',
         answer:
-          'Yes. The same tools ship in the open source seo CLI and local MCP server on GitHub and npm. Install it with npm i -g seo, then run seo start.',
+          'Yes. The same tools ship in the free seo CLI and local MCP server on npm. Install it with npm i -g seo, then run seo start.',
       },
     ],
   },

@@ -811,7 +811,7 @@ export type CompetitorEntry = (typeof competitors)[number]
 /** SEO Skill's column, from the confirmed product facts. */
 export const seoSkill = {
   name: 'SEO Skill',
-  kind: 'Hosted MCP server, plus an open source CLI and local MCP server',
+  kind: 'Hosted MCP server, plus a free CLI and local MCP server',
   signIn:
     'Add https://seoskill.dev/mcp to your agent and sign in with Google. Read-only access, no Google Cloud project, no API key.',
   tools:
@@ -831,7 +831,7 @@ export const seoSkill = {
   history:
     "Google's 16 months, read live. With the weekly audit, crawl and index history for the sites you audit.",
   licence:
-    'Hosted service, with the CLI and local MCP server open source (Apache 2.0)',
+    'Hosted service, with a CLI and local MCP server that are free to use',
 } as const
 
 /**

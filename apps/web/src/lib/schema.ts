@@ -106,8 +106,6 @@ export function pageSchema(input: PageSchemaInput) {
       description: site.description,
       url: site.url,
       downloadUrl: site.npm,
-      codeRepository: site.repository,
-      license: 'https://www.apache.org/licenses/LICENSE-2.0',
       isAccessibleForFree: true,
       author: { '@id': ids.creator },
       sameAs: [site.repository, site.npm],

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.106.0
+
+### Added
+
+- Shopify store mode. The business context gains a `## Platform` heading,
+  and saved contexts are asked for it once. For an online store, the
+  context guide reads its headings in shop terms: product ranges,
+  purchases, orders and average order value, and the best-selling
+  collection and product pages.
+- When the platform is Shopify, every `seo next` step adds how to make each
+  change through Shopify's connector or the Shopify CLI instead of a pull
+  request, where each fix lives in Shopify, and what Shopify controls
+  itself.
+
 ## 0.105.0
 
 ### Added

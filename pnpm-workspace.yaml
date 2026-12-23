@@ -14,6 +14,7 @@ overrides:
   "fast-copy@<4.1.0": 4.1.0
   "http-cache-semantics@<4.2.1": 4.3.0
   "css-what@<8.1.0": 8.1.0
+  "domutils@<4.1.0": 4.1.2
   "ip-address@<10.5.1": 10.7.4
   "js-yaml@3.15.0": 3.15.2
   "js-yaml@4.3.0": 4.3.2
@@ -32,6 +33,12 @@ overrides:
   "semver@7": ^7.8.6
   "@emnapi/runtime": 1.11.3
   "ws@>=8.0.0 <8.23.0": 8.23.1
+
+# domutils 4.1.0 has the first fix for GHSA-67qx-9g9r-35qr, but domutils 4
+# dropped six re-exports from domhandler that cheerio's selector packages still
+# call. The patch puts them back. Remove it once cheerio supports domutils 4.
+patchedDependencies:
+  domutils@4.1.2: patches/domutils@4.1.2.patch
 
 # picomatch has no fixed version yet (4.0.7 is the latest), and the published
 # seo package does not ship it: it reaches only build tools and the site.

@@ -12,6 +12,9 @@ const packageJson = JSON.parse(await readFile('package.json', 'utf8'))
 const bundledRuntimeDependencies = new Set([
   '@modelcontextprotocol/sdk',
   'cheerio',
+  'defuddle',
+  'htmlparser2',
+  'linkedom',
 ])
 const repositoryUrl = 'https://github.com/iannuttall/seo'
 

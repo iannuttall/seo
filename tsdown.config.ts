@@ -1,9 +1,15 @@
 import { defineConfig } from 'tsdown'
 
+// The HTML parsers are bundled because npm users don't get the overrides and
+// patches in pnpm-workspace.yaml: installed on their own, these packages pull
+// in a domutils with known vulnerabilities.
 const bundledPackages = [
   /^@seo\//,
   /^@modelcontextprotocol\/sdk(?:\/|$)/,
   /^cheerio(?:\/|$)/,
+  /^defuddle(?:\/|$)/,
+  /^htmlparser2(?:\/|$)/,
+  /^linkedom(?:\/|$)/,
 ]
 
 export default defineConfig([
@@ -17,6 +23,7 @@ export default defineConfig([
     platform: 'node',
     target: 'node22',
     fixedExtension: false,
+    hash: 'content',
     dts: true,
     sourcemap: true,
     clean: true,
@@ -35,6 +42,7 @@ export default defineConfig([
     platform: 'node',
     target: 'node22',
     fixedExtension: false,
+    hash: 'content',
     dts: false,
     sourcemap: true,
     clean: false,

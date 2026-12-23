@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "seo",
+  "description": "Fix your SEO and win customers from Google and AI answers. Your agent finds where Google and ChatGPT send your buyers to competitors, then fixes your pages to win them back and builds the ones you're missing.",
+  "author": {
+    "name": "Ian Nuttall"
+  },
+  "homepage": "https://seoskill.dev",
+  "repository": "https://github.com/iannuttall/seo",
+  "license": "Apache-2.0",
+  "keywords": [
+    "seo",
+    "google-search-console",
+    "google-analytics",
+    "keyword-research",
+    "ai-search",
+    "mcp"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "seo",
+  "displayName": "seo",
+  "description": "Fix your SEO and win customers from Google and AI answers. Your agent finds where Google and ChatGPT send your buyers to competitors, then fixes your pages to win them back and builds the ones you're missing. An SEO and AEO skill plus the Google Search Console MCP server.",
+  "author": {
+    "name": "Ian Nuttall"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "seo",
+    "google-search-console",
+    "gsc",
+    "google-analytics",
+    "bing-webmaster-tools",
+    "keyword-research",
+    "mcp"
+  ],
+  "mcpServers": {
+    "seo": {
+      "command": "npx",
+      "args": ["-y", "seo", "mcp", "serve"]
+    }
+  }
+}

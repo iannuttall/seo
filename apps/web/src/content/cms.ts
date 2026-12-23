@@ -29,6 +29,8 @@ export type Cms = {
   limit: string
   /** The MCP servers a person can choose between, when there is more than one. */
   options?: { title: string; text: string }[]
+  /** The line under the options heading, when hosting is not what decides. */
+  optionsText?: string
   asks: Ask[]
   faq: Faq[]
   checked: string
@@ -172,48 +174,70 @@ export const cmsList: Cms[] = [
     title: 'Shopify MCP for SEO fixes',
     metaTitle: 'Shopify MCP for SEO, with Search Console data',
     description:
-      'Find SEO fixes for your Shopify store in Search Console with SEO Skill, then let the official Shopify connector update product and collection copy.',
-    lead: "Connect Shopify's own connector so your agent can update the product and collection pages SEO Skill flags.",
+      "Find SEO fixes for your Shopify store in Search Console with SEO Skill, then make them with Shopify's own connector or CLI, with each change shown to you first.",
+    lead: "Connect Shopify's own tools so your agent can make the fixes SEO Skill finds on your product and collection pages.",
     answer:
-      'Use SEO Skill with the official Shopify connector. SEO Skill finds the product and collection pages close to page one in your own Search Console, and the connector updates their titles and descriptions one item at a time, once you approve write access in your Shopify admin. It works on any Shopify plan at no extra cost, and SEO Skill itself never changes your store.',
-    mcp: 'Shopify connector',
+      "Use SEO Skill with Shopify's own tools. SEO Skill finds the product and collection pages to fix in your Search Console and tells your agent where each fix lives in Shopify. Shopify's connector makes the change in Claude or ChatGPT, and Shopify's AI Toolkit and CLI make it in Claude Code, Codex or Cursor. Your agent shows you each change before it saves, and SEO Skill itself never changes your store.",
+    mcp: 'Shopify connector or CLI',
     setupSteps: [
-      "Tell me to install Shopify's own connector in this AI tool, such as the Shopify connector in Claude's directory or the Shopify plugin in ChatGPT, and to approve write access in my Shopify admin. Without write access it can only read. Wait until I say it is done.",
-      'Show me each product or collection change before you save it.',
+      'When you write the business context for my site, put Shopify under "## Platform", so the next steps say how to make each fix in Shopify.',
+      "If you are a chat app such as Claude or ChatGPT, tell me to install Shopify's own connector, such as the Shopify connector in Claude's directory or the Shopify plugin in ChatGPT, and to approve write access in my Shopify admin. Without write access it can only read. If you are a coding agent such as Claude Code, Codex or Cursor, install Shopify's AI Toolkit, ask me for my store's myshopify.com address, and run `shopify store auth` with only the scopes a change needs when the first change comes. Wait until I say it is done.",
+      'Show me each product, collection or theme change before you save it.',
     ],
     needs:
-      'A Shopify store you own, on any Shopify plan. Shopify charges nothing extra for the connector, and your AI tool bills its own subscription.',
+      'A Shopify store you own, on any Shopify plan. Shopify charges nothing extra for the connector or the CLI, and your AI tool bills its own subscription.',
+    optionsText:
+      'The one that matches the AI tool you use. SEO Skill gives both the same fixes.',
+    options: [
+      {
+        title: 'Shopify connector, for chat apps',
+        text: 'For Claude, ChatGPT and other chat apps. You install it from the app and approve access in your Shopify admin. It edits products, collections and theme files by name, and reaches pages, blogs and metafields through the Admin API.',
+      },
+      {
+        title: 'AI Toolkit and Shopify CLI, for coding agents',
+        text: 'For Claude Code, Codex and Cursor. The toolkit teaches the agent Shopify, and the CLI runs Admin API changes on your store after you sign in with the access a change needs. It suits bulk changes, such as many titles at once.',
+      },
+    ],
     canChange: [
       {
-        title: 'Product titles and descriptions',
-        text: 'Update one product at a time, including its title, description, status and images.',
+        title: 'SEO titles and meta descriptions',
+        text: 'Each product, collection and page has its own search engine listing. Both routes can change it. The connector has no named action for it, so check the result in your admin.',
       },
       {
-        title: 'Collection titles and descriptions',
-        text: "Update a collection's title, description, image and rules, or create a new collection page.",
+        title: 'Product and collection copy',
+        text: 'Titles, descriptions and image alt text. The connector changes one item at a time, and the CLI can change many in one go.',
       },
       {
-        title: 'Pages, blogs and metafields',
-        text: 'Through the Shopify Admin API, with a confirmation before each change. Shopify says results vary more here, so check them in your admin.',
+        title: 'Redirects',
+        text: 'The URL redirects under Online Store, Navigation. The CLI adds them, and changing a handle can redirect the old URL for you.',
       },
       {
-        title: 'Theme edits on a copy',
-        text: 'It edits an unpublished copy of your theme, never the live one, and you publish it.',
+        title: 'Keeping a page out of Google',
+        text: "Shopify's hidden setting on a product, page or post adds noindex and drops it from your sitemap. Your agent asks before it hides anything.",
+      },
+      {
+        title: 'Theme fixes',
+        text: 'Canonicals, structured data, headings, robots.txt and links in product cards live in your theme. The connector asks before it publishes a theme, and the CLI pushes an unpublished copy for you to publish.',
       },
     ],
     limit:
-      'The connector changes items one at a time, so a large batch can stop partway. SEO titles and meta descriptions have no named action and go through the Admin API route. It cannot touch payments, refunds or store settings.',
+      'Shopify runs your sitemap, server, domains and checkout itself, so SEO Skill does not suggest changes there. The connector changes items one at a time, so a large batch can stop partway, and it cannot change payments, taxes or domains.',
     asks: [
+      {
+        question: 'Which pages bring the most sales from Google?',
+        answer:
+          "Your agent reads sales by landing page from Shopify and lists the best sellers in SEO Skill's business context, so their fixes come first.",
+      },
       {
         question:
           'Which collection pages rank on page two, and rewrite their descriptions.',
         answer:
-          'SEO Skill lists the queries and pages close to page one. The connector updates each collection description after you agree.',
+          'SEO Skill lists the queries and pages close to page one. Your agent updates each collection description after you agree.',
       },
       {
         question: 'Which products get impressions but almost no clicks?',
         answer:
-          'The low CTR section gives the product URLs and their queries, so the agent can suggest better titles.',
+          'The low CTR section gives the product URLs and their queries, so the agent can suggest better SEO titles.',
       },
       {
         question: 'Did our new collection pages get indexed?',
@@ -225,20 +249,20 @@ export const cmsList: Cms[] = [
       {
         question: 'Does SEO Skill change my Shopify store?',
         answer:
-          'No. SEO Skill only reads Search Console, Google Analytics and your keyword data. The Shopify connector makes the edits, with the access you approve.',
+          "No. SEO Skill only reads Search Console, Google Analytics and your keyword data. Shopify's connector or CLI makes the edits, with the access you approve.",
       },
       {
-        question: 'Can the Shopify connector change prices or refund orders?',
+        question: 'Do I need a developer?',
         answer:
-          'It can change variant prices when you allow writes. Shopify blocks refunds, cancellations, returns and gift card changes even with write access.',
+          'No. In a chat app you approve the connector and ask for the change. A coding agent runs the CLI for you and asks before each change.',
       },
       {
         question: 'Is the Shopify Dev MCP the same thing?',
         answer:
-          'No. The Dev MCP gives coding agents Shopify docs and API schemas and never touches a store. Use the connector for store edits.',
+          'No. The Dev MCP gives coding agents Shopify docs and API schemas and never touches a store. The AI Toolkit adds the CLI commands that make store changes.',
       },
     ],
-    checked: '2026-11-03',
+    checked: '2026-12-23',
     sources: [
       {
         fact: 'Connector actions, limits, install',
@@ -249,8 +273,16 @@ export const cmsList: Cms[] = [
         url: 'https://help.shopify.com/en/manual/ai-powered-tools/connecting-ai-tools',
       },
       {
-        fact: 'Dev MCP and AI Toolkit',
+        fact: 'AI Toolkit',
         url: 'https://shopify.dev/docs/apps/build/ai-toolkit',
+      },
+      {
+        fact: 'CLI store commands',
+        url: 'https://shopify.dev/docs/api/shopify-cli/store/store-execute',
+      },
+      {
+        fact: 'SEO titles and hidden pages',
+        url: 'https://shopify.dev/docs/apps/build/marketing/optimize-storefront-seo',
       },
     ],
   },

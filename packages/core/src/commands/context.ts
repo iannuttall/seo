@@ -424,6 +424,16 @@ export const WHY_CHOOSE = 'Why buyers choose it'
 const WHY_CHOOSE_GUIDE =
   'What the business has that its competitors lack and its buyers care about, one per line, each with where the proof is: its own data, testing or expertise, customer results with numbers, how fast it delivers, its support, its integrations, or a plan others do not offer. Name the case study, dataset, review or page that shows it, and the words buyers use for it in reviews. Write only what the business can show, and "not given" when the person has nothing yet, never a claim without proof. New pages, comparison tables and free tools are built on these.'
 
+// What the site runs on. seo next reads it to say how a fix goes live: a
+// Shopify store has no repository, so its fixes go through Shopify.
+export const PLATFORM_HEADING = 'Platform'
+const PLATFORM_GUIDE =
+  'What the site runs on, in one word: Shopify, WordPress, Webflow, Wix or Squarespace, or Code when a repository the person owns builds it. A Shopify store loads its files from cdn.shopify.com and checks out on Shopify; ask the person when the site does not show it. The next steps use it to say how each fix goes live.'
+
+// For an online store, what the guide headings mean in a shop's terms.
+const STORE_GUIDE =
+  'For an online store, read the headings as a shop: "What it sells" is its product ranges and main collections, with the collection URLs; "What counts as a conversion" is a purchase, such as "google_analytics: purchase"; "Goals" is orders a month, the average order value and the ranges to grow first; and "Conversion pages" are the collection and product pages that sell most, then the cart. The person can read sales by landing page in Shopify Analytics to name them.'
+
 // Headings added to the guide after many contexts were saved, each with
 // what to do when a saved context lacks it. seo next asks for each missing
 // one before the due step, so an older context gains it without waiting
@@ -431,6 +441,7 @@ const WHY_CHOOSE_GUIDE =
 // that every business should have.
 const ADDED_HEADINGS: { heading: string; guide: string }[] = [
   { heading: WHY_CHOOSE, guide: WHY_CHOOSE_GUIDE },
+  { heading: PLATFORM_HEADING, guide: PLATFORM_GUIDE },
 ]
 
 // What to ask for each added heading the saved context does not have. A
@@ -458,8 +469,10 @@ export function contextGuide(site: string, call: Caller): string {
       `3. Find the competitors with ${call('research', { action: 'competitors', keywords: '<up to 20 buying searches>' })}, using the buying searches from step 2 and the product's category, such as "invoice app for freelancers", without the brand: it lists the sites that rank across those searches, the ones buyers see beside this business. Add the companies the site's own comparison or alternatives pages name. Leave out publishers and review sites that rank with lists of products; they belong in link and citation targets, not here. Without a research key, use any SEO tool or signed-in browser the person has.`,
       `4. Read what customers say, where the business has reviews (G2, Capterra, Trustpilot, app stores, Reddit), and note the words buyers use for their problem and why they chose this business over the others.`,
     ].join('\n'),
-    `Write it in Markdown under these headings, short and factual, at most ${CONTEXT_MAX.toLocaleString('en-US')} characters:`,
+    `Write it in Markdown under these headings, short and factual, at most ${CONTEXT_MAX.toLocaleString('en-US')} characters. ${STORE_GUIDE}`,
     [
+      `## ${PLATFORM_HEADING}`,
+      PLATFORM_GUIDE,
       '## What it sells',
       'The products or plans and what each includes. No prices: write the pricing page URL instead, because prices change and a stale one here ends up in pages and checks.',
       '## One sentence',

@@ -18,6 +18,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-23',
     kind: 'New',
+    title: 'Fixes you can make on a Shopify store',
+    text: "When your site runs on Shopify, your agent makes each fix through Shopify's own connector or CLI instead of asking for a code change, and tells you where it lives in Shopify. Setup now asks about your products, orders and average order value.",
+    link: {
+      href: '/docs/next#fix-a-shopify-store',
+      label: 'Fix a Shopify store',
+    },
+  },
+  {
+    date: '2026-12-23',
+    kind: 'New',
     title: 'See whether clicks dropped today',
     text: 'Ask your agent if clicks fell today or yesterday and it compares the last 24 hours with the same hours a week earlier, instead of waiting days for final Search Console data.',
     points: [

@@ -719,14 +719,16 @@ test('an identical live task within an hour is reused at no cost, and an empty a
   const path = 'v3/serp/google/organic/live/advanced'
   const keys = ['login', 'password']
   try {
-    // Two at once share one request; the first carries the cost.
+    // Two at once share one request, and only one of them carries the cost:
+    // whichever finishes hashing its key first.
     const [first, second] = await Promise.all([
       dataForSeoTask(keys, path, { keyword: 'seo tools' }),
       dataForSeoTask(keys, path, { keyword: 'seo tools' }),
     ])
     const later = await dataForSeoTask(keys, path, { keyword: 'seo tools' })
     assert.deepEqual(asked, ['seo tools'])
-    assert.deepEqual([first.cost, second.cost, later.cost], [0.002, 0, 0])
+    assert.deepEqual([first.cost, second.cost].sort(), [0, 0.002])
+    assert.equal(later.cost, 0)
     assert.deepEqual(later.result, first.result)
     // Another login, or another task, pays for its own.
     await dataForSeoTask(['other', 'password'], path, { keyword: 'seo tools' })

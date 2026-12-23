@@ -43,14 +43,12 @@ const audience = founderSocials.map((item) => `${item.value} ${item.unit} on ${i
 const audienceText = `${audience.slice(0, -1).join(', ')} and ${audience.at(-1)}`
 
 const facts: [string, string][] = [
-  ['Product', 'SEO Skill: a hosted MCP server, an open source CLI and local MCP server, and one skill for AI agents'],
+  ['Product', 'SEO Skill: a hosted MCP server, a CLI with a local MCP server, and one skill for AI agents'],
   ['Built by', `${founder.name}, founder of Practical Programmatic and URL Monitor`],
   ['Hosted MCP server', site.mcpUrl],
   ['Price', 'Every on-demand tool is free with no usage cap. Plans from $10 a month add the weekly site audit and research usage.'],
   ['Data it reads', 'Google Search Console, Google Analytics, URL Inspection, Clicky, Bing Webmaster Tools (CLI), and DataForSEO or Ahrefs with your own key'],
   ['AI clients', 'Claude Code, Claude, ChatGPT, Codex, Cursor, VS Code, Gemini CLI, Windsurf, Le Chat and any remote MCP client'],
-  ['Licence', 'Apache 2.0 for the CLI, both MCP servers and this site'],
-  ['Source code', site.repository],
   ['npm package', 'seo'],
   ['Support', 'GitHub Issues'],
 ]
@@ -81,7 +79,7 @@ const faqs = [
     />
 
     <div class="space-y-24 py-24 sm:space-y-32 sm:py-32">
-      <SplitList id="does-heading" title="What SEO Skill does" text="One hosted MCP server and an open source CLI that your agent uses to answer questions about search." items={does} />
+      <SplitList id="does-heading" title="What SEO Skill does" text="One hosted MCP server and a free CLI that your agent uses to answer questions about search." items={does} />
 
       <section id={founder.anchor} class="site-frame scroll-mt-24" aria-labelledby="founder-heading">
         <SectionHeading id="founder-heading" title={`Built by ${founder.name}`} text="I've spent more than 20 years building, growing and selling SEO businesses. Now I build with AI." />

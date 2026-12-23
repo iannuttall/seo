@@ -98,7 +98,7 @@ function savedKeys(env: Env, headers: Headers): string {
 
 const instructions = (env: Env, headers: Headers) => `${MCP_INSTRUCTIONS}
 ${savedKeys(env, headers)}
-seo_internal_links runs on this server for a site in the person's Search Console and needs a plan. Crawls run on a machine with the open-source CLI, not on this server. ${CLI_LINK} Then run, for example, \`npx -y seo crawl https://example.com --json\`. When a Google account, Bing, Index My Site or a key is missing, call seo_account with connect: it returns a link for the person to open, where they sign in or type the key. Never ask for a key, password or token in the chat. Run the same call again once they're done. This server keeps those sign-ins and keys, encrypted, and report data only for sites in the weekly site audit.${
+seo_internal_links runs on this server for a site in the person's Search Console and needs a plan. Crawls run on a machine with the free CLI, not on this server. ${CLI_LINK} Then run, for example, \`npx -y seo crawl https://example.com --json\`. When a Google account, Bing, Index My Site or a key is missing, call seo_account with connect: it returns a link for the person to open, where they sign in or type the key. Never ask for a key, password or token in the chat. Run the same call again once they're done. This server keeps those sign-ins and keys, encrypted, and report data only for sites in the weekly site audit.${
   checkoutOn() ? '' : `\n${NO_CHECKOUT_NOTE}`
 }`
 

@@ -312,7 +312,11 @@ export class SiteAudit extends DurableObject<Env> {
     if (site)
       await orders.captureOrders(this.env, meter, this.ctx.storage, site)
     if (!run || !site) return
-    if (run.status !== 'running') {
+    // The index checks share the alarm and can wake the object while the
+    // crawl waits: run only them, and leave the site alone until it is over.
+    const waiting = run.status === 'running' && run.pause_until > Date.now()
+    if (waiting) await this.ctx.storage.setAlarm(run.pause_until)
+    if (waiting || run.status !== 'running') {
       await this.pushSummary(site, run)
       await this.checkWake()
       return
@@ -339,12 +343,9 @@ export class SiteAudit extends DurableObject<Env> {
       const robots = robotsParser(`${origin}/robots.txt`, run.robots_txt ?? '')
       const more = await this.crawlBatch(wake, run, scoped, robots, started)
       if (more) {
-        const delay = Math.max(
-          run.pause_until - Date.now(),
-          run.crawl_delay_ms > ALARM_WAIT_ABOVE_MS ? run.crawl_delay_ms : 0,
-          0,
-        )
-        next = Date.now() + delay
+        const delay =
+          run.crawl_delay_ms > ALARM_WAIT_ABOVE_MS ? run.crawl_delay_ms : 0
+        next = Math.max(run.pause_until, Date.now() + delay)
       } else {
         finished = true
       }
@@ -358,6 +359,7 @@ export class SiteAudit extends DurableObject<Env> {
     if (failed) next = null
     let alarms = 0
     if (next !== null) {
+      run.pause_until = next
       await this.ctx.storage.setAlarm(next)
       alarms = 1
     }

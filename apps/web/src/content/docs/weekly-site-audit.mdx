@@ -61,6 +61,8 @@ Sections of the site that need JavaScript are rendered in a real browser, much a
 
 The crawler identifies itself as `SEOSkillBot` and follows your robots.txt, including any crawl delay. If your firewall blocks unknown bots, allow it, or the crawl stops early and says so.
 
+When your site answers that it's busy (a 429 or 503), the crawl stops asking for pages and waits as long as your site's `Retry-After` header says, up to two minutes, or 30 seconds when it gives no number. A site that often says it's busy takes longer to crawl, sometimes a couple of days.
+
 ### Key pages that turn AI agents away
 
 When the crawl ends, the audit asks for your home page and up to five conversion pages from your business context, such as pricing, docs and sign-up, as OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot and Google-Lens, the fetcher AI Mode uses when someone pastes your URL. Without a business context, it picks pages whose address reads like pricing, docs, sign-up or contact. It only asks as an agent your robots.txt lets in, and only for pages the crawl loaded.

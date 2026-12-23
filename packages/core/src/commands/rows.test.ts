@@ -144,3 +144,35 @@ test('a row missing from a capped earlier period is empty, not zero', async () =
   assert.equal(b?.clicks, 0)
   assert.equal(b?.clicks_change, -9)
 })
+
+// Seen live on a social profile: Google gives no brand split, which printed
+// "Totals: clicks 0, impressions 0" above a note saying it isn't zero.
+test('a brand split Google does not make has no totals, not zero', async () => {
+  const input = {
+    site: 'sc-domain:example.com',
+    dimensions: ['brandedClassification' as const],
+    startDate: '2026-11-01',
+    endDate: '2026-11-28',
+  }
+  const none = await runRows(
+    input,
+    deps(() => ({ rows: [] })),
+  )
+  assert.doesNotMatch(none.text, /clicks 0/)
+
+  // Classified before, unclassified now: the current values are unknown.
+  const lost = await runRows(
+    input,
+    deps((body) => ({
+      rows:
+        body.startDate === '2026-11-01'
+          ? []
+          : [{ keys: ['BRANDED'], clicks: 8, impressions: 80, position: 1 }],
+    })),
+  )
+  const [row] = rowsOf(lost.data)
+  assert.equal(row?.clicks, null)
+  assert.equal(row?.clicks_change, null)
+  assert.equal(row?.previous_clicks, 8)
+  assert.doesNotMatch(lost.text, /clicks 0/)
+})

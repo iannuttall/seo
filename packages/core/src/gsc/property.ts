@@ -94,7 +94,10 @@ function platformOf(rest: string, entry?: PlatformEntry): Platform | undefined {
 }
 
 function handleOf(rest: string, platform: Platform | undefined) {
-  const first = rest.split('/')[1]?.trim()
+  // TikTok's name is tiktok.com/user/<account>, the others' <host>/<account>.
+  const parts = rest.split('/')
+  const at = platform === 'tiktok' && parts[1] === 'user' ? 2 : 1
+  const first = parts[at]?.trim()
   if (!first || platform === 'youtube') {
     return first?.startsWith('@') ? first : undefined
   }
@@ -178,8 +181,10 @@ export function notForProfile(property: Property, what: string): string {
 
 // The platform property a page URL belongs to: same platform and the same
 // first path segment, such as x.com/example/status/1 for
-// sc-creator-profile:twitter.com/example. URLs that do not name the account,
-// such as a YouTube video, match no profile.
+// sc-creator-profile:twitter.com/example, or the account's handle, such as
+// tiktok.com/@example/video/1 for sc-creator-profile:tiktok.com/user/example.
+// URLs that do not name the account, such as a YouTube video, match no
+// profile.
 export function profileFor(names: string[], url: URL): string | null {
   const host = url.hostname.toLowerCase().replace(/^(www|m)\./, '')
   const platform = HOSTS[host]
@@ -190,7 +195,9 @@ export function profileFor(names: string[], url: URL): string | null {
       const rest = name.slice(PLATFORM_PREFIX.length)
       return (
         platformOf(rest) === platform &&
-        rest.split('/')[1]?.toLowerCase() === first
+        (rest.split('/')[1]?.toLowerCase() === first ||
+          propertyOf(name).handle?.toLowerCase() ===
+            (first.startsWith('@') ? first : `@${first}`))
       )
     }) ?? null
   )

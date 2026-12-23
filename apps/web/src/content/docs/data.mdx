@@ -12,7 +12,7 @@ Use it when you need a cut of the data the report does not show, such as clicks 
 
 ## Search Console rows
 
-Ask your agent for the rows you want, in plain words. You can group rows by up to four of query, page, date, country, device and search appearance, and narrow them to pages or queries that contain some text. Each row comes with the previous period and the change.
+Ask your agent for the rows you want, in plain words. You can group rows by up to four of query, page, date, hour, country, device and search appearance, and narrow them to pages or queries that contain some text. Each row comes with the previous period and the change.
 
 ```prompt
 Show me the queries on example.com that contain "pricing"
@@ -23,6 +23,20 @@ Show me the queries on example.com that contain "pricing"
 The previous period is the same number of days just before your dates. Search Console [keeps 16 months of data](https://support.google.com/webmasters/answer/7576553), so a long date range can reach back before it. Days Search Console no longer keeps are missing, not zero: their previous numbers and the change stay empty, and the result says which dates the comparison covers. When the whole previous period is older than 16 months, the result says there's no comparison, instead of showing every row gaining all of its clicks.
 
 The same goes for a site with more rows than Search Console lists. A row missing from one period might sit below the cut, so its numbers there stay empty rather than 0.
+
+### Hour by hour
+
+Search Console's daily numbers take a few days to become final. For a launch, or a drop you noticed this morning, ask by the hour:
+
+```prompt
+Did clicks on example.com drop today? Show me the last two days hour by hour.
+```
+
+You get yesterday and today, newest hour first, each beside the same hour a week earlier, since search has a daily and a weekly rhythm. Ask for a page or folder to follow one launch, or split the hours by page, country or device. Google [keeps up to 10 days of hourly data](https://developers.google.com/search/blog/2025/04/san-hourly-data), so an hour from more than a few days ago has nothing a week earlier to compare with, and its previous numbers stay empty.
+
+The newest hours arrive a few hours late, and Google marks the ones it is still counting. Those rows say "unfinished", show no change and stay out of the totals, because half an hour's clicks beside a whole hour always looks like a fall. Hours are in Pacific time, like Search Console's days.
+
+An hour holds few clicks on most sites. Read the total across the finished hours first, and wait for final data before you undo a change.
 
 ### Image, video, news and Discover
 
@@ -42,7 +56,7 @@ Rows from each of these surfaces come with a line for your agent on what the num
 
 ### AI Overviews and AI Mode
 
-Google's own clicks, impressions and click-through rate from AI Overviews and AI Mode come from the Search Console API, the same numbers as Search Console's [Generative AI performance report](https://support.google.com/webmasters/answer/16984139). Ask for them by page, country, device or date:
+Google's own clicks, impressions and click-through rate from AI Overviews and AI Mode come from the Search Console API, the same numbers as Search Console's [Generative AI performance report](https://support.google.com/webmasters/answer/16984139). Ask for them by page, country, device, date or hour:
 
 ```prompt
 Which pages on example.com get the most impressions in AI Overviews and AI Mode?
@@ -114,11 +128,18 @@ For the usual questions, start with the [SEO report](/docs/report). It already s
 
 ## Run it in a terminal
 
-The [CLI](/docs/cli) pulls the same rows on your machine. `--dimensions` takes up to four of `query`, `page`, `date`, `country`, `device` and `searchAppearance`, and `--page` and `--query` narrow rows to URLs or queries that contain that text:
+The [CLI](/docs/cli) pulls the same rows on your machine. `--dimensions` takes up to four of `query`, `page`, `date`, `hour`, `country`, `device` and `searchAppearance`, and `--page` and `--query` narrow rows to URLs or queries that contain that text:
 
 ```sh
 seo data --site example.com --dimensions page,country --page /blog/
 seo data --site example.com --dimensions query --query pricing
+```
+
+`hour` covers yesterday and today unless you pass dates from the last 10 days. It goes without `date` or `searchAppearance`:
+
+```sh
+seo data --site example.com --dimensions hour
+seo data --site example.com --dimensions hour,page --sort clicks_loss
 ```
 
 `--search-type` (`search_type` in MCP) takes `web`, `image`, `video`, `news`, `discover`, `google_news` or `multimodal`. With `discover` or `google_news`, `seo data` refuses a query cut with an error:
@@ -128,7 +149,7 @@ seo data --site example.com --search-type image --dimensions page
 seo data --site example.com --search-type discover
 ```
 
-`--generative-ai` (`generative_ai` in MCP) keeps Google's AI features only: AI Overviews and AI Mode for `web`, and their counterparts for `multimodal` and `discover`. It takes the dimensions `page`, `date`, `country` and `device` (no `device` for `discover`):
+`--generative-ai` (`generative_ai` in MCP) keeps Google's AI features only: AI Overviews and AI Mode for `web`, and their counterparts for `multimodal` and `discover`. It takes the dimensions `page`, `date`, `hour`, `country` and `device` (no `device` for `discover`):
 
 ```sh
 seo data --site example.com --generative-ai --dimensions page

@@ -53,6 +53,16 @@ export async function querySearchAnalytics(
   const { client, identity } = await getAuthorized(
     opts.accountEmail ?? (await cloudAccountFor(site)),
   )
+  // Days and hours Google is still counting change through the day, so they
+  // are read live, never from the day-long cache.
+  if (body.dataState && body.dataState !== 'final') {
+    return searchAnalyticsRows(
+      googleFetchFor(client),
+      site,
+      body,
+      LOCAL_SIGN_IN,
+    )
+  }
   const db = cacheDb()
   const queryHash = hashKey([site, identity, body])
   const cached = db

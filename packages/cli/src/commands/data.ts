@@ -257,7 +257,7 @@ export const dataCommand = defineCommand({
     },
     dimensions: {
       type: 'string',
-      description: `Comma-separated: ${DIMENSIONS.join(', ')}. Default query (page for discover and google_news).`,
+      description: `Comma-separated: ${DIMENSIONS.join(', ')}. Default query (page for discover and google_news). hour covers the last 10 days, yesterday and today by default, each beside the same hour a week earlier; it goes without date or searchAppearance.`,
     },
     page: {
       type: 'string',

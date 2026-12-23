@@ -39,6 +39,29 @@ const history = [
   },
 ]
 
+const googleServer = [
+  {
+    title: 'Google hasn\u2019t announced its server',
+    text: 'The server answers on Google\u2019s own API address, but Google hasn\u2019t documented it or put it on its list of supported MCP servers, so it could change without notice.',
+  },
+  {
+    title: 'Google\u2019s server has two read-only tools',
+    text: 'One lists your properties. The other returns clicks, impressions, click-through rate and position, including Google\u2019s AI Overviews and AI Mode numbers.',
+  },
+  {
+    title: 'Google\u2019s server needs your own Google Cloud project',
+    text: 'You create a sign-in client in Google Cloud and give its ID to your AI client, because Google\u2019s sign-in doesn\u2019t let AI clients register themselves.',
+  },
+  {
+    title: 'Pick Google\u2019s for raw numbers with nobody in between',
+    text: 'Google\u2019s server suits you if you already have a Google Cloud project and your agent only needs performance rows.',
+  },
+  {
+    title: 'Pick SEO Skill to find out what to fix',
+    text: 'SEO Skill adds index status from URL Inspection, live page checks, Google Analytics sessions, reports that compare periods for you and the next job to do, with one URL and a Google sign-in.',
+  },
+]
+
 const limits = [
   {
     title: 'Some rare queries are hidden',
@@ -46,7 +69,7 @@ const limits = [
   },
   {
     title: 'The last two or three days are not final',
-    text: 'The reports stop at the latest final day (on Google\u2019s Pacific time calendar), so a comparison never reads a half-counted day as a drop.',
+    text: 'The reports stop at the latest final day (on Google\u2019s Pacific time calendar), so a comparison never reads a half-counted day as a drop. For today and yesterday, your agent reads the hours Google has finished counting.',
   },
 ]
 
@@ -61,7 +84,7 @@ const faq = [
   {
     question: 'Is there an official Google Search Console MCP server?',
     answer:
-      'No. Google publishes MCP servers for many Cloud and Workspace products, but none for Search Console. Every Search Console MCP, SEO Skill included, reads the public Search Console API.',
+      'Google runs one, but hasn\u2019t announced or documented it. It reads performance data and lists your properties, and needs your own Google Cloud project. It has no URL Inspection, sitemaps or reports. SEO Skill is a separate server that reads Google\u2019s documented Search Console API.',
   },
   {
     question: 'Is the Google Search Console MCP free?',
@@ -124,13 +147,14 @@ const faq = [
             changes your Search Console settings.
           </p>
           <p class="mt-4">
-            Google does not publish a Search Console MCP server. Its{' '}
+            Google runs a Search Console MCP server of its own, but hasn't
+            announced or documented it, and its{' '}
             <a class="text-foreground underline underline-offset-4" href="https://docs.cloud.google.com/mcp/supported-products" target="_blank" rel="noreferrer">list of Google MCP servers</a>{' '}
-            has none for Search Console, so every Search Console MCP is built
-            on the public{' '}
+            leaves it out. SEO Skill is a separate server, built on Google's
+            documented{' '}
             <a class="text-foreground underline underline-offset-4" href="https://developers.google.com/webmaster-tools" target="_blank" rel="noreferrer">Search Console API</a>.
-            SEO Skill reads that same API with your own sign-in, so the numbers
-            match what you see in Search Console.
+            It reads that API with your own sign-in, so the numbers match what
+            you see in Search Console.
           </p>
         </div>
       </section>
@@ -318,11 +342,11 @@ const faq = [
             <tbody>
               <tr><td>The whole site</td><td>The <a class="text-foreground underline underline-offset-4" href="/docs/report">SEO report</a> overview: totals against the previous period by device, with top pages and queries, and Google Analytics sessions for the same dates when a property matches. The <a class="text-foreground underline underline-offset-4" href="/features/google-analytics">Google Analytics MCP server</a> page covers the rest of that data.</td></tr>
               <tr><td>Opportunities</td><td>Report sections for quick wins, low CTR, striking distance, second page, content decay and cannibalization.</td></tr>
-              <tr><td>Drops</td><td>The traffic drop section finds the day a lasting change started. <a class="text-foreground underline underline-offset-4" href="/docs/indexing">seo index</a> finds pages that lost their clicks.</td></tr>
+              <tr><td>Drops</td><td>The traffic drop section finds the day a lasting change started, and compares the last 24 finished hours with a week earlier. <a class="text-foreground underline underline-offset-4" href="/docs/indexing">seo index</a> finds pages that lost their clicks.</td></tr>
               <tr><td>Google updates</td><td>One ranking update laid over your clicks and impressions, with the folders, pages and queries that moved most.</td></tr>
               <tr><td>AI-style searches</td><td>Queries shaped like chat prompts and follow-ups, grouped into one question each. A heuristic, because Search Console does not mark which searches came from AI Mode.</td></tr>
               <tr><td>One URL</td><td><a class="text-foreground underline underline-offset-4" href="/docs/page">seo page</a> gives live page facts, URL Inspection status and the page's queries.</td></tr>
-              <tr><td>Anything else</td><td><a class="text-foreground underline underline-offset-4" href="/docs/data">Raw rows</a> by query, page, date, country, device or search appearance, each with the previous period.</td></tr>
+              <tr><td>Anything else</td><td><a class="text-foreground underline underline-offset-4" href="/docs/data">Raw rows</a> by query, page, date, hour, country, device or search appearance, each with the previous period.</td></tr>
             </tbody>
           </table>
         </div>
@@ -360,6 +384,13 @@ const faq = [
           </p>
         </div>
       </section>
+
+      <SplitList
+        id="google-server-heading"
+        title="Should I use Google's own Search Console MCP server?"
+        text="Use Google's if you want raw performance numbers and don't mind setting up a Google Cloud project. Use SEO Skill if you also want index status, reports and what to do next."
+        items={googleServer}
+      />
 
       <section class="site-frame" aria-labelledby="servers-compare-heading">
         <SectionHeading

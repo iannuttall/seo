@@ -4,6 +4,14 @@ import { SeoError } from '../errors.js'
 import type { SearchAnalyticsRequest } from '../gsc/client/types.js'
 import { latestFinalGscDate, shiftIsoDate } from '../gsc/dates.js'
 import { isPlatformProperty } from '../gsc/property.js'
+import {
+  clockHours,
+  firstUnfinishedHour,
+  HOURLY_NOTE,
+  hourlyWindow,
+  weekAfter,
+  weekBefore,
+} from './hourly.js'
 import type { Detail } from './present.js'
 import { table } from './present.js'
 import {
@@ -93,6 +101,7 @@ export const DIMENSIONS = [
   'query',
   'page',
   'date',
+  'hour',
   'country',
   'device',
   'searchAppearance',
@@ -161,8 +170,8 @@ export const AI_SEARCH_TYPES = new Set<SearchType>([
 function aiDimensions(type: SearchType): Set<string> {
   return new Set<string>(
     type === 'discover'
-      ? ['page', 'date', 'country']
-      : ['page', 'date', 'country', 'device'],
+      ? ['page', 'date', 'hour', 'country']
+      : ['page', 'date', 'hour', 'country', 'device'],
   )
 }
 const AI_FEATURE_NAMES: Partial<Record<SearchType, string>> = {
@@ -197,7 +206,7 @@ export const SURFACE_GUIDES: Partial<Record<SearchType, string>> = {
 }
 
 export type RowFilter = {
-  dimension: Exclude<Dimension, 'date'>
+  dimension: Exclude<Dimension, 'date' | 'hour'>
   operator:
     | 'contains'
     | 'equals'
@@ -287,7 +296,7 @@ export const rowsInput = {
     .boolean()
     .optional()
     .describe(
-      `search_console only: Google's own clicks, impressions and CTR from its generative AI features only: AI Overviews and AI Mode with search_type web (default), the same for multimodal, and Discover's AI features with discover. Dimensions page, date, country and device (no device for discover); no queries, no position, no brand split; data from ${AI_DATA_FROM}.`,
+      `search_console only: Google's own clicks, impressions and CTR from its generative AI features only: AI Overviews and AI Mode with search_type web (default), the same for multimodal, and Discover's AI features with discover. Dimensions page, date, hour, country and device (no device for discover); no queries, no position, no brand split; data from ${AI_DATA_FROM}.`,
     ),
   page_regex: z
     .string()
@@ -454,6 +463,18 @@ export async function runRows(
     ? input.dimensions
     : [noQueries ? 'page' : 'query']
   const filters = input.filters ?? []
+  const hourAt = dimensions.indexOf('hour')
+  // Google answers hour with date with no rows and refuses it with search
+  // appearance.
+  if (
+    hourAt >= 0 &&
+    dimensions.some((d) => d === 'date' || d === 'searchAppearance')
+  ) {
+    throw new SeoError(
+      'INVALID_INPUT',
+      'Google does not split hours by date or search appearance. Each hour already carries its date, so leave out the other dimension.',
+    )
+  }
   const brandSplit =
     input.brand !== undefined || dimensions.includes('brandedClassification')
   if (ai) {
@@ -543,16 +564,21 @@ export async function runRows(
       `${surface} has no positions in Search Console. Sort by clicks, impressions, ctr or a gain or loss instead.`,
     )
   }
-  const range = dateWindow(input, 28)
-  const previous = earlierRange(range)
+  // Hours compare with the same hours a week earlier.
+  const hourly = hourAt >= 0 ? hourlyWindow(input, deps.now?.()) : null
+  const range = hourly?.range ?? dateWindow(input, 28)
+  const previous = hourly?.previous ?? earlierRange(range)
   // Search Console keeps 16 months, so days before keptFrom are missing,
   // not zero. An earlier period wholly before it is not read.
-  const keptFrom = shiftIsoDate(latestFinalGscDate(deps.now?.()), 1 - KEPT_DAYS)
+  const keptFrom =
+    hourly?.keptFrom ??
+    shiftIsoDate(latestFinalGscDate(deps.now?.()), 1 - KEPT_DAYS)
   const beforeGone = previous.endDate < keptFrom
   const query: Omit<SearchAnalyticsRequest, 'startDate' | 'endDate'> = {
     dimensions,
     type: SEARCH_TYPES[searchType],
     ...(ai ? { scope: 'generativeAi' as const } : {}),
+    ...(hourly ? { dataState: 'hourly_all' as const } : {}),
     maxRows: ROWS,
     ...(allFilters.length || lists.length
       ? {
@@ -574,10 +600,12 @@ export async function runRows(
   ])
   const pageAt = dimensions.indexOf('page')
   // Page URLs with #fragments are one page; their rows merge.
-  const merge = (rows: typeof current.rows) =>
-    pageAt < 0
+  const merge = (all: typeof current.rows) => {
+    const rows = hourly ? clockHours(all, hourAt) : all
+    return pageAt < 0
       ? rows
       : collapseFragmentPageRows(rows, { pageKeyIndex: pageAt }).rows
+  }
   const now = merge(current.rows)
   const then = merge(before?.rows ?? [])
   // A row missing from a period is a zero only when that period's read
@@ -587,6 +615,26 @@ export async function runRows(
   const thenCapped = (before?.rowsFetched ?? 0) >= ROWS
   const nowPartial = range.startDate < keptFrom
   const thenPartial = previous.startDate < keptFrom
+  // Google answers a brand split it does not make, and Discover, Google News
+  // and generative AI data it does not report, with no rows at all. That is
+  // unknown, not zero.
+  const mayBeUnreported = brandSplit || noQueries
+  const nowUnreported = mayBeUnreported && now.length === 0
+  const thenUnreported = mayBeUnreported && then.length === 0
+  const hourOf = (keys: string[]) => keys[hourAt] ?? ''
+  const unfinishedFrom = hourly
+    ? firstUnfinishedHour(
+        current,
+        now.map((row) => hourOf(row.keys)),
+        range,
+        deps.now?.(),
+      )
+    : null
+  const unfinished = (keys: string[]) =>
+    unfinishedFrom !== null && hourOf(keys) >= unfinishedFrom
+  // Google drops the oldest hours through the day, so a missing hour on the
+  // first day it keeps is unknown too.
+  const dropped = (hour: string) => hour.slice(0, 10) <= keptFrom
   const name = (keys: string[]) => keys.join('\u0000')
   // Dates never match across periods, so a date row pairs with the date the
   // same number of days into the earlier period.
@@ -598,7 +646,9 @@ export async function runRows(
           ? String(
               Math.round((Date.parse(key) - Date.parse(start)) / 86_400_000),
             )
-          : key,
+          : index === hourAt && start === range.startDate
+            ? weekBefore(key)
+            : key,
       ),
     )
   const earlier = new Map(
@@ -623,33 +673,53 @@ export async function runRows(
     const unknown =
       !old &&
       (thenCapped ||
+        thenUnreported ||
         (dateAt >= 0
           ? pairedDate(row.keys[dateAt] ?? '') < keptFrom
-          : thenPartial))
+          : hourly
+            ? dropped(weekBefore(hourOf(row.keys)))
+            : thenPartial))
+    // An hour still being counted is not compared with a finished one.
+    const open = unfinished(row.keys)
     const was = (value: number | undefined) => (unknown ? null : (value ?? 0))
     const clicksBefore = was(old?.clicks)
     const impressionsBefore = was(old?.impressions)
     return {
       ...Object.fromEntries(dimensions.map((d, i) => [d, row.keys[i]])),
+      ...(hourly ? { counted: open ? 'unfinished' : 'finished' } : {}),
       clicks: row.clicks,
       impressions: row.impressions,
       ctr: row.ctr,
       ...at(row.position),
       ...(dateAt >= 0 ? { previous_date: old?.keys[dateAt] ?? null } : {}),
       previous_clicks: clicksBefore,
-      clicks_change: clicksBefore === null ? null : row.clicks - clicksBefore,
+      clicks_change:
+        clicksBefore === null || open ? null : row.clicks - clicksBefore,
       previous_impressions: impressionsBefore,
       impressions_change:
-        impressionsBefore === null ? null : row.impressions - impressionsBefore,
+        impressionsBefore === null || open
+          ? null
+          : row.impressions - impressionsBefore,
       ...before_(old?.position ?? null),
     }
   })
-  if (dateAt < 0) {
-    const unknown = nowCapped || nowPartial
+  // Rare queries come and go by the hour, so one missing from an hour says
+  // nothing and is left out.
+  if (dateAt < 0 && !(hourly && dimensions.includes('query'))) {
     for (const old of then) {
       if (seen.has(keyOf(old.keys, previous.startDate))) continue
+      const keys = hourly
+        ? old.keys.map((key, i) => (i === hourAt ? weekAfter(key) : key))
+        : old.keys
+      if (unfinished(keys)) continue
+      const unknown =
+        nowCapped ||
+        nowPartial ||
+        nowUnreported ||
+        (hourly !== null && dropped(hourOf(keys)))
       rows.push({
-        ...Object.fromEntries(dimensions.map((d, i) => [d, old.keys[i]])),
+        ...Object.fromEntries(dimensions.map((d, i) => [d, keys[i]])),
+        ...(hourly ? { counted: 'finished' } : {}),
         clicks: unknown ? null : 0,
         impressions: unknown ? null : 0,
         ctr: unknown ? null : 0,
@@ -675,7 +745,8 @@ export async function runRows(
   kept.sort((a, b) =>
     dateAt >= 0 && !sort
       ? String(a.date).localeCompare(String(b.date))
-      : (sort ? SORT_VALUE[sort](b) - SORT_VALUE[sort](a) : 0) ||
+      : (hourly && !sort ? String(b.hour).localeCompare(String(a.hour)) : 0) ||
+        (sort ? SORT_VALUE[sort](b) - SORT_VALUE[sort](a) : 0) ||
         Number(b.clicks ?? 0) - Number(a.clicks ?? 0) ||
         Number(b.impressions ?? 0) - Number(a.impressions ?? 0) ||
         keysOf(a).localeCompare(keysOf(b)),
@@ -704,20 +775,45 @@ export async function runRows(
   }
   // Rows split only by date, device, country or appearance add up to the
   // property totals; query and page rows do not.
-  if (!dimensions.includes('query') && !dimensions.includes('page')) {
+  if (
+    !dimensions.includes('query') &&
+    !dimensions.includes('page') &&
+    !(nowUnreported && thenUnreported)
+  ) {
+    // Hours count only once finished, and only beside the same hour a week
+    // earlier.
+    const paired = hourly
+      ? rows.filter(
+          (row) =>
+            row.counted === 'finished' &&
+            row.clicks !== null &&
+            row.previous_clicks !== null,
+        )
+      : rows
     const sum = (key: string) =>
-      rows.reduce((total, row) => total + Number(row[key] ?? 0), 0)
-    const whole = (key: string) => rows.every((row) => row[key] !== null)
+      paired.reduce((total, row) => total + Number(row[key] ?? 0), 0)
+    const whole = (key: string) => paired.every((row) => row[key] !== null)
+    const hours = new Set(paired.map((row) => row.hour)).size
     notes.push(
-      `Totals: clicks ${sum('clicks')}, impressions ${sum('impressions')}; ${whole('previous_clicks') ? `previous period clicks ${sum('previous_clicks')}, impressions ${sum('previous_impressions')}` : 'no previous period total, since some of its days are missing'}.`,
+      hourly
+        ? hours
+          ? `Totals for the ${hours} finished hours Google also has a week earlier: clicks ${sum('clicks')}, impressions ${sum('impressions')}; a week earlier clicks ${sum('previous_clicks')}, impressions ${sum('previous_impressions')}.`
+          : 'No totals: Google has no finished hour here with the same hour a week earlier.'
+        : `Totals: ${nowUnreported ? 'none for these dates, since Google returned no rows for them' : `clicks ${sum('clicks')}, impressions ${sum('impressions')}`}; ${whole('previous_clicks') ? `previous period clicks ${sum('previous_clicks')}, impressions ${sum('previous_impressions')}` : thenUnreported ? 'no previous period total, since Google returned no rows for it' : 'no previous period total, since some of its days are missing'}.`,
     )
   }
   const kept16 = `Search Console keeps only 16 months, from ${keptFrom}`
-  notes.push(
-    beforeGone
-      ? `No comparison: the previous period, ${previous.startDate} to ${previous.endDate}, is before ${keptFrom}. ${kept16}, so previous values and changes are empty, not zero.`
-      : `Compared with ${previous.startDate} to ${previous.endDate}${thenPartial ? `. ${kept16}, so the previous numbers cover only ${keptFrom} to ${previous.endDate}; ${dateAt >= 0 ? 'days paired with earlier dates' : 'rows missing from those days'} have empty previous values and changes, not zero` : ''}${thenCapped ? '. The earlier period hit the row limit, so rows missing from it have empty previous values and changes, not zero' : ''}. ${noQueries ? '0 clicks and 0 impressions' : '0 clicks with no position'} means the row had no impressions in the current period.`,
-  )
+  if (hourly) {
+    notes.push(
+      `${HOURLY_NOTE}${hourly.cut ? ` These rows start at ${keptFrom}.` : ''} Each hour is beside the same hour a week earlier; it is empty, not zero, when Google no longer keeps that hour. ${rows.some((row) => row.counted === 'unfinished') ? `Google is still counting from ${unfinishedFrom?.replace('T', ' ')}, so those hours are unfinished: low numbers there are not a drop, and they show no change.` : now.length ? 'Every hour here is finished.' : 'Google returned no hours for these dates, which is not a measured zero: the newest hours arrive a few hours late.'}`,
+    )
+  } else {
+    notes.push(
+      beforeGone
+        ? `No comparison: the previous period, ${previous.startDate} to ${previous.endDate}, is before ${keptFrom}. ${kept16}, so previous values and changes are empty, not zero.`
+        : `Compared with ${previous.startDate} to ${previous.endDate}${thenPartial ? `. ${kept16}, so the previous numbers cover only ${keptFrom} to ${previous.endDate}; ${dateAt >= 0 ? 'days paired with earlier dates' : 'rows missing from those days'} have empty previous values and changes, not zero` : ''}${thenCapped ? '. The earlier period hit the row limit, so rows missing from it have empty previous values and changes, not zero' : ''}. ${nowUnreported ? 'Google returned no rows for the current period, so its values are empty, not zero.' : `${noQueries ? '0 clicks and 0 impressions' : '0 clicks with no position'} means the row had no impressions in the current period.`}`,
+    )
+  }
   if (nowPartial) {
     notes.push(
       `${kept16}, so this period's numbers cover only ${keptFrom} to ${range.endDate}.${dateAt < 0 ? ' Rows seen only in the previous period have empty current values, not zero.' : ''}`,
@@ -797,6 +893,7 @@ export async function runRows(
       // The first day Search Console still keeps, when these dates reach
       // back before it.
       ...(nowPartial || thenPartial ? { keptFrom } : {}),
+      ...(unfinishedFrom ? { unfinishedFrom } : {}),
       searchType,
       ...(ai ? { generativeAi: true } : {}),
       ...(input.brand ? { brand: input.brand } : {}),

@@ -132,13 +132,13 @@ export const sources: Source[] = [
       },
     ],
     limit:
-      'Search Console hides some rare queries and its last few days are not final. The reports use the latest final days and say when a section is empty or capped, rather than turning missing rows into a zero.',
+      'Search Console hides some rare queries and its last few days are not final. The reports use the latest final days, with hourly numbers for today and yesterday when you ask about a drop, and say when a section is empty or capped, rather than turning missing rows into a zero.',
     docs: { label: 'SEO report docs', href: '/docs/report' },
     faq: [
       {
         question: 'Is this an official Google Search Console MCP server?',
         answer:
-          'No. Google does not publish a Search Console MCP server. SEO Skill reads the official Search Console API with your own Google sign-in, so the numbers are the same ones you see in Search Console.',
+          'No. Google runs its own Search Console MCP server, but hasn’t announced or documented it, and it needs your own Google Cloud project. SEO Skill is a separate server that reads Google’s documented Search Console API with your own Google sign-in, so the numbers are the same ones you see in Search Console.',
       },
       {
         question: 'Is the Search Console MCP free?',

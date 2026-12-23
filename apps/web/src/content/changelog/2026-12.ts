@@ -4,6 +4,16 @@ export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-23',
     kind: 'Fixed',
+    title: 'The weekly crawl waits when your site asks it to slow down',
+    text: "When your site said it was busy or set a crawl delay, the daily index checks could start the crawl again before the wait was over. It now waits the full time, so a site that's often busy takes longer to crawl.",
+    link: {
+      href: '/docs/weekly-site-audit#the-weekly-crawl',
+      label: 'The weekly crawl',
+    },
+  },
+  {
+    date: '2026-12-23',
+    kind: 'Fixed',
     title: 'Weekly crawls finish on big sites with a lot of links',
     text: 'On a site with thousands of pages and hundreds of links on each, the weekly crawl could read every page and then stop before listing what it found. It now finishes and gives you the findings.',
     link: {

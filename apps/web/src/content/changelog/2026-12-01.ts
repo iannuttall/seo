@@ -4,6 +4,75 @@ import type { ChangelogEntry } from './index.ts'
 // split so each file stays under the lint's line limit.
 export const entries: ChangelogEntry[] = [
   {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Know why DataForSEO refused your own key',
+    text: 'When DataForSEO turns down your own key, for example because an IP allowlist blocks our server or your balance ran out, your agent now tells you what’s wrong and what to change.',
+    link: {
+      href: '/docs/keys#when-dataforseo-refuses-your-key',
+      label: 'When DataForSEO refuses your key',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'New',
+    title: 'Indexing results for pages you submit to Google',
+    text: 'When you submit pages to Google for indexing on your plan, you can now see which ones Google indexed and which it still hadn’t after about 14 days. Ask your agent any time, read each site’s Monday summary or turn on a daily email.',
+    link: {
+      href: '/docs/alerts#google-submission-results',
+      label: 'Google submission results',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Follow up to 10 competitors',
+    text: 'Your business context now keeps up to 10 competitors, up from 5. AI answer checks and your tracked searches judge every one of them at no extra cost.',
+    points: [
+      'The weekly competitor keyword check reads all of them too, within its usual spending cap.',
+    ],
+    link: {
+      href: '/docs/ai-visibility#share-of-voice-against-your-competitors',
+      label: 'Share of voice',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Monday emails are quicker to read',
+    text: 'Each Monday summary now gives one plain line for each part of your week. Your inbox shows the site’s clicks and impressions before you open it. Ask your agent for the detail behind any line.',
+    points: [
+      'AI answers now say whether an answer links to your site, mentions it, or stopped doing either.',
+    ],
+    link: {
+      href: '/docs/alerts#weekly-summary',
+      label: 'Weekly summary',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Improved',
+    title: 'Background runs that fail are given back and say so',
+    text: 'When a weekly crawl, competitor or AI answer check, or internal links run stops on an error, what it used now goes back to your balance by itself. Your weekly audit and your agent tell you it stopped and wasn’t charged.',
+    points: [
+      'Your agent no longer starts a new internal links run after a failed one until you ask.',
+    ],
+    link: {
+      href: '/docs/usage#when-a-run-fails',
+      label: 'When a run fails',
+    },
+  },
+  {
+    date: '2026-12-07',
+    kind: 'Fixed',
+    title: 'Moving up to a bigger plan goes through',
+    text: 'Moving to a bigger plan from the account page or your agent failed and said your card was the problem, though nothing was charged. It now goes through on your saved card, and a problem on our side no longer blames your card.',
+    link: {
+      href: '/docs/usage#let-your-agent-manage-the-plan',
+      label: 'Let your agent manage the plan',
+    },
+  },
+  {
     date: '2026-12-06',
     kind: 'Fixed',
     title: 'Weekly crawls finish when a page is listed twice',

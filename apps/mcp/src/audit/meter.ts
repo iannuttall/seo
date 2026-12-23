@@ -20,6 +20,18 @@ export class Meter {
     return rows
   }
 
+  // The rows one at a time, for results too big to hold at once. Run no
+  // other statement and await nothing until the loop ends.
+  *each<T extends Record<string, SqlStorageValue>>(
+    query: string,
+    ...bindings: unknown[]
+  ): Generator<T> {
+    const cursor = this.storage.sql.exec<T>(query, ...bindings)
+    yield* cursor
+    this.rowsRead += cursor.rowsRead
+    this.rowsWritten += cursor.rowsWritten
+  }
+
   one<T extends Record<string, SqlStorageValue>>(
     query: string,
     ...bindings: unknown[]

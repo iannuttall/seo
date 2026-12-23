@@ -49,6 +49,12 @@ function openAuditDb() {
       meter.rowsWritten += cursor.rowsWritten
       return rows
     },
+    each<T extends Record<string, SqlStorageValue>>(
+      query: string,
+      ...bindings: unknown[]
+    ): Iterable<T> {
+      return meter.all<T>(query, ...bindings)
+    },
     one<T extends Record<string, SqlStorageValue>>(
       query: string,
       ...bindings: unknown[]

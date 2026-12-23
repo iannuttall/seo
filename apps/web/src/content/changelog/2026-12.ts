@@ -3,6 +3,16 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-23',
+    kind: 'New',
+    title: 'Fixes you can make on a Shopify store',
+    text: "When your site runs on Shopify, your agent makes each fix through Shopify's own connector or CLI instead of asking for a code change, and tells you where it lives in Shopify. Setup now asks about your products, orders and average order value.",
+    link: {
+      href: '/docs/next#fix-a-shopify-store',
+      label: 'Fix a Shopify store',
+    },
+  },
+  {
+    date: '2026-12-23',
     kind: 'Fixed',
     title: 'The weekly crawl waits when your site asks it to slow down',
     text: "When your site said it was busy or set a crawl delay, the daily index checks could start the crawl again before the wait was over. It now waits the full time, so a site that's often busy takes longer to crawl.",

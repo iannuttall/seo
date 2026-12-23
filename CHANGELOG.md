@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.107.0
+
+### Added
+
+- `seo lint` (and `seo_lint` on the MCP tools) has a `joined-clauses`
+  warning, under `copy`, for each colon or semicolon that joins two full
+  clauses. Colons before a list or a quotation, and after a short label,
+  are left alone. Runs with `--fail-on warning` now fail on these too.
+- More stock AI phrases are caught. Strong ones, such as "a stark
+  reminder", are errors, and ones people also use, such as "valuable
+  insights", are warnings.
+
+### Fixed
+
+- Names, such as Jennifer Garner, and literal uses, such as a key that
+  unlocks a door or robust standard errors, are no longer flagged as AI
+  words.
+
 ## 0.106.0
 
 ### Added

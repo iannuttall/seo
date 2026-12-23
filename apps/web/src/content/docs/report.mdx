@@ -128,7 +128,7 @@ The quick wins, low CTR, striking distance and content decay sections are covere
 | `second-page` | Pages with an average position of 11 to 20, and their queries. |
 | `content-decay` | Query and page pairs that lost clicks against the previous period. |
 | `cannibalization` | Queries where more than one of your pages gets impressions, with each page's share. |
-| `traffic-drop` | Daily clicks and impressions checked for sudden changes, with Google updates whose dates overlap. |
+| `traffic-drop` | Daily clicks and impressions checked for sudden changes, with Google updates whose dates overlap, and [the last 24 hours](#see-whether-clicks-dropped-today). |
 | `ai-queries` | Queries that look like AI conversations and agent searches: replies such as "yes", follow-ups such as "what about…" or "how much is it", agent prompts, search operators and long chat-style questions. Rewordings are grouped into one question, and follow-ups that reach one page on one day are joined into trails. A heuristic, covering the last 90 days. |
 | `image-search` | Pages that show in Google Images, most image impressions first, with their clicks against the previous period. The top 20 are fetched live and checked for images with no alt text or empty alt text, file names such as IMG_0023, background images set in CSS, and a missing og:image. |
 | `google-updates` | The latest Google ranking update laid over your clicks: the update's days against the same number of days before, whether that is more movement than usual for your site, and the folders, pages and queries that moved most, with brand and not brand, devices, market groups, the pages that moved on searches not about the brand, and the top Google Lens pages. Add an end date for an earlier update. |
@@ -328,6 +328,18 @@ The report uses the latest final Search Console data, which is the last 28 days,
 ```prompt
 Run the SEO report for example.com from 1 to 28 September 2026
 ```
+
+## See whether clicks dropped today
+
+```prompt
+Did example.com's clicks drop today or yesterday?
+```
+
+The report stops at the last day of final data, a few days back. The `traffic-drop` section adds what has happened since: clicks and impressions for the last 24 hours Google has finished counting, against the same hours a week earlier, and the total for each day after the final data.
+
+Treat it as an early sign. One day against one day swings a lot on a small site, and Google can still change these numbers. The hours Google is still counting are left out, so a half-counted evening never looks like a drop. When you ask for your own end date, the section leaves this part out.
+
+To see which pages are behind a fall, ask for the [hours by page](/docs/data#hour-by-hour).
 
 ## Questions people ask AI
 

@@ -10,7 +10,7 @@ The overview compares the site's clicks, impressions, CTR and position with the 
 
 ## Which section answers which question
 
-- Traffic fell or rose suddenly. Use traffic-drop, which finds the day a lasting change started and the Google updates within 3 days of it.
+- Traffic fell or rose suddenly. Use traffic-drop, which finds the day a lasting change started and the Google updates within 3 days of it, and compares the last 24 finished hours with the same hours a week earlier, for a drop today or yesterday.
 - A Google update may have hit the site. Use google-updates. `references/indexing.md` explains how to report it.
 - Pages that could get more clicks soon. Use quick-wins for positions 4 to 10 with a CTR below the site's own curve, and striking-distance for searches just outside the top positions.
 - Titles and snippets to rewrite. Use low-ctr for positions 1 to 4 with a CTR below the site's curve, and high-ctr for the site's own examples that beat it.
@@ -34,6 +34,6 @@ The overview compares the site's clicks, impressions, CTR and position with the 
 
 ## Reading the numbers
 
-- Search Console dates follow the Pacific time zone and stop at the last day of final data, so the newest few days are left out on purpose.
+- Search Console dates follow the Pacific time zone and stop at the last day of final data, so the newest few days are left out on purpose. For those days, use `seo_data` with the hour dimension: the last 10 days, each hour beside the same hour a week earlier. Never read an hour marked unfinished as a drop.
 - Keep each source's own metric names. A Clicky visit, a Simple Analytics visitor and a Google Analytics session are different counts.
 - A section with few rows can mean little data. Say how much data a finding rests on.

@@ -281,6 +281,7 @@ export async function searchAnalyticsRows(
   const url = `${GSC}/sites/${encodeURIComponent(site)}/searchAnalytics/query`
   let startRow = 0
   let calls = 0
+  let firstIncompleteHour: string | undefined
   const shape = queryShape(body, maxRows)
   while (true) {
     const remaining =
@@ -291,7 +292,10 @@ export async function searchAnalyticsRows(
       remaining ?? PAGE_ROWS,
       PAGE_ROWS,
     )
-    const json = await googleJson<{ rows?: GscRow[] }>(gfetch, url, {
+    const json = await googleJson<{
+      rows?: GscRow[]
+      metadata?: { firstIncompleteHour?: string }
+    }>(gfetch, url, {
       ...options,
       label: 'Search Console',
       subject: site,
@@ -308,6 +312,7 @@ export async function searchAnalyticsRows(
       },
     })
     calls += 1
+    firstIncompleteHour ??= json.metadata?.firstIncompleteHour
     const page = json.rows ?? []
     rows.push(...page)
     if (
@@ -318,7 +323,12 @@ export async function searchAnalyticsRows(
     }
     startRow += rowLimit
   }
-  return { rows, calls, rowsFetched: rows.length }
+  return {
+    rows,
+    calls,
+    rowsFetched: rows.length,
+    ...(firstIncompleteHour ? { firstIncompleteHour } : {}),
+  }
 }
 
 export type SearchConsoleSite = {

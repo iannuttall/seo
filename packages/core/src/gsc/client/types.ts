@@ -16,7 +16,9 @@ export interface SearchAnalyticsRequest {
   // Mode, AI in Discover), for web, webMultimodal and discover. No
   // position and no query dimension.
   scope?: 'overall' | 'generativeAi'
-  dataState?: 'final' | 'all'
+  // all adds days still being counted. hourly_all goes with the hour
+  // dimension, which returns nothing without it.
+  dataState?: 'final' | 'all' | 'hourly_all'
   rowLimit?: number
   maxRows?: number
   startRow?: number
@@ -52,6 +54,8 @@ export type SearchAnalyticsResult = {
   rows: GscRow[]
   calls: number
   rowsFetched: number
+  // hourly_all by hour only: the first hour Google is still counting.
+  firstIncompleteHour?: string
 }
 
 /**

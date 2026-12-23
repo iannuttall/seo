@@ -1,6 +1,6 @@
 {
   "name": "seo",
-  "version": "0.104.1",
+  "version": "0.105.0",
   "mcpName": "dev.seoskill/seo",
   "description": "Fix your SEO and win customers from Google and AI answers. Your agent finds where Google and ChatGPT send your buyers to competitors, then fixes your pages to win them back and builds the ones you're missing. An SEO and AEO skill, CLI and Google Search Console MCP server.",
   "type": "module",
@@ -114,12 +114,9 @@
     "@types/node": "^22.20.8",
     "citty": "^0.2.2",
     "cli-table3": "^0.6.5",
-    "defuddle": "^0.19.13",
-    "htmlparser2": "10.1.0",
     "jsonc-parser": "^3.3.1",
     "libsql": "^0.5.29",
     "lighthouse": "13.8.0",
-    "linkedom": "^0.18.14",
     "open": "^11.0.4",
     "p-queue": "^9.3.5",
     "p-retry": "^8.0.1",
@@ -138,6 +135,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "linkedom": "^0.18.14",
     "tsdown": "^0.23.11",
     "turbo": "^2.11.17",
     "typescript": "^6.0.3"

@@ -49,6 +49,7 @@ import {
   recordHistory,
   runHistory,
 } from './history.js'
+import { latestHours } from './hourly.js'
 import { imageChecksText, imageSearchReport } from './image-search.js'
 import {
   ISSUES_SECTION,
@@ -721,6 +722,18 @@ async function oneSection(
       }
     }
   }
+  // Final data stops days back, so a drop from today or yesterday shows only
+  // in the hours. A failed read never stops the report.
+  let hours = ''
+  if (section === 'traffic-drop' && !input.endDate) {
+    try {
+      const latest = await latestHours(read, site, range.endDate, now())
+      report.latestHours = latest.data
+      hours = `${latest.text} ${deps.call('data', { site, dimensions: 'hour' })} gives every hour, and dimensions hour,page with sort clicks_loss the pages behind a fall.`
+    } catch (error) {
+      hours = `Latest hours: could not be read. ${error instanceof Error ? error.message : String(error)}`
+    }
+  }
   let checked: PageFacts[] = []
   let loops: RedirectLoop[] = []
   const merged: string[] = []
@@ -759,6 +772,7 @@ async function oneSection(
     if (loops.length) report.redirectLoops = loops
   }
   const notes: string[] = money ? [money] : []
+  if (hours) notes.push(hours)
   if (PAGE_CHECKS.has(section) && !checkPages) {
     notes.push(notForProfile(propertyOf(site), 'live page checks'))
   }

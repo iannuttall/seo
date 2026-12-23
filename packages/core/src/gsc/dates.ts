@@ -23,10 +23,13 @@ export function shiftIsoDate(date: string, days: number): string {
   return value.toISOString().slice(0, 10)
 }
 
+// Today on Search Console's calendar.
+export function gscToday(now = new Date()): string {
+  return dateInTimeZone(now, GSC_TIME_ZONE).toISOString().slice(0, 10)
+}
+
 export function latestFinalGscDate(now = new Date()): string {
-  const pacificToday = dateInTimeZone(now, GSC_TIME_ZONE)
-  pacificToday.setUTCDate(pacificToday.getUTCDate() - GSC_FINAL_DATA_LAG_DAYS)
-  return pacificToday.toISOString().slice(0, 10)
+  return shiftIsoDate(gscToday(now), -GSC_FINAL_DATA_LAG_DAYS)
 }
 
 export function finalGscDateRange(

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.105.0
+
+### Added
+
+- `seo data --dimensions hour` (and `seo_data` on the MCP tools) returns
+  Search Console clicks and impressions by hour for the last 10 days, each
+  hour beside the same hour a week earlier. Hours are in Pacific time.
+  Hours Google is still counting are marked and left out of totals and
+  changes.
+- The `traffic-drop` section adds the last 24 finished hours unless you
+  give it an end date.
+
+### Fixed
+
+- A brand split Google does not make, and AI, Discover or Google News data
+  it does not report, no longer comes back as 0 clicks and 0 impressions.
+  The values are empty.
+- A TikTok Search Console property shows its account name and matches
+  links to that TikTok profile.
+- Search Console data that is not final is no longer kept in the local
+  cache for a day.
+- The package no longer installs a `domutils` with a high severity
+  advisory (GHSA-67qx-9g9r-35qr). `defuddle`, `htmlparser2` and `linkedom`
+  are bundled instead of installed separately.
+
 ## 0.104.1
 
 ### Fixed

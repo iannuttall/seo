@@ -13,6 +13,30 @@ export const entries: ChangelogEntry[] = [
   },
   {
     date: '2026-12-23',
+    kind: 'New',
+    title: 'See whether clicks dropped today',
+    text: 'Ask your agent if clicks fell today or yesterday and it compares the last 24 hours with the same hours a week earlier, instead of waiting days for final Search Console data.',
+    points: [
+      'Follow a launch hour by hour, for one page, a folder or the whole site.',
+      'Hours Google is still counting are marked, so they never look like a drop.',
+    ],
+    link: {
+      href: '/docs/report#see-whether-clicks-dropped-today',
+      label: 'See whether clicks dropped today',
+    },
+  },
+  {
+    date: '2026-12-23',
+    kind: 'Fixed',
+    title: 'Data Google leaves out no longer reads as zero',
+    text: 'When Google gives no split between brand and other searches for a site or social profile, raw rows showed 0 clicks and 0 impressions as the total. They now leave the total out and say why.',
+    link: {
+      href: '/docs/data#brand-countries-and-devices',
+      label: 'Brand, countries and devices',
+    },
+  },
+  {
+    date: '2026-12-23',
     kind: 'Fixed',
     title: 'The weekly crawl waits when your site asks it to slow down',
     text: "When your site said it was busy or set a crawl delay, the daily index checks could start the crawl again before the wait was over. It now waits the full time, so a site that's often busy takes longer to crawl.",

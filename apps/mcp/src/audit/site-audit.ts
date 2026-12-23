@@ -897,7 +897,8 @@ export class SiteAudit extends DurableObject<Env> {
     )
     const finished = this.run(meter)
     if (finished) await this.pushSummary(site, finished)
-    await recordBrokenCrawl(this.env, site.user_id, run, summary)
+    // Read again after analyse, which may have saved why the run failed.
+    await recordBrokenCrawl(this.env, site.user_id, finished ?? run, summary)
   }
 
   // Once a run, after the crawl: the key pages asked for as AI agents, then

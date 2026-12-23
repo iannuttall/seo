@@ -192,8 +192,8 @@ const BACKGROUND_SQL = Object.values(BACKGROUND)
 // A background run's error, or its saved message, as a fixed reason that
 // names no site or URL: the error's own reason when it has one (Search
 // Console and provider errors), a robots.txt status, a timeout with its
-// type and throwing function, or else only the kind of error. The message
-// itself is never kept.
+// type and throwing function, a crawl whose findings step kept dying, or else
+// only the kind of error. The message itself is never kept.
 export function fixedReason(error: unknown): string {
   const known = (error as { reason?: unknown } | null)?.reason
   if (typeof known === 'string' && known) return known
@@ -213,6 +213,12 @@ export function fixedReason(error: unknown): string {
   if (/ redirects to .* outside /.test(text)) {
     return 'the start URL redirects outside the property'
   }
+  // The weekly crawl's saved error when its findings step kept dying
+  // (audit/rules.ts analyse).
+  const tries = /^Its findings could not be worked out after (\d+) tries/.exec(
+    text,
+  )
+  if (tries) return `findings failed after ${tries[1]} tries`
   const name = (error as { name?: unknown } | null)?.name
   if (name === 'TimeoutError' || /timed? ?out|timeout/i.test(text)) {
     // A thrown timeout with no reason of its own names its type and where

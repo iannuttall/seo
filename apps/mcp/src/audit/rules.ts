@@ -173,7 +173,9 @@ function linkRules(
   const linkFailed = new Map<string, Hit>()
   const markdownBroken = new Map<string, Hit>()
 
-  for (const page of meter.all<{ url: string; links: string }>(
+  // One page at a time: every page's links together can pass the Worker's
+  // 128 MB of memory.
+  for (const page of meter.each<{ url: string; links: string }>(
     "SELECT url, links FROM pages WHERE state = 'fetched' AND links IS NOT NULL",
   )) {
     let links: { u?: unknown; m?: unknown }[]

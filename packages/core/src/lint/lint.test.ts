@@ -224,3 +224,29 @@ test('Unicode hyphens from a model match and count like "-", and the excerpt kee
     )
   }
 })
+
+// Clause-joining colons reached published copy because only a pile-up of
+// four was reported.
+test('one colon that joins two clauses is a warning, and one before a list is not', () => {
+  const joined = (text: string) =>
+    lintText(text, { format: 'md' })
+      .findings.filter((finding) => finding.rule === 'joined-clauses')
+      .map((finding) => [finding.level, finding.category])
+  assert.deepEqual(
+    joined('It works differently: your agent runs the research.'),
+    [['warning', 'copy']],
+  )
+  assert.deepEqual(joined('No card is needed; the trial ends by itself.'), [
+    ['warning', 'copy'],
+  ])
+  for (const text of [
+    'Your agent can check one page: its live status, title and tags.',
+    'The plan has three steps: fix the links, publish the pages, and ask the authors.',
+    'The report has two parts: the pages people visit and the searches they use.',
+    'Price: it starts at $10 a month.',
+    'We visited Leeds, England; Lyon, France; and Turin, Italy.',
+    'Her reply was short: "It works."',
+  ]) {
+    assert.deepEqual(joined(text), [], text)
+  }
+})

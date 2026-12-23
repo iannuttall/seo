@@ -3246,6 +3246,206 @@
       "id": "control-562",
       "text": "We don't crawl staging sites. We crawl the production domain you added.",
       "expect": null
+    },
+    {
+      "id": "tell-363",
+      "text": "You don't need to ask for it: it arrives with the step.",
+      "expect": ["joined-clauses"]
+    },
+    {
+      "id": "tell-364",
+      "text": "Fix the pages marked urgent first: submitting a redirect doesn't help.",
+      "expect": ["joined-clauses"]
+    },
+    {
+      "id": "tell-365",
+      "text": "Block the crawler and you drop out of its answers: Google says it can't cite a page it can't read.",
+      "expect": ["joined-clauses"]
+    },
+    {
+      "id": "tell-366",
+      "text": "The trial is short; you need a card to start it.",
+      "expect": ["joined-clauses"]
+    },
+    {
+      "id": "tell-367",
+      "text": "The outage was a stark reminder that backups matter.",
+      "expect": ["significance-inflation"]
+    },
+    {
+      "id": "tell-368",
+      "text": "The value of a clean sitemap cannot be overstated.",
+      "expect": ["significance-inflation"]
+    },
+    {
+      "id": "tell-369",
+      "text": "Our unwavering commitment to customers drives every release.",
+      "expect": ["significance-inflation"]
+    },
+    {
+      "id": "tell-370",
+      "text": "The launch had a profound impact on how teams plan content.",
+      "expect": ["significance-inflation"]
+    },
+    {
+      "id": "tell-371",
+      "text": "The study highlights the importance of internal links.",
+      "expect": ["significance-inflation"]
+    },
+    {
+      "id": "tell-372",
+      "text": "The conference was a vibrant kaleidoscope of ideas.",
+      "expect": ["cliche"]
+    },
+    {
+      "id": "tell-373",
+      "text": "Search is woven into the fabric of how people shop.",
+      "expect": ["cliche"]
+    },
+    {
+      "id": "tell-374",
+      "text": "The course gives you a deeper understanding of search.",
+      "expect": ["cliche"]
+    },
+    {
+      "id": "tell-375",
+      "text": "The dashboard offers valuable insights for your team.",
+      "expect": ["cliche"]
+    },
+    {
+      "id": "tell-376",
+      "text": "It's crucial to audit your site often.",
+      "expect": ["filler"]
+    },
+    {
+      "id": "tell-377",
+      "text": "In a world where everyone publishes, quality wins.",
+      "expect": ["stock-opener"]
+    },
+    {
+      "id": "tell-378",
+      "text": "Did this work for you? Let me know in the comments.",
+      "expect": ["generic-closer"]
+    },
+    {
+      "id": "tell-379",
+      "text": "The key unlocks the door to lasting growth.",
+      "expect": ["banned-word"]
+    },
+    {
+      "id": "tell-380",
+      "text": "We leverage the crawl to find thin pages.",
+      "expect": ["banned-word"]
+    },
+    {
+      "id": "tell-381",
+      "text": "The city is a rich tapestry of cultures.",
+      "expect": ["ai-vocabulary"]
+    },
+    {
+      "id": "control-563",
+      "text": "We interviewed Jennifer Garner in March. A week later Garner sent us her notes.",
+      "expect": null
+    },
+    {
+      "id": "control-564",
+      "text": "The spare key unlocks the back door of the shop.",
+      "expect": null
+    },
+    {
+      "id": "control-565",
+      "text": "I couldn't unlock my phone with a wet thumb.",
+      "expect": null
+    },
+    {
+      "id": "control-566",
+      "text": "The table reports robust standard errors, clustered by store.",
+      "expect": null
+    },
+    {
+      "id": "control-567",
+      "text": "The median is robust to outliers, so we used it for prices.",
+      "expect": null
+    },
+    {
+      "id": "control-568",
+      "text": "The designer drew a seamless pattern for the wallpaper.",
+      "expect": null
+    },
+    {
+      "id": "control-569",
+      "text": "A second offer gave her more leverage in the salary talks.",
+      "expect": null
+    },
+    {
+      "id": "control-570",
+      "text": "The king split his realm in two, and each half of the realm got its own court.",
+      "expect": null
+    },
+    {
+      "id": "control-571",
+      "text": "The museum hung one tapestry in the hall and a second tapestry by the stairs.",
+      "expect": null
+    },
+    {
+      "id": "control-572",
+      "text": "Passengers embark from pier 4 at noon, and cars embark at pier 6.",
+      "expect": null
+    },
+    {
+      "id": "control-573",
+      "text": "The parking desk is one level up from the lobby.",
+      "expect": null
+    },
+    {
+      "id": "control-574",
+      "text": "The water is warm by June, so let's dive in the lake before lunch.",
+      "expect": null
+    },
+    {
+      "id": "control-575",
+      "text": "Buckle up the kids before you start the car.",
+      "expect": null
+    },
+    {
+      "id": "control-576",
+      "text": "The planet has molten iron at its core.",
+      "expect": null
+    },
+    {
+      "id": "control-577",
+      "text": "The dig turned up a bronze shield and a double-edged sword.",
+      "expect": null
+    },
+    {
+      "id": "control-578",
+      "text": "The burger's secret sauce is mayo with chopped pickles.",
+      "expect": null
+    },
+    {
+      "id": "control-579",
+      "text": "The power of two nearest to 1,000 is 1,024.",
+      "expect": null
+    },
+    {
+      "id": "control-580",
+      "text": "I had to read that again because I had missed the date.",
+      "expect": null
+    },
+    {
+      "id": "control-581",
+      "text": "Here's the thing you left on the train.",
+      "expect": null
+    },
+    {
+      "id": "control-582",
+      "text": "She paused and let that sink in before she carried on.",
+      "expect": null
+    },
+    {
+      "id": "control-583",
+      "text": "The photo above her desk is a constant reminder of home.",
+      "expect": null
     }
   ]
 }

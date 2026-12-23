@@ -12,6 +12,7 @@ import {
   triads,
   vocabularyCluster,
 } from './rules-counted.js'
+import { JOIN_RULES, joinedClauses } from './rules-joins.js'
 import {
   anaphora,
   countAnnouncement,
@@ -43,6 +44,7 @@ export const STRUCTURE_RULES: Record<string, RuleInfo> = {
   vocabularyCluster: COUNTED_RULES.vocabularyCluster as RuleInfo,
   triad: COUNTED_RULES.triad as RuleInfo,
   inventedLabel: COUNTED_RULES.inventedLabel as RuleInfo,
+  joinedClauses: JOIN_RULES.joinedClauses as RuleInfo,
   colonDensity: COUNTED_RULES.colonDensity as RuleInfo,
   pseudoCleft: COUNTED_RULES.pseudoCleft as RuleInfo,
   boldEmphasis: BOLD_RULES.boldEmphasis as RuleInfo,
@@ -62,6 +64,7 @@ export function runStructureRules(ctx: Context) {
   vocabularyCluster(ctx)
   triads(ctx)
   countedPatterns(ctx)
+  joinedClauses(ctx)
   colonDensity(ctx)
   boldLabels(ctx)
   boldEmphasis(ctx)

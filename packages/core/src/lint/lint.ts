@@ -135,8 +135,11 @@ function overlaps(a: Hit | ReviewHit, b: Hit | ReviewHit) {
   return a.block === b.block && a.start < b.end && b.start < a.end
 }
 
+// Both report a colon, so one colon gets the more specific of the two.
+const COLON_RULES = new Set(['joined-clauses', 'colon-density'])
+
 // Two AI-pattern rules on the same words: keep the error, then the more
-// specific rule. Copy and SEO rules always stand on their own.
+// specific rule. Other copy and SEO rules always stand on their own.
 function dedupe(hits: Hit[]): Hit[] {
   const sorted = [...hits].sort(
     (a, b) =>
@@ -150,7 +153,8 @@ function dedupe(hits: Hit[]): Hit[] {
       (other) =>
         overlaps(hit, other) &&
         (other.rule === hit.rule ||
-          (AI_RULES.has(hit.rule) && AI_RULES.has(other.rule))),
+          (AI_RULES.has(hit.rule) && AI_RULES.has(other.rule)) ||
+          (COLON_RULES.has(hit.rule) && COLON_RULES.has(other.rule))),
     )
     if (!clash) kept.push(hit)
   }
@@ -191,7 +195,9 @@ export function lintText(text: string, options: LintOptions = {}): LintResult {
   const checks = (category: LintCategory) => !only || only.has(category)
   const ruleCategory = (rule: string) => RULE_CATEGORY.get(rule) ?? 'copy'
 
-  const hits = dedupe(ctx.hits).filter((hit) => checks(ruleCategory(hit.rule)))
+  // Limited to the checked categories first, so a rule that is not reported
+  // never hides one that is.
+  const hits = dedupe(ctx.hits.filter((hit) => checks(ruleCategory(hit.rule))))
   const findings: LintFinding[] = []
   for (const hit of hits) {
     const at = position(doc, hit.block, hit.start)

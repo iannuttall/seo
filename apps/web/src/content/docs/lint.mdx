@@ -12,6 +12,8 @@ Use it on a draft before you publish, or on a page that reads flat and you canno
 
 It also flags a stray word tacked on after a comma, such as "Thirty articles a month, published", and the hooks that make social posts read as AI, such as "insanely helpful", "Hot take:" and "Link below ↓". A name written with a capital in the middle of a sentence, such as Profound, counts as a name everywhere on the page, so a company name isn't flagged as an AI word. The same word in lower case still is.
 
+Words used literally aren't flagged either, such as a key that unlocks a door, robust standard errors or a tapestry in a museum.
+
 It does not guess who wrote the page. Each finding names a pattern you can see in the line, so you decide what to change.
 
 ## Plan or review a page with an example
@@ -140,6 +142,18 @@ The check finds these in three ways:
 - An ending that claims hidden knowledge, such as "most teams are missing", "every team should see", "people keep overlooking", "doesn't get enough attention" or "that stood out to me", is an error. Cut the setup and state the finding.
 - A sentence that ranks a point with "the one I would watch", "the one agencies can act on" or "the one I'd build around" comes back to review, because "the one I'd write first" is often a real decision. Keep it when the next words give the reason.
 - Lines that grade a point, such as "The X point is a useful audit prompt", are too varied for a pattern, so every result asks your agent to read the copy for them.
+
+## Split sentences joined by a colon or semicolon
+
+"It works differently: your agent runs the research" is two sentences held together by a colon. The check gives each one a warning, and does the same for a semicolon, as in "The trial is short; you need a card."
+
+```prompt
+Check my pricing page draft for colons and semicolons that join two sentences, and split them
+```
+
+Each finding shows the words on both sides of the mark. Use a full stop, or a plain word such as "because" or "so". A colon before a list or a quotation is left alone, and so is a label such as "Price:".
+
+This is house style, so it's counted under `copy`. People join sentences this way too, so a finding says nothing about who wrote the page. If your own style allows it, ask your agent to skip the `joined-clauses` rule.
 
 ## Fix a finding without adding facts
 

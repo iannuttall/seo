@@ -1,12 +1,13 @@
 import {
   type Context,
-  insideQuotes,
   RHYTHM_KINDS,
   type RuleInfo,
   SENTENCE_KINDS,
 } from './engine.js'
 import { PREPOSITIONS } from './rules-contrast.js'
-import { sentenceAt, verbless, words } from './text.js'
+import { clauseAfter, midSentenceColons } from './rules-joins.js'
+import { capitalisedNames } from './rules-literal.js'
+import { verbless, words } from './text.js'
 import type { Block } from './types.js'
 
 // Rules that count a pattern across the document: AI vocabulary, formula
@@ -55,29 +56,6 @@ const TIER2 =
   /\b(?:crucial(?:ly)?|pivotal|vibrant|comprehensive|enhanc(?:e|es|ed|ing|ement)|foster(?:s|ed|ing)?|harness(?:es|ed|ing)?|navigat(?:e|es|ed|ing)|streamlin(?:e|es|ed|ing)|empower(?:s|ed|ing|ment)?|elevat(?:e|es|ed|ing)|unleash(?:es|ed|ing)?|transformative|nuanced?|myriad|plethora|encompass(?:es|ed|ing)?|cultivat(?:e|es|ed|ing)|resonat(?:e|es|ed|ing)|cornerstone|poised|burgeoning|nascent|quintessential|overarching|actionable|impactful|landscape|ecosystem|journey|additionally|notably|moreover|furthermore|profound(?:ly)?|quietly|fundamentally|remarkabl[ey]|arguably|invaluable|deeply (?:rooted|committed|integrated|personal|meaningful))\b/gi
 const TECHNICAL = /^(?:comprehensive|ecosystem|streamlin|navigat)/i
 
-// Text before a word that starts a sentence, a heading or a quote, where a
-// capital letter says nothing about whether the word is a name.
-const SENTENCE_START = /(?:^|[.!?:;"\u201c'\u2018([\u2013\u2014-])$/
-
-// Words from the list that the document's prose capitalises mid-sentence,
-// such as the company Profound. They are names there, so they are names
-// everywhere in the document, including in a heading or title. Headings are
-// not read for names, because Title Case capitalises every word.
-function namesIn(blocks: Block[]): Set<string> {
-  const names = new Set<string>()
-  for (const block of blocks) {
-    if (!['paragraph', 'list', 'quote', 'prop'].includes(block.kind)) continue
-    for (const found of block.norm.matchAll(TIER2)) {
-      const first = found[0][0] ?? ''
-      if (first === first.toLowerCase()) continue
-      const raw = block.norm.slice(0, found.index ?? 0)
-      if (/\n\s*$/.test(raw) || SENTENCE_START.test(raw.trimEnd())) continue
-      names.add(found[0].toLowerCase())
-    }
-  }
-  return names
-}
-
 export function vocabularyCluster(ctx: Context) {
   const rule = COUNTED_RULES.vocabularyCluster as RuleInfo
   if (ctx.level(rule) === 'off') return
@@ -90,7 +68,7 @@ export function vocabularyCluster(ctx: Context) {
     'description',
     'title',
   ])
-  const names = namesIn(blocks)
+  const names = capitalisedNames(ctx, [TIER2])
   for (const block of blocks) {
     const seen = new Map<string, number>()
     TIER2.lastIndex = 0
@@ -294,53 +272,20 @@ export function countedPatterns(ctx: Context) {
 
 // Colons inside a sentence, used as a pause ("Rendering isn't the problem:
 // the text is in the HTML") or to lead into an inline list. One is ordinary
-// punctuation; at three or more per 1,000 words it is an AI habit. Not
-// counted: a colon that ends its block (it introduces a list or table), a
-// short label with no verb ("The fix:"), one before a quotation, and one
-// inside quotes or link text, such as a cited title.
+// punctuation; at three or more per 1,000 words it is an AI habit.
 export function colonDensity(ctx: Context) {
   const rule = COUNTED_RULES.colonDensity as RuleInfo
   if (ctx.level(rule) === 'off') return
-  const found: Array<{ block: Block; start: number; end: number }> = []
-  for (const block of ctx.blocks(SENTENCE_KINDS)) {
-    const sentences = ctx.sentences(block)
-    for (const match of block.norm.matchAll(/:\s+(?=\S)/g)) {
-      const at = match.index ?? 0
-      const after = block.norm.slice(at + match[0].length)
-      if (/^["'(]/.test(after)) continue
-      // A short label with no verb, such as "The fix:" or "Volume and
-      // difficulty:", names what follows. "Rendering isn't the problem:" is
-      // a pause.
-      const lead = block.norm.slice(sentenceAt(sentences, at).start, at)
-      if (words(lead).length <= 4 && verbless(lead)) continue
-      // A bold label, "**Check:**" or "**The fix**:", even when the label
-      // is a verb.
-      const source = block.map[at] ?? -1
-      if (
-        /^(?:\*\*|__)/.test(ctx.doc.source.slice(source + 1, source + 3)) ||
-        /(?:\*\*|__)$/.test(ctx.doc.source.slice(source - 2, source))
-      ) {
-        continue
-      }
-      if (block.links.some((link) => link.start <= at && link.end > at)) {
-        continue
-      }
-      if (insideQuotes(block.norm, at, at + 1)) continue
-      const clause = after.match(/^(?:[^.!?;]|[.!?](?=\S)){0,60}/)?.[0] ?? ''
-      found.push({
-        block,
-        start: at,
-        end: at + match[0].length + clause.trimEnd().length,
-      })
-    }
-  }
+  const found = midSentenceColons(ctx, SENTENCE_KINDS)
   if (found.length < 4 || found.length * 1000 < 3 * ctx.proseWords) return
   for (const item of found) {
     ctx.hit(
       rule,
       item.block,
-      item.start,
-      item.end,
+      item.at,
+      item.block.norm.length -
+        item.after.length +
+        clauseAfter(item.after, 60).length,
       `${found.length} mid-sentence colons in ${ctx.proseWords.toLocaleString('en-US')} words. A colon used as a pause in sentence after sentence is a common AI habit.`,
       'Use a full stop, or join the two parts with a plain word such as "because" or "so". Keep colons that introduce a list or a quotation.',
     )

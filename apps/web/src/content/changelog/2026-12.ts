@@ -3,6 +3,20 @@ import type { ChangelogEntry } from './index.ts'
 export const entries: ChangelogEntry[] = [
   {
     date: '2026-12-23',
+    kind: 'Improved',
+    title: 'The copy check catches sentences joined by a colon',
+    text: 'Ask your agent to check a draft and it now points out each colon or semicolon that joins two sentences, so you can split them. Colons before a list or a quotation are left alone.',
+    points: [
+      'Names and literal uses, such as Jennifer Garner or a key that unlocks a door, are no longer flagged as AI words.',
+      'It catches more stock AI phrases, such as "a stark reminder" and "cannot be overstated".',
+    ],
+    link: {
+      href: '/docs/lint#split-sentences-joined-by-a-colon-or-semicolon',
+      label: 'Split joined sentences',
+    },
+  },
+  {
+    date: '2026-12-23',
     kind: 'New',
     title: 'See whether clicks dropped today',
     text: 'Ask your agent if clicks fell today or yesterday and it compares the last 24 hours with the same hours a week earlier, instead of waiting days for final Search Console data.',

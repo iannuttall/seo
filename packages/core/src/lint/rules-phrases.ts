@@ -1,4 +1,5 @@
 import { ALL, type Context, PROSE, type RuleInfo } from './engine.js'
+import { capitalisedNames, literalUse } from './rules-literal.js'
 import { sentenceAt, words } from './text.js'
 import type { Block, BlockKind, LintLevel } from './types.js'
 
@@ -204,7 +205,9 @@ export const PHRASE_RULES: PhraseRule[] = [
       // After "what", "how" or "whether" the phrase is a clause ("ask what
       // the thing is"), not an opener.
       /(?<!\b(?:what|how|whatever|whether|where|why|who|if)\s)\b(?:the (?:uncomfortable |honest |hard |brutal |simple |real )?truth is|the reality is(?: that)?|the thing is|the honest answer(?: is)?)\b/gi,
-      /\b(?:let me be (?:clear|honest|blunt)|let's be (?:clear|honest|real)|real talk|make no mistake|let that sink in|read that again)\b/gi,
+      /\b(?:let me be (?:clear|honest|blunt)|let's be (?:clear|honest|real)|real talk|make no mistake|(?<!\b(?:he|she|I|they|we|to|[a-z]+ed and) )let that sink in)\b/gi,
+      // "I had to read that again" is about reading, not an order.
+      /(?:^|[.!?:]\s+)Read that again\b/g,
       /\bfull stop\.\s*$/gim,
       /\bthe (?:real|bigger|more interesting|only|big) question (?:now )?is\b|\bthe question now is\b/gi,
     ],
@@ -239,13 +242,19 @@ export const PHRASE_RULES: PhraseRule[] = [
     family: 'ai',
     level: 'error',
     description:
-      'Importance puffery: "plays a crucial role", "marks a pivotal moment", "a testament to", "the part that really matters".',
+      'Importance puffery: "plays a crucial role", "a testament to", "a stark reminder", "cannot be overstated", "unwavering commitment", "the part that really matters".',
     patterns: [
       /\bplays? an? (?:crucial|pivotal|vital|key|significant|critical|central|important|major) role\b/gi,
       /\b(?:marks?|marking|represents?|signals?) an? (?:pivotal|significant|important|major|defining|watershed|key) (?:moment|shift|turning point|milestone|step)\b/gi,
       /\b(?:stands?|serves?) as an? (?:testament|reminder|beacon)\b/gi,
       /\ba testament to\b/gi,
       /\b(?:left|leaves) an indelible mark\b/gi,
+      /\ba (?:stark|poignant|gentle|powerful|timely|sobering) reminder\b/gi,
+      /\b(?:cannot|can't|can not) be overstated\b/gi,
+      /\b(?:unwavering|relentless|steadfast|tireless) (?:commitment|dedication|pursuit|devotion|determination|belief)\b|\bunwavering (?:support|focus)\b|\btireless efforts?\b/gi,
+      // Ordinary in research writing, so these are warnings.
+      /\b(?:highlight|emphasi[sz]e|reinforce|underline)(?:s|d|ed|ing)? the (?:importance|need|necessity|significance) (?:of|for)\b/gi,
+      /\b(?:profound|lasting|meaningful|positive|tangible) impact\b/gi,
       /\bsetting the stage for\b/gi,
       /\breflects? (?:a )?broader\b/gi,
       /\bdeeply rooted\b/gi,
@@ -265,7 +274,9 @@ export const PHRASE_RULES: PhraseRule[] = [
       /\bthe (?:one |only )?(?:part|bit|thing|piece|step|number|leg|detail|line|row) that (?:actually|really|truly) (?:matters|counts)\b/gi,
     ],
     levelFor: (match) =>
-      /question|that (?:actually|really|truly)/i.test(match.text)
+      /question|that (?:actually|really|truly)|the (?:importance|need|necessity|significance)|impact$/i.test(
+        match.text,
+      )
         ? 'warning'
         : undefined,
     message: 'It inflates importance without saying what changed.',
@@ -414,7 +425,7 @@ export const PHRASE_RULES: PhraseRule[] = [
     family: 'ai',
     level: 'error',
     description:
-      'Stock idioms that fit any company: "would kill for", "move the needle", "low-hanging fruit", "isn\'t the whole story".',
+      'Stock idioms that fit any company: "would kill for", "move the needle", "low-hanging fruit", "a treasure trove of", "valuable insights".',
     patterns: [
       /\b(?:would|will|'d) kill for\b/gi,
       /\blow-hanging fruit\b/gi,
@@ -447,7 +458,12 @@ export const PHRASE_RULES: PhraseRule[] = [
       /\bthe (?:whole|entire) point\b/gi,
       /\bthe only (?:[\w-]+ ){1,3}(?:I|we) (?:actually |really |still )?trust\b/gi,
       /,? which is (?:the (?:whole |real |entire )?point|exactly the point|kind of the point)\b/gi,
+      /\ba (?:[\w-]+ )?(?:symphony|kaleidoscope|treasure trove) of\b|\bwoven into the (?:very )?fabric\b/gi,
+      // Often plain and true, so these are warnings.
+      /\b(?:deeper|comprehensive|nuanced) understanding of\b|\b(?:valuable|actionable|meaningful) insights\b/gi,
     ],
+    levelFor: (match) =>
+      /understanding|insights/i.test(match.text) ? 'warning' : undefined,
     message: (match) =>
       `"${match.text}" is a stock phrase that would fit any page.`,
     fix: 'Say the specific thing in literal words, using a fact the text already gives, or cut it.',
@@ -462,6 +478,7 @@ export const PHRASE_RULES: PhraseRule[] = [
       /\bit(?:'s| is) (?:worth|important to) (?:noting|note|mentioning|mention|remembering|pointing out)(?: that)?\b/gi,
       /\bit should be noted(?: that)?\b/gi,
       /\bit is (?:essential|crucial|important|vital) to (?:note|remember|understand|recogni[sz]e)(?: that)?\b/gi,
+      /\bit(?:'s| is) (?:also )?(?:essential|crucial|vital|imperative) (?:to|that)\b/gi,
       /\bneedless to say\b|\bit goes without saying\b/gi,
       /\bas (?:mentioned|noted|discussed|stated) (?:earlier|above|previously|before)\b/gi,
       /\bin this (?:article|post|guide|blog post),? (?:we|I)(?:'ll| will)\b/gi,
@@ -470,7 +487,11 @@ export const PHRASE_RULES: PhraseRule[] = [
       /\bwhen it comes to\b/gi,
     ],
     levelFor: (match) =>
-      /when it comes to/i.test(match.text) ? 'warning' : undefined,
+      /when it comes to|(?:essential|crucial|vital|imperative) (?:to|that)$/i.test(
+        match.text,
+      )
+        ? 'warning'
+        : undefined,
     message: 'Filler that delays the point.',
     fix: cut,
   },
@@ -483,6 +504,7 @@ export const PHRASE_RULES: PhraseRule[] = [
     patterns: [
       /\bin today's (?:[\w-]+ ){0,2}(?:world|landscape|age|era|market|economy|climate)\b/gi,
       /\bin an era (?:where|of|when)\b/gi,
+      /(?:^|[.!?]\s+)In (?:a world|an age) (?:where|that|of|when)\b/g,
       /\bin the (?:rapidly |ever-)?(?:evolving|changing|shifting) (?:world|landscape|realm|space) of\b/gi,
       /\b(?:imagine|picture|envision)(?:\s*,[^,\n]{1,30},)? a (?:world|future|reality) (?:where|in which)\b/gi,
       /\bwhether you're (?:a|an) [^.!?,]{1,30} or (?:a|an|just|simply)\b/gi,
@@ -492,6 +514,8 @@ export const PHRASE_RULES: PhraseRule[] = [
       /\b(?:let's face it|picture this|ever wondered)\b/gi,
       /(?:^|[.!?:]\s+)Let's talk about\b/g,
     ],
+    levelFor: (match) =>
+      /^In (?:a world|an age)/.test(match.text) ? 'warning' : undefined,
     message: 'A generic opener that could start any article.',
     fix: 'Open with the specific problem, number or result this page is about.',
   },
@@ -511,6 +535,8 @@ export const PHRASE_RULES: PhraseRule[] = [
       /(?:^|[.!?]\s)Here's to (?:the|what|a|an|our|your|many|more|another|new)\b[^.!?]{0,60}[.!?]/g,
       /\blet's (?:build|make|create|shape) something (?:extraordinary|remarkable|amazing|great|special|incredible|beautiful|meaningful)\b/gi,
       /\bwe'd love (?:to hear )?your (?:feedback|thoughts)\b/gi,
+      /\blet me know in the comments\b|\bstay tuned for more\b|\bwhat's your take\?/gi,
+      /\bI'd love to hear (?:from you|your (?:thoughts|story|stories))\b/gi,
       /\bthe way it (?:should|was meant to) (?:be|work)\b/gi,
       /(?:^|[.!?]\s)See you (?:there|soon|at the \w+|on the \w+)[.!]/g,
     ],
@@ -687,11 +713,13 @@ export const PHRASE_RULES: PhraseRule[] = [
       /\b(?:doesn't|does not|don't|do not|needn't|need not) (?:have to |need to )?be (?:so )?(?:stressful|hard|complicated|difficult|painful|expensive|overwhelming|a chore|scary|intimidating|daunting|confusing|a headache)\b/gi,
       /(?:^|[.!?]\s)None of this means\b/g,
       /(?:^|[.!?]\s)(?:This|That|It)(?: isn't| is not|'s not) (?:just |really |only )?about\b/g,
+      /\bit's not (?:just|only|simply|merely) about\b/g,
       /\b(?:isn't|is not|ain't) rocket science\b/gi,
       // A reading supplied only to knock it down: '"It thinks twice as
       // long" is the obvious reading, and it is wrong.'
       /\bis the (?:obvious|natural|easy|tempting|intuitive|common|usual|first) (?:reading|answer|interpretation|explanation|assumption|guess|conclusion|take)(?:,)? (?:and|but) (?:it(?:'s| is| was)|that(?:'s| is)) (?:wrong|mistaken|backwards|not (?:quite )?right)\b/gi,
     ],
+    levelFor: (match) => (/^it's/.test(match.text) ? 'warning' : undefined),
     message: 'It answers a doubt the reader did not raise.',
     fix: 'Cut it, or state the limit or the point plainly as a fact.',
   },
@@ -777,6 +805,9 @@ export function runPhraseRules(ctx: Context) {
   const before = ctx.hits.length
   for (const rule of PHRASE_RULES) {
     if (ctx.level(rule) === 'off') continue
+    const names = ['ai-vocabulary', 'banned-word', 'buzzword'].includes(rule.id)
+      ? capitalisedNames(ctx, rule.patterns)
+      : null
     for (const block of ctx.blocks(rule.kinds ?? ALL)) {
       const sentences = ctx.sentences(block)
       for (const pattern of rule.patterns) {
@@ -798,6 +829,10 @@ export function runPhraseRules(ctx: Context) {
             sentence: sentence.text,
           }
           if (rule.skip?.(match) || quoted(block.norm, start, end)) continue
+          // "Jennifer Garner" is a person; "garner links" is the AI word.
+          if (/^[A-Z]/.test(match.text) && names?.has(match.text.toLowerCase()))
+            continue
+          if (literalUse(block.norm, start, end, sentence)) continue
           if (
             rule.id === 'vague-attribution' &&
             block.links.some(

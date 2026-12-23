@@ -67,6 +67,7 @@ import { PRUNE_PREFIX, pruneSection, pruneState } from './prune.js'
 import { runReport } from './report.js'
 import { OUTREACH_GUIDE } from './research-link-targets.js'
 import { dateWindow, originOf, sharedReader } from './shared.js'
+import { storeSection } from './store.js'
 import {
   type Caller,
   type CommandDeps,
@@ -394,6 +395,7 @@ export async function runNext(
       waits && step === 'new-pages'
         ? null
         : `## ${heading(step)}\n${fresh ? newSiteGuide(site, call, included) : stepGuide(step, site, call)}`,
+      storeSection(site, context.text, call),
       growing
         ? growSection(site, call, included, toBuild.length - drafted.length > 0)
         : null,

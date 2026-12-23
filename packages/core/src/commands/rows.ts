@@ -587,6 +587,12 @@ export async function runRows(
   const thenCapped = (before?.rowsFetched ?? 0) >= ROWS
   const nowPartial = range.startDate < keptFrom
   const thenPartial = previous.startDate < keptFrom
+  // Google answers a brand split it does not make, and Discover, Google News
+  // and generative AI data it does not report, with no rows at all. That is
+  // unknown, not zero.
+  const mayBeUnreported = brandSplit || noQueries
+  const nowUnreported = mayBeUnreported && now.length === 0
+  const thenUnreported = mayBeUnreported && then.length === 0
   const name = (keys: string[]) => keys.join('\u0000')
   // Dates never match across periods, so a date row pairs with the date the
   // same number of days into the earlier period.
@@ -623,6 +629,7 @@ export async function runRows(
     const unknown =
       !old &&
       (thenCapped ||
+        thenUnreported ||
         (dateAt >= 0
           ? pairedDate(row.keys[dateAt] ?? '') < keptFrom
           : thenPartial))
@@ -645,7 +652,7 @@ export async function runRows(
     }
   })
   if (dateAt < 0) {
-    const unknown = nowCapped || nowPartial
+    const unknown = nowCapped || nowPartial || nowUnreported
     for (const old of then) {
       if (seen.has(keyOf(old.keys, previous.startDate))) continue
       rows.push({
@@ -704,19 +711,23 @@ export async function runRows(
   }
   // Rows split only by date, device, country or appearance add up to the
   // property totals; query and page rows do not.
-  if (!dimensions.includes('query') && !dimensions.includes('page')) {
+  if (
+    !dimensions.includes('query') &&
+    !dimensions.includes('page') &&
+    !(nowUnreported && thenUnreported)
+  ) {
     const sum = (key: string) =>
       rows.reduce((total, row) => total + Number(row[key] ?? 0), 0)
     const whole = (key: string) => rows.every((row) => row[key] !== null)
     notes.push(
-      `Totals: clicks ${sum('clicks')}, impressions ${sum('impressions')}; ${whole('previous_clicks') ? `previous period clicks ${sum('previous_clicks')}, impressions ${sum('previous_impressions')}` : 'no previous period total, since some of its days are missing'}.`,
+      `Totals: ${nowUnreported ? 'none for these dates, since Google returned no rows for them' : `clicks ${sum('clicks')}, impressions ${sum('impressions')}`}; ${whole('previous_clicks') ? `previous period clicks ${sum('previous_clicks')}, impressions ${sum('previous_impressions')}` : thenUnreported ? 'no previous period total, since Google returned no rows for it' : 'no previous period total, since some of its days are missing'}.`,
     )
   }
   const kept16 = `Search Console keeps only 16 months, from ${keptFrom}`
   notes.push(
     beforeGone
       ? `No comparison: the previous period, ${previous.startDate} to ${previous.endDate}, is before ${keptFrom}. ${kept16}, so previous values and changes are empty, not zero.`
-      : `Compared with ${previous.startDate} to ${previous.endDate}${thenPartial ? `. ${kept16}, so the previous numbers cover only ${keptFrom} to ${previous.endDate}; ${dateAt >= 0 ? 'days paired with earlier dates' : 'rows missing from those days'} have empty previous values and changes, not zero` : ''}${thenCapped ? '. The earlier period hit the row limit, so rows missing from it have empty previous values and changes, not zero' : ''}. ${noQueries ? '0 clicks and 0 impressions' : '0 clicks with no position'} means the row had no impressions in the current period.`,
+      : `Compared with ${previous.startDate} to ${previous.endDate}${thenPartial ? `. ${kept16}, so the previous numbers cover only ${keptFrom} to ${previous.endDate}; ${dateAt >= 0 ? 'days paired with earlier dates' : 'rows missing from those days'} have empty previous values and changes, not zero` : ''}${thenCapped ? '. The earlier period hit the row limit, so rows missing from it have empty previous values and changes, not zero' : ''}. ${nowUnreported ? 'Google returned no rows for the current period, so its values are empty, not zero.' : `${noQueries ? '0 clicks and 0 impressions' : '0 clicks with no position'} means the row had no impressions in the current period.`}`,
   )
   if (nowPartial) {
     notes.push(

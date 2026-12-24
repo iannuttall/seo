@@ -9,6 +9,8 @@
 - Improve the pages that rank. Quick wins, low click-through rates and striking distance searches, with pages that bring Google Analytics key events from Organic Search first, then the conversion pages, then comparison searches such as vs and alternatives.
 - New pages and links. Buying searches the site has no page for, comparison pages, a free tool the buyers search for, and sites to earn links from. This comes about once a month beside improving the pages that rank, and when the earlier steps are clear.
 
+Above any step, `seo_next` warns when the site's clicks in the last 28 final days are at least 40% below the 28 days before. Tell the person before you start the step, and offer to look into the drop first.
+
 Beside the due step, `seo_next` also brings the monthly check of what AI answers say about the business, internal links to add to new pages, approved pages still waiting to be built, and local search for a local business. Each step shows at most 5 jobs. The rest wait for the next call.
 
 ## The business context

@@ -36,6 +36,8 @@
 ## AI answers
 
 - ai_answers asks ChatGPT search, the Gemini app, Google AI Mode and Google AI Overviews the site's questions and says whether each answer cites or mentions the site and its competitors. Samples asks each question several times for a rate instead of one answer.
+- For ChatGPT, retrieved says whether its searches returned a page of the site that the answer doesn't cite. For a page that was found and not cited, check its title matches the question, then improve its answer. When no page was in the list, check access and whether a page answers those searches first. The list can be incomplete, so never say ChatGPT can't find the site.
+- A buyer's memory, instructions and location can change what they see in ChatGPT, so report the checks as a trend and a comparison with competitors, not as what every buyer sees.
 - With up to 3 competitors and no keywords, it reads a database of AI answers instead and ranks the pages cited by buyer answers that mention a competitor. With counts true it counts the answers that cite the site and its competitors.
 - ranked_keywords with ai_overview true lists the searches whose AI Overview cites the target, with the passage Google shows.
 - After a check, `seo_report` with section cited-pages turns the citations into pages to get the site onto.

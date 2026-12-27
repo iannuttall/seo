@@ -32,6 +32,7 @@ The business context is one Markdown document per site that every step reads. It
 - Fixed is the person's word. The list still says when the check finds the problem.
 - When you mark fixed (or started, once it is live), pass live_on with the day the change went live, such as the day it deployed (`--live-on <day>`). A change marked started with live_on keeps it when you later mark it fixed.
 - A fixed page gets its Search Console clicks and impressions for the 7, 28 and 56 days after the day it went live, or after the day it was marked fixed when no live_on was given, against the same days before. Treat 7 days as an early warning and judge the change at 28 days.
+- An internal link marked fixed gets the 28 and 56 day results of the page it points at.
 - The hosted server, and a CLI linked with `seo login`, keep the list with the account for every site. An unlinked CLI keeps it on this machine.
 - If the person has a list saved from before, such as .seo/issues.json, pass its contents once as saved to carry its marks over.
 

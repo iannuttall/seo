@@ -14,7 +14,7 @@ An audited site also gets a weekly crawl on the hosted server, which `seo_next` 
 
 ## Internal links
 
-`seo_internal_links` finds links to add across a site, or to one page with url, each placed in a real sentence. On the hosted server it crawls the site in the cloud, needs a plan, and asks how many pages to read before a big run. Call it again a minute or two later for the result, which costs nothing. In the CLI, `seo internal-links --site <site>` crawls on the person's machine.
+`seo_internal_links` finds links to add across a site, or to one page with url, each placed in a real sentence. On the hosted server it crawls the site in the cloud, needs a plan, and asks how many pages to read before a big run. Call it again a minute or two later for the result, which costs nothing. The result starts with the conversion pages in the business context and how many pages link to each, then the links to add, then the pages nothing links to. In the CLI, `seo internal-links --site <site>` crawls on the person's machine.
 
 ## Checking copy
 

@@ -10,7 +10,7 @@
 
 A site in the weekly site audit gets a weekly crawl, daily Google index checks, a Monday email and webhook with what changed, and alerts when a page drops out of the index. A social profile gets the Monday email only, free on every plan.
 
-- Add a site with `seo_account` and add, only when the person asks, because a site can need a plan. crawl_pages sets how many pages the weekly crawl reads, from 5,000 to 20,000.
+- Add a site with `seo_account` and add, only when the person asks, because a site can need a plan. crawl_pages sets how many pages the weekly crawl reads, from 5,000 to 20,000. On a site that needs JavaScript, each crawl also uses browser time, charged at cost.
 - remove_site takes a site out and deletes its crawls, index history and weekly summaries for good. The first call only says what would go.
 - competitors replaces the site's competitor list after the person confirms it.
 - alerts turns alert email or webhooks on or off.
